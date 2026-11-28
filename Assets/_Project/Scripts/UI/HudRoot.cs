@@ -116,7 +116,13 @@ namespace TheLightHouse
         void Update()
         {
             UpdateObjectiveVisibility();
-            if(!settings||!settings.ShowComposure||!composureFill)return;
+            var soundscape = SpatialAudio.Instance ? SpatialAudio.Instance.GetComponent<CampaignSoundscape>() : null;
+            if(!settings||!settings.ShowComposure||!composureFill)
+            {
+                if (soundscape) soundscape.SetComposure(1f);
+                if (heartbeat && heartbeat.isPlaying) heartbeat.Stop();
+                return;
+            }
             player??=FindAnyObjectByType<FirstPersonController>()?.transform;
             stalker??=FindAnyObjectByType<StalkerAI>();
             float figures=0f;
@@ -126,7 +132,9 @@ namespace TheLightHouse
             float value=Mathf.Clamp01(figures*figureWeight+crane*stalkerWeight+weak*weakLampWeight);
             composureFill.fillAmount=1f-value;
             if(screenEdgePulse){var color=screenEdgePulse.color;color.a=value*(.25f+.15f*Mathf.Sin(Time.unscaledTime*5f));screenEdgePulse.color=color;}
-            if(heartbeat){heartbeat.volume=value;heartbeat.pitch=Mathf.Lerp(.85f,1.3f,value);if(value>.15f&&!heartbeat.isPlaying)heartbeat.Play();else if(value<=.15f&&heartbeat.isPlaying)heartbeat.Stop();}
+            if (soundscape && SpatialAudio.Instance.HasClip("movement.heart"))
+                soundscape.SetComposure(1f-value);
+            else if(heartbeat){SpatialAudio.Route(heartbeat,"SFX","Screen");heartbeat.volume=value;heartbeat.pitch=Mathf.Lerp(.85f,1.3f,value);if(value>.15f&&!heartbeat.isPlaying)heartbeat.Play();else if(value<=.15f&&heartbeat.isPlaying)heartbeat.Stop();}
         }
 
         public void ApplySettings()

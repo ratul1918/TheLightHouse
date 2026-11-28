@@ -30,3 +30,9 @@ Validate licenses before download and profile representative scenes on the targe
 - Audio peaks must not exceed -0.1 dBFS (no digital clipping). Target dialogue RMS range: -20 dBFS to -16 dBFS.
 - Silence lead/trail trimming: < 150 ms silence padding before speech onset or after decay.
 - Placeholder voices generated via local macOS `say` utility must be tagged `isPlaceholder = true` and tracked separately until replaced with studio cast recordings.
+
+## Spatial sound deliveries
+
+- Use the exact relative paths in [the sound list](audio/sound-list.md). Run **TheLightHouse → Audio → Import Sounds** after replacing a file. The menu binds imported clips and applies Vorbis quality 0.4. Long beds stream and most one-shots use compressed-in-memory. Music and 2D ambience may remain stereo.
+- The placeholder generator uses local synthesis. The manifest records each generated file and its checksum. A replacement with different contents is treated as a delivered recording. Keep protected dialogue and existing character recordings in their current locations.
+- Track WAV, OGG and MP3 deliveries under the new SFX, Ambience and Music directories with Git LFS. Install Git LFS and run `git lfs install` before staging deliveries. Replace placeholders and update credits before release.

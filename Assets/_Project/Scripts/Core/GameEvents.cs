@@ -210,6 +210,11 @@ namespace TheLightHouse
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         public static void ResetSessionEvents()
         {
+            AudioCueRequested = null;
+            DrownedPressureChanged = null;
+            StormAudioChanged = null;
+            LightningAudioRequested = null;
+            AudioSubmersionChanged = null;
             NoiseHeard = null;
             Thunder = null;
             LampChargeChanged = null;
@@ -254,6 +259,16 @@ namespace TheLightHouse
             ServerConnectionChanged = null;
             RoomEntered = null;
         }
+        public static event Action<AudioCueEvent> AudioCueRequested;
+        public static event Action<float> DrownedPressureChanged;
+        public static event Action<Transform, float> StormAudioChanged;
+        public static event Action<float> LightningAudioRequested;
+        public static void RaiseLightningAudio(float delay) => LightningAudioRequested?.Invoke(delay);
+        public static void RaiseDrownedPressureChanged(float value) => DrownedPressureChanged?.Invoke(value);
+        public static void RaiseStormAudioChanged(Transform owner, float value) => StormAudioChanged?.Invoke(owner, value);
+        public static event Action<bool> AudioSubmersionChanged;
+        public static void RaiseAudioCue(AudioCueEvent cue) => AudioCueRequested?.Invoke(cue);
+        public static void RaiseAudioSubmersionChanged(bool submerged) => AudioSubmersionChanged?.Invoke(submerged);
         public static event Action<NoiseEmittedEvent> NoiseHeard;
         public static event Action Thunder;
         public static event Action<float> LampChargeChanged;

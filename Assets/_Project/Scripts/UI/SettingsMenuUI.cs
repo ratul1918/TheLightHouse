@@ -47,6 +47,8 @@ namespace TheLightHouse
         [SerializeField] private Slider dialogueVolumeSlider;
         [SerializeField] private Slider footstepsVolumeSlider;
         [SerializeField] private Slider horrorVolumeSlider;
+        [SerializeField] private Slider radioVolumeSlider;
+        [SerializeField] private Slider uiVolumeSlider;
 
         [Header("Gameplay Controls")]
         [SerializeField] private Slider sensitivitySlider;
@@ -93,6 +95,7 @@ namespace TheLightHouse
             PopulateTargetFps();
             PopulateQualityPresets();
             PopulateDifficulty();
+            EnsureAudioSliders();
             SetupListeners();
             if (keybindingsText)
             {
@@ -128,6 +131,69 @@ namespace TheLightHouse
         {
             CancelActiveRebind();
             if (rootPanel) rootPanel.SetActive(false);
+        }
+
+        private void EnsureAudioSliders()
+        {
+            if (!audioTab || (masterVolumeSlider && dialogueVolumeSlider && radioVolumeSlider &&
+                sfxVolumeSlider && ambienceVolumeSlider && musicVolumeSlider && uiVolumeSlider)) return;
+
+            for (int i = 0; i < audioTab.transform.childCount; i++)
+                audioTab.transform.GetChild(i).gameObject.SetActive(false);
+            var font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            var panel = new GameObject("Mixer Levels", typeof(RectTransform), typeof(GridLayoutGroup));
+            var rect = panel.GetComponent<RectTransform>();
+            rect.SetParent(audioTab.transform, false);
+            rect.anchorMin = new Vector2(.5f, .5f);
+            rect.anchorMax = rect.anchorMin;
+            rect.sizeDelta = new Vector2(680f, 320f);
+            var layout = panel.GetComponent<GridLayoutGroup>();
+            layout.cellSize = new Vector2(310f, 60f);
+            layout.spacing = new Vector2(35f, 12f);
+            layout.childAlignment = TextAnchor.MiddleCenter;
+            layout.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
+            layout.constraintCount = 2;
+
+            Slider Add(string label)
+            {
+                var row = new GameObject(label, typeof(RectTransform));
+                row.transform.SetParent(rect, false);
+                var title = new GameObject("Label", typeof(RectTransform), typeof(Text)).GetComponent<Text>();
+                title.transform.SetParent(row.transform, false);
+                title.rectTransform.anchorMin = new Vector2(0f, .46f);
+                title.rectTransform.anchorMax = Vector2.one;
+                title.rectTransform.offsetMin = title.rectTransform.offsetMax = Vector2.zero;
+                title.font = font;
+                title.fontSize = 18;
+                title.alignment = TextAnchor.MiddleLeft;
+                title.text = label;
+
+                var track = new GameObject("Level", typeof(RectTransform), typeof(Image), typeof(Slider));
+                track.transform.SetParent(row.transform, false);
+                var trackRect = track.GetComponent<RectTransform>();
+                trackRect.anchorMin = new Vector2(0f, .13f);
+                trackRect.anchorMax = new Vector2(1f, .38f);
+                trackRect.offsetMin = trackRect.offsetMax = Vector2.zero;
+                track.GetComponent<Image>().color = new Color(.23f, .26f, .29f);
+                var handle = new GameObject("Handle", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
+                handle.transform.SetParent(track.transform, false);
+                handle.rectTransform.sizeDelta = new Vector2(14f, 24f);
+                handle.color = new Color(.83f, .72f, .52f);
+                var slider = track.GetComponent<Slider>();
+                slider.handleRect = handle.rectTransform;
+                slider.targetGraphic = handle;
+                return slider;
+            }
+
+            masterVolumeSlider = Add("Master");
+            dialogueVolumeSlider = Add("Voice");
+            radioVolumeSlider = Add("Radio");
+            sfxVolumeSlider = Add("SFX");
+            ambienceVolumeSlider = Add("Ambience");
+            musicVolumeSlider = Add("Music");
+            uiVolumeSlider = Add("UI");
+            footstepsVolumeSlider = Add("Footsteps");
+            horrorVolumeSlider = null;
         }
 
         private void SetupTabButtons()
@@ -216,13 +282,15 @@ namespace TheLightHouse
             if (brightnessSlider) brightnessSlider.onValueChanged.AddListener(val => GetSettings()?.UpdateOptions(o => o.brightness = val));
 
             // Audio
-            if (masterVolumeSlider) masterVolumeSlider.onValueChanged.AddListener(val => GetSettings()?.UpdateOptions(o => o.volume = o.masterVolume = val));
-            if (musicVolumeSlider) musicVolumeSlider.onValueChanged.AddListener(val => GetSettings()?.UpdateOptions(o => o.musicVolume = val));
-            if (ambienceVolumeSlider) ambienceVolumeSlider.onValueChanged.AddListener(val => GetSettings()?.UpdateOptions(o => o.ambienceVolume = val));
-            if (sfxVolumeSlider) sfxVolumeSlider.onValueChanged.AddListener(val => GetSettings()?.UpdateOptions(o => o.sfxVolume = val));
-            if (dialogueVolumeSlider) dialogueVolumeSlider.onValueChanged.AddListener(val => GetSettings()?.UpdateOptions(o => o.dialogueVolume = val));
-            if (footstepsVolumeSlider) footstepsVolumeSlider.onValueChanged.AddListener(val => GetSettings()?.UpdateOptions(o => o.footstepsVolume = val));
-            if (horrorVolumeSlider) horrorVolumeSlider.onValueChanged.AddListener(val => GetSettings()?.UpdateOptions(o => o.horrorVolume = val));
+            if (masterVolumeSlider) masterVolumeSlider.onValueChanged.AddListener(val => GetSettings()?.UpdateAudioOptions(o => o.volume = o.masterVolume = val));
+            if (musicVolumeSlider) musicVolumeSlider.onValueChanged.AddListener(val => GetSettings()?.UpdateAudioOptions(o => o.musicVolume = val));
+            if (ambienceVolumeSlider) ambienceVolumeSlider.onValueChanged.AddListener(val => GetSettings()?.UpdateAudioOptions(o => o.ambienceVolume = val));
+            if (sfxVolumeSlider) sfxVolumeSlider.onValueChanged.AddListener(val => GetSettings()?.UpdateAudioOptions(o => o.sfxVolume = val));
+            if (dialogueVolumeSlider) dialogueVolumeSlider.onValueChanged.AddListener(val => GetSettings()?.UpdateAudioOptions(o => o.dialogueVolume = o.voiceVolume = val));
+            if (footstepsVolumeSlider) footstepsVolumeSlider.onValueChanged.AddListener(val => GetSettings()?.UpdateAudioOptions(o => o.footstepsVolume = val));
+            if (horrorVolumeSlider) horrorVolumeSlider.onValueChanged.AddListener(val => GetSettings()?.UpdateAudioOptions(o => o.horrorVolume = val));
+            if (radioVolumeSlider) radioVolumeSlider.onValueChanged.AddListener(val => GetSettings()?.UpdateAudioOptions(o => o.radioVolume = val));
+            if (uiVolumeSlider) uiVolumeSlider.onValueChanged.AddListener(val => GetSettings()?.UpdateAudioOptions(o => o.uiVolume = val));
 
             // Gameplay
             if (sensitivitySlider) sensitivitySlider.onValueChanged.AddListener(OnSensitivityChanged);
@@ -255,13 +323,15 @@ namespace TheLightHouse
             if (fovSlider) { fovSlider.value = o.fov; if (fovValueText) fovValueText.text = $"{Mathf.RoundToInt(o.fov)}°"; }
             if (brightnessSlider) brightnessSlider.value = o.brightness;
 
-            if (masterVolumeSlider) masterVolumeSlider.value = o.volume;
-            if (musicVolumeSlider) musicVolumeSlider.value = o.musicVolume;
-            if (ambienceVolumeSlider) ambienceVolumeSlider.value = o.ambienceVolume;
-            if (sfxVolumeSlider) sfxVolumeSlider.value = o.sfxVolume;
-            if (dialogueVolumeSlider) dialogueVolumeSlider.value = o.dialogueVolume;
-            if (footstepsVolumeSlider) footstepsVolumeSlider.value = o.footstepsVolume;
-            if (horrorVolumeSlider) horrorVolumeSlider.value = o.horrorVolume;
+            if (masterVolumeSlider) masterVolumeSlider.SetValueWithoutNotify(Mathf.Min(o.masterVolume, o.volume));
+            if (musicVolumeSlider) musicVolumeSlider.SetValueWithoutNotify(o.musicVolume);
+            if (ambienceVolumeSlider) ambienceVolumeSlider.SetValueWithoutNotify(o.ambienceVolume);
+            if (sfxVolumeSlider) sfxVolumeSlider.SetValueWithoutNotify(o.sfxVolume);
+            if (dialogueVolumeSlider) dialogueVolumeSlider.SetValueWithoutNotify(Mathf.Min(o.voiceVolume, o.dialogueVolume));
+            if (footstepsVolumeSlider) footstepsVolumeSlider.SetValueWithoutNotify(o.footstepsVolume);
+            if (horrorVolumeSlider) horrorVolumeSlider.SetValueWithoutNotify(o.horrorVolume);
+            if (radioVolumeSlider) radioVolumeSlider.SetValueWithoutNotify(o.radioVolume);
+            if (uiVolumeSlider) uiVolumeSlider.SetValueWithoutNotify(o.uiVolume);
 
             if (sensitivitySlider) { sensitivitySlider.value = o.sensitivity; if (sensitivityValueText) sensitivityValueText.text = $"{o.sensitivity:0.0}x"; }
             if (invertYToggle) invertYToggle.isOn = o.invertY;

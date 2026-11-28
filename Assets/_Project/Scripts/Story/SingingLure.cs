@@ -18,10 +18,7 @@ namespace TheLightHouse
             var source = GetComponent<AudioSource>();
             if (source)
             {
-                source.spatialBlend = 1f;
-                source.minDistance = 3f;
-                source.maxDistance = 35f;
-                source.rolloffMode = AudioRolloffMode.Logarithmic;
+                SpatialAudio.Route(source,"Voice","Shanty");
                 source.playOnAwake = false;
             }
             if (!singing)
@@ -44,7 +41,17 @@ namespace TheLightHouse
             if(Time.time>=nextSinging)
             {
                 nextSinging=Time.time+interval;until=Time.time+responseWindow;initialDistance=NearestDistance();
-                if(singing)GetComponent<AudioSource>().PlayOneShot(singing);GameEvents.RequestDialogue(new("","(singing from the shore)"));
+                Vector3 origin = transform.position;
+                float nearest = float.MaxValue;
+                foreach (var target in lureTargets)
+                {
+                    if (!target) continue;
+                    float distance = (player.position - target.position).sqrMagnitude;
+                    if (distance < nearest) { origin = target.position; nearest = distance; }
+                }
+                if (SpatialAudio.Instance && SpatialAudio.Instance.HasClip("drowned.sing"))
+                    GameEvents.RaiseAudioCue(new("drowned.sing", origin, .8f));
+                else if(singing)GetComponent<AudioSource>().PlayOneShot(singing);GameEvents.RequestDialogue(new("","(singing from the shore)"));
             }
             if(Time.time<until&&initialDistance-NearestDistance()>=approachDistance)
             {until=0;figures.LureNearest(player.position);GetComponent<NoiseEmitter>().Emit(alertLoudness);}

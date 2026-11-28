@@ -14,7 +14,7 @@ namespace TheLightHouse
         public bool RequiresHold=>false;
         void Awake(){shelf??=transform;closed=shelf.localPosition;open=closed+Vector3.right*(settings?settings.shelfTravel:1.8f);}
         void Update(){if(revealed)shelf.localPosition=Vector3.MoveTowards(shelf.localPosition,open,(settings?settings.shelfSpeed:1.2f)*Time.deltaTime);}
-        public void Interact(){if(held||revealed)return;held=true;revealed=true;GetComponent<NoiseEmitter>().Emit(settings?settings.shelfNoise:10f);GameEvents.RaiseStorySignal("hidden-room-found");GameEvents.RaiseObjectiveChanged("Find the source of Marta's voice");}
+        public void Interact(){if(held||revealed)return;held=true;revealed=true;GameEvents.RaiseAudioCue(new("door.shelf",transform.position,.75f));GetComponent<NoiseEmitter>().Emit(settings?settings.shelfNoise:10f);GameEvents.RaiseStorySignal("hidden-room-found");GameEvents.RaiseObjectiveChanged("Find the source of Marta's voice");}
         public void StopInteract()=>held=false;
     }
 }

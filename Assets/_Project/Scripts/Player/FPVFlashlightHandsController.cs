@@ -191,11 +191,20 @@ namespace TheLightHouse
             SetIntensity(on ? 1f : 0f);
             if (humSource)
             {
-                if (on && humSource.clip && !humSource.isPlaying) humSource.Play();
+                if (on && humSource.clip && !humSource.isPlaying && (!SpatialAudio.Instance || !SpatialAudio.Instance.HasClip("device.torch.buzz"))) humSource.Play();
                 if (!on) humSource.Stop();
             }
+            var runtimeAudio = SpatialAudio.Instance;
+            SpatialAudio.Route(sfxSource,"SFX","Screen");
+            SpatialAudio.Route(humSource,"SFX","Screen");
+            if (runtimeAudio) runtimeAudio.Loop("device.torch.buzz",this,transform.position,on ? .12f : 0f);
             var clip = on ? switchOnClip : switchOffClip;
-            if (changed && audio && clip && sfxSource) sfxSource.PlayOneShot(clip);
+            if (changed && audio)
+            {
+                string cue = on ? "device.torch.on" : "device.torch.off";
+                if (runtimeAudio && runtimeAudio.HasClip(cue)) GameEvents.RaiseAudioCue(new(cue,transform.position,.75f));
+                else if (clip && sfxSource) sfxSource.PlayOneShot(clip);
+            }
             if (changed || !_started) GameEvents.RaiseFlashlightToggled(on);
         }
 

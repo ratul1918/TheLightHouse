@@ -18,10 +18,7 @@ namespace TheLightHouse
         private void Awake()
         {
             _audioSource = GetComponent<AudioSource>();
-            _audioSource.spatialBlend = 1.0f; // 3D spatial sound deep in the subterranean corridor
-            _audioSource.minDistance = 3.0f;
-            _audioSource.maxDistance = 24.0f;
-            _audioSource.rolloffMode = AudioRolloffMode.Logarithmic;
+            SpatialAudio.Route(_audioSource,"Voice","Shanty",true);
             _audioSource.playOnAwake = false;
 
             if (!shanty) shanty = LoadAudio("Voice_Crane_CellarShanty.wav");

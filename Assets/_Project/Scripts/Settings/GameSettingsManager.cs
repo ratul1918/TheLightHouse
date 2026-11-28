@@ -17,6 +17,27 @@ namespace TheLightHouse
 
         public event Action<GameOptionsData> OptionsChanged;
 
+        internal static float DuckingDb { get; set; }
+        internal static GameOptionsData ActiveAudioOptions { get; private set; } = new();
+
+        internal static void ApplyAudio(GameOptionsData options, AudioMixer mixer = null)
+        {
+            ActiveAudioOptions = options;
+            mixer = mixer ? mixer : Resources.Load<AudioMixer>("GameAudioMixer");
+            float master = Mathf.Min(options.volume, options.masterVolume);
+            AudioListener.volume = mixer ? 1f : Mathf.Clamp01(master);
+            if (!mixer) return;
+            float Db(float volume) => volume > 0f ? Mathf.Log10(Mathf.Clamp(volume, .0001f, 1f)) * 20f : -80f;
+            float Ducked(float volume) => Mathf.Max(-80f, Db(volume) + DuckingDb);
+            mixer.SetFloat("MasterVolume", Db(master));
+            mixer.SetFloat("VoiceVolume", Db(Mathf.Min(options.voiceVolume, options.dialogueVolume)));
+            mixer.SetFloat("RadioVolume", Db(options.radioVolume));
+            mixer.SetFloat("SfxVolume", Ducked(options.sfxVolume));
+            mixer.SetFloat("AmbienceVolume", Ducked(options.ambienceVolume));
+            mixer.SetFloat("MusicVolume", Ducked(options.musicVolume));
+            mixer.SetFloat("UIVolume", Db(options.uiVolume));
+        }
+
         private void Awake()
         {
             if (Instance != null && Instance != this)
@@ -28,6 +49,26 @@ namespace TheLightHouse
             DontDestroyOnLoad(gameObject);
             LoadFromPrefs();
             ApplyAll(currentOptions);
+        }
+
+        private void Start() => ApplyAudio(currentOptions, gameAudioMixer);
+
+        internal void RestoreAudioOptions(GameOptionsData source)
+        {
+            currentOptions.CopyAudioFrom(source);
+            ApplyAudio(currentOptions, gameAudioMixer);
+            OptionsChanged?.Invoke(currentOptions);
+        }
+
+        public void UpdateAudioOptions(Action<GameOptionsData> mutator)
+        {
+            mutator(currentOptions);
+            ApplyAudio(currentOptions, gameAudioMixer);
+            SaveToPrefs();
+            var save = FindAnyObjectByType<SaveSystem>();
+            if (save)
+                save.SetAudioOptions(currentOptions);
+            OptionsChanged?.Invoke(currentOptions);
         }
 
         public void UpdateOptions(Action<GameOptionsData> mutator)
@@ -52,28 +93,7 @@ namespace TheLightHouse
         {
             if (options == null) return;
 
-            // Audio
-            AudioListener.volume = Mathf.Clamp01(options.volume);
-
-            if (!gameAudioMixer)
-            {
-                gameAudioMixer = Resources.Load<AudioMixer>("GameAudioMixer");
-#if UNITY_EDITOR
-                if (!gameAudioMixer)
-                    gameAudioMixer = UnityEditor.AssetDatabase.LoadAssetAtPath<AudioMixer>("Assets/_Project/Resources/GameAudioMixer.mixer");
-#endif
-            }
-
-            if (gameAudioMixer)
-            {
-                float ToDb(float val) => val > 0.0001f ? Mathf.Log10(Mathf.Clamp(val, 0.0001f, 1f)) * 20f : -80f;
-                gameAudioMixer.SetFloat("MasterVolume", ToDb(options.masterVolume));
-                float voiceVol = options.voiceVolume > 0.0001f ? options.voiceVolume : options.dialogueVolume;
-                gameAudioMixer.SetFloat("VoiceVolume", ToDb(voiceVol));
-                gameAudioMixer.SetFloat("SfxVolume", ToDb(options.sfxVolume));
-                gameAudioMixer.SetFloat("AmbienceVolume", ToDb(options.ambienceVolume));
-                gameAudioMixer.SetFloat("MusicVolume", ToDb(options.musicVolume));
-            }
+            ApplyAudio(options, gameAudioMixer);
 
             // Display & Graphics
             if (options.qualityPreset >= 0 && options.qualityPreset < QualitySettings.names.Length)
@@ -141,6 +161,7 @@ namespace TheLightHouse
             }
             ApplyAll(currentOptions);
             SaveToPrefs();
+            FindAnyObjectByType<SaveSystem>()?.SetAudioOptions(currentOptions);
             OptionsChanged?.Invoke(currentOptions);
         }
 
@@ -154,17 +175,7 @@ namespace TheLightHouse
         private void LoadFromPrefs()
         {
             if (PlayerPrefs.HasKey("TheLightHouse_Settings"))
-            {
-                string json = PlayerPrefs.GetString("TheLightHouse_Settings");
-                if (!string.IsNullOrEmpty(json))
-                {
-                    var loaded = JsonUtility.FromJson<GameOptionsData>(json);
-                    if (loaded != null)
-                    {
-                        currentOptions = loaded;
-                    }
-                }
-            }
+                currentOptions = GameOptionsData.Parse(PlayerPrefs.GetString("TheLightHouse_Settings"));
         }
     }
 }

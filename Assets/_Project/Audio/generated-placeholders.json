@@ -1,0 +1,552 @@
+{
+    "entries": [
+        {
+            "path": "Assets/_Project/Audio/SFX/Footsteps/footstep_wood_walk_01.wav",
+            "checksum": "940b2c2753cf4362d20ca9b2be9d7d853b5a981a28f8b96660b059a54e26a6ba"
+        },
+        {
+            "path": "Assets/_Project/Audio/SFX/Footsteps/footstep_wood_walk_02.wav",
+            "checksum": "699ff40300d00a0f5b61593289a5d3d87e47dc44f813496c7a165b7b2eaa8d04"
+        },
+        {
+            "path": "Assets/_Project/Audio/SFX/Footsteps/footstep_wood_sprint_01.wav",
+            "checksum": "912d9a3a3543620b660cd2ec718cac7825f8662166e1234a1204b9c305975b75"
+        },
+        {
+            "path": "Assets/_Project/Audio/SFX/Footsteps/footstep_wood_sprint_02.wav",
+            "checksum": "e36adb91b8f563875b5352ba3f2f761ca527b2c84279c8525aa4bded9bab0df6"
+        },
+        {
+            "path": "Assets/_Project/Audio/SFX/Footsteps/footstep_wood_crouch_01.wav",
+            "checksum": "851b9bbd68c28cc1c7fb35bc1b2d4cc24cf07f8555faf35ffd604cfd159b5557"
+        },
+        {
+            "path": "Assets/_Project/Audio/SFX/Footsteps/footstep_wood_crouch_02.wav",
+            "checksum": "ed4977d0bedaabc542b064911e01dcd129a99994cc6711570fa4e41d5cead7e9"
+        },
+        {
+            "path": "Assets/_Project/Audio/SFX/Footsteps/footstep_wood_takeoff_01.wav",
+            "checksum": "d02148b506b89acd12ec5b25d380635e5fa02185ec9c065020acbbb7b81a44f3"
+        },
+        {
+            "path": "Assets/_Project/Audio/SFX/Footsteps/footstep_wood_takeoff_02.wav",
+            "checksum": "dd06b130504001add2345e3788a596083242743a89648c713e8ce13eedc493ba"
+        },
+        {
+            "path": "Assets/_Project/Audio/SFX/Footsteps/footstep_wood_land_01.wav",
+            "checksum": "8e76105a17fa499265aaa2574294b68774a6346ea57b4e0ad5c3369b65d5e979"
+        },
+        {
+            "path": "Assets/_Project/Audio/SFX/Footsteps/footstep_wood_land_02.wav",
+            "checksum": "2ebeda176c4119c864c2090b84769d7819358d88db3ee29afaa96bca87938667"
+        },
+        {
+            "path": "Assets/_Project/Audio/SFX/Footsteps/footstep_stone_walk_01.wav",
+            "checksum": "16b5492bdfa3efbf5fa7316ecfec99f998ae5f1f7df7cc378b8ab822bc68024e"
+        },
+        {
+            "path": "Assets/_Project/Audio/SFX/Footsteps/footstep_stone_walk_02.wav",
+            "checksum": "60e49de5a7f98e2aa858832264a6c3ca6318eaffffcce0c013491a5fc1f9bd4e"
+        },
+        {
+            "path": "Assets/_Project/Audio/SFX/Footsteps/footstep_stone_sprint_01.wav",
+            "checksum": "c5bb27ac7a8f49cd491f7ae2beb90153fc5bae5d86d6ce79e40ae7db22393cb5"
+        },
+        {
+            "path": "Assets/_Project/Audio/SFX/Footsteps/footstep_stone_sprint_02.wav",
+            "checksum": "72aa17ce0e6c847cce212d5430dbe1d481b86ac710102c936151737feee057fe"
+        },
+        {
+            "path": "Assets/_Project/Audio/SFX/Footsteps/footstep_stone_crouch_01.wav",
+            "checksum": "131c833b48d2714add89a971854cb91ab0e475fae0552dccf9d8f2253d77b710"
+        },
+        {
+            "path": "Assets/_Project/Audio/SFX/Footsteps/footstep_stone_crouch_02.wav",
+            "checksum": "104b62f9761382ab2193b13c5ed4e8e8a36927c4285a9c65b092a9ad9f55a51a"
+        },
+        {
+            "path": "Assets/_Project/Audio/SFX/Footsteps/footstep_stone_takeoff_01.wav",
+            "checksum": "e13f2fcbc94700d2032f7554ce3e81c5aebeb5249378960c34c2bf0d647998c0"
+        },
+        {
+            "path": "Assets/_Project/Audio/SFX/Footsteps/footstep_stone_takeoff_02.wav",
+            "checksum": "0f72d9d027dab9586106fb5daa20b28ef5b808c59b0b9eb45b120510ff4c2561"
+        },
+        {
+            "path": "Assets/_Project/Audio/SFX/Footsteps/footstep_stone_land_01.wav",
+            "checksum": "ad757ef65f8987bc680a344912ed772093bcc75a60105b6d98f6f0e8eeaf00f1"
+        },
+        {
+            "path": "Assets/_Project/Audio/SFX/Footsteps/footstep_stone_land_02.wav",
+            "checksum": "96e282116f35f3c6f75a9455697eb716a2079e63ea718cf18aaf80ca0f0d2f4c"
+        },
+        {
+            "path": "Assets/_Project/Audio/SFX/Footsteps/footstep_metal_walk_01.wav",
+            "checksum": "7e60b9a847e3825b3f78507ce9065fc49107954398240087c576b0a14b77e724"
+        },
+        {
+            "path": "Assets/_Project/Audio/SFX/Footsteps/footstep_metal_walk_02.wav",
+            "checksum": "d8b2dda5472d6b7b8bf155562b2f877af0b44abd3ca6e8700e123f5f6dcfffd2"
+        },
+        {
+            "path": "Assets/_Project/Audio/SFX/Footsteps/footstep_metal_sprint_01.wav",
+            "checksum": "497ae9eca4196a0fc94abc8e5e4af5abed02c14f77d71a0732ca82455df8f09b"
+        },
+        {
+            "path": "Assets/_Project/Audio/SFX/Footsteps/footstep_metal_sprint_02.wav",
+            "checksum": "3660dcbd701a39e0066d59ef24983c2f5bd54a0ec8f01ab337bc761ae80a0d15"
+        },
+        {
+            "path": "Assets/_Project/Audio/SFX/Footsteps/footstep_metal_crouch_01.wav",
+            "checksum": "82d40feffe75c2035e5c581a08151a3e8ded6f36a32025a0a642d5560f58c64e"
+        },
+        {
+            "path": "Assets/_Project/Audio/SFX/Footsteps/footstep_metal_crouch_02.wav",
+            "checksum": "247858dce4c1c7787a5b25b4e05c12bc80753330a9e1ea8d2d2272285c6abb73"
+        },
+        {
+            "path": "Assets/_Project/Audio/SFX/Footsteps/footstep_metal_takeoff_01.wav",
+            "checksum": "76e990c1205adf79cd59ea3eca707c5f8822dc38ccba804a242bc711de681f29"
+        },
+        {
+            "path": "Assets/_Project/Audio/SFX/Footsteps/footstep_metal_takeoff_02.wav",
+            "checksum": "299656d4a8a12b67fff7ff5595033bc0f0564f23fec8672da909fe3295ab862a"
+        },
+        {
+            "path": "Assets/_Project/Audio/SFX/Footsteps/footstep_metal_land_01.wav",
+            "checksum": "cf5783dfdef6e376fe70fac259c4d28b8f7742cdd4cd19ea5d6f992248ad961d"
+        },
+        {
+            "path": "Assets/_Project/Audio/SFX/Footsteps/footstep_metal_land_02.wav",
+            "checksum": "03a4320d9f331ddf6e857e586b12096823dc91c333f3078cf24384c80928c758"
+        },
+        {
+            "path": "Assets/_Project/Audio/SFX/Footsteps/footstep_sand_walk_01.wav",
+            "checksum": "b484c9eb4bcf3ab9819820c11b0d9d41490c54791b9611e0035462f315fde12e"
+        },
+        {
+            "path": "Assets/_Project/Audio/SFX/Footsteps/footstep_sand_walk_02.wav",
+            "checksum": "9b3753674fe830343b715191a63f1b3703cbdffe6a03ec301b0ddc845ac470af"
+        },
+        {
+            "path": "Assets/_Project/Audio/SFX/Footsteps/footstep_sand_sprint_01.wav",
+            "checksum": "16107f7664df83268ddc65b2d1a0c9ad8eac69491a9edfbcd64d271340e69c17"
+        },
+        {
+            "path": "Assets/_Project/Audio/SFX/Footsteps/footstep_sand_sprint_02.wav",
+            "checksum": "72b7f390a73c0a41aa5da207474bdf75c6b74febb096a7736ad1efe979d49689"
+        },
+        {
+            "path": "Assets/_Project/Audio/SFX/Footsteps/footstep_sand_crouch_01.wav",
+            "checksum": "ac4f7c9fee1771f00f33df636379fca01f6869b22f3346e24be95e2a9b1cdd07"
+        },
+        {
+            "path": "Assets/_Project/Audio/SFX/Footsteps/footstep_sand_crouch_02.wav",
+            "checksum": "a230975bcd3c64007f31999cdf7331078ea8e8e10866e10b77180e60c32fb39d"
+        },
+        {
+            "path": "Assets/_Project/Audio/SFX/Footsteps/footstep_sand_takeoff_01.wav",
+            "checksum": "23d684b5bc8c7fdda14a2e3b049df80187e1d6ea46d2e0bce155bef79045de3a"
+        },
+        {
+            "path": "Assets/_Project/Audio/SFX/Footsteps/footstep_sand_takeoff_02.wav",
+            "checksum": "3faaf7915d230eab658dd91e72503a818cb329586682110c2950df610e19b184"
+        },
+        {
+            "path": "Assets/_Project/Audio/SFX/Footsteps/footstep_sand_land_01.wav",
+            "checksum": "ba2539137b5a9426bcc88f16cbd3dcb70021de71300e9b5167757835babe56df"
+        },
+        {
+            "path": "Assets/_Project/Audio/SFX/Footsteps/footstep_sand_land_02.wav",
+            "checksum": "15bba196311c6308892e159bfd45258576015284ebbf3de32128df3d8b6d359f"
+        },
+        {
+            "path": "Assets/_Project/Audio/SFX/Footsteps/footstep_water_walk_01.wav",
+            "checksum": "737956c4c2aa41bb55284c4243fdb9090f96921f48b255328309d00d88aed584"
+        },
+        {
+            "path": "Assets/_Project/Audio/SFX/Footsteps/footstep_water_walk_02.wav",
+            "checksum": "35bc9c9f9759a3b2b422218bbf02df50f9084ff57cf453e793deebfca7d9171d"
+        },
+        {
+            "path": "Assets/_Project/Audio/SFX/Footsteps/footstep_water_sprint_01.wav",
+            "checksum": "dc7257860be2c8b43ac91dc4c98515ff1af92aa434f676beac8db9363781ee49"
+        },
+        {
+            "path": "Assets/_Project/Audio/SFX/Footsteps/footstep_water_sprint_02.wav",
+            "checksum": "948b51a2e26b2586f1870505a52cd6525af7d9f95c5e029b3ad5aef962075a4c"
+        },
+        {
+            "path": "Assets/_Project/Audio/SFX/Footsteps/footstep_water_crouch_01.wav",
+            "checksum": "d00b807a34bdc2ef636587d5fffb426cabe34816f97b55bbd57dee321ef70db3"
+        },
+        {
+            "path": "Assets/_Project/Audio/SFX/Footsteps/footstep_water_crouch_02.wav",
+            "checksum": "b9f00a7a646e56fb8c76f597bbc559062adf35d6224ba4690916689c6a7859a2"
+        },
+        {
+            "path": "Assets/_Project/Audio/SFX/Footsteps/footstep_water_takeoff_01.wav",
+            "checksum": "a655f863cf6442367bb3d6b04cb1fb51c5cfe4553e8e6bad026b8adc36b6d0dd"
+        },
+        {
+            "path": "Assets/_Project/Audio/SFX/Footsteps/footstep_water_takeoff_02.wav",
+            "checksum": "db737309de6a1b93b516af62c93341977222bcaffde6b5b0931387f01e48a489"
+        },
+        {
+            "path": "Assets/_Project/Audio/SFX/Footsteps/footstep_water_land_01.wav",
+            "checksum": "d6b96813be8477d1713ffaaa6835560ef370bba8d2ada9460ea1e22828ebf06f"
+        },
+        {
+            "path": "Assets/_Project/Audio/SFX/Footsteps/footstep_water_land_02.wav",
+            "checksum": "7539087da13e96a0b151e0ded4ac49bdcb79c8747b229d4c9bb46212a1cb7b7a"
+        },
+        {
+            "path": "Assets/_Project/Audio/SFX/Footsteps/footstep_wetstone_walk_01.wav",
+            "checksum": "e946676fbba1f882bb7e55ef25220bcbe9cd49b35e47b97fbc3776d51e54b012"
+        },
+        {
+            "path": "Assets/_Project/Audio/SFX/Footsteps/footstep_wetstone_walk_02.wav",
+            "checksum": "c766dd6e93b73726abd25777248d2c9ad4237f599139081b736d48875c3d4db6"
+        },
+        {
+            "path": "Assets/_Project/Audio/SFX/Footsteps/footstep_wetstone_sprint_01.wav",
+            "checksum": "c3447de0de1f0f63a2af54def5ac7b4f35bc0fa06badfcac0671cb0edb7a3f7c"
+        },
+        {
+            "path": "Assets/_Project/Audio/SFX/Footsteps/footstep_wetstone_sprint_02.wav",
+            "checksum": "2de63f529720ea8c71d75b83f3122fda6d21586c5f39d5f9f0906e8fafec9f2f"
+        },
+        {
+            "path": "Assets/_Project/Audio/SFX/Footsteps/footstep_wetstone_crouch_01.wav",
+            "checksum": "f8c8d481849fe7cae51d18ff54300586577fb13ac6bbe9a49d09f8433394bdc6"
+        },
+        {
+            "path": "Assets/_Project/Audio/SFX/Footsteps/footstep_wetstone_crouch_02.wav",
+            "checksum": "1fb37dc47ac97b50df46e13e86644e882e83bc92f8153f616f5e511ff684662a"
+        },
+        {
+            "path": "Assets/_Project/Audio/SFX/Footsteps/footstep_wetstone_takeoff_01.wav",
+            "checksum": "b318d98833e10d95f93100dfaedc02aeddecf7ff81f18606a689cbf2df735d38"
+        },
+        {
+            "path": "Assets/_Project/Audio/SFX/Footsteps/footstep_wetstone_takeoff_02.wav",
+            "checksum": "d222e3cd002fa4489c58177319a61e39f7a6dfdb9685cd8871341a9131180f08"
+        },
+        {
+            "path": "Assets/_Project/Audio/SFX/Footsteps/footstep_wetstone_land_01.wav",
+            "checksum": "30220742500a4c52164ebd52338273347baa9c28ee924df502504bce213049e2"
+        },
+        {
+            "path": "Assets/_Project/Audio/SFX/Footsteps/footstep_wetstone_land_02.wav",
+            "checksum": "b3ce3cc55fd07d1983b7317df1771927ae205df1fd461724e134aff5f10664fd"
+        },
+        {
+            "path": "Assets/_Project/Audio/SFX/Footsteps/footstep_gravel_walk_01.wav",
+            "checksum": "6b1ae52bf1248d7c5e91f17bf64d2d81608fb5fe267061b167f997c416b770c3"
+        },
+        {
+            "path": "Assets/_Project/Audio/SFX/Footsteps/footstep_gravel_walk_02.wav",
+            "checksum": "9aaee3d691b37afbe00857038c6c93e6922b38bd5bacdcf59bfa1b5af2b1aa7c"
+        },
+        {
+            "path": "Assets/_Project/Audio/SFX/Footsteps/footstep_gravel_sprint_01.wav",
+            "checksum": "436f4ac024ca615605e7b44c556b151e7cffcc937008a015813225c6139027c5"
+        },
+        {
+            "path": "Assets/_Project/Audio/SFX/Footsteps/footstep_gravel_sprint_02.wav",
+            "checksum": "695770cd256c11921c58a739c7fb0015f85494ea2272417bf5712ee5988c726a"
+        },
+        {
+            "path": "Assets/_Project/Audio/SFX/Footsteps/footstep_gravel_crouch_01.wav",
+            "checksum": "2eaec58a464dd3f025495f344baecc93d32a54a4866f65681ce723069e74673f"
+        },
+        {
+            "path": "Assets/_Project/Audio/SFX/Footsteps/footstep_gravel_crouch_02.wav",
+            "checksum": "95cd14fc0ead5ff94ee2fabb4b99aede9286af0a060b5cf4775ca97354389375"
+        },
+        {
+            "path": "Assets/_Project/Audio/SFX/Footsteps/footstep_gravel_takeoff_01.wav",
+            "checksum": "3dfee54683dcdd653271eb7b30a4b1d4d6457288a4753d3692b6626cabf23568"
+        },
+        {
+            "path": "Assets/_Project/Audio/SFX/Footsteps/footstep_gravel_takeoff_02.wav",
+            "checksum": "463c70162a7e069cf1f82f36291495f2c1300922a77bf1dd9e6c33a6fba0aa38"
+        },
+        {
+            "path": "Assets/_Project/Audio/SFX/Footsteps/footstep_gravel_land_01.wav",
+            "checksum": "abb4f6b0caf072c7cdf94d19473775388d6ff3507fb86d0c1be7f1a618e392d0"
+        },
+        {
+            "path": "Assets/_Project/Audio/SFX/Footsteps/footstep_gravel_land_02.wav",
+            "checksum": "480b378e9a4ee6ab13d1191602caeb42ba4b27d636d1d58db6d88fc7c886e681"
+        },
+        {
+            "path": "Assets/_Project/Audio/SFX/Doors/door_open.wav",
+            "checksum": "c4e3e0f0db9056f05cf0982dd55628f70ce7090aa24c32bc573c7c875a6e3372"
+        },
+        {
+            "path": "Assets/_Project/Audio/SFX/Doors/door_close.wav",
+            "checksum": "0d7b60e5e828cadd9cf4382e2c5b7c4b948195bfe2000591f9b0608c4e668a28"
+        },
+        {
+            "path": "Assets/_Project/Audio/SFX/Doors/door_creak_01.wav",
+            "checksum": "9aa03b4ec47b780a2cc007de0775115d7253c3c412bc9f9920bc7e41fae6d1ea"
+        },
+        {
+            "path": "Assets/_Project/Audio/SFX/Doors/door_creak_02.wav",
+            "checksum": "5608275e714ccc3072c9cd3c19fd66843de3fe6bb6aecc002c1711342b7a54dc"
+        },
+        {
+            "path": "Assets/_Project/Audio/SFX/Doors/door_latch.wav",
+            "checksum": "ef3e5be93c7fc88bd289f577f863d06f42f0c6feaa7806946435e6b45c8429b8"
+        },
+        {
+            "path": "Assets/_Project/Audio/SFX/Doors/door_rattle.wav",
+            "checksum": "128a5048583806febe53d17aa1f1afa31ae3f12a8c0ee93a4522772179e31a3e"
+        },
+        {
+            "path": "Assets/_Project/Audio/SFX/Doors/door_cellar.wav",
+            "checksum": "29011c75f7daa674e4c5b3184057be3e76017c7e7ae61455e1e58a967f376180"
+        },
+        {
+            "path": "Assets/_Project/Audio/SFX/Doors/door_shelf.wav",
+            "checksum": "c1b518c65661f6bc74ba718113f563efa4440292d0449c8e8cf10435fadc295b"
+        },
+        {
+            "path": "Assets/_Project/Audio/SFX/Doors/door_slam.wav",
+            "checksum": "6a58f1e40027c4c8f234283b52d6acd87cc83f1d44d8e11991722a15d4ad5341"
+        },
+        {
+            "path": "Assets/_Project/Audio/SFX/Items/item_key_pickup.wav",
+            "checksum": "ad8c05c6d0d8e72ff7b2da0b2fc05a55ed0320899b905558f5e56e7a464e5401"
+        },
+        {
+            "path": "Assets/_Project/Audio/SFX/Items/item_key_drop.wav",
+            "checksum": "e8f45962eca182ac3a8f9e7b9388dab163aaac4b05f0073275cf3cdbb22d769b"
+        },
+        {
+            "path": "Assets/_Project/Audio/SFX/Items/item_can_pickup.wav",
+            "checksum": "914724aef3c35602dac82bcf3c6f08d1c07290528b845f0c6ff99c6a75a264e4"
+        },
+        {
+            "path": "Assets/_Project/Audio/SFX/Items/item_can_drop.wav",
+            "checksum": "cb2de7f4a97cca1b40d8bcf594b88be7bf350302dd7d374f56c1cb6b03927722"
+        },
+        {
+            "path": "Assets/_Project/Audio/SFX/Items/item_page_pickup.wav",
+            "checksum": "311a6e642435f8403fa72c7d2a0ce716b0f2544aa7c340efe765508a5585f6ea"
+        },
+        {
+            "path": "Assets/_Project/Audio/SFX/Items/item_page_drop.wav",
+            "checksum": "0d2f3a5b6f77d427e9ffca1009248e40492d621b0a7a061c48d8833ab9e2bc1d"
+        },
+        {
+            "path": "Assets/_Project/Audio/SFX/Items/item_ledger_pickup.wav",
+            "checksum": "6b05861922cf1856e32ab71e5d35b796dafdcb9cde2d460070351455d7249440"
+        },
+        {
+            "path": "Assets/_Project/Audio/SFX/Items/item_ledger_drop.wav",
+            "checksum": "1b619cbacd49d978770934c235529ace75b71bb52d638af799a7b985b553ade2"
+        },
+        {
+            "path": "Assets/_Project/Audio/SFX/Devices/device_radio.wav",
+            "checksum": "57e55337a0ac1a2b12ff3458691c323b436ececca98a93ccc4ff15a94a711bad"
+        },
+        {
+            "path": "Assets/_Project/Audio/SFX/Devices/device_dial.wav",
+            "checksum": "9f713420dee03a8f7c46bf9aea3c806b44c04266a7d24db13446fad7db612eba"
+        },
+        {
+            "path": "Assets/_Project/Audio/SFX/Devices/device_generator_sputter.wav",
+            "checksum": "6d283caf5082eb4ebccff8a906cabd3655681445692dcb6b48c80938c5cb1cec"
+        },
+        {
+            "path": "Assets/_Project/Audio/SFX/Devices/device_generator_death.wav",
+            "checksum": "08a6c5f9be9540964bbcaee7c6db826dc7b0eb6e5bcb16837a979206a8e48d68"
+        },
+        {
+            "path": "Assets/_Project/Audio/SFX/Devices/device_ignite.wav",
+            "checksum": "2fa19a4d71a26e22da6099e3ccd1e839d1882e6ec21da279691d3c43fc4bd390"
+        },
+        {
+            "path": "Assets/_Project/Audio/SFX/Devices/device_pour.wav",
+            "checksum": "36dd05507a4c0e8a9634d9f6b53199da157cf3d3944bbf1b28d32df8847834e7"
+        },
+        {
+            "path": "Assets/_Project/Audio/SFX/Devices/device_reels.wav",
+            "checksum": "de44737c40a8c3e83f8313d06dcb5fa15df59a37849fbb64dda71aac1192fa9d"
+        },
+        {
+            "path": "Assets/_Project/Audio/SFX/Devices/device_hiss.wav",
+            "checksum": "75c7ac3b3bb6cf29e266bf67fea2fef689fd5a7bb426c1d9c5908da5076d4ad6"
+        },
+        {
+            "path": "Assets/_Project/Audio/SFX/Devices/device_generator_hum.wav",
+            "checksum": "de981ad22d92589642e3bf4ab672c6850aaa684af9a05d36149621082451cfb2"
+        },
+        {
+            "path": "Assets/_Project/Audio/SFX/Devices/device_crank_gear.wav",
+            "checksum": "6acf6137ba5a5b4807c858c2926943baf7dcd38d23e60d0b87cf0ebc5ffae199"
+        },
+        {
+            "path": "Assets/_Project/Audio/SFX/Devices/device_crank_chain.wav",
+            "checksum": "5ce855ef918340082880ded4820a0c88be645f78e88e2353b7a59d162185f374"
+        },
+        {
+            "path": "Assets/_Project/Audio/SFX/Devices/device_glass.wav",
+            "checksum": "32710b29c0a61bd1c166b4cf58a63a2b2d5235bbf04d8312d8aad3417ea7cafc"
+        },
+        {
+            "path": "Assets/_Project/Audio/SFX/Devices/device_mechanism.wav",
+            "checksum": "e54d5d1ae9545e949de69d1ff98694d18a28b86de3ce8bd8c1b3cb5f448de362"
+        },
+        {
+            "path": "Assets/_Project/Audio/SFX/Devices/device_steam.wav",
+            "checksum": "11d622b297a61253883deb98b9038eb8578ff9caf6a714ba7ac8cfd9f613883f"
+        },
+        {
+            "path": "Assets/_Project/Audio/SFX/Devices/device_stove.wav",
+            "checksum": "f7ff31728b6f928486304ce4fcb33ce9c67ba5b79f6c57ad0da4467a058171ce"
+        },
+        {
+            "path": "Assets/_Project/Audio/SFX/Devices/device_lantern_chain.wav",
+            "checksum": "8acdbe4a323663cf99cad2092a2eea629676a41b555169715b53936ec99bee5f"
+        },
+        {
+            "path": "Assets/_Project/Audio/SFX/Devices/movement_breath.wav",
+            "checksum": "983a985a245f31cd856b051bfe6a9166d08131fc130bc52199fa07ca6e21c28b"
+        },
+        {
+            "path": "Assets/_Project/Audio/SFX/Devices/movement_heart.wav",
+            "checksum": "2a1eced3ca1fff54a7297684306f73e88020bd8561557195b3c0a4f910ff38fb"
+        },
+        {
+            "path": "Assets/_Project/Audio/SFX/Creatures/crane_rumble.wav",
+            "checksum": "c08d8ac53eb49d5c1a58d143807aed94c8bd4823bde10dd56fffa1bb096ac821"
+        },
+        {
+            "path": "Assets/_Project/Audio/SFX/Creatures/crane_drip.wav",
+            "checksum": "e36ba9fe9a97d3dd7f7cd354ad2402de2de3d3c8b5aaee5ad9a05acd3afe600b"
+        },
+        {
+            "path": "Assets/_Project/Audio/SFX/Creatures/drowned_shuffle.wav",
+            "checksum": "f78515b31c9a1edb915ae1142a7cfe36ba983529fd3425e8da138e6216bb49d4"
+        },
+        {
+            "path": "Assets/_Project/Audio/SFX/Creatures/drowned_knock.wav",
+            "checksum": "0b18bba768583c54b004e2394be740b722a87ee9a0a9497118ab9c8457b28b6b"
+        },
+        {
+            "path": "Assets/_Project/Audio/Ambience/ambience_shore.wav",
+            "checksum": "729fe8a75efe662438195aa46aa38901371883a849b4c2af1061c2aba1aa0659"
+        },
+        {
+            "path": "Assets/_Project/Audio/Ambience/ambience_wind.wav",
+            "checksum": "4babf98dfb73f23b95c7491f48ff58b5b7e80ab8787fe86c5ebb5eaa9623e53c"
+        },
+        {
+            "path": "Assets/_Project/Audio/Ambience/ambience_rain_in.wav",
+            "checksum": "48946c952f9e452b55498b2a80b2bbda842ca42197a22dd956162904b91a9870"
+        },
+        {
+            "path": "Assets/_Project/Audio/Ambience/ambience_tower_wind.wav",
+            "checksum": "0634613c28161c638417ac8befce63d4a416128da9c69e6f6f49180830438bf2"
+        },
+        {
+            "path": "Assets/_Project/Audio/Ambience/ambience_cellar_drip.wav",
+            "checksum": "4df4f2efadca27771b406c091dcf7617c06eacca2e01c565bf5cfd6e4bfad97b"
+        },
+        {
+            "path": "Assets/_Project/Audio/Ambience/ambience_cellar_pipe.wav",
+            "checksum": "28b009e517c9c176cd8dd2c1d8ca7977dfa6ebdcbe0d5ae35fc934d6ba5d57d1"
+        },
+        {
+            "path": "Assets/_Project/Audio/Ambience/ambience_wood_groan.wav",
+            "checksum": "235972fe4078491e7ef3ee77fe6613d6878ccd1c8efb54a8d02421b4e6f1ba95"
+        },
+        {
+            "path": "Assets/_Project/Audio/Ambience/ambience_stair_creak.wav",
+            "checksum": "b86e6ba995253e1b91461dc1796597e39926d3b876d579a2aabe5678b3c935ea"
+        },
+        {
+            "path": "Assets/_Project/Audio/Ambience/ambience_drone.wav",
+            "checksum": "3e166ccdd174e3ad93dcefc1c831a11e3d4bc3e25d1c770ec12e892b7696a883"
+        },
+        {
+            "path": "Assets/_Project/Audio/Ambience/ambience_gulls.wav",
+            "checksum": "d16c2e6ae0b6ee23f48628e5b0c81cbca9e1d8b15a209f10bf121ca06d5cae16"
+        },
+        {
+            "path": "Assets/_Project/Audio/Ambience/ambience_buoy.wav",
+            "checksum": "c3e8941967c08d1eb4b79b121858d7bc5f01348651d24356dc7f1fafed9cad9b"
+        },
+        {
+            "path": "Assets/_Project/Audio/Ambience/ambience_birds.wav",
+            "checksum": "a9ea9e54dbec2ac1f550011397984bb235d55cbc20355cb08beded7feac42ddf"
+        },
+        {
+            "path": "Assets/_Project/Audio/Ambience/ambience_calm.wav",
+            "checksum": "31a6762a18815612d25125e789db09383ef88a48c9287cdb3faf3d71ead89534"
+        },
+        {
+            "path": "Assets/_Project/Audio/Ambience/ambience_thunder_in.wav",
+            "checksum": "0eb90f2050669a278655a619eab4cb42d640b26d8953770a4bf82ac669af5186"
+        },
+        {
+            "path": "Assets/_Project/Audio/Ambience/ambience_thunder_out.wav",
+            "checksum": "c721518db30a443256183251ce2911f051aabdd52a26b2a238ceee9486a6a6f3"
+        },
+        {
+            "path": "Assets/_Project/Audio/SFX/UI/ui_page.wav",
+            "checksum": "8b8d354fd6a9e032b83e92b39109d5235d60137df469493cf3cc0d9f5085afd1"
+        },
+        {
+            "path": "Assets/_Project/Audio/SFX/UI/ui_toast.wav",
+            "checksum": "5aab5837c2e9fe49c04182952146bb38023b252efa4b6bdd8d48de00191d02f1"
+        },
+        {
+            "path": "Assets/_Project/Audio/SFX/UI/ui_checkpoint.wav",
+            "checksum": "5dfad8d8d7766cc1f9df3117582adcaa374e6693845b3755f361481837016dce"
+        },
+        {
+            "path": "Assets/_Project/Audio/Music/music_A2-B02.wav",
+            "checksum": "4aa6e3f8f9de986dc79c326a5449270873f92df262779619da8c42f0b4081a58"
+        },
+        {
+            "path": "Assets/_Project/Audio/Music/music_A3-B02.wav",
+            "checksum": "c96f2f487ab146f0a73a79344e9936830de019628c0a142f9781770bbae59273"
+        },
+        {
+            "path": "Assets/_Project/Audio/Music/music_A3-B06.wav",
+            "checksum": "b1a92da183685d5ba5b7cf6f102899a74dc897233dd8a373df7e6f19a2395fe7"
+        },
+        {
+            "path": "Assets/_Project/Audio/Music/music_A4-B03.wav",
+            "checksum": "92bc86268b6c689230b300a30c2507054943dcaab14a1b190a44e2382ea57b3d"
+        },
+        {
+            "path": "Assets/_Project/Audio/Music/music_A4-B05.wav",
+            "checksum": "088ce3ed5194c767b8c82d8ad8c27aa7b6969734deba293cd18beb74377d9e18"
+        },
+        {
+            "path": "Assets/_Project/Audio/Music/music_A5-B03.wav",
+            "checksum": "630f3467cc3ff86a907779cb1001cd1f439fba7eec63229a2ed5be9db800df15"
+        },
+        {
+            "path": "Assets/_Project/Audio/Music/music_A5-B04.wav",
+            "checksum": "03a29ce94703ac73272165e34a075e1f2ed57ae49eabe91e57bdafb5505df455"
+        },
+        {
+            "path": "Assets/_Project/Audio/Music/music_A5-B06.wav",
+            "checksum": "3030258e4b9aa2939255e6f6a48d017d5c436f0d6207afd1cad09058910fcd05"
+        },
+        {
+            "path": "Assets/_Project/Audio/Music/music_tension.wav",
+            "checksum": "a1f8822e22ab0a1ca5c506f4bea9df8529abe48cd1cb8552d051ddd075c2f05f"
+        },
+        {
+            "path": "Assets/_Project/Audio/Ambience/ambience_roof_drip.wav",
+            "checksum": "0b1067c370c1529e30166eae511c9a796b3943a5269cc59f1d287e0bb9272eec"
+        }
+    ]
+}

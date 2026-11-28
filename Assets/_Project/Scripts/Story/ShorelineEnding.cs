@@ -29,6 +29,7 @@ namespace TheLightHouse
                 craneAudioSource.playOnAwake = false;
             }
 
+            SpatialAudio.Route(craneAudioSource,"Voice","Shanty",true);
             if (!farewellClip) farewellClip = LoadAudio("Voice_Crane_ShorelineFarewell.wav");
 
             if (lullaby)

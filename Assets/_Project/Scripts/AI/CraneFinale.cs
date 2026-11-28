@@ -18,10 +18,7 @@ namespace TheLightHouse
             source = GetComponent<AudioSource>();
             if (source)
             {
-                source.spatialBlend = 1f;
-                source.minDistance = 3f;
-                source.maxDistance = 30f;
-                source.rolloffMode = AudioRolloffMode.Logarithmic;
+                SpatialAudio.Route(source,"Voice","Shanty",true);
             }
             if (!lullabyHum)
             {
@@ -35,7 +32,7 @@ namespace TheLightHouse
         }
         void OnEnable(){GameEvents.StoryBeatTriggered+=Beat;GameEvents.LampStateChanged+=Lamp;}
         void OnDisable(){GameEvents.StoryBeatTriggered-=Beat;GameEvents.LampStateChanged-=Lamp;}
-        void Beat(StoryBeatTriggeredEvent e){if(e.Id=="A5-B02")Activate();if(e.Id=="A5-B04")active=false;}
+        void Beat(StoryBeatTriggeredEvent e){if(e.Id=="A5-B02")Activate();if(e.Id=="A5-B04"){active=false;if(source&&source.clip==lullabyHum)source.Stop();}}
         void Activate()
         {
             // Finale payoff for CraneHerding and PostRevealMode: Crane now uses that protective intent openly.

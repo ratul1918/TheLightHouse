@@ -422,6 +422,27 @@ namespace TheLightHouse.Editor
             coneObj.transform.localRotation = Quaternion.identity;
             coneObj.AddComponent<MeshFilter>().sharedMesh = coneMesh;
             coneObj.AddComponent<MeshRenderer>().sharedMaterial = matBeam;
+            BindBeaconToLamp(scene, headRoot.transform);
+        }
+
+        public static void BindBeaconToLamp(Scene scene, Transform head)
+        {
+            LampController lamp = null;
+            foreach (var root in scene.GetRootGameObjects())
+            {
+                lamp = root.GetComponentInChildren<LampController>();
+                if (lamp) break;
+            }
+
+            if (!lamp) return;
+            var sweep = head.Find("Lighthouse Beacon Pivot").GetComponent<VolumetricSweepLight>();
+            var spot = sweep.transform.Find("Beacon Sweeping Spotlight");
+            var serialized = new SerializedObject(sweep);
+            serialized.FindProperty("lamp").objectReferenceValue = lamp;
+            serialized.FindProperty("radiantLight").objectReferenceValue = head.Find("Beacon Core Radiant Light").GetComponent<Light>();
+            serialized.FindProperty("spotlight").objectReferenceValue = spot.GetComponent<Light>();
+            serialized.FindProperty("beam").objectReferenceValue = spot.GetComponentInChildren<MeshRenderer>();
+            serialized.ApplyModifiedPropertiesWithoutUndo();
         }
 
         private static void CreateStrut(string name, Vector3 start, Vector3 end, float diameter, Material mat, Transform parent)

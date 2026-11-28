@@ -29,6 +29,8 @@ namespace TheLightHouse
         public float sfxVolume = 1f;
         public float dialogueVolume = 1f;
         public float voiceVolume = 1f;
+        public float radioVolume = 1f;
+        public float uiVolume = 1f;
         public float footstepsVolume = 0.85f;
         public float horrorVolume = 1f;
 
@@ -50,6 +52,28 @@ namespace TheLightHouse
 
         // Controls
         public string inputBindingOverrides = "";
+
+        internal static GameOptionsData Parse(string json)
+        {
+            var options = new GameOptionsData();
+            if (!string.IsNullOrWhiteSpace(json)) JsonUtility.FromJsonOverwrite(json, options);
+            return options;
+        }
+
+        internal void CopyAudioFrom(GameOptionsData source)
+        {
+            masterVolume = source.masterVolume;
+            volume = source.volume;
+            voiceVolume = source.voiceVolume;
+            dialogueVolume = source.dialogueVolume;
+            radioVolume = source.radioVolume;
+            sfxVolume = source.sfxVolume;
+            ambienceVolume = source.ambienceVolume;
+            musicVolume = source.musicVolume;
+            uiVolume = source.uiVolume;
+            footstepsVolume = source.footstepsVolume;
+            horrorVolume = source.horrorVolume;
+        }
     }
     [Serializable] public sealed class GameSaveData
     {
@@ -306,6 +330,11 @@ namespace TheLightHouse
                 string text = File.ReadAllText(path);
                 if (string.IsNullOrWhiteSpace(text)) return false;
                 result = JsonUtility.FromJson<GameSaveData>(text);
+                if (result?.options != null)
+                {
+                    if (!text.Contains("\"radioVolume\"", StringComparison.Ordinal)) result.options.radioVolume = 1f;
+                    if (!text.Contains("\"uiVolume\"", StringComparison.Ordinal)) result.options.uiVolume = 1f;
+                }
                 return result != null && !string.IsNullOrEmpty(result.act);
             }
             catch (Exception ex)
@@ -373,7 +402,7 @@ namespace TheLightHouse
             data.items = JsonUtility.FromJson<StringList>(remote.itemsJson)?.values ?? new List<string>();
             data.pages = JsonUtility.FromJson<StringList>(remote.pagesJson)?.values ?? new List<string>();
             data.flags = JsonUtility.FromJson<StringList>(remote.flagsJson)?.values ?? new List<string>();
-            data.options = JsonUtility.FromJson<GameOptionsData>(remote.optionsJson) ?? new GameOptionsData();
+            data.options = GameOptionsData.Parse(remote.optionsJson);
             items = new(data.items);
             pages = new(data.pages);
             flags = new(data.flags);
@@ -392,8 +421,15 @@ namespace TheLightHouse
             try { if (File.Exists(fallbackPath)) File.Delete(fallbackPath); } catch {}
         }
         [Serializable] sealed class StringList { public List<string> values; }
-        public void NewGame(){var currentOptions=data.options;data=new GameSaveData{options=currentOptions??new GameOptionsData()};items.Clear();pages.Clear();flags.Clear();Save();}
+        public void NewGame(){var currentOptions=GameSettingsManager.Instance?GameSettingsManager.Instance.CurrentOptions:data.options;data=new GameSaveData{options=currentOptions??new GameOptionsData()};items.Clear();pages.Clear();flags.Clear();Save();}
         public void SetOptions(GameOptionsData value){data.options=value??new GameOptionsData();Save();}
+        public void SetAudioOptions(GameOptionsData source)
+        {
+            data.options ??= new GameOptionsData();
+            data.options.CopyAudioFrom(source);
+            if (HasSlotSave(currentSlot)) Save();
+        }
+
         public void RestoreSceneState()
         {
             var inventory=FindAnyObjectByType<Inventory>();inventory?.Restore(items);
@@ -401,7 +437,9 @@ namespace TheLightHouse
             var health=FindAnyObjectByType<PlayerHealthState>();if(health&&data.checkpoint!=Vector3.zero)health.SetCheckpoint(data.checkpoint);
             var controller=FindAnyObjectByType<FirstPersonController>();controller?.ApplyOptions(data.options.sensitivity,data.options.disableBobAndFov);
             var accessibility=FindAnyObjectByType<AccessibilityOptions>();accessibility?.SetReduced(data.options.reducedStorm);
-            AudioListener.volume=data.options.volume;
+            var audioSettings = GameSettingsManager.Instance;
+            if (audioSettings) audioSettings.RestoreAudioOptions(data.options);
+            else GameSettingsManager.ApplyAudio(data.options);
             if(UnityEngine.Rendering.GraphicsSettings.currentRenderPipeline is UnityEngine.Rendering.Universal.UniversalRenderPipelineAsset pipeline)pipeline.renderScale=Mathf.Clamp(data.options.renderScale,.7f,1f);
         }
     }

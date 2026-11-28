@@ -35,13 +35,19 @@ namespace TheLightHouse
 
             source.loop = true;
             source.clip = loopingGreeting;
-            source.spatialBlend = 1f;
+            SpatialAudio.Route(source,"Radio","World");
         }
-        void Start(){if(loopingGreeting)source.Play();nextRepeat=Time.time;}
+        void RecorderLoops(float gain)
+        {
+            if (!SpatialAudio.Instance) return;
+            SpatialAudio.Instance.Loop("device.reels", this, transform.position, gain);
+            SpatialAudio.Instance.Loop("device.hiss", this, transform.position, gain * .5f);
+        }
+        void Start(){RecorderLoops(.35f);if(loopingGreeting)source.Play();nextRepeat=Time.time;}
         void Update(){if(revealed||Time.time<nextRepeat)return;nextRepeat=Time.time+repeatInterval;GameEvents.RequestDialogue(new("Marta (recording)","Daniel Hale. You made good time."));GameEvents.RaiseNoiseEmitted(new(transform.position,radioNoise,gameObject));}
         public void Interact()
         {
-            if(held||revealed)return;held=true;revealed=true;source.Stop();
+            if(held||revealed)return;held=true;revealed=true;source.Stop();RecorderLoops(0f);
             GameEvents.RequestDialogue(new("Marta (recording)","Daniel Hale. You made good time."));
             GameEvents.RequestDialogue(new("Daniel","The exact same line. It was recorded."));
             GameEvents.RaiseStorySignal("marta-recording");GameEvents.RaiseObjectiveChanged("Read the harbor ledger");

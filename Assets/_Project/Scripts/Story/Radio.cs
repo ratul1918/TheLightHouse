@@ -26,10 +26,7 @@ namespace TheLightHouse
         {
             if (!audioSource) audioSource = GetComponent<AudioSource>();
             if (!audioSource) audioSource = gameObject.AddComponent<AudioSource>();
-            audioSource.spatialBlend = 1.0f; // 3D spatial sound placed on the radio cabinet speaker
-            audioSource.minDistance = 1.5f;
-            audioSource.maxDistance = 14.0f;
-            audioSource.rolloffMode = AudioRolloffMode.Logarithmic;
+            SpatialAudio.Route(audioSource, "Radio", "World");
             audioSource.playOnAwake = false;
 
             if (!martaVoiceLine)
@@ -65,6 +62,7 @@ namespace TheLightHouse
         {
             if (held || !available) return;
             held = true;
+            GameEvents.RaiseAudioCue(new("device.radio",transform.position,.65f));
             GameEvents.RaiseStorySignal("radio");
 
             if (index == 0)

@@ -61,6 +61,9 @@ namespace TheLightHouse
         [SerializeField] private AudioClip stairFootsteps;
         [SerializeField] private AudioClip dragFootstepClip;
         private AudioSource audioSource;
+        [SerializeField] Vector4 stepCadence = new(1.25f, 1f, .72f, 1.5f);
+        [SerializeField, Range(0f, 1f)] float creatureBreathGain = .42f;
+        [SerializeField, Range(0f, 1f)] float rumbleGain = .35f;
         private float nextDragStepTime;
         private bool stairWarned;
         private float resumeClimbAt;
@@ -111,10 +114,7 @@ namespace TheLightHouse
 
             audioSource = GetComponent<AudioSource>();
             if (!audioSource) audioSource = gameObject.AddComponent<AudioSource>();
-            audioSource.spatialBlend = 1.0f;
-            audioSource.minDistance = 2.0f;
-            audioSource.maxDistance = 25.0f;
-            audioSource.rolloffMode = AudioRolloffMode.Logarithmic;
+            SpatialAudio.Route(audioSource,"Voice","Shanty",true);
             audioSource.playOnAwake = false;
 
             if (!dragFootstepClip)
@@ -172,6 +172,16 @@ namespace TheLightHouse
             GameEvents.FlashlightToggled -= OnFlashlightToggled;
         }
 
+        void UpdatePresenceAudio(float gain)
+        {
+            var audio = SpatialAudio.Instance;
+            if (!audio) return;
+            audio.Loop("crane.breath", this, transform.position + Vector3.up, gain);
+            float distance = player ? Vector3.Distance(player.transform.position, transform.position) : closePresenceRadius;
+            float proximity = 1f - Mathf.Clamp01(distance / Mathf.Max(.01f, closePresenceRadius));
+            audio.Loop("crane.rumble", this, transform.position, gain > 0f ? proximity * rumbleGain : 0f);
+        }
+
         private void OnFlashlightToggled(bool isOn)
         {
             isPlayerTorchOn = isOn;
@@ -181,17 +191,28 @@ namespace TheLightHouse
 
         private void Update()
         {
-            if(stormComplete)return;
+            if(stormComplete)
+            {
+                UpdatePresenceAudio(0f);
+                return;
+            }
+            UpdatePresenceAudio(creatureBreathGain);
             CheckVisualLightDetection();
 
             // 3D dragging footsteps while moving
             if (agent && agent.isOnNavMesh && agent.velocity.sqrMagnitude > 0.08f && Time.time >= nextDragStepTime)
             {
-                nextDragStepTime = Time.time + (agent.speed > 2.2f ? 0.8f : 1.25f);
-                if (dragFootstepClip && audioSource)
+                nextDragStepTime = Time.time + (currentState switch
                 {
-                    audioSource.PlayOneShot(dragFootstepClip, 0.65f);
-                }
+                    StalkerState.Hunt => stepCadence.z,
+                    StalkerState.Investigate or StalkerState.Climb => stepCadence.y,
+                    StalkerState.Retreat => stepCadence.w,
+                    _ => stepCadence.x
+                });
+                if (SpatialAudio.Instance && SpatialAudio.Instance.HasClip("crane.drag"))
+                    GameEvents.RaiseAudioCue(new("crane.drag",transform.position,.65f));
+                else if (dragFootstepClip && audioSource) audioSource.PlayOneShot(dragFootstepClip,.65f);
+                GameEvents.RaiseAudioCue(new("crane.drip",transform.position,.2f));
             }
             if(postRevealMode&&currentState==StalkerState.Retreat&&Time.time>=retreatUntil){ResetPatrol();return;}
             if(postRevealMode&&player&&!hummed&&Vector3.Distance(transform.position,player.transform.position)<= (actFourSettings?actFourSettings.lullabyRange:9f))
@@ -206,7 +227,9 @@ namespace TheLightHouse
                     stairWarned=true;resumeClimbAt=Time.time+stormSettings.stairPause;
                     if(agent.isOnNavMesh)agent.isStopped=true;
                     GameEvents.RequestDialogue(new("","(heavy footsteps on the stairs)"));
-                    if(stairFootsteps&&TryGetComponent<AudioSource>(out var audio))audio.PlayOneShot(stairFootsteps);
+                    if (SpatialAudio.Instance && SpatialAudio.Instance.HasClip("crane.stairs"))
+                        GameEvents.RaiseAudioCue(new("crane.stairs",transform.position,.8f));
+                    else if(stairFootsteps&&TryGetComponent<AudioSource>(out var audio))audio.PlayOneShot(stairFootsteps);
                     GameEvents.RaiseNoiseEmitted(new(transform.position,6f,gameObject));
                     GameEvents.RaiseStorySignal("stalker-stairs");
                 }

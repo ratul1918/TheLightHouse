@@ -365,3 +365,12 @@ No changes were made to the NoiseEmitted payload or existing 2/6/12 m movement b
 DoorStateChanged retains its payload and existing `tower-front-door` ID. `tower-seaward-door` identifies the separate east lighthouse entrance; `Keeper House Front Door` retains the house entrance ID. Doors continue to emit NoiseEmitted through NoiseEmitter. Door colliders move with leaves so Closed blocks traversal and Open clears the doorway. No additional arrival or departure events are introduced.
 
 Interaction raycasts ignore colliders belonging to the player, including when looking down at a handle. The closest remaining solid hit still occludes interaction; doors behind walls cannot be used.
+
+## Audio presentation
+
+- `AudioCueRequested: Action<AudioCueEvent>` carries a catalog ID, world position, linear gain and pitch. Gameplay owners publish it when an interaction succeeds. Audio never emits gameplay noise in response.
+- `AudioSubmersionChanged: Action<bool>` selects the underwater mix when a sequence submerges or resurfaces the listener.
+- Footsteps use the same final surface-adjusted radius for NoiseEmitter and audio. Audio maps this radius to linear source gain using the serialized reference radius. Clip selection and pitch do not modify the radius. Small gain variation is applied to both outputs together.
+- Room volumes continue to publish `RoomEntered` on entry. Acoustics reads the same volumes to resolve overlaps and detect exits. Audio room changes, reading, hiding, storm, finale and dawn only affect presentation. Thunder audio selects an indoor or outdoor clip when the travelled sound arrives. NoiseMasking retains its existing trigger and timing.
+- `DrownedPressureChanged: Action<float>` reports normalized presentation pressure from DrownedManager. `StormAudioChanged: Action<Transform,float>` reports the active storm owner and its normalized effective rain/wind intensity.
+- `LightningAudioRequested: Action<float>` carries audio travel time in seconds at the flash. The indoor or outdoor thunder cue is chosen after that delay. The existing `Thunder` event retains its timing for gameplay masking.

@@ -99,3 +99,17 @@ meshes 0.02 m below the floor underside and reproduce exactly the same holes.
 The lantern landing and balcony must meet edge-to-edge, without duplicate
 coplanar faces. Inner stair rails and well guards have continuous handrails.
 The repair is repeatable and runs after the existing tower authoring pass.
+
+## Hidden room entrance and workbench
+
+In Acts 4 and 5 the sliding barrel rack covers the arched doorway at the end of
+the cellar corridor. It slides sideways outside the arch and leaves the central
+walking route clear when open. The recorder and harbor ledger sit on the back
+workbench, with one interactable for each prop. The recorder loops Marta's
+greeting until the player stops it. Both props can be inspected from the clear
+floor in front of the bench.
+
+## Exterior beacon
+
+The exterior crown's sweeping beam and radiant light follow the lamp in the
+same scene. Both are dark while the lamp is unlit or extinguished.

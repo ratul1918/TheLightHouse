@@ -15,6 +15,7 @@ namespace TheLightHouse
         bool everSeen;
         public bool Seen { get; private set; }
         public bool HasBeenSeen=>everSeen;
+        public Vector3 ShorePosition => path != null && path.Length > 0 ? path[0] : transform.position;
         public bool AtDoor=>path!=null&&step>=path.Length-1;
         void Awake(){if(!lodGroup)lodGroup=GetComponent<LODGroup>();if(!fullDetailRenderer)fullDetailRenderer=GetComponentInChildren<Renderer>();}
         public void SetFullDetail(bool fullDetail)

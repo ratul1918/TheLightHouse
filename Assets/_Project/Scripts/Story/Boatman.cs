@@ -31,10 +31,7 @@ namespace TheLightHouse
             if (Time.timeScale <= 0f) Time.timeScale = 1.0f;
             if (!audioSource) audioSource = GetComponent<AudioSource>();
             if (!audioSource) audioSource = gameObject.AddComponent<AudioSource>();
-            audioSource.spatialBlend = 1.0f; // 3D spatial audio at the dock
-            audioSource.minDistance = 2.0f;
-            audioSource.maxDistance = 18.0f;
-            audioSource.rolloffMode = AudioRolloffMode.Logarithmic;
+            SpatialAudio.Route(audioSource,"Voice","World");
             audioSource.playOnAwake = false;
 
             if (!player) player = FindAnyObjectByType<FirstPersonController>();

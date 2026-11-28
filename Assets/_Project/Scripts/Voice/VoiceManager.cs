@@ -27,9 +27,6 @@ namespace TheLightHouse.Voice
         [SerializeField] private List<VoiceSpeaker> speakerConfigs = new();
 
         [Header("Ducking Configuration")]
-        [SerializeField] private string ambienceVolumeParam = "AmbienceVolume";
-        [SerializeField] private string sfxVolumeParam = "SfxVolume";
-        [SerializeField] private string musicVolumeParam = "MusicVolume";
         [SerializeField] private float duckingDb = -4.0f;
         [SerializeField] private float duckAttackSeconds = 0.045f;
         [SerializeField] private float duckReleaseSeconds = 0.350f;
@@ -77,11 +74,13 @@ namespace TheLightHouse.Voice
             GameEvents.PlayerHidden -= OnPlayerHidden;
             GameEvents.CrankActiveChanged -= OnCrankActiveChanged;
 
-            if (Instance == this) Instance = null;
+            bool ownsVoice = Instance == this;
+            if (ownsVoice) Instance = null;
             StopAllCoroutines();
             if (currentVoiceSource && currentVoiceSource.isPlaying) currentVoiceSource.Stop();
             currentPriority = 0;
             _currentActiveLine = null;
+            if (ownsVoice) ApplyDuck(0f);
         }
 
         private void EnsureVoiceSource()
@@ -101,6 +100,7 @@ namespace TheLightHouse.Voice
             currentVoiceSource.minDistance = 1.5f;
             currentVoiceSource.maxDistance = 18.0f;
             currentVoiceSource.priority = 10; // High audio priority
+            SpatialAudio.Route(currentVoiceSource,"Voice","Screen");
             if (voiceGroup) currentVoiceSource.outputAudioMixerGroup = voiceGroup;
         }
 
@@ -174,10 +174,7 @@ namespace TheLightHouse.Voice
             if (line.SpatialMode == SpatialMode.ThreeDimensional && emitter != null)
             {
                 currentVoiceSource.transform.position = emitter.position;
-                currentVoiceSource.spatialBlend = 1.0f;
-                currentVoiceSource.minDistance = 1.5f;
-                currentVoiceSource.maxDistance = 18.0f;
-                currentVoiceSource.rolloffMode = AudioRolloffMode.Logarithmic;
+                SpatialAudio.Route(currentVoiceSource,"Voice","Shanty",line.Speaker == SpeakerId.ThomasCrane);
             }
             else
             {
@@ -189,13 +186,14 @@ namespace TheLightHouse.Voice
             VoiceSpeaker speakerCfg = GetSpeakerConfig(line.Speaker);
             if (line.AudioType == VoiceAudioType.Radio || line.AudioType == VoiceAudioType.Tape)
             {
-                currentVoiceSource.outputAudioMixerGroup = radioGroup ? radioGroup : voiceGroup;
+                if (radioGroup) currentVoiceSource.outputAudioMixerGroup = radioGroup;
+                else SpatialAudio.Route(currentVoiceSource,"Radio",currentVoiceSource.spatialBlend > 0f ? "Shanty" : "Screen");
             }
             else if (speakerCfg && speakerCfg.OutputGroup)
             {
                 currentVoiceSource.outputAudioMixerGroup = speakerCfg.OutputGroup;
             }
-            else
+            else if (voiceGroup)
             {
                 currentVoiceSource.outputAudioMixerGroup = voiceGroup;
             }
@@ -264,7 +262,7 @@ namespace TheLightHouse.Voice
 
         private void StartDucking()
         {
-            _duckingRefCount++;
+            _duckingRefCount = 1;
             if (_duckRoutine != null) StopCoroutine(_duckRoutine);
             _duckRoutine = StartCoroutine(AnimateMixerDucking(duckingDb, duckAttackSeconds));
         }
@@ -281,27 +279,22 @@ namespace TheLightHouse.Voice
 
         private IEnumerator AnimateMixerDucking(float targetDb, float duration)
         {
-            if (!audioMixer) yield break;
-
-            audioMixer.GetFloat(ambienceVolumeParam, out float startAmbience);
+            float start = GameSettingsManager.DuckingDb;
             float elapsed = 0f;
-
             while (elapsed < duration)
             {
-                elapsed += Time.deltaTime;
-                float t = Mathf.Clamp01(elapsed / duration);
-                float curDb = Mathf.Lerp(startAmbience, targetDb, t);
-
-                audioMixer.SetFloat(ambienceVolumeParam, curDb);
-                audioMixer.SetFloat(sfxVolumeParam, curDb);
-                audioMixer.SetFloat(musicVolumeParam, curDb);
+                elapsed += Time.unscaledDeltaTime;
+                ApplyDuck(Mathf.Lerp(start, targetDb, Mathf.Clamp01(elapsed / duration)));
                 yield return null;
             }
-
-            audioMixer.SetFloat(ambienceVolumeParam, targetDb);
-            audioMixer.SetFloat(sfxVolumeParam, targetDb);
-            audioMixer.SetFloat(musicVolumeParam, targetDb);
+            ApplyDuck(targetDb);
             _duckRoutine = null;
+        }
+
+        void ApplyDuck(float db)
+        {
+            GameSettingsManager.DuckingDb = db;
+            GameSettingsManager.ApplyAudio(GameSettingsManager.ActiveAudioOptions, audioMixer);
         }
 
         private void OnCrankActiveChanged(bool active)

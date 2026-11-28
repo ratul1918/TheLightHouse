@@ -32,3 +32,7 @@ Recommended external audio references and verified production asset specificatio
 - Vintage Radio & Tape Noise (Marta & Hidden Recorder): *Vintage Radio & Walkie-Talkie Static SFX* & *Analog Tape & Recorder Foley*.
 - Maritime Lullaby & Acoustic Resonance: *Maritime Sea Shanties & Nautical Music Pack*.
 - Development placeholders generated locally using macOS built-in speech synthesis system (`say` / `afconvert`).
+
+## Spatial sound design — 2026-11-26
+
+The procedural SFX and ambience placeholders are original project assets synthesized locally by the audio editor tooling. Delivery filenames and cue descriptions are in [the sound list](docs/audio/sound-list.md). Add source and license information when a placeholder is replaced with third-party audio.

@@ -29,10 +29,7 @@ namespace TheLightHouse
         {
             if (!_audioSource) _audioSource = GetComponent<AudioSource>();
             if (!_audioSource) _audioSource = gameObject.AddComponent<AudioSource>();
-            _audioSource.spatialBlend = 1.0f; // 3D spatial on tape deck
-            _audioSource.minDistance = 1.5f;
-            _audioSource.maxDistance = 16.0f;
-            _audioSource.rolloffMode = AudioRolloffMode.Logarithmic;
+            SpatialAudio.Route(_audioSource,"Radio","World");
             _audioSource.playOnAwake = false;
 
             if (!recordingClip) recordingClip = LoadAudio("Voice_Marta_HarborBoardLedger.wav");
