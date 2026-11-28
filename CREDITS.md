@@ -36,3 +36,7 @@ Recommended external audio references and verified production asset specificatio
 ## Spatial sound design — 2026-11-26
 
 The procedural SFX and ambience placeholders are original project assets synthesized locally by the audio editor tooling. Delivery filenames and cue descriptions are in [the sound list](docs/audio/sound-list.md). Add source and license information when a placeholder is replaced with third-party audio.
+
+## World repair geometry
+
+The repaired cottage facade, thresholds, timber connectors, and lantern ceiling reuse project materials credited above. Unity generated the navigation meshes and QA views from the project scenes.

@@ -113,3 +113,19 @@ floor in front of the bench.
 
 The exterior crown's sweeping beam and radiant light follow the lamp in the
 same scene. Both are dark while the lamp is unlit or extinguished.
+
+## World repair traversal contract
+
+The standing capsule is 1.8 m high and 0.4 m in radius, with a 0.08 m skin, a 45° slope limit and a 0.3 m step limit. The standing eye height is 1.62 m. Continuous ramp colliders and flush landings support traversal. The pause menu's Unstuck action searches nearby navigable points on the current level and uses the last safe position if none provides standing clearance.
+
+The courtyard entrance is a permanently open passage between its walls. The dock entrance also stays open for arrival and dawn departures. The cottage face uses a double door, and the weathered boat shed has two operable leaves. On the third tower floor the Crane lock owns the same doorway as the ordinary watchroom leaf in Acts 4–5. The unused ordinary door retains its scene object and ID there.
+
+### Current traversal and room volumes
+
+The path from the dock uses the shore transition to reach the coastal road. It passes west of the raised courtyard boardwalk. A separate timber ramp leads from the courtyard onto the boardwalk and into the double doors of the boat shed. The dock deck has continuous support under the board seams and side guards along its mooring edge.
+
+The current tower uses the four decks documented under Interior joint repair. The library and study occupy the 3.35 m deck, Crane's quarters and watchroom occupy the 6.55 m deck, and the lantern room and gallery share the 9.75 m deck. The cottage upper-floor rows above describe the legacy modular layout. New trigger volumes follow the positions in the shipped four-deck scenes. Acts 4 and 5 enable the hidden-room trigger and retain the original cellar rack, recorder and ledger anchors.
+
+Navigation bakes use the walking colliders and the existing humanoid agent footprint. Door and shelf leaves are omitted from the static bake. Runtime obstacles account for locked doors and the concealed shelf. The generated room plans and route measurements are in [the repair report](final-qa/repair/summary.md).
+
+The Act 1 arrival spawn sits on the supported dock deck. Acts 2–5 start on the finished lantern deck at 9.83 m, clear of the doorway and lamp. The spawn audit checks floor support and standing clearance in all five scenes.

@@ -105,3 +105,5 @@ The direct Act 5 scene starts in `Finale` with charge mode active at 0.18. Fourt
 courtyard while Hold progress raises their advance cadence; observed figures still freeze. Crane is no longer
 hostile, and his slams/lures pay off `CraneHerding` and `PostRevealMode`. A5-B04 disables catch pressure and
 opens the dock route. A5-B05 resolves Crane at the shoreline, and A5-B06 transitions `Dawn` to `Ending`.
+
+The cellar's authored lock releases at A2-B01 in Act 2 and at the existing Act Four Gate in Act 4. It remains locked during Act 1 and is available in Acts 3 and 5. The tower front door is held by the knocking sequence while it is active in Act 2.

@@ -374,3 +374,13 @@ Interaction raycasts ignore colliders belonging to the player, including when lo
 - Room volumes continue to publish `RoomEntered` on entry. Acoustics reads the same volumes to resolve overlaps and detect exits. Audio room changes, reading, hiding, storm, finale and dawn only affect presentation. Thunder audio selects an indoor or outdoor clip when the travelled sound arrives. NoiseMasking retains its existing trigger and timing.
 - `DrownedPressureChanged: Action<float>` reports normalized presentation pressure from DrownedManager. `StormAudioChanged: Action<Transform,float>` reports the active storm owner and its normalized effective rain/wind intensity.
 - `LightningAudioRequested: Action<float>` carries audio travel time in seconds at the flash. The indoor or outdoor thunder cue is chosen after that delay. The existing `Thunder` event retains its timing for gameplay masking.
+
+## Player control ownership
+
+Timed scripted sequences acquire movement and look locks by owner and release only their own locks. Transient claims expire and clear on phase changes. Pause, reading, hiding and death retain their claims until their UI or gameplay lifecycle closes. Respawn resets player control claims, and F10 clears them during debugging.
+
+## Door checkpoint state
+
+Each active hinged door preserves its stable ID. Checkpoint saves scope its lock, opening and signed swing direction to the act in the existing save flags. Continue and respawn restore the saved pose directly, without replaying door noise. A save without a door entry uses the authored state, with the Act 4 cellar gate and Crane's key remaining the story authorities. `DoorStateChanged` continues to describe interactive state changes and keeps the close, slam and story triggers intact.
+
+The hidden rack stores its revealed state with the active act's door snapshot. The rack and ordinary door leaves restore before the player resumes. On catch, earned story unlocks remain available when the checkpoint restores an older door pose.
