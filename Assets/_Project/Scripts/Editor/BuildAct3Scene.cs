@@ -39,7 +39,7 @@ namespace TheLightHouse.Editor
    var handle=Cube("Crank Handle",crank.transform.position+Vector3.up*.85f,new(.65f,.12f,.12f));handle.transform.SetParent(crank.transform,true);Object.DestroyImmediate(handle.GetComponent<Collider>());Set(crank,"handle",handle.transform);
    var gauge=Cube("Lamp charge gauge",new(1,4.5f,6),new(.15f,1,.15f));Object.DestroyImmediate(gauge.GetComponent<Collider>());
    var ui=lamp.gameObject.AddComponent<LampChargeUI>();Set(ui,"gauge",gauge.transform);
-   var canvas=GameObject.Find("Debug Canvas");var options=canvas.AddComponent<AccessibilityOptions>();Set(options,"inputActions",AssetDatabase.LoadAssetAtPath<UnityEngine.InputSystem.InputActionAsset>("Assets/InputSystem_Actions.inputactions"));
+   var canvas=GameObject.Find("Debug Canvas");var options=canvas.AddComponent<AccessibilityOptions>();Set(options,"inputActions",AssetDatabase.LoadAssetAtPath<UnityEngine.InputSystem.InputActionAsset>("Assets/_Project/Resources/InputSystem_Actions.inputactions"));
    var hud=canvas.GetComponent<DebugHud>();if(hud)hud.enabled=false;
    GameObject.Find("Fuel Text").SetActive(false);GameObject.Find("Stalker State Text").SetActive(false);
    var rainObject=new GameObject("Storm rain placeholder");rainObject.transform.SetPositionAndRotation(new(0,9,0),Quaternion.Euler(90,0,0));

@@ -17,7 +17,6 @@ namespace TheLightHouse
 
         private FirstPersonController controller;
         private CharacterController capsule;
-        private Interactor interactor;
         private Vector3 exitPosition;
         private Quaternion exitRotation;
         private bool isBleeding;
@@ -39,7 +38,6 @@ namespace TheLightHouse
         {
             controller = GetComponent<FirstPersonController>();
             capsule = GetComponent<CharacterController>();
-            interactor = GetComponent<Interactor>();
             CheckpointPosition = checkpoint ? checkpoint.position : transform.position;
             currentHealth = maxHealth;
         }
@@ -114,8 +112,7 @@ namespace TheLightHouse
             IsCaught = true;
             if (controller)
             {
-                controller.SetMovementLocked(true);
-                controller.SetLookLocked(true);
+                controller.LockControls(this, lockLook: true);
             }
             GameEvents.RaisePlayerDeath();
             var deathUI = DeathScreenUI.EnsureInstance();
@@ -147,10 +144,9 @@ namespace TheLightHouse
             IsHidden = true;
             if (capsule) capsule.enabled = false;
             transform.SetPositionAndRotation(spot.Pose.position, spot.Pose.rotation);
-            if (interactor) interactor.enabled = false;
             if (controller)
             {
-                controller.SetMovementLocked(true);
+                controller.LockControls(this);
                 controller.SetPeekLimits(spot.PeekYaw, spot.PeekPitch);
             }
             GameEvents.RaisePlayerHidden(new(true, spot.Id));
@@ -164,9 +160,8 @@ namespace TheLightHouse
             if (controller)
             {
                 controller.SetPeekLimits(0, 0);
-                controller.SetMovementLocked(false);
+                controller.UnlockControls(this);
             }
-            if (interactor) interactor.enabled = true;
             IsHidden = false;
             CurrentSpot = null;
             GameEvents.RaisePlayerHidden(new(false, ""));
@@ -186,8 +181,7 @@ namespace TheLightHouse
             if (controller)
             {
                 controller.MoveSpeedMultiplier = 1.0f;
-                controller.SetMovementLocked(false);
-                controller.SetLookLocked(false);
+                controller.ResetControlLocks();
             }
             GameEvents.RaisePlayerRespawned();
         }

@@ -82,8 +82,8 @@ namespace TheLightHouse.Editor
             const string path="Assets/_Project/Resources/PlayerMovementSettings.asset";
             PlayerMovementSettings settings=AssetDatabase.LoadAssetAtPath<PlayerMovementSettings>(path);
             if(!settings)return;
-            settings.stepOffset=Mathf.Min(settings.stepOffset,.2f);
-            settings.slopeLimit=Mathf.Min(settings.slopeLimit,38f);
+            settings.stepOffset=.3f;
+            settings.slopeLimit=45f;
             EditorUtility.SetDirty(settings);
         }
 
@@ -327,7 +327,7 @@ namespace TheLightHouse.Editor
         static void BuildHidingSpots(Transform root)
         {
             Transform group=Group("Hiding Spots",root);Vector3[] positions={new(-8,0,-5),new(-3,0,-5),new(-1,0,-3),new(-7,-3.2f,-5),new(1,-3.2f,-5),new(-2.8f,dimensions.floorHeight*2,1),new(2.2f,dimensions.floorHeight*2,-1),new(2.2f,dimensions.floorHeight*3,1),new(-2.2f,dimensions.floorHeight*3,-1),new(2.2f,dimensions.towerLevelCount*dimensions.floorHeight,1),new(10,0,-14)};string[] ids={"keeper-wardrobe","pantry-cupboard","generator-locker","cellar-coal-bin","drain-alcove","library-wardrobe","level2-desk","upper-locker","crane-bed","lantern-cabinet","boat-shed-crate"};
-            var actions=AssetDatabase.LoadAssetAtPath<UnityEngine.InputSystem.InputActionAsset>("Assets/InputSystem_Actions.inputactions");var health=Object.FindAnyObjectByType<PlayerHealthState>();var stalker=GameObject.Find("Stalker");List<HidingSpot> spots=new();
+            var actions=AssetDatabase.LoadAssetAtPath<UnityEngine.InputSystem.InputActionAsset>("Assets/_Project/Resources/InputSystem_Actions.inputactions");var health=Object.FindAnyObjectByType<PlayerHealthState>();var stalker=GameObject.Find("Stalker");List<HidingSpot> spots=new();
             for(int i=0;i<positions.Length;i++){GameObject prop=Place(ids[i],positions[i]+Vector3.up,new(1.1f,2,1.1f),"Wall","Wood",group);var collider=prop.GetComponent<BoxCollider>();collider.size=new(.95f,.9f,.95f);collider.center=new(0,-.45f,0);var spot=prop.AddComponent<HidingSpot>();Transform pose=new GameObject(ids[i]+" pose").transform;pose.SetParent(prop.transform);pose.position=positions[i]+Vector3.up*.2f;Set(spot,"spotId",ids[i]);Set(spot,"hidingPose",pose);Set(spot,"inputActions",actions);Set(spot,"player",health);Set(spot,"stalker",stalker?stalker.transform:null);spots.Add(spot);}
             StalkerAI ai=stalker?stalker.GetComponent<StalkerAI>():null;if(ai){spots.AddRange(Object.FindObjectsByType<HidingSpot>(FindObjectsSortMode.None).Where(value=>!spots.Contains(value)));SetArray(ai,"hidingSpots",spots.ToArray());}
         }
@@ -400,7 +400,7 @@ namespace TheLightHouse.Editor
             TMP_Text saveStatus = Text("SaveStatus", panel.transform, new(.15f, .07f), new(.85f, .13f), "", 18, theme);
             saveStatus.color = theme.Accent;
             Set(pause, "saveStatus", saveStatus);
-            string[] names={"Resume","Journal","Options","Save","Quit to MainMenu"};for(int i=0;i<names.Length;i++){Button button=Button(names[i],panel.transform,new(.15f,.68f-i*.12f),new(.85f,.77f-i*.12f),theme);switch(i){case 0:UnityEventTools.AddPersistentListener(button.onClick,pause.Resume);break;case 1:UnityEventTools.AddPersistentListener(button.onClick,pause.OpenJournal);break;case 2:UnityEventTools.AddPersistentListener(button.onClick,pause.OpenOptions);break;case 3:UnityEventTools.AddPersistentListener(button.onClick,pause.Save);break;case 4:UnityEventTools.AddPersistentListener(button.onClick,pause.QuitToMainMenu);break;}}
+            string[] names={"Resume","Journal","Options","Save","Unstuck","Quit to MainMenu"};for(int i=0;i<names.Length;i++){Button button=Button(names[i],panel.transform,new(.15f,.70f-i*.105f),new(.85f,.78f-i*.105f),theme);switch(i){case 0:UnityEventTools.AddPersistentListener(button.onClick,pause.Resume);break;case 1:UnityEventTools.AddPersistentListener(button.onClick,pause.OpenJournal);break;case 2:UnityEventTools.AddPersistentListener(button.onClick,pause.OpenOptions);break;case 3:UnityEventTools.AddPersistentListener(button.onClick,pause.Save);break;case 4:UnityEventTools.AddPersistentListener(button.onClick,pause.Unstuck);break;case 5:UnityEventTools.AddPersistentListener(button.onClick,pause.QuitToMainMenu);break;}}
             GameObject options=Panel("HUD Options Panel",panel.transform,new(.02f,.02f),new(.98f,.98f),new Color(0.04f,0.08f,0.07f,1f));HudSettings hudSettings=AssetDatabase.LoadAssetAtPath<HudSettings>($"{SettingsFolder}/HudSettings.asset");HudSettingsPanel controller=options.AddComponent<HudSettingsPanel>();Set(controller,"settings",hudSettings);Set(controller,"hud",Object.FindAnyObjectByType<HudRoot>());Set(controller,"subtitles",Object.FindAnyObjectByType<SubtitleUI>());Text("Options Label",options.transform,new(.05f,.88f),new(.95f,.98f),"HUD OPTIONS",25,theme);
             string[] labels={"Noise","Stamina","Lamp","Objective","Inventory","Interaction","Toasts","Room names","Composure","Minimal HUD"};bool[] values={true,true,true,true,true,true,true,true,false,false};for(int i=0;i<labels.Length;i++){int column=i/5;int row=i%5;Toggle toggle=OptionToggle(labels[i],options.transform,new(.05f+column*.48f,.74f-row*.13f),new(.47f+column*.48f,.84f-row*.13f),theme,values[i]);switch(i){case 0:UnityEventTools.AddPersistentListener(toggle.onValueChanged,controller.SetNoise);break;case 1:UnityEventTools.AddPersistentListener(toggle.onValueChanged,controller.SetStamina);break;case 2:UnityEventTools.AddPersistentListener(toggle.onValueChanged,controller.SetLamp);break;case 3:UnityEventTools.AddPersistentListener(toggle.onValueChanged,controller.SetObjective);break;case 4:UnityEventTools.AddPersistentListener(toggle.onValueChanged,controller.SetInventory);break;case 5:UnityEventTools.AddPersistentListener(toggle.onValueChanged,controller.SetInteraction);break;case 6:UnityEventTools.AddPersistentListener(toggle.onValueChanged,controller.SetToasts);break;case 7:UnityEventTools.AddPersistentListener(toggle.onValueChanged,controller.SetRoomNames);break;case 8:UnityEventTools.AddPersistentListener(toggle.onValueChanged,controller.SetComposure);break;case 9:UnityEventTools.AddPersistentListener(toggle.onValueChanged,controller.SetMinimal);break;}}
             Slider scale=OptionSlider("HUD Scale",options.transform,new(.08f,.11f),new(.92f,.18f),theme,.7f,1.5f,1f);UnityEventTools.AddPersistentListener(scale.onValueChanged,controller.SetHudScale);
@@ -408,6 +408,16 @@ namespace TheLightHouse.Editor
             UnityEventTools.AddPersistentListener(backBtn.onClick, pause.CloseOptions);
             options.SetActive(false);Set(pause,"optionsPanel",options);
             Text("Credits",options.transform,new(.05f,.08f),new(.95f,.11f),"Audio & Fonts by Kenney (CC0 1.0)",13,theme).alignment=TextAlignmentOptions.Center;
+        }
+
+        internal static void AddUnstuckButton(PauseMenu pause)
+        {
+            var panel = new SerializedObject(pause).FindProperty("panel").objectReferenceValue as GameObject;
+            var theme = AssetDatabase.LoadAssetAtPath<UITheme>($"{SettingsFolder}/UITheme.asset");
+            if (!panel || !theme || panel.transform.Find("Unstuck")) return;
+            Button button = Button("Unstuck", panel.transform, new Vector2(.56f, .07f),
+                new Vector2(.93f, .15f), theme);
+            UnityEventTools.AddPersistentListener(button.onClick, pause.Unstuck);
         }
 
         static Button Button(string label,Transform parent,Vector2 min,Vector2 max,UITheme theme){GameObject go=Panel(label,parent,min,max,theme.Accent);Button button=go.AddComponent<Button>();button.targetGraphic=go.GetComponent<Image>();Text("Label",go.transform,Vector2.zero,Vector2.one,label,22,theme);return button;}

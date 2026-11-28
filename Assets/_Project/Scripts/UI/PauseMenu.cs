@@ -18,7 +18,6 @@ namespace TheLightHouse
         [SerializeField] Interactor interactor;
         [SerializeField] TMP_Text saveStatus;
         bool paused;
-        bool previousInteractor;
 
         void Awake()
         {
@@ -43,19 +42,13 @@ namespace TheLightHouse
 
         public void Pause()
         {
+            if (paused) return;
             EnsureEventSystem();
             paused = true;
             Time.timeScale = 0f;
             if (panel) panel.SetActive(true);
             player ??= FindAnyObjectByType<FirstPersonController>();
-            interactor ??= FindAnyObjectByType<Interactor>();
-            player?.SetMovementLocked(true);
-            player?.SetLookLocked(true);
-            if (interactor)
-            {
-                previousInteractor = interactor.enabled;
-                interactor.enabled = false;
-            }
+            player?.LockControls(this, lockLook: true);
             Cursor.lockState = CursorLockMode.None;
             Cursor.visible = true;
         }
@@ -68,14 +61,17 @@ namespace TheLightHouse
             if (optionsPanel) optionsPanel.SetActive(false);
             if (settingsMenu) settingsMenu.Close();
             if (saveLoad) saveLoad.Close();
+            player?.UnlockControls(this);
             if (!journal || !journal.IsOpen)
             {
-                player?.SetMovementLocked(false);
-                player?.SetLookLocked(false);
-                if (interactor) interactor.enabled = previousInteractor;
                 Cursor.lockState = CursorLockMode.Locked;
                 Cursor.visible = false;
             }
+        }
+
+        public void Unstuck()
+        {
+            if (player && player.TryUnstuck()) Resume();
         }
 
         public void OpenJournal() { journal?.Open(JournalUI.Tab.Pages); }

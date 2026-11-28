@@ -40,6 +40,8 @@ namespace TheLightHouse
         private float lastGroundedTime = float.NegativeInfinity;
         private float lastJumpTime = float.NegativeInfinity;
         private bool lookLocked;
+        private readonly PlayerControlLocks controlLocks = new();
+        private bool LookLocked => lookLocked || controlLocks.LookLocked;
         private float peekYawLimit, peekPitchLimit, peekYaw;
         public void SetPeekLimits(float yaw, float pitchLimit)
         {
@@ -49,6 +51,7 @@ namespace TheLightHouse
         private bool crouching;
         private bool sprinting;
         private bool movementEnabled = true;
+        public bool InteractionBlocked => hidden || LookLocked || Time.timeScale == 0f;
         public float Speed { get; private set; }
         public bool Grounded { get; private set; }
         public PlayerStamina Stamina => stamina;
@@ -80,11 +83,47 @@ namespace TheLightHouse
         }
         public bool MovementEnabled
         {
-            get => movementEnabled;
+            get => movementEnabled && !controlLocks.MovementLocked;
             set { movementEnabled = value; if (!value) { horizontalVelocity = Vector3.zero; lastJumpTime = float.NegativeInfinity; } }
         }
         public void SetMovementLocked(bool locked) => MovementEnabled = !locked;
         public void SetLookLocked(bool locked) => lookLocked = locked;
+        public void LockControls(Behaviour owner, bool lockLook = false, bool timed = false)
+        {
+            controlLocks.ClaimControls(owner, lockLook, timed ? settings.transientLockTimeout : 0f);
+            horizontalVelocity = Vector3.zero;
+            lastJumpTime = float.NegativeInfinity;
+        }
+
+        public void UnlockControls(Behaviour owner) => controlLocks.Release(owner);
+
+        public void ResetControlLocks()
+        {
+            controlLocks.Clear();
+            MovementEnabled = true;
+            lookLocked = false;
+            SetPeekLimits(0f, 0f);
+        }
+
+        public bool TryUnstuck()
+        {
+            if (!characterController || !characterController.enabled || hidden ||
+                GetComponent<PlayerHealthState>() is { IsCaught: true }) return false;
+            safety.Unstuck(characterController, settings);
+            ResetMotion();
+            return true;
+        }
+
+        private void ResetMotion()
+        {
+            verticalVelocity = 0f;
+            horizontalVelocity = Vector3.zero;
+            bob.ResetPhase();
+            lastJumpTime = lastGroundedTime = float.NegativeInfinity;
+        }
+
+        private void ResetTransientLocks(GameStateChangedEvent state) => controlLocks.Refresh(resetTransient: true);
+
         private void Hidden(PlayerHiddenEvent e) { hidden = e.IsHidden; if (hidden) horizontalVelocity = Vector3.zero; }
         private T Ensure<T>() where T : Component => GetComponent<T>() ?? gameObject.AddComponent<T>();
 
@@ -92,6 +131,7 @@ namespace TheLightHouse
         {
             if (Time.timeScale <= 0f) Time.timeScale = 1.0f;
             characterController = GetComponent<CharacterController>();
+            CollisionLayers.SetLayer(gameObject, "Player");
             if (cameraTransform) pitch = Mathf.DeltaAngle(0f, cameraTransform.localEulerAngles.x);
             noiseEmitter ??= GetComponent<NoiseEmitter>();
 
@@ -112,7 +152,10 @@ namespace TheLightHouse
             Ensure<StaminaBar>();
             if (cameraTransform && cameraTransform.TryGetComponent<Camera>(out var viewCamera))
                 viewCamera.nearClipPlane = settings.cameraNearClip;
+            characterController.height = settings.standingHeight;
             characterController.radius = settings.capsuleRadius;
+            characterController.center = Vector3.up * (settings.standingHeight * .5f);
+            characterController.stepOffset = settings.stepOffset;
             characterController.minMoveDistance = 0f;
             characterController.slopeLimit = settings.slopeLimit;
             characterController.skinWidth = settings.skinWidth;
@@ -159,6 +202,7 @@ namespace TheLightHouse
         private void OnEnable()
         {
             GameEvents.PlayerHidden += Hidden;
+            GameEvents.GameStateChanged += ResetTransientLocks;
             EnableActions();
             Cursor.lockState = CursorLockMode.Locked;
             Cursor.visible = false;
@@ -167,18 +211,27 @@ namespace TheLightHouse
         private void OnDisable()
         {
             GameEvents.PlayerHidden -= Hidden;
+            GameEvents.GameStateChanged -= ResetTransientLocks;
+            controlLocks.Clear();
             DisableActions();
         }
 
         private void Update()
         {
+            controlLocks.Refresh();
+            if (Keyboard.current?.f10Key.wasPressedThisFrame == true)
+            {
+                if (hidden) GameEvents.RaiseHidingExited();
+                ResetControlLocks();
+            }
+            if (!characterController.enabled && !hidden) return;
             if (moveAction == null || lookAction == null || cameraTransform == null)
             {
                 return;
             }
 
             if (debugAction != null && debugAction.WasPressedThisFrame()) debugPanel.Toggle();
-            UpdateLook();
+            if (!LookLocked) UpdateLook();
             UpdateMovement();
         }
 
@@ -227,7 +280,7 @@ namespace TheLightHouse
 
         private void UpdateLook()
         {
-            Vector2 lookInput = lookLocked ? Vector2.zero : lookAction.ReadValue<Vector2>() * settings.lookSensitivity * lookSensitivityMultiplier;
+            Vector2 lookInput = lookAction.ReadValue<Vector2>() * settings.lookSensitivity * lookSensitivityMultiplier;
             float yDelta = invertY ? lookInput.y : -lookInput.y;
             pitch = Mathf.Clamp(pitch + yDelta, settings.minimumPitch, settings.maximumPitch);
             if (peekPitchLimit > 0f) pitch = Mathf.Clamp(pitch, -peekPitchLimit, peekPitchLimit);
@@ -313,17 +366,14 @@ namespace TheLightHouse
             if (bob.Tick(moving, Speed, settings, dt)) footsteps.Step(crouching, sprinting, settings);
 
             Vector3 neutralView = transform.TransformPoint(new Vector3(0f, cameraTransform.localPosition.y, 0f));
-            float leanInput = lookLocked || hidden ? 0f :
+            float leanInput = LookLocked || hidden ? 0f :
                 (leanRightAction != null && leanRightAction.IsPressed() ? 1f : 0f)
                 - (leanLeftAction != null && leanLeftAction.IsPressed() ? 1f : 0f);
             lean.Tick(leanInput, transform, neutralView, settings, dt);
-            effects.Tick(cameraTransform, pitch, characterController.height, bob.Offset, sprinting,
+            if (!LookLocked) effects.Tick(cameraTransform, pitch, characterController.height, bob.Offset, sprinting,
                 stamina.Normalized, lean.Amount, settings, dt);
             if (safety.Tick(characterController, Grounded, settings, dt))
-            {
-                verticalVelocity = 0f; horizontalVelocity = Vector3.zero; bob.ResetPhase();
-                lastJumpTime = lastGroundedTime = float.NegativeInfinity;
-            }
+                ResetMotion();
         }
 
         private bool ProbeGround(out RaycastHit hit) => ControllerGrounding.Probe(characterController, settings, out hit);
@@ -337,10 +387,10 @@ namespace TheLightHouse
                     (characterController.height - characterController.radius + settings.ceilingClearance);
                 Vector3 upper = transform.position + Vector3.up *
                     (settings.standingHeight - characterController.radius + settings.ceilingClearance);
-                // Test only the additional headroom, excluding our own CharacterController.
-                foreach (Collider collider in Physics.OverlapCapsule(lower, upper,
-                    characterController.radius - settings.skinWidth, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
-                    if (collider != characterController && !collider.transform.IsChildOf(transform)) { blocked = true; break; }
+                float radius = characterController.radius - settings.ceilingClearance;
+                blocked = Physics.CheckSphere(lower, radius, CollisionLayers.PlayerClearanceMask,
+                    QueryTriggerInteraction.Ignore) || Physics.SphereCast(lower, radius, Vector3.up, out _,
+                    upper.y - lower.y, CollisionLayers.PlayerClearanceMask, QueryTriggerInteraction.Ignore);
             }
             crouching = requested || blocked;
             float target = crouching ? settings.crouchingHeight : settings.standingHeight;

@@ -20,14 +20,16 @@ namespace TheLightHouse
             GameEvents.CatchRequested -= Begin;
             GameEvents.PlayerRespawned -= OnRespawned;
             StopAllCoroutines();
+            if (player && player.TryGetComponent<FirstPersonController>(out var movement))
+                movement.UnlockControls(this);
         }
-        void OnRespawned() { active = false; fade = 0; }
+        void OnRespawned() { StopAllCoroutines(); active = false; fade = 0; }
         void Begin() { if (active || player.IsHidden || player.IsCaught) return; StartCoroutine(Catch()); }
         IEnumerator Catch()
         {
             active = true; player.IsCaught = true; GameEvents.RaisePlayerDeath();
             var movement = player.GetComponent<FirstPersonController>();
-            movement.SetMovementLocked(true); movement.SetPeekLimits(0, 0); movement.SetLookLocked(true);
+            movement.LockControls(this, lockLook: true); movement.SetPeekLimits(0, 0);
             GameEvents.RequestDialogue(new("Daniel", "(sharp choked gasp)") { duration = 1.0f });
             GameEvents.RequestDialogue(line); float elapsed = 0;
             while (elapsed < duration)

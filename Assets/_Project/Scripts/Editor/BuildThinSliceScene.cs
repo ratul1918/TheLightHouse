@@ -14,7 +14,7 @@ namespace TheLightHouse.Editor
     {
         private const string SceneDirectory = "Assets/_Project/Scenes";
         private const string ScenePath = SceneDirectory + "/ThinSlice.unity";
-        private const string InputActionsPath = "Assets/InputSystem_Actions.inputactions";
+        private const string InputActionsPath = "Assets/_Project/Resources/InputSystem_Actions.inputactions";
         private const string NavMeshSurfaceTypeName = "Unity.AI.Navigation.NavMeshSurface";
         private const string NavigationPackageId = "com.unity.ai.navigation@2.0.16";
 

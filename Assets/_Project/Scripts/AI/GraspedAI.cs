@@ -81,7 +81,7 @@ namespace TheLightHouse
 
             if (playerController)
             {
-                playerController.SetMovementLocked(true);
+                playerController.LockControls(this, timed: true);
             }
 
             grappleRoutine = StartCoroutine(GrappleCountdown());
@@ -121,7 +121,7 @@ namespace TheLightHouse
 
             if (playerController)
             {
-                playerController.SetMovementLocked(false);
+                playerController.UnlockControls(this);
             }
 
             if (staggered)
@@ -172,7 +172,7 @@ namespace TheLightHouse
         {
             if (state == GraspedState.Grapple && playerController)
             {
-                playerController.SetMovementLocked(false);
+                playerController.UnlockControls(this);
             }
             agent.isStopped = true;
             StopAllCoroutines();

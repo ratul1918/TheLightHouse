@@ -413,7 +413,7 @@ namespace TheLightHouse
 #if UNITY_EDITOR
                 if (!inputActions)
                 {
-                    inputActions = UnityEditor.AssetDatabase.LoadAssetAtPath<InputActionAsset>("Assets/InputSystem_Actions.inputactions");
+                    inputActions = UnityEditor.AssetDatabase.LoadAssetAtPath<InputActionAsset>("Assets/_Project/Resources/InputSystem_Actions.inputactions");
                 }
 #endif
             }

@@ -40,7 +40,18 @@ namespace TheLightHouse
         }
 
         private void OnEnable() => GameEvents.StoryBeatTriggered += Beat;
-        private void OnDisable() => GameEvents.StoryBeatTriggered -= Beat;
+        private void OnDisable()
+        {
+            GameEvents.StoryBeatTriggered -= Beat;
+            ReleaseControls();
+        }
+
+        private void ReleaseControls()
+        {
+            if (!player) return;
+            player.UnlockControls(this);
+            player.SetPeekLimits(0, 0);
+        }
 
         private void Beat(StoryBeatTriggeredEvent e)
         {
@@ -60,7 +71,7 @@ namespace TheLightHouse
             played = true;
             if (player)
             {
-                player.SetMovementLocked(true);
+                player.LockControls(this, timed: true);
                 player.SetPeekLimits(settings ? settings.shorelineLookYaw : 30f, settings ? settings.shorelineLookPitch : 15f);
             }
 
@@ -96,8 +107,8 @@ namespace TheLightHouse
             }
 
             if (crane) crane.gameObject.SetActive(false);
+            ReleaseControls();
             GameEvents.RaiseStorySignal("last-line");
-            if (player) player.SetPeekLimits(0, 0);
         }
 
         private static AudioClip LoadAudio(string filename)

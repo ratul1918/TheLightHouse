@@ -82,12 +82,8 @@ namespace TheLightHouse
         {
             if (finaleMode) yield break;
 
-            if (player)
-            {
-                player.MovementEnabled = false;
-                player.SetMovementLocked(true);
-            }
             GameEvents.RaiseStorySignal("arrival");
+            if (player) player.LockControls(this, timed: true);
 
             // Dialogue runner with auto-advance timeout
             for (int i = 0; i < warnings.Length; i++)
@@ -150,19 +146,7 @@ namespace TheLightHouse
 
         private void ReleasePlayerControls()
         {
-            if (player != null)
-            {
-                player.enabled = true;
-                player.MovementEnabled = true;
-                player.SetMovementLocked(false);
-                player.SetLookLocked(false);
-            }
-
-            var characterController = player != null ? player.GetComponent<CharacterController>() : null;
-            if (characterController != null)
-            {
-                characterController.enabled = true;
-            }
+            if (player) player.UnlockControls(this);
         }
 
         public void Depart()

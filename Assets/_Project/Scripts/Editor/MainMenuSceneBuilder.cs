@@ -84,7 +84,7 @@ namespace TheLightHouse.Editor
             flowObject.AddComponent<SaveSystem>();
             var debug = flowObject.AddComponent<GameDebugMenu>();
             Set(debug, "flow", flow);
-            Set(debug, "inputActions", AssetDatabase.LoadAssetAtPath<InputActionAsset>("Assets/InputSystem_Actions.inputactions"));
+            Set(debug, "inputActions", AssetDatabase.LoadAssetAtPath<InputActionAsset>("Assets/_Project/Resources/InputSystem_Actions.inputactions"));
 
             // 5. Polished UI Canvas
             BuildMenuCanvas(flow, cameraObj.GetComponent<MenuCameraController>());

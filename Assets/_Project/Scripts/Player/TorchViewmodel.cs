@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.Rendering.Universal;
 
 namespace TheLightHouse
 {
@@ -24,6 +25,9 @@ namespace TheLightHouse
         private Vector2 _sway;
         private float _obstruction;
         private float _phase;
+        private Camera _worldCamera;
+        private Camera _overlayCamera;
+        private int _worldMask;
         public float DrawAmount { get; set; } = 1f;
 
         public void Initialize(Transform oldArm)
@@ -84,6 +88,7 @@ namespace TheLightHouse
 
             int vmLayer = LayerMask.NameToLayer("Viewmodel");
             if (vmLayer < 0) vmLayer = 2;
+            SetupOverlay(_view.GetComponent<Camera>(), vmLayer);
             ConfigureViewmodelHierarchy(_grip, vmLayer, 2u);
             if (spot) spot.cullingMask &= ~(1 << vmLayer);
             if (fill) fill.cullingMask &= ~(1 << vmLayer);
@@ -100,6 +105,7 @@ namespace TheLightHouse
         {
             if (!root) return;
             root.gameObject.layer = layer;
+            foreach (var collider in root.GetComponents<Collider>()) collider.enabled = false;
             var rend = root.GetComponent<Renderer>();
             if (rend)
             {
@@ -118,9 +124,39 @@ namespace TheLightHouse
             return null;
         }
 
+        private void SetupOverlay(Camera world, int layer)
+        {
+            if (!world || !world.TryGetComponent<UniversalAdditionalCameraData>(out var data) ||
+                data.renderType != CameraRenderType.Base || data.cameraStack == null) return;
+            var overlay = new GameObject("First Person Overlay", typeof(Camera), typeof(UniversalAdditionalCameraData));
+            overlay.transform.SetParent(world.transform, false);
+            _worldCamera = world;
+            _overlayCamera = overlay.GetComponent<Camera>();
+            _overlayCamera.CopyFrom(world);
+            _overlayCamera.cullingMask = 1 << layer;
+            _overlayCamera.nearClipPlane = world.nearClipPlane;
+            _overlayCamera.farClipPlane = 5f;
+            var overlayData = overlay.GetComponent<UniversalAdditionalCameraData>();
+            overlayData.renderType = CameraRenderType.Overlay;
+            overlayData.renderPostProcessing = false;
+            overlayData.renderShadows = false;
+            data.cameraStack.Add(_overlayCamera);
+            _worldMask = world.cullingMask;
+            world.cullingMask &= ~(1 << layer);
+        }
+
+        private void OnDestroy()
+        {
+            if (!_worldCamera || !_overlayCamera) return;
+            _worldCamera.GetUniversalAdditionalCameraData().cameraStack?.Remove(_overlayCamera);
+            _worldCamera.cullingMask = _worldMask;
+            Destroy(_overlayCamera.gameObject);
+        }
+
         private void LateUpdate()
         {
             if (!_grip || !_view) return;
+            if (_overlayCamera) _overlayCamera.fieldOfView = _worldCamera.fieldOfView;
             float dt = Time.deltaTime;
             var delta = Quaternion.Inverse(_lastRotation) * _view.rotation;
             _lastRotation = _view.rotation;
@@ -131,7 +167,8 @@ namespace TheLightHouse
             float nearest = clearance;
             foreach (var hit in Physics.SphereCastAll(_view.position, probeRadius, _view.forward,
                          clearance, obstructionMask, QueryTriggerInteraction.Ignore))
-                if (!hit.transform.IsChildOf(_view.root)) nearest = Mathf.Min(nearest, hit.distance);
+                if (!hit.transform.IsChildOf(_view.root) &&
+                    ((1 << hit.collider.gameObject.layer) & CollisionLayers.PlayerClearanceMask) != 0) nearest = Mathf.Min(nearest, hit.distance);
             float blocked = 1f - Mathf.Clamp01(nearest / clearance);
             // Retract immediately on contact; recover gently when stepping away.
             _obstruction = blocked > _obstruction ? blocked : Mathf.Lerp(_obstruction, blocked, 1f - Mathf.Exp(-followSpeed * dt));

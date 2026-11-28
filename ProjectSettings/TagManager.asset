@@ -20,14 +20,14 @@ TagManager:
   - 
   - 
   - Viewmodel
-  - 
-  - 
-  - 
-  - 
-  - 
-  - 
-  - 
-  - 
+  - Player
+  - World
+  - Props
+  - Doors
+  - Interactables
+  - Triggers
+  - Stalker
+  - Drowned
   - 
   - 
   - 
