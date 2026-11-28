@@ -67,19 +67,27 @@ namespace TheLightHouse.Editor
             Debug.Log($"[LevelPreviewCapture] Captured all {shots.Length} preview shots to {PreviewDir}/");
         }
 
-        public static string CaptureShot(PreviewShot shot, int width = 1280, int height = 720)
+        public static string CaptureShot(PreviewShot shot, int width = 1280, int height = 720, string outputDirectory = PreviewDir,
+            bool shadows = true, int layerMask = -1, float orthographicSize = 0f)
         {
-            Directory.CreateDirectory(PreviewDir);
+            Directory.CreateDirectory(outputDirectory);
             var camGo = new GameObject("PreviewCameraTemp");
             var cam = camGo.AddComponent<Camera>();
             var camData = camGo.AddComponent<UniversalAdditionalCameraData>();
-            camData.renderPostProcessing = true;
+            camData.renderPostProcessing = orthographicSize <= 0f;
+            camData.renderShadows = shadows;
+            cam.cullingMask = layerMask;
+            cam.orthographic = orthographicSize > 0f;
+            if (cam.orthographic) cam.orthographicSize = orthographicSize;
             cam.fieldOfView = shot.Fov;
             cam.nearClipPlane = 0.05f;
             cam.farClipPlane = 250f;
-            cam.clearFlags = CameraClearFlags.Skybox;
+            cam.clearFlags = cam.orthographic ? CameraClearFlags.SolidColor : CameraClearFlags.Skybox;
+            cam.backgroundColor = new Color(.07f, .09f, .12f);
             camGo.transform.position = shot.Position;
-            camGo.transform.LookAt(shot.Target);
+            Vector3 direction = shot.Target - shot.Position;
+            camGo.transform.rotation = Quaternion.LookRotation(direction,
+                Mathf.Abs(Vector3.Dot(direction.normalized, Vector3.up)) > .99f ? Vector3.forward : Vector3.up);
 
             var rt = new RenderTexture(width, height, 24, RenderTextureFormat.ARGB32)
             {
@@ -97,7 +105,7 @@ namespace TheLightHouse.Editor
                 tex.Apply();
 
                 byte[] bytes = tex.EncodeToPNG();
-                string path = Path.Combine(PreviewDir, $"{shot.Name}.png");
+                string path = Path.Combine(outputDirectory, $"{shot.Name}.png");
                 File.WriteAllBytes(path, bytes);
                 Debug.Log($"[LevelPreviewCapture] Saved preview: {path}");
                 return path;

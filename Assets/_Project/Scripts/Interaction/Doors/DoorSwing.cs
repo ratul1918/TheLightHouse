@@ -66,13 +66,13 @@ namespace TheLightHouse
             {
                 var other = hits[i];
                 if (other.transform.IsChildOf(door.transform)) continue;
-                if (!Physics.ComputePenetration(leaf, center - orientation * offset, orientation,
-                    other, other.transform.position, other.transform.rotation, out _, out float penetration)) continue;
-                if (other is CharacterController || other.GetComponentInParent<StalkerAI>())
+                if (other is CharacterController || other.CompareTag("Player") || other.GetComponentInParent<StalkerAI>())
                 {
                     Blocker = other.name;
                     return false;
                 }
+                if (!Physics.ComputePenetration(leaf, center - orientation * offset, orientation,
+                    other, other.transform.position, other.transform.rotation, out _, out float penetration)) continue;
                 if (penetration <= JointTolerance) continue;
                 Vector3 hinge = door.transform.position;
                 hinge.y = center.y;

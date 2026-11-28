@@ -47,7 +47,7 @@ namespace TheLightHouse.Editor
 
             var alternatePlayback = recorder.GetComponent<ReelToReelRecording>();
             if (alternatePlayback)
-                Object.DestroyImmediate(alternatePlayback);
+                alternatePlayback.enabled = false;
             var recorderData = new SerializedObject(recorder);
             var greeting = recorderData.FindProperty("martaVoiceLine");
             if (!greeting.objectReferenceValue)
@@ -88,7 +88,8 @@ namespace TheLightHouse.Editor
             Physics.SyncTransforms();
             Bounds bounds = prop.GetComponent<BoxCollider>().bounds;
             prop.position += Vector3.up * (workbench.bounds.max.y - bounds.min.y);
-            return prop.GetComponent<T>();
+            if (!prop.TryGetComponent<T>(out var interactable)) interactable = prop.gameObject.AddComponent<T>();
+            return interactable;
         }
 
         private static void PlaceBarrelRack(Transform shelf, Transform room)

@@ -14,7 +14,13 @@ namespace TheLightHouse
         Vector3 originalPosition;
         Quaternion originalRotation;
 
-        void OnDisable() => RestoreView();
+        void OnDisable()
+        {
+            if (!inspecting) return;
+            StopAllCoroutines();
+            RestoreView();
+            revealed = held = false;
+        }
 
         void RestoreView()
         {
