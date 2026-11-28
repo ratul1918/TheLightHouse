@@ -189,6 +189,35 @@ namespace TheLightHouse
 
         private void Reading(ReadingStateChangedEvent e){readingSpeed=e.IsReading?e.ThreatSpeed:1f;if(agent)agent.speed=baseSpeed*readingSpeed;}
 
+        [SerializeField, Min(.1f)] private float doorReach = 1.2f;
+        [SerializeField, Min(0f)] private float doorOpenDelay = .3f;
+        private Door approachedDoor;
+        private float openDoorAt;
+
+        private void OpenDoorAhead()
+        {
+            Door door = null;
+            if (agent && agent.isOnNavMesh && agent.hasPath && !agent.isStopped)
+            {
+                Vector3 direction = agent.steeringTarget - transform.position;
+                direction.y = 0f;
+                if (direction.sqrMagnitude > .01f && Physics.Raycast(transform.position + Vector3.up,
+                    direction.normalized, out var hit, doorReach, CollisionLayers.PlayerClearanceMask,
+                    QueryTriggerInteraction.Ignore))
+                    door = hit.collider.GetComponentInParent<Door>();
+            }
+            if (door != approachedDoor)
+            {
+                approachedDoor = door;
+                openDoorAt = Time.time + doorOpenDelay;
+            }
+            if (door && !door.IsLocked && !door.IsOpen && Time.time >= openDoorAt)
+            {
+                openDoorAt = Time.time + doorOpenDelay;
+                door.TryOpen(transform.position);
+            }
+        }
+
         private void Update()
         {
             if(stormComplete)
@@ -198,6 +227,7 @@ namespace TheLightHouse
             }
             UpdatePresenceAudio(creatureBreathGain);
             CheckVisualLightDetection();
+            OpenDoorAhead();
 
             // 3D dragging footsteps while moving
             if (agent && agent.isOnNavMesh && agent.velocity.sqrMagnitude > 0.08f && Time.time >= nextDragStepTime)
@@ -412,7 +442,7 @@ namespace TheLightHouse
             // When player torch is on, light reflections expand awareness to a wide 140° frontal arc
             if (isPlayerTorchOn || Vector3.Angle(transform.forward, dirToPlayer) <= visionFovAngle * 0.5f)
             {
-                if (!Physics.Linecast(eyePos, playerEyePos, out var hit, LayerMask.GetMask("Default", "Environment", "Obstacle"))
+                if (!Physics.Linecast(eyePos, playerEyePos, out var hit, CollisionLayers.PlayerClearanceMask)
                     || hit.collider.transform.IsChildOf(player.transform))
                 {
                     searchOrigin = player.transform.position;

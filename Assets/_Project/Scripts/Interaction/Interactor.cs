@@ -22,9 +22,12 @@ namespace TheLightHouse
         private InputAction interactAction;
         private IInteractable focusedInteractable;
         private bool isInteracting;
+        private string shownPrompt;
+        private FirstPersonController player;
 
         private void Awake()
         {
+            player = GetComponentInParent<FirstPersonController>();
             ResolveAction();
         }
 
@@ -38,18 +41,19 @@ namespace TheLightHouse
             StopInteraction();
             interactAction?.Disable();
             interactionPrompt?.Hide();
+            shownPrompt = null;
         }
 
         private void Update()
         {
-            IInteractable nextInteractable = FindFocusedInteractable();
+            IInteractable nextInteractable = player && player.InteractionBlocked ? null : FindFocusedInteractable();
             if (!ReferenceEquals(nextInteractable, focusedInteractable))
             {
                 StopInteraction();
                 focusedInteractable = nextInteractable;
-                UpdatePrompt();
             }
 
+            UpdatePrompt();
             if (focusedInteractable == null || interactAction == null)
             {
                 return;
@@ -59,7 +63,9 @@ namespace TheLightHouse
                 (focusedInteractable.RequiresHold && interactAction.IsPressed()))
             {
                 isInteracting = true;
-                focusedInteractable.Interact();
+                if (focusedInteractable is Door door) door.InteractFrom(transform.position);
+                else focusedInteractable.Interact();
+                UpdatePrompt();
             }
             else if (isInteracting && !interactAction.IsPressed())
             {
@@ -86,20 +92,35 @@ namespace TheLightHouse
                 return null;
             }
 
-            Ray ray = new(viewCamera.transform.position, viewCamera.transform.forward);
+            return FocusFrom(new Ray(viewCamera.transform.position, viewCamera.transform.forward));
+        }
+
+        private IInteractable FocusFrom(Ray ray)
+        {
             int count = Physics.RaycastNonAlloc(ray, raycastHits, interactionDistance,
-                interactionLayers, QueryTriggerInteraction.Ignore);
+                interactionLayers, QueryTriggerInteraction.Collide);
+            var hits = raycastHits;
+            if (count == raycastHits.Length)
+            {
+                hits = Physics.RaycastAll(ray, interactionDistance, interactionLayers, QueryTriggerInteraction.Collide);
+                count = hits.Length;
+            }
             Collider closest = null;
             float distance = float.PositiveInfinity;
             for (int index = 0; index < count; index++)
             {
-                var hit = raycastHits[index];
+                var hit = hits[index];
+                if (hit.collider.isTrigger &&
+                    !hit.collider.TryGetComponent<DoorInteractionTarget>(out _) &&
+                    !(hit.collider.GetComponentInParent<Door>() is { IsOpen: true })) continue;
                 if (hit.collider.transform.IsChildOf(transform) || hit.distance >= distance) continue;
                 closest = hit.collider;
                 distance = hit.distance;
             }
             if (closest == null) return null;
 
+            if (closest.TryGetComponent<DoorInteractionTarget>(out var target) &&
+                target.Door && target.Door.isActiveAndEnabled) return target.Door;
             MonoBehaviour[] behaviours = closest.GetComponentsInParent<MonoBehaviour>();
             foreach (MonoBehaviour behaviour in behaviours)
             {
@@ -118,14 +139,11 @@ namespace TheLightHouse
 
         private void UpdatePrompt()
         {
-            if (focusedInteractable == null)
-            {
-                interactionPrompt?.Hide();
-            }
-            else
-            {
-                interactionPrompt?.Show(focusedInteractable.Prompt);
-            }
+            string prompt = focusedInteractable?.Prompt;
+            if (string.Equals(prompt, shownPrompt)) return;
+            shownPrompt = prompt;
+            if (string.IsNullOrEmpty(prompt)) interactionPrompt?.Hide();
+            else interactionPrompt?.Show(prompt);
         }
 
         private void StopInteraction()

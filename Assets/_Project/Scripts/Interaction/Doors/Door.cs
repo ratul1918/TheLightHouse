@@ -1,37 +1,293 @@
+using System.Linq;
 using UnityEngine;
-namespace TheLightHouse {
-[RequireComponent(typeof(NoiseEmitter))]
-public sealed class Door : MonoBehaviour,IInteractable {
-[SerializeField] string doorId="tower-front-door";
-[SerializeField] bool locked;
-[SerializeField] float openAngle=100;
-[SerializeField] float turnSpeed=120;
-[SerializeField] float loudness=5;
-[SerializeField] bool blockDuringActTwo;
-[SerializeField] AudioClip rattle;
-[SerializeField] float slamLoudness=28f;
-bool held; bool open;
-Quaternion closedRotation;
-public string Prompt=>locked?"Locked — try handle":open?"Close door":"Open door";
-public bool RequiresHold=>false;
-public bool IsLocked=>locked;
-public bool IsOpen=>open;
-public string DoorId=>doorId;
-public void SetLocked(bool value)
+using UnityEngine.AI;
+
+namespace TheLightHouse
 {
- if(locked==value)return;
- var previous=locked?DoorState.Locked:(open?DoorState.Open:DoorState.Closed);
- locked=value;
- GameEvents.RaiseDoorStateChanged(new(doorId,previous,locked?DoorState.Locked:(open?DoorState.Open:DoorState.Closed)));
+    [RequireComponent(typeof(NoiseEmitter))]
+    public class Door : MonoBehaviour, IInteractable
+    {
+        [SerializeField] protected string doorId = "tower-front-door";
+        [SerializeField] private DoorConfig config;
+        [SerializeField] private bool locked;
+        [SerializeField] private float openAngle = 95f;
+        [SerializeField] private float turnSpeed = 120f;
+        [SerializeField] private float loudness = 5f;
+        [SerializeField] private bool blockDuringActTwo;
+        [SerializeField] private AudioClip rattle;
+        [SerializeField] private float slamLoudness = 28f;
+        [SerializeField] private BoxCollider leaf;
+        [SerializeField] private Door pairedDoor;
+        [SerializeField] private string unlockBeat;
+        [SerializeField] protected Inventory inventory;
+        [SerializeField] protected string keyId;
+        [SerializeField] protected string keyName;
+        [SerializeField] protected float unlockNoise = 5f;
+
+        private bool held;
+        private bool open;
+        private bool defaultLocked;
+        private bool initialized;
+        private float angle;
+        private float openTarget;
+        private float autoCloseAt;
+        private Quaternion closedRotation;
+        private DoorSwing swing;
+        private GameObject interactionTarget;
+        private NavMeshObstacle obstacle;
+        private NoiseEmitter noise;
+
+        protected virtual bool StartsLocked => locked;
+        protected virtual string UnlockSignal => null;
+        private bool ActTwoKnocking => blockDuringActTwo && knocker && knocker.IsKnocking;
+        private DoorKnocker knocker;
+        private bool IsPassable => Mathf.Abs(angle) > 20f;
+        private string Key => string.IsNullOrEmpty(keyId) && config ? config.keyId : keyId;
+        public string Prompt => IsLocked ? (string.IsNullOrEmpty(Key) ? "Locked" :
+            $"Needs key ({(string.IsNullOrEmpty(keyName) ? config && !string.IsNullOrEmpty(config.keyName) ? config.keyName : Key : keyName)})") :
+            open ? "Close door" : "Open door";
+        public bool RequiresHold => false;
+        public bool IsLocked => locked || ActTwoKnocking;
+        public bool IsOpen => open;
+        public string DoorId => doorId;
+        public float SwingAngle => angle;
+        public string Obstruction => swing?.Blocker;
+
+        protected virtual void Awake() => Initialize();
+
+        private void Initialize()
+        {
+            if (initialized) return;
+            initialized = true;
+            defaultLocked = StartsLocked || (config && config.locked);
+            locked = defaultLocked;
+            closedRotation = transform.localRotation;
+            noise = GetComponent<NoiseEmitter>();
+            if (blockDuringActTwo) knocker = FindAnyObjectByType<DoorKnocker>();
+            if (!leaf) leaf = GetComponentsInChildren<BoxCollider>().Where(c => c.enabled && !c.isTrigger)
+                .OrderByDescending(c => c.bounds.size.sqrMagnitude).FirstOrDefault();
+            if (!leaf) return;
+            swing = new DoorSwing(this, leaf, closedRotation);
+            if (Application.isPlaying) CreateInteractionTarget();
+        }
+
+        private void CreateInteractionTarget()
+        {
+            if (swing == null || interactionTarget) return;
+            interactionTarget = new GameObject(name + " interaction");
+            UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(interactionTarget, gameObject.scene);
+            interactionTarget.transform.SetPositionAndRotation(swing.ClosedCenter, swing.ClosedOrientation);
+            var trigger = interactionTarget.AddComponent<BoxCollider>();
+            trigger.size = swing.HalfSize * 2f + new Vector3(.18f, .05f, .12f);
+            trigger.isTrigger = true;
+            interactionTarget.AddComponent<DoorInteractionTarget>().Initialize(this);
+            obstacle = interactionTarget.AddComponent<NavMeshObstacle>();
+            obstacle.shape = NavMeshObstacleShape.Box;
+            obstacle.size = swing.HalfSize * 2f + new Vector3(.05f, 0f, .12f);
+            CollisionLayers.SetLayer(interactionTarget, "Doors");
+            UpdateCollision();
+        }
+
+        private void OnDisable()
+        {
+            GameEvents.StoryBeatTriggered -= StoryBeat;
+            held = false;
+            if (interactionTarget) interactionTarget.SetActive(false);
+        }
+
+        private void OnEnable()
+        {
+            GameEvents.StoryBeatTriggered += StoryBeat;
+            if (interactionTarget) interactionTarget.SetActive(true);
+        }
+
+        private void StoryBeat(StoryBeatTriggeredEvent beat)
+        {
+            if (!string.IsNullOrEmpty(unlockBeat) && beat.Id == unlockBeat) SetLocked(false);
+        }
+
+        private void OnDestroy()
+        {
+            if (interactionTarget) Destroy(interactionTarget);
+        }
+
+        public void SetLocked(bool value)
+        {
+            Initialize();
+            if (locked == value) return;
+            DoorState previous = State();
+            locked = value;
+            if (locked && open) TryClose(false);
+            UpdateCollision();
+            var current = State();
+            if (current != previous) GameEvents.RaiseDoorStateChanged(new(doorId, previous, current));
+        }
+
+        private DoorState State() => IsLocked ? DoorState.Locked : open ? DoorState.Open : DoorState.Closed;
+
+        private void Update()
+        {
+            if (open && (locked ||
+                (config && config.autoCloseDelay > 0f && Time.time >= autoCloseAt))) TryClose(false);
+
+            float next = Mathf.MoveTowards(angle, open ? openTarget : 0f,
+                (config ? config.swingAngle / config.openTime : turnSpeed) * Time.deltaTime);
+            if (Mathf.Approximately(angle, next)) return;
+            if (swing != null && !swing.IsClear(angle, next)) return;
+            ApplyAngle(next);
+        }
+
+        private void ApplyAngle(float value)
+        {
+            angle = value;
+            transform.localRotation = closedRotation * Quaternion.Euler(0f, angle, 0f);
+            UpdateCollision();
+        }
+
+        private void UpdateCollision()
+        {
+            if (leaf) leaf.isTrigger = IsPassable;
+            if (obstacle)
+            {
+                obstacle.enabled = !IsPassable;
+                obstacle.carving = IsLocked;
+            }
+        }
+
+        public void Interact()
+        {
+            var player = FindAnyObjectByType<FirstPersonController>();
+            InteractFrom(player ? player.transform.position : transform.position - transform.forward);
+        }
+
+        public void InteractFrom(Vector3 opener)
+        {
+            Initialize();
+            if (held) return;
+            held = true;
+            if (ActTwoKnocking)
+            {
+                Play("door.rattle", config ? config.lockedClip : rattle);
+                GameEvents.RaiseFrontDoorTried();
+                return;
+            }
+            if (locked)
+            {
+                if (!inventory) inventory = FindAnyObjectByType<Inventory>();
+                if (string.IsNullOrEmpty(Key) || !inventory || !inventory.Contains(Key))
+                {
+                    Play("door.rattle", config ? config.lockedClip : rattle);
+                    return;
+                }
+                SetLocked(false);
+                Emit(unlockNoise);
+                if (!string.IsNullOrEmpty(UnlockSignal)) GameEvents.RaiseStorySignal(UnlockSignal);
+            }
+            if (open) TryClose(false);
+            else TryOpen(opener);
+        }
+
+        public bool TryOpen(Vector3 opener)
+        {
+            Initialize();
+            if (IsLocked) return false;
+            Physics.SyncTransforms();
+            if (!PlanOpen(opener, out float target)) return false;
+            float pairedTarget = 0f;
+            if (pairedDoor && !pairedDoor.PlanOpen(opener, out pairedTarget)) return false;
+            if (!open) BeginOpen(target);
+            if (pairedDoor && !pairedDoor.open) pairedDoor.BeginOpen(pairedTarget);
+            return true;
+        }
+
+        private bool PlanOpen(Vector3 opener, out float target)
+        {
+            Initialize();
+            target = openTarget;
+            if (IsLocked) return false;
+            if (open) return true;
+            float maximum = config ? config.swingAngle : Mathf.Abs(openAngle);
+            int direction = config && !config.swingAwayFromOpener
+                ? (config.reverseSwing ^ config.hingeOnRight ? -1 : 1)
+                : swing?.DirectionAwayFrom(opener) ?? (openAngle < 0f ? -1 : 1);
+            if (angle != 0f) direction = angle > 0f ? 1 : -1;
+            target = maximum * direction;
+            if (swing == null || swing.IsClear(angle, target)) return true;
+            if (angle != 0f || (config && !config.swingAwayFromOpener) || !swing.IsClear(0f, -target))
+                return false;
+            target = -target;
+            return true;
+        }
+
+        private void BeginOpen(float target)
+        {
+            openTarget = target;
+            open = true;
+            autoCloseAt = Time.time + (config ? config.openTime + config.autoCloseDelay : 0f);
+            Emit(config ? config.openLoudness : loudness);
+            Play(doorId == "cellar-door" ? "door.cellar" : "door.open", config ? config.openClip : null);
+            GameEvents.RaiseDoorStateChanged(new(doorId, DoorState.Closed, DoorState.Open));
+        }
+
+        private bool TryClose(bool slam)
+        {
+            Physics.SyncTransforms();
+            if (swing != null && !swing.IsClear(angle, 0f)) return false;
+            if (pairedDoor && pairedDoor.swing != null && !pairedDoor.swing.IsClear(pairedDoor.angle, 0f)) return false;
+            BeginClose(slam);
+            if (pairedDoor && pairedDoor.open) pairedDoor.BeginClose(slam);
+            return true;
+        }
+
+        private void BeginClose(bool slam)
+        {
+            var previous = State();
+            open = false;
+            Emit(slam ? config ? config.slamLoudness : slamLoudness : config ? config.closeLoudness : loudness);
+            Play(slam ? "door.slam" : "door.close", config ? slam ? config.slamClip : config.closeClip : null);
+            var current = State();
+            if (previous != current || slam) GameEvents.RaiseDoorStateChanged(new(doorId, previous, current));
+        }
+
+        private void Emit(float value) { if (noise) noise.Emit(value); }
+
+        private void Play(string cue, AudioClip clip)
+        {
+            if (clip && (!SpatialAudio.Instance || !SpatialAudio.Instance.HasClip(cue)))
+            {
+                var source = GetComponent<AudioSource>();
+                if (source)
+                {
+                    SpatialAudio.Route(source, "SFX", "Door");
+                    source.PlayOneShot(clip);
+                    return;
+                }
+            }
+            GameEvents.RaiseAudioCue(new(cue, transform.position, cue == "door.slam" ? 1f : .7f));
+        }
+
+        public void StopInteract() => held = false;
+
+        public void SlamForce()
+        {
+            Initialize();
+            TryClose(true);
+        }
+
+        internal void Restore(bool? savedLock, bool savedOpen, float savedAngle)
+        {
+            Initialize();
+            locked = savedLock ?? defaultLocked;
+            open = savedOpen && !IsLocked;
+            openTarget = savedAngle;
+            autoCloseAt = Time.time + (config ? config.autoCloseDelay : 0f);
+            held = false;
+            ApplyAngle(open ? openTarget : 0f);
+        }
+
+        internal string UnlockBeat => unlockBeat;
+        internal bool CanUseCheckpoint => isActiveAndEnabled;
+        internal bool ExplicitlyLocked => locked;
+        internal float CheckpointAngle => open ? openTarget : 0f;
+    }
 }
-void Awake()=>closedRotation=transform.localRotation;
-void Update()=>transform.localRotation=Quaternion.RotateTowards(transform.localRotation,closedRotation*Quaternion.Euler(0,open?openAngle:0,0),turnSpeed*Time.deltaTime);
-public void Interact(){if(held)return;held=true;if(blockDuringActTwo){Cue("door.rattle");GameEvents.RaiseFrontDoorTried();return;}GetComponent<NoiseEmitter>().Emit(loudness);if(locked){if(SpatialAudio.Instance && SpatialAudio.Instance.HasClip("door.rattle"))Cue("door.rattle");else if(rattle&&TryGetComponent<AudioSource>(out var source)){SpatialAudio.Route(source,"SFX","Door");source.PlayOneShot(rattle);}GameEvents.RequestDialogue(new("","(door rattles softly)"));return;}var previous=open?DoorState.Open:DoorState.Closed;open=!open;Cue(doorId=="cellar-door"&&open?"door.cellar":open?"door.open":"door.close");Cue(open?(Random.value<.5f?"door.creak.01":"door.creak.02"):"door.latch",.3f);GameEvents.RaiseDoorStateChanged(new(doorId,previous,open?DoorState.Open:DoorState.Closed));}
-void Cue(string id,float gain=.7f)=>GameEvents.RaiseAudioCue(new(id,transform.position,gain));
-public void StopInteract()=>held=false;
-public void SlamForce()
-{
- var previous=open?DoorState.Open:DoorState.Closed;open=false;GetComponent<NoiseEmitter>().Emit(slamLoudness);Cue("door.slam",1f);
- GameEvents.RaiseDoorStateChanged(new(doorId,previous,DoorState.Closed));
-}
-}}

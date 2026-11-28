@@ -1,3 +1,5 @@
+using System.Globalization;
+using UnityEngine.SceneManagement;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -127,6 +129,7 @@ namespace TheLightHouse
             GameEvents.PageRead += Page;
             GameEvents.StoryBeatTriggered += Beat;
             GameEvents.CheckpointReached += Checkpoint;
+            GameEvents.PlayerRespawned += RestoreDoors;
         }
 
         void OnDisable()
@@ -135,6 +138,7 @@ namespace TheLightHouse
             GameEvents.PageRead -= Page;
             GameEvents.StoryBeatTriggered -= Beat;
             GameEvents.CheckpointReached -= Checkpoint;
+            GameEvents.PlayerRespawned -= RestoreDoors;
         }
 
         void Item(ItemCollectedEvent e) => items.Add(e.Id);
@@ -171,8 +175,11 @@ namespace TheLightHouse
             Load();
         }
 
-        public bool Save()
+        public bool Save() => Save(captureDoors: true);
+
+        private bool Save(bool captureDoors)
         {
+            if (captureDoors) CaptureDoors();
             data.items = new(items);
             data.pages = new(pages);
             data.flags = new(flags);
@@ -373,7 +380,7 @@ namespace TheLightHouse
                 if (remote != null)
                 {
                     MergeCloud(remote);
-                    Save(); // Persist cloud update locally
+                    Save(captureDoors: false); // Persist cloud update locally
                     onComplete?.Invoke(true);
                 }
                 else
@@ -421,7 +428,7 @@ namespace TheLightHouse
             try { if (File.Exists(fallbackPath)) File.Delete(fallbackPath); } catch {}
         }
         [Serializable] sealed class StringList { public List<string> values; }
-        public void NewGame(){var currentOptions=GameSettingsManager.Instance?GameSettingsManager.Instance.CurrentOptions:data.options;data=new GameSaveData{options=currentOptions??new GameOptionsData()};items.Clear();pages.Clear();flags.Clear();Save();}
+        public void NewGame(){var currentOptions=GameSettingsManager.Instance?GameSettingsManager.Instance.CurrentOptions:data.options;data=new GameSaveData{options=currentOptions??new GameOptionsData()};items.Clear();pages.Clear();flags.Clear();Save(captureDoors: false);}
         public void SetOptions(GameOptionsData value){data.options=value??new GameOptionsData();Save();}
         public void SetAudioOptions(GameOptionsData source)
         {
@@ -430,11 +437,64 @@ namespace TheLightHouse
             if (HasSlotSave(currentSlot)) Save();
         }
 
+        private static string DoorPrefix(string act) => $"door-state/{act}/";
+
+        private void CaptureDoors()
+        {
+            Scene scene = SceneManager.GetActiveScene();
+            if (Application.isPlaying && scene.name.Length == 4 && scene.name.StartsWith("Act", StringComparison.Ordinal) &&
+                scene.name[3] >= '1' && scene.name[3] <= '5' && data.act != scene.name)
+            {
+                data.act = scene.name;
+                data.checkpointId = "start";
+                data.checkpoint = Vector3.zero;
+            }
+            string prefix = DoorPrefix(scene.name);
+            flags.RemoveWhere(flag => flag != null && flag.StartsWith(prefix, StringComparison.Ordinal));
+            foreach (var door in FindObjectsByType<Door>())
+            {
+                if (door.gameObject.scene != scene || !door.CanUseCheckpoint) continue;
+                string angle = door.CheckpointAngle.ToString("R", CultureInfo.InvariantCulture);
+                flags.Add($"{prefix}{door.DoorId}/{(door.ExplicitlyLocked ? 1 : 0)}/{(door.IsOpen ? 1 : 0)}/{angle}");
+            }
+            foreach (var shelf in FindObjectsByType<HiddenCellarRoom>())
+                if (shelf.gameObject.scene == scene && shelf.IsRevealed)
+                    flags.Add(prefix + "hidden-shelf");
+
+        }
+
+        private void RestoreDoors()
+        {
+            Scene scene = SceneManager.GetActiveScene();
+            string prefix = DoorPrefix(scene.name);
+            var states = new Dictionary<string, (bool locked, bool open, float angle)>();
+            foreach (string flag in flags)
+            {
+                if (flag == null || !flag.StartsWith(prefix, StringComparison.Ordinal)) continue;
+                string[] parts = flag.Substring(prefix.Length).Split('/');
+                if (parts.Length == 4 && float.TryParse(parts[3], NumberStyles.Float, CultureInfo.InvariantCulture, out float angle) &&
+                    float.IsFinite(angle))
+                    states[parts[0]] = (parts[1] == "1", parts[2] == "1", Mathf.Clamp(angle, -120f, 120f));
+            }
+            foreach (var door in FindObjectsByType<Door>())
+            {
+                if (door.gameObject.scene != scene || !door.CanUseCheckpoint) continue;
+                bool storyUnlocked = (!string.IsNullOrEmpty(door.UnlockBeat) && flags.Contains(door.UnlockBeat)) ||
+                    (door.DoorId == "cellar-door" && scene.name == "Act4" && flags.Contains("A4-B02"));
+                if (states.TryGetValue(door.DoorId, out var state)) door.Restore(state.locked && !storyUnlocked, state.open, state.angle);
+                else door.Restore(storyUnlocked ? false : null, false, 0f);
+            }
+            foreach (var shelf in FindObjectsByType<HiddenCellarRoom>())
+                if (shelf.gameObject.scene == scene)
+                    shelf.Restore(flags.Contains(prefix + "hidden-shelf") || (scene.name == "Act4" && flags.Contains("A4-B03")));
+        }
+
         public void RestoreSceneState()
         {
+            RestoreDoors();
             var inventory=FindAnyObjectByType<Inventory>();inventory?.Restore(items);
             var journal=FindAnyObjectByType<LogbookJournal>();journal?.Restore(pages);
-            var health=FindAnyObjectByType<PlayerHealthState>();if(health&&data.checkpoint!=Vector3.zero)health.SetCheckpoint(data.checkpoint);
+            var health=FindAnyObjectByType<PlayerHealthState>();if(health&&data.act==SceneManager.GetActiveScene().name&&data.checkpoint!=Vector3.zero)health.SetCheckpoint(data.checkpoint);
             var controller=FindAnyObjectByType<FirstPersonController>();controller?.ApplyOptions(data.options.sensitivity,data.options.disableBobAndFov);
             var accessibility=FindAnyObjectByType<AccessibilityOptions>();accessibility?.SetReduced(data.options.reducedStorm);
             var audioSettings = GameSettingsManager.Instance;
