@@ -40,6 +40,7 @@ namespace TheLightHouse.Editor
             ApplyGraphics1.Apply();
             AssetIntegrationPass.ApplyToAllScenes();
             HarrowRockEnvironmentMasterPass.ApplyToAllScenes();
+            WorldRepairBuilder.ApplyAll();
             BuildMenu();
 
             string[] paths = {

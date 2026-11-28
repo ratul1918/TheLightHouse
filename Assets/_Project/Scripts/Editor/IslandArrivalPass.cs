@@ -117,7 +117,7 @@ namespace TheLightHouse.Editor
                 var player=GameObject.Find("Player");
                 if(player)
                 {
-                    player.transform.position=new Vector3(-1.1f,.22f,-33.5f);
+                    player.transform.position=new Vector3(-3.2f,.23f,-33.5f);
                     player.transform.rotation=Quaternion.Euler(0,6f,0);
                     var camera=player.GetComponentInChildren<Camera>();
                     if(camera)
