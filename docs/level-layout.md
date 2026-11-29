@@ -138,7 +138,7 @@ The interior regression runs against each saved act. It measures headroom over t
 
 ### Boardwalk, keeper's room and stairwell
 
-The shed approach uses a level deck made from tightly fitted timber planks. The visible plank layout and walking support follow the same centerline across the raised boardwalk. The keeper's dining room opens into the kitchen along the cottage's west side, with a shared floor area and a clear aisle beside the table. The east partition stays beside the cellar approach. Exterior rivet bands follow the tapered masonry as open rings. Keep the approach and first tower flight clear of furniture and storage props. The obsolete freestanding ground-floor door stays inactive. The tower's exterior entrance remains operable. Stair treads, the iron guards and the lantern deck use the tower's oxidised iron finish.
+The shed approach uses a level deck made from tightly fitted timber planks. The visible plank layout and walking support follow the same centerline across the raised boardwalk. The keeper's dining room opens into a west wing with a sitting area and kitchen. An indoor aisle goes around the south end of the cellar stair to an operable passage gate at the base of the lighthouse. The gate and east aisle retain full standing clearance. Its tower-side landing opens onto the bottom of the first spiral flight. The cellar stair and its door remain accessible. Exterior rivet bands follow the tapered masonry as open rings. Keep the approach and first tower flight clear of furniture and storage props. The obsolete freestanding ground-floor door stays inactive. The tower's exterior entrance remains operable. Stair treads, the iron guards and the lantern deck use the tower's oxidised iron finish.
 
 ### Harrow Rock headlands
 

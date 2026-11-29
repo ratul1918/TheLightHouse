@@ -25,8 +25,8 @@ namespace TheLightHouse.Editor
         private static readonly Volume[] Rooms =
         {
             new("entry-hall", "Entry Hall", 0, new(-8.1f, 1.50f, -7.75f), new(1.4f, 2.7f, 2.4f)),
-            new("keeper-room", "Keeper's Room", 0, new(-10.50f, 1.50f, -5.95f), new(3.65f, 2.7f, 5.85f)),
-            new("kitchen-pantry", "Kitchen & Pantry", 0, new(-10.6f, 1.50f, -2.15f), new(3.5f, 2.7f, 1.75f)),
+            new("keeper-room", "Keeper's Room", 0, new(-12.15f, 1.50f, -5.95f), new(6.1f, 2.7f, 5.85f)),
+            new("kitchen-pantry", "Kitchen & Pantry", 0, new(-13.8f, 1.50f, -2.15f), new(2.8f, 2.7f, 1.75f)),
             new("storeroom", "Storeroom", 0, new(-8.05f, 1.50f, -5.7f), new(1.4f, 2.7f, 1.55f)),
             new("generator-room", "Generator Room", 0, new(-2.15f, 1.50f, -2.10f), new(1.60f, 2.7f, 1.40f)),
             new("vestibule", "Tower Vestibule", 0, new(0, 1.50f, -3.5f), new(1.65f, 2.7f, 2.1f)),
@@ -160,6 +160,17 @@ namespace TheLightHouse.Editor
                 if (worldWidth > 0f) size.x = Mathf.Min(size.x, tabletop.transform.localScale.x / worldWidth);
                 mealCollider.size = size;
             }
+            var top = tabletop.transform;
+            top.position = new Vector3(top.position.x, top.position.y, -7.16f);
+            top.localScale = new Vector3(top.localScale.x, top.localScale.y, 1.46f);
+            foreach (Transform leg in top.parent)
+            {
+                if (!leg.name.StartsWith("Table Leg")) continue;
+                Vector3 position = leg.position;
+                position.z = leg.name.EndsWith(",1)") ? -6.54f : -7.78f;
+                leg.position = position;
+            }
+            ClearNorthDiningChair();
             var hidingSpot = WorldRepairAudit.Find<HidingSpot>().FirstOrDefault(spot =>
                 spot.Id == "Under table" && spot.isActiveAndEnabled);
             if (hidingSpot)
@@ -179,15 +190,21 @@ namespace TheLightHouse.Editor
                     if (leg.TryGetComponent<Renderer>(out var renderer)) renderer.enabled = false;
                 }
             }
-            if (tabletop.transform.localScale.z <= 1.7f) return;
 
-            const float setback = .42f;
-            var top = tabletop.transform;
-            top.position += Vector3.forward * (setback * .5f);
-            top.localScale = new Vector3(top.localScale.x, top.localScale.y, top.localScale.z - setback);
-            foreach (Transform part in top.parent)
-                if (part.name.StartsWith("Table Leg") && part.position.z < -7.5f)
-                    part.position += Vector3.forward * setback;
+        }
+
+        private static void ClearNorthDiningChair()
+        {
+            var chairSeat = GameObject.Find("Chair 1 Seat");
+            if (!chairSeat) return;
+            var group = chairSeat.transform.parent;
+            var parts = group.Cast<Transform>().Where(part => part.name.StartsWith("Chair 1 ", System.StringComparison.Ordinal)).ToArray();
+            var batchedBounds = parts.Where(part => !part.TryGetComponent<Renderer>(out _))
+                .Select(part => new Bounds(part.position, part.lossyScale)).ToArray();
+            if (batchedBounds.Length > 0 &&
+                !ArchitectureMeshBuilder.RemoveBatchedBoxes(group, "Keeper Dining Chair Clearance", batchedBounds))
+                throw new System.InvalidOperationException("Could not clear the chair beside the cellar approach.");
+            foreach (var part in parts) part.gameObject.SetActive(false);
         }
 
         private static void ExpandKeeperRoom()
@@ -199,11 +216,11 @@ namespace TheLightHouse.Editor
             OpenPartitionPart("Cottage Partition Lintel",
                 new(new(-8.6f, 2.75f, partitionZ), new(2.95f, .5f, .2f)),
                 new(new(-8.5f, 2.75f, -5f), new(2.8f, .5f, .2f)));
-            MovePartitionPart("Cottage Partition East", new(new(-6f, 1.50f, -5f), new(2.4f, 3f, .2f)),
-                new(new(-6f, 1.50f, partitionZ), new(2.4f, 3f, .2f)));
+            OpenPartitionPart("Cottage Partition East", new(new(-6f, 1.50f, partitionZ), new(2.4f, 3f, .2f)),
+                new(new(-6f, 1.50f, -5f), new(2.4f, 3f, .2f)));
             var refrigerator = GameObject.Find("Vintage Enameled Refrigerator");
             var cabinet = refrigerator ? refrigerator.transform.Find("Fridge Cabinet") : null;
-            if (cabinet) refrigerator.transform.position += new Vector3(-10.85f, 1.05f, -1.70f) - cabinet.position;
+            if (cabinet) refrigerator.transform.position += new Vector3(-13.44f, 1.05f, -1.55f) - cabinet.position;
         }
 
         private static void OpenPartitionPart(string name, Bounds moved, Bounds original)
@@ -215,17 +232,6 @@ namespace TheLightHouse.Editor
                 !ArchitectureMeshBuilder.UpdateBatchedBox(part.transform.parent, name, original, null))
                 throw new System.InvalidOperationException($"Could not locate the rendered faces of {name}.");
             part.SetActive(false);
-        }
-
-        private static void MovePartitionPart(string name, Bounds source, Bounds target)
-        {
-            var part = GameObject.Find(name);
-            if (!part || Mathf.Approximately(part.transform.position.z, target.center.z)) return;
-            if (!part.TryGetComponent<Renderer>(out _) &&
-                !ArchitectureMeshBuilder.UpdateBatchedBox(part.transform.parent, name, source, target))
-                throw new System.InvalidOperationException($"Could not locate the rendered faces of {name}.");
-            part.transform.position = target.center;
-            part.transform.localScale = target.size;
         }
 
         private static void SealLantern()

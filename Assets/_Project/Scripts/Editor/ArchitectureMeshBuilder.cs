@@ -57,7 +57,13 @@ namespace TheLightHouse.Editor
             return false;
         }
 
-        internal static bool UpdateBatchedBox(Transform group, string partName, Bounds original, Bounds? target)
+        internal static bool UpdateBatchedBox(Transform group, string partName, Bounds original, Bounds? target) =>
+            UpdateBatchedBoxes(group, partName, new[] { original }, target);
+
+        internal static bool RemoveBatchedBoxes(Transform group, string partName, Bounds[] originals) =>
+            UpdateBatchedBoxes(group, partName, originals, null);
+
+        private static bool UpdateBatchedBoxes(Transform group, string partName, Bounds[] originals, Bounds? target)
         {
             foreach (var filter in group.GetComponentsInChildren<MeshFilter>())
             {
@@ -68,13 +74,18 @@ namespace TheLightHouse.Editor
                 var triangles = mesh.triangles;
                 var moved = new HashSet<int>();
                 var remaining = new List<int>(triangles.Length);
+                var boxFaceCounts = new int[originals.Length];
                 for (int i = 0; i < triangles.Length; i += 3)
                 {
                     Vector3 a = worldVertices[triangles[i]];
                     Vector3 b = worldVertices[triangles[i + 1]];
                     Vector3 c = worldVertices[triangles[i + 2]];
-                    if (IsBoxFace(original, Vector3.Min(a, Vector3.Min(b, c)), Vector3.Max(a, Vector3.Max(b, c))))
+                    Vector3 min = Vector3.Min(a, Vector3.Min(b, c));
+                    Vector3 max = Vector3.Max(a, Vector3.Max(b, c));
+                    int box = System.Array.FindIndex(originals, bounds => IsBoxFace(bounds, min, max));
+                    if (box >= 0)
                     {
+                        boxFaceCounts[box]++;
                         moved.Add(triangles[i]);
                         moved.Add(triangles[i + 1]);
                         moved.Add(triangles[i + 2]);
@@ -86,11 +97,12 @@ namespace TheLightHouse.Editor
                         remaining.Add(triangles[i + 2]);
                     }
                 }
-                if (triangles.Length - remaining.Count != 36) continue;
+                if (boxFaceCounts.Any(count => count != 12)) continue;
 
                 var rebuilt = Object.Instantiate(mesh);
                 if (target is Bounds destination)
                 {
+                    Bounds original = originals[0];
                     foreach (int i in moved)
                     {
                         Vector3 point = worldVertices[i];

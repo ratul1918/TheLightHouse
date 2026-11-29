@@ -42,6 +42,15 @@ namespace TheLightHouse.Editor
                         new Vector3(-10.65f, .15f, -8.45f), new Vector3(-10.65f, .15f, -5.53f),
                         new Vector3(-9.45f, .15f, -5.53f), new Vector3(-9.50f, .15f, -4.30f),
                         new Vector3(-10.25f, .15f, -3.00f) });
+                    Route(controller, "Keeper wing to tower gate and back", Reversible(new[]
+                    {
+                        new Vector3(-13.65f, .15f, -5.25f), new(-12.55f, .15f, -5.25f),
+                        new(-10.75f, .15f, -5.45f), new(-9.5f, .15f, -5.50f),
+                        new(-8.95f, .15f, -5.70f), new(-8.45f, .15f, -5.70f),
+                        new(-7.48f, .15f, -5.70f), new(-6.15f, .15f, -5.62f),
+                        new(-6.12f, .15f, -3.25f), new(-4.50f, .15f, -3.25f),
+                        new(-3.65f, .28f, -2.9f), new(-3.15f, .23f, -2.67f)
+                    }));
                     if (act >= 4) Route(controller, "Cellar corridor to hidden room", new[] { new Vector3(-8, -4.35f, 5.6f),
                         new Vector3(-8, -4.35f, 7.1f), new Vector3(-8, -4.35f, 9.3f) });
 

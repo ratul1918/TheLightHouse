@@ -19,6 +19,7 @@ namespace TheLightHouse.Editor
             {
                 var scene = SceneManager.GetActiveScene();
                 ApplyMovement();
+                KeeperRoomExtension.ApplyCurrent();
                 WorldDoorBuilder.ApplyCurrent(scene.name);
                 WorldRoomsBuilder.ApplyCurrent(act);
                 WorldExteriorBuilder.ApplyCurrent();
