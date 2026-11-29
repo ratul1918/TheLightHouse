@@ -244,6 +244,44 @@ namespace TheLightHouse.Editor
             if (lamp) lamp.transform.position = office.TransformPoint(new Vector3(-7.38f, 1.67f, -6.91f));
         }
 
+        internal static void FitLanternControl()
+        {
+            var lamp = WorldRepairAudit.Find<LanternInteract>().First(item => item.isActiveAndEnabled);
+            var crank = WorldRepairAudit.Find<CrankStation>().First(item => item.isActiveAndEnabled);
+            if (!lamp.TryGetComponent<BoxCollider>(out var lampBox))
+                lampBox = lamp.gameObject.AddComponent<BoxCollider>();
+            if (!crank.TryGetComponent<BoxCollider>(out var crankBox))
+                crankBox = crank.gameObject.AddComponent<BoxCollider>();
+            if (lamp.TryGetComponent<CapsuleCollider>(out var lampPlaceholder))
+                lampPlaceholder.enabled = false;
+            if (crank.TryGetComponent<Renderer>(out var crankPlaceholder))
+                crankPlaceholder.enabled = false;
+            if (crank.transform.Find("Crank Handle") is Transform oldHandle && oldHandle &&
+                oldHandle.TryGetComponent<Renderer>(out var handlePlaceholder))
+                handlePlaceholder.enabled = false;
+
+            lampBox.center = lamp.transform.InverseTransformPoint(lamp.transform.position + new Vector3(0f, .08f, -.17f));
+            lampBox.size = new Vector3(.88f, .83f, 1.04f);
+            crankBox.center = crank.transform.InverseTransformPoint(crank.transform.position + Vector3.up * .16f);
+            crankBox.size = new Vector3(.38f, .53f, .42f);
+
+            var enclosure = GameObject.Find("Lantern Deck & Catwalk Master").transform;
+            var handle = enclosure.Find("Lamp ignition handle");
+            if (!handle)
+            {
+                var brass = AssetDatabase.LoadAssetAtPath<Material>("Assets/_Project/Materials/Reference/Maritime Brass.mat");
+                var knob = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+                knob.name = "Lamp ignition handle";
+                knob.transform.SetParent(enclosure, false);
+                knob.transform.rotation = Quaternion.Euler(90f, 0f, 0f);
+                knob.transform.localScale = new Vector3(.16f, .12f, .16f);
+                knob.GetComponent<Renderer>().sharedMaterial = brass;
+                Object.DestroyImmediate(knob.GetComponent<Collider>());
+                handle = knob.transform;
+            }
+            handle.position = lamp.transform.position + new Vector3(0f, .09f, -.53f);
+        }
+
         private static void ExpandKeeperRoom()
         {
             const float partitionZ = -4.40f;

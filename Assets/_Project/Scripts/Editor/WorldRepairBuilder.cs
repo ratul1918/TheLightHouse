@@ -28,6 +28,7 @@ namespace TheLightHouse.Editor
                 LighthouseInteriorJointRepair.ApplyStairFinish();
                 RelocateLegacyLanternSpawn(act);
                 GameplayTowerHeight.ApplyCurrent();
+                WorldRoomsBuilder.FitLanternControl();
                 GameplayTowerExterior.ApplyCurrent();
                 WorldCollisionLayers.ApplyCurrent();
                 BakeNavigation(scene);

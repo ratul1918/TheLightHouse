@@ -116,7 +116,9 @@ slit windows, a flared gallery, iron trim, a tall glazed lantern chamber and a
 copper dome with a lightning rod. The shaft retains the width of the playable
 spiral stair and three ground-level entrances. The gallery ring joins the
 catwalk at its outer edge and has a continuous guard. The beam and the lamp’s
-own light follow the lamp state in the same scene.
+own light follow the lamp state in the same scene. The brass control faces the arrival
+landing so the player can light the Fresnel lamp from the landing. The crank has
+a separate interaction area.
 
 ## World repair traversal contract
 
