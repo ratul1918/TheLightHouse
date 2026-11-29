@@ -42,28 +42,10 @@ namespace TheLightHouse
                 if (boatGo) boat = boatGo.transform;
             }
 
-            if (!line1Clip) line1Clip = LoadAudio("Voice/Boatman/A1_BOAT_001.wav") ?? LoadAudio("Voice_Boatman_Line1.wav");
-            if (!line2Clip) line2Clip = LoadAudio("Voice/Boatman/A1_BOAT_002.wav") ?? LoadAudio("Voice_Boatman_Line2.wav");
-
-            if (warnings != null && warnings.Length >= 4)
+            if (warnings != null && warnings.Length >= 2)
             {
                 if (line1Clip) warnings[0].clip = line1Clip;
                 if (line2Clip) warnings[1].clip = line2Clip;
-                var danielClip = LoadAudio("Voice/DanielHale/A1_DAN_BOAT_001.wav");
-                if (danielClip) warnings[2].clip = danielClip;
-                var boatmanLine3 = LoadAudio("Voice/Boatman/A1_BOAT_003.wav");
-                if (boatmanLine3) warnings[3].clip = boatmanLine3;
-
-#if UNITY_EDITOR
-                var db = UnityEditor.AssetDatabase.LoadAssetAtPath<TheLightHouse.Voice.VoiceDatabase>("Assets/_Project/Audio/Voice/VoiceDatabase.asset");
-                if (db)
-                {
-                    if (db.TryGetLine("A1_BOAT_001", out var b1) && b1.Clip) warnings[0].clip = b1.Clip;
-                    if (db.TryGetLine("A1_BOAT_002", out var b2) && b2.Clip) warnings[1].clip = b2.Clip;
-                    if (db.TryGetLine("A1_DAN_BOAT_001", out var d1) && d1.Clip) warnings[2].clip = d1.Clip;
-                    if (db.TryGetLine("A1_BOAT_003", out var b3) && b3.Clip) warnings[3].clip = b3.Clip;
-                }
-#endif
             }
         }
 
@@ -95,9 +77,6 @@ namespace TheLightHouse
             // Re-enable player movement and camera controls unconditionally
             ReleasePlayerControls();
 
-            if (subtitles) subtitles.Hide();
-            else if (SubtitleUI.Instance) SubtitleUI.Instance.Hide();
-
             GameEvents.RaiseStorySignal("dock");
             Depart();
         }
@@ -106,42 +85,26 @@ namespace TheLightHouse
         {
             if (line == null) yield break;
 
-            if (subtitles != null)
+            Speak(line);
+            var keyboard = UnityEngine.InputSystem.Keyboard.current;
+            var mouse = UnityEngine.InputSystem.Mouse.current;
+            while (subtitles && subtitles.IsPending(line))
             {
-                subtitles.Show(line.speaker, line.text);
-            }
-            else if (SubtitleUI.Instance != null)
-            {
-                SubtitleUI.Instance.Show(line.speaker, line.text);
-            }
-
-            GameEvents.RequestDialogue(line);
-
-            if (line.clip != null && audioSource != null)
-            {
-                audioSource.PlayOneShot(line.clip);
-            }
-
-            // Unscaled time advancement with player skip option (Space, E, Enter, LMB)
-            float duration = line.clip != null ? line.clip.length + 0.5f : Mathf.Max(2.5f, line.text.Length * 0.06f);
-            float elapsed = 0f;
-            while (elapsed < duration)
-            {
-                elapsed += Time.unscaledDeltaTime;
-                if (UnityEngine.InputSystem.Keyboard.current != null &&
-                    (UnityEngine.InputSystem.Keyboard.current.spaceKey.wasPressedThisFrame ||
-                     UnityEngine.InputSystem.Keyboard.current.eKey.wasPressedThisFrame ||
-                     UnityEngine.InputSystem.Keyboard.current.enterKey.wasPressedThisFrame))
-                {
-                    break;
-                }
-                if (UnityEngine.InputSystem.Mouse.current != null &&
-                    UnityEngine.InputSystem.Mouse.current.leftButton.wasPressedThisFrame)
-                {
-                    break;
-                }
                 yield return null;
+                if ((keyboard != null && (keyboard.spaceKey.wasPressedThisFrame ||
+                     keyboard.eKey.wasPressedThisFrame || keyboard.enterKey.wasPressedThisFrame)) ||
+                    (mouse != null && mouse.leftButton.wasPressedThisFrame))
+                {
+                    subtitles.Skip(line);
+                    while (subtitles && subtitles.IsPending(line)) yield return null;
+                }
             }
+        }
+
+        internal void Speak(DialogueLine line)
+        {
+            if (line.speaker == "Boatman") line.voiceEmitter = audioSource;
+            GameEvents.RequestDialogue(line);
         }
 
         private void ReleasePlayerControls()
@@ -159,12 +122,13 @@ namespace TheLightHouse
 
         public void PlayFinale(DialogueLine line)
         {
-            if (!finaleMode) return;
-            GameEvents.RequestDialogue(line);
-            if (line.clip != null && audioSource)
-            {
-                audioSource.PlayOneShot(line.clip);
-            }
+            if (finaleMode) StartCoroutine(FinalFarewell(line));
+        }
+
+        private IEnumerator FinalFarewell(DialogueLine line)
+        {
+            Speak(line);
+            while (subtitles && subtitles.IsPending(line)) yield return null;
             Depart();
         }
 
@@ -187,16 +151,5 @@ namespace TheLightHouse
             }
         }
 
-        private static AudioClip LoadAudio(string relativePath)
-        {
-            string name = System.IO.Path.GetFileNameWithoutExtension(relativePath);
-            var res = Resources.Load<AudioClip>($"Audio/{name}") ?? Resources.Load<AudioClip>(name);
-            if (res != null) return res;
-#if UNITY_EDITOR
-            return UnityEditor.AssetDatabase.LoadAssetAtPath<AudioClip>($"Assets/_Project/Audio/{relativePath}");
-#else
-            return null;
-#endif
-        }
     }
 }

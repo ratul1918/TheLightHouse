@@ -2,13 +2,9 @@
 
 ## Voice System Additions
 
-- `VoiceLineStarted: Action<VoiceLine>`: Published by `VoiceManager` when a voice line begins audio playback and subtitle display.
-- `VoiceLineEnded: Action<VoiceLine>`: Published by `VoiceManager` when a voice line finishes playback or is interrupted.
-- `DialogueRequested: Action<DialogueLine>`: Existing request contract remains fully supported. `VoiceManager` acts as a presentation and spatial audio subscriber, mapping legacy dialogue requests to registered `VoiceLine` assets.
-- Priority Contract:
-  - Narrative Critical (Priority 100) and Story Dialogue (Priority >= 50) immediately duck or interrupt physical vocal reactions (Priority 0).
-  - Physical reactions (stamina gasps, breath holds, exertion grunts, hard landing grunts) never interrupt active story dialogue.
-  - Reactions marked with `AudioType.Reaction` do NOT emit acoustic noise to the `StalkerAI` hearing radius.
+- `DialogueRequested: Action<DialogueLine>` queues dialogue in the active scene. An optional audio source anchors speech to a world object. The runtime voice database resolves authored lines by text and speaker when a clip has not been supplied.
+- `VoiceLineStarted: Action<VoiceLine>` and `VoiceLineEnded: Action<VoiceLine>` report when a catalogued line begins and ends. Spoken lines and their subtitles advance together. Skipping the boatman's dialogue stops the current take. Story-driven act transitions let queued dialogue finish before loading the next act, up to the configured wait.
+- One foreground dialogue line plays at a time. Ambience and sound effects duck during speech. Ongoing environmental vocal sounds use their own spatial emitters and do not emit additional AI noise from the dialogue queue.
 
 ## Shared level and HUD additions
 

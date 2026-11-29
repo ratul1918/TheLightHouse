@@ -106,7 +106,7 @@ namespace TheLightHouse.Voice
 
         private void OnDialogueRequested(DialogueLine line)
         {
-            if (line == null) return;
+            if (line == null || SubtitleUI.Instance) return;
 
             // Try to find matching VoiceLine in database by text
             if (voiceDatabase != null)

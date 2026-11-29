@@ -111,21 +111,16 @@ namespace TheLightHouse
                 if (fl) fl.TriggerFlicker(1.5f, 6);
             }
 
-            if (_audioSource && recordingClip)
-            {
-                _audioSource.PlayOneShot(recordingClip, 1.0f);
-            }
-
             var line = new DialogueLine("Harbor Board Recording", "Candidate Daniel Hale. Six souls lost on the Marguerite. Guilt confirmed. Assign to Harrow Rock. He will keep the leash.")
             {
                 clip = recordingClip,
+                voiceEmitter = _audioSource,
                 duration = recordingClip != null ? recordingClip.length : 9.5f
             };
             GameEvents.RequestDialogue(line);
             GameEvents.RaiseStorySignal("marta-recording");
 
-            float duration = recordingClip != null ? recordingClip.length : 9.5f;
-            yield return new WaitForSeconds(duration);
+            while (SubtitleUI.Instance && SubtitleUI.Instance.IsPending(line)) yield return null;
 
             _isSpinning = false;
             _isPlaying = false;

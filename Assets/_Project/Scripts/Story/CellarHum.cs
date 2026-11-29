@@ -61,14 +61,10 @@ namespace TheLightHouse
                 flashlight.TriggerFlicker(1.6f, 6);
             }
 
-            if (shanty && _audioSource)
-            {
-                _audioSource.PlayOneShot(shanty, 0.95f);
-            }
-
             var line = new DialogueLine("Thomas Crane", "(low, wet baritone humming 'Leave Her, Johnny')")
             {
                 clip = shanty,
+                voiceEmitter = _audioSource,
                 duration = shanty != null ? shanty.length : 8f
             };
             GameEvents.RequestDialogue(line);

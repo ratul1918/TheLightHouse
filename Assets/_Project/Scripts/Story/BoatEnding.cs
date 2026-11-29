@@ -17,7 +17,9 @@ namespace TheLightHouse
         public void Interact()
         {
             if(held||!available||finished)return;held=true;finished=true;
-            GameEvents.RequestDialogue(new("Boatman","Light stayed on. That's enough for me."));
+            var greeting = new DialogueLine("Boatman", "Light stayed on. That's enough for me.");
+            if (boatman) boatman.Speak(greeting);
+            else GameEvents.RequestDialogue(greeting);
             reader?.Show(ledgerTitle,$"~~ Daniel Hale ~~\n\nMarta's hand: Next keeper — {nextKeeperName}");
             boatman?.PlayFinale(new("Boatman","Sit down. We leave Harrow Rock behind."));
             GameEvents.RaiseLedgerEndingRead();GameEvents.RaiseStorySignal("next-keeper");

@@ -76,7 +76,7 @@ namespace TheLightHouse
             }
 
             GameEvents.RequestDialogue(new("Daniel", "You kept me from the water."));
-            GameEvents.RequestDialogue(new("", "(Crane hums, steady now)"));
+            GameEvents.RequestDialogue(new("Thomas Crane", "(Crane hums, steady now)") { voiceEmitter = craneAudioSource });
 
             AudioClip clipToPlay = (lullaby && lullaby.finalLineClip) ? lullaby.finalLineClip : farewellClip;
             string speechText = (lullaby && !string.IsNullOrEmpty(lullaby.finalLine)) ? lullaby.finalLine : "Time for us to leave her...";
@@ -84,14 +84,10 @@ namespace TheLightHouse
             var farewellLine = new DialogueLine("Thomas Crane", speechText)
             {
                 clip = clipToPlay,
+                voiceEmitter = craneAudioSource,
                 duration = clipToPlay != null ? clipToPlay.length : 5.0f
             };
             GameEvents.RequestDialogue(farewellLine);
-
-            if (craneAudioSource && clipToPlay)
-            {
-                craneAudioSource.PlayOneShot(clipToPlay);
-            }
 
             Vector3 start = crane ? crane.position : Vector3.zero;
             float duration = settings ? settings.shorelineSequenceDuration : 9f;
@@ -105,6 +101,8 @@ namespace TheLightHouse
                 if (beam) beam.Rotate(Vector3.up, (settings ? settings.finalBeamSweepDegrees : 360f) * Time.deltaTime / duration);
                 yield return null;
             }
+
+            while (SubtitleUI.Instance && SubtitleUI.Instance.IsPending(farewellLine)) yield return null;
 
             if (crane) crane.gameObject.SetActive(false);
             ReleaseControls();

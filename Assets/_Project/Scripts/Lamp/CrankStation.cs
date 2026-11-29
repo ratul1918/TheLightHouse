@@ -71,12 +71,9 @@ namespace TheLightHouse
             audioSource.playOnAwake = false;
             if (!effortClip)
             {
-                effortClip = Resources.Load<AudioClip>("Audio/REACT_DAN_CRANK_EFFORT")
-                          ?? Resources.Load<AudioClip>("REACT_DAN_CRANK_EFFORT");
-#if UNITY_EDITOR
-                if (!effortClip)
-                    effortClip = UnityEditor.AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/_Project/Audio/Voice/DanielHale/REACT_DAN_CRANK_EFFORT.wav");
-#endif
+                var library = Voice.VoiceDatabase.LoadRuntime();
+                if (library && library.TryGetLine("REACT_DAN_CRANK_EFFORT", out var effort))
+                    effortClip = effort.Clip;
             }
         }
 

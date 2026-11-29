@@ -34,3 +34,16 @@ Voice acting must balance intimate first-person vulnerability with period-accura
 - **Profile**: Spectral chorus of drowned sailors lurking in the shallows.
 - **Vocal Quality**: Cold, layered whispering in multiple voices; siren-like lure harmonies carrying across the breaking waves.
 - **Acoustic Treatment**: Long cavernous reverb tail, high wet-mix, slight stereo phase modulation.
+
+
+## In-game voice pass
+
+The English replacement takes use locally rendered Kokoro voices for Daniel,
+the boatman, Marta and Crane. Marta's radio and tape takes use a narrow-band
+filter. Crane's farewell uses a pitched vocal line, and the Drowned and the
+physical reactions use layered vocal effects. These takes are synthesized.
+
+The game loads its voice catalog from Resources. Keep line IDs and WAV asset
+metadata stable when replacing a take. Submit foreground dialogue through
+`DialogueRequested` with its optional world emitter so playback and subtitles
+share the same timeline.

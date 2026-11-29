@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using TheLightHouse.Voice;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -18,6 +19,9 @@ namespace TheLightHouse
 
         private readonly Queue<DialogueLine> queue = new();
         private bool playing;
+        private DialogueLine activeLine;
+        private AudioSource activeVoice;
+        private bool skipActiveLine;
         private Coroutine autoHideCoroutine;
 
         public bool Busy => queue.Count > 0 || playing || autoHideCoroutine != null;
@@ -41,6 +45,10 @@ namespace TheLightHouse
             GameEvents.DialogueRequested -= Enqueue;
             StopAllCoroutines();
             queue.Clear();
+            if (activeVoice) activeVoice.Stop();
+            activeVoice = null;
+            activeLine = null;
+            skipActiveLine = false;
             playing = false;
             autoHideCoroutine = null;
             if (Instance == this) Instance = null;
@@ -86,9 +94,27 @@ namespace TheLightHouse
             }
         }
 
+        public bool IsPending(DialogueLine line) => activeLine == line || queue.Contains(line);
+
+        public void Skip(DialogueLine line)
+        {
+            if (activeLine == line)
+            {
+                skipActiveLine = true;
+                return;
+            }
+
+            int pending = queue.Count;
+            while (pending-- > 0)
+            {
+                var queued = queue.Dequeue();
+                if (queued != line) queue.Enqueue(queued);
+            }
+        }
+
         private void Enqueue(DialogueLine line)
         {
-            // If line is handled directly by VoiceManager or Boatman runner, queue handles fallback
+            if (line == null) return;
             queue.Enqueue(line);
             if (!playing) StartCoroutine(Play());
         }
@@ -98,15 +124,35 @@ namespace TheLightHouse
             playing = true;
             while (queue.Count > 0)
             {
-                var line = queue.Dequeue();
-                Show(line.speaker, line.text);
-                if (line.clip && TheLightHouse.Voice.VoiceManager.Instance == null)
+                activeLine = queue.Dequeue();
+                skipActiveLine = false;
+                var library = VoiceDatabase.LoadRuntime();
+                var recording = library ? library.FindDialogue(activeLine) : null;
+                var clip = activeLine.clip;
+                if (!clip && recording) clip = recording.Clip;
+                Show(activeLine.speaker, activeLine.text);
+                var director = VoiceoverDirector.Instance;
+                if (clip)
                 {
-                    var src = GetComponent<AudioSource>();
-                    if (src) src.PlayOneShot(line.clip);
+                    activeVoice = director ? director.PlayVoice(activeLine, clip, recording) :
+                        activeLine.voiceEmitter ? activeLine.voiceEmitter : GetComponent<AudioSource>();
+                    if (!director && activeVoice) activeVoice.PlayOneShot(clip);
+                    if (recording) GameEvents.RaiseVoiceLineStarted(recording);
                 }
-                float dur = line.clip != null ? line.clip.length : (line.duration > 0 ? line.duration : fallbackDuration);
-                yield return new WaitForSeconds(dur + 0.4f);
+
+                float duration = clip && activeVoice ? clip.length / Mathf.Max(.1f, Mathf.Abs(activeVoice.pitch)) :
+                    (activeLine.duration > 0 ? activeLine.duration : fallbackDuration);
+                float end = Time.unscaledTime + duration + .24f;
+                while (!skipActiveLine && Time.unscaledTime < end) yield return null;
+
+                if (activeVoice)
+                {
+                    if (skipActiveLine) activeVoice.Stop();
+                    if (director) director.FinishVoice();
+                    if (recording) GameEvents.RaiseVoiceLineEnded(recording);
+                }
+                activeVoice = null;
+                activeLine = null;
             }
             Hide();
             playing = false;
