@@ -153,7 +153,10 @@ opening, keeper’s room and tower retain their authored routes and story
 triggers. The headland trail stays on dry, walkable terrain in every act.
 
 The dock lantern post sits beside the west rail and lights the deck without
-blocking its center aisle.
+blocking its center aisle. The ferry has a clinker-built hull, timber thwarts,
+an oil lantern and stowed gear. The boatman sits aboard for the arrival and
+morning departure, with his dialogue anchored to the ferry. The ferry turns
+out toward open water as it departs.
 
 The title screen uses the same low-angle close-up of the lighthouse in the
 Editor preview and in the running game. Its framing and dusk lighting stay

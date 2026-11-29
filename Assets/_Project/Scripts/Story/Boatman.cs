@@ -172,11 +172,17 @@ namespace TheLightHouse
         {
             if (!boat) yield break;
             Vector3 start = boat.position;
+            Quaternion facingAtDock = boat.rotation;
+            Vector3 direction = Vector3.ProjectOnPlane(departureOffset, Vector3.up);
+            Quaternion outbound = direction.sqrMagnitude > .01f ? Quaternion.LookRotation(direction) : facingAtDock;
             float elapsed = 0;
             while (elapsed < departureSeconds)
             {
                 elapsed += Time.deltaTime;
-                boat.position = Vector3.Lerp(start, start + departureOffset, elapsed / departureSeconds);
+                float progress = Mathf.Clamp01(elapsed / departureSeconds);
+                float turn = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(.13f, .52f, progress));
+                boat.SetPositionAndRotation(Vector3.Lerp(start, start + departureOffset, progress),
+                    Quaternion.Slerp(facingAtDock, outbound, turn));
                 yield return null;
             }
         }
