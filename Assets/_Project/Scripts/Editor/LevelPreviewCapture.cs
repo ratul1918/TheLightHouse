@@ -31,6 +31,9 @@ namespace TheLightHouse.Editor
             {
                 new PreviewShot("dock-approach", new Vector3(0f, 1.4f, -27f), new Vector3(0f, 2.0f, -12f), 65f),
                 new PreviewShot("courtyard", new Vector3(-6.0f, 1.6f, -14f), new Vector3(-4.0f, 3.5f, -5f), 65f),
+                new PreviewShot("headlands-overview", new Vector3(63f, 52f, -60f), new Vector3(0f, 3.6f, 4f), 62f),
+                new PreviewShot("wreckers-cairn", new Vector3(-22f, 5.6f, 27f), new Vector3(-16f, 3.2f, 33f), 65f),
+                new PreviewShot("east-lookout", new Vector3(30f, 5.2f, 8f), new Vector3(35f, 4f, 15f), 65f),
                 new PreviewShot("tower-exterior", new Vector3(8.0f, 2.5f, -28.0f), new Vector3(0.0f, 15f, -2.0f), 65f),
                 new PreviewShot("entry-vestibule", new Vector3(-1.20f, 1.60f, -4.80f), new Vector3(-3.50f, 1.50f, -1.80f), 70f),
                 new PreviewShot("tower-stair-spiral", new Vector3(-2.4f, 0.85f, -2.8f), new Vector3(-3.8f, 1.5f, 0.2f), 70f),

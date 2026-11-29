@@ -3,8 +3,10 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text;
+using Unity.AI.Navigation;
 using UnityEditor;
 using UnityEngine;
+using UnityEngine.AI;
 using Object = UnityEngine.Object;
 
 namespace TheLightHouse.Editor
@@ -72,6 +74,49 @@ namespace TheLightHouse.Editor
                     CheckRoute("Courtyard to boat shed", new[] { new Vector3(-1.70f, .17f, -12.93f), new Vector3(.38f, .61f, -12.93f),
                         new Vector3(4.75f, .61f, -14), new Vector3(6.4f, .61f, -14), new Vector3(7.5f, .61f, -14) });
                     CheckRoute("Courtyard to dock", path.Reverse().ToArray());
+
+                    var headlands = GameObject.Find(HarrowRockHeadlands.RootName);
+                    var island = GameObject.Find("Harrow Rock Island")?.GetComponent<MeshCollider>();
+                    if (!headlands || !island)
+                    {
+                        issues.Add("Expanded terrain or headland dressing missing.");
+                    }
+                    else
+                    {
+                        var ridge = HarrowRockHeadlands.SampleRoute(island);
+                        var layout = AssetDatabase.LoadAssetAtPath<IslandArrivalSettings>(
+                            "Assets/_Project/Settings/IslandArrivalSettings.asset");
+                        if (ridge.Any(point => point.y <= layout.seaLevel))
+                            issues.Add("The headland trail reaches the water.");
+                        if (!headlands.transform.Find("Wreckers' Cairn") ||
+                            !headlands.transform.Find("Abandoned East Signal Lookout") ||
+                            headlands.GetComponentsInChildren<CapsuleCollider>().Length < 20)
+                            issues.Add("Headland landmarks or pine stands are missing.");
+                        report.AppendLine($"- Playable island mesh spans {island.bounds.size.x:F1} × {island.bounds.size.z:F1} m.");
+                        CheckRoute("Cottage approach to the sea door via the headlands",
+                            new[] { new Vector3(-8.5f, .16f, -10.65f) }.Concat(ridge).ToArray());
+                        CheckRoute("Sea door to cottage approach via the headlands",
+                            ridge.Reverse().Append(new Vector3(-8.5f, .16f, -10.65f)).ToArray());
+
+                        var surface = Object.FindAnyObjectByType<NavMeshSurface>();
+                        if (!surface)
+                        {
+                            issues.Add("No NavMesh surface for the headland trail.");
+                        }
+                        else
+                        {
+                            var filter = new NavMeshQueryFilter { agentTypeID = surface.agentTypeID, areaMask = NavMesh.AllAreas };
+                            var navPath = new NavMeshPath();
+                            if (!NavMesh.SamplePosition(ridge[0], out var west, 1f, filter))
+                                issues.Add("No NavMesh support at the west trail entrance.");
+                            else
+                                foreach (int target in new[] { ridge.Length / 2, ridge.Length - 1 })
+                                    if (!NavMesh.SamplePosition(ridge[target], out var destination, 1f, filter) ||
+                                        !NavMesh.CalculatePath(west.position, destination.position, filter, navPath) ||
+                                        navPath.status != NavMeshPathStatus.PathComplete)
+                                        issues.Add($"No complete NavMesh path to headland waypoint {target}.");
+                        }
+                    }
 
                     if (dock)
                     {
