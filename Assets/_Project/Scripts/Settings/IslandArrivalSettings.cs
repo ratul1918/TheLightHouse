@@ -11,6 +11,9 @@ namespace TheLightHouse
         public float boatmanHeight=1.65f;
         public Vector2 islandRadius=new(24,21);
         public float landHeight=.1f;
+        public Vector2 headlandExtension = new(17f, 19f);
+        [Min(0f)] public float headlandRelief = 4.0f;
+        [Min(1f)] public float headlandTrailWidth = 2.4f;
         public float seaLevel=-.55f;
         [Range(16,128)] public int shoreSegments=64;
         [Range(8,64)] public int shoreRockCount=26;

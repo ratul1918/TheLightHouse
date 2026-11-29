@@ -22,6 +22,7 @@ namespace TheLightHouse.Editor
                 WorldDoorBuilder.ApplyCurrent(scene.name);
                 WorldRoomsBuilder.ApplyCurrent(act);
                 WorldExteriorBuilder.ApplyCurrent();
+                HarrowRockHeadlands.ApplyCurrent();
                 ClearTowerStairApproach();
                 LighthouseInteriorJointRepair.ApplyStairFinish();
                 RelocateLegacyLanternSpawn(act);

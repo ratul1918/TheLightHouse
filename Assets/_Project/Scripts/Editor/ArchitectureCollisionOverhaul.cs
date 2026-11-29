@@ -857,6 +857,9 @@ namespace TheLightHouse.Editor
             }
         }
 
+        internal static Rect CellarOpening(ArchitectureRepairSettings layout) =>
+            new(-8f - layout.cellarWidth * .5f - .08f, -5.02f, layout.cellarWidth + .16f, 6.6f);
+
         static void RepairCellar()
         {
             Disable("Descending Cellar Stone Stairs");
@@ -954,7 +957,7 @@ namespace TheLightHouse.Editor
                 }
                 else if (islandCollider.sharedMesh.name != "Island with cellar opening")
                 {
-                    var cut = ArchitectureTerrainCut.Cut(islandCollider.sharedMesh, island, new Rect(-8 - half - .08f, -5.02f, 2 * half + .16f, 6.6f));
+                    var cut = ArchitectureTerrainCut.Cut(islandCollider.sharedMesh, island, CellarOpening(settings));
                     if (cut != null && cut.vertexCount > 100)
                     {
                         cut = ArchitectureMeshBuilder.Persist(cut, folder + "/IslandOpening.asset");

@@ -139,3 +139,13 @@ The interior regression runs against each saved act. It measures headroom over t
 ### Boardwalk, keeper's room and stairwell
 
 The shed approach uses a level deck made from tightly fitted timber planks. The visible plank layout and walking support follow the same centerline across the raised boardwalk. The keeper's dining room opens into the kitchen along the cottage's west side, with a shared floor area and a clear aisle beside the table. The east partition stays beside the cellar approach. Exterior rivet bands follow the tapered masonry as open rings. Keep the approach and first tower flight clear of furniture and storage props. The obsolete freestanding ground-floor door stays inactive. The tower's exterior entrance remains operable. Stair treads, the iron guards and the lantern deck use the tower's oxidised iron finish.
+
+### Harrow Rock headlands
+
+The west, north and east shores extend around the original grounds. A gravel
+footpath leaves the cottage approach through an open passage in the west wall,
+then runs around the north ridge to the sea-door side of the tower. The ridge passes the wreckers’ cairn, pockets of wind-bent
+pines and an abandoned east signal lookout. These are optional places to
+explore from the main grounds. The arrival cove, dock, courtyard, cellar
+opening, keeper’s room and tower retain their authored routes and story
+triggers. The headland trail stays on dry, walkable terrain in every act.

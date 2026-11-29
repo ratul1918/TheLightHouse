@@ -157,9 +157,23 @@ namespace TheLightHouse.Editor
             if(collision){go.AddComponent<MeshCollider>().sharedMesh=mesh;go.tag="Stone";}return go;
         }
 
-        static void Land()
+        internal static void UpdateHeadlandTerrain(MeshCollider terrain, IslandArrivalSettings layout)
         {
-            float radiusX = 26f, radiusZ = 32f;
+            settings = layout;
+            act = SceneManager.GetActiveScene().name;
+            var source = BuildLandMesh();
+            var architecture = AssetDatabase.LoadAssetAtPath<ArchitectureRepairSettings>(
+                "Assets/_Project/Settings/ArchitectureRepairSettings.asset");
+            var cut = ArchitectureTerrainCut.Cut(source, terrain.transform, ArchitectureCollisionOverhaul.CellarOpening(architecture));
+            terrain.sharedMesh = null;
+            var mesh = ArchitectureMeshBuilder.Persist(cut, $"Assets/_Project/Art/ArchitectureRepair/{act}/IslandOpening.asset");
+            terrain.sharedMesh = mesh;
+            terrain.GetComponent<MeshFilter>().sharedMesh = mesh;
+        }
+
+        static Mesh BuildLandMesh()
+        {
+            float radiusX = settings.islandRadius.x, radiusZ = settings.islandRadius.y;
             int count = 64; // High vertex density (was 32)
             const int rings = 16; // High radial resolution (was 6)
             var points = new List<Vector3>();
@@ -180,6 +194,12 @@ namespace TheLightHouse.Editor
                     float variation = 1f + 0.030f * Mathf.Sin(angle * 5f) + 0.020f * Mathf.Cos(angle * 7f) + 0.012f * Mathf.Sin(angle * 11f);
                     float px = Mathf.Sin(angle) * radiusX * ringFrac * variation;
                     float pz = -6f + Mathf.Cos(angle) * radiusZ * ringFrac * variation;
+                    float north = Mathf.Cos(angle);
+                    float awayFromCove = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(-.60f, -.15f, north));
+                    float spread = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(.50f, 1f, t));
+                    px += Mathf.Sin(angle) * settings.headlandExtension.x * spread * awayFromCove;
+                    pz += Mathf.Max(0f, north) * settings.headlandExtension.y * spread;
+
 
                     float py;
                     if (r == rings)
@@ -245,6 +265,16 @@ namespace TheLightHouse.Editor
                         {
                             py = Mathf.Min(py, -0.05f);
                         }
+
+                        float rise = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(.43f, .94f, t));
+                        float shelf = .58f + .42f * Mathf.PerlinNoise(px * .085f + 11f, pz * .085f + 24f);
+                        py += settings.headlandRelief * rise * awayFromCove * shelf;
+
+                        float westApron = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(-19f, -15f, px))
+                            * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(-8f, -10f, px));
+                        float apronEdge = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(-13.5f, -11.2f, pz))
+                            * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(-6f, -8.6f, pz));
+                        py = Mathf.Lerp(py, settings.landHeight + .05f, westApron * apronEdge);
                     }
 
                     points.Add(new Vector3(px, py, pz));
@@ -274,7 +304,13 @@ namespace TheLightHouse.Editor
                 }
             }
 
-            MeshObject("Harrow Rock Island", SaveMesh("Island", points, triangles), stone, root, true);
+            return SaveMesh("Island", points, triangles);
+        }
+
+        static void Land()
+        {
+            MeshObject("Harrow Rock Island", BuildLandMesh(), stone, root, true);
+            float radiusX = settings.islandRadius.x, radiusZ = settings.islandRadius.y;
 
             // Realistic coastal photogrammetry boulders around water perimeter
             var random = new System.Random(84);
