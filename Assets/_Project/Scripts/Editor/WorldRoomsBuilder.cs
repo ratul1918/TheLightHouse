@@ -25,8 +25,8 @@ namespace TheLightHouse.Editor
         private static readonly Volume[] Rooms =
         {
             new("entry-hall", "Entry Hall", 0, new(-8.1f, 1.50f, -7.75f), new(1.4f, 2.7f, 2.4f)),
-            new("keeper-room", "Keeper's Room", 0, new(-10.75f, 1.50f, -7f), new(3.15f, 2.7f, 3.8f)),
-            new("kitchen-pantry", "Kitchen & Pantry", 0, new(-10.6f, 1.50f, -3.05f), new(3.5f, 2.7f, 3.5f)),
+            new("keeper-room", "Keeper's Room", 0, new(-10.50f, 1.50f, -5.95f), new(3.65f, 2.7f, 5.85f)),
+            new("kitchen-pantry", "Kitchen & Pantry", 0, new(-10.6f, 1.50f, -2.15f), new(3.5f, 2.7f, 1.75f)),
             new("storeroom", "Storeroom", 0, new(-8.05f, 1.50f, -5.7f), new(1.4f, 2.7f, 1.55f)),
             new("generator-room", "Generator Room", 0, new(-2.15f, 1.50f, -2.10f), new(1.60f, 2.7f, 1.40f)),
             new("vestibule", "Tower Vestibule", 0, new(0, 1.50f, -3.5f), new(1.65f, 2.7f, 2.1f)),
@@ -89,7 +89,14 @@ namespace TheLightHouse.Editor
             MoveHidingSpot("drain-alcove", new(-6.75f, -3.60f, 4.5f));
             MoveHidingSpot("Crate", new(12.0f, 1.11f, -13.05f));
             MoveHidingSpot("Under table", new(-9.5f, .48f, -6.8f));
-            MoveHidingSpot("Wardrobe", new(-11.80f, .9f, -6.55f));
+            MoveHidingSpot("Wardrobe", new(-11.88f, .9f, -6.55f));
+            var wardrobe = GameObject.Find("Wardrobe hiding spot");
+            if (wardrobe)
+            {
+                Vector3 size = wardrobe.transform.localScale;
+                size.x = .95f;
+                wardrobe.transform.localScale = size;
+            }
             MoveHidingSpot("Lamp Base Screen", new(1.8f, 10.25f, 1.45f));
             MoveHidingSpot("Lantern Cabinet", new(-1.8f, 10.25f, -1.35f));
             MoveHidingSpot("Stair Landing Cabinet", new(1.68f, 3.85f, 1.55f));
@@ -104,6 +111,7 @@ namespace TheLightHouse.Editor
             Physics.SyncTransforms();
             CutFrontWindows();
             ClearDiningAisle();
+            ExpandKeeperRoom();
             SealLantern();
             FixHidingPoses();
         }
@@ -141,6 +149,9 @@ namespace TheLightHouse.Editor
         {
             var tabletop = GameObject.Find("Scarred Oak Tabletop");
             if (!tabletop) return;
+            var placeholderTable = GameObject.Find("Table");
+            if (placeholderTable && !placeholderTable.GetComponents<MonoBehaviour>().Any(component => component is IInteractable))
+                placeholderTable.SetActive(false);
             var meal = GameObject.Find("Hot Meal");
             if (meal && meal.TryGetComponent<BoxCollider>(out var mealCollider))
             {
@@ -153,6 +164,14 @@ namespace TheLightHouse.Editor
                 spot.Id == "Under table" && spot.isActiveAndEnabled);
             if (hidingSpot)
             {
+                if (!hidingSpot.TryGetComponent<BoxCollider>(out var interactionTarget))
+                    interactionTarget = hidingSpot.gameObject.AddComponent<BoxCollider>();
+                var surface = tabletop.transform;
+                Vector3 scale = hidingSpot.transform.lossyScale;
+                Vector3 size = new(surface.localScale.x, .28f, 1.45f);
+                interactionTarget.center = hidingSpot.transform.InverseTransformPoint(surface.position - Vector3.up * .25f);
+                interactionTarget.size = new(size.x / scale.x, size.y / scale.y, size.z / scale.z);
+                interactionTarget.isTrigger = true;
                 foreach (Transform leg in hidingSpot.transform)
                 {
                     if (!leg.name.Equals("Table leg", System.StringComparison.OrdinalIgnoreCase)) continue;
@@ -169,6 +188,44 @@ namespace TheLightHouse.Editor
             foreach (Transform part in top.parent)
                 if (part.name.StartsWith("Table Leg") && part.position.z < -7.5f)
                     part.position += Vector3.forward * setback;
+        }
+
+        private static void ExpandKeeperRoom()
+        {
+            const float partitionZ = -4.40f;
+            OpenPartitionPart("Cottage Partition West",
+                new(new(-11.55f, 1.50f, partitionZ), new(1.90f, 3f, .2f)),
+                new(new(-11.15f, 1.50f, -5f), new(2.7f, 3f, .2f)));
+            OpenPartitionPart("Cottage Partition Lintel",
+                new(new(-8.6f, 2.75f, partitionZ), new(2.95f, .5f, .2f)),
+                new(new(-8.5f, 2.75f, -5f), new(2.8f, .5f, .2f)));
+            MovePartitionPart("Cottage Partition East", new(new(-6f, 1.50f, -5f), new(2.4f, 3f, .2f)),
+                new(new(-6f, 1.50f, partitionZ), new(2.4f, 3f, .2f)));
+            var refrigerator = GameObject.Find("Vintage Enameled Refrigerator");
+            var cabinet = refrigerator ? refrigerator.transform.Find("Fridge Cabinet") : null;
+            if (cabinet) refrigerator.transform.position += new Vector3(-10.85f, 1.05f, -1.70f) - cabinet.position;
+        }
+
+        private static void OpenPartitionPart(string name, Bounds moved, Bounds original)
+        {
+            var part = GameObject.Find(name);
+            if (!part) return;
+            if (!part.TryGetComponent<Renderer>(out _) &&
+                !ArchitectureMeshBuilder.UpdateBatchedBox(part.transform.parent, name, moved, null) &&
+                !ArchitectureMeshBuilder.UpdateBatchedBox(part.transform.parent, name, original, null))
+                throw new System.InvalidOperationException($"Could not locate the rendered faces of {name}.");
+            part.SetActive(false);
+        }
+
+        private static void MovePartitionPart(string name, Bounds source, Bounds target)
+        {
+            var part = GameObject.Find(name);
+            if (!part || Mathf.Approximately(part.transform.position.z, target.center.z)) return;
+            if (!part.TryGetComponent<Renderer>(out _) &&
+                !ArchitectureMeshBuilder.UpdateBatchedBox(part.transform.parent, name, source, target))
+                throw new System.InvalidOperationException($"Could not locate the rendered faces of {name}.");
+            part.transform.position = target.center;
+            part.transform.localScale = target.size;
         }
 
         private static void SealLantern()

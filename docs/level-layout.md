@@ -90,7 +90,7 @@ Validation automated via:
 ## Interior joint repair (2026-11-10; supersedes older tower dimensions above)
 
 The current Acts 1–5 tower has four decks at 0.15, 3.35, 6.55 and
-9.75 m, joined by three perimeter spiral flights. Preserve this layout and
+26.50 m, joined by three perimeter spiral flights. The upper flight makes two and a half turns to reach the lantern deck. Its pitch leaves walking clearance at each turn, and the lower flights and cottage retain their elevations. Preserve this layout and
 all story props. Each upper deck keeps the incoming stair opening clear.
 Floor surfaces must stop 0.02 m beyond the final tread rather than overlapping
 it. Stair treads have closed risers down to the supporting stringer depth;
@@ -111,8 +111,12 @@ floor in front of the bench.
 
 ## Exterior beacon
 
-The exterior crown's sweeping beam and radiant light follow the lamp in the
-same scene. Both are dark while the lamp is unlit or extinguished.
+The gameplay tower uses the menu’s 26.50 m shaft height, with tapered masonry,
+slit windows, a flared gallery, iron trim, a tall glazed lantern chamber and a
+copper dome with a lightning rod. The shaft retains the width of the playable
+spiral stair and three ground-level entrances. The gallery ring joins the
+catwalk at its outer edge and has a continuous guard. The beam and the lamp’s
+own light follow the lamp state in the same scene.
 
 ## World repair traversal contract
 
@@ -124,8 +128,14 @@ The courtyard entrance is a permanently open passage between its walls. The dock
 
 The path from the dock uses the shore transition to reach the coastal road. It passes west of the raised courtyard boardwalk. A separate timber ramp leads from the courtyard onto the boardwalk and into the double doors of the boat shed. The dock deck has continuous support under the board seams and side guards along its mooring edge.
 
-The current tower uses the four decks documented under Interior joint repair. The library and study occupy the 3.35 m deck, Crane's quarters and watchroom occupy the 6.55 m deck, and the lantern room and gallery share the 9.75 m deck. The cottage upper-floor rows above describe the legacy modular layout. New trigger volumes follow the positions in the shipped four-deck scenes. Acts 4 and 5 enable the hidden-room trigger and retain the original cellar rack, recorder and ledger anchors.
+The current tower uses the four decks documented under Interior joint repair. The library and study occupy the 3.35 m deck, Crane's quarters and watchroom occupy the 6.55 m deck, and the lantern room and gallery share the 26.50 m deck. The cottage upper-floor rows above describe the legacy modular layout. New trigger volumes follow the positions in the shipped four-deck scenes. Acts 4 and 5 enable the hidden-room trigger and retain the original cellar rack, recorder and ledger anchors.
 
 Navigation bakes use the walking colliders and the existing humanoid agent footprint. Door and shelf leaves are omitted from the static bake. Runtime obstacles account for locked doors and the concealed shelf. The generated room plans and route measurements are in [the repair report](final-qa/repair/summary.md).
 
-The Act 1 arrival spawn sits on the supported dock deck. Acts 2–5 start on the finished lantern deck at 9.83 m, clear of the doorway and lamp. The spawn audit checks floor support and standing clearance in all five scenes.
+The Act 1 arrival spawn sits on the supported dock deck. Acts 2–5 start on the finished lantern deck at 26.58 m, clear of the doorway and lamp. The spawn audit checks floor support and standing clearance in all five scenes.
+
+The interior regression runs against each saved act. It measures headroom over the spiral and cellar walking ramps, walks from the courtyard to the lantern and from the cottage to Crane's quarters via the tower, and walks the cellar route in both directions. The cellar and NavMesh checks extend into the hidden room in Acts 4–5. Navigation endpoints use the authored room volumes, and the movement probes isolate the operable leaves so door state is covered by the door checks.
+
+### Boardwalk, keeper's room and stairwell
+
+The shed approach uses a level deck made from tightly fitted timber planks. The visible plank layout and walking support follow the same centerline across the raised boardwalk. The keeper's dining room opens into the kitchen along the cottage's west side, with a shared floor area and a clear aisle beside the table. The east partition stays beside the cellar approach. Exterior rivet bands follow the tapered masonry as open rings. Keep the approach and first tower flight clear of furniture and storage props. The obsolete freestanding ground-floor door stays inactive. The tower's exterior entrance remains operable. Stair treads, the iron guards and the lantern deck use the tower's oxidised iron finish.

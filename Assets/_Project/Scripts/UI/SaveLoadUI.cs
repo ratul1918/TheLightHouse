@@ -40,7 +40,7 @@ namespace TheLightHouse
         public void Refresh()
         {
             var saveSystem = FindAnyObjectByType<SaveSystem>();
-            flow ??= FindAnyObjectByType<ActFlowController>();
+            if (!flow) flow = FindAnyObjectByType<ActFlowController>();
 
             for (int i = 0; i < 3; i++)
             {
@@ -99,8 +99,8 @@ namespace TheLightHouse
                 {
                     saveSystem.SetCurrentSlot(slot);
                     Close();
-                    flow ??= FindAnyObjectByType<ActFlowController>();
-                    flow?.Continue();
+                    if (!flow) flow = FindAnyObjectByType<ActFlowController>();
+                    if (flow) flow.Continue();
                 }
             }
         }

@@ -13,6 +13,7 @@ namespace TheLightHouse.Editor
     {
         private const float Frame = 1f / 60f;
         private const float SampleSpacing = .14f;
+        internal const float TowerWalkRadius = 3.925f;
 
         [MenuItem("TheLightHouse/QA/Check Movement")]
         public static void Run() => RunReport("movement.md");
@@ -24,71 +25,91 @@ namespace TheLightHouse.Editor
             var settings = Resources.Load<PlayerMovementSettings>("PlayerMovementSettings");
             WorldRepairAudit.ForEachAct(act =>
             {
-                var disabled = WorldRepairAudit.Find<Collider>().Where(c => c.enabled && !c.isTrigger &&
-                    (c.GetComponentInParent<Door>() || c.GetComponentInParent<LockedRoomDoor>() ||
-                     c.GetComponentInParent<HiddenCellarRoom>() || c.GetComponentInParent<FirstPersonController>())).ToArray();
-                foreach (var collider in disabled) collider.enabled = false;
-                var probe = new GameObject("Movement QA controller");
-                var controller = probe.AddComponent<CharacterController>();
-                int layer = LayerMask.NameToLayer("Player");
-                if (layer >= 0) probe.layer = layer;
-                controller.height = settings.standingHeight;
-                controller.radius = settings.capsuleRadius;
-                controller.center = Vector3.up * (settings.standingHeight * .5f);
-                controller.skinWidth = settings.skinWidth;
-                controller.slopeLimit = settings.slopeLimit;
-                controller.stepOffset = settings.stepOffset;
-
-                void Route(string name, Vector3[] points)
+                void Route(CharacterController controller, string name, Vector3[] points)
                 {
                     var result = Traverse(controller, settings, points);
                     if (result.failure != null) failures++;
                     report.AppendLine($"| {act} | {name} | {result.failure ?? "Pass"} | {result.length:F2} | {result.frames * Frame:F2} | {result.vertical:F3} |");
                 }
 
-                try
+                WithProbe(settings, controller =>
                 {
-                    Route("Dock to house", EnvironmentCheck.DockToCourtyard().Concat(new[] { new Vector3(-8.5f, .15f, -10),
+                    Route(controller, "Dock to house", EnvironmentCheck.DockToCourtyard().Concat(new[] { new Vector3(-8.5f, .15f, -10),
                         new Vector3(-8.5f, .15f, -8.6f) }).ToArray());
-                    Route("Cellar down and back", Reversible(Line(new(-8, .15f, -5), new(-8, -4.35f, 1.5f))
+                    Route(controller, "Cellar down and back", Reversible(CellarStair()
                         .Concat(Line(new(-8, -4.35f, 1.5f), new(-8, -4.35f, 6f))).ToArray()));
-                    Route("Cottage living room and kitchen", new[] { new Vector3(-8.50f, .15f, -8.55f),
+                    Route(controller, "Cottage living room and kitchen", new[] { new Vector3(-8.50f, .15f, -8.55f),
                         new Vector3(-10.65f, .15f, -8.45f), new Vector3(-10.65f, .15f, -5.53f),
                         new Vector3(-9.45f, .15f, -5.53f), new Vector3(-9.50f, .15f, -4.30f),
                         new Vector3(-10.25f, .15f, -3.00f) });
-                    if (act >= 4) Route("Cellar corridor to hidden room", new[] { new Vector3(-8, -4.35f, 5.6f),
+                    if (act >= 4) Route(controller, "Cellar corridor to hidden room", new[] { new Vector3(-8, -4.35f, 5.6f),
                         new Vector3(-8, -4.35f, 7.1f), new Vector3(-8, -4.35f, 9.3f) });
 
-                    var flights = new List<Vector3[]>();
-                    float[] starts = { 225f, 105f, 345f };
-                    float[] ends = { 435f, 315f, 525f };
-                    for (int flight = 0; flight < starts.Length; flight++)
-                    {
-                        var levels = ArchitectureCollisionOverhaul.Levels;
-                        var arc = Enumerable.Range(0, 101).Select(i =>
-                        {
-                            float t = i / 100f;
-                            float angle = Mathf.Lerp(starts[flight], ends[flight], t) * Mathf.Deg2Rad;
-                            return new Vector3(Mathf.Sin(angle) * 3.925f, Mathf.Lerp(levels[flight], levels[flight + 1], t),
-                                Mathf.Cos(angle) * 3.925f);
-                        }).ToArray();
-                        flights.Add(arc);
-                        Route($"Tower flight {flight + 1} up and down", Reversible(arc));
-                    }
-                    Route("Tower between flights", flights.SelectMany(flight => flight).ToArray());
-                    Route("Lantern balcony", new[] { new Vector3(0, 9.75f, -2.6f), new Vector3(0, 9.75f, -3.9f),
-                        new Vector3(1.5f, 9.75f, -3.9f) });
-                }
-                finally
-                {
-                    Object.DestroyImmediate(probe);
-                    foreach (var collider in disabled) collider.enabled = true;
-                }
+                    var flights = TowerFlights();
+                    for (int flight = 0; flight < flights.Length; flight++)
+                        Route(controller, $"Tower flight {flight + 1} up and down", Reversible(flights[flight]));
+                    Route(controller, "Tower between flights", flights.SelectMany(flight => flight).ToArray());
+                    Route(controller, "Lantern balcony", new[] { new Vector3(0, LighthouseLayoutSettings.LanternDeckHeight, -2.6f), new Vector3(0, LighthouseLayoutSettings.LanternDeckHeight, -3.9f),
+                        new Vector3(1.5f, LighthouseLayoutSettings.LanternDeckHeight, -3.9f) });
+                });
             });
             report.AppendLine($"\n**Failures:** {failures}. Door and shelf leaves are isolated during traversal. Door actions are checked separately.");
             Directory.CreateDirectory(WorldRepairAudit.ReportDirectory);
             File.WriteAllText(Path.Combine(WorldRepairAudit.ReportDirectory, filename), report.ToString());
         }
+
+        internal static void WithProbe(PlayerMovementSettings settings, Action<CharacterController> run)
+        {
+            var disabled = WorldRepairAudit.Find<Collider>().Where(c => c.enabled && !c.isTrigger &&
+                (c.GetComponentInParent<Door>() || c.GetComponentInParent<LockedRoomDoor>() ||
+                 c.GetComponentInParent<HiddenCellarRoom>() || c.GetComponentInParent<FirstPersonController>())).ToArray();
+            foreach (var collider in disabled) collider.enabled = false;
+            var probe = new GameObject("Movement QA controller");
+            var controller = probe.AddComponent<CharacterController>();
+            int layer = LayerMask.NameToLayer("Player");
+            if (layer >= 0) probe.layer = layer;
+            controller.height = settings.standingHeight;
+            controller.radius = settings.capsuleRadius;
+            controller.center = Vector3.up * (settings.standingHeight * .5f);
+            controller.skinWidth = settings.skinWidth;
+            controller.slopeLimit = settings.slopeLimit;
+            controller.stepOffset = settings.stepOffset;
+            try
+            {
+                run(controller);
+            }
+            finally
+            {
+                Object.DestroyImmediate(probe);
+                foreach (var collider in disabled) collider.enabled = true;
+                Physics.SyncTransforms();
+            }
+        }
+
+        internal static Vector3[][] TowerFlights()
+        {
+            float[] starts = { 225f, 105f, GameplayTowerHeight.UpperStairStart };
+            float[] ends = { 435f, 315f, GameplayTowerHeight.UpperStairEnd };
+            return starts.Select((start, flight) =>
+            {
+                int samples = flight == 2 ? 450 : 100;
+                float top = flight == 2 ? LighthouseLayoutSettings.LanternDeckHeight : ArchitectureCollisionOverhaul.Levels[flight + 1];
+                return Enumerable.Range(0, samples + 1).Select(i =>
+                {
+                    float t = i / (float)samples;
+                    return TowerPoint(Mathf.Lerp(start, ends[flight], t), TowerWalkRadius,
+                        Mathf.Lerp(ArchitectureCollisionOverhaul.Levels[flight], top, t));
+                }).ToArray();
+            }).ToArray();
+        }
+
+        internal static Vector3 TowerPoint(float angle, float radius, float height)
+        {
+            float radians = angle * Mathf.Deg2Rad;
+            return new Vector3(Mathf.Sin(radians) * radius, height, Mathf.Cos(radians) * radius);
+        }
+
+        internal static Vector3[] CellarStair() => Line(new(-8, .15f, -5), new(-8, -4.35f, 1.5f));
 
         internal static Vector3[] Line(Vector3 start, Vector3 end)
         {
@@ -96,7 +117,7 @@ namespace TheLightHouse.Editor
             return Enumerable.Range(0, count + 1).Select(i => Vector3.Lerp(start, end, i / (float)count)).ToArray();
         }
 
-        private static Vector3[] Reversible(Vector3[] points) => points.Concat(points.Reverse().Skip(1)).ToArray();
+        internal static Vector3[] Reversible(Vector3[] points) => points.Concat(points.Reverse().Skip(1)).ToArray();
 
         internal static (string failure, float length, int frames, float vertical) Traverse(
             CharacterController controller, PlayerMovementSettings settings, IReadOnlyList<Vector3> waypoints)

@@ -244,7 +244,7 @@ namespace TheLightHouse.Editor
                     Vector3 c = filter.transform.TransformPoint(vertices[triangles[i + 2]]);
                     var minimum = Vector3.Min(a, Vector3.Min(b, c));
                     var maximum = Vector3.Max(a, Vector3.Max(b, c));
-                    if (boxes.Any(box => IsWallFace(box, minimum, maximum))) continue;
+                    if (boxes.Any(box => ArchitectureMeshBuilder.IsBoxFace(box, minimum, maximum))) continue;
                     kept.Add(triangles[i]);
                     kept.Add(triangles[i + 1]);
                     kept.Add(triangles[i + 2]);
@@ -267,21 +267,6 @@ namespace TheLightHouse.Editor
                 Object.DestroyImmediate(primitive);
                 break;
             }
-        }
-
-        private static bool IsWallFace(Bounds wall, Vector3 min, Vector3 max)
-        {
-            const float epsilon = .003f;
-            for (int axis = 0; axis < 3; axis++)
-            {
-                if (Mathf.Abs(max[axis] - min[axis]) > epsilon) continue;
-                if (Mathf.Min(Mathf.Abs(min[axis] - wall.min[axis]), Mathf.Abs(min[axis] - wall.max[axis])) > epsilon) continue;
-                int sideA = (axis + 1) % 3, sideB = (axis + 2) % 3;
-                if (Mathf.Abs(min[sideA] - wall.min[sideA]) < epsilon && Mathf.Abs(max[sideA] - wall.max[sideA]) < epsilon &&
-                    Mathf.Abs(min[sideB] - wall.min[sideB]) < epsilon && Mathf.Abs(max[sideB] - wall.max[sideB]) < epsilon)
-                    return true;
-            }
-            return false;
         }
 
         private static void MakeBoatShedDoors()

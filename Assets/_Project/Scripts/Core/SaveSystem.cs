@@ -82,6 +82,7 @@ namespace TheLightHouse
         public string act = "Act1";
         public string checkpointId = "start";
         public Vector3 checkpoint;
+        public bool checkpointUsesTallTower;
         public List<string> items = new();
         public List<string> pages = new();
         public List<string> flags = new();
@@ -165,6 +166,7 @@ namespace TheLightHouse
         {
             data.checkpointId = e.Id;
             data.checkpoint = e.Position;
+            data.checkpointUsesTallTower = true;
             data.act = UnityEngine.SceneManagement.SceneManager.GetActiveScene().name;
             Save();
         }
@@ -494,7 +496,20 @@ namespace TheLightHouse
             RestoreDoors();
             var inventory=FindAnyObjectByType<Inventory>();inventory?.Restore(items);
             var journal=FindAnyObjectByType<LogbookJournal>();journal?.Restore(pages);
-            var health=FindAnyObjectByType<PlayerHealthState>();if(health&&data.act==SceneManager.GetActiveScene().name&&data.checkpoint!=Vector3.zero)health.SetCheckpoint(data.checkpoint);
+            var health = FindAnyObjectByType<PlayerHealthState>();
+            if (health && data.act == SceneManager.GetActiveScene().name && data.checkpoint != Vector3.zero)
+            {
+                if (!data.checkpointUsesTallTower)
+                {
+                    Vector3 position = data.checkpoint;
+                    const float oldDeck = LighthouseLayoutSettings.PreviousLanternDeckHeight;
+                    if (position.y >= oldDeck - .08f && position.y < oldDeck + 3f &&
+                        new Vector2(position.x, position.z).sqrMagnitude < 4.9f * 4.9f)
+                        data.checkpoint += Vector3.up * (LighthouseLayoutSettings.LanternDeckHeight - oldDeck);
+                    data.checkpointUsesTallTower = true;
+                }
+                health.SetCheckpoint(data.checkpoint);
+            }
             var controller=FindAnyObjectByType<FirstPersonController>();controller?.ApplyOptions(data.options.sensitivity,data.options.disableBobAndFov);
             var accessibility=FindAnyObjectByType<AccessibilityOptions>();accessibility?.SetReduced(data.options.reducedStorm);
             var audioSettings = GameSettingsManager.Instance;

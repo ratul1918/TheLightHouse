@@ -82,6 +82,12 @@ namespace TheLightHouse.Editor
 
         public static void BuildHeadInScene(Scene scene)
         {
+            if (scene == SceneManager.GetActiveScene() && GameObject.Find("/Architecture Collision Overhaul/Upper Tower Spiral"))
+            {
+                GameplayTowerExterior.ApplyCurrent();
+                return;
+            }
+
             EnsureMaterials();
             EnsureMeshFolder();
 

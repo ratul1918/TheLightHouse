@@ -90,15 +90,15 @@ namespace TheLightHouse
         private void ExecuteStartNew()
         {
             root?.SetActive(false);
-            flow ??= FindAnyObjectByType<ActFlowController>();
-            flow?.StartNew();
+            if (!flow) flow = FindAnyObjectByType<ActFlowController>();
+            if (flow) flow.StartNew();
         }
 
         public void ContinueGame()
         {
             root?.SetActive(false);
-            flow ??= FindAnyObjectByType<ActFlowController>();
-            flow?.Continue();
+            if (!flow) flow = FindAnyObjectByType<ActFlowController>();
+            if (flow) flow.Continue();
         }
 
         public void ShowChapterSelect()
@@ -145,12 +145,7 @@ namespace TheLightHouse
             if (creditsPanel) creditsPanel.SetActive(false);
         }
 
-        public void PlayOffline()
-        {
-            root?.SetActive(false);
-            flow ??= FindAnyObjectByType<ActFlowController>();
-            flow?.StartNew();
-        }
+        public void PlayOffline() => ExecuteStartNew();
 
         public void ShowLogin()
         {

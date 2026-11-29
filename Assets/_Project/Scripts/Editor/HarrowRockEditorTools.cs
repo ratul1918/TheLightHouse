@@ -16,7 +16,6 @@ namespace TheLightHouse.Editor
 
         // --- PLAY GAME ---
         [MenuItem("TheLightHouse/Play Game (MainMenu)", priority = 0)]
-        [MenuItem("TheLightHouse/Build & Play/Play Game (MainMenu)", priority = 0)]
         public static void PlayGameFromMainMenu()
         {
             if (EditorApplication.isPlaying)
@@ -43,7 +42,7 @@ namespace TheLightHouse.Editor
         }
 
         // --- QUICK SCENES ---
-        [MenuItem("TheLightHouse/Quick Scenes/Open Main Menu", priority = 1)]
+        [MenuItem("TheLightHouse/Quick Scenes/Open Main Menu", priority = 20)]
         public static void OpenMainMenu()
         {
             string path = File.Exists(MainMenuScenePath) ? MainMenuScenePath : MainMenuSceneFallback;
@@ -58,7 +57,7 @@ namespace TheLightHouse.Editor
             }
         }
 
-        [MenuItem("TheLightHouse/Quick Scenes/Open Harrow Rock Island", priority = 2)]
+        [MenuItem("TheLightHouse/Quick Scenes/Open Harrow Rock Island", priority = 21)]
         public static void OpenHarrowRock()
         {
             string path = File.Exists(IslandSceneFallback)
@@ -76,51 +75,15 @@ namespace TheLightHouse.Editor
         }
 
         // --- BUILD SYSTEM ---
-        [MenuItem("TheLightHouse/Build & Play/Build Full Game", priority = 2)]
-        [MenuItem("TheLightHouse/Build/Build Full Game", priority = 20)]
+        [MenuItem("TheLightHouse/Rebuild Campaign Scenes", priority = 1)]
         public static void BuildFullGame()
         {
             Debug.Log("[HarrowRock Build] Building full game scenes...");
             BuildFullGameScenes.Build();
         }
 
-        [MenuItem("TheLightHouse/Build & Play/Build & Run Standalone (macOS)", priority = 1)]
-        [MenuItem("TheLightHouse/Build/Build & Run Standalone (macOS)", priority = 21)]
-        public static void BuildStandalone()
-        {
-            string[] preferredScenes = {
-                MainMenuScenePath,
-                "Assets/_Project/Scenes/Act1.unity",
-                "Assets/_Project/Scenes/Act2.unity",
-                "Assets/_Project/Scenes/Act3.unity",
-                "Assets/_Project/Scenes/Act4.unity",
-                "Assets/_Project/Scenes/Act5.unity"
-            };
-
-            string[] fallbackScenes = {
-                MainMenuSceneFallback,
-                IslandSceneFallback
-            };
-
-            string[] scenesToBuild = preferredScenes.Where(File.Exists).ToArray();
-            if (scenesToBuild.Length == 0)
-            {
-                scenesToBuild = fallbackScenes.Where(File.Exists).ToArray();
-            }
-
-            Directory.CreateDirectory("Builds/macOS");
-            BuildPlayerOptions buildPlayerOptions = new BuildPlayerOptions
-            {
-                scenes = scenesToBuild,
-                locationPathName = "Builds/macOS/TheLighthouse.app",
-                target = BuildTarget.StandaloneOSX,
-                options = BuildOptions.AutoRunPlayer
-            };
-
-            Debug.Log($"[HarrowRock Build] Compiling standalone macOS build with {scenesToBuild.Length} scenes...");
-            var report = BuildPipeline.BuildPlayer(buildPlayerOptions);
-            Debug.Log($"[HarrowRock Build] Standalone build finished with result: {report.summary.result}");
-        }
+        [MenuItem("TheLightHouse/Build & Run Standalone (macOS)", priority = 2)]
+        public static void BuildStandalone() => BuildFullGameScenes.BuildAndRunStandalonePlayer();
 
         // --- QA & VALIDATION ---
         [MenuItem("TheLightHouse/QA & Validation/Run Full Automated QA Playtest", priority = 40)]

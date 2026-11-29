@@ -22,7 +22,11 @@ namespace TheLightHouse.Editor
                 WorldDoorBuilder.ApplyCurrent(scene.name);
                 WorldRoomsBuilder.ApplyCurrent(act);
                 WorldExteriorBuilder.ApplyCurrent();
+                ClearTowerStairApproach();
+                LighthouseInteriorJointRepair.ApplyStairFinish();
                 RelocateLegacyLanternSpawn(act);
+                GameplayTowerHeight.ApplyCurrent();
+                GameplayTowerExterior.ApplyCurrent();
                 WorldCollisionLayers.ApplyCurrent();
                 BakeNavigation(scene);
                 EditorSceneManager.MarkSceneDirty(scene);
@@ -42,6 +46,23 @@ namespace TheLightHouse.Editor
                 EditorSceneManager.SaveScene(scene);
             });
             AssetDatabase.SaveAssets();
+        }
+
+        private static void ClearTowerStairApproach()
+        {
+            foreach (string name in new[]
+            {
+                "Floor 1 Door", "Vestibule Supply Crate 1", "Vestibule Supply Crate 2",
+                "Boot Stool Bench", "Keeper Boot L", "Keeper Boot R", "Tower Vestibule Barrel",
+                "Vestibule Coat Rack", "Coat Peg 0", "Coat Peg 1", "Coat Peg 2", "Coat Peg 3",
+                "Yellow Slicker Torso", "Yellow Slicker Hood", "Navy Coat Torso", "Keeper Cap Crown",
+                "Utility Barrel 1", "Utility Barrel 2", "Maritime Supply Crate 1", "Maritime Supply Crate 2",
+                "Cellar Arch Jamb Left", "Cellar Arch Jamb Right", "Cellar Arch Lintel Beam"
+            })
+            {
+                var prop = GameObject.Find(name);
+                if (prop) prop.SetActive(false);
+            }
         }
 
         private static void RelocateLegacyLanternSpawn(int act)

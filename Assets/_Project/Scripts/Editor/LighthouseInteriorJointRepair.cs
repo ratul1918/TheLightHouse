@@ -142,7 +142,24 @@ namespace TheLightHouse.Editor
                 for (int i = 1; i < posts.Length; i++) Rail(posts[i - 1], posts[i], group.name + " Handrail " + i);
             }
             LighthouseSolidEnvelopeRepair.ApplyCurrent();
+            ApplyStairFinish();
             EditorSceneManager.MarkSceneDirty(SceneManager.GetActiveScene());
+        }
+
+        internal static void ApplyStairFinish()
+        {
+            var root = GameObject.Find("Architecture Collision Overhaul");
+            if (!root) return;
+            var iron = AssetDatabase.LoadAssetAtPath<Material>("Assets/_Project/Materials/Reference/Oxidised Iron.mat");
+            foreach (var renderer in root.GetComponentsInChildren<MeshRenderer>())
+            {
+                string name = renderer.name;
+                if (name.StartsWith("Visual Tread ") || name.StartsWith("Stair Baluster ") ||
+                    name.StartsWith("Stair ") && (name.Contains(" Handrail ") || name.EndsWith(" Outer Guard")) ||
+                    name.Contains("Wellhole Guard") || name.StartsWith("Repaired Floor 4") ||
+                    name.StartsWith("Repaired Landing 4") || name.StartsWith("Lantern Balcony Catwalk"))
+                    renderer.sharedMaterial = iron;
+            }
         }
     }
 }

@@ -17,7 +17,7 @@ namespace TheLightHouse.Editor
         static Material stone, wood, iron, ceramic, bread, brass, oilskin, darkWool, leather, parchment, clockDial, copperKettle, stewMat, teaMat, pewterMat, glassMat, redRugMat, linenMat, quiltMat, amberBulbMat;
         static string folder;
         static int meshId;
-        public static readonly float[] Levels = { .15f, 3.35f, 6.55f, 9.75f };
+        public static readonly float[] Levels = { .15f, 3.35f, 6.55f, LighthouseLayoutSettings.PreviousLanternDeckHeight };
         public static readonly float[] Doors = { 210f, 90f, 330f, 180f };
 
         static Transform Find(string name) => Object.FindObjectsByType<Transform>(FindObjectsInactive.Include, FindObjectsSortMode.None).FirstOrDefault(t => t.name == name);

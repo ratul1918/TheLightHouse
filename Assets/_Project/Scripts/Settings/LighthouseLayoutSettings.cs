@@ -5,6 +5,9 @@ namespace TheLightHouse
     [CreateAssetMenu(menuName="The LightHouse/Level/Lighthouse Layout Settings",fileName="LighthouseLayoutSettings")]
     public sealed class LighthouseLayoutSettings : ScriptableObject
     {
+        public const float LanternDeckHeight = 26.5f;
+        public const float PreviousLanternDeckHeight = 9.75f;
+
         [Header("Tower")]
         [Min(8f)] public float towerHeight=13.5f;
         [Min(4f)] public float towerBaseDiameter=8f;

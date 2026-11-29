@@ -731,7 +731,7 @@ namespace TheLightHouse.Editor
 
             // 1. Tapered 32-Sided Masonry Tower Shaft
             // Base at y = 3.8m, height 26.5m, tapering from r = 3.8m to r = 2.7m
-            var towerMesh = CreateTaperedTowerMesh(3.8f, 2.7f, 26.5f, 32);
+            var towerMesh = CreateTaperedTowerMesh(3.8f, 2.7f, LighthouseLayoutSettings.LanternDeckHeight, 32);
             var shaft = new GameObject("Tapered Masonry Shaft");
             shaft.transform.SetParent(towerRoot.transform, false);
             shaft.transform.position = towerBasePos;
@@ -742,7 +742,7 @@ namespace TheLightHouse.Editor
             float[] ringHeights = { 7.0f, 13.5f, 20.0f, 25.5f };
             foreach (float y in ringHeights)
             {
-                float t = y / 26.5f;
+                float t = y / LighthouseLayoutSettings.LanternDeckHeight;
                 float r = Mathf.Lerp(3.8f, 2.7f, t) + 0.04f;
                 var bandMesh = CreateTubularBandMesh(r, 0.22f, 32);
                 var band = new GameObject($"Tower Iron Rivet Band {y:F0}m");
@@ -756,7 +756,7 @@ namespace TheLightHouse.Editor
             float[] winHeights = { 9.5f, 16.5f, 23.0f };
             foreach (float y in winHeights)
             {
-                float t = y / 26.5f;
+                float t = y / LighthouseLayoutSettings.LanternDeckHeight;
                 float r = Mathf.Lerp(3.8f, 2.7f, t);
                 var win = GameObject.CreatePrimitive(PrimitiveType.Cube);
                 win.name = $"Tower Slit Window {y:F0}m";
@@ -769,7 +769,7 @@ namespace TheLightHouse.Editor
             }
 
             // 4. Cantilevered Watch Gallery Balcony Platform & Metal Railings
-            float galleryY = 26.5f;
+            float galleryY = LighthouseLayoutSettings.LanternDeckHeight;
             float galleryRadius = 3.6f;
 
             // Flared Masonry Capital Corbel beneath gallery (tapers out from tower shaft r=2.7m to 3.5m)

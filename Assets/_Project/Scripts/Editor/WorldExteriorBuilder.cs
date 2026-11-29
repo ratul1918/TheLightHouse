@@ -29,6 +29,7 @@ namespace TheLightHouse.Editor
             if (planks && planks.TryGetComponent<Renderer>(out var timber))
             {
                 Transform parent = planks.transform.parent;
+                RepairBoardwalk(parent, timber.sharedMaterial);
                 Ramp(parent, "Courtyard Boardwalk Ramp",
                     new Vector3(-1.60f, .17f, -12.93f), new Vector3(.16f, .605f, -12.93f), 1.45f, timber.sharedMaterial);
                 var existing = parent.Find("Courtyard Boardwalk NavMesh Link");
@@ -55,6 +56,35 @@ namespace TheLightHouse.Editor
                     if (piece.name.Contains("Plank") || piece.name.Contains("Sill")) piece.tag = "Wood";
                     else if (piece.name == "Dock Shore Rock") piece.tag = "Stone";
                 }
+        }
+
+        private static void RepairBoardwalk(Transform boardwalk, Material material)
+        {
+            Vector3 start = new(-.03f, .605f, -12.77f);
+            Vector3 end = new(5.24f, .605f, -14.02f);
+            const float width = 1.80f;
+            const int plankCount = 24;
+            float plankLength = Vector3.Distance(start, end) / plankCount;
+            Quaternion rotation = Quaternion.LookRotation(end - start);
+            for (int index = 0; index < plankCount; index++)
+            {
+                string name = $"Boardwalk Plank {index}";
+                var existing = boardwalk.Find(name);
+                var plank = existing ? existing.gameObject : GameObject.CreatePrimitive(PrimitiveType.Cube);
+                plank.name = name;
+                plank.transform.SetParent(boardwalk, true);
+                plank.transform.SetPositionAndRotation(Vector3.Lerp(start, end, (index + .5f) / plankCount)
+                    - Vector3.up * .025f, rotation);
+                plank.transform.localScale = new Vector3(width, .05f, plankLength);
+                plank.GetComponent<Renderer>().sharedMaterial = material;
+                if (plank.TryGetComponent<Collider>(out var collider)) collider.enabled = false;
+            }
+
+            var deck = EnsureBox(boardwalk, "Continuous Boardwalk Deck",
+                (start + end) * .5f - Vector3.up * .035f,
+                new Vector3(width, .07f, Vector3.Distance(start, end) + .04f));
+            deck.transform.rotation = rotation;
+            deck.tag = "Wood";
         }
 
         private static void RepairDock(Transform dock)

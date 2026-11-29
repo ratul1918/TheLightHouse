@@ -112,6 +112,7 @@ namespace TheLightHouse
                 var hit = hits[index];
                 if (hit.collider.isTrigger &&
                     !hit.collider.TryGetComponent<DoorInteractionTarget>(out _) &&
+                    !(hit.collider.GetComponent<HidingSpot>() is { isActiveAndEnabled: true }) &&
                     !(hit.collider.GetComponentInParent<Door>() is { IsOpen: true })) continue;
                 if (hit.collider.transform.IsChildOf(transform) || hit.distance >= distance) continue;
                 closest = hit.collider;

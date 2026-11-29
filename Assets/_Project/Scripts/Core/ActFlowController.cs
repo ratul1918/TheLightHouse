@@ -16,7 +16,7 @@ namespace TheLightHouse
         void Awake(){var existing=FindObjectsByType<ActFlowController>();if(existing.Length>1){Destroy(gameObject);return;}DontDestroyOnLoad(gameObject);saves=GetComponent<SaveSystem>()??gameObject.AddComponent<SaveSystem>();}
         void OnEnable(){GameEvents.StoryBeatTriggered+=Beat;SceneManager.sceneLoaded+=Loaded;}
         void OnDisable(){GameEvents.StoryBeatTriggered-=Beat;SceneManager.sceneLoaded-=Loaded;}
-        void Loaded(Scene scene,LoadSceneMode mode){if(mode==LoadSceneMode.Single)saves?.RestoreSceneState();}
+        void Loaded(Scene scene,LoadSceneMode mode){if(!transitioning&&mode==LoadSceneMode.Single)saves?.RestoreSceneState();}
         void Beat(StoryBeatTriggeredEvent e)
         {
             if(!enableSceneChaining)return;
@@ -71,8 +71,7 @@ namespace TheLightHouse
         {
             transitioning = true;
             LoadingScreenUI.Instance?.Show(0.1f);
-            Scene previous = SceneManager.GetActiveScene();
-            AsyncOperation load = SceneManager.LoadSceneAsync(sceneName, LoadSceneMode.Additive);
+            AsyncOperation load = SceneManager.LoadSceneAsync(sceneName, LoadSceneMode.Single);
             if (load == null)
             {
                 transitioning = false;
@@ -84,12 +83,7 @@ namespace TheLightHouse
                 LoadingScreenUI.Instance?.UpdateProgress(load.progress * 0.8f);
                 yield return null;
             }
-            Scene next = SceneManager.GetSceneByName(sceneName);
-            if (next.IsValid()) SceneManager.SetActiveScene(next);
-            if (previous.IsValid() && previous.isLoaded && previous != next)
-                yield return SceneManager.UnloadSceneAsync(previous);
             if (transitionReleaseDelay > 0f) yield return new WaitForSecondsRealtime(transitionReleaseDelay);
-            yield return Resources.UnloadUnusedAssets();
             saves?.RestoreSceneState();
             LoadingScreenUI.Instance?.UpdateProgress(1.0f);
             LoadingScreenUI.Instance?.Hide();
