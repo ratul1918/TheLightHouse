@@ -503,8 +503,7 @@ namespace TheLightHouse.Editor
                 }
             }
 
-            // Gallows Lamp Post positioned prominently at the dock head (x = -2.85, z = -28.5)
-            // Scaled to standard human proportion: ~2.9m total height (Ref: Task requirement 2.8m - 3.2m)
+            // The west rail keeps the lamp clear of the walking line.
             var gallows=new GameObject("Gallows Lamp Post").transform;gallows.SetParent(dockGroup,false);
             Vector3 postBase=new(-2.85f,settings.landHeight,-28.5f);
             Box("Post Footing",gallows,postBase+new Vector3(0,.08f,0),new(.24f,.16f,.24f),stone,true);
@@ -529,6 +528,7 @@ namespace TheLightHouse.Editor
             lightGo.transform.position=lanternCenter;
             var l=lightGo.GetComponent<Light>();
             l.type=LightType.Point;l.color=new Color(1f,.82f,.55f);l.intensity=2.4f;l.range=8.5f;l.shadows=LightShadows.Soft;
+            ArrivalFerryBuilder.FitDockLamp(gallows);
 
             // Shoreline boulders along the water line away from the boat berth
             var random=new System.Random(42);
