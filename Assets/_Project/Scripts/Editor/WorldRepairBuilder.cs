@@ -60,7 +60,9 @@ namespace TheLightHouse.Editor
                 "Vestibule Coat Rack", "Coat Peg 0", "Coat Peg 1", "Coat Peg 2", "Coat Peg 3",
                 "Yellow Slicker Torso", "Yellow Slicker Hood", "Navy Coat Torso", "Keeper Cap Crown",
                 "Utility Barrel 1", "Utility Barrel 2", "Maritime Supply Crate 1", "Maritime Supply Crate 2",
-                "Cellar Arch Jamb Left", "Cellar Arch Jamb Right", "Cellar Arch Lintel Beam"
+                "Cellar Arch Jamb Left", "Cellar Arch Jamb Right", "Cellar Arch Lintel Beam",
+                "Vestibule Photo Frame 1", "Vestibule Photo Canvas 1",
+                "Vestibule Photo Frame 2", "Vestibule Photo Canvas 2"
             })
             {
                 var prop = GameObject.Find(name);

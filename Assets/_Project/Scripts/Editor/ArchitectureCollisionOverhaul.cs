@@ -472,10 +472,6 @@ namespace TheLightHouse.Editor
             VProp("Yellow Slicker Hood", PrimitiveType.Cube, new(-3.67f, 1.82f, -2.00f), new(0.12f, 0.18f, 0.20f), Quaternion.identity, oilskin);
             VProp("Navy Coat Torso", PrimitiveType.Cube, new(-3.68f, 1.36f, -1.60f), new(0.11f, 0.82f, 0.40f), Quaternion.identity, darkWool);
             VProp("Keeper Cap Crown", PrimitiveType.Cylinder, new(-3.67f, 1.90f, -1.20f), new(0.22f, 0.06f, 0.22f), Quaternion.Euler(0, 0, 15), darkWool);
-            VProp("Vestibule Photo Frame 1", PrimitiveType.Cube, new(-3.78f, 1.85f, -0.60f), new(0.04f, 0.45f, 0.35f), Quaternion.identity, wood);
-            VProp("Vestibule Photo Canvas 1", PrimitiveType.Cube, new(-3.75f, 1.85f, -0.60f), new(0.02f, 0.39f, 0.29f), Quaternion.identity, parchment);
-            VProp("Vestibule Photo Frame 2", PrimitiveType.Cube, new(-3.78f, 1.35f, -0.60f), new(0.04f, 0.32f, 0.42f), Quaternion.identity, wood);
-            VProp("Vestibule Photo Canvas 2", PrimitiveType.Cube, new(-3.75f, 1.35f, -0.60f), new(0.02f, 0.26f, 0.36f), Quaternion.identity, parchment);
             VProp("Boot Stool Bench", PrimitiveType.Cube, new(-3.65f, 0.25f, -2.00f), new(0.28f, 0.25f, 0.70f), Quaternion.identity, wood);
             VProp("Keeper Boot L", PrimitiveType.Cube, new(-3.50f, 0.42f, -2.12f), new(0.20f, 0.22f, 0.10f), Quaternion.identity, leather);
             VProp("Keeper Boot R", PrimitiveType.Cube, new(-3.50f, 0.42f, -1.98f), new(0.20f, 0.22f, 0.10f), Quaternion.identity, leather);
