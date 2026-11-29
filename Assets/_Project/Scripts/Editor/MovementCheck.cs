@@ -39,7 +39,7 @@ namespace TheLightHouse.Editor
                     Route(controller, "Cellar down and back", Reversible(CellarStair()
                         .Concat(Line(new(-8, -4.35f, 1.5f), new(-8, -4.35f, 6f))).ToArray()));
                     Route(controller, "Cottage living room and kitchen", new[] { new Vector3(-8.50f, .15f, -8.55f),
-                        new Vector3(-10.65f, .15f, -8.45f), new Vector3(-10.65f, .15f, -5.53f),
+                        new Vector3(-8.50f, .15f, -7.10f), new Vector3(-8.50f, .15f, -5.68f),
                         new Vector3(-9.45f, .15f, -5.53f), new Vector3(-9.50f, .15f, -4.30f),
                         new Vector3(-10.25f, .15f, -3.00f) });
                     Route(controller, "Keeper wing to tower gate and back", Reversible(new[]

@@ -88,7 +88,6 @@ namespace TheLightHouse.Editor
             MoveHidingSpot("pantry-cupboard", new(-11.62f, .9f, -1.90f));
             MoveHidingSpot("drain-alcove", new(-6.75f, -3.60f, 4.5f));
             MoveHidingSpot("Crate", new(12.0f, 1.11f, -13.05f));
-            MoveHidingSpot("Under table", new(-9.5f, .48f, -6.8f));
             MoveHidingSpot("Wardrobe", new(-11.88f, .9f, -6.55f));
             var wardrobe = GameObject.Find("Wardrobe hiding spot");
             if (wardrobe)
@@ -110,7 +109,7 @@ namespace TheLightHouse.Editor
 
             Physics.SyncTransforms();
             CutFrontWindows();
-            ClearDiningAisle();
+            FitKeeperEntrance();
             ExpandKeeperRoom();
             SealLantern();
             FixHidingPoses();
@@ -145,6 +144,13 @@ namespace TheLightHouse.Editor
             }
         }
 
+        internal static void FitKeeperEntrance()
+        {
+            MoveHidingSpot("Under table", new(-10.12f, .48f, -6.8f));
+            ClearDiningAisle();
+            MoveRadioDeskToWall();
+        }
+
         private static void ClearDiningAisle()
         {
             var tabletop = GameObject.Find("Scarred Oak Tabletop");
@@ -152,7 +158,18 @@ namespace TheLightHouse.Editor
             var placeholderTable = GameObject.Find("Table");
             if (placeholderTable && !placeholderTable.GetComponents<MonoBehaviour>().Any(component => component is IInteractable))
                 placeholderTable.SetActive(false);
+            ClearDiningEntranceChairs();
+            var tableGroup = tabletop.transform.parent;
+            var groupPosition = tableGroup.localPosition;
+            groupPosition.x = -.62f;
+            tableGroup.localPosition = groupPosition;
             var meal = GameObject.Find("Hot Meal");
+            if (meal)
+            {
+                Vector3 position = meal.transform.position;
+                position.x = tabletop.transform.position.x;
+                meal.transform.position = position;
+            }
             if (meal && meal.TryGetComponent<BoxCollider>(out var mealCollider))
             {
                 Vector3 size = mealCollider.size;
@@ -170,7 +187,6 @@ namespace TheLightHouse.Editor
                 position.z = leg.name.EndsWith(",1)") ? -6.54f : -7.78f;
                 leg.position = position;
             }
-            ClearNorthDiningChair();
             var hidingSpot = WorldRepairAudit.Find<HidingSpot>().FirstOrDefault(spot =>
                 spot.Id == "Under table" && spot.isActiveAndEnabled);
             if (hidingSpot)
@@ -193,18 +209,39 @@ namespace TheLightHouse.Editor
 
         }
 
-        private static void ClearNorthDiningChair()
+        private static void ClearDiningEntranceChairs()
         {
-            var chairSeat = GameObject.Find("Chair 1 Seat");
-            if (!chairSeat) return;
-            var group = chairSeat.transform.parent;
-            var parts = group.Cast<Transform>().Where(part => part.name.StartsWith("Chair 1 ", System.StringComparison.Ordinal)).ToArray();
+            var seat = GameObject.Find("Chair 2 Seat");
+            if (!seat) return;
+            var group = seat.transform.parent;
+            var parts = group.Cast<Transform>().Where(part => part.gameObject.activeSelf &&
+                (part.name.StartsWith("Chair 1 ", System.StringComparison.Ordinal) ||
+                 part.name.StartsWith("Chair 2 ", System.StringComparison.Ordinal))).ToArray();
             var batchedBounds = parts.Where(part => !part.TryGetComponent<Renderer>(out _))
                 .Select(part => new Bounds(part.position, part.lossyScale)).ToArray();
             if (batchedBounds.Length > 0 &&
-                !ArchitectureMeshBuilder.RemoveBatchedBoxes(group, "Keeper Dining Chair Clearance", batchedBounds))
-                throw new System.InvalidOperationException("Could not clear the chair beside the cellar approach.");
+                !ArchitectureMeshBuilder.RemoveBatchedBoxes(group, "Keeper Dining Entrance Clearance", batchedBounds))
+                throw new System.InvalidOperationException("Could not clear the chairs beside the entrance.");
             foreach (var part in parts) part.gameObject.SetActive(false);
+        }
+
+        private static void MoveRadioDeskToWall()
+        {
+            var office = GameObject.Find("/Reference Visuals/Lighthouse/AttachedCottage/RadioOffice").transform;
+            var turn = Quaternion.Euler(0f, 90f, 0f);
+            var originalDesk = new Vector3(-6.8f, 0f, -7f);
+            var newDesk = new Vector3(-5.91f, 0f, -7.45f);
+            office.SetPositionAndRotation(newDesk - turn * originalDesk, turn);
+            var radio = GameObject.Find("Radio");
+            if (radio)
+            {
+                radio.transform.SetPositionAndRotation(office.TransformPoint(new Vector3(-6.4f, 1.13f, -7f)), turn);
+                if (radio.TryGetComponent<BoxCollider>(out var box))
+                    box.size = new Vector3(.78f, .36f, .39f);
+            }
+
+            var lamp = GameObject.Find("Keeper Desk Lamp Light");
+            if (lamp) lamp.transform.position = office.TransformPoint(new Vector3(-7.38f, 1.67f, -6.91f));
         }
 
         private static void ExpandKeeperRoom()
