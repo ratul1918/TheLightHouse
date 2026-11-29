@@ -152,5 +152,6 @@ explore from the main grounds. The arrival cove, dock, courtyard, cellar
 opening, keeper’s room and tower retain their authored routes and story
 triggers. The headland trail stays on dry, walkable terrain in every act.
 
-The title screen frames the lighthouse and wooded headland behind the menu, with
-the island silhouette visible beside the controls.
+The title screen uses the same low-angle close-up of the lighthouse in the
+Editor preview and in the running game. Its framing and dusk lighting stay
+consistent while the beacon, weather, and camera animate during play.

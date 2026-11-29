@@ -3,6 +3,7 @@ using UnityEngine;
 using UnityEngine.Audio;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
+using UnityEngine.SceneManagement;
 
 namespace TheLightHouse
 {
@@ -109,13 +110,21 @@ namespace TheLightHouse
                 urp.renderScale = Mathf.Clamp(options.renderScale, 0.7f, 1.0f);
             }
 
-            // Camera FOV & Brightness
-            var cams = FindObjectsByType<Camera>(FindObjectsInactive.Exclude, FindObjectsSortMode.None);
-            foreach (var cam in cams)
+            var activeScene = SceneManager.GetActiveScene();
+            bool titleScreen = false;
+            foreach (var camera in FindObjectsByType<Camera>())
             {
-                cam.fieldOfView = options.fov;
+                if (camera.TryGetComponent<MenuCameraController>(out _))
+                {
+                    titleScreen |= camera.gameObject.scene == activeScene;
+                    continue;
+                }
+
+                camera.fieldOfView = options.fov;
             }
-            RenderSettings.ambientLight = Color.white * Mathf.Clamp(options.brightness, 0.2f, 2.0f);
+
+            if (!titleScreen)
+                RenderSettings.ambientLight = Color.white * Mathf.Clamp(options.brightness, 0.2f, 2.0f);
 
             // Player / Camera options
             var controller = FindAnyObjectByType<FirstPersonController>();
