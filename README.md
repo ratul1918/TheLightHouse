@@ -53,6 +53,7 @@ Upon arrival, Daniel discovers that the lighthouse beacon is not an aid for navi
 - **6-Channel Dynamic Ducking**: Priority-driven audio routing balancing player vocalizations, radio communications, and monster respirations.
 - **Analog Authenticity**: Voice lines utilize realistic bandpass filters, room reverb zones (cavernous cellar stone, glass gallery), and tape-flutter distortions.
 - **Marta's Secret**: Radio interactions maintain audio continuity with the antique reel-to-reel magnetic tape transmitter hidden deep in the cellar vaults.
+- The English campaign uses synthesized performances for Daniel, the boatman, Marta, and Crane. Foreground dialogue and subtitles share a playback timeline, including lines emitted from objects in the scene.
 
 ### 🏰 6. Modular Interior & Subterranean Architecture
 - **Metric 0.5m Architecture**: Complete 8-tier tapered stone lighthouse tower, continuous ramp spiral stairways, living quarters, study watchroom, and lantern chamber.
@@ -133,7 +134,7 @@ Optimized for **Apple Silicon (MacBook Air M3, 8 GB Unified CPU/GPU RAM)** under
 - **Rendering Pipeline**: Universal Render Pipeline (URP) with tailored Mac & Low quality tiers.
 - **Lighting Limits**: $\le 4$ real-time light sources per scene; static baked GI combined with optimized reflection probes.
 - **Geometry & Textures**: 1K PBR packed Metallic-Smoothness maps, triplanar rock shaders, beveled props $\le 2000$ tris.
-- **In-Engine Profiling**: Automated verification with `TheLightHouse/Check Asset Budget` and real-time `F4` memory overlay.
+- Press <kbd>F4</kbd> for the runtime performance overlay.
 
 ---
 
@@ -160,58 +161,51 @@ Built natively with **Unity's New Input System**:
 
 ## 🚀 Quick Start Guide
 
-### Prerequisites
-- **macOS** with [Unity 6 (6000.6.6f1)](ProjectSettings/ProjectVersion.txt)
-- **Java 21 LTS** & **Maven 3.9+**
-- **Docker Desktop** (with Docker Compose)
+### Play the campaign locally
 
----
+1. Open the repository root on macOS in [Unity 6000.6.6f1](ProjectSettings/ProjectVersion.txt) and let Unity finish importing the project.
+2. Select **TheLightHouse → Play Game (MainMenu)** to open the campaign menu and enter Play Mode.
+3. Choose **New Game** to start at the ferry arrival or **Continue** to load a saved checkpoint.
 
-### Step 1: Run the Backend & Database
+The campaign supports local play and local saves with the default offline fallback enabled.
+
+### Build the macOS player
+
+With Play Mode stopped, select **TheLightHouse → Build & Run Standalone (macOS)**. Unity builds the main menu and all five acts to `Builds/macOS/TheLightHouse.app` and launches the player. **TheLightHouse → Rebuild Campaign Scenes** is a separate editor command that regenerates the main menu and act scene assets, including their NavMeshes.
+
+Git ignores local player builds in `Builds/`, Unity's `Library/` cache, generated IDE projects, and Maven `target/` directories. Unity reimports assets when its cache is deleted. Use the standalone build command to regenerate the macOS player.
+
+### Run the optional backend
+
+The backend requires Java 21, Maven 3.9 or later, and Docker with Compose. From the repository root, start PostgreSQL and run Spring Boot.
 
 ```bash
-# 1. Start PostgreSQL 16 on port 5433
 docker compose up -d --wait postgres
-
-# 2. Run automated server test suite
 cd server
 mvn test
-
-# 3. Launch Spring Boot application
 mvn spring-boot:run
 ```
 
-*The server will start listening at `http://localhost:8080` (WebSocket endpoint: `ws://localhost:8080/ws`).*
+The Unity client is configured to connect to `http://localhost:8080` and `ws://localhost:8080/ws` with offline fallback enabled. [Network configuration](Assets/_Project/Resources/NetworkConfig.asset)
 
----
-
-### Step 2: Launch the Unity Client
-
-1. Open the repository root in **Unity 6000.6.6f1**.
-2. Open the main starting scene: `Assets/_Project/Scenes/Act1.unity`.
-3. Locate `NetworkConfig` in `Assets/_Project/Resources/NetworkConfig.asset`:
-   - Set Server URL to `http://localhost:8080` and WS URL to `ws://localhost:8080/ws`.
-   - Ensure `offlineFallback` is checked (enables seamless local gameplay if server is down).
-4. Press **Play** in the Unity Editor.
-
----
-
-### Step 3: Run the Bot Client & High-Concurrency Load Test
+### Run the bot client and load tests
 
 An autonomous bot client simulates real-world player sessions over WebSockets, validating thread safety, session ticking, and database throughput:
 
 ```bash
 # Execute standalone bot load run (10 bots, 30s duration)
-cd bot-client
-mvn package
-java -cp target/lighthouse-bot-client-0.1.0.jar com.thelighthouse.bot.BotClient \
+mvn -f bot-client/pom.xml package
+java -cp bot-client/target/lighthouse-bot-client-0.1.0.jar com.thelighthouse.bot.BotClient \
   --url http://localhost:8080 --bots 10 --duration 30 --ramp-up 5
+```
 
-# Or run the automated multi-tier benchmark (10 to 500 bots)
+The automated benchmark starts its own backend and runs five load levels from 10 to 500 bots. Stop any backend already listening on port 8080 before running it from the repository root.
+
+```bash
 DURATION_SECONDS=10 RAMP_SECONDS=2 scripts/load-test.sh
 ```
 
-*Measured benchmark logs and CSV results are saved to [`docs/load-test/`](docs/load-test.md).*
+The script writes logs and CSV results to `docs/load-test/`. [Recorded load-test results](docs/load-test.md)
 
 ---
 
@@ -250,22 +244,11 @@ Detailed specifications available in [`docs/websocket-messages.md`](docs/websock
 
 ## 🛠️ Verification & Automated Test Suites
 
-The codebase includes comprehensive editor-time and automated runtime validation suites:
-
-- **Build & Play**:
-  - `TheLightHouse -> Play Game (MainMenu)`: Opens `MainMenu.unity` and begins Play Mode in one click.
-  - `TheLightHouse -> Build & Run Standalone (macOS)`: Compiles the full 6-scene campaign (`Builds/macOS/TheLighthouse.app`) and launches it.
-  - `TheLightHouse -> Build & Play -> Build Full Game`: Re-generates and bakes lighting/surfaces across all acts.
-- **Interior Architecture Validation**:
-  Execute `TheLightHouse -> Validate Interior Kit` or run `InteriorValidation.cs` to test 8 structural checks (stair headroom $\ge 2.4\text{ m}$, continuous ramp colliders $\approx 32^\circ$, hiding spot tags, NavMesh baking, and logbook page anchors).
-- **Voice System Validation**:
-  Execute `TheLightHouse -> Voice -> Validate Voice Database` to verify clip assignments, ID uniqueness, Marta tape loop continuity, zero audio clipping, and streaming Vorbis import settings.
-- **Asset Budget Validator**:
-  Execute `TheLightHouse -> Check Asset Budget` to assert zero memory budget violations across textures, models, audio, and materials.
-- **Pocket Torch & Viewmodel Play Mode Checks**:
-  Execute `TheLightHouse -> Checks -> Pocket Torch (Play Mode)` (`TorchPlaymodeChecks.cs`) during Play Mode to assert 14 runtime invariants: toggle cycles, FOV scaling immunity, sound effect triggers, forward beam vector alignment, and viewmodel rendering layers.
-- **Server Concurrency Suite**:
-  Run `mvn test` in `/server` to verify JPA optimistic locking, session queue bounds, JWT validation, and WebSocket state transitions.
+- **TheLightHouse → QA & Validation → Run Full Automated QA Playtest** runs the scripted campaign sequence checks. [Campaign playthrough report](docs/campaign-playthrough-report.md)
+- **TheLightHouse → QA → Check Interior Routes** checks stair headroom, CharacterController traversal, and NavMesh paths across all five acts. [World repair summary](docs/final-qa/repair/summary.md)
+- **TheLightHouse → Voice → Validate** checks line IDs, subtitles, audio peaks and silence, Marta's radio and tape assignments, story beat integrity, and the voice memory budget.
+- **TheLightHouse → Checks → Pocket Torch (Play Mode)** checks the torch controls, field of view, sound triggers, beam alignment, and viewmodel layers during Play Mode.
+- Run `mvn test` in `server/` to check optimistic locking, session queue bounds, JWT validation, and WebSocket state transitions.
 
 ---
 
