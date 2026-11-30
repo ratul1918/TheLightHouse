@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c803d3b23f1814179b1185290a29e953, type: 3}
+  m_Name: keeper-tower-gate
+  m_EditorClassIdentifier: Assembly-CSharp::TheLightHouse.DoorConfig
+  width: 1.2600002
+  height: 2.26
+  swingAngle: 95
+  openTime: 0.8
+  hingeOnRight: 0
+  swingAwayFromOpener: 1
+  reverseSwing: 0
+  locked: 0
+  keyId: 
+  keyName: 
+  openLoudness: 5
+  closeLoudness: 5
+  slamLoudness: 28
+  autoCloseDelay: 0
+  openClip: {fileID: 0}
+  closeClip: {fileID: 0}
+  lockedClip: {fileID: 0}
+  slamClip: {fileID: 0}

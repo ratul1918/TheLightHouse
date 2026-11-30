@@ -18,6 +18,7 @@ namespace TheLightHouse
         private bool available;
         private bool held;
         private int index;
+        private bool greetingPlayed;
 
         public string Prompt => "Operate radio";
         public bool RequiresHold => false;
@@ -26,28 +27,22 @@ namespace TheLightHouse
         {
             if (!audioSource) audioSource = GetComponent<AudioSource>();
             if (!audioSource) audioSource = gameObject.AddComponent<AudioSource>();
-            audioSource.spatialBlend = 1.0f; // 3D spatial sound placed on the radio cabinet speaker
-            audioSource.minDistance = 1.5f;
-            audioSource.maxDistance = 14.0f;
-            audioSource.rolloffMode = AudioRolloffMode.Logarithmic;
+            SpatialAudio.Route(audioSource, "Radio", "World");
             audioSource.playOnAwake = false;
 
-            if (!martaVoiceLine)
+            var library = Voice.VoiceDatabase.LoadRuntime();
+            if (!martaVoiceLine && library) martaVoiceLine = library.GetLine("A1_MARTA_001");
+            if (martaVoiceLine && martaVoiceLine.Clip)
             {
-#if UNITY_EDITOR
-                martaVoiceLine = UnityEditor.AssetDatabase.LoadAssetAtPath<TheLightHouse.Voice.VoiceLine>("Assets/_Project/Audio/Voice/Lines/A1_MARTA_001.asset");
-#endif
+                greeting.text = martaVoiceLine.Text;
+                greeting.clip = martaVoiceLine.Clip;
             }
-
-            if (!radioTransmissionClip)
-            {
-                if (martaVoiceLine != null && martaVoiceLine.Clip != null) radioTransmissionClip = martaVoiceLine.Clip;
-                else radioTransmissionClip = LoadAudio("Voice_Marta_RadioGreeting.wav");
-            }
-            if (greeting != null && radioTransmissionClip != null)
+            else if (radioTransmissionClip)
             {
                 greeting.clip = radioTransmissionClip;
             }
+            greeting.voiceEmitter = audioSource;
+            foreach (var reply in reassurance) reply.voiceEmitter = audioSource;
         }
 
         private void OnEnable() => GameEvents.StoryBeatTriggered += Beat;
@@ -65,42 +60,37 @@ namespace TheLightHouse
         {
             if (held || !available) return;
             held = true;
+            GameEvents.RaiseAudioCue(new("device.radio",transform.position,.65f));
             GameEvents.RaiseStorySignal("radio");
 
-            if (index == 0)
+            if (!greetingPlayed)
             {
                 PlayTransmission();
             }
-            else if (reassurance.Length > 0)
+            else if ((!SubtitleUI.Instance || !SubtitleUI.Instance.IsPending(greeting)) && reassurance.Length > 0)
             {
-                GameEvents.RequestDialogue(reassurance[(index - 1) % reassurance.Length]);
+                var reply = reassurance[index % reassurance.Length];
+                if (!SubtitleUI.Instance || !SubtitleUI.Instance.IsPending(reply))
+                {
+                    index++;
+                    GameEvents.RequestDialogue(reply);
+                }
             }
-            index++;
         }
 
         public void StopInteract() => held = false;
 
         private void PlayTransmission()
         {
+            if (greetingPlayed) return;
+            greetingPlayed = true;
             GameEvents.RequestDialogue(greeting);
-            if (audioSource && greeting.clip)
-            {
-                audioSource.PlayOneShot(greeting.clip);
-            }
         }
 
         public void ReceiveServerMessage(string id, string text)
         {
-            if (!string.IsNullOrEmpty(text)) GameEvents.RequestDialogue(new("Marta", text));
+            if (!string.IsNullOrEmpty(text)) GameEvents.RequestDialogue(new("Marta", text) { voiceEmitter = audioSource });
         }
 
-        private static AudioClip LoadAudio(string filename)
-        {
-#if UNITY_EDITOR
-            return UnityEditor.AssetDatabase.LoadAssetAtPath<AudioClip>($"Assets/_Project/Audio/{filename}");
-#else
-            return null;
-#endif
-        }
     }
 }

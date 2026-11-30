@@ -93,5 +93,9 @@ StalkerAI. SaveSystem is a persistent JSON snapshot service. ActFlowController i
 flow: it loads the next authored scene at the previous act's terminal beat, then restores inventory IDs, journal
 page IDs, checkpoint and flags. Direct act scenes retain their existing isolated test starts.
 
-`TheLightHouse/Build Full Game Scenes` rebuilds MainMenu plus Acts 1–5 and places them in Build Settings in that
-order. MainMenu owns Start/Continue/options; its persistent ActFlow/Save/Debug object survives scene loads.
+`TheLightHouse/Rebuild Campaign Scenes` rebuilds MainMenu plus Acts 1–5 and places them in Build Settings in that
+order. MainMenu owns Start/Continue/options. Campaign transitions replace the current scene through single-scene
+loading. The persistent ActFlow/Save/Debug object and loading screen survive scene loads. A reloaded
+menu resolves the surviving flow for New Game, Continue, chapter selection, and saved-game loading.
+Continue loads the local slot first and waits briefly for cloud reconciliation. If that wait expires,
+Continue uses the local load result and ignores the late cloud response so it cannot change the active save. Local checkpoints recorded in the original lantern room move with the lantern deck the first time that act is restored.

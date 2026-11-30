@@ -18,10 +18,7 @@ namespace TheLightHouse
         private void Awake()
         {
             _audioSource = GetComponent<AudioSource>();
-            _audioSource.spatialBlend = 1.0f; // 3D spatial sound deep in the subterranean corridor
-            _audioSource.minDistance = 3.0f;
-            _audioSource.maxDistance = 24.0f;
-            _audioSource.rolloffMode = AudioRolloffMode.Logarithmic;
+            SpatialAudio.Route(_audioSource,"Voice","Shanty",true);
             _audioSource.playOnAwake = false;
 
             if (!shanty) shanty = LoadAudio("Voice_Crane_CellarShanty.wav");
@@ -64,14 +61,10 @@ namespace TheLightHouse
                 flashlight.TriggerFlicker(1.6f, 6);
             }
 
-            if (shanty && _audioSource)
-            {
-                _audioSource.PlayOneShot(shanty, 0.95f);
-            }
-
             var line = new DialogueLine("Thomas Crane", "(low, wet baritone humming 'Leave Her, Johnny')")
             {
                 clip = shanty,
+                voiceEmitter = _audioSource,
                 duration = shanty != null ? shanty.length : 8f
             };
             GameEvents.RequestDialogue(line);
@@ -82,8 +75,12 @@ namespace TheLightHouse
 
         private static AudioClip LoadAudio(string filename)
         {
+            string name = System.IO.Path.GetFileNameWithoutExtension(filename);
+            var res = Resources.Load<AudioClip>($"Audio/{name}") ?? Resources.Load<AudioClip>(name);
+            if (res != null) return res;
 #if UNITY_EDITOR
-            return UnityEditor.AssetDatabase.LoadAssetAtPath<AudioClip>($"Assets/_Project/Audio/{filename}");
+            return UnityEditor.AssetDatabase.LoadAssetAtPath<AudioClip>($"Assets/_Project/Audio/{filename}")
+                ?? UnityEditor.AssetDatabase.LoadAssetAtPath<AudioClip>($"Assets/_Project/Audio/Voice/{filename}");
 #else
             return null;
 #endif

@@ -29,6 +29,7 @@ namespace TheLightHouse
                 craneAudioSource.playOnAwake = false;
             }
 
+            SpatialAudio.Route(craneAudioSource,"Voice","Shanty",true);
             if (!farewellClip) farewellClip = LoadAudio("Voice_Crane_ShorelineFarewell.wav");
 
             if (lullaby)
@@ -39,7 +40,18 @@ namespace TheLightHouse
         }
 
         private void OnEnable() => GameEvents.StoryBeatTriggered += Beat;
-        private void OnDisable() => GameEvents.StoryBeatTriggered -= Beat;
+        private void OnDisable()
+        {
+            GameEvents.StoryBeatTriggered -= Beat;
+            ReleaseControls();
+        }
+
+        private void ReleaseControls()
+        {
+            if (!player) return;
+            player.UnlockControls(this);
+            player.SetPeekLimits(0, 0);
+        }
 
         private void Beat(StoryBeatTriggeredEvent e)
         {
@@ -59,12 +71,12 @@ namespace TheLightHouse
             played = true;
             if (player)
             {
-                player.SetMovementLocked(true);
+                player.LockControls(this, timed: true);
                 player.SetPeekLimits(settings ? settings.shorelineLookYaw : 30f, settings ? settings.shorelineLookPitch : 15f);
             }
 
             GameEvents.RequestDialogue(new("Daniel", "You kept me from the water."));
-            GameEvents.RequestDialogue(new("", "(Crane hums, steady now)"));
+            GameEvents.RequestDialogue(new("Thomas Crane", "(Crane hums, steady now)") { voiceEmitter = craneAudioSource });
 
             AudioClip clipToPlay = (lullaby && lullaby.finalLineClip) ? lullaby.finalLineClip : farewellClip;
             string speechText = (lullaby && !string.IsNullOrEmpty(lullaby.finalLine)) ? lullaby.finalLine : "Time for us to leave her...";
@@ -72,14 +84,10 @@ namespace TheLightHouse
             var farewellLine = new DialogueLine("Thomas Crane", speechText)
             {
                 clip = clipToPlay,
+                voiceEmitter = craneAudioSource,
                 duration = clipToPlay != null ? clipToPlay.length : 5.0f
             };
             GameEvents.RequestDialogue(farewellLine);
-
-            if (craneAudioSource && clipToPlay)
-            {
-                craneAudioSource.PlayOneShot(clipToPlay);
-            }
 
             Vector3 start = crane ? crane.position : Vector3.zero;
             float duration = settings ? settings.shorelineSequenceDuration : 9f;
@@ -94,15 +102,21 @@ namespace TheLightHouse
                 yield return null;
             }
 
+            while (SubtitleUI.Instance && SubtitleUI.Instance.IsPending(farewellLine)) yield return null;
+
             if (crane) crane.gameObject.SetActive(false);
+            ReleaseControls();
             GameEvents.RaiseStorySignal("last-line");
-            if (player) player.SetPeekLimits(0, 0);
         }
 
         private static AudioClip LoadAudio(string filename)
         {
+            string name = System.IO.Path.GetFileNameWithoutExtension(filename);
+            var res = Resources.Load<AudioClip>($"Audio/{name}") ?? Resources.Load<AudioClip>(name);
+            if (res != null) return res;
 #if UNITY_EDITOR
-            return UnityEditor.AssetDatabase.LoadAssetAtPath<AudioClip>($"Assets/_Project/Audio/{filename}");
+            return UnityEditor.AssetDatabase.LoadAssetAtPath<AudioClip>($"Assets/_Project/Audio/{filename}")
+                ?? UnityEditor.AssetDatabase.LoadAssetAtPath<AudioClip>($"Assets/_Project/Audio/Voice/{filename}");
 #else
             return null;
 #endif

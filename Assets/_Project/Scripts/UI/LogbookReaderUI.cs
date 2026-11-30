@@ -31,14 +31,14 @@ namespace TheLightHouse
         {
             if(!panel)return;
             titleLabel.text=title;bodyLabel.text=body;panel.SetActive(true);ignoreCloseUntil=Time.unscaledTime+.2f;
-            player?.SetMovementLocked(true);player?.SetLookLocked(true);
-            if(interactor)interactor.enabled=false;
+            player?.LockControls(this, lockLook: true);
+
             GameEvents.RaiseReadingStateChanged(new(true,settings?settings.readingThreatSpeed:0.35f,settings?settings.readingLampDecayFactor:0.3f));
         }
         public void Close()
         {
             if(panel)panel.SetActive(false);
-            if(!health||(!health.IsCaught&&!health.IsHidden)){player?.SetMovementLocked(false);player?.SetLookLocked(false);if(interactor)interactor.enabled=true;}
+            player?.UnlockControls(this);
             GameEvents.RaiseReadingStateChanged(new(false,1f,1f));
         }
     }

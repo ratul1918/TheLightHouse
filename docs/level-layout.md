@@ -48,8 +48,10 @@ The lighthouse tower maintains its classic round, tapered stone exterior shell, 
 - **Access Doors & Landings**: Rectangular doorways (1.1 m width × 2.2 m height) at Floor 2 (Mid-Level Study) and Floor 3 (Upper Service Watchroom) with 1.5 × 1.5 m flat stone landings and standard wooden doors with interaction triggers.
 - **Subterranean Vault & Descent**: Heavy arched stone cellar door with 1.2 × 2.4 m masonry portal in keeper's house storeroom descends 4.5 m into bedrock via straight stone stairs with smooth ramp collider. Vaulted barrel-arch corridor with conduit, cable runs, supply crates, puddles, and iron drums. `WetFootprints` lead into the corridor with zero footprints exiting.
 - **Hidden Room**: Behind sliding barrel stack (`hidden shelf`), housing the recorded transmitter with script-driven reel rotation (`ReelRotator`), glowing tube radios, nautical charts marked with the *Marguerite* wreck, the harbor board ledger, and the photograph of the ship *Marguerite*.
+- **Exterior & Surface Rendering**: Island ground mesh uses `TheLightHouse/CoastalIsland.shader` with Triplanar coastal mud diffuse, normal, and mask layers, clustered URP Forward+ multi-compile, and an ambient nighttime reflection floor to prevent pitch-black void rendering. Tower stone walls utilize double-sided culling (`_Cull: 0`) and `TowerWindowEnclosure` to ensure window embrasures contain solid dark glazed frames and stone reveals with zero transparent through-wall voids.
+- **HUD Toast Layout**: `InventoryStrip` is anchored at Y: (0.16, 0.20) with auto-fade timeout (`RestartFade`) to prevent visual collision with `SubtitleUI` (anchored at Y: 0.08). Boatman opening dialogue sequences utilize unscaled time advancement with player skip options to prevent input freezes.
 - **Cottage Interior & Dining Table**: Unshaded/white placeholders and spiky sunflower/lantern artifacts removed. Weathered oak dining table features UV-unwrapped props (steaming ceramic stew bowl with steam emitter, ceramic tea cup, dark crust bread loaf, wooden spoon) resting flush on the tabletop under warm overhead lamp illumination. Clear >= 1.0 m aperture doorway between living room and kitchen.
-- **Flashlight FPV Rig**: Handheld vintage flashlight scaled to 4 cm barrel diameter and 22 cm length, anchored at (0.24, -0.22, 0.45) in the lower right of camera view. Spotlight beam emanates directly from the lens glass aimed precisely at screen center.
+- **Flashlight FPV Rig**: Handheld vintage flashlight scaled to 4 cm barrel diameter and 22 cm length, anchored at (0.24, -0.22, 0.45) in the lower right of camera view. Spotlight beam emanates directly from the front lens glass and aligns with the barrel's forward direction into the environment, culled from the viewmodel layer to prevent illuminating or clipping through the hand and torch model.
 - **Hiding Spots**: 10 canonical hiding spots across the complex (`keeper-wardrobe`, `pantry-cupboard`, `generator-locker`, `boat-shed-crate`, `vestibule-nook`, `crane-wardrobe`, `watchroom-alcove`, `lantern-cabinet`, `cellar-coal-bin`, `hidden-room-crate`).
 - **Navigation**: NavMesh baked directly from physics colliders (`agentRadius = 0.4`, `agentHeight = 1.8`, `agentSlope = 45`, `agentClimb = 0.3`). NavMeshLinks span stair flights, doorways, and subterranean thresholds. Continuous path verified from House Entry to Lantern Room, Crane's Room, and Cellar Hidden Room.
 
@@ -84,3 +86,78 @@ Validation automated via:
 - `TheLightHouse.Editor.ArchitectureTraversalValidation.Inspect()`: 0 issues across all 5 acts (minimum 484 clearance/floor samples per act).
 - `TheLightHouse.Editor.LevelBuildValidation.ValidateBatch()`: PASSED across Acts 1–5.
 - `TheLightHouse.Editor.InteriorValidation.ValidateAll()`: PASSED across Acts 1–5.
+
+## Interior joint repair (2026-11-10; supersedes older tower dimensions above)
+
+The current Acts 1–5 tower has four decks at 0.15, 3.35, 6.55 and
+26.50 m, joined by three perimeter spiral flights. The upper flight makes two and a half turns to reach the lantern deck. Its pitch leaves walking clearance at each turn, and the lower flights and cottage retain their elevations. Preserve this layout and
+all story props. Each upper deck keeps the incoming stair opening clear.
+Floor surfaces must stop 0.02 m beyond the final tread rather than overlapping
+it. Stair treads have closed risers down to the supporting stringer depth;
+the continuous ramp remains the walking collider. Ceilings are separate solid
+meshes 0.02 m below the floor underside and reproduce exactly the same holes.
+The lantern landing and balcony must meet edge-to-edge, without duplicate
+coplanar faces. Inner stair rails and well guards have continuous handrails.
+The repair is repeatable and runs after the existing tower authoring pass.
+
+## Hidden room entrance and workbench
+
+In Acts 4 and 5 the sliding barrel rack covers the arched doorway at the end of
+the cellar corridor. It slides sideways outside the arch and leaves the central
+walking route clear when open. The recorder and harbor ledger sit on the back
+workbench, with one interactable for each prop. The recorder loops Marta's
+greeting until the player stops it. Both props can be inspected from the clear
+floor in front of the bench.
+
+## Exterior beacon
+
+The gameplay tower uses the menu’s 26.50 m shaft height, with tapered masonry,
+slit windows, a flared gallery, iron trim, a tall glazed lantern chamber and a
+copper dome with a lightning rod. The shaft retains the width of the playable
+spiral stair and three ground-level entrances. The gallery ring joins the
+catwalk at its outer edge and has a continuous guard. The beam and the lamp’s
+own light follow the lamp state in the same scene. The brass control faces the arrival
+landing so the player can light the Fresnel lamp from the landing. The crank has
+a separate interaction area.
+
+## World repair traversal contract
+
+The standing capsule is 1.8 m high and 0.4 m in radius, with a 0.08 m skin, a 45° slope limit and a 0.3 m step limit. The standing eye height is 1.62 m. Continuous ramp colliders and flush landings support traversal. The pause menu's Unstuck action searches nearby navigable points on the current level and uses the last safe position if none provides standing clearance.
+
+The courtyard entrance is a permanently open passage between its walls. The dock entrance also stays open for arrival and dawn departures. The cottage face uses a double door, and the weathered boat shed has two operable leaves. On the third tower floor the Crane lock owns the same doorway as the ordinary watchroom leaf in Acts 4–5. The unused ordinary door retains its scene object and ID there.
+
+### Current traversal and room volumes
+
+The path from the dock uses the shore transition to reach the coastal road. It passes west of the raised courtyard boardwalk. A separate timber ramp leads from the courtyard onto the boardwalk and into the double doors of the boat shed. The dock deck has continuous support under the board seams and side guards along its mooring edge.
+
+The current tower uses the four decks documented under Interior joint repair. The library and study occupy the 3.35 m deck, Crane's quarters and watchroom occupy the 6.55 m deck, and the lantern room and gallery share the 26.50 m deck. The cottage upper-floor rows above describe the legacy modular layout. New trigger volumes follow the positions in the shipped four-deck scenes. Acts 4 and 5 enable the hidden-room trigger and retain the original cellar rack, recorder and ledger anchors.
+
+Navigation bakes use the walking colliders and the existing humanoid agent footprint. Door and shelf leaves are omitted from the static bake. Runtime obstacles account for locked doors and the concealed shelf. The generated room plans and route measurements are in [the repair report](final-qa/repair/summary.md).
+
+The Act 1 arrival spawn sits on the supported dock deck. Acts 2–5 start on the finished lantern deck at 26.58 m, clear of the doorway and lamp. The spawn audit checks floor support and standing clearance in all five scenes.
+
+The interior regression runs against each saved act. It measures headroom over the spiral and cellar walking ramps, walks from the courtyard to the lantern and from the cottage to Crane's quarters via the tower, and walks the cellar route in both directions. The cellar and NavMesh checks extend into the hidden room in Acts 4–5. Navigation endpoints use the authored room volumes, and the movement probes isolate the operable leaves so door state is covered by the door checks.
+
+### Boardwalk, keeper's room and stairwell
+
+The shed approach uses a level deck made from tightly fitted timber planks. The visible plank layout and walking support follow the same centerline across the raised boardwalk. The keeper's dining room opens into a west wing with a sitting area and kitchen. The dining table sits farther west and the radio desk runs along the east wall, leaving a clear path between the open front doors and the interior. An indoor aisle goes around the south end of the cellar stair to an operable passage gate at the base of the lighthouse. The gate and east aisle retain full standing clearance. Its tower-side landing opens onto the bottom of the first spiral flight. The cellar stair and its door remain accessible. Exterior rivet bands follow the tapered masonry as open rings. Keep the approach and first tower flight clear of furniture, storage props and the two obsolete photo panels. The obsolete freestanding ground-floor door stays inactive. The tower's exterior entrance remains operable. Stair treads, the iron guards and the lantern deck use the tower's oxidised iron finish.
+
+### Harrow Rock headlands
+
+The west, north and east shores extend around the original grounds. A gravel
+footpath leaves the cottage approach through an open passage in the west wall,
+then runs around the north ridge to the sea-door side of the tower. The ridge passes the wreckers’ cairn, pockets of wind-bent
+pines and an abandoned east signal lookout. These are optional places to
+explore from the main grounds. The arrival cove, dock, courtyard, cellar
+opening, keeper’s room and tower retain their authored routes and story
+triggers. The headland trail stays on dry, walkable terrain in every act.
+
+The dock lantern post sits beside the west rail and lights the deck without
+blocking its center aisle. The ferry has a clinker-built hull, timber thwarts,
+an oil lantern and stowed gear. The boatman sits aboard for the arrival and
+morning departure, with his dialogue anchored to the ferry. The ferry turns
+out toward open water as it departs.
+
+The title screen uses the same low-angle close-up of the lighthouse in the
+Editor preview and in the running game. Its framing and dusk lighting stay
+consistent while the beacon, weather, and camera animate during play.

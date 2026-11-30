@@ -13,20 +13,49 @@ namespace TheLightHouse
         [SerializeField, Min(0.1f)] private float noiseInterval = 1f;
 
         private float nextNoiseTime;
+        private float nextEffortAudioTime;
         private bool isCranking;
         [SerializeField] private StormSettings stormSettings;
         [SerializeField] private PlayerStamina stamina;
         [SerializeField] private Transform handle;
+        [SerializeField] private AudioSource audioSource;
+        [SerializeField] private AudioClip effortClip;
+        [SerializeField, Range(0f, 1f)] float strainThreshold = .2f;
+        [SerializeField, Range(0f, 1f)] float gearGain = .65f;
+        [SerializeField, Range(0f, 1f)] float chainGain = .4f;
         private float speed;
         private float recoveryUntil;
         public float Speed=>speed;
         private void Update()
         {
-            if(!lamp||!lamp.ChargeMode||!stormSettings)return;
+            if (!lamp) return;
+            UpdateCrankAudio(lamp.ChargeMode ? speed : isCranking ? 1f : 0f, lamp.Charge);
+            if(!lamp.ChargeMode||!stormSettings)return;
             if(!isCranking)speed=Mathf.MoveTowards(speed,0,stormSettings.crankDeceleration*Time.deltaTime);
             if(handle)handle.Rotate(Vector3.forward,speed*stormSettings.handleDegreesPerSecond*Time.deltaTime);
             if(isCranking)lamp.AddCharge(speed*stormSettings.chargeGain*Time.deltaTime);
-            if(speed>0&&Time.time>=nextNoiseTime){noiseEmitter.Emit(stormSettings.crankMaxNoise*stormSettings.crankNoiseCurve.Evaluate(speed));nextNoiseTime=Time.time+stormSettings.noiseInterval;}
+            if(speed>0&&Time.time>=nextNoiseTime)
+            {
+                noiseEmitter.Emit(stormSettings.crankMaxNoise*stormSettings.crankNoiseCurve.Evaluate(speed));
+                nextNoiseTime=Time.time+stormSettings.noiseInterval;
+                if (speed > 0.25f && stamina && stamina.Normalized <= strainThreshold && Time.time >= nextEffortAudioTime && effortClip)
+                {
+                    nextEffortAudioTime = Time.time + effortClip.length + 0.6f;
+                    if (audioSource)
+                        audioSource.PlayOneShot(effortClip, 0.75f);
+                    GameEvents.RequestDialogue(new DialogueLine("Daniel", "(strained physical exertion grunt)"));
+                }
+            }
+        }
+
+        void UpdateCrankAudio(float velocity, float charge)
+        {
+            var audio = SpatialAudio.Instance;
+            if (!audio) return;
+            float pitch = Mathf.Lerp(.6f, 1.35f, velocity);
+            audio.Loop("device.crank.gear", this, transform.position, velocity * gearGain, pitch);
+            audio.Loop("device.crank.chain", this, transform.position,
+                velocity * chainGain * Mathf.Lerp(.65f, 1f, charge), pitch * .9f);
         }
 
         public string Prompt => prompt;
@@ -34,7 +63,18 @@ namespace TheLightHouse
 
         private void Awake()
         {
-            noiseEmitter ??= GetComponent<NoiseEmitter>();
+            if (!noiseEmitter)
+                noiseEmitter = GetComponent<NoiseEmitter>();
+            if (!audioSource && !TryGetComponent(out audioSource))
+                audioSource = gameObject.AddComponent<AudioSource>();
+            SpatialAudio.Route(audioSource, "SFX", "Crank");
+            audioSource.playOnAwake = false;
+            if (!effortClip)
+            {
+                var library = Voice.VoiceDatabase.LoadRuntime();
+                if (library && library.TryGetLine("REACT_DAN_CRANK_EFFORT", out var effort))
+                    effortClip = effort.Clip;
+            }
         }
 
         private void OnDisable()

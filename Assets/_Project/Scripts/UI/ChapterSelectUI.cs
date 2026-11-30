@@ -43,7 +43,7 @@ namespace TheLightHouse
 
         public void Refresh()
         {
-            flow ??= FindAnyObjectByType<ActFlowController>();
+            if (!flow) flow = FindAnyObjectByType<ActFlowController>();
             var saveSystem = FindAnyObjectByType<SaveSystem>();
             int highestUnlocked = saveSystem ? saveSystem.HighestUnlockedAct : 1;
 
@@ -68,7 +68,7 @@ namespace TheLightHouse
 
         public void SelectChapter(int actIndex)
         {
-            flow ??= FindAnyObjectByType<ActFlowController>();
+            if (!flow) flow = FindAnyObjectByType<ActFlowController>();
             if (flow)
             {
                 panel.SetActive(false);

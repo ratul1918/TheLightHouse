@@ -121,3 +121,20 @@ The cards below mirror `docs/roadmap.md`. A card is complete only when its accep
 - [x] Part 8: Asset import pipeline with automatic Vorbis/streaming audio settings and coverage reporting.
 - [x] Part 9: Placeholder voice generator using local macOS `say` and `afconvert`.
 - [x] Part 10: Multi-act voice validation suite (`TheLightHouse/Voice/Validate`) verifying unique IDs, null safety, clipping, trimming, Marta identity, story beats, and 8 GB budget memory.
+
+## Spatial audio
+
+- [x] Run Unity Audio → Import Sounds and Audio → Validate in the live editor.
+- [x] Sample live routing and source counts in Acts 3 and 5.
+- [ ] Repeat the compile and validation in a headless Unity session.
+- [ ] Audition Crane from above and below, open and closed doors, and transitions between rooms. Measure audio memory and concurrent voices during Acts 3 and 5 on the 8 GB target.
+- [ ] Replace procedural placeholders with credited recordings before release.
+
+## World repair
+
+- [x] Checkpoint the original campaign and capture a five-act environment inventory.
+- [x] Repair controller settings, control ownership, falling recovery and flashlight obstruction.
+- [x] Author door settings and clearance in the builders, and restore door state at checkpoints.
+- [x] Rebuild the shipped act scenes and bake navigation against their walking colliders.
+- [x] Add the movement, door, room and exterior editor gates.
+- [ ] Resolve the remaining verification and layout items in [World repair QA](docs/final-qa/repair/open-issues.md).

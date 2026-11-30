@@ -17,7 +17,7 @@ namespace TheLightHouse.Editor
         private static readonly Vector2 ReferenceResolution = new(1920f, 1080f);
 
         // UI Color Palette matching specification
-        private static readonly Color ColorTextNormal = new(0.545f, 0.580f, 0.620f, 1f);      // #8B949E Muted Gray
+        private static readonly Color ColorTextNormal = new(0.72f, 0.75f, 0.78f, 1f);
         private static readonly Color ColorTextHover = new(0.945f, 0.769f, 0.059f, 1f);       // #F1C40F Warm Lantern Gold
         private static readonly Color ColorTextPressed = new(1.0f, 0.96f, 0.88f, 1f);         // Warm White
         private static readonly Color ColorTextDisabled = new(0.35f, 0.38f, 0.42f, 0.45f);
@@ -67,6 +67,7 @@ namespace TheLightHouse.Editor
 
             // Jagged Coastal Rock Cliffs
             BuildJaggedCoastalCliffs(envRoot.transform);
+            BuildHeadlandBackdrop(envRoot.transform);
 
             // Detailed Stone Keeper's Lodge
             BuildStoneKeepersLodge(envRoot.transform);
@@ -84,7 +85,7 @@ namespace TheLightHouse.Editor
             flowObject.AddComponent<SaveSystem>();
             var debug = flowObject.AddComponent<GameDebugMenu>();
             Set(debug, "flow", flow);
-            Set(debug, "inputActions", AssetDatabase.LoadAssetAtPath<InputActionAsset>("Assets/InputSystem_Actions.inputactions"));
+            Set(debug, "inputActions", AssetDatabase.LoadAssetAtPath<InputActionAsset>("Assets/_Project/Resources/InputSystem_Actions.inputactions"));
 
             // 5. Polished UI Canvas
             BuildMenuCanvas(flow, cameraObj.GetComponent<MenuCameraController>());
@@ -347,6 +348,48 @@ namespace TheLightHouse.Editor
             }
         }
 
+        private static void BuildHeadlandBackdrop(Transform parent)
+        {
+            var ground = GameObject.Find("Cliff Promontory Bedrock");
+            var collider = ground.AddComponent<MeshCollider>();
+            collider.sharedMesh = ground.GetComponent<MeshFilter>().sharedMesh;
+            Physics.SyncTransforms();
+            var trees = new GameObject("Harrow Rock Wooded Headland").transform;
+            trees.SetParent(parent, false);
+            var bark = AssetDatabase.LoadAssetAtPath<Material>("Assets/_Project/Materials/Reference/Pine Bark.mat");
+            var needles = AssetDatabase.LoadAssetAtPath<Material>("Assets/_Project/Materials/Reference/Pine Needles.mat");
+            Vector2[] positions = { new(-3f, 20f), new(-2f, 24f), new(1f, 27f), new(4f, 30f),
+                new(12f, 29f), new(15f, 26f), new(17.5f, 22f), new(21f, 24f), new(16f, 13f), new(21f, 16f) };
+            try
+            {
+                for (int i = 0; i < positions.Length; i++)
+                {
+                    Vector2 point = positions[i];
+                    if (!collider.Raycast(new Ray(new Vector3(point.x, 12f, point.y), Vector3.down), out var hit, 16f)) continue;
+                    int variant = i % 3 + 1;
+                    string meshPath = $"Assets/_Project/Art/Headlands/Wind-bent Pine {variant}";
+                    var trunk = AssetDatabase.LoadAssetAtPath<Mesh>(meshPath + " Bark.asset");
+                    var crown = AssetDatabase.LoadAssetAtPath<Mesh>(meshPath + " Needles.asset");
+                    if (!trunk || !crown) continue;
+                    var pine = new GameObject("Wind-bent pine").transform;
+                    pine.SetParent(trees, false);
+                    pine.SetPositionAndRotation(hit.point - Vector3.up * .08f, Quaternion.Euler(0f, i * 41f, 0f));
+                    pine.localScale = Vector3.one * (.68f + i % 4 * .11f);
+                    AddMesh("Bark", trunk, bark);
+                    AddMesh("Needles", crown, needles);
+
+                    void AddMesh(string name, Mesh mesh, Material material)
+                    {
+                        var part = new GameObject(name, typeof(MeshFilter), typeof(MeshRenderer));
+                        part.transform.SetParent(pine, false);
+                        part.GetComponent<MeshFilter>().sharedMesh = mesh;
+                        part.GetComponent<MeshRenderer>().sharedMaterial = material;
+                    }
+                }
+            }
+            finally { UnityEngine.Object.DestroyImmediate(collider); }
+        }
+
         private static Mesh CreatePromontoryBaseMesh()
         {
             var vertices = new List<Vector3>();
@@ -356,8 +399,8 @@ namespace TheLightHouse.Editor
             const int rings = 12;
             const int angularSegments = 48;
             Vector3 center = new Vector3(6f, 0, 18f);
-            float radiusX = 18f;
-            float radiusZ = 14f;
+            float radiusX = 24.5f;
+            float radiusZ = 17.5f;
             float plateauHeight = 3.8f;
 
             for (int r = 0; r <= rings; r++)
@@ -731,7 +774,7 @@ namespace TheLightHouse.Editor
 
             // 1. Tapered 32-Sided Masonry Tower Shaft
             // Base at y = 3.8m, height 26.5m, tapering from r = 3.8m to r = 2.7m
-            var towerMesh = CreateTaperedTowerMesh(3.8f, 2.7f, 26.5f, 32);
+            var towerMesh = CreateTaperedTowerMesh(3.8f, 2.7f, LighthouseLayoutSettings.LanternDeckHeight, 32);
             var shaft = new GameObject("Tapered Masonry Shaft");
             shaft.transform.SetParent(towerRoot.transform, false);
             shaft.transform.position = towerBasePos;
@@ -742,7 +785,7 @@ namespace TheLightHouse.Editor
             float[] ringHeights = { 7.0f, 13.5f, 20.0f, 25.5f };
             foreach (float y in ringHeights)
             {
-                float t = y / 26.5f;
+                float t = y / LighthouseLayoutSettings.LanternDeckHeight;
                 float r = Mathf.Lerp(3.8f, 2.7f, t) + 0.04f;
                 var bandMesh = CreateTubularBandMesh(r, 0.22f, 32);
                 var band = new GameObject($"Tower Iron Rivet Band {y:F0}m");
@@ -756,7 +799,7 @@ namespace TheLightHouse.Editor
             float[] winHeights = { 9.5f, 16.5f, 23.0f };
             foreach (float y in winHeights)
             {
-                float t = y / 26.5f;
+                float t = y / LighthouseLayoutSettings.LanternDeckHeight;
                 float r = Mathf.Lerp(3.8f, 2.7f, t);
                 var win = GameObject.CreatePrimitive(PrimitiveType.Cube);
                 win.name = $"Tower Slit Window {y:F0}m";
@@ -769,7 +812,7 @@ namespace TheLightHouse.Editor
             }
 
             // 4. Cantilevered Watch Gallery Balcony Platform & Metal Railings
-            float galleryY = 26.5f;
+            float galleryY = LighthouseLayoutSettings.LanternDeckHeight;
             float galleryRadius = 3.6f;
 
             // Flared Masonry Capital Corbel beneath gallery (tapers out from tower shaft r=2.7m to 3.5m)
@@ -1156,13 +1199,13 @@ namespace TheLightHouse.Editor
             var cameraObj = new GameObject("Menu Camera", typeof(Camera), typeof(AudioListener));
             cameraObj.tag = "MainCamera";
 
-            // Low-angle camera tilted upward toward the looming 35m tower
-            cameraObj.transform.position = new Vector3(-16.0f, 3.2f, -21.0f);
-            cameraObj.transform.rotation = Quaternion.Euler(-13.0f, 32.0f, 0f);
+            // Leave the left side of the frame open for the menu controls.
+            cameraObj.transform.position = new Vector3(-19f, 6.4f, -27f);
+            cameraObj.transform.rotation = Quaternion.Euler(-12.7f, 15.5f, 0f);
 
             var cam = cameraObj.GetComponent<Camera>();
             cam.clearFlags = CameraClearFlags.Skybox;
-            cam.fieldOfView = 50f;
+            cam.fieldOfView = 36f;
             cam.nearClipPlane = 0.25f;
             cam.farClipPlane = 350f;
 
@@ -1277,7 +1320,7 @@ namespace TheLightHouse.Editor
             gRect.anchorMax = new Vector2(0f, 1f);
             gRect.pivot = new Vector2(0f, 0.5f);
             gRect.anchoredPosition = Vector2.zero;
-            gRect.sizeDelta = new Vector2(750f, 0f);
+            gRect.sizeDelta = new Vector2(820f, 0f);
 
             var gImg = gradientObj.GetComponent<Image>();
             if (spriteGradient) gImg.sprite = spriteGradient;
@@ -1288,8 +1331,7 @@ namespace TheLightHouse.Editor
             var titleRoot = RectObject("Title Block", gradientObj.transform, new Vector2(85f, 375f), new Vector2(820f, 170f));
             SetAnchorLeft(titleRoot.GetComponent<RectTransform>());
 
-            // "THE LIGHTHOUSE" (Cinzel Roman Serif with wide tracking)
-            Text title = Label("T  H  E    L  I  G  H  T  H  O  U  S  E", titleRoot.transform, new Vector2(0f, 50f), new Vector2(820f, 62f), 38, TextAnchor.MiddleLeft);
+            Text title = Label("THE LIGHTHOUSE", titleRoot.transform, new Vector2(0f, 54f), new Vector2(820f, 72f), 52, TextAnchor.MiddleLeft);
             title.font = fontCinzel ?? title.font;
             title.fontStyle = FontStyle.Normal;
             title.color = ColorTitle;
@@ -1302,8 +1344,12 @@ namespace TheLightHouse.Editor
             subtitle.font = fontCinzel ?? subtitle.font;
             subtitle.color = ColorSubtitle;
 
+            var rule = Image("Title rule", titleRoot.transform, new Vector2(0f, -10f), new Vector2(58f, 1.5f), ColorSubtitle);
+            SetAnchorLeft(rule.rectTransform);
+            rule.raycastTarget = false;
+
             // Tagline "Keep the light. Never answer the singing." (Italicized #A0A5AA)
-            Text tagline = Label("Keep the light. Never answer the singing.", titleRoot.transform, new Vector2(0f, -26f), new Vector2(820f, 26f), 15, TextAnchor.MiddleLeft);
+            Text tagline = Label("Keep the light. Never answer the singing.", titleRoot.transform, new Vector2(0f, -34f), new Vector2(820f, 26f), 15, TextAnchor.MiddleLeft);
             tagline.font = fontCinzel ?? tagline.font;
             tagline.fontStyle = FontStyle.Italic;
             tagline.color = ColorTagline;
@@ -1322,12 +1368,6 @@ namespace TheLightHouse.Editor
             var btnQuit = TextButton("QUIT", gradientObj.transform, new Vector2(85f, btnStartY - btnSpacing * 7), menu.Quit, camController);
 
             Set(menu, "continueButton", btnContinue);
-
-            // Subtle Footer Hotkey Hint
-            var hint = Label("F1 Debug Suite  •  F4 Engine Overlay", gradientObj.transform, new Vector2(85f, -485f), new Vector2(500f, 24f), 12, TextAnchor.MiddleLeft);
-            SetAnchorLeft(hint.GetComponent<RectTransform>());
-            hint.font = fontCinzel ?? hint.font;
-            hint.color = new Color(ColorTagline.r, ColorTagline.g, ColorTagline.b, 0.40f);
 
             // Submenus
             BuildSubmenus(canvasObject.transform, menu, flow);

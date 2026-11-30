@@ -2,17 +2,14 @@
 
 ## Voice System Additions
 
-- `VoiceLineStarted: Action<VoiceLine>`: Published by `VoiceManager` when a voice line begins audio playback and subtitle display.
-- `VoiceLineEnded: Action<VoiceLine>`: Published by `VoiceManager` when a voice line finishes playback or is interrupted.
-- `DialogueRequested: Action<DialogueLine>`: Existing request contract remains fully supported. `VoiceManager` acts as a presentation and spatial audio subscriber, mapping legacy dialogue requests to registered `VoiceLine` assets.
-- Priority Contract:
-  - Narrative Critical (Priority 100) and Story Dialogue (Priority >= 50) immediately duck or interrupt physical vocal reactions (Priority 0).
-  - Physical reactions (stamina gasps, breath holds, exertion grunts, hard landing grunts) never interrupt active story dialogue.
-  - Reactions marked with `AudioType.Reaction` do NOT emit acoustic noise to the `StalkerAI` hearing radius.
+- `DialogueRequested: Action<DialogueLine>` queues dialogue in the active scene. An optional audio source anchors speech to a world object. The runtime voice database resolves authored lines by text and speaker when a clip has not been supplied.
+- `VoiceLineStarted: Action<VoiceLine>` and `VoiceLineEnded: Action<VoiceLine>` report when a catalogued line begins and ends. Spoken lines and their subtitles advance together. Skipping the boatman's dialogue stops the current take. Story-driven act transitions let queued dialogue finish before loading the next act, up to the configured wait.
+- One foreground dialogue line plays at a time. Ambience and sound effects duck during speech. Ongoing environmental vocal sounds use their own spatial emitters and do not emit additional AI noise from the dialogue queue.
 
 ## Shared level and HUD additions
 
-- `FlashlightToggled: Action<bool>` is published by `FPVFlashlightHandsController` / `FlashlightController` when the player toggles their handheld torch on or off. Presentation systems, Drowned awareness, and horror flicker routines subscribe to track player beam illumination.
+- `FlashlightToggled: Action<bool>` reports effective torch illumination. The FPV controller is the sole publisher for a hand rig; the legacy controller delegates to it. Holstering and disabling cut illumination immediately; flicker cannot relight a pocketed torch.
+- `TorchEquippedChanged: Action<bool>` reports the pocket slot state after drawing completes, or immediately when holstering begins. The torch is owned from scene start (published once as `ItemCollected("torch")` for the existing inventory); `1` draws/holsters and `F` only switches illumination while fully equipped. Drawing restores the last switch preference. Inputs are ignored during transitions, pause, reading, or unlocked cursor UI. The existing initially equipped/lit state is preserved.
 - `RoomEntered: Action<RoomEnteredEvent>` is published by `RoomTrigger` when the player enters a generated room volume. The immutable payload carries stable `RoomId`, display-safe `DisplayName`, and integer `FloorLevel`. HUD subscribers may show a temporary room/floor label; it is not a minimap and does not own progression.
 - Noise, stamina, lamp, objective, inventory, checkpoint, journal, and interaction HUD elements remain presentation subscribers to their existing owning events. HUD settings never suppress gameplay events.
 
@@ -361,6 +358,25 @@ No changes were made to the NoiseEmitted payload or existing 2/6/12 m movement b
 
 ## Island access
 
-DoorStateChanged retains its payload and existing `tower-front-door` ID. `tower-seaward-door` identifies the separate east lighthouse entrance; `Keeper House Front Door` retains the house entrance ID. Doors continue to emit NoiseEmitted through NoiseEmitter. Door colliders move with leaves so Closed blocks traversal and Open clears the doorway. No additional arrival or departure events are introduced.
+DoorStateChanged retains its payload and existing `tower-front-door` ID. `tower-seaward-door` identifies the separate east lighthouse entrance; `Keeper House Front Door` retains the house entrance ID. The indoor cottage passage uses `keeper-tower-gate`. Opening either the front door or the indoor gate satisfies A1-B03 once its prerequisites are met. Doors continue to emit NoiseEmitted through NoiseEmitter. Door colliders move with leaves so Closed blocks traversal and Open clears the doorway. No additional arrival or departure events are introduced.
 
-Interaction raycasts ignore colliders belonging to the player, including when looking down at a handle. The closest remaining solid hit still occludes interaction; doors behind walls cannot be used.
+Interaction raycasts ignore colliders belonging to the player, including when looking down at a handle. Enabled hiding spots can use a trigger as their interaction target. The closest remaining solid hit still occludes interaction; doors behind walls cannot be used.
+
+## Audio presentation
+
+- `AudioCueRequested: Action<AudioCueEvent>` carries a catalog ID, world position, linear gain and pitch. Gameplay owners publish it when an interaction succeeds. Audio never emits gameplay noise in response.
+- `AudioSubmersionChanged: Action<bool>` selects the underwater mix when a sequence submerges or resurfaces the listener.
+- Footsteps use the same final surface-adjusted radius for NoiseEmitter and audio. Audio maps this radius to linear source gain using the serialized reference radius. Clip selection and pitch do not modify the radius. Small gain variation is applied to both outputs together.
+- Room volumes continue to publish `RoomEntered` on entry. Acoustics reads the same volumes to resolve overlaps and detect exits. Audio room changes, reading, hiding, storm, finale and dawn only affect presentation. Thunder audio selects an indoor or outdoor clip when the travelled sound arrives. NoiseMasking retains its existing trigger and timing.
+- `DrownedPressureChanged: Action<float>` reports normalized presentation pressure from DrownedManager. `StormAudioChanged: Action<Transform,float>` reports the active storm owner and its normalized effective rain/wind intensity.
+- `LightningAudioRequested: Action<float>` carries audio travel time in seconds at the flash. The indoor or outdoor thunder cue is chosen after that delay. The existing `Thunder` event retains its timing for gameplay masking.
+
+## Player control ownership
+
+Timed scripted sequences acquire movement and look locks by owner and release only their own locks. Transient claims expire and clear on phase changes. Pause, reading, hiding and death retain their claims until their UI or gameplay lifecycle closes. Respawn resets player control claims, and F10 clears them during debugging.
+
+## Door checkpoint state
+
+Each active hinged door preserves its stable ID. Checkpoint saves scope its lock, opening and signed swing direction to the act in the existing save flags. Continue and respawn restore the saved pose directly, without replaying door noise. A save without a door entry uses the authored state, with the Act 4 cellar gate and Crane's key remaining the story authorities. `DoorStateChanged` continues to describe interactive state changes and keeps the close, slam and story triggers intact.
+
+The hidden rack stores its revealed state with the active act's door snapshot. The rack and ordinary door leaves restore before the player resumes. On catch, earned story unlocks remain available when the checkpoint restores an older door pose.

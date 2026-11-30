@@ -1,0 +1,10 @@
+Assets/_Project/Audio/SFX/**/*.wav filter=lfs diff=lfs merge=lfs -text
+Assets/_Project/Audio/SFX/**/*.ogg filter=lfs diff=lfs merge=lfs -text
+Assets/_Project/Audio/SFX/**/*.mp3 filter=lfs diff=lfs merge=lfs -text
+Assets/_Project/Audio/Ambience/**/*.wav filter=lfs diff=lfs merge=lfs -text
+Assets/_Project/Audio/Ambience/**/*.ogg filter=lfs diff=lfs merge=lfs -text
+Assets/_Project/Audio/Ambience/**/*.mp3 filter=lfs diff=lfs merge=lfs -text
+Assets/_Project/Audio/Music/**/*.wav filter=lfs diff=lfs merge=lfs -text
+Assets/_Project/Audio/Music/**/*.ogg filter=lfs diff=lfs merge=lfs -text
+Assets/_Project/Audio/Music/**/*.mp3 filter=lfs diff=lfs merge=lfs -text
+Assets/_Project/Resources/GameAudioMixer.mixer whitespace=-blank-at-eol

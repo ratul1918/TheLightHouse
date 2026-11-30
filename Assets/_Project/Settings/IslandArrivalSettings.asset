@@ -18,6 +18,9 @@ MonoBehaviour:
   boatmanHeight: 1.65
   islandRadius: {x: 26, y: 32}
   landHeight: 0.1
+  headlandExtension: {x: 17, y: 19}
+  headlandRelief: 4
+  headlandTrailWidth: 2.4
   seaLevel: -0.55
   shoreSegments: 64
   shoreRockCount: 26

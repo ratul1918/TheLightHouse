@@ -5,47 +5,72 @@ namespace TheLightHouse
     [RequireComponent(typeof(AudioSource))]
     public sealed class RecordedTransmitter : MonoBehaviour, IInteractable
     {
-        [SerializeField] private TheLightHouse.Voice.VoiceLine martaVoiceLine;
+        [SerializeField] private Voice.VoiceLine martaVoiceLine;
         [SerializeField] private AudioClip loopingGreeting;
+        [SerializeField, Min(0f)] private float subtitleDistance = 5f;
         [SerializeField] private float repeatInterval = 6f;
         [SerializeField] private float radioNoise = 7f;
-        private bool held, revealed;
-        private float nextRepeat;
-        private AudioSource source;
 
-        public TheLightHouse.Voice.VoiceLine MartaVoiceLine => martaVoiceLine;
+        private bool revealed;
+        private float nextRepeat;
+        private DialogueLine greeting;
+        private Transform player;
+
+        public Voice.VoiceLine MartaVoiceLine => martaVoiceLine;
         public string Prompt => revealed ? "The recorder is stopped" : "Stop the recorder";
         public bool RequiresHold => false;
 
         private void Awake()
         {
-            source = GetComponent<AudioSource>();
-            if (!martaVoiceLine)
+            var source = GetComponent<AudioSource>();
+            var library = Voice.VoiceDatabase.LoadRuntime();
+            if (!martaVoiceLine && library) martaVoiceLine = library.GetLine("A4_MARTA_REVEAL_001");
+            if (martaVoiceLine && martaVoiceLine.Clip) loopingGreeting = martaVoiceLine.Clip;
+            greeting = new DialogueLine("Marta (recording)", martaVoiceLine ? martaVoiceLine.Text : "Daniel Hale. You made good time.")
             {
-#if UNITY_EDITOR
-                martaVoiceLine = UnityEditor.AssetDatabase.LoadAssetAtPath<TheLightHouse.Voice.VoiceLine>("Assets/_Project/Audio/Voice/Lines/A1_MARTA_001.asset");
-#endif
-            }
-
-            if (martaVoiceLine != null && martaVoiceLine.Clip != null)
-            {
-                loopingGreeting = martaVoiceLine.Clip;
-                repeatInterval = Mathf.Max(3f, martaVoiceLine.GetEffectiveDuration() + 0.5f);
-            }
-
-            source.loop = true;
-            source.clip = loopingGreeting;
-            source.spatialBlend = 1f;
+                clip = loopingGreeting,
+                voiceEmitter = source
+            };
+            if (loopingGreeting) repeatInterval = Mathf.Max(repeatInterval, loopingGreeting.length + .5f);
+            source.loop = false;
+            source.playOnAwake = false;
+            SpatialAudio.Route(source, "Radio", "World");
         }
-        void Start(){if(loopingGreeting)source.Play();nextRepeat=Time.time;}
-        void Update(){if(revealed||Time.time<nextRepeat)return;nextRepeat=Time.time+repeatInterval;GameEvents.RequestDialogue(new("Marta (recording)","Daniel Hale. You made good time."));GameEvents.RaiseNoiseEmitted(new(transform.position,radioNoise,gameObject));}
+
+        private void Start()
+        {
+            var controller = FindAnyObjectByType<FirstPersonController>();
+            if (controller) player = controller.transform;
+            if (!SpatialAudio.Instance) return;
+            SpatialAudio.Instance.Loop("device.reels", this, transform.position, .35f);
+            SpatialAudio.Instance.Loop("device.hiss", this, transform.position, .175f);
+        }
+
+        private void Update()
+        {
+            if (revealed || Time.time < nextRepeat) return;
+            nextRepeat = Time.time + repeatInterval;
+            if (player && (player.position - transform.position).sqrMagnitude <= subtitleDistance * subtitleDistance &&
+                (!SubtitleUI.Instance || !SubtitleUI.Instance.IsPending(greeting)))
+                GameEvents.RequestDialogue(greeting);
+            GameEvents.RaiseNoiseEmitted(new(transform.position, radioNoise, gameObject));
+        }
+
         public void Interact()
         {
-            if(held||revealed)return;held=true;revealed=true;source.Stop();
-            GameEvents.RequestDialogue(new("Marta (recording)","Daniel Hale. You made good time."));
-            GameEvents.RequestDialogue(new("Daniel","The exact same line. It was recorded."));
-            GameEvents.RaiseStorySignal("marta-recording");GameEvents.RaiseObjectiveChanged("Read the harbor ledger");
+            if (revealed) return;
+            revealed = true;
+            if (SubtitleUI.Instance) SubtitleUI.Instance.Skip(greeting);
+            if (SpatialAudio.Instance)
+            {
+                SpatialAudio.Instance.Loop("device.reels", this, transform.position, 0f);
+                SpatialAudio.Instance.Loop("device.hiss", this, transform.position, 0f);
+            }
+            GameEvents.RequestDialogue(new("Daniel", "The exact same line. It was recorded."));
+            GameEvents.RaiseStorySignal("marta-recording");
+            GameEvents.RaiseObjectiveChanged("Read the harbor ledger");
         }
-        public void StopInteract()=>held=false;
+
+        public void StopInteract() { }
     }
 }

@@ -17,7 +17,7 @@ namespace TheLightHouse.Editor
         static Material stone, wood, iron, ceramic, bread, brass, oilskin, darkWool, leather, parchment, clockDial, copperKettle, stewMat, teaMat, pewterMat, glassMat, redRugMat, linenMat, quiltMat, amberBulbMat;
         static string folder;
         static int meshId;
-        public static readonly float[] Levels = { .15f, 3.35f, 6.55f, 9.75f };
+        public static readonly float[] Levels = { .15f, 3.35f, 6.55f, LighthouseLayoutSettings.PreviousLanternDeckHeight };
         public static readonly float[] Doors = { 210f, 90f, 330f, 180f };
 
         static Transform Find(string name) => Object.FindObjectsByType<Transform>(FindObjectsInactive.Include, FindObjectsSortMode.None).FirstOrDefault(t => t.name == name);
@@ -128,6 +128,7 @@ namespace TheLightHouse.Editor
             }
 
             RepairTower();
+            LighthouseInteriorJointRepair.ApplyCurrent();
             RepairCellar();
             RepairMeal();
             RepairTorch();
@@ -239,7 +240,6 @@ namespace TheLightHouse.Editor
             }
             Disable("Lantern Central Beacon Deck"); Disable("Lantern Solid Walkway"); Disable("Lantern Stair Landing");
             Disable("Beacon Iron Pedestal"); Disable("Fresnel Brass Housing"); Disable("Beacon Concentric Glass Lens");
-            Disable("Courtyard Window L3");
             foreach (var t in Object.FindObjectsByType<Transform>(FindObjectsSortMode.None))
             {
                 if (t.name.StartsWith("Lantern Outer Walkway Segment") || t.name.StartsWith("Wellhole ")
@@ -293,9 +293,46 @@ namespace TheLightHouse.Editor
             float R_room_center = 3.15f;
 
             // -------------------------------------------------------------
-            // FLOOR 1: GROUND ENTRY VESTIBULE (y = 0.15m)
+            // FLOOR 1: GROUND ENTRY VESTIBULE & COTTAGE FOUNDATION (y = 0.15m)
             // -------------------------------------------------------------
             Sector("Repaired Floor 1", 0.001f, R_wall, 0, 360, Levels[0], Levels[0], .14f, stone, true);
+
+            // Solid continuous ground floor foundation slabs covering cottage and tower base (Size: 12m x 12m foundation coverage)
+            // Main cottage floor ends at Z = -5.0f so it does not obstruct the descending cellar stairwell at (-8, 0.15f, -4.8f)
+            var cMain = Box("Cottage Ground Foundation Main", new Vector3(-7.0f, Levels[0] - 0.25f, -8.0f), new Vector3(12.0f, 0.50f, 6.0f), Quaternion.identity, stone, true);
+            cMain.layer = LayerMask.NameToLayer("Default");
+            var cWest = Box("Cottage Ground Foundation West", new Vector3(-11.1f, Levels[0] - 0.25f, -2.5f), new Vector3(3.8f, 0.50f, 5.0f), Quaternion.identity, stone, true);
+            cWest.layer = LayerMask.NameToLayer("Default");
+            var cEast = Box("Cottage Ground Foundation East", new Vector3(-3.9f, Levels[0] - 0.25f, -2.5f), new Vector3(5.8f, 0.50f, 5.0f), Quaternion.identity, stone, true);
+            cEast.layer = LayerMask.NameToLayer("Default");
+            var tEntry = Box("Tower Entryway Foundation Slab", new Vector3(-1.0f, Levels[0] - 0.25f, -5.5f), new Vector3(4.5f, 0.50f, 3.5f), Quaternion.identity, stone, true);
+            tEntry.layer = LayerMask.NameToLayer("Default");
+
+            // Seamless Doorway Connector Colliders across thresholds to prevent falling through mesh seams
+            var towerThreshold = Box("Doorway Seam Connector Tower", new Vector3(-0.60f, Levels[0] - 0.10f, -6.50f), new Vector3(2.5f, 0.30f, 1.8f), Quaternion.identity, stone, true);
+            towerThreshold.layer = LayerMask.NameToLayer("Default");
+            var cottageThreshold = Box("Doorway Seam Connector Cottage", new Vector3(-9.08f, Levels[0] - 0.10f, -9.05f), new Vector3(2.5f, 0.30f, 1.8f), Quaternion.identity, stone, true);
+            cottageThreshold.layer = LayerMask.NameToLayer("Default");
+            var courtyardThreshold = Box("Doorway Seam Connector Courtyard", new Vector3(0.0f, Levels[0] - 0.10f, -8.0f), new Vector3(4.5f, 0.30f, 2.5f), Quaternion.identity, stone, true);
+            courtyardThreshold.layer = LayerMask.NameToLayer("Default");
+
+            // Fallback Safety Plane: Invisible trigger box below the island (Y = -2.0m)
+            var safetyPlaneObj = GameObject.Find("Fallback Safety Plane");
+            if (safetyPlaneObj == null)
+            {
+                safetyPlaneObj = new GameObject("Fallback Safety Plane");
+            }
+            safetyPlaneObj.transform.SetParent(root, false);
+            safetyPlaneObj.transform.position = new Vector3(0f, -2.0f, -6f);
+            var boxCol = safetyPlaneObj.GetComponent<BoxCollider>();
+            if (!boxCol) boxCol = safetyPlaneObj.AddComponent<BoxCollider>();
+            boxCol.isTrigger = true;
+            boxCol.size = new Vector3(140f, 1.0f, 140f);
+            if (!safetyPlaneObj.GetComponent<FallbackSafetyPlane>())
+            {
+                safetyPlaneObj.AddComponent<FallbackSafetyPlane>();
+            }
+
             RepairVestibuleProps();
 
             // -------------------------------------------------------------
@@ -435,10 +472,6 @@ namespace TheLightHouse.Editor
             VProp("Yellow Slicker Hood", PrimitiveType.Cube, new(-3.67f, 1.82f, -2.00f), new(0.12f, 0.18f, 0.20f), Quaternion.identity, oilskin);
             VProp("Navy Coat Torso", PrimitiveType.Cube, new(-3.68f, 1.36f, -1.60f), new(0.11f, 0.82f, 0.40f), Quaternion.identity, darkWool);
             VProp("Keeper Cap Crown", PrimitiveType.Cylinder, new(-3.67f, 1.90f, -1.20f), new(0.22f, 0.06f, 0.22f), Quaternion.Euler(0, 0, 15), darkWool);
-            VProp("Vestibule Photo Frame 1", PrimitiveType.Cube, new(-3.78f, 1.85f, -0.60f), new(0.04f, 0.45f, 0.35f), Quaternion.identity, wood);
-            VProp("Vestibule Photo Canvas 1", PrimitiveType.Cube, new(-3.75f, 1.85f, -0.60f), new(0.02f, 0.39f, 0.29f), Quaternion.identity, parchment);
-            VProp("Vestibule Photo Frame 2", PrimitiveType.Cube, new(-3.78f, 1.35f, -0.60f), new(0.04f, 0.32f, 0.42f), Quaternion.identity, wood);
-            VProp("Vestibule Photo Canvas 2", PrimitiveType.Cube, new(-3.75f, 1.35f, -0.60f), new(0.02f, 0.26f, 0.36f), Quaternion.identity, parchment);
             VProp("Boot Stool Bench", PrimitiveType.Cube, new(-3.65f, 0.25f, -2.00f), new(0.28f, 0.25f, 0.70f), Quaternion.identity, wood);
             VProp("Keeper Boot L", PrimitiveType.Cube, new(-3.50f, 0.42f, -2.12f), new(0.20f, 0.22f, 0.10f), Quaternion.identity, leather);
             VProp("Keeper Boot R", PrimitiveType.Cube, new(-3.50f, 0.42f, -1.98f), new(0.20f, 0.22f, 0.10f), Quaternion.identity, leather);
@@ -820,10 +853,28 @@ namespace TheLightHouse.Editor
             }
         }
 
+        internal static Rect CellarOpening(ArchitectureRepairSettings layout) =>
+            new(-8f - layout.cellarWidth * .5f - .08f, -5.02f, layout.cellarWidth + .16f, 6.6f);
+
         static void RepairCellar()
         {
             Disable("Descending Cellar Stone Stairs");
             Disable("Cellar Entrance Portal & Vestibule");
+            Disable("Flooded Corridor");
+            Disable("Flooded Corridor Trigger");
+
+            // Water Depth Mask / Exclusion Volume covering subterranean staircase and radio room
+            var maskObj = GameObject.Find("Cellar Water Depth Mask");
+            if (maskObj == null)
+            {
+                maskObj = new GameObject("Cellar Water Depth Mask");
+            }
+            maskObj.transform.SetParent(root, false);
+            maskObj.transform.position = new Vector3(-8.0f, -2.5f, 3.5f);
+            if (!maskObj.GetComponent<WaterDepthMask>())
+            {
+                maskObj.AddComponent<WaterDepthMask>();
+            }
             if (!Find("Low Subterranean Corridor"))
             {
                 var p = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Art/ArchitectureRepair/SubterraneanCorridor.prefab");
@@ -902,7 +953,7 @@ namespace TheLightHouse.Editor
                 }
                 else if (islandCollider.sharedMesh.name != "Island with cellar opening")
                 {
-                    var cut = ArchitectureTerrainCut.Cut(islandCollider.sharedMesh, island, new Rect(-8 - half - .08f, -5.02f, 2 * half + .16f, 6.6f));
+                    var cut = ArchitectureTerrainCut.Cut(islandCollider.sharedMesh, island, CellarOpening(settings));
                     if (cut != null && cut.vertexCount > 100)
                     {
                         cut = ArchitectureMeshBuilder.Persist(cut, folder + "/IslandOpening.asset");
@@ -1038,7 +1089,30 @@ namespace TheLightHouse.Editor
             var spot = lights.FirstOrDefault(l => l.type == LightType.Spot && socket && l.transform.IsChildOf(socket));
             var fill = lights.FirstOrDefault(l => l.type == LightType.Point && socket && l.transform.IsChildOf(socket));
             foreach (var light in lights) if (light != spot && light != fill) Object.DestroyImmediate(light.gameObject);
-            if (socket) socket.position = lens.position;
+            if (socket)
+            {
+                socket.localPosition = new Vector3(0f, 0f, 0.075f);
+                socket.localRotation = Quaternion.identity;
+            }
+            if (spot)
+            {
+                spot.transform.localPosition = Vector3.zero;
+                spot.transform.localRotation = Quaternion.identity;
+                spot.shadowNearPlane = 0.05f;
+                spot.renderingLayerMask = 1;
+            }
+            if (fill)
+            {
+                fill.transform.localPosition = Vector3.zero;
+                fill.transform.localRotation = Quaternion.identity;
+                fill.intensity = 0f;
+                fill.enabled = false;
+                fill.renderingLayerMask = 1;
+            }
+            int vmLayer = LayerMask.NameToLayer("Viewmodel");
+            if (vmLayer < 0) vmLayer = 2;
+            if (spot) spot.cullingMask &= ~(1 << vmLayer);
+            if (fill) fill.cullingMask &= ~(1 << vmLayer);
             var old = model.parent.GetComponent<FlashlightController>();
             if (old)
             {

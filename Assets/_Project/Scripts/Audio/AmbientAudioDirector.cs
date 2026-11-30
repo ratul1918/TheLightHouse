@@ -35,12 +35,12 @@ namespace TheLightHouse
 
         private void Awake()
         {
-            SetupAudioSources();
+            if (!SpatialAudio.Instance) SetupAudioSources();
         }
 
         private void Start()
         {
-            StartAmbience();
+            if (!SpatialAudio.Instance) StartAmbience();
         }
 
         private void OnDisable()

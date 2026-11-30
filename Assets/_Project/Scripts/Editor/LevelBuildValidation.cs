@@ -38,7 +38,9 @@ namespace TheLightHouse.Editor
             if(act>=2){Require<DrownedManager>(act,"figures manager",failures);CountAtLeast<DrownedFigure>(act,4,"figures",failures);}
             if(act>=4){Require<HiddenCellarRoom>(act,"hidden shelf",failures);RequireName(act,"hidden shelf",failures);Require<Ledger>(act,"Ledger",failures);Require<LockedRoomDoor>(act,"Crane's room door",failures);Require<FamilyPhoto>(act,"FamilyPhoto",failures);}
             if(act==5){Require<DoorwayBlock>(act,"DoorwayBlock",failures);Require<ShorelineEnding>(act,"ShorelineEnding",failures);}
-            ValidateBeats(act,failures);ValidateBeatFiring(act,failures);ValidateMaterials(act,failures);
+            ValidateBeats(act,failures);ValidateBeatFiring(act,failures);
+            if (act == 1) ValidateBeatFiring(act, failures, useKeeperGate: true);
+            ValidateMaterials(act,failures);
         }
 
         static void ValidateBeats(int act,List<string> failures)
@@ -49,24 +51,24 @@ namespace TheLightHouse.Editor
             if(cursor!=expected.Length)failures.Add($"Act{act}: beat order expected {string.Join(", ",expected)}; found {string.Join(", ",ids)}");
         }
 
-        static void ValidateBeatFiring(int act,List<string> failures)
+        static void ValidateBeatFiring(int act,List<string> failures, bool useKeeperGate = false)
         {
             StoryDirector director=Object.FindAnyObjectByType<StoryDirector>();if(!director)return;SerializedObject serialized=new(director);StoryBeat[] main=ReadBeats(serialized.FindProperty("beats"));StoryBeat[] optional=ReadBeats(serialized.FindProperty("optionalBeats"));
             Type type=typeof(StoryDirector);BindingFlags flags=BindingFlags.Instance|BindingFlags.NonPublic;type.GetField("next",flags)?.SetValue(director,0);(type.GetField("completed",flags)?.GetValue(director) as HashSet<string>)?.Clear();(type.GetField("pending",flags)?.GetValue(director) as HashSet<string>)?.Clear();
             List<string> fired=new();void Record(StoryBeatTriggeredEvent value)=>fired.Add(value.Id);GameEvents.StoryBeatTriggered+=Record;
             try
             {
-                foreach(StoryBeat beat in main)InvokeTrigger(director,beat,type,flags);
-                foreach(StoryBeat beat in optional)InvokeTrigger(director,beat,type,flags);
+                foreach(StoryBeat beat in main)InvokeTrigger(director,beat,type,flags,useKeeperGate);
+                foreach(StoryBeat beat in optional)InvokeTrigger(director,beat,type,flags,useKeeperGate);
             }
             finally{GameEvents.StoryBeatTriggered-=Record;}
             string[] expected=BeatOrder[act-1];if(!expected.SequenceEqual(fired))failures.Add($"Act{act}: simulated beat firing expected {string.Join(", ",expected)}; fired {string.Join(", ",fired)}");
         }
 
-        static void InvokeTrigger(StoryDirector director,StoryBeat beat,Type type,BindingFlags flags)
+        static void InvokeTrigger(StoryDirector director,StoryBeat beat,Type type,BindingFlags flags, bool useKeeperGate)
         {
             if(beat.trigger==StoryTrigger.Signal)type.GetMethod("Signal",flags)?.Invoke(director,new object[]{beat.triggerId});
-            else if(beat.trigger==StoryTrigger.DoorOpened)type.GetMethod("Door",flags)?.Invoke(director,new object[]{new DoorStateChangedEvent(beat.triggerId,DoorState.Closed,DoorState.Open)});
+            else if(beat.trigger==StoryTrigger.DoorOpened)type.GetMethod("Door",flags)?.Invoke(director,new object[]{new DoorStateChangedEvent(useKeeperGate && beat.id == "A1-B03" ? "keeper-tower-gate" : beat.triggerId,DoorState.Closed,DoorState.Open)});
             else if(beat.trigger==StoryTrigger.LampLit)type.GetMethod("Lamp",flags)?.Invoke(director,new object[]{new LampStateChangedEvent(LampState.Unlit,LampState.FuelLit,1f,true)});
         }
 

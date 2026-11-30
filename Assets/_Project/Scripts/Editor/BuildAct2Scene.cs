@@ -49,7 +49,7 @@ namespace TheLightHouse.Editor
             Vector3[] points={new(-6,0,6),new(-4,0,-3),new(4,0,-3),new(7,0,-4),new(7,3,2.7f)};
             for(int i=0;i<route.Length;i++){route[i]=new GameObject("Patrol "+i).transform;route[i].position=points[i];}
             SetArray(ai,"waypoints",route);
-            var actions=AssetDatabase.LoadAssetAtPath<InputActionAsset>("Assets/InputSystem_Actions.inputactions");
+            var actions=AssetDatabase.LoadAssetAtPath<InputActionAsset>("Assets/_Project/Resources/InputSystem_Actions.inputactions");
             var spots=new HidingSpot[3];
             Vector3[] spotPositions={new(-6,0,-5),new(-4,-1,-4),new(4,0,6)};
             string[] names={"Wardrobe","Under table","Crate"};

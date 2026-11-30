@@ -208,8 +208,13 @@ namespace TheLightHouse
     public static class GameEvents
     {
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        private static void ResetSessionEvents()
+        public static void ResetSessionEvents()
         {
+            AudioCueRequested = null;
+            DrownedPressureChanged = null;
+            StormAudioChanged = null;
+            LightningAudioRequested = null;
+            AudioSubmersionChanged = null;
             NoiseHeard = null;
             Thunder = null;
             LampChargeChanged = null;
@@ -231,6 +236,7 @@ namespace TheLightHouse
             ObjectiveChanged = null;
             DialogueRequested = null;
             FlashlightToggled = null;
+            TorchEquippedChanged = null;
             NoiseEmitted = null;
             LampStateChanged = null;
             FuelChanged = null;
@@ -253,6 +259,16 @@ namespace TheLightHouse
             ServerConnectionChanged = null;
             RoomEntered = null;
         }
+        public static event Action<AudioCueEvent> AudioCueRequested;
+        public static event Action<float> DrownedPressureChanged;
+        public static event Action<Transform, float> StormAudioChanged;
+        public static event Action<float> LightningAudioRequested;
+        public static void RaiseLightningAudio(float delay) => LightningAudioRequested?.Invoke(delay);
+        public static void RaiseDrownedPressureChanged(float value) => DrownedPressureChanged?.Invoke(value);
+        public static void RaiseStormAudioChanged(Transform owner, float value) => StormAudioChanged?.Invoke(owner, value);
+        public static event Action<bool> AudioSubmersionChanged;
+        public static void RaiseAudioCue(AudioCueEvent cue) => AudioCueRequested?.Invoke(cue);
+        public static void RaiseAudioSubmersionChanged(bool submerged) => AudioSubmersionChanged?.Invoke(submerged);
         public static event Action<NoiseEmittedEvent> NoiseHeard;
         public static event Action Thunder;
         public static event Action<float> LampChargeChanged;
@@ -294,6 +310,8 @@ namespace TheLightHouse
         public static event Action<TheLightHouse.Voice.VoiceLine> VoiceLineStarted;
         public static event Action<TheLightHouse.Voice.VoiceLine> VoiceLineEnded;
         public static event Action<bool> FlashlightToggled;
+        public static event Action<bool> TorchEquippedChanged;
+        public static void RaiseTorchEquippedChanged(bool equipped) => TorchEquippedChanged?.Invoke(equipped);
         public static void RaiseGameStateChanged(GameStateChangedEvent e) => GameStateChanged?.Invoke(e);
         public static void RaiseLampNotLitInTime() => LampNotLitInTime?.Invoke();
         public static void RaiseStorySignal(string id) => StorySignal?.Invoke(id);

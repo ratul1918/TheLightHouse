@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
+using UnityEditor;
 using UnityEngine;
 using Object=UnityEngine.Object;
 namespace TheLightHouse.Editor
@@ -36,8 +37,20 @@ namespace TheLightHouse.Editor
             foreach(var door in Object.FindObjectsByType<Door>(FindObjectsSortMode.None))
             {
                 var leaf=door.GetComponentsInChildren<Collider>().FirstOrDefault(c=>c.enabled&&!c.isTrigger);
-                if(!leaf || door.name.ToLower().Contains("window") || door.name.ToLower().Contains("shutter"))continue;
-                var center=leaf.bounds.center;float floor=leaf.bounds.min.y;
+                if (!door.isActiveAndEnabled || !leaf || door.name.ToLower().Contains("window") || door.name.ToLower().Contains("shutter")) continue;
+                var center = leaf.bounds.center;
+                float floor = leaf.bounds.min.y;
+                var paired = new SerializedObject(door).FindProperty("pairedDoor").objectReferenceValue as Door;
+                if (paired)
+                {
+                    if (string.CompareOrdinal(door.DoorId, paired.DoorId) > 0) continue;
+                    var other = paired.GetComponentsInChildren<Collider>().FirstOrDefault(c => c.enabled && !c.isTrigger);
+                    if (other)
+                    {
+                        center = Vector3.Lerp(center, other.bounds.center, .5f);
+                        floor = Mathf.Min(floor, other.bounds.min.y);
+                    }
+                }
                 for(int i=0;i<9;i++)
                 {
                     var p=center+door.transform.forward*Mathf.Lerp(-1f,1f,i/8f);

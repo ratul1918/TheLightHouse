@@ -11,10 +11,12 @@ namespace TheLightHouse
         [SerializeField] LODGroup lodGroup;
         [SerializeField] Renderer fullDetailRenderer;
         [SerializeField] Renderer silhouetteRenderer;
+        readonly RaycastHit[] sightHits = new RaycastHit[12];
         int step;
         bool everSeen;
         public bool Seen { get; private set; }
         public bool HasBeenSeen=>everSeen;
+        public Vector3 ShorePosition => path != null && path.Length > 0 ? path[0] : transform.position;
         public bool AtDoor=>path!=null&&step>=path.Length-1;
         void Awake(){if(!lodGroup)lodGroup=GetComponent<LODGroup>();if(!fullDetailRenderer)fullDetailRenderer=GetComponentInChildren<Renderer>();}
         public void SetFullDetail(bool fullDetail)
@@ -27,10 +29,26 @@ namespace TheLightHouse
             Vector3 point=transform.position+visibilityOffset;Vector3 delta=point-view.transform.position;
             Seen=Vector3.Angle(view.transform.forward,delta)<=visibilityAngle*.5f &&
                 GeometryUtility.TestPlanesAABB(GeometryUtility.CalculateFrustumPlanes(view),new Bounds(point,Vector3.one)) &&
-                (!Physics.Raycast(view.transform.position,delta.normalized,out RaycastHit hit,delta.magnitude,
-                    Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore)||hit.transform.IsChildOf(transform));
+                !Obstructed(view.transform.position, delta);
             everSeen|=Seen;
         }
+        private bool Obstructed(Vector3 eye, Vector3 delta)
+        {
+            int mask = CollisionLayers.PlayerClearanceMask;
+            int count = Physics.RaycastNonAlloc(eye, delta.normalized, sightHits, delta.magnitude,
+                mask, QueryTriggerInteraction.Ignore);
+            var candidates = sightHits;
+            if (count == sightHits.Length)
+            {
+                candidates = Physics.RaycastAll(eye, delta.normalized, delta.magnitude, mask, QueryTriggerInteraction.Ignore);
+                count = candidates.Length;
+            }
+            for (int i = 0; i < count; i++)
+                if (!candidates[i].transform.IsChildOf(transform) && !candidates[i].collider.CompareTag("Window"))
+                    return true;
+            return false;
+        }
+
         public bool Advance()
         {
             if(Seen||path==null||path.Length==0||AtDoor)return false;

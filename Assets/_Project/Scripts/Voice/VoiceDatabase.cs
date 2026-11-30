@@ -11,6 +11,35 @@ namespace TheLightHouse.Voice
         private readonly Dictionary<string, VoiceLine> _lookup = new(StringComparer.OrdinalIgnoreCase);
 
         public IReadOnlyList<VoiceLine> AllLines => allLines;
+        private static VoiceDatabase runtime;
+
+        public static VoiceDatabase LoadRuntime()
+        {
+            if (!runtime) runtime = Resources.Load<VoiceDatabase>("VoiceDatabase");
+            return runtime;
+        }
+
+        public VoiceLine FindDialogue(DialogueLine requested)
+        {
+            if (string.IsNullOrWhiteSpace(requested.text)) return null;
+            SpeakerId? speaker = requested.speaker switch
+            {
+                "Daniel" => SpeakerId.DanielHale,
+                "Boatman" => SpeakerId.Boatman,
+                "Marta" or "Marta (recording)" or "Harbor Board Recording" => SpeakerId.Marta,
+                "Thomas Crane" => SpeakerId.ThomasCrane,
+                "The Drowned" => SpeakerId.TheDrowned,
+                _ => null
+            };
+            if (speaker == null) return null;
+            foreach (var line in allLines)
+            {
+                if (line && line.Speaker == speaker &&
+                    string.Equals(line.Text.Trim(), requested.text.Trim(), StringComparison.OrdinalIgnoreCase))
+                    return line;
+            }
+            return null;
+        }
 
         public void InitializeLookup()
         {

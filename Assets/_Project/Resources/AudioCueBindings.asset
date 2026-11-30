@@ -1,0 +1,289 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bc8c34f098a834002aa833bb5308db81, type: 3}
+  m_Name: AudioCueBindings
+  m_EditorClassIdentifier: Assembly-CSharp::TheLightHouse.AudioCueBindings
+  entries:
+  - id: footstep.wood.walk.01
+    clip: {fileID: 8300000, guid: 016f93fd556d4402b93a44b713aec221, type: 3}
+  - id: footstep.wood.walk.02
+    clip: {fileID: 8300000, guid: 0d95e33e5bdc84cc8a2e6b6641a1b4ee, type: 3}
+  - id: footstep.wood.sprint.01
+    clip: {fileID: 8300000, guid: 8b12150102c144cd389c319667cea305, type: 3}
+  - id: footstep.wood.sprint.02
+    clip: {fileID: 8300000, guid: ea2919ee405d84554b6a5b7a38a6a296, type: 3}
+  - id: footstep.wood.crouch.01
+    clip: {fileID: 8300000, guid: f54347488dda14046ac577b32d667847, type: 3}
+  - id: footstep.wood.crouch.02
+    clip: {fileID: 8300000, guid: 9e99d5928431041758e7cc2519071abd, type: 3}
+  - id: footstep.wood.takeoff.01
+    clip: {fileID: 8300000, guid: 2541c52565cc94b00893200cafcc07ed, type: 3}
+  - id: footstep.wood.takeoff.02
+    clip: {fileID: 8300000, guid: 079f06a912e024004965d5af9acd0567, type: 3}
+  - id: footstep.wood.land.01
+    clip: {fileID: 8300000, guid: 461c9f118edaa4391b46d27f2c574400, type: 3}
+  - id: footstep.wood.land.02
+    clip: {fileID: 8300000, guid: 002398216c6c94a428ee7138e1489a77, type: 3}
+  - id: footstep.stone.walk.01
+    clip: {fileID: 8300000, guid: c88b2406f89394de5b21407bd9cdb2ac, type: 3}
+  - id: footstep.stone.walk.02
+    clip: {fileID: 8300000, guid: 351c662a90b0c4c7ca659d0e7a85dc24, type: 3}
+  - id: footstep.stone.sprint.01
+    clip: {fileID: 8300000, guid: 3273154e7482a4a52946c41c7d3516ef, type: 3}
+  - id: footstep.stone.sprint.02
+    clip: {fileID: 8300000, guid: a769d98402d6d4cb6a918c0027f88a2a, type: 3}
+  - id: footstep.stone.crouch.01
+    clip: {fileID: 8300000, guid: 4df6ecb1ccb8e4b5a9b6847bcecc0835, type: 3}
+  - id: footstep.stone.crouch.02
+    clip: {fileID: 8300000, guid: 6f60bd64c45414757822d476056742e1, type: 3}
+  - id: footstep.stone.takeoff.01
+    clip: {fileID: 8300000, guid: 6a52e617498334e2588ef51e4dbbb014, type: 3}
+  - id: footstep.stone.takeoff.02
+    clip: {fileID: 8300000, guid: 85831ccf53a8d4fbf8dcf42593edc174, type: 3}
+  - id: footstep.stone.land.01
+    clip: {fileID: 8300000, guid: 037074067543d4ac0b6a3676329cce97, type: 3}
+  - id: footstep.stone.land.02
+    clip: {fileID: 8300000, guid: cfefc06d88d914a6abc92ad1f5c1332e, type: 3}
+  - id: footstep.metal.walk.01
+    clip: {fileID: 8300000, guid: ed0a17756ae644d47ad2c0a046c17793, type: 3}
+  - id: footstep.metal.walk.02
+    clip: {fileID: 8300000, guid: 24d4b479787fd4c8b82ad5fc2a8954d0, type: 3}
+  - id: footstep.metal.sprint.01
+    clip: {fileID: 8300000, guid: 57d71202c0f00470b98d732b970605da, type: 3}
+  - id: footstep.metal.sprint.02
+    clip: {fileID: 8300000, guid: 2da10c1cd2add4f569e163bc80f3b66d, type: 3}
+  - id: footstep.metal.crouch.01
+    clip: {fileID: 8300000, guid: 991dbf1d71d5e462fb7ec0f77e1ef87d, type: 3}
+  - id: footstep.metal.crouch.02
+    clip: {fileID: 8300000, guid: 87eeced00aaad4473922c837673374b0, type: 3}
+  - id: footstep.metal.takeoff.01
+    clip: {fileID: 8300000, guid: 83c97b09dcbcc4a08a313ad44a5fd3c6, type: 3}
+  - id: footstep.metal.takeoff.02
+    clip: {fileID: 8300000, guid: 536d9bde634f647acb6aea02b55351ad, type: 3}
+  - id: footstep.metal.land.01
+    clip: {fileID: 8300000, guid: 1d3d1573cbb0b42cb8ca577b50650f85, type: 3}
+  - id: footstep.metal.land.02
+    clip: {fileID: 8300000, guid: 254b82aa675f94bcdb937941f490a663, type: 3}
+  - id: footstep.sand.walk.01
+    clip: {fileID: 8300000, guid: 799d95f4238954f8c85c09bf80d46580, type: 3}
+  - id: footstep.sand.walk.02
+    clip: {fileID: 8300000, guid: 9756807ce288e45f7a1d404c7d51b5e0, type: 3}
+  - id: footstep.sand.sprint.01
+    clip: {fileID: 8300000, guid: 2e44e6bed7edf47799bed3fb9d3f0942, type: 3}
+  - id: footstep.sand.sprint.02
+    clip: {fileID: 8300000, guid: 2b54761e9dc2c413fb18e50eb624bdad, type: 3}
+  - id: footstep.sand.crouch.01
+    clip: {fileID: 8300000, guid: 8878d1d33a76c4e2bb92cf2832fa2812, type: 3}
+  - id: footstep.sand.crouch.02
+    clip: {fileID: 8300000, guid: 65f261c0f42c84db78e6e0850c13aca6, type: 3}
+  - id: footstep.sand.takeoff.01
+    clip: {fileID: 8300000, guid: 2e9a5bc9a0db04844a4917927b42ae07, type: 3}
+  - id: footstep.sand.takeoff.02
+    clip: {fileID: 8300000, guid: 66bac74224dc242aab7cc99343c4bccc, type: 3}
+  - id: footstep.sand.land.01
+    clip: {fileID: 8300000, guid: 0cf092f933c98410da6be5c3f3f440bd, type: 3}
+  - id: footstep.sand.land.02
+    clip: {fileID: 8300000, guid: 059324dd445b6418fa90478087700f8c, type: 3}
+  - id: footstep.water.walk.01
+    clip: {fileID: 8300000, guid: 1aad8dcaf48b64a72aeb4770509edacf, type: 3}
+  - id: footstep.water.walk.02
+    clip: {fileID: 8300000, guid: e3c455c1f60a4464b843cbc506b0ca33, type: 3}
+  - id: footstep.water.sprint.01
+    clip: {fileID: 8300000, guid: b38b8181ce5c34db3b3240b2e30cc5bb, type: 3}
+  - id: footstep.water.sprint.02
+    clip: {fileID: 8300000, guid: c7426c4f4f8e540b7882183c97119e14, type: 3}
+  - id: footstep.water.crouch.01
+    clip: {fileID: 8300000, guid: 2726da670185c4a44aae238f50bbcbc7, type: 3}
+  - id: footstep.water.crouch.02
+    clip: {fileID: 8300000, guid: e527db3a09dd24bc7b337242ada2f3ef, type: 3}
+  - id: footstep.water.takeoff.01
+    clip: {fileID: 8300000, guid: 949bba5ec384848a081faa5a4d10bfda, type: 3}
+  - id: footstep.water.takeoff.02
+    clip: {fileID: 8300000, guid: 8dd6d5dc2e83d4e9198ec2b112229e53, type: 3}
+  - id: footstep.water.land.01
+    clip: {fileID: 8300000, guid: 9f4fcfe231a614eae816deffd0f67ecd, type: 3}
+  - id: footstep.water.land.02
+    clip: {fileID: 8300000, guid: 579863ef07c724477b335ccc95f3fc28, type: 3}
+  - id: footstep.wetstone.walk.01
+    clip: {fileID: 8300000, guid: 98638c4e55bad41fea1bc0be80753fa4, type: 3}
+  - id: footstep.wetstone.walk.02
+    clip: {fileID: 8300000, guid: 167e2693e2d57450f8034082a4e49b97, type: 3}
+  - id: footstep.wetstone.sprint.01
+    clip: {fileID: 8300000, guid: 650770cbdb386465b8c351a28773db4f, type: 3}
+  - id: footstep.wetstone.sprint.02
+    clip: {fileID: 8300000, guid: 246f3a92fdfc74cdb8aa97a9c5ca606b, type: 3}
+  - id: footstep.wetstone.crouch.01
+    clip: {fileID: 8300000, guid: 8c551d7e15ab14eca8e823ba577fa6e3, type: 3}
+  - id: footstep.wetstone.crouch.02
+    clip: {fileID: 8300000, guid: 7d26ae7b8c3074d8bb629d2a132fce22, type: 3}
+  - id: footstep.wetstone.takeoff.01
+    clip: {fileID: 8300000, guid: 9ecbd3b6a61484ef5b2b1c2b9a8d62ff, type: 3}
+  - id: footstep.wetstone.takeoff.02
+    clip: {fileID: 8300000, guid: 89a8c56b44d9749b18592a595e899577, type: 3}
+  - id: footstep.wetstone.land.01
+    clip: {fileID: 8300000, guid: 9dbdd9f33db3d43d6a62f56e0ab50c29, type: 3}
+  - id: footstep.wetstone.land.02
+    clip: {fileID: 8300000, guid: b5142b22ec7b042d7a0458d68104986e, type: 3}
+  - id: footstep.gravel.walk.01
+    clip: {fileID: 8300000, guid: e0103b103adfa4ef4970f468feb47cca, type: 3}
+  - id: footstep.gravel.walk.02
+    clip: {fileID: 8300000, guid: d8c9820eaafeb4688b9f5c01a5206461, type: 3}
+  - id: footstep.gravel.sprint.01
+    clip: {fileID: 8300000, guid: 7b24faa816366449eb0042a2e59a3d86, type: 3}
+  - id: footstep.gravel.sprint.02
+    clip: {fileID: 8300000, guid: f09864615b5724fabbe901f969775603, type: 3}
+  - id: footstep.gravel.crouch.01
+    clip: {fileID: 8300000, guid: a7f3afc67502d4a0995a31622078596e, type: 3}
+  - id: footstep.gravel.crouch.02
+    clip: {fileID: 8300000, guid: eb2caf961baa04a3e8e076db52d2727a, type: 3}
+  - id: footstep.gravel.takeoff.01
+    clip: {fileID: 8300000, guid: ae648255ccf5942c39321b30970aa7a0, type: 3}
+  - id: footstep.gravel.takeoff.02
+    clip: {fileID: 8300000, guid: 8854e3f083315441aa7a14afe56f4fbd, type: 3}
+  - id: footstep.gravel.land.01
+    clip: {fileID: 8300000, guid: 8403d85fc4cf94a658dcbe8bcccd1966, type: 3}
+  - id: footstep.gravel.land.02
+    clip: {fileID: 8300000, guid: 9eeb3b187671b43e4ac38a316751d9b0, type: 3}
+  - id: door.open
+    clip: {fileID: 8300000, guid: f87a8646070284854894bec6fb00ed87, type: 3}
+  - id: door.close
+    clip: {fileID: 8300000, guid: 4f31153bf01c647f9961fb21c626a68a, type: 3}
+  - id: door.creak.01
+    clip: {fileID: 8300000, guid: 5703efa7e66cb40309cf90ee0423596c, type: 3}
+  - id: door.creak.02
+    clip: {fileID: 8300000, guid: 64770875028634bb6bde21089a2b845a, type: 3}
+  - id: door.latch
+    clip: {fileID: 8300000, guid: 9e2ac2c06f80940fa9409b193f271f72, type: 3}
+  - id: door.rattle
+    clip: {fileID: 8300000, guid: 07e0b128c2fc2476c8e6781574683b73, type: 3}
+  - id: door.cellar
+    clip: {fileID: 8300000, guid: 60aca05f45b2c4b4f8106f9fc1bfc6ab, type: 3}
+  - id: door.shelf
+    clip: {fileID: 8300000, guid: 6fbc0d121386145bd9ddba43d6ae44d2, type: 3}
+  - id: door.slam
+    clip: {fileID: 8300000, guid: b133cd69a59c043448f526e4319c7e70, type: 3}
+  - id: item.key.pickup
+    clip: {fileID: 8300000, guid: dba66fa2f11ea4fb990a458050e06e90, type: 3}
+  - id: item.key.drop
+    clip: {fileID: 8300000, guid: ac1fb7ade4974420dbcca7ba3069f23a, type: 3}
+  - id: item.can.pickup
+    clip: {fileID: 8300000, guid: bc28bd4201dbc496ca869f3038f59f0f, type: 3}
+  - id: item.can.drop
+    clip: {fileID: 8300000, guid: da2e4c0132fd845c98855487ae3a0b4f, type: 3}
+  - id: item.page.pickup
+    clip: {fileID: 8300000, guid: aa4089add8de64d2e8431cad6f71ad55, type: 3}
+  - id: item.page.drop
+    clip: {fileID: 8300000, guid: 1e54068c7a6ba4025a35834fbdd66c10, type: 3}
+  - id: item.ledger.pickup
+    clip: {fileID: 8300000, guid: ed0450309b1c94dee8619baf82d49d09, type: 3}
+  - id: item.ledger.drop
+    clip: {fileID: 8300000, guid: b72e1663aa7f549398ec6dfec5e2713b, type: 3}
+  - id: device.radio
+    clip: {fileID: 8300000, guid: 14dee356997c54758a65d30bc18dd4eb, type: 3}
+  - id: device.dial
+    clip: {fileID: 8300000, guid: b0a2fed8de49045e692562f22e83bd82, type: 3}
+  - id: device.generator.sputter
+    clip: {fileID: 8300000, guid: 6d8c913e28d4c42f29bcc1daf3ecd918, type: 3}
+  - id: device.generator.death
+    clip: {fileID: 8300000, guid: 9914e5d2db65f4176ae06b3ef96ad2d0, type: 3}
+  - id: device.ignite
+    clip: {fileID: 8300000, guid: 195ebb81a4b55481b95a5b97ffc3a8f3, type: 3}
+  - id: device.pour
+    clip: {fileID: 8300000, guid: ea8dd79174cdb4d73a71b6f355e9f1f5, type: 3}
+  - id: device.reels
+    clip: {fileID: 8300000, guid: fa88a9e76fa574b22a80ef029f938391, type: 3}
+  - id: device.hiss
+    clip: {fileID: 8300000, guid: 87ebc847ffbfc4d639779a9eb8975b4d, type: 3}
+  - id: device.generator.hum
+    clip: {fileID: 8300000, guid: 738ba26689a90462d97e5a1c875e2a76, type: 3}
+  - id: device.crank.gear
+    clip: {fileID: 8300000, guid: e4bce53263df64949bba3428dd014950, type: 3}
+  - id: device.crank.chain
+    clip: {fileID: 8300000, guid: d34c551f95b0c4234ac963646001d1f9, type: 3}
+  - id: device.glass
+    clip: {fileID: 8300000, guid: 441ba8b919214463e9a6e025515941b1, type: 3}
+  - id: device.mechanism
+    clip: {fileID: 8300000, guid: bd1b68679d4744e4893955dd488fcf45, type: 3}
+  - id: device.steam
+    clip: {fileID: 8300000, guid: 847d8178acd454fbaac9de52f0303251, type: 3}
+  - id: device.stove
+    clip: {fileID: 8300000, guid: 05726fca884104acc92f0b00f921a2b0, type: 3}
+  - id: device.lantern.chain
+    clip: {fileID: 8300000, guid: 8120f8415d16841faa9226359378b84f, type: 3}
+  - id: movement.breath
+    clip: {fileID: 8300000, guid: b61aada56ab814934ab2de62e436707d, type: 3}
+  - id: movement.heart
+    clip: {fileID: 8300000, guid: 6ab34ef9414324a12a6cfbc542895e77, type: 3}
+  - id: crane.rumble
+    clip: {fileID: 8300000, guid: 965b8618f9d0a426a85999536336afdd, type: 3}
+  - id: crane.drip
+    clip: {fileID: 8300000, guid: 078bcc597281f4c4fa56f82c6a8c3a0f, type: 3}
+  - id: drowned.shuffle
+    clip: {fileID: 8300000, guid: 5cae125f143ca4ca19a3323e0c91acd0, type: 3}
+  - id: drowned.knock
+    clip: {fileID: 8300000, guid: 0ad4a2b25365e4c4fafdacf0bf326bfd, type: 3}
+  - id: ambience.shore
+    clip: {fileID: 8300000, guid: 1dbcb462d57e745f58cc7864c7fb8083, type: 3}
+  - id: ambience.wind
+    clip: {fileID: 8300000, guid: 69b46da8ce32842779a1e6c897ddbf1b, type: 3}
+  - id: ambience.rain.in
+    clip: {fileID: 8300000, guid: 851f8de42792346278282a30a4aee843, type: 3}
+  - id: ambience.tower.wind
+    clip: {fileID: 8300000, guid: 6f3b39cb3d2d94fc998bd86c12141b02, type: 3}
+  - id: ambience.cellar.drip
+    clip: {fileID: 8300000, guid: b83d4c7b292ac49dba753d0eb1986848, type: 3}
+  - id: ambience.cellar.pipe
+    clip: {fileID: 8300000, guid: 5d28ba86464ff4d7394d5562617d2502, type: 3}
+  - id: ambience.roof.drip
+    clip: {fileID: 8300000, guid: 20adcd3f8a08c414ca37f5600d1d53e8, type: 3}
+  - id: ambience.wood.groan
+    clip: {fileID: 8300000, guid: 8e5fe009ab08949fe8631d64372d9316, type: 3}
+  - id: ambience.stair.creak
+    clip: {fileID: 8300000, guid: 37d04493d6f214692bf30d0777201731, type: 3}
+  - id: ambience.drone
+    clip: {fileID: 8300000, guid: 095cfb7ed0f0a4eacbab7461ea36504d, type: 3}
+  - id: ambience.gulls
+    clip: {fileID: 8300000, guid: 9b16e2b283d164f6188c957f881d6cd5, type: 3}
+  - id: ambience.buoy
+    clip: {fileID: 8300000, guid: 7befe25707e954151abeb592ee8682d0, type: 3}
+  - id: ambience.birds
+    clip: {fileID: 8300000, guid: dfce08e5efcae42e8b9a5897cbc31707, type: 3}
+  - id: ambience.calm
+    clip: {fileID: 8300000, guid: a33f482a9212641df817a359184d0e67, type: 3}
+  - id: ambience.thunder.in
+    clip: {fileID: 8300000, guid: bc2296fc451f8447b9885cea870cf49b, type: 3}
+  - id: ambience.thunder.out
+    clip: {fileID: 8300000, guid: f25919362fbea4368bb9397f3cca4d65, type: 3}
+  - id: ui.page
+    clip: {fileID: 8300000, guid: 07d6225bd2901461293610a5873d9bbc, type: 3}
+  - id: ui.toast
+    clip: {fileID: 8300000, guid: 7cadc499139234e6a931c34594a7555f, type: 3}
+  - id: ui.checkpoint
+    clip: {fileID: 8300000, guid: cde17192048ed44fdace7f5e37d3dc9f, type: 3}
+  - id: music.A2-B02
+    clip: {fileID: 8300000, guid: 572c65a790b5b42b4b1408621aae9f93, type: 3}
+  - id: music.A3-B02
+    clip: {fileID: 8300000, guid: 88a3270fb2c874ac98f1ad00664a2800, type: 3}
+  - id: music.A3-B06
+    clip: {fileID: 8300000, guid: fa3be1d660ef44445b4ba625aeb5c68c, type: 3}
+  - id: music.A4-B03
+    clip: {fileID: 8300000, guid: 27da4969992634176845adb3db326c5b, type: 3}
+  - id: music.A4-B05
+    clip: {fileID: 8300000, guid: e32baeeaf8333450a833cd3e00bc6560, type: 3}
+  - id: music.A5-B03
+    clip: {fileID: 8300000, guid: 4b97cfdecaab644e6bbe972a797e1009, type: 3}
+  - id: music.A5-B04
+    clip: {fileID: 8300000, guid: 5aeb5b2ca3f614b3cb75f01b68f4f50d, type: 3}
+  - id: music.A5-B06
+    clip: {fileID: 8300000, guid: 71ac76b07fb434cd39343824cf207a6c, type: 3}
+  - id: music.tension
+    clip: {fileID: 8300000, guid: 0a936e65dd5cf427a923a348119937fd, type: 3}

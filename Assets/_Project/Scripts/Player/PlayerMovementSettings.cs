@@ -23,14 +23,15 @@ namespace TheLightHouse
         public float groundedVelocity = -2f;
         [Range(0, 89)] public float slopeLimit = 45f;
         [Min(0)] public float stepOffset = .3f;
-        [Min(.001f)] public float skinWidth = .04f;
+        [Min(.1f)] public float capsuleRadius = .4f;
+        [Min(.001f)] public float skinWidth = .08f;
         [Min(.001f)] public float groundProbeDistance = .12f;
         [Min(.001f)] public float groundProbeInset = .04f;
         [Header("Crouch")]
         [Min(.1f)] public float standingHeight = 1.8f;
         [Min(.1f)] public float crouchingHeight = 1.1f;
         [Min(.01f)] public float crouchTransitionSpeed = 4f;
-        [Min(0)] public float standingCameraHeight = 1.65f;
+        [Min(0)] public float standingCameraHeight = 1.62f;
         [Min(0)] public float crouchingCameraHeight = .95f;
         [Min(.001f)] public float ceilingClearance = .03f;
         [Header("Look")]
@@ -73,6 +74,8 @@ namespace TheLightHouse
         [Header("Safety")]
         public float killPlaneY = -20f;
         [Min(.01f)] public float safeGroundSeconds = .5f;
+        [Min(.1f)] public float unstuckRadius = 2f;
+        [Min(1f)] public float transientLockTimeout = 45f;
         [Header("Debug and stamina UI")]
         public Rect debugPanelRect = new(20f, 150f, 340f, 180f);
         [Range(.01f, 1f)] public float staminaBarWidth = .15f;

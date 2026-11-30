@@ -27,13 +27,14 @@ MonoBehaviour:
   groundedVelocity: -2
   slopeLimit: 45
   stepOffset: 0.3
-  skinWidth: 0.04
+  capsuleRadius: 0.4
+  skinWidth: 0.08
   groundProbeDistance: 0.12
   groundProbeInset: 0.04
   standingHeight: 1.8
   crouchingHeight: 1.1
   crouchTransitionSpeed: 4
-  standingCameraHeight: 1.65
+  standingCameraHeight: 1.62
   crouchingCameraHeight: 0.95
   ceilingClearance: 0.03
   lookSensitivity: 0.08
@@ -70,6 +71,8 @@ MonoBehaviour:
   leanProbeRadius: 0.12
   killPlaneY: -20
   safeGroundSeconds: 0.5
+  unstuckRadius: 2
+  transientLockTimeout: 45
   debugPanelRect:
     serializedVersion: 2
     x: 20

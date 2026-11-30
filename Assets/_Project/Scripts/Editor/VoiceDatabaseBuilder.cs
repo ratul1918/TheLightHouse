@@ -10,7 +10,7 @@ namespace TheLightHouse.Editor
 {
     public static class VoiceDatabaseBuilder
     {
-        public const string DatabasePath = "Assets/_Project/Audio/Voice/VoiceDatabase.asset";
+        public const string DatabasePath = "Assets/_Project/Resources/VoiceDatabase.asset";
         public const string LinesFolder = "Assets/_Project/Audio/Voice/Lines";
         public const string AuthoredDocsPath = "docs/voice/authored-additions.md";
 
@@ -74,6 +74,10 @@ namespace TheLightHouse.Editor
             Add(lineList, "A5_DAN_SHORE_001", SpeakerId.DanielHale, "You kept me from the water.", "Gratitude mixed with grieving finality", "Shoreline confrontation with father", VoiceAudioType.Spoken, SpatialMode.TwoDimensional, 50, true);
             Add(lineList, "A5_CRANE_LULLABY", SpeakerId.ThomasCrane, "Time for us to leave her...", "Rasping, wet baritone voice, bittersweet peace", "Crane sinks into the dawn surf", VoiceAudioType.Sung, SpatialMode.ThreeDimensional, 100, false);
             Add(lineList, "A5_BOAT_FINALE", SpeakerId.Boatman, "Light stayed on. That's enough for me.", "Nod of gruff approval, engine chugging", "Morning boat departure", VoiceAudioType.Spoken, SpatialMode.ThreeDimensional, 50, true);
+
+            Add(lineList, "A1_DAN_DUSK_WARNING", SpeakerId.DanielHale, "I need to get the lamp lit.", "Quiet urgency", "Dusk timer expires", VoiceAudioType.Spoken, SpatialMode.TwoDimensional, 50, true);
+            Add(lineList, "A1_MARTA_REASSURANCE", SpeakerId.Marta, "Questions after the lamp, Daniel.", "Calm, clipped reply", "Radio reminder", VoiceAudioType.Radio, SpatialMode.ThreeDimensional, 50, true);
+            Add(lineList, "A5_BOAT_DEPARTURE", SpeakerId.Boatman, "Sit down. We leave Harrow Rock behind.", "Quiet finality", "Morning ferry departure", VoiceAudioType.Spoken, SpatialMode.ThreeDimensional, 50, true);
 
             // 2. Authored Additions: Daniel Spoken Thoughts
             Add(lineList, "A1_DAN_TOWER_SEE", SpeakerId.DanielHale, "There it is. Harrow Rock.", "Weary, guarded, maritime inflection under breath", "Approaching harbor rock at dusk", VoiceAudioType.Spoken, SpatialMode.TwoDimensional, 50, true);

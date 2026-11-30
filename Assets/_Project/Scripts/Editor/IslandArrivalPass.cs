@@ -16,7 +16,7 @@ namespace TheLightHouse.Editor
         const string Folder="Assets/_Project/Art/Island";
         static Transform root;
         static Material wood,iron,stone,water,coat,skin;
-        static Material mudRoad,puddle,fenceWood,lanternGlow,pineBark,pineLeaf,seaSpray;
+        static Material mudRoad,puddle,fenceWood,lanternGlow,pineBark,pineLeaf;
         static Mesh rockMesh;
         static Material rockMat;
         static IslandArrivalSettings settings;
@@ -52,8 +52,10 @@ namespace TheLightHouse.Editor
             if(!iron)iron=AssetDatabase.LoadAssetAtPath<Material>("Assets/_Project/Materials/Reference/Oxidised Iron.mat");
             stone=AssetDatabase.LoadAssetAtPath<Material>("Assets/_Project/Materials/Level/CoastalIsland.mat");
             if(!stone)stone=AssetDatabase.LoadAssetAtPath<Material>("Assets/_Project/Materials/PBR/PBR_CoastalRock.mat");
-            coat=ReferenceSurfaceLibrary.Solid("Boatman Oilskin",new(.065f,.08f,.07f));
-            skin=ReferenceSurfaceLibrary.Solid("Boatman Skin",new(.3f,.27f,.22f));
+            coat=AssetDatabase.LoadAssetAtPath<Material>("Assets/_Project/Materials/Reference/Boatman Oilskin.mat");
+            if(!coat)coat=ReferenceSurfaceLibrary.Solid("Boatman Oilskin",new(.72f,.73f,.58f));
+            skin=AssetDatabase.LoadAssetAtPath<Material>("Assets/_Project/Materials/Reference/Boatman Skin.mat");
+            if(!skin)skin=ReferenceSurfaceLibrary.Solid("Boatman Skin",new(.4f,.31f,.24f));
 
             mudRoad=AssetDatabase.LoadAssetAtPath<Material>("Assets/_Project/Materials/Reference/Wet Mud Road.mat");
             if(!mudRoad)
@@ -79,7 +81,6 @@ namespace TheLightHouse.Editor
             lanternGlow=ReferenceSurfaceLibrary.Solid("Dock Lantern Glow",new Color(1f,.82f,.55f),3.5f);
             pineBark=ReferenceSurfaceLibrary.Create("Pine Bark",new Color(.18f,.13f,.10f),1,.85f,0,.12f);
             pineLeaf=ReferenceSurfaceLibrary.Solid("Pine Needles",new Color(.045f,.095f,.055f));
-            seaSpray=ReferenceSurfaceLibrary.Solid("Sea Spray Foam",new Color(.92f,.96f,1f,.85f),1.2f);
 
             var allRockAssets=AssetDatabase.LoadAllAssetsAtPath("Assets/_Project/Art/Models/CoastalRock_01/CoastalRock_01.fbx");
             foreach(var a in allRockAssets){if(a.name=="coast_rocks_01_LOD2"||a.name=="coast_rocks_01_LOD3"){rockMesh=a as Mesh;if(a.name=="coast_rocks_01_LOD2")break;}}
@@ -98,7 +99,7 @@ namespace TheLightHouse.Editor
             var old=GameObject.Find(RootName);if(old)Object.DestroyImmediate(old);
             root=new GameObject(RootName).transform;
             foreach(var fog in Object.FindObjectsByType<FogCards>(FindObjectsSortMode.None))fog.gameObject.SetActive(false);
-            foreach(string name in new[]{"Beach","Sea Plane","Cliff West","Cliff East","Dock","Cliff Path","Courtyard Window L0","Shallows Window L0","Salt Grass"})
+            foreach(string name in new[]{"Beach","Sea Plane","Cliff West","Cliff East","Dock","Cliff Path","Courtyard Window L0","Shallows Window L0","Salt Grass","Flooded Corridor","Flooded Corridor Trigger"})
             {
                 var go=GameObject.Find(name);if(!go)continue;
                 foreach(var r in go.GetComponents<Renderer>())r.enabled=false;
@@ -117,7 +118,7 @@ namespace TheLightHouse.Editor
                 var player=GameObject.Find("Player");
                 if(player)
                 {
-                    player.transform.position=new Vector3(-1.1f,.22f,-33.5f);
+                    player.transform.position=new Vector3(-3.2f,.23f,-33.5f);
                     player.transform.rotation=Quaternion.Euler(0,6f,0);
                     var camera=player.GetComponentInChildren<Camera>();
                     if(camera)
@@ -157,9 +158,23 @@ namespace TheLightHouse.Editor
             if(collision){go.AddComponent<MeshCollider>().sharedMesh=mesh;go.tag="Stone";}return go;
         }
 
-        static void Land()
+        internal static void UpdateHeadlandTerrain(MeshCollider terrain, IslandArrivalSettings layout)
         {
-            float radiusX = 26f, radiusZ = 32f;
+            settings = layout;
+            act = SceneManager.GetActiveScene().name;
+            var source = BuildLandMesh();
+            var architecture = AssetDatabase.LoadAssetAtPath<ArchitectureRepairSettings>(
+                "Assets/_Project/Settings/ArchitectureRepairSettings.asset");
+            var cut = ArchitectureTerrainCut.Cut(source, terrain.transform, ArchitectureCollisionOverhaul.CellarOpening(architecture));
+            terrain.sharedMesh = null;
+            var mesh = ArchitectureMeshBuilder.Persist(cut, $"Assets/_Project/Art/ArchitectureRepair/{act}/IslandOpening.asset");
+            terrain.sharedMesh = mesh;
+            terrain.GetComponent<MeshFilter>().sharedMesh = mesh;
+        }
+
+        static Mesh BuildLandMesh()
+        {
+            float radiusX = settings.islandRadius.x, radiusZ = settings.islandRadius.y;
             int count = 64; // High vertex density (was 32)
             const int rings = 16; // High radial resolution (was 6)
             var points = new List<Vector3>();
@@ -180,6 +195,12 @@ namespace TheLightHouse.Editor
                     float variation = 1f + 0.030f * Mathf.Sin(angle * 5f) + 0.020f * Mathf.Cos(angle * 7f) + 0.012f * Mathf.Sin(angle * 11f);
                     float px = Mathf.Sin(angle) * radiusX * ringFrac * variation;
                     float pz = -6f + Mathf.Cos(angle) * radiusZ * ringFrac * variation;
+                    float north = Mathf.Cos(angle);
+                    float awayFromCove = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(-.60f, -.15f, north));
+                    float spread = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(.50f, 1f, t));
+                    px += Mathf.Sin(angle) * settings.headlandExtension.x * spread * awayFromCove;
+                    pz += Mathf.Max(0f, north) * settings.headlandExtension.y * spread;
+
 
                     float py;
                     if (r == rings)
@@ -245,6 +266,16 @@ namespace TheLightHouse.Editor
                         {
                             py = Mathf.Min(py, -0.05f);
                         }
+
+                        float rise = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(.43f, .94f, t));
+                        float shelf = .58f + .42f * Mathf.PerlinNoise(px * .085f + 11f, pz * .085f + 24f);
+                        py += settings.headlandRelief * rise * awayFromCove * shelf;
+
+                        float westApron = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(-19f, -15f, px))
+                            * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(-8f, -10f, px));
+                        float apronEdge = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(-13.5f, -11.2f, pz))
+                            * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(-6f, -8.6f, pz));
+                        py = Mathf.Lerp(py, settings.landHeight + .05f, westApron * apronEdge);
                     }
 
                     points.Add(new Vector3(px, py, pz));
@@ -274,7 +305,13 @@ namespace TheLightHouse.Editor
                 }
             }
 
-            MeshObject("Harrow Rock Island", SaveMesh("Island", points, triangles), stone, root, true);
+            return SaveMesh("Island", points, triangles);
+        }
+
+        static void Land()
+        {
+            MeshObject("Harrow Rock Island", BuildLandMesh(), stone, root, true);
+            float radiusX = settings.islandRadius.x, radiusZ = settings.islandRadius.y;
 
             // Realistic coastal photogrammetry boulders around water perimeter
             var random = new System.Random(84);
@@ -405,7 +442,30 @@ namespace TheLightHouse.Editor
         {
             var points=new List<Vector3>();var triangles=new List<int>();int n=settings.seaSegments;
             for(int z=0;z<=n;z++)for(int x=0;x<=n;x++)points.Add(new((x/(float)n-.5f)*settings.seaSize,settings.seaLevel,(z/(float)n-.5f)*settings.seaSize));
-            for(int z=0;z<n;z++)for(int x=0;x<n;x++){int k=z*(n+1)+x;triangles.AddRange(new[]{k,k+n+1,k+1,k+1,k+n+1,k+n+2});}
+            for(int z=0;z<n;z++)
+            {
+                for(int x=0;x<n;x++)
+                {
+                    float cx=((x+0.5f)/(float)n-0.5f)*settings.seaSize;
+                    float cz=((z+0.5f)/(float)n-0.5f)*settings.seaSize;
+
+                    // Preserve water in dock cove & boat berth slipway
+                    bool isDockCove = (cx < 1.0f && cx > -22.0f && cz < -24.0f);
+
+                    // Island landmass cutout boundary to prevent ocean geometry from penetrating island & cellar interior
+                    float nx = cx / 23.0f;
+                    float nz = (cz + 6.0f) / 28.0f;
+                    bool isInsideIsland = !isDockCove && ((nx * nx + nz * nz) < 0.95f);
+
+                    if (isInsideIsland)
+                    {
+                        continue;
+                    }
+
+                    int k=z*(n+1)+x;
+                    triangles.AddRange(new[]{k,k+n+1,k+1,k+1,k+n+1,k+n+2});
+                }
+            }
             MeshObject("Open Sea",SaveMesh("Sea",points,triangles),water,root);
         }
 
@@ -444,8 +504,7 @@ namespace TheLightHouse.Editor
                 }
             }
 
-            // Gallows Lamp Post positioned prominently at the dock head (x = -2.85, z = -28.5)
-            // Scaled to standard human proportion: ~2.9m total height (Ref: Task requirement 2.8m - 3.2m)
+            // The west rail keeps the lamp clear of the walking line.
             var gallows=new GameObject("Gallows Lamp Post").transform;gallows.SetParent(dockGroup,false);
             Vector3 postBase=new(-2.85f,settings.landHeight,-28.5f);
             Box("Post Footing",gallows,postBase+new Vector3(0,.08f,0),new(.24f,.16f,.24f),stone,true);
@@ -470,6 +529,7 @@ namespace TheLightHouse.Editor
             lightGo.transform.position=lanternCenter;
             var l=lightGo.GetComponent<Light>();
             l.type=LightType.Point;l.color=new Color(1f,.82f,.55f);l.intensity=2.4f;l.range=8.5f;l.shadows=LightShadows.Soft;
+            ArrivalFerryBuilder.FitDockLamp(gallows);
 
             // Shoreline boulders along the water line away from the boat berth
             var random=new System.Random(42);
@@ -588,60 +648,11 @@ namespace TheLightHouse.Editor
         {
             var boat=GameObject.Find("Boat");if(!boat)return;
             foreach(var r in boat.GetComponents<Renderer>())r.enabled=false;foreach(var c in boat.GetComponents<Collider>())c.enabled=false;
-            var previous=boat.transform.Find("Boat Visuals");if(previous)Object.DestroyImmediate(previous.gameObject);
-            Vector3 boatPos=new(-5.8f,settings.seaLevel+.12f,-29.8f);
-            boat.transform.localScale=Vector3.one;boat.transform.position=boatPos;boat.transform.rotation=Quaternion.Euler(1.2f,18f,-2.2f);
-            var visuals=new GameObject("Boat Visuals").transform;visuals.SetParent(boat.transform,false);
-            var points=new List<Vector3>();var triangles=new List<int>();const int sections=12;
-            for(int i=0;i<=sections;i++)
-            {
-                float t=i/(float)sections,z=Mathf.Lerp(-3,3,t),width=.12f+1.05f*Mathf.Pow(Mathf.Max(0,Mathf.Sin(t*Mathf.PI)),.6f);
-                points.AddRange(new[]{new Vector3(-width,.42f,z),new Vector3(-width*.65f,-.18f,z),new Vector3(0,-.48f,z),new Vector3(width*.65f,-.18f,z),new Vector3(width,.42f,z)});
-            }
-            for(int i=0;i<sections;i++)for(int j=0;j<4;j++){int k=i*5+j;triangles.AddRange(new[]{k,k+5,k+1,k+1,k+5,k+6});}
-            int vertexCount=points.Count;var inside=triangles.ToArray();points.AddRange(points.ToArray());
-            for(int i=0;i<inside.Length;i+=3)triangles.AddRange(new[]{inside[i+2]+vertexCount,inside[i+1]+vertexCount,inside[i]+vertexCount});
-            MeshObject("Clinker Hull",SaveMesh("Boat Hull",points,triangles),wood,visuals);
-            Box("Boat Floor",visuals,new(0,-.02f,0),new(1.5f,.1f,3.9f),wood);
-            for(int i=-1;i<=1;i++)Box("Thwart",visuals,new(0,.38f,i*1.4f),new(1.85f,.1f,.34f),wood);
-            for(int side=-1;side<=1;side+=2)for(int i=0;i<sections;i++)
-            {
-                Vector3 Edge(int index){float t=index/(float)sections;return new(side*(.12f+1.05f*Mathf.Pow(Mathf.Max(0,Mathf.Sin(t*Mathf.PI)),.6f)),.46f,Mathf.Lerp(-3,3,t));}
-                Rod("Gunwale",visuals,Edge(i),Edge(i+1),.09f,iron);
-            }
-            Rod("Oar",visuals,new(-1.7f,.55f,-2),new(.6f,.58f,1.5f),.055f,wood);
-            Box("Oar Blade",visuals,new(-1.78f,.55f,-2.12f),new(.22f,.06f,.65f),wood).transform.localRotation=Quaternion.Euler(0,33,0);
-            var person=new GameObject("Boatman Figure").transform;person.SetParent(visuals,false);person.localPosition=new(0,.40f,-.4f);person.localRotation=Quaternion.Euler(0,35,0);
-            FigurePart("Oilskin Coat",person,PrimitiveType.Capsule,new(0,.86f,0),new(.55f,.62f,.38f),coat);
-            FigurePart("Head",person,PrimitiveType.Sphere,new(0,1.58f,0),new(.25f,.31f,.25f),skin);
-            FigurePart("Cap",person,PrimitiveType.Cylinder,new(0,1.74f,0),new(.34f,.045f,.34f),coat);
-            for(int side=-1;side<=1;side+=2){FigurePart("Trouser Leg",person,PrimitiveType.Capsule,new(side*.13f,.35f,0),new(.17f,.32f,.18f),coat);Rod("Sleeve",person,new(side*.24f,1.2f,0),new(side*.31f,.73f,.15f),.16f,coat);FigurePart("Hand",person,PrimitiveType.Sphere,new(side*.31f,.72f,.15f),new(.12f,.15f,.1f),skin);}
-            var glow=ReferenceSurfaceLibrary.Solid("Boat Lantern Glass",new(.8f,.46f,.18f),3f);
-            Box("Boat Lantern",visuals,new(.5f,.65f,.4f),new(.16f,.25f,.16f),glow);
-            var lightObject=new GameObject("Boat Lantern Light",typeof(Light));lightObject.transform.SetParent(visuals,false);lightObject.transform.localPosition=new(.5f,.9f,.4f);
-            var light=lightObject.GetComponent<Light>();light.type=LightType.Point;light.color=new(1,.67f,.35f);light.intensity=1.8f;light.range=4;light.shadows=LightShadows.None;
-
-            // Sea foam crests around the clinker hull floating in ocean water
-            for(int f=0;f<4;f++)
-            {
-                float fz=-1.8f+f*1.2f;
-                var foamL=GameObject.CreatePrimitive(PrimitiveType.Cylinder);foamL.name=$"Boat Foam L {f}";foamL.transform.SetParent(visuals,false);
-                foamL.transform.localPosition=new(-1.25f,-.15f,fz);foamL.transform.localScale=new(.8f,.04f,1.1f);
-                foamL.GetComponent<Renderer>().sharedMaterial=seaSpray;Object.DestroyImmediate(foamL.GetComponent<Collider>());
-                var foamR=GameObject.CreatePrimitive(PrimitiveType.Cylinder);foamR.name=$"Boat Foam R {f}";foamR.transform.SetParent(visuals,false);
-                foamR.transform.localPosition=new(1.25f,-.15f,fz);foamR.transform.localScale=new(.8f,.04f,1.1f);
-                foamR.GetComponent<Renderer>().sharedMaterial=seaSpray;Object.DestroyImmediate(foamR.GetComponent<Collider>());
-            }
-
-            // Mooring line to dock pile
-            Rod("Dock Mooring Line",root,boatPos+new Vector3(.85f,.45f,1.2f),new Vector3(-4.55f,settings.landHeight+.7f,-31.0f),.035f,iron);
+            boat.transform.localScale=Vector3.one;
+            boat.transform.SetPositionAndRotation(new(-5.8f,settings.seaLevel+.12f,-29.8f), Quaternion.Euler(1.2f,18f,-2.2f));
+            ArrivalFerryBuilder.ApplyCurrent(boat.transform, wood, iron, coat, skin);
 
             var controller=Object.FindAnyObjectByType<Boatman>();if(controller){var so=new SerializedObject(controller);so.FindProperty("departureOffset").vector3Value=settings.departureOffset;so.ApplyModifiedPropertiesWithoutUndo();}
-        }
-
-        static void FigurePart(string name,Transform parent,PrimitiveType type,Vector3 p,Vector3 scale,Material material)
-        {
-            var go=GameObject.CreatePrimitive(type);go.name=name;go.transform.SetParent(parent,false);go.transform.localPosition=p;go.transform.localScale=scale;go.GetComponent<Renderer>().sharedMaterial=material;Object.DestroyImmediate(go.GetComponent<Collider>());
         }
 
         static void Doors()

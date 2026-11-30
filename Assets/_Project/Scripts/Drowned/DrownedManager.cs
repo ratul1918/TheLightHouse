@@ -18,7 +18,7 @@ namespace TheLightHouse
         [SerializeField] StormSettings stormSettings;
         bool storm;int courtyard;
         [SerializeField] FinaleSettings finaleSettings;
-        bool finale,frozen,dawnActive;float pressure;
+        bool finale,frozen,dawnActive;float pressure, lastAudioPressure = -1f;
         void OnEnable(){GameEvents.LampStateChanged+=Lamp;GameEvents.LampNotLitInTime+=Missed;GameEvents.StoryBeatTriggered+=Beat;GameEvents.GameStateChanged+=State;GameEvents.LampPulse+=Pulse;GameEvents.ReadingStateChanged+=Reading;GameEvents.FinalePhaseChanged+=Phase;GameEvents.DrownedLureRequested+=Lure;GameEvents.DawnReached+=Dawn;}
         void OnDisable(){GameEvents.LampStateChanged-=Lamp;GameEvents.LampNotLitInTime-=Missed;GameEvents.StoryBeatTriggered-=Beat;GameEvents.GameStateChanged-=State;GameEvents.LampPulse-=Pulse;GameEvents.ReadingStateChanged-=Reading;GameEvents.FinalePhaseChanged-=Phase;GameEvents.DrownedLureRequested-=Lure;GameEvents.DawnReached-=Dawn;}
         void Reading(ReadingStateChangedEvent e)
@@ -42,6 +42,13 @@ namespace TheLightHouse
         bool CanAdvance=>night&&threat&&(lamp==LampState.Failing||lamp==LampState.Extinguished||lamp==LampState.Unlit);
         void LateUpdate()
         {
+            float audioPressure = !frozen && !dawnActive && night && threat
+                ? Mathf.Max(finale ? pressure : 0f, lamp == LampState.Failing ? .5f : CanAdvance ? .85f : .15f) : 0f;
+            if (!Mathf.Approximately(lastAudioPressure, audioPressure))
+            {
+                lastAudioPressure = audioPressure;
+                GameEvents.RaiseDrownedPressureChanged(audioPressure);
+            }
             RefreshDetailLevels();
             if(frozen||dawnActive||Time.time<nextCheck)return;nextCheck=Time.time+checkRate;
             foreach(var figure in figures)figure.CheckVisibility(view);

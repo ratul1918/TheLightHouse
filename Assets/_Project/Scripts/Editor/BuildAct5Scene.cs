@@ -22,7 +22,7 @@ namespace TheLightHouse.Editor
             var lullaby=AssetDatabase.LoadAssetAtPath<LullabyAsset>(LullabyPath);if(!lullaby){lullaby=ScriptableObject.CreateInstance<LullabyAsset>();lullaby.placeholderLines=new[]{"Hush now, the storm is passing.","Follow the lamp, not the tide."};AssetDatabase.CreateAsset(lullaby,LullabyPath);}
             BuildAct4Scene.BuildTo(scenePath);var scene=UnityEngine.SceneManagement.SceneManager.GetActiveScene();if(scene.path!=scenePath)return;
             settings=AssetDatabase.LoadAssetAtPath<FinaleSettings>(SettingsPath);lullaby=AssetDatabase.LoadAssetAtPath<LullabyAsset>(LullabyPath);
-            var actions=AssetDatabase.LoadAssetAtPath<InputActionAsset>("Assets/InputSystem_Actions.inputactions");
+            var actions=AssetDatabase.LoadAssetAtPath<InputActionAsset>("Assets/_Project/Resources/InputSystem_Actions.inputactions");
             var state=Object.FindAnyObjectByType<GameStateMachine>();Set(state,"startAtNight",false);Set(state,"startAtStorm",false);Set(state,"startAtFinale",true);
             var player=GameObject.Find("Player");player.transform.position=new(0,3.1f,5);var health=player.GetComponent<PlayerHealthState>();var stamina=player.GetComponent<PlayerStamina>();
             var lamp=Object.FindAnyObjectByType<LampController>();Set(lamp,"finaleSettings",settings);Set(lamp,"startInChargeMode",true);

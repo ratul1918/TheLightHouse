@@ -13,7 +13,24 @@ namespace TheLightHouse
         [SerializeField] float approachDistance=1.5f;
         [SerializeField] float alertLoudness=18;
         float nextSinging;float until;float initialDistance;bool active;
-        void Awake(){var source=GetComponent<AudioSource>();source.spatialBlend=1;source.playOnAwake=false;}
+        void Awake()
+        {
+            var source = GetComponent<AudioSource>();
+            if (source)
+            {
+                SpatialAudio.Route(source,"Voice","Shanty");
+                source.playOnAwake = false;
+            }
+            if (!singing)
+            {
+                singing = Resources.Load<AudioClip>("Audio/DROWNED_LURE_SUNG")
+                       ?? Resources.Load<AudioClip>("DROWNED_LURE_SUNG");
+#if UNITY_EDITOR
+                if (!singing)
+                    singing = UnityEditor.AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/_Project/Audio/Voice/TheDrowned/DROWNED_LURE_SUNG.wav");
+#endif
+            }
+        }
         void OnEnable()=>GameEvents.StoryBeatTriggered+=Beat;
         void OnDisable()=>GameEvents.StoryBeatTriggered-=Beat;
         void Beat(StoryBeatTriggeredEvent e){if(e.Id=="A2-B04"){active=true;nextSinging=Time.time+interval;}}
@@ -24,7 +41,17 @@ namespace TheLightHouse
             if(Time.time>=nextSinging)
             {
                 nextSinging=Time.time+interval;until=Time.time+responseWindow;initialDistance=NearestDistance();
-                if(singing)GetComponent<AudioSource>().PlayOneShot(singing);GameEvents.RequestDialogue(new("","(singing from the shore)"));
+                Vector3 origin = transform.position;
+                float nearest = float.MaxValue;
+                foreach (var target in lureTargets)
+                {
+                    if (!target) continue;
+                    float distance = (player.position - target.position).sqrMagnitude;
+                    if (distance < nearest) { origin = target.position; nearest = distance; }
+                }
+                if (SpatialAudio.Instance && SpatialAudio.Instance.HasClip("drowned.sing"))
+                    GameEvents.RaiseAudioCue(new("drowned.sing", origin, .8f));
+                else if(singing)GetComponent<AudioSource>().PlayOneShot(singing);GameEvents.RequestDialogue(new("","(singing from the shore)"));
             }
             if(Time.time<until&&initialDistance-NearestDistance()>=approachDistance)
             {until=0;figures.LureNearest(player.position);GetComponent<NoiseEmitter>().Emit(alertLoudness);}

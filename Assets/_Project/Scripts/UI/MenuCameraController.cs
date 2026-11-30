@@ -109,6 +109,12 @@ namespace TheLightHouse
 
         public void PlayHoverSound()
         {
+            if (SpatialAudio.Instance && SpatialAudio.Instance.HasClip("ui.hover"))
+            {
+                GameEvents.RaiseAudioCue(new("ui.hover",transform.position,.18f,Random.Range(.96f,1.04f)));
+                return;
+            }
+            SpatialAudio.Route(audioSource,"UI","Screen");
             if (audioSource && hoverSound)
             {
                 audioSource.pitch = Random.Range(0.96f, 1.04f);
@@ -118,6 +124,12 @@ namespace TheLightHouse
 
         public void PlayClickSound()
         {
+            if (SpatialAudio.Instance && SpatialAudio.Instance.HasClip("ui.click"))
+            {
+                GameEvents.RaiseAudioCue(new("ui.click",transform.position,.22f));
+                return;
+            }
+            SpatialAudio.Route(audioSource,"UI","Screen");
             if (audioSource && clickSound)
             {
                 audioSource.pitch = 1.0f;

@@ -11,7 +11,8 @@ namespace TheLightHouse
         bool held,read;
         public string Prompt=>"Read the harbor ledger";
         public bool RequiresHold=>false;
-        public void Interact(){if(held)return;held=true;reader?.Show(title,entries);if(read)return;read=true;GameEvents.RaiseLedgerRead(new(entryId));GameEvents.RaiseItemCollected(new(entryId));GameEvents.RaiseStorySignal("daniel-chosen");GameEvents.RaiseObjectiveChanged("Find the key to Crane's room");}
+        void Awake() => ItemDropAudio.Bind(this, ItemDropAudio.ItemKind.Ledger);
+        public void Interact(){if(held)return;held=true;GameEvents.RaiseAudioCue(new("item.ledger.pickup",transform.position,.6f));reader?.Show(title,entries);if(read)return;read=true;GameEvents.RaiseLedgerRead(new(entryId));GameEvents.RaiseItemCollected(new(entryId));GameEvents.RaiseStorySignal("daniel-chosen");GameEvents.RaiseObjectiveChanged("Find the key to Crane's room");}
         public void StopInteract()=>held=false;
     }
 }

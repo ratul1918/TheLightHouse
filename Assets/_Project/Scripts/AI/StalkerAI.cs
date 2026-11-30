@@ -3,7 +3,7 @@ using UnityEngine.AI;
 
 namespace TheLightHouse
 {
-    [RequireComponent(typeof(NavMeshAgent))]
+    [RequireComponent(typeof(NavMeshAgent), typeof(AudioSource))]
     public sealed class StalkerAI : MonoBehaviour, IDamageable
     {
         public enum StalkerState
@@ -59,6 +59,12 @@ namespace TheLightHouse
         private NavMeshAgent agent;
         [SerializeField] private StormSettings stormSettings;
         [SerializeField] private AudioClip stairFootsteps;
+        [SerializeField] private AudioClip dragFootstepClip;
+        private AudioSource audioSource;
+        [SerializeField] Vector4 stepCadence = new(1.25f, 1f, .72f, 1.5f);
+        [SerializeField, Range(0f, 1f)] float creatureBreathGain = .42f;
+        [SerializeField, Range(0f, 1f)] float rumbleGain = .35f;
+        private float nextDragStepTime;
         private bool stairWarned;
         private float resumeClimbAt;
         private bool playerCranking;
@@ -103,8 +109,39 @@ namespace TheLightHouse
         {
             agent = GetComponent<NavMeshAgent>();
             herding = GetComponent<CraneHerding>();
-            baseSpeed = agent.speed;
+            baseSpeed = agent ? agent.speed : 3.5f;
             if (!player) player = Object.FindAnyObjectByType<PlayerHealthState>();
+
+            audioSource = GetComponent<AudioSource>();
+            if (!audioSource) audioSource = gameObject.AddComponent<AudioSource>();
+            SpatialAudio.Route(audioSource,"Voice","Shanty",true);
+            audioSource.playOnAwake = false;
+
+            if (!dragFootstepClip)
+            {
+                dragFootstepClip = Resources.Load<AudioClip>("Audio/CRANE_DRAG_STEP")
+                                ?? Resources.Load<AudioClip>("CRANE_DRAG_STEP")
+                                ?? Resources.Load<AudioClip>("Audio/Coat_Rustle_WetWool");
+#if UNITY_EDITOR
+                if (!dragFootstepClip)
+                    dragFootstepClip = UnityEditor.AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/_Project/Audio/Voice/ThomasCrane/CRANE_DRAG_STEP.wav");
+#endif
+            }
+
+            if (!lullabyHum)
+            {
+                lullabyHum = Resources.Load<AudioClip>("Audio/CRANE_HUM_01")
+                          ?? Resources.Load<AudioClip>("Audio/Voice_Crane_CellarShanty");
+#if UNITY_EDITOR
+                if (!lullabyHum)
+                    lullabyHum = UnityEditor.AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/_Project/Audio/Voice/ThomasCrane/CRANE_HUM_01.wav");
+#endif
+            }
+
+            if (!stairFootsteps)
+            {
+                stairFootsteps = dragFootstepClip;
+            }
         }
 
         private void OnEnable()
@@ -135,6 +172,16 @@ namespace TheLightHouse
             GameEvents.FlashlightToggled -= OnFlashlightToggled;
         }
 
+        void UpdatePresenceAudio(float gain)
+        {
+            var audio = SpatialAudio.Instance;
+            if (!audio) return;
+            audio.Loop("crane.breath", this, transform.position + Vector3.up, gain);
+            float distance = player ? Vector3.Distance(player.transform.position, transform.position) : closePresenceRadius;
+            float proximity = 1f - Mathf.Clamp01(distance / Mathf.Max(.01f, closePresenceRadius));
+            audio.Loop("crane.rumble", this, transform.position, gain > 0f ? proximity * rumbleGain : 0f);
+        }
+
         private void OnFlashlightToggled(bool isOn)
         {
             isPlayerTorchOn = isOn;
@@ -142,10 +189,61 @@ namespace TheLightHouse
 
         private void Reading(ReadingStateChangedEvent e){readingSpeed=e.IsReading?e.ThreatSpeed:1f;if(agent)agent.speed=baseSpeed*readingSpeed;}
 
+        [SerializeField, Min(.1f)] private float doorReach = 1.2f;
+        [SerializeField, Min(0f)] private float doorOpenDelay = .3f;
+        private Door approachedDoor;
+        private float openDoorAt;
+
+        private void OpenDoorAhead()
+        {
+            Door door = null;
+            if (agent && agent.isOnNavMesh && agent.hasPath && !agent.isStopped)
+            {
+                Vector3 direction = agent.steeringTarget - transform.position;
+                direction.y = 0f;
+                if (direction.sqrMagnitude > .01f && Physics.Raycast(transform.position + Vector3.up,
+                    direction.normalized, out var hit, doorReach, CollisionLayers.PlayerClearanceMask,
+                    QueryTriggerInteraction.Ignore))
+                    door = hit.collider.GetComponentInParent<Door>();
+            }
+            if (door != approachedDoor)
+            {
+                approachedDoor = door;
+                openDoorAt = Time.time + doorOpenDelay;
+            }
+            if (door && !door.IsLocked && !door.IsOpen && Time.time >= openDoorAt)
+            {
+                openDoorAt = Time.time + doorOpenDelay;
+                door.TryOpen(transform.position);
+            }
+        }
+
         private void Update()
         {
-            if(stormComplete)return;
+            if(stormComplete)
+            {
+                UpdatePresenceAudio(0f);
+                return;
+            }
+            UpdatePresenceAudio(creatureBreathGain);
             CheckVisualLightDetection();
+            OpenDoorAhead();
+
+            // 3D dragging footsteps while moving
+            if (agent && agent.isOnNavMesh && agent.velocity.sqrMagnitude > 0.08f && Time.time >= nextDragStepTime)
+            {
+                nextDragStepTime = Time.time + (currentState switch
+                {
+                    StalkerState.Hunt => stepCadence.z,
+                    StalkerState.Investigate or StalkerState.Climb => stepCadence.y,
+                    StalkerState.Retreat => stepCadence.w,
+                    _ => stepCadence.x
+                });
+                if (SpatialAudio.Instance && SpatialAudio.Instance.HasClip("crane.drag"))
+                    GameEvents.RaiseAudioCue(new("crane.drag",transform.position,.65f));
+                else if (dragFootstepClip && audioSource) audioSource.PlayOneShot(dragFootstepClip,.65f);
+                GameEvents.RaiseAudioCue(new("crane.drip",transform.position,.2f));
+            }
             if(postRevealMode&&currentState==StalkerState.Retreat&&Time.time>=retreatUntil){ResetPatrol();return;}
             if(postRevealMode&&player&&!hummed&&Vector3.Distance(transform.position,player.transform.position)<= (actFourSettings?actFourSettings.lullabyRange:9f))
             {
@@ -159,7 +257,9 @@ namespace TheLightHouse
                     stairWarned=true;resumeClimbAt=Time.time+stormSettings.stairPause;
                     if(agent.isOnNavMesh)agent.isStopped=true;
                     GameEvents.RequestDialogue(new("","(heavy footsteps on the stairs)"));
-                    if(stairFootsteps&&TryGetComponent<AudioSource>(out var audio))audio.PlayOneShot(stairFootsteps);
+                    if (SpatialAudio.Instance && SpatialAudio.Instance.HasClip("crane.stairs"))
+                        GameEvents.RaiseAudioCue(new("crane.stairs",transform.position,.8f));
+                    else if(stairFootsteps&&TryGetComponent<AudioSource>(out var audio))audio.PlayOneShot(stairFootsteps);
                     GameEvents.RaiseNoiseEmitted(new(transform.position,6f,gameObject));
                     GameEvents.RaiseStorySignal("stalker-stairs");
                 }
@@ -249,7 +349,8 @@ namespace TheLightHouse
             ChangeState(actTwo && eventData.Source == (player ? player.gameObject : null) && !playerHidden
                 ? StalkerState.Hunt : StalkerState.Investigate);
 
-            if (agent.isOnNavMesh)
+            agent ??= GetComponent<NavMeshAgent>();
+            if (agent && agent.isOnNavMesh)
             {
                 reportedMissingNavMesh = false;
                 agent.isStopped = false;
@@ -341,7 +442,7 @@ namespace TheLightHouse
             // When player torch is on, light reflections expand awareness to a wide 140° frontal arc
             if (isPlayerTorchOn || Vector3.Angle(transform.forward, dirToPlayer) <= visionFovAngle * 0.5f)
             {
-                if (!Physics.Linecast(eyePos, playerEyePos, out var hit, LayerMask.GetMask("Default", "Environment", "Obstacle"))
+                if (!Physics.Linecast(eyePos, playerEyePos, out var hit, CollisionLayers.PlayerClearanceMask)
                     || hit.collider.transform.IsChildOf(player.transform))
                 {
                     searchOrigin = player.transform.position;

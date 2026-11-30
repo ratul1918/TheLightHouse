@@ -27,7 +27,7 @@ namespace TheLightHouse.Editor
             BuildAct3Scene.BuildTo(scenePath);
             var scene=UnityEngine.SceneManagement.SceneManager.GetActiveScene();if(scene.path!=scenePath)return;
             settings=AssetDatabase.LoadAssetAtPath<ActFourSettings>(SettingsPath);
-            var actions=AssetDatabase.LoadAssetAtPath<InputActionAsset>("Assets/InputSystem_Actions.inputactions");
+            var actions=AssetDatabase.LoadAssetAtPath<InputActionAsset>("Assets/_Project/Resources/InputSystem_Actions.inputactions");
             var player=GameObject.Find("Player");var controller=player.GetComponent<FirstPersonController>();var health=player.GetComponent<PlayerHealthState>();var interactor=player.GetComponent<Interactor>();var inventory=player.GetComponent<Inventory>();var view=player.GetComponentInChildren<Camera>();
             player.transform.position=new Vector3(0,3.1f,5);
 

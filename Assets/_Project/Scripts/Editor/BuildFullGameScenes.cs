@@ -15,6 +15,14 @@ namespace TheLightHouse.Editor
     public static class BuildFullGameScenes
     {
         const string MenuPath = "Assets/_Project/Scenes/MainMenu.unity";
+        private static readonly string[] CampaignScenes = {
+            MenuPath,
+            "Assets/_Project/Scenes/Act1.unity",
+            "Assets/_Project/Scenes/Act2.unity",
+            "Assets/_Project/Scenes/Act3.unity",
+            "Assets/_Project/Scenes/Act4.unity",
+            "Assets/_Project/Scenes/Act5.unity"
+        };
         static readonly Color BackgroundColor = new(.012f, .018f, .025f, 1f);
         static readonly Color GlassPanelColor = new(.015f, .022f, .030f, .88f);
         static readonly Color SubmenuPanelColor = new(.010f, .015f, .022f, .96f);
@@ -40,18 +48,10 @@ namespace TheLightHouse.Editor
             ApplyGraphics1.Apply();
             AssetIntegrationPass.ApplyToAllScenes();
             HarrowRockEnvironmentMasterPass.ApplyToAllScenes();
+            WorldRepairBuilder.ApplyAll();
             BuildMenu();
 
-            string[] paths = {
-                MenuPath,
-                "Assets/_Project/Scenes/Act1.unity",
-                "Assets/_Project/Scenes/Act2.unity",
-                "Assets/_Project/Scenes/Act3.unity",
-                "Assets/_Project/Scenes/Act4.unity",
-                "Assets/_Project/Scenes/Act5.unity"
-            };
-            var scenes = new EditorBuildSettingsScene[paths.Length];
-            for (int i = 0; i < paths.Length; i++) scenes[i] = new EditorBuildSettingsScene(paths[i], true);
+            var scenes = System.Array.ConvertAll(CampaignScenes, path => new EditorBuildSettingsScene(path, true));
             EditorBuildSettings.scenes = scenes;
             AssetDatabase.SaveAssets();
             Debug.Log("Full game scenes built and added to Build Settings. MainMenu is scene zero.");
@@ -78,18 +78,9 @@ namespace TheLightHouse.Editor
             if (!Directory.Exists(buildFolder)) Directory.CreateDirectory(buildFolder);
             string buildPath = Path.Combine(buildFolder, "TheLightHouse.app");
 
-            string[] scenes = {
-                MenuPath,
-                "Assets/_Project/Scenes/Act1.unity",
-                "Assets/_Project/Scenes/Act2.unity",
-                "Assets/_Project/Scenes/Act3.unity",
-                "Assets/_Project/Scenes/Act4.unity",
-                "Assets/_Project/Scenes/Act5.unity"
-            };
-
             var options = new BuildPlayerOptions
             {
-                scenes = scenes,
+                scenes = CampaignScenes,
                 locationPathName = buildPath,
                 target = BuildTarget.StandaloneOSX,
                 options = autoRun ? BuildOptions.AutoRunPlayer : BuildOptions.None
@@ -102,11 +93,11 @@ namespace TheLightHouse.Editor
             if (summary.result == BuildResult.Succeeded)
             {
                 Debug.Log($"<color=#44FF88>[TheLightHouse]</color> Standalone macOS build succeeded! Size: {summary.totalSize / (1024 * 1024):F1} MB");
-                EditorUtility.RevealInFinder(buildPath);
+                if (!Application.isBatchMode) EditorUtility.RevealInFinder(buildPath);
             }
             else
             {
-                Debug.LogError($"<color=#FF4444>[TheLightHouse]</color> Standalone build failed with {summary.totalErrors} errors.");
+                throw new System.InvalidOperationException($"Standalone macOS build {summary.result} with {summary.totalErrors} errors.");
             }
         }
 

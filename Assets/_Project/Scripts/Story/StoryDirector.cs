@@ -18,7 +18,9 @@ void Door(DoorStateChangedEvent e){if(e.Current==DoorState.Open)TryTrigger(Story
 void Lamp(LampStateChangedEvent e){if(e.Current==LampState.FuelLit)TryTrigger(StoryTrigger.LampLit,"");}
 void TryTrigger(StoryTrigger type,string id){
 if(beats==null || next>=beats.Length)return;
-var beat=beats[next]; if(beat.trigger!=type || beat.triggerId!=id)return;
+var beat=beats[next];
+bool keeperGateEntry = type == StoryTrigger.DoorOpened && beat.id == "A1-B03" && id == "keeper-tower-gate";
+if(beat.trigger!=type || (beat.triggerId!=id && !keeperGateEntry))return;
 next++; Publish(beat);
 if(allowPendingActTwoSignals && next<beats.Length && beats[next].trigger==StoryTrigger.Signal && pending.Remove(beats[next].triggerId))
 TryTrigger(StoryTrigger.Signal,beats[next].triggerId);

@@ -1,0 +1,279 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.SceneManagement;
+
+namespace TheLightHouse
+{
+    [DefaultExecutionOrder(100)]
+    public sealed class SpatialAudio : MonoBehaviour
+    {
+        [SerializeField, Range(8, 32)] int voiceCap = 32;
+        [SerializeField, Range(1, 12)] int reservedVoices = 8;
+        [SerializeField, Min(.01f)] float loopFadeSpeed = 1.4f;
+        [SerializeField] Vector2 allowedPeak = new(.015f, .99f);
+        readonly Dictionary<string, AudioCue> cues = new(StringComparer.Ordinal);
+        readonly Dictionary<string, AudioClip> clips = new(StringComparer.Ordinal);
+        readonly List<Voice> voices = new();
+        AudioMixState mix;
+        AudioOcclusion occlusion;
+        RoomAcousticsZone rooms;
+        CampaignSoundscape soundscape;
+        AudioListener listener;
+        bool refresh = true, debug;
+        public static SpatialAudio Instance { get; private set; }
+        public Transform Listener => listener ? listener.transform : null;
+        public RoomAcousticsZone Rooms => rooms;
+        public bool HasWorldProfile(AudioSource source) => occlusion.IsTracked(source);
+        public int VoiceCap => voiceCap;
+        public Vector2 AllowedPeak => allowedPeak;
+        public bool HasClip(string id) => cues.TryGetValue(id, out var cue) && Clip(cue);
+
+        sealed class Voice
+        {
+            public AudioSource source;
+            public AudioCue cue;
+            public UnityEngine.Object owner;
+            public float gain, target;
+            public float loadGraceUntil;
+        }
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+        static void Install()
+        {
+            if (Instance) return;
+            var host = new GameObject("Spatial Audio");
+            DontDestroyOnLoad(host);
+            host.AddComponent<SpatialAudio>();
+        }
+
+        void Awake()
+        {
+            Instance = this;
+            mix = gameObject.AddComponent<AudioMixState>();
+            occlusion = gameObject.AddComponent<AudioOcclusion>();
+            var zone = new GameObject("Listener Room Reverb");
+            zone.transform.SetParent(transform);
+            rooms = zone.AddComponent<RoomAcousticsZone>();
+            foreach (var cue in AudioCueCatalog.Load().entries) cues.Add(cue.id, cue);
+            var bindings = Resources.Load<AudioCueBindings>("AudioCueBindings");
+            if (bindings)
+                foreach (var binding in bindings.entries)
+                    if (binding.clip) clips[binding.id] = binding.clip;
+            soundscape = gameObject.AddComponent<CampaignSoundscape>();
+            gameObject.AddComponent<MusicDirector>();
+        }
+
+        void OnEnable()
+        {
+            GameEvents.AudioCueRequested += Play;
+            SceneManager.activeSceneChanged += ActiveSceneChanged;
+            SceneManager.sceneLoaded += SceneLoaded;
+            SceneManager.sceneUnloaded += SceneUnloaded;
+        }
+
+        void OnDisable()
+        {
+            GameEvents.AudioCueRequested -= Play;
+            SceneManager.activeSceneChanged -= ActiveSceneChanged;
+            SceneManager.sceneLoaded -= SceneLoaded;
+            SceneManager.sceneUnloaded -= SceneUnloaded;
+            if (Instance == this) Instance = null;
+        }
+
+        void ActiveSceneChanged(Scene previous, Scene next) => refresh = true;
+        void SceneLoaded(Scene scene, LoadSceneMode mode) => refresh = true;
+        void SceneUnloaded(Scene scene) => refresh = true;
+
+        AudioClip Clip(AudioCue cue)
+        {
+            if (clips.TryGetValue(cue.id, out var clip)) return clip;
+            clip = string.IsNullOrEmpty(cue.fallback) ? null : Resources.Load<AudioClip>(cue.fallback);
+            clips[cue.id] = clip;
+            return clip;
+        }
+
+        public static void Route(AudioSource source, string bus, string profile, bool crane = false)
+        {
+            if (!source) return;
+            AudioSourceProfile.Resolve(profile).Apply(source);
+            if (!Instance) return;
+            source.outputAudioMixerGroup = Instance.mix.Group(bus);
+            Instance.occlusion.Track(source, crane);
+        }
+
+        public void Play(AudioCueEvent request)
+        {
+            if (!cues.TryGetValue(request.Id, out var cue)) return;
+            var clip = Clip(cue);
+            if (!clip) return;
+            var voice = Acquire(cue, clip, request.Position);
+            if (voice == null) return;
+            voice.gain = voice.target = Mathf.Clamp01(request.Gain);
+            voice.source.volume = Gain(voice);
+            voice.source.pitch = Mathf.Clamp(request.Pitch, .1f, 3f);
+            voice.source.Play();
+        }
+
+        public void Loop(string id, UnityEngine.Object owner, Vector3 position, float gain, float pitch = 1f)
+        {
+            Voice voice = null;
+            foreach (var candidate in voices)
+            {
+                if (candidate.owner != owner || candidate.cue?.id != id) continue;
+                voice = candidate;
+                break;
+            }
+            if (voice == null)
+            {
+                if (gain <= 0f || !cues.TryGetValue(id, out var cue)) return;
+                var clip = Clip(cue);
+                if (!clip) return;
+                voice = Acquire(cue, clip, position);
+                if (voice == null) return;
+                voice.owner = owner;
+                voice.gain = 0f;
+                voice.source.volume = 0f;
+                voice.source.loop = true;
+                voice.source.Play();
+            }
+            voice.target = Mathf.Clamp01(gain);
+            voice.source.transform.position = position;
+            voice.source.pitch = Mathf.Clamp(pitch, .1f, 3f);
+        }
+
+        Voice Acquire(AudioCue cue, AudioClip clip, Vector3 position)
+        {
+            Voice voice = voices.Find(candidate => !candidate.source.isPlaying && !candidate.owner &&
+                Time.unscaledTime >= candidate.loadGraceUntil);
+            if (voice == null)
+            {
+                if (voices.Count >= Mathf.Max(1, voiceCap - reservedVoices)) return null;
+                var child = new GameObject("Audio Voice");
+                child.transform.SetParent(transform);
+                voice = new Voice { source = child.AddComponent<AudioSource>() };
+                voices.Add(voice);
+            }
+            voice.cue = cue;
+            voice.owner = null;
+            voice.source.playOnAwake = false;
+            voice.source.loop = false;
+            voice.source.clip = clip;
+            voice.loadGraceUntil = Time.unscaledTime + (clip.loadState == AudioDataLoadState.Loaded ? 0f : .25f);
+            voice.source.transform.position = position;
+            voice.source.reverbZoneMix = cue.profile == "Screen" ? 0f : 1f;
+            bool worldBed = cue.profile == "Screen" && cue.bus == "Ambience";
+            if (worldBed && !voice.source.TryGetComponent<AudioLowPassFilter>(out _))
+                voice.source.gameObject.AddComponent<AudioLowPassFilter>();
+            if (voice.source.TryGetComponent<AudioLowPassFilter>(out var filter))
+                filter.enabled = cue.profile != "Screen" || worldBed;
+            voice.source.priority = cue.bus is "Voice" or "UI" ? 45 : cue.category == "Ambience" ? 150 : 90;
+            string bus = cue.id switch
+            {
+                "movement.breath" or "movement.heart" when mix.HasGroup("Body") => "Body",
+                "crane.breath" when mix.HasGroup("Thomas Crane") => "Thomas Crane",
+                "drowned.window" or "drowned.sing" when mix.HasGroup("The Drowned") => "The Drowned",
+                _ => cue.bus
+            };
+            Route(voice.source, bus, cue.profile, cue.id.StartsWith("crane.", StringComparison.Ordinal));
+            return voice;
+        }
+
+        float Gain(Voice voice)
+        {
+            string id = voice.cue.id;
+            if (voice.cue.bus == "UI" && !mix.HasGroup("UI"))
+            {
+                var settings = GameSettingsManager.Instance;
+                return voice.gain * (settings ? settings.CurrentOptions.uiVolume : 1f);
+            }
+            if (id is "movement.breath" or "movement.heart")
+                return voice.gain;
+            if (voice.cue.bus is "UI" or "Voice") return voice.gain;
+            return voice.gain * mix.WorldGain;
+        }
+
+        void Update()
+        {
+            if (refresh || (!listener && Time.frameCount % 60 == 0))
+            {
+                refresh = false;
+                var listeners = FindObjectsByType<AudioListener>(FindObjectsSortMode.None);
+                listener = Array.Find(listeners, candidate => candidate.isActiveAndEnabled &&
+                    candidate.gameObject.scene == SceneManager.GetActiveScene())
+                    ?? Array.Find(listeners, candidate => candidate.isActiveAndEnabled);
+                occlusion.SetListener(Listener);
+                var doors = FindObjectsByType<Door>();
+                var frontDoor = Array.Find(doors, door => door.DoorId == "tower-front-door" &&
+                    listener && door.gameObject.scene == listener.gameObject.scene);
+                rooms.Bind(Listener, FindObjectsByType<RoomTrigger>(), frontDoor ? frontDoor.transform : null);
+                var windows = Array.FindAll(FindObjectsByType<Renderer>(), renderer =>
+                    renderer.name.Contains("Window Glass", StringComparison.OrdinalIgnoreCase) ||
+                    renderer.name.Contains("Window Pane", StringComparison.OrdinalIgnoreCase));
+                soundscape.BindWindows(Array.ConvertAll(windows, renderer => renderer.transform));
+                int waterLayer = LayerMask.NameToLayer("Water");
+                foreach (var volume in FindObjectsByType<Collider>())
+                {
+                    if (volume.isTrigger && (volume.gameObject.layer == waterLayer || volume.CompareTag("Water")) &&
+                        !volume.TryGetComponent<AudioSubmersionZone>(out _))
+                        volume.gameObject.AddComponent<AudioSubmersionZone>();
+                }
+                soundscape.BindShoreline(FindObjectsByType<DrownedFigure>());
+                foreach (var source in FindObjectsByType<AudioSource>())
+                {
+                    if (!source.outputAudioMixerGroup) source.outputAudioMixerGroup = mix.Group("SFX");
+                    if (source.spatialBlend <= 0f || occlusion.IsTracked(source)) continue;
+                    AudioSourceProfile.Resolve("World").Apply(source);
+                    occlusion.Track(source, false);
+                }
+            }
+
+            occlusion.MixCutoff = mix.WorldCutoff;
+            foreach (var voice in voices)
+            {
+                if (!voice.source.isPlaying && Time.unscaledTime >= voice.loadGraceUntil)
+                {
+                    voice.owner = null;
+                    continue;
+                }
+                if (voice.source.loop)
+                {
+                    if (!voice.owner || (voice.owner is Behaviour behaviour && !behaviour.isActiveAndEnabled))
+                        voice.target = 0f;
+                    voice.gain = Mathf.MoveTowards(voice.gain, voice.target, loopFadeSpeed * Time.unscaledDeltaTime);
+                    if (voice.gain <= 0f && voice.target <= 0f) { voice.source.Stop(); voice.owner = null; continue; }
+                }
+                voice.source.volume = Gain(voice);
+                if (voice.cue.profile == "Screen" && voice.cue.bus == "Ambience" &&
+                    voice.source.TryGetComponent<AudioLowPassFilter>(out var filter))
+                    filter.cutoffFrequency = mix.WorldCutoff;
+            }
+
+            var keyboard = Keyboard.current;
+            if (keyboard != null && keyboard.f5Key.wasPressedThisFrame) debug = !debug;
+        }
+
+        void OnGUI()
+        {
+            if (!debug) return;
+            AudioSource loudest = null;
+            float gain = -1f;
+            int count = 0;
+            foreach (var source in FindObjectsByType<AudioSource>(FindObjectsSortMode.None))
+            {
+                if (!source.isPlaying) continue;
+                count++;
+                float audible = source.volume;
+                if (listener && source.spatialBlend > 0f)
+                    audible *= Mathf.Min(1f, source.minDistance /
+                        Mathf.Max(.01f, Vector3.Distance(listener.transform.position, source.transform.position)));
+                if (audible > gain) { gain = audible; loudest = source; }
+            }
+            GUI.Box(new Rect(20, 20, 360, 130), $"Active audio sources: {count} / {voiceCap}\n" +
+                $"Loudest: {(loudest ? loudest.clip ? loudest.clip.name : loudest.name : "—")}\n" +
+                $"Listener room / reverb: {rooms.Room}\nNearest 3D transmission: {occlusion.NearestGain:P0}\n" +
+                $"Mix: {mix.Snapshot}");
+        }
+    }
+}

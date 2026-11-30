@@ -29,10 +29,7 @@ namespace TheLightHouse
         {
             if (!_audioSource) _audioSource = GetComponent<AudioSource>();
             if (!_audioSource) _audioSource = gameObject.AddComponent<AudioSource>();
-            _audioSource.spatialBlend = 1.0f; // 3D spatial on tape deck
-            _audioSource.minDistance = 1.5f;
-            _audioSource.maxDistance = 16.0f;
-            _audioSource.rolloffMode = AudioRolloffMode.Logarithmic;
+            SpatialAudio.Route(_audioSource,"Radio","World");
             _audioSource.playOnAwake = false;
 
             if (!recordingClip) recordingClip = LoadAudio("Voice_Marta_HarborBoardLedger.wav");
@@ -114,21 +111,16 @@ namespace TheLightHouse
                 if (fl) fl.TriggerFlicker(1.5f, 6);
             }
 
-            if (_audioSource && recordingClip)
-            {
-                _audioSource.PlayOneShot(recordingClip, 1.0f);
-            }
-
             var line = new DialogueLine("Harbor Board Recording", "Candidate Daniel Hale. Six souls lost on the Marguerite. Guilt confirmed. Assign to Harrow Rock. He will keep the leash.")
             {
                 clip = recordingClip,
+                voiceEmitter = _audioSource,
                 duration = recordingClip != null ? recordingClip.length : 9.5f
             };
             GameEvents.RequestDialogue(line);
             GameEvents.RaiseStorySignal("marta-recording");
 
-            float duration = recordingClip != null ? recordingClip.length : 9.5f;
-            yield return new WaitForSeconds(duration);
+            while (SubtitleUI.Instance && SubtitleUI.Instance.IsPending(line)) yield return null;
 
             _isSpinning = false;
             _isPlaying = false;
@@ -150,8 +142,12 @@ namespace TheLightHouse
 
         private static AudioClip LoadAudio(string filename)
         {
+            string name = System.IO.Path.GetFileNameWithoutExtension(filename);
+            var res = Resources.Load<AudioClip>($"Audio/{name}") ?? Resources.Load<AudioClip>(name);
+            if (res != null) return res;
 #if UNITY_EDITOR
-            return UnityEditor.AssetDatabase.LoadAssetAtPath<AudioClip>($"Assets/_Project/Audio/{filename}");
+            return UnityEditor.AssetDatabase.LoadAssetAtPath<AudioClip>($"Assets/_Project/Audio/{filename}")
+                ?? UnityEditor.AssetDatabase.LoadAssetAtPath<AudioClip>($"Assets/_Project/Audio/Voice/{filename}");
 #else
             return null;
 #endif
