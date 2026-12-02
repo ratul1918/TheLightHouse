@@ -2,8 +2,63 @@ using UnityEngine;
 
 namespace TheLightHouse
 {
-    public sealed class LockedRoomDoor : Door
+    public sealed class LockedRoomDoor : Door, IDanielInteractionPose
     {
+        [SerializeField] Transform keyway, visibleKey;
+        [SerializeField] float unlockSeconds = .7f;
+        float insertion;
+        bool turning;
+        Quaternion keyRest;
+        Vector3 keyRestPosition;
+        Transform keyGrip;
+
+        public override bool RequiresHold => IsLocked && keyway && visibleKey;
+        internal bool CanStartKeyTurn => RequiresHold && FindAnyObjectByType<Inventory>() is { } inventory && inventory.Contains(keyId);
+        DanielCue IDanielInteractionPose.ViewmodelCue => IsLocked ? DanielCue.KeyTurn : DanielCue.DoorOpen;
+        Transform IDanielInteractionPose.ViewmodelAnchor => IsLocked ? keyGrip ? keyGrip : keyway : null;
+
+        public override void InteractFrom(Vector3 opener)
+        {
+            if (!RequiresHold)
+            {
+                base.InteractFrom(opener);
+                return;
+            }
+            if (!turning && !CanStartKeyTurn)
+            {
+                base.InteractFrom(opener);
+                return;
+            }
+            if (!turning)
+            {
+                turning = true;
+                visibleKey.gameObject.SetActive(true);
+            }
+            insertion += Time.deltaTime;
+            float progress = Mathf.Clamp01(insertion / unlockSeconds);
+            visibleKey.localPosition = keyRestPosition + Vector3.back * (.045f * Mathf.Clamp01(1 - progress * 2f));
+            visibleKey.localRotation = keyRest * Quaternion.Euler(0, 0, 80f * Mathf.Clamp01(progress * 2f - 1));
+            if (progress < 1f) return;
+            base.InteractFrom(opener);
+            StopVisual();
+        }
+
+        void StopVisual()
+        {
+            insertion = 0;
+            turning = false;
+            if (!visibleKey) return;
+            visibleKey.localPosition = keyRestPosition;
+            visibleKey.localRotation = keyRest;
+            visibleKey.gameObject.SetActive(false);
+        }
+
+        public override void StopInteract()
+        {
+            StopVisual();
+            base.StopInteract();
+        }
+
         protected override bool StartsLocked => true;
         protected override string UnlockSignal => "crane-room-unlocked";
 
@@ -13,6 +68,12 @@ namespace TheLightHouse
             if (string.IsNullOrEmpty(keyId)) keyId = "CraneRoomKey";
             if (string.IsNullOrEmpty(keyName)) keyName = "Crane's room key";
             base.Awake();
+            if (visibleKey)
+            {
+                keyGrip = visibleKey.Find("Key bow");
+                keyRest = visibleKey.localRotation;
+                keyRestPosition = visibleKey.localPosition;
+            }
         }
     }
 }

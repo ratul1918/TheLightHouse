@@ -8,8 +8,9 @@ import java.time.Instant;
 @Table(name = "saves")
 public class Save {
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY) private Long id;
-    @OneToOne(optional = false, fetch = FetchType.LAZY) @JoinColumn(name = "player_id", nullable = false, unique = true)
+    @ManyToOne(optional = false, fetch = FetchType.LAZY) @JoinColumn(name = "player_id", nullable = false)
     private Player player;
+    @Column(name = "slot_index", nullable = false) private int slotIndex;
     @Column(nullable = false, length = 128) private String act;
     @Column(nullable = false, length = 128) private String checkpoint;
     @Column(name = "items_json", nullable = false, columnDefinition = "TEXT") private String itemsJson;
@@ -19,7 +20,8 @@ public class Save {
     @Column(nullable = false) private int version;
     @Column(name = "updated_at", nullable = false) private Instant updatedAt;
     protected Save() {}
-    public Save(Player player, SaveRequest request) { this.player=player; update(request, 1); }
+    public Save(Player player, int slotIndex, SaveRequest request) { this.player=player; this.slotIndex=slotIndex; update(request, 1); }
+    public int getSlotIndex(){return slotIndex;}
     public void update(SaveRequest request, int nextVersion) {
         act=request.act(); checkpoint=request.checkpoint(); itemsJson=request.itemsJson(); pagesJson=request.pagesJson();
         flagsJson=request.flagsJson(); optionsJson=request.optionsJson(); version=nextVersion; updatedAt=Instant.now();

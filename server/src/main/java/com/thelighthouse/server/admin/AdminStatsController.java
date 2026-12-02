@@ -16,7 +16,7 @@ public class AdminStatsController {
     private final RunRepository runs;
     private final String devToken;
 
-    public AdminStatsController(MeterRegistry meters, RunRepository runs, @Value("${app.admin.dev-token:dev-admin-token}") String devToken) {
+    public AdminStatsController(MeterRegistry meters, RunRepository runs, @Value("${app.admin.dev-token:}") String devToken) {
         this.meters = meters; this.runs = runs; this.devToken = devToken;
     }
 
@@ -24,7 +24,8 @@ public class AdminStatsController {
     public Map<String, Object> stats(@RequestHeader(value = "Authorization", required = false) String authorization) {
         boolean admin = SecurityContextHolder.getContext().getAuthentication().getAuthorities().stream()
                 .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
-        if (!admin && (authorization == null || !authorization.equals("Bearer " + devToken)))
+        if (!admin && (devToken.isBlank() || authorization == null || !java.security.MessageDigest.isEqual(
+                authorization.getBytes(java.nio.charset.StandardCharsets.UTF_8), ("Bearer " + devToken).getBytes(java.nio.charset.StandardCharsets.UTF_8))))
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Admin access required");
         Map<String, Object> result = new LinkedHashMap<>();
         result.put("activeSessions", gauge("lighthouse.sessions.active"));
@@ -33,6 +34,10 @@ public class AdminStatsController {
         result.put("tickP95Seconds", percentile("lighthouse.world.tick.duration", 0.95));
         result.put("outboundQueueDepth", gauge("lighthouse.websocket.outbound.queue.depth"));
         result.put("droppedMessages", count("lighthouse.websocket.dropped.messages"));
+        result.put("telemetryWorkersActive", gauge("lighthouse.telemetry.workers.active"));
+        result.put("telemetryAccepted", count("lighthouse.telemetry.accepted"));
+        result.put("telemetryPersisted", count("lighthouse.telemetry.persisted"));
+        result.put("telemetryFailed", count("lighthouse.telemetry.failed"));
         result.put("telemetryQueueDepth", gauge("lighthouse.telemetry.queue.depth"));
         result.put("droppedEvents", count("lighthouse.telemetry.dropped.events"));
         result.put("dbBatchWriteP95Seconds", percentile("lighthouse.telemetry.db.batch.write", 0.95));

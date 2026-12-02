@@ -19,7 +19,7 @@ the slice easier. Slam interval/lure radius tune Crane's help. Dawn duration tun
 
 ## Full flow
 
-`TheLightHouse/Build Full Game Scenes` creates MainMenu and rebuilds Acts 1–5, then writes their order to Build
+`TheLightHouse/Rebuild Campaign Scenes` creates MainMenu and rebuilds Acts 1–5, then writes their order to Build
 Settings. MainMenu's ActFlowController changes scene at each terminal act beat and its persistent SaveSystem
 restores IDs/checkpoints/options. F1 opens the persistent debug menu in Editor/development builds.
 

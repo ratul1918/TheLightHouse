@@ -54,6 +54,10 @@ namespace TheLightHouse
         public bool InteractionBlocked => hidden || LookLocked || Time.timeScale == 0f;
         public float Speed { get; private set; }
         public bool Grounded { get; private set; }
+        internal bool IsSprinting => sprinting;
+        internal bool IsCrouching => crouching;
+        internal bool IsHidden => hidden;
+        internal float VerticalSpeed => verticalVelocity;
         public PlayerStamina Stamina => stamina;
         public FootstepSurface Surface => surface;
         public PlayerMovementSettings Settings => settings;
@@ -72,6 +76,7 @@ namespace TheLightHouse
         public bool InvertY => invertY;
         public FirstPersonArms Arms => arms;
         public FlashlightController Flashlight => flashlight;
+        internal InputAction FlashlightInput => inputActions?.FindActionMap(actionMapName)?.FindAction("Flashlight");
         public FPVFlashlightHandsController FpvHands => GetComponentInChildren<FPVFlashlightHandsController>();
         public void ApplyOptions(float sensitivityMultiplier,bool disableBobAndFov,bool invert=false)
         {
@@ -94,6 +99,9 @@ namespace TheLightHouse
             horizontalVelocity = Vector3.zero;
             lastJumpTime = float.NegativeInfinity;
         }
+
+        internal bool AllowsInventoryAction(JournalUI journal) => journal && journal.IsOpen &&
+            !hidden && !lookLocked && controlLocks.AllowsInventoryAction(journal);
 
         public void UnlockControls(Behaviour owner) => controlLocks.Release(owner);
 
@@ -204,6 +212,13 @@ namespace TheLightHouse
             GameEvents.PlayerHidden += Hidden;
             GameEvents.GameStateChanged += ResetTransientLocks;
             EnableActions();
+            Cursor.lockState = CursorLockMode.Locked;
+            Cursor.visible = false;
+        }
+
+        private void OnApplicationFocus(bool hasFocus)
+        {
+            if (!hasFocus || InteractionBlocked || !MovementEnabled) return;
             Cursor.lockState = CursorLockMode.Locked;
             Cursor.visible = false;
         }

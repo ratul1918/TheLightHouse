@@ -2382,11 +2382,6 @@ namespace TheLightHouse.Editor
             photoQuad.GetComponent<Renderer>().sharedMaterial = matPhoto;
             Object.DestroyImmediate(photoQuad.GetComponent<Collider>());
 
-            if (!photoFrame.GetComponent<TheLightHouse.FamilyPhoto>())
-            {
-                photoFrame.AddComponent<TheLightHouse.FamilyPhoto>();
-            }
-
             // 5. Heavy Morse Telegraph Key (Positioned in front of photograph near desk edge)
             Vector3 morsePos = deskPos + new Vector3(0.30f, 0.885f, -0.32f);
             var morseBase = GameObject.CreatePrimitive(PrimitiveType.Cube);

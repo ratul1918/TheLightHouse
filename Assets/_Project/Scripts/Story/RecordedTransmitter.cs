@@ -3,29 +3,54 @@ using UnityEngine;
 namespace TheLightHouse
 {
     [RequireComponent(typeof(AudioSource))]
-    public sealed class RecordedTransmitter : MonoBehaviour, IInteractable
+    public sealed class RecordedTransmitter : MonoBehaviour, IInteractable, IPhysicalControls
     {
         [SerializeField] private Voice.VoiceLine martaVoiceLine;
         [SerializeField] private AudioClip loopingGreeting;
         [SerializeField, Min(0f)] private float subtitleDistance = 5f;
         [SerializeField] private float repeatInterval = 6f;
         [SerializeField] private float radioNoise = 7f;
+        [SerializeField, Min(0f)] private float speakerOffset = .16f;
 
+        [SerializeField] HiddenCellarRoom access;
+        [SerializeField] Renderer playbackIndicator;
         private bool revealed;
+        private bool powered = true;
+        private bool playing = true;
+        private MaterialPropertyBlock indicator;
+        public bool HasDiscovered => revealed;
+        public bool IsPlaying => powered && playing;
+        bool Accessible => !access || access.IsRevealed;
         private float nextRepeat;
         private DialogueLine greeting;
         private Transform player;
 
         public Voice.VoiceLine MartaVoiceLine => martaVoiceLine;
-        public string Prompt => revealed ? "The recorder is stopped" : "Stop the recorder";
+        public string Prompt => Describe(2);
         public bool RequiresHold => false;
 
         private void Awake()
         {
+            var bank = transform.Find("Recorder switch bank");
+            FaceControlsTowardEntrance(bank);
             var source = GetComponent<AudioSource>();
+            source.playOnAwake = false;
+            if (bank)
+            {
+                var speaker = new GameObject("Tape speaker").transform;
+                speaker.SetParent(bank, false);
+                speaker.position = bank.position + bank.forward * speakerOffset;
+                source = speaker.gameObject.AddComponent<AudioSource>();
+                source.priority = 18;
+            }
             var library = Voice.VoiceDatabase.LoadRuntime();
             if (!martaVoiceLine && library) martaVoiceLine = library.GetLine("A4_MARTA_REVEAL_001");
             if (martaVoiceLine && martaVoiceLine.Clip) loopingGreeting = martaVoiceLine.Clip;
+            if (martaVoiceLine && martaVoiceLine.LineId == "A1_MARTA_001")
+            {
+                var tape = Resources.Load<AudioClip>("Audio/A1_MARTA_001_Tape");
+                if (tape) loopingGreeting = tape;
+            }
             greeting = new DialogueLine("Marta (recording)", martaVoiceLine ? martaVoiceLine.Text : "Daniel Hale. You made good time.")
             {
                 clip = loopingGreeting,
@@ -37,35 +62,110 @@ namespace TheLightHouse
             SpatialAudio.Route(source, "Radio", "World");
         }
 
+        void FaceControlsTowardEntrance(Transform bank)
+        {
+            if (!access || !bank) return;
+
+            Vector3 facing = Vector3.ProjectOnPlane(bank.forward, Vector3.up).normalized;
+            Vector3 entrance = access.transform.position - transform.position;
+            if (Vector3.Dot(facing, entrance) >= 0f) return;
+
+            Vector3 offset = bank.position - transform.position;
+            bank.SetPositionAndRotation(bank.position - 2f * Vector3.Project(offset, facing),
+                Quaternion.AngleAxis(180f, Vector3.up) * bank.rotation);
+        }
+
+        internal void RestoreStopped()
+        {
+            revealed = true;
+            playing = false;
+            UpdatePlayback();
+        }
+
+        public string Describe(int control) => !Accessible ? null : control switch
+        {
+            0 => powered ? "Power off recorder" : "Power on recorder",
+            1 => !powered ? "Playback · power is off" : IsPlaying ? "Tape playing" : "Play Marta's recording",
+            _ => IsPlaying ? "Stop the recorder" : "The recorder is stopped"
+        };
+
+        public DanielCue Pose(int control) => control == 0 ? DanielCue.SwitchToggle : DanielCue.ButtonPress;
+
+        public void Operate(int control)
+        {
+            if (!Accessible) return;
+            if (control == 0)
+            {
+                GameEvents.RaiseAudioCue(new("device.tape.button", transform.position, .52f));
+                if (powered && IsPlaying) StopTape();
+                powered = !powered;
+                UpdatePlayback();
+            }
+            else if (control == 1 && powered && !playing)
+            {
+                GameEvents.RaiseAudioCue(new("device.tape.button", transform.position, .46f, 1.03f));
+                playing = true;
+                nextRepeat = 0;
+                UpdatePlayback();
+            }
+            else if (control == 2 && IsPlaying)
+            {
+                GameEvents.RaiseAudioCue(new("device.tape.button", transform.position, .54f, .91f));
+                StopTape();
+            }
+        }
+
+        void UpdatePlayback()
+        {
+            if (SpatialAudio.Instance)
+            {
+                bool audible = Accessible && IsPlaying;
+                SpatialAudio.Instance.Loop("device.reels", this, transform.position, audible ? .35f : 0);
+                SpatialAudio.Instance.Loop("device.hiss", this, transform.position, audible ? .175f : 0);
+            }
+            if (playbackIndicator)
+            {
+                indicator ??= new MaterialPropertyBlock();
+                playbackIndicator.GetPropertyBlock(indicator);
+                indicator.SetColor("_BaseColor", IsPlaying ? new Color(.27f, .8f, .3f) : new Color(.16f, .065f, .048f));
+                playbackIndicator.SetPropertyBlock(indicator);
+            }
+        }
+
+        void OnDisable()
+        {
+            playing = false;
+            UpdatePlayback();
+            if (SubtitleUI.Instance && greeting != null) SubtitleUI.Instance.Skip(greeting);
+        }
+
         private void Start()
         {
             var controller = FindAnyObjectByType<FirstPersonController>();
             if (controller) player = controller.transform;
-            if (!SpatialAudio.Instance) return;
-            SpatialAudio.Instance.Loop("device.reels", this, transform.position, .35f);
-            SpatialAudio.Instance.Loop("device.hiss", this, transform.position, .175f);
+            UpdatePlayback();
         }
 
         private void Update()
         {
-            if (revealed || Time.time < nextRepeat) return;
+            if (!IsPlaying || Time.time < nextRepeat) return;
             nextRepeat = Time.time + repeatInterval;
-            if (player && (player.position - transform.position).sqrMagnitude <= subtitleDistance * subtitleDistance &&
+            UpdatePlayback();
+            if (Accessible && player && (player.position - transform.position).sqrMagnitude <= subtitleDistance * subtitleDistance &&
                 (!SubtitleUI.Instance || !SubtitleUI.Instance.IsPending(greeting)))
                 GameEvents.RequestDialogue(greeting);
             GameEvents.RaiseNoiseEmitted(new(transform.position, radioNoise, gameObject));
         }
 
-        public void Interact()
+        public void Interact() => Operate(2);
+
+        void StopTape()
         {
+            playing = false;
+            if (SubtitleUI.Instance) SubtitleUI.Instance.Skip(greeting);
+            UpdatePlayback();
             if (revealed) return;
             revealed = true;
-            if (SubtitleUI.Instance) SubtitleUI.Instance.Skip(greeting);
-            if (SpatialAudio.Instance)
-            {
-                SpatialAudio.Instance.Loop("device.reels", this, transform.position, 0f);
-                SpatialAudio.Instance.Loop("device.hiss", this, transform.position, 0f);
-            }
             GameEvents.RequestDialogue(new("Daniel", "The exact same line. It was recorded."));
             GameEvents.RaiseStorySignal("marta-recording");
             GameEvents.RaiseObjectiveChanged("Read the harbor ledger");

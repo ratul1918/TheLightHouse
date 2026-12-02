@@ -14,11 +14,11 @@ namespace TheLightHouse.Editor
         {
             Directory.CreateDirectory(ProfileRoot);
 
-            SetupProfile("Volume_Dusk", 0.10f, 10f, -10f, new Color(0.92f, 0.95f, 0.98f), -5f, -2f, 0.90f, 0.25f, 0.22f, 0.08f);
-            SetupProfile("Volume_Night", -0.15f, 12f, -14f, new Color(0.88f, 0.93f, 0.98f), -10f, -3f, 0.88f, 0.28f, 0.26f, 0.09f);
-            SetupProfile("Volume_Storm", -0.25f, 14f, -16f, new Color(0.86f, 0.92f, 0.96f), -12f, -4f, 0.88f, 0.30f, 0.28f, 0.10f);
-            SetupProfile("Volume_Finale", -0.30f, 15f, -18f, new Color(0.84f, 0.90f, 0.96f), -14f, -4f, 0.85f, 0.32f, 0.30f, 0.10f);
-            SetupProfile("Volume_Dawn", 0.15f, 10f, -8f, new Color(0.96f, 0.96f, 0.98f), -3f, -1f, 0.90f, 0.22f, 0.18f, 0.07f);
+            SetupProfile("Volume_Dusk", 0.12f, 8f, -6f, new Color(0.92f, 0.95f, 0.98f), -5f, -2f, 0.90f, 0.25f, 0.18f, 0.055f);
+            SetupProfile("Volume_Night", -0.02f, 9f, -12f, new Color(0.88f, 0.93f, 0.98f), -10f, -3f, 0.88f, 0.28f, 0.21f, 0.065f);
+            SetupProfile("Volume_Storm", -0.08f, 11f, -14f, new Color(0.86f, 0.92f, 0.96f), -12f, -4f, 0.88f, 0.30f, 0.22f, 0.065f);
+            SetupProfile("Volume_Finale", -0.11f, 10f, -15f, new Color(0.84f, 0.90f, 0.96f), -14f, -4f, 0.85f, 0.32f, 0.24f, 0.075f);
+            SetupProfile("Volume_Dawn", 0.2f, 8f, -5f, new Color(0.96f, 0.96f, 0.98f), -3f, -1f, 0.90f, 0.22f, 0.15f, 0.055f);
 
             AssignProfilesToOpenScene();
 

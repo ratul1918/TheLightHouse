@@ -4,9 +4,9 @@ services:
     environment:
       POSTGRES_DB: lighthouse
       POSTGRES_USER: lighthouse
-      POSTGRES_PASSWORD: lighthouse
+      POSTGRES_PASSWORD: ${DATABASE_PASSWORD:?Set DATABASE_PASSWORD}
     ports:
-      - "5433:5432"
+      - "127.0.0.1:5433:5432"
     volumes:
       - lighthouse-postgres:/var/lib/postgresql/data
     healthcheck:

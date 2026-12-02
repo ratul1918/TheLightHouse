@@ -1,5 +1,7 @@
 # REST endpoints
 
+The [current API reference](backend/API_REFERENCE.md) covers slot revisions, account lookup and logout, history, and the telemetry queue added during backend finalization.
+
 The default base URL is `http://localhost:8080`. JSON responses use Jackson's
 normal field names. Protected endpoints use an HTTP `Authorization` bearer JWT.
 

@@ -22,7 +22,7 @@ namespace TheLightHouse
         Transform listener, courtyardDoor;
         Vector2 response;
         public string Room { get; private set; } = "outdoors";
-        public bool Indoors => Room != "outdoors" && Room != "courtyard";
+        public bool Indoors => Room is not ("outdoors" or "courtyard" or "dock" or "cliff-path" or "shoreline");
         public bool Safe => Room is "keeper-room" or "hidden-room" or "bedroom-library";
         public Vector3 Anchor { get; private set; }
 

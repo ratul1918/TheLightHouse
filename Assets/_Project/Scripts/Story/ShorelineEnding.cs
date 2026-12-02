@@ -1,5 +1,6 @@
 using System.Collections;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 namespace TheLightHouse
 {
@@ -16,6 +17,11 @@ namespace TheLightHouse
 
         private bool available;
         private bool played;
+        [SerializeField, Range(.1f,.8f)] float kneelPortion = .40f;
+        internal bool IsPresenting { get; private set; }
+
+        static bool SkipRequested() => Keyboard.current?.escapeKey.wasPressedThisFrame == true ||
+            Gamepad.current?.startButton.wasPressedThisFrame == true;
 
         private void Awake()
         {
@@ -43,6 +49,7 @@ namespace TheLightHouse
         private void OnDisable()
         {
             GameEvents.StoryBeatTriggered -= Beat;
+            IsPresenting = false;
             ReleaseControls();
         }
 
@@ -58,7 +65,9 @@ namespace TheLightHouse
             if (e.Id == "A5-B04") available = true;
         }
 
-        private void OnTriggerEnter(Collider other)
+        internal void RestoreAvailability() => available = true;
+
+        private void OnTriggerStay(Collider other)
         {
             if (available && !played && other.GetComponent<FirstPersonController>())
             {
@@ -68,15 +77,17 @@ namespace TheLightHouse
 
         private IEnumerator Sequence()
         {
-            played = true;
+            played = IsPresenting = true;
             if (player)
             {
                 player.LockControls(this, timed: true);
                 player.SetPeekLimits(settings ? settings.shorelineLookYaw : 30f, settings ? settings.shorelineLookPitch : 15f);
             }
 
-            GameEvents.RequestDialogue(new("Daniel", "You kept me from the water."));
-            GameEvents.RequestDialogue(new("Thomas Crane", "(Crane hums, steady now)") { voiceEmitter = craneAudioSource });
+            var daniel = new DialogueLine("Daniel", "You kept me from the water.");
+            var hum = new DialogueLine("Thomas Crane", "(Crane hums, steady now)") { voiceEmitter = craneAudioSource };
+            GameEvents.RequestDialogue(daniel);
+            GameEvents.RequestDialogue(hum);
 
             AudioClip clipToPlay = (lullaby && lullaby.finalLineClip) ? lullaby.finalLineClip : farewellClip;
             string speechText = (lullaby && !string.IsNullOrEmpty(lullaby.finalLine)) ? lullaby.finalLine : "Time for us to leave her...";
@@ -89,22 +100,36 @@ namespace TheLightHouse
             };
             GameEvents.RequestDialogue(farewellLine);
 
+            if (crane) GameEvents.RaiseCraneAnimationRequested(crane, CraneAnimationCue.Farewell);
             Vector3 start = crane ? crane.position : Vector3.zero;
             float duration = settings ? settings.shorelineSequenceDuration : 9f;
             float t = 0;
 
-            while (t < duration)
+            bool skipped = false;
+            while (t < duration && !(skipped = SkipRequested()))
             {
                 t += Time.deltaTime;
                 float p = t / duration;
-                if (waterPose && crane) crane.position = Vector3.Lerp(start, waterPose.position, p);
+                float sink = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(kneelPortion, 1f, p));
+                if (waterPose && crane) crane.position = Vector3.Lerp(start, waterPose.position, sink);
                 if (beam) beam.Rotate(Vector3.up, (settings ? settings.finalBeamSweepDegrees : 360f) * Time.deltaTime / duration);
                 yield return null;
             }
 
-            while (SubtitleUI.Instance && SubtitleUI.Instance.IsPending(farewellLine)) yield return null;
-
+            while (!skipped && SubtitleUI.Instance && SubtitleUI.Instance.IsPending(farewellLine))
+            {
+                skipped = SkipRequested();
+                yield return null;
+            }
+            if (skipped && SubtitleUI.Instance)
+            {
+                SubtitleUI.Instance.Skip(daniel);
+                SubtitleUI.Instance.Skip(hum);
+                SubtitleUI.Instance.Skip(farewellLine);
+            }
+            if (waterPose && crane) crane.position = waterPose.position;
             if (crane) crane.gameObject.SetActive(false);
+            IsPresenting = false;
             ReleaseControls();
             GameEvents.RaiseStorySignal("last-line");
         }

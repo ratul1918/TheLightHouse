@@ -8,5 +8,5 @@ import org.springframework.web.socket.config.annotation.*;
 public class WebSocketConfig implements WebSocketConfigurer {
     private final GameWebSocketHandler handler;
     public WebSocketConfig(GameWebSocketHandler handler){this.handler=handler;}
-    @Override public void registerWebSocketHandlers(WebSocketHandlerRegistry registry){registry.addHandler(handler,"/ws").setAllowedOrigins("*");}
+    @Override public void registerWebSocketHandlers(WebSocketHandlerRegistry registry){registry.addHandler(handler,"/ws");}
 }

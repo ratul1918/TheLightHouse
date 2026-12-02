@@ -29,11 +29,11 @@ namespace TheLightHouse
             AudioListener.volume = mixer ? 1f : Mathf.Clamp01(master);
             if (!mixer) return;
             float Db(float volume) => volume > 0f ? Mathf.Log10(Mathf.Clamp(volume, .0001f, 1f)) * 20f : -80f;
-            float Ducked(float volume) => Mathf.Max(-80f, Db(volume) + DuckingDb);
+            float Ducked(float volume) => Mathf.Max(-80f, Db(volume) + DuckingDb - (options.nightListening ? 3f : 0f));
             mixer.SetFloat("MasterVolume", Db(master));
             mixer.SetFloat("VoiceVolume", Db(Mathf.Min(options.voiceVolume, options.dialogueVolume)));
             mixer.SetFloat("RadioVolume", Db(options.radioVolume));
-            mixer.SetFloat("SfxVolume", Ducked(options.sfxVolume));
+            mixer.SetFloat("SfxVolume", Db(options.sfxVolume));
             mixer.SetFloat("AmbienceVolume", Ducked(options.ambienceVolume));
             mixer.SetFloat("MusicVolume", Ducked(options.musicVolume));
             mixer.SetFloat("UIVolume", Db(options.uiVolume));
@@ -49,6 +49,7 @@ namespace TheLightHouse
             Instance = this;
             DontDestroyOnLoad(gameObject);
             LoadFromPrefs();
+            DisplayOptions.RestoreSaved();
             ApplyAll(currentOptions);
         }
 
@@ -97,17 +98,24 @@ namespace TheLightHouse
             ApplyAudio(options, gameAudioMixer);
 
             // Display & Graphics
-            if (options.qualityPreset >= 0 && options.qualityPreset < QualitySettings.names.Length)
+            string preset = options.qualityPreset switch
             {
-                QualitySettings.SetQualityLevel(options.qualityPreset, true);
-            }
+                0 => "Low",
+                1 => "Mac",
+                2 => "PC",
+                _ => null
+            };
+            int quality = Array.IndexOf(QualitySettings.names, preset);
+            if (quality >= 0 && QualitySettings.GetQualityLevel() != quality)
+                QualitySettings.SetQualityLevel(quality, true);
 
             QualitySettings.vSyncCount = options.vSync ? 1 : 0;
             Application.targetFrameRate = options.frameRateLimit > 0 ? options.frameRateLimit : -1;
 
             if (GraphicsSettings.currentRenderPipeline is UniversalRenderPipelineAsset urp)
             {
-                urp.renderScale = Mathf.Clamp(options.renderScale, 0.7f, 1.0f);
+                float maximumScale = preset == "Low" && quality >= 0 ? .75f : 1f;
+                urp.renderScale = Mathf.Clamp(options.renderScale, .7f, maximumScale);
             }
 
             var activeScene = SceneManager.GetActiveScene();
@@ -123,7 +131,7 @@ namespace TheLightHouse
                 camera.fieldOfView = options.fov;
             }
 
-            if (!titleScreen)
+            if (!titleScreen && !FindAnyObjectByType<AtmosphereController>())
                 RenderSettings.ambientLight = Color.white * Mathf.Clamp(options.brightness, 0.2f, 2.0f);
 
             // Player / Camera options

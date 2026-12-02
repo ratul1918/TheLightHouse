@@ -109,7 +109,8 @@ Automated validation suite executed via `TheLightHouse.EditorTests.SettingsContr
 [PASS] Music AudioMixer Exposed Parameter Parameter 'MusicVolume' verified on GameAudioMixer
 [PASS] VSync Setting Applied vSyncCount=1
 [PASS] Frame Rate Limit Applied targetFrameRate=60
-[PASS] Render Scale Applied to URP renderScale=0.85
+[PASS] Low preset caps URP render scale renderScale=0.75
+[PASS] Mac preset applies requested URP render scale renderScale=0.85
 [PASS] Camera Field of View Applied FOV=75
 [PASS] Mouse Sensitivity Applied to Controller lookSensitivityMultiplier=1.75
 [PASS] Invert Y Applied to Controller invertY=True

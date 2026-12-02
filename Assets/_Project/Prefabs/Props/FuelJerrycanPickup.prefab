@@ -1,0 +1,139 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &8612871867386731568
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 3467757289678554}
+  - component: {fileID: 7397618763211863275}
+  - component: {fileID: 5143219294176137586}
+  m_Layer: 0
+  m_Name: FuelJerrycanPickup
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &3467757289678554
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8612871867386731568}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 7590620521441652015}
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &7397618763211863275
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8612871867386731568}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2229f0669ee744b4bafd1645dcc5b135, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TheLightHouse.FuelCan
+  itemId: FuelCan
+  prompt: Take fuel can
+  carryGrip: {fileID: 6635841953273286099}
+--- !u!65 &5143219294176137586
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8612871867386731568}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.42, y: 0.47, z: 0.2}
+  m_Center: {x: 0, y: 0.235, z: 0}
+--- !u!1001 &844909864212702934
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 3467757289678554}
+    m_Modifications:
+    - target: {fileID: 5955477150118848765, guid: 525b99e6ea18147c6921a6ec5c3ef36d, type: 3}
+      propertyPath: m_Name
+      value: FuelJerrycan
+      objectReference: {fileID: 0}
+    - target: {fileID: 7128903739633486841, guid: 525b99e6ea18147c6921a6ec5c3ef36d, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7128903739633486841, guid: 525b99e6ea18147c6921a6ec5c3ef36d, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7128903739633486841, guid: 525b99e6ea18147c6921a6ec5c3ef36d, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7128903739633486841, guid: 525b99e6ea18147c6921a6ec5c3ef36d, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7128903739633486841, guid: 525b99e6ea18147c6921a6ec5c3ef36d, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7128903739633486841, guid: 525b99e6ea18147c6921a6ec5c3ef36d, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7128903739633486841, guid: 525b99e6ea18147c6921a6ec5c3ef36d, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7128903739633486841, guid: 525b99e6ea18147c6921a6ec5c3ef36d, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7128903739633486841, guid: 525b99e6ea18147c6921a6ec5c3ef36d, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7128903739633486841, guid: 525b99e6ea18147c6921a6ec5c3ef36d, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 525b99e6ea18147c6921a6ec5c3ef36d, type: 3}
+--- !u!4 &6635841953273286099 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 6318134741965089541, guid: 525b99e6ea18147c6921a6ec5c3ef36d, type: 3}
+  m_PrefabInstance: {fileID: 844909864212702934}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &7590620521441652015 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 7128903739633486841, guid: 525b99e6ea18147c6921a6ec5c3ef36d, type: 3}
+  m_PrefabInstance: {fileID: 844909864212702934}
+  m_PrefabAsset: {fileID: 0}

@@ -46,7 +46,11 @@ namespace TheLightHouse
                 source = voiceoverSource2D;
             }
 
-            source.PlayOneShot(clip);
+            bool transmitted = recording && recording.AudioType is VoiceAudioType.Radio or VoiceAudioType.Tape ||
+                line.speaker is "Marta" or "Marta (recording)" or "Harbor Board Recording";
+            var options = GameSettingsManager.ActiveAudioOptions;
+            float gain = transmitted ? Mathf.Clamp01(Mathf.Min(options.voiceVolume, options.dialogueVolume)) : 1f;
+            source.PlayOneShot(clip, gain);
             FadeDuck(duckingDb, duckAttackSeconds);
             return source;
         }

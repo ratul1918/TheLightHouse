@@ -46,7 +46,7 @@ namespace TheLightHouse
         public string Prompt => IsLocked ? (string.IsNullOrEmpty(Key) ? "Locked" :
             $"Needs key ({(string.IsNullOrEmpty(keyName) ? config && !string.IsNullOrEmpty(config.keyName) ? config.keyName : Key : keyName)})") :
             open ? "Close door" : "Open door";
-        public bool RequiresHold => false;
+        public virtual bool RequiresHold => false;
         public bool IsLocked => locked || ActTwoKnocking;
         public bool IsOpen => open;
         public string DoorId => doorId;
@@ -160,7 +160,7 @@ namespace TheLightHouse
             InteractFrom(player ? player.transform.position : transform.position - transform.forward);
         }
 
-        public void InteractFrom(Vector3 opener)
+        public virtual void InteractFrom(Vector3 opener)
         {
             Initialize();
             if (held) return;
@@ -266,7 +266,7 @@ namespace TheLightHouse
             GameEvents.RaiseAudioCue(new(cue, transform.position, cue == "door.slam" ? 1f : .7f));
         }
 
-        public void StopInteract() => held = false;
+        public virtual void StopInteract() => held = false;
 
         public void SlamForce()
         {

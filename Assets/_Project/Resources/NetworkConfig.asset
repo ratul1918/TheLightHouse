@@ -16,9 +16,6 @@ MonoBehaviour:
   offlineFallback: 1
   baseUrl: http://localhost:8080
   webSocketUrl: ws://localhost:8080/ws
-  devUsername: daniel
-  devPassword: lighthouse-dev
-  autoRegisterDevUser: 1
   reconnectInitialSeconds: 1
   reconnectMaximumSeconds: 15
   pingIntervalSeconds: 10

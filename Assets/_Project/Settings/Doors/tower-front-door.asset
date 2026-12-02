@@ -20,8 +20,8 @@ MonoBehaviour:
   swingAwayFromOpener: 1
   reverseSwing: 0
   locked: 0
-  keyId: 
-  keyName: 
+  keyId: CraneRoomKey
+  keyName: Crane's room key
   openLoudness: 5
   closeLoudness: 5
   slamLoudness: 28

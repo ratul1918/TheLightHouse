@@ -11,6 +11,9 @@ namespace TheLightHouse
         [SerializeField] LODGroup lodGroup;
         [SerializeField] Renderer fullDetailRenderer;
         [SerializeField] Renderer silhouetteRenderer;
+        [SerializeField] ShallowsPresentation presentation;
+        [SerializeField] Renderer placeholder;
+        bool presentationAllowed;
         readonly RaycastHit[] sightHits = new RaycastHit[12];
         int step;
         bool everSeen;
@@ -18,9 +21,28 @@ namespace TheLightHouse
         public bool HasBeenSeen=>everSeen;
         public Vector3 ShorePosition => path != null && path.Length > 0 ? path[0] : transform.position;
         public bool AtDoor=>path!=null&&step>=path.Length-1;
-        void Awake(){if(!lodGroup)lodGroup=GetComponent<LODGroup>();if(!fullDetailRenderer)fullDetailRenderer=GetComponentInChildren<Renderer>();}
+        void Awake()
+        {
+            if (!lodGroup) lodGroup = GetComponent<LODGroup>();
+            if (!fullDetailRenderer) fullDetailRenderer = GetComponentInChildren<Renderer>();
+            bool ready = presentation && presentation.Initialize(figureId);
+            if (placeholder) placeholder.enabled = !ready;
+            if (!ready) presentation = null;
+        }
+
+        internal void SetPresentationAllowed(bool allowed)
+        {
+            presentationAllowed = allowed;
+            RefreshPresentation();
+        }
+
+        private void RefreshPresentation()
+        {
+            if (presentation) presentation.SetAuthorized(presentationAllowed && !Seen);
+        }
         public void SetFullDetail(bool fullDetail)
         {
+            if (presentation) { presentation.SetFullDetail(fullDetail); return; }
             if(lodGroup){lodGroup.ForceLOD(fullDetail?0:1);return;}
             if(silhouetteRenderer){if(fullDetailRenderer)fullDetailRenderer.enabled=fullDetail;silhouetteRenderer.enabled=!fullDetail;}
         }
@@ -31,6 +53,7 @@ namespace TheLightHouse
                 GeometryUtility.TestPlanesAABB(GeometryUtility.CalculateFrustumPlanes(view),new Bounds(point,Vector3.one)) &&
                 !Obstructed(view.transform.position, delta);
             everSeen|=Seen;
+            RefreshPresentation();
         }
         private bool Obstructed(Vector3 eye, Vector3 delta)
         {
@@ -53,13 +76,30 @@ namespace TheLightHouse
         {
             if(Seen||path==null||path.Length==0||AtDoor)return false;
             Vector3 from=transform.position;step++;transform.position=path[step];
+            if (presentation) presentation.Step(transform.position - from, false);
             GameEvents.RaiseFigureAdvanced(new(figureId,from,transform.position,step));
             if(everSeen)GameEvents.RaiseStorySignal("figure-advanced");
             if(AtDoor)GameEvents.RaiseFigureAtDoor(this);
             return true;
         }
-        public void StepBack(){if(path==null||step<=0)return;step--;transform.position=path[step];}
-        public void Divert(Vector3 target,float distance){if(Seen)return;Vector3 flat=target-transform.position;flat.y=0;if(flat.sqrMagnitude>.01f)transform.position+=flat.normalized*Mathf.Min(distance,flat.magnitude);}
+        public void StepBack()
+        {
+            if (path == null || step <= 0) return;
+            Vector3 from = transform.position;
+            transform.position = path[--step];
+            if (presentation) presentation.Step(transform.position - from, true);
+        }
+
+        public void Divert(Vector3 target, float distance)
+        {
+            if (Seen) return;
+            Vector3 flat = target - transform.position;
+            flat.y = 0;
+            if (flat.sqrMagnitude <= .01f) return;
+            Vector3 offset = flat.normalized * Mathf.Min(distance, flat.magnitude);
+            transform.position += offset;
+            if (presentation) presentation.Step(offset, false);
+        }
         public void ReturnToWater(float duration,float sinkDepth)
         {
             StopAllCoroutines();StartCoroutine(ReturnRoutine(duration,sinkDepth));
@@ -67,8 +107,10 @@ namespace TheLightHouse
         IEnumerator ReturnRoutine(float duration,float sinkDepth)
         {
             Vector3 from=transform.position;Vector3 shore=path!=null&&path.Length>0?path[0]:from;float t=0;
+            if (presentation) presentation.BeginDawnRetreat(shore - from, duration);
             while(t<duration){t+=Time.deltaTime;transform.position=Vector3.Lerp(from,shore,t/duration);yield return null;}
             from=transform.position;t=0;
+            if (presentation) presentation.BeginSubmerge(duration * .5f);
             while(t<duration*.5f){t+=Time.deltaTime;transform.position=Vector3.Lerp(from,from+Vector3.down*sinkDepth,t/(duration*.5f));yield return null;}
             gameObject.SetActive(false);
         }

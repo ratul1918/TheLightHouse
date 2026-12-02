@@ -11,16 +11,25 @@ namespace TheLightHouse
         readonly HashSet<string> read = new();
         public IReadOnlyList<LogbookPage> Pages => pages;
         public bool HasRead(string id) => read.Contains(id);
+        internal bool CanRead(LogbookPage page) =>
+            page && (!page.lockedUntilPhoto || HasRead("crane-photo-unlock"));
+
+        void OnEnable() => GameEvents.StoryBeatTriggered += Beat;
+        void OnDisable() => GameEvents.StoryBeatTriggered -= Beat;
+        void Beat(StoryBeatTriggeredEvent e)
+        {
+            if (e.Id == "A4-B05") UnlockFinalEntry();
+        }
 
         public void CollectAndRead(LogbookPage page)
         {
-            if (!page || (page.lockedUntilPhoto && !HasRead("crane-photo-unlock"))) return;
-            if (!pages.Contains(page))
+            if (!CanRead(page)) return;
+            if (!read.Contains(page.id))
             {
                 pages.Add(page);
+                read.Add(page.id);
                 GameEvents.RaiseItemCollected(new ItemCollectedEvent(page.id));
             }
-            read.Add(page.id);
             GameEvents.RaisePageRead(new PageReadEvent(page.id, page.storyFlag));
             reader?.Show(page.title, page.body);
         }

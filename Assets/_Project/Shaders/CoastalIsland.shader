@@ -113,7 +113,9 @@ Shader "TheLightHouse/CoastalIsland"
                 float cliffFactor = saturate((_SlopeThreshold - slope) * _SlopeContrast);
 
                 // Altitude tide blend factor: wet shoreline sand vs upper soil
-                float tideDist = worldPos.y - _SeaLevel;
+                float tidalVariation = sin(worldPos.x * .70 + worldPos.z * .38) * .12
+                    + sin(worldPos.x * 1.21 - worldPos.z * 1.63) * .045;
+                float tideDist = worldPos.y - _SeaLevel + tidalVariation;
                 float wetShoreFactor = saturate(1.0 - (tideDist / max(0.01, _TideRange)));
                 wetShoreFactor = smoothstep(0.02, 0.98, wetShoreFactor);
 
@@ -158,7 +160,7 @@ Shader "TheLightHouse/CoastalIsland"
                 {
                     mudAlbedo = half4(0.38, 0.35, 0.32, 1.0);
                 }
-                mudAlbedo.rgb *= _MudColor.rgb * 4.2;
+                mudAlbedo.rgb *= _MudColor.rgb * 4.7;
 
                 half3 mudNormX = UnpackNormal(SAMPLE_TEXTURE2D(_MudNormal, sampler_MudNormal, mudUV_X));
                 half3 mudNormY = UnpackNormal(SAMPLE_TEXTURE2D(_MudNormal, sampler_MudNormal, mudUV_Y));
@@ -179,11 +181,14 @@ Shader "TheLightHouse/CoastalIsland"
                 half3 albedo = mudAlbedo.rgb;
 
                 // Darken & saturate cart path ruts with standing wet grit
-                half3 pathAlbedo = mudAlbedo.rgb * half3(0.55, 0.50, 0.44);
-                albedo = lerp(albedo, pathAlbedo, pathMask * 0.85);
+                float wornGravel = saturate(pathMask * 1.6 + rockAlbedo.r * 1.7 - .58);
+                half3 pathAlbedo = lerp(mudAlbedo.rgb * .88, rockAlbedo.rgb * half3(1.13, 1.06, .94), wornGravel * .74);
+                albedo = lerp(albedo, pathAlbedo * 1.18, pathMask * .88);
 
                 // Blend steep rock cliff faces
-                albedo = lerp(albedo, rockAlbedo.rgb, cliffFactor);
+                half exposure = smoothstep(.28, .64, rockDiffY.r + tidalVariation * .63);
+                half coastalScree = (1.0 - pathMask) * exposure * smoothstep(.06, .9, tideDist) * .45;
+                albedo = lerp(albedo, rockAlbedo.rgb, max(cliffFactor, coastalScree));
 
                 // Blend waterlogged shoreline sand and tidal silt near sea level
                 half3 wetSandAlbedo = _WetSandColor.rgb * (rockAlbedo.rgb * 0.65 + 0.35);
@@ -201,7 +206,7 @@ Shader "TheLightHouse/CoastalIsland"
                 // Cliff rock wetness
                 smoothness = lerp(smoothness, 0.35, cliffFactor);
                 // Heavy water pooling in cart ruts
-                smoothness = lerp(smoothness, 0.88, pathMask * 0.75);
+                smoothness = lerp(smoothness, .32 + .30 * _GlobalWetness, pathMask * .75);
                 // Shoreline tidal saturation: near 0.95 specular reflection
                 smoothness = lerp(smoothness, 0.94, wetShoreFactor);
                 smoothness = saturate(smoothness + effectiveWetness * _GlobalWetSmoothnessBoost + dampFactor * 0.35);

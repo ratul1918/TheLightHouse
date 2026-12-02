@@ -1,5 +1,4 @@
 using System;
-using System.IO;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -15,6 +14,7 @@ namespace TheLightHouse
         [SerializeField] private Text headerTitle;
 
         private bool isSaveMode;
+        int refreshGeneration;
 
         private void Awake()
         {
@@ -34,51 +34,60 @@ namespace TheLightHouse
 
         public void Close()
         {
+            refreshGeneration++;
             if (panel) panel.SetActive(false);
         }
 
         public void Refresh()
         {
             var saveSystem = FindAnyObjectByType<SaveSystem>();
-            if (!flow) flow = FindAnyObjectByType<ActFlowController>();
 
+            int generation = ++refreshGeneration;
+            var cloud = FindAnyObjectByType<CloudSaveClient>();
             for (int i = 0; i < 3; i++)
             {
                 int slot = i + 1;
-                string fileName = slot == 1 ? "thelighthouse-save.json" : $"thelighthouse-save-slot{slot}.json";
-                string fullPath = Path.Combine(Application.persistentDataPath, fileName);
-                bool exists = File.Exists(fullPath);
-
-                if (slotInfoTexts != null && i < slotInfoTexts.Length && slotInfoTexts[i] != null)
+                GameSaveData data = null;
+                bool valid = saveSystem && saveSystem.TryPreviewSlot(slot, out data);
+                bool exists = saveSystem && saveSystem.HasSlotSave(slot);
+                if (slotInfoTexts != null && i < slotInfoTexts.Length && slotInfoTexts[i])
                 {
-                    if (exists)
-                    {
-                        try
-                        {
-                            string json = File.ReadAllText(fullPath);
-                            var data = JsonUtility.FromJson<GameSaveData>(json);
-                            string date = !string.IsNullOrEmpty(data.updatedAt) && DateTime.TryParse(data.updatedAt, out var dt)
-                                ? dt.ToLocalTime().ToString("g")
-                                : "Unknown Date";
-                            slotInfoTexts[i].text = $"SLOT {slot}: {data.act.ToUpperInvariant()} — {data.checkpointId}\n<size=12>{date}</size>";
-                        }
-                        catch
-                        {
-                            slotInfoTexts[i].text = $"SLOT {slot}: Corrupted Save";
-                        }
-                    }
-                    else
-                    {
-                        slotInfoTexts[i].text = $"SLOT {slot}: — EMPTY —";
-                    }
+                    string date = valid && DateTime.TryParse(data.updatedAt, out var timestamp)
+                        ? $" · {timestamp.ToLocalTime():g}" : string.Empty;
+                    slotInfoTexts[i].text = valid
+                        ? $"SLOT {slot} · {data.act} · {data.checkpointId}\nLocal checkpoint{date}"
+                        : exists ? $"SLOT {slot} · Unreadable checkpoint" : $"SLOT {slot} · Empty";
                 }
 
                 if (slotButtons != null && i < slotButtons.Length && slotButtons[i] != null)
                 {
-                    slotButtons[i].interactable = isSaveMode || exists;
+                    slotButtons[i].interactable = isSaveMode || valid;
                     slotButtons[i].onClick.RemoveAllListeners();
-                    slotButtons[i].onClick.AddListener(() => OnSlotSelected(slot, exists));
+                    slotButtons[i].onClick.AddListener(() => OnSlotSelected(slot, valid));
                 }
+                if (isSaveMode || !cloud || string.IsNullOrEmpty(cloud.SessionToken)) continue;
+                int index = i;
+                cloud.GetSave(slot, (remote, error) =>
+                {
+                    if (generation != refreshGeneration || !panel || !panel.activeInHierarchy) return;
+                    if (remote == null)
+                    {
+                        if (error == "unavailable" && slotInfoTexts != null && index < slotInfoTexts.Length && slotInfoTexts[index])
+                            slotInfoTexts[index].text += "\nCloud unavailable";
+                        return;
+                    }
+                    if (slotInfoTexts != null && index < slotInfoTexts.Length && slotInfoTexts[index])
+                    {
+                        string cloudTime = DateTimeOffset.TryParse(remote.updatedAt, out var timestamp)
+                            ? $" · {timestamp.ToLocalTime():g}" : "";
+                        slotInfoTexts[index].text = (valid ? slotInfoTexts[index].text + "\n" : "") +
+                            $"Cloud · {remote.act} · {remote.checkpoint} · rev {remote.version}{cloudTime}";
+                    }
+                    if (slotButtons == null || index >= slotButtons.Length || !slotButtons[index]) return;
+                    slotButtons[index].interactable = true;
+                    slotButtons[index].onClick.RemoveAllListeners();
+                    slotButtons[index].onClick.AddListener(() => OnSlotSelected(slot, true));
+                });
             }
         }
 
@@ -89,8 +98,7 @@ namespace TheLightHouse
 
             if (isSaveMode)
             {
-                saveSystem.SetCurrentSlot(slot);
-                saveSystem.Save();
+                saveSystem.SaveToSlot(slot);
                 Refresh();
             }
             else
@@ -99,8 +107,12 @@ namespace TheLightHouse
                 {
                     saveSystem.SetCurrentSlot(slot);
                     Close();
-                    if (!flow) flow = FindAnyObjectByType<ActFlowController>();
-                    if (flow) flow.Continue();
+                    if (ActFlowController.Instance) flow = ActFlowController.Instance;
+                    if (flow)
+                    {
+                        var menu = FindAnyObjectByType<MainMenu>();
+                        flow.Continue(null, menu ? menu.ShowCloudConflict : null);
+                    }
                 }
             }
         }

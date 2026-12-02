@@ -121,7 +121,16 @@ namespace TheLightHouse.Editor
             {
                 string n = renderer.name;
                 if(n=="Beach"||n=="Sea Plane"){renderer.enabled=false;foreach(var c in renderer.GetComponents<Collider>())c.enabled=false;continue;}
-                if(n=="Courtyard"){renderer.transform.position=new(0,.05f,-12.5f);renderer.transform.localScale=new(24,.2f,12);}
+                if (n == "Courtyard")
+                {
+                    renderer.transform.position = new(0, .05f, -12.5f);
+                    renderer.transform.localScale = new(24, .2f, 12);
+                    if (renderer.TryGetComponent<BoxCollider>(out var collider))
+                    {
+                        collider.center = Vector3.zero;
+                        SeparateCourtyardSurface(renderer.transform, collider);
+                    }
+                }
                 if(n=="Courtyard"||n=="Cliff Path")renderer.sharedMaterial=ground;
                 if(n.StartsWith("Boat Shed"))renderer.sharedMaterial=n.Contains("Roof")?roof:wood;
                 if (n.StartsWith("House ") || n.StartsWith("Lantern Ring") || n == "Lantern Cap" || n == "Gallery Floor" || n.StartsWith("Spiral L") || n == "Tower Central Support")
@@ -237,6 +246,17 @@ namespace TheLightHouse.Editor
             Lighting();
             ReferenceWeatherAuthoring.ApplyToOpenScene();
             Debug.Log($"Reference visuals applied to {act}; gameplay anchors retained.");
+        }
+
+        internal static bool SeparateCourtyardSurface(Transform courtyard, BoxCollider collider)
+        {
+            const float surfaceCenter = .062f;
+            Vector3 position = courtyard.position;
+            if (Mathf.Approximately(position.y, surfaceCenter)) return false;
+            Vector3 collisionCenter = courtyard.TransformPoint(collider.center);
+            courtyard.position = new Vector3(position.x, surfaceCenter, position.z);
+            collider.center = courtyard.InverseTransformPoint(collisionCenter);
+            return true;
         }
 
         static Transform Group(string path)

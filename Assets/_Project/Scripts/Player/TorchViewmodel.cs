@@ -28,12 +28,18 @@ namespace TheLightHouse
         private Camera _worldCamera;
         private Camera _overlayCamera;
         private int _worldMask;
-        public float DrawAmount { get; set; } = 1f;
+        private readonly RaycastHit[] _wallHits = new RaycastHit[16];
+        private DanielViewmodel _daniel;
+        private Transform _casing, _mainGrip, _lens, _beam;
+        private GameObject _fallbackHand;
+        public float DrawAmount { get; set; }
 
         public void Initialize(Transform oldArm)
         {
             _view = GetComponentInParent<Camera>().transform;
             _lastRotation = _view.rotation;
+            _daniel = _view.GetComponentInChildren<DanielViewmodel>();
+            if (_daniel && !_daniel.IsReady) _daniel = null;
             var model = GetComponentInChildren<FlashlightController>(true);
             if (!model || !oldArm) return;
             var torch = model.transform;
@@ -47,13 +53,35 @@ namespace TheLightHouse
             torch.localRotation = Quaternion.identity;
             torch.localScale = Vector3.one;
             oldArm.gameObject.SetActive(false);
-            TorchGripMesh.Build(_grip, skin, wool, cuff);
-            var mesh = torch.Find("Flashlight_1940s_Ribbed_Mesh");
-            if (mesh)
+            var oldCasing = torch.Find("Flashlight_1940s_Ribbed_Mesh");
+            if (oldCasing) oldCasing.gameObject.SetActive(false);
+            if (!_daniel)
             {
-                mesh.localPosition = Vector3.zero;
-                mesh.localRotation = Quaternion.identity;
-                mesh.localScale = Vector3.one;
+                _fallbackHand = new GameObject("Torch fallback grip");
+                _fallbackHand.transform.SetParent(_grip, false);
+                TorchGripMesh.Build(_fallbackHand.transform, skin, wool, cuff);
+            }
+
+            var source = Resources.Load<GameObject>("TorchVisual/MaritimeTorch");
+            if (source)
+            {
+                _casing = Instantiate(source, torch, false).transform;
+                foreach (var part in _casing.GetComponentsInChildren<Transform>(true))
+                {
+                    if (part.name == "MainGrip") _mainGrip = part;
+                    if (part.name == "Lens") _lens = part;
+                }
+                var finish = Resources.Load<Material>("TorchVisual/MaritimeTorchFinish");
+                foreach (var renderer in _casing.GetComponentsInChildren<Renderer>())
+                    if (finish) renderer.sharedMaterial = finish;
+                if (_mainGrip && _lens)
+                {
+                    Vector3 barrel = _casing.InverseTransformDirection(_lens.position - _mainGrip.position);
+                    Quaternion alignment = Quaternion.FromToRotation(barrel, Vector3.forward);
+                    if (_daniel) _daniel.AttachProp(_casing, _mainGrip, false, alignment);
+                    else DanielViewmodel.AlignProp(_casing, _mainGrip, alignment);
+                }
+                _casing.gameObject.SetActive(false);
             }
             var socket = torch.Find("Flashlight_Lens_Socket");
             if (!socket)
@@ -62,6 +90,7 @@ namespace TheLightHouse
                 socketGo.transform.SetParent(torch, false);
                 socket = socketGo.transform;
             }
+            _beam = socket;
             socket.SetParent(torch, false);
             socket.localPosition = new Vector3(0f, 0f, 0.075f);
             socket.localRotation = Quaternion.identity;
@@ -165,10 +194,18 @@ namespace TheLightHouse
             target = Vector2.ClampMagnitude(target, swayLimit);
             _sway = Vector2.Lerp(_sway, target, 1f - Mathf.Exp(-followSpeed * dt));
             float nearest = clearance;
-            foreach (var hit in Physics.SphereCastAll(_view.position, probeRadius, _view.forward,
-                         clearance, obstructionMask, QueryTriggerInteraction.Ignore))
-                if (!hit.transform.IsChildOf(_view.root) &&
-                    ((1 << hit.collider.gameObject.layer) & CollisionLayers.PlayerClearanceMask) != 0) nearest = Mathf.Min(nearest, hit.distance);
+            int mask = obstructionMask.value & CollisionLayers.PlayerClearanceMask;
+            int count = Physics.SphereCastNonAlloc(_view.position, probeRadius, _view.forward,
+                _wallHits, clearance, mask, QueryTriggerInteraction.Ignore);
+            var hits = _wallHits;
+            if (count == hits.Length)
+            {
+                hits = Physics.SphereCastAll(_view.position, probeRadius, _view.forward, clearance, mask,
+                    QueryTriggerInteraction.Ignore);
+                count = hits.Length;
+            }
+            for (int i = 0; i < count; i++)
+                if (!hits[i].transform.IsChildOf(_view.root)) nearest = Mathf.Min(nearest, hits[i].distance);
             float blocked = 1f - Mathf.Clamp01(nearest / clearance);
             // Retract immediately on contact; recover gently when stepping away.
             _obstruction = blocked > _obstruction ? blocked : Mathf.Lerp(_obstruction, blocked, 1f - Mathf.Exp(-followSpeed * dt));
@@ -179,9 +216,25 @@ namespace TheLightHouse
             _grip.position = _view.TransformPoint(position);
             _grip.rotation = _view.rotation * Quaternion.Euler(gripAngles + pocketAngles * lowered
                 + new Vector3(_sway.x, _sway.y, 0f));
-            _grip.gameObject.SetActive(DrawAmount > .001f && _obstruction < concealAtObstruction && isActiveAndEnabled);
+            if (_daniel) _daniel.TorchPose(DrawAmount, _obstruction);
+            bool drawn = DrawAmount > .02f && _obstruction < concealAtObstruction;
+            if (_fallbackHand) _fallbackHand.SetActive(drawn);
+            if (_casing) _casing.gameObject.SetActive(drawn && (!_daniel || _daniel.TorchVisible));
+            if (_lens && _mainGrip && _beam)
+            {
+                if (_obstruction < concealAtObstruction)
+                    _beam.SetPositionAndRotation(_lens.position,
+                        Quaternion.LookRotation(_lens.position - _mainGrip.position, _view.up));
+                else
+                    _beam.SetPositionAndRotation(_view.position, _view.rotation);
+            }
         }
 
-        private void OnDisable() { if (_grip) _grip.gameObject.SetActive(false); }
+        private void OnDisable()
+        {
+            if (_daniel) _daniel.TorchPose(0f, 0f);
+            if (_casing) _casing.gameObject.SetActive(false);
+            if (_fallbackHand) _fallbackHand.SetActive(false);
+        }
     }
 }

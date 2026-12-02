@@ -1,5 +1,4 @@
 using System.Collections;
-using System.Text;
 using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -50,6 +49,8 @@ namespace TheLightHouse
         [SerializeField] TMP_Text roomText;
         [SerializeField,Min(.1f)] float toastDuration=2f;
 
+        [SerializeField, Min(1f)] float actCardSeconds = 4f;
+
         [Header("Composure")]
         [SerializeField] GameObject composureRoot;
         [SerializeField] Image composureFill;
@@ -65,7 +66,6 @@ namespace TheLightHouse
         StalkerAI stalker;
         LampState currentLamp;
         Coroutine checkpointRoutine,pageRoutine,roomRoutine,noiseRoutine,staminaRoutine,lampRoutine,objectiveRoutine,inventoryRoutine;
-        readonly StringBuilder inventoryBuilder=new();
 
         void Awake()
         {
@@ -87,6 +87,58 @@ namespace TheLightHouse
             }
         }
 
+        void Start()
+        {
+            if (!scalableRoot || !theme) return;
+            string heading = gameObject.scene.name switch
+            {
+                "Act1" => "ACT I · ARRIVAL",
+                "Act2" => "ACT II · NIGHTFALL",
+                "Act3" => "ACT III · THE STORM",
+                "Act4" => "ACT IV · THE KEEPER",
+                "Act5" => "ACT V · FIRST LIGHT",
+                _ => null
+            };
+            if (heading == null) return;
+
+            var title = new GameObject("Act title", typeof(RectTransform), typeof(CanvasGroup), typeof(TextMeshProUGUI));
+            var rect = (RectTransform)title.transform;
+            rect.SetParent(scalableRoot, false);
+            rect.anchorMin = new Vector2(.20f,.43f);
+            rect.anchorMax = new Vector2(.80f,.59f);
+            rect.offsetMin = rect.offsetMax = Vector2.zero;
+            var label = title.GetComponent<TMP_Text>();
+            if (theme.DisplayFont) label.font = theme.DisplayFont;
+            var words = heading.Split(" · ");
+            label.text = $"<size=55%><cspace=.3em>{words[0]}</cspace></size>\n{words[1]}";
+            label.fontSize = 45f;
+            label.enableAutoSizing = true;
+            label.fontSizeMin = 24f;
+            label.fontSizeMax = 45f;
+            label.lineSpacing = 8f;
+            label.fontStyle = FontStyles.SmallCaps;
+            label.overflowMode = TextOverflowModes.Truncate;
+            label.alignment = TextAlignmentOptions.Center;
+            label.color = theme.Text;
+            label.raycastTarget = false;
+            var group = title.GetComponent<CanvasGroup>();
+            group.blocksRaycasts = false;
+            StartCoroutine(FadeActTitle(group));
+        }
+
+        IEnumerator FadeActTitle(CanvasGroup group)
+        {
+            float duration = actCardSeconds;
+            float start = Time.unscaledTime;
+            while (Time.unscaledTime - start < duration)
+            {
+                float elapsed = Time.unscaledTime - start;
+                group.alpha = Mathf.Min(Mathf.Clamp01(elapsed * 2f), Mathf.Clamp01((duration - elapsed) * 2f));
+                yield return null;
+            }
+            Destroy(group.gameObject);
+        }
+
         void OnEnable()
         {
             GameEvents.NoiseEmitted+=Noise;
@@ -98,6 +150,7 @@ namespace TheLightHouse
             GameEvents.CheckpointReached+=Checkpoint;
             GameEvents.PageRead+=Page;
             GameEvents.RoomEntered+=Room;
+            GameEvents.GameStateChanged += OnGameState;
         }
 
         void OnDisable()
@@ -111,6 +164,21 @@ namespace TheLightHouse
             GameEvents.CheckpointReached-=Checkpoint;
             GameEvents.PageRead-=Page;
             GameEvents.RoomEntered-=Room;
+            GameEvents.GameStateChanged -= OnGameState;
+        }
+
+        internal void SetEpiloguePresentation(bool hide)
+        {
+            if (!scalableRoot) return;
+            if (!scalableRoot.TryGetComponent<CanvasGroup>(out var panel))
+                panel = scalableRoot.gameObject.AddComponent<CanvasGroup>();
+            if (panel) panel.alpha = hide ? 0f : 1f;
+        }
+
+        void OnGameState(GameStateChangedEvent state)
+        {
+            if (state.Current == GameState.Ending && scalableRoot)
+                scalableRoot.gameObject.SetActive(false);
         }
 
         void Update()
@@ -160,7 +228,10 @@ namespace TheLightHouse
             if (objectiveText)
             {
                 objectiveText.text = value != null ? value.Trim() : "";
-                objectiveText.textWrappingMode = TextWrappingModes.NoWrap;
+                objectiveText.textWrappingMode = TextWrappingModes.Normal;
+                objectiveText.enableAutoSizing = true;
+                objectiveText.fontSizeMin = 16f;
+                objectiveText.fontSizeMax = 24f;
                 objectiveText.overflowMode = TextOverflowModes.Ellipsis;
             }
             ShowGroup(objectiveGroup);
@@ -170,9 +241,7 @@ namespace TheLightHouse
         void Item(ItemCollectedEvent value)
         {
             if(!inventoryText)return;
-            if(inventoryBuilder.Length>0)inventoryBuilder.Append("  •  ");
-            inventoryBuilder.Append(value.Id);
-            inventoryText.text=inventoryBuilder.ToString();
+            inventoryText.text = JournalUI.ItemName(value.Id);
             ShowGroup(inventoryGroup);
             RestartFade(ref inventoryRoutine,inventoryGroup,toastDuration);
         }

@@ -21,14 +21,26 @@ namespace TheLightHouse
             "\"Never answer the singing from the cellar.\"",
             "\"Keep the light. Darkness lets them advance.\"",
             "\"Six sailors drowned in the gale. You were the only one who reached the shore.\"",
-            "\"The lighthouse was never a guide. It was a leash.\""
+            "\"Keep the light.\""
         };
 
         public static DeathScreenUI EnsureInstance()
         {
-            var existing = FindAnyObjectByType<DeathScreenUI>();
-            if (existing) return existing;
-            var canvas = FindAnyObjectByType<Canvas>();
+            var scene = SceneManager.GetActiveScene();
+            foreach (var existing in FindObjectsByType<DeathScreenUI>(FindObjectsInactive.Include))
+                if (existing.gameObject.scene == scene) return existing;
+            Canvas canvas = null;
+            foreach (var candidate in FindObjectsByType<Canvas>())
+            {
+                if (candidate.gameObject.scene != scene || !candidate.isRootCanvas ||
+                    candidate.renderMode == RenderMode.WorldSpace) continue;
+                canvas ??= candidate;
+                if (candidate.GetComponent<PauseMenu>())
+                {
+                    canvas = candidate;
+                    break;
+                }
+            }
             if (!canvas) return null;
             var go = new GameObject("Death Screen UI", typeof(RectTransform));
             go.transform.SetParent(canvas.transform, false);
@@ -66,7 +78,7 @@ namespace TheLightHouse
             quoteRect.anchorMax = new Vector2(0.8f, 0.75f);
             quoteRect.offsetMin = quoteRect.offsetMax = Vector2.zero;
             quoteText = quoteObj.GetComponent<Text>();
-            quoteText.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            quoteText.font = Resources.Load<Font>("Interface/Inter") ?? Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             quoteText.fontSize = 24;
             quoteText.fontStyle = FontStyle.Italic;
             quoteText.alignment = TextAnchor.MiddleCenter;
@@ -94,7 +106,7 @@ namespace TheLightHouse
             txtRect.anchorMax = Vector2.one;
             txtRect.offsetMin = txtRect.offsetMax = Vector2.zero;
             var txt = txtObj.GetComponent<Text>();
-            txt.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            txt.font = Resources.Load<Font>("Interface/Inter") ?? Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             txt.fontSize = 20;
             txt.alignment = TextAnchor.MiddleCenter;
             txt.color = Color.white;
@@ -137,6 +149,7 @@ namespace TheLightHouse
         {
             Time.timeScale = 1f;
             if (panel) panel.SetActive(false);
+            if (FindAnyObjectByType<ActFlowController>()?.TryRetryCheckpoint() == true) return;
             var health = FindAnyObjectByType<PlayerHealthState>();
             if (health)
             {

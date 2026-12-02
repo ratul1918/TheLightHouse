@@ -222,11 +222,13 @@ namespace TheLightHouse
             CrankActiveChanged = null;
             StaminaChanged = null;
             CatchRequested = null;
+            CraneAnimationRequested = null;
             PlayerDeath = null;
             BreathChanged = null;
             PlayerRespawned = null;
             HidingEntered = null;
             HidingExited = null;
+            ActTwoKnockingFinished = null;
             FigureAtDoor = null;
             FrontDoorTried = null;
             StalkerStateChanged = null;
@@ -235,7 +237,9 @@ namespace TheLightHouse
             StorySignal = null;
             ObjectiveChanged = null;
             DialogueRequested = null;
+            BoatmanPresentationChanged = null;
             FlashlightToggled = null;
+            ViewmodelInteractionChanged = null;
             TorchEquippedChanged = null;
             NoiseEmitted = null;
             LampStateChanged = null;
@@ -245,6 +249,7 @@ namespace TheLightHouse
             PlayerSpotted = null;
             StoryBeatTriggered = null;
             ItemCollected = null;
+            ItemConsumed = null;
             DoorStateChanged = null;
             DawnReached = null;
             PageRead = null;
@@ -261,11 +266,12 @@ namespace TheLightHouse
         }
         public static event Action<AudioCueEvent> AudioCueRequested;
         public static event Action<float> DrownedPressureChanged;
-        public static event Action<Transform, float> StormAudioChanged;
+        public static event Action<Transform, float, float, float, float> StormAudioChanged;
         public static event Action<float> LightningAudioRequested;
         public static void RaiseLightningAudio(float delay) => LightningAudioRequested?.Invoke(delay);
         public static void RaiseDrownedPressureChanged(float value) => DrownedPressureChanged?.Invoke(value);
-        public static void RaiseStormAudioChanged(Transform owner, float value) => StormAudioChanged?.Invoke(owner, value);
+        public static void RaiseStormAudioChanged(Transform owner, float rain, float wind, float ocean, float daylight) =>
+            StormAudioChanged?.Invoke(owner, rain, wind, ocean, daylight);
         public static event Action<bool> AudioSubmersionChanged;
         public static void RaiseAudioCue(AudioCueEvent cue) => AudioCueRequested?.Invoke(cue);
         public static void RaiseAudioSubmersionChanged(bool submerged) => AudioSubmersionChanged?.Invoke(submerged);
@@ -281,20 +287,24 @@ namespace TheLightHouse
         public static void RaiseLampPulse() => LampPulse?.Invoke();
         public static event Action<StaminaChangedEvent> StaminaChanged;
         public static event Action CatchRequested;
+        public static event Action<Transform, CraneAnimationCue> CraneAnimationRequested;
         public static event Action PlayerDeath;
         public static event Action<float> BreathChanged;
         public static void RaiseBreathChanged(float normalized) => BreathChanged?.Invoke(normalized);
         public static event Action PlayerRespawned;
         public static event Action<HidingEnteredEvent> HidingEntered;
         public static event Action HidingExited;
+        public static event Action ActTwoKnockingFinished;
         public static event Action<FigureAtDoorEvent> FigureAtDoor;
         public static event Action FrontDoorTried;
         public static event Action<StalkerAI.StalkerState> StalkerStateChanged;
         public static void RaiseCatchRequested() => CatchRequested?.Invoke();
+        public static void RaiseCraneAnimationRequested(Transform owner, CraneAnimationCue cue) => CraneAnimationRequested?.Invoke(owner, cue);
         public static void RaisePlayerDeath() => PlayerDeath?.Invoke();
         public static void RaisePlayerRespawned() => PlayerRespawned?.Invoke();
         public static void RaiseHidingEntered(HidingSpot spot) => HidingEntered?.Invoke(new(spot));
         public static void RaiseHidingExited() => HidingExited?.Invoke();
+        public static void RaiseActTwoKnockingFinished() => ActTwoKnockingFinished?.Invoke();
         public static void RaiseFigureAtDoor(DrownedFigure figure) => FigureAtDoor?.Invoke(new(figure));
         public static void RaiseFrontDoorTried() => FrontDoorTried?.Invoke();
         public static void RaiseStalkerStateChanged(StalkerAI.StalkerState state) => StalkerStateChanged?.Invoke(state);
@@ -307,9 +317,15 @@ namespace TheLightHouse
         public static event Action<string> StorySignal;
         public static event Action<string> ObjectiveChanged;
         public static event Action<DialogueLine> DialogueRequested;
+        public static event Action<Boatman, BoatmanPose> BoatmanPresentationChanged;
+        public static void RaiseBoatmanPresentationChanged(Boatman actor, BoatmanPose pose) =>
+            BoatmanPresentationChanged?.Invoke(actor, pose);
         public static event Action<TheLightHouse.Voice.VoiceLine> VoiceLineStarted;
         public static event Action<TheLightHouse.Voice.VoiceLine> VoiceLineEnded;
         public static event Action<bool> FlashlightToggled;
+        internal static event Action<Interactor, IInteractable, bool> ViewmodelInteractionChanged;
+        internal static void RaiseViewmodelInteractionChanged(Interactor source, IInteractable target, bool started) =>
+            ViewmodelInteractionChanged?.Invoke(source, target, started);
         public static event Action<bool> TorchEquippedChanged;
         public static void RaiseTorchEquippedChanged(bool equipped) => TorchEquippedChanged?.Invoke(equipped);
         public static void RaiseGameStateChanged(GameStateChangedEvent e) => GameStateChanged?.Invoke(e);
@@ -331,6 +347,8 @@ namespace TheLightHouse
         public static event Action<PlayerSpottedEvent> PlayerSpotted;
         public static event Action<StoryBeatTriggeredEvent> StoryBeatTriggered;
         public static event Action<ItemCollectedEvent> ItemCollected;
+        public static event Action<string> ItemConsumed;
+        public static void RaiseItemConsumed(string id) => ItemConsumed?.Invoke(id);
         public static event Action<DoorStateChangedEvent> DoorStateChanged;
         public static event Action<DawnReachedEvent> DawnReached;
         public static event Action<PageReadEvent> PageRead;

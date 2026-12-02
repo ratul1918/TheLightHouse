@@ -16,17 +16,16 @@ namespace TheLightHouse.Editor
         private const string MenuPath = "Assets/_Project/Scenes/MainMenu.unity";
         private static readonly Vector2 ReferenceResolution = new(1920f, 1080f);
 
-        // UI Color Palette matching specification
-        private static readonly Color ColorTextNormal = new(0.72f, 0.75f, 0.78f, 1f);
-        private static readonly Color ColorTextHover = new(0.945f, 0.769f, 0.059f, 1f);       // #F1C40F Warm Lantern Gold
-        private static readonly Color ColorTextPressed = new(1.0f, 0.96f, 0.88f, 1f);         // Warm White
-        private static readonly Color ColorTextDisabled = new(0.35f, 0.38f, 0.42f, 0.45f);
-        private static readonly Color ColorTitle = new(0.92f, 0.94f, 0.96f, 1f);             // Sharp Off-White
-        private static readonly Color ColorSubtitle = new(0.831f, 0.639f, 0.349f, 1f);        // #D4A359 Muted Amber
-        private static readonly Color ColorTagline = new(0.640f, 0.660f, 0.680f, 1f);         // #A0A5AA Off-White
-        private static readonly Color SubmenuPanelColor = new(0.010f, 0.015f, 0.022f, 0.96f);
-        private static readonly Color ControlColor = new(0.07f, 0.10f, 0.13f, 1f);
-        private static readonly Color HoverColor = new(0.14f, 0.19f, 0.24f, 1f);
+        private static readonly Color ColorTitle = new Color32(0xD8,0xD4,0xC9,0xFF);
+        private static readonly Color ColorSubtitle = new Color32(0xB6,0x9A,0x65,0xFF);
+        private static readonly Color ColorTextNormal = ColorTitle;
+        private static readonly Color ColorTextHover = ColorSubtitle;
+        private static readonly Color ColorTextPressed = Color.white;
+        private static readonly Color ColorTextDisabled = new(.44f,.48f,.52f,.75f);
+        private static readonly Color ColorTagline = new(.65f,.69f,.71f,1f);
+        private static readonly Color SubmenuPanelColor = new Color32(0x0B,0x11,0x17,0xFA);
+        private static readonly Color ControlColor = new Color32(0x26,0x34,0x3D,0xFF);
+        private static readonly Color HoverColor = new Color32(0x3F,0x50,0x5A,0xFF);
 
         // Loaded Assets
         private static Material matSky;
@@ -43,7 +42,7 @@ namespace TheLightHouse.Editor
         private static Material matRain;
         private static Sprite spriteGradient;
         private static Font fontCinzel;
-        private static Font fontCormorant;
+        private static Font fontInter;
         private static AudioClip audioCello;
         private static AudioClip audioClick;
         private static AudioClip audioWaves;
@@ -122,7 +121,7 @@ namespace TheLightHouse.Editor
 
             spriteGradient = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/_Project/Art/Textures/UI/Menu_LeftGradientFade.png");
             fontCinzel = AssetDatabase.LoadAssetAtPath<Font>("Assets/_Project/Fonts/Cinzel.ttf");
-            fontCormorant = fontCinzel; // Cinzel supports Italic, Bold and Normal with flawless metrics
+            fontInter = AssetDatabase.LoadAssetAtPath<Font>("Assets/_Project/Resources/Interface/Inter.ttf");
 
             audioCello = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/_Project/Audio/Menu_Hover_CelloHum.wav");
             audioClick = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/_Project/Audio/Menu_Select_Click.wav");
@@ -1363,11 +1362,16 @@ namespace TheLightHouse.Editor
             var btnChapters = TextButton("CHAPTER SELECT", gradientObj.transform, new Vector2(85f, btnStartY - btnSpacing * 2), menu.ShowChapterSelect, camController);
             var btnLoad = TextButton("LOAD GAME", gradientObj.transform, new Vector2(85f, btnStartY - btnSpacing * 3), menu.ShowLoadGame, camController);
             var btnSettings = TextButton("SETTINGS", gradientObj.transform, new Vector2(85f, btnStartY - btnSpacing * 4), menu.ShowSettings, camController);
-            var btnExtras = TextButton("EXTRAS", gradientObj.transform, new Vector2(85f, btnStartY - btnSpacing * 5), menu.ShowExtras, camController);
+            TextButton("ACCOUNT", gradientObj.transform, new Vector2(85f, btnStartY - btnSpacing * 5), menu.ShowLogin, camController);
             var btnCredits = TextButton("CREDITS", gradientObj.transform, new Vector2(85f, btnStartY - btnSpacing * 6), menu.ShowCredits, camController);
             var btnQuit = TextButton("QUIT", gradientObj.transform, new Vector2(85f, btnStartY - btnSpacing * 7), menu.Quit, camController);
 
             Set(menu, "continueButton", btnContinue);
+            var saveStatus = Label("", gradientObj.transform, new Vector2(85f,-246f), new Vector2(575f, 30f), 16, TextAnchor.MiddleLeft);
+            SetAnchorLeft(saveStatus.rectTransform);
+            Set(menu, "continueStatus", saveStatus);
+            var branding = Label("Team_depressed", gradientObj.transform, new Vector2(85f,-440f), new Vector2(600f, 30f), 16, TextAnchor.MiddleLeft);
+            SetAnchorLeft(branding.rectTransform);
 
             // Submenus
             BuildSubmenus(canvasObject.transform, menu, flow);
@@ -1385,7 +1389,7 @@ namespace TheLightHouse.Editor
             if (action != null) UnityEventTools.AddPersistentListener(button.onClick, action);
 
             Text text = Label(label, root.transform, Vector2.zero, new Vector2(360f, 44f), 18, TextAnchor.MiddleLeft);
-            text.font = fontCinzel ?? text.font;
+            text.font = fontInter ?? text.font;
             text.raycastTarget = false;
 
             button.targetGraphic = text;
@@ -1493,11 +1497,13 @@ namespace TheLightHouse.Editor
 
             // Populate Setting Tabs
             var tFullscreen = Toggle("Fullscreen", pDisplay.transform, new Vector2(0f, 160f), null, true);
-            var sRenderScale = Slider("Render Scale (0.5x - 1.5x)", pDisplay.transform, new Vector2(0f, 90f), null, 0.5f, 1.5f, 1.0f);
+            var sRenderScale = Slider("Render Scale", pDisplay.transform, new Vector2(0f, 90f), null, .5f, 1.5f, 1f);
             var tVsync = Toggle("V-Sync", pDisplay.transform, new Vector2(0f, 20f), null, true);
             Set(settingsUI, "fullscreenToggle", tFullscreen);
             Set(settingsUI, "renderScaleSlider", sRenderScale);
             Set(settingsUI, "vsyncToggle", tVsync);
+            Set(settingsUI, "targetFpsDropdown", SettingsDropdown("Frame Rate", pDisplay.transform, -50f));
+            Set(settingsUI, "qualityPresetDropdown", SettingsDropdown("Graphics Quality", pDisplay.transform, -125f));
 
             var sMaster = Slider("Master Volume", pAudio.transform, new Vector2(0f, 140f), null, 0f, 1f, 1f);
             var sAmbience = Slider("Ambience Volume", pAudio.transform, new Vector2(0f, 60f), null, 0f, 1f, 0.85f);
@@ -1513,22 +1519,23 @@ namespace TheLightHouse.Editor
             var tHeadBob = Toggle("Head Bob & Camera Breathing", pGameplay.transform, new Vector2(0f, -40f), null, true);
             Set(settingsUI, "sensitivitySlider", sSens);
             Set(settingsUI, "invertYToggle", tInvert);
-            Set(settingsUI, "headBobToggle", tHeadBob);
+            Set(settingsUI, "cameraBobToggle", tHeadBob);
 
             var tSubtitles = Toggle("Display Subtitles", pAccess.transform, new Vector2(0f, 140f), null, true);
-            var tLargeText = Toggle("Large Subtitle Typography", pAccess.transform, new Vector2(0f, 60f), null, false);
-            var tHighContrast = Toggle("High Contrast Dialogue Box", pAccess.transform, new Vector2(0f, -20f), null, false);
             Set(settingsUI, "subtitlesToggle", tSubtitles);
-            Set(settingsUI, "largeTextToggle", tLargeText);
-            Set(settingsUI, "highContrastToggle", tHighContrast);
+            Set(settingsUI, "subtitleSizeSlider", Slider("Subtitle Size", pAccess.transform, new Vector2(0f,75f), null, .75f, 1.5f, 1f));
+            Set(settingsUI, "subtitleBgOpacitySlider", Slider("Subtitle Background", pAccess.transform, new Vector2(0f,10f), null, 0f, 1f, .75f));
+            Set(settingsUI, "reducedFlashingToggle", Toggle("Reduced Flashing", pAccess.transform, new Vector2(0f,-55f), null, false));
+            Set(settingsUI, "reducedCameraShakeToggle", Toggle("Reduced Camera Motion", pAccess.transform, new Vector2(0f,-120f), null, false));
+            Label("Hold Interact at the dynamo for continuous cranking.", pAccess.transform,
+                new Vector2(0f,-180f), new Vector2(700f,36f), 17, TextAnchor.MiddleCenter);
+            Set(settingsUI, "inputActions", AssetDatabase.LoadAssetAtPath<InputActionAsset>("Assets/_Project/Resources/InputSystem_Actions.inputactions"));
 
-            Label("W A S D — Movement\nMouse — Look / Aim\nE / Left Click — Interact & Examine\nShift — Sprint\nC / Ctrl — Crouch\nF — Lantern\nTab — Nautical Journal\nEsc — Pause Menu",
-                pControls.transform, new Vector2(0f, 20f), new Vector2(700f, 260f), 17, TextAnchor.MiddleCenter).color = ColorTitle;
-
-            var setBack = ModalButton("BACK", settingsPanel.transform, new Vector2(0f, -300f), settingsUI.Close, new Vector2(240f, 46f));
-            Set(settingsUI, "backButton", setBack);
+            ModalButton("CANCEL", settingsPanel.transform, new Vector2(-135f, -300f), settingsUI.Close, new Vector2(240f, 46f));
+            ModalButton("APPLY", settingsPanel.transform, new Vector2(135f, -300f), settingsUI.Apply, new Vector2(240f, 46f));
             settingsPanel.gameObject.SetActive(false);
             Set(menu, "settingsMenu", settingsUI);
+            PrefabUtility.SaveAsPrefabAsset(settingsPanel.gameObject, "Assets/_Project/Resources/CampaignSettings.prefab");
 
             // 4. Extras Modal
             var extrasPanel = Image("Extras Panel", canvasRoot, Vector2.zero, new Vector2(760f, 540f), SubmenuPanelColor);
@@ -1545,7 +1552,7 @@ namespace TheLightHouse.Editor
             var crTitle = Label("CREDITS", creditsPanel.transform, new Vector2(0f, 210f), new Vector2(650f, 50f), 26, TextAnchor.MiddleCenter);
             crTitle.font = fontCinzel ?? crTitle.font;
             crTitle.color = ColorSubtitle;
-            Label("THE LIGHTHOUSE — HARROW ROCK\n\nDirected & Developed with Google DeepMind Advanced Agentic Coding\nAudio & Visuals: Historical Maritime Records & Photogrammetry Library\nEngine: Unity 6 (Universal Render Pipeline)\nBackend: Java 21, Spring Boot 3.4.5, PostgreSQL", creditsPanel.transform, new Vector2(0f, 30f), new Vector2(680f, 260f), 16, TextAnchor.MiddleCenter).color = ColorTitle;
+            Label("The LightHouse\nDeveloped by Team_depressed\n\nCinzel and Inter · SIL Open Font License 1.1\nUI assets and sounds · Kenney Vleugels, CC0 1.0\nOceanwavescrushing · Luftrum, CC BY 3.0\nWWS Foghorn · Torsten Nilsson / Work With Sounds, CC BY 4.0", creditsPanel.transform, new Vector2(0f, 30f), new Vector2(680f, 260f), 16, TextAnchor.MiddleCenter).color = ColorTitle;
             ModalButton("BACK", creditsPanel.transform, new Vector2(0f, -210f), menu.CloseCredits, new Vector2(220f, 46f));
             creditsPanel.gameObject.SetActive(false);
             Set(menu, "creditsPanel", creditsPanel.gameObject);
@@ -1560,6 +1567,63 @@ namespace TheLightHouse.Editor
             ModalButton("PROCEED", confirmModal.transform, new Vector2(130f, -80f), menu.ConfirmNewGame, new Vector2(200f, 46f));
             confirmModal.gameObject.SetActive(false);
             Set(menu, "confirmNewGameModal", confirmModal.gameObject);
+            BuildAccount(canvasRoot, menu);
+        }
+
+        private static Dropdown SettingsDropdown(string label, Transform parent, float y)
+        {
+            Label(label, parent, new Vector2(-170f,y), new Vector2(310f,42f), 18, TextAnchor.MiddleLeft);
+            var choice = DefaultControls.CreateDropdown(default);
+            choice.name = label + " choices";
+            choice.transform.SetParent(parent, false);
+            var rect = choice.GetComponent<RectTransform>();
+            rect.anchoredPosition = new Vector2(145f,y);
+            rect.sizeDelta = new Vector2(320f,42f);
+            foreach (var text in choice.GetComponentsInChildren<Text>(true))
+            {
+                text.font = fontInter ?? Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+                text.color = ColorTitle;
+                text.fontSize = 18;
+            }
+            choice.GetComponent<Image>().color = ControlColor;
+            var drop = choice.GetComponent<Dropdown>();
+            drop.template.GetComponent<Image>().color = SubmenuPanelColor;
+            return drop;
+        }
+
+        private static void BuildAccount(Transform canvasRoot, MainMenu menu)
+        {
+            var panel = Image("Account Panel", canvasRoot, Vector2.zero, new Vector2(760f, 540f), SubmenuPanelColor);
+            var heading = Label("ACCOUNT", panel.transform, new Vector2(0f, 213f), new Vector2(650f, 50f), 26, TextAnchor.MiddleCenter);
+            heading.font = fontCinzel ?? heading.font;
+            heading.color = ColorSubtitle;
+            Label("Username", panel.transform, new Vector2(0f, 142f), new Vector2(600f, 30f), 20, TextAnchor.MiddleLeft);
+            var username = AccountField("Username", panel.transform, 100f, InputField.ContentType.Standard);
+            Label("Password", panel.transform, new Vector2(0f, 50f), new Vector2(600f, 30f), 20, TextAnchor.MiddleLeft);
+            var password = AccountField("Password", panel.transform, 8f, InputField.ContentType.Password);
+            Toggle("Show password", panel.transform, new Vector2(0f,-45f), menu.SetPasswordVisible, false);
+            var status = Label("", panel.transform, new Vector2(0f,-104f), new Vector2(600f,62f), 18, TextAnchor.MiddleLeft);
+            ModalButton("SIGN IN", panel.transform, new Vector2(-150f,-170f), menu.Login, new Vector2(280f,48f));
+            ModalButton("REGISTER", panel.transform, new Vector2(150f,-170f), menu.Register, new Vector2(280f,48f));
+            ModalButton("BACK", panel.transform, new Vector2(-210f,-230f), menu.CloseLogin, new Vector2(194f,48f));
+            ModalButton("SIGN OUT", panel.transform, new Vector2(0f,-230f), menu.SignOut, new Vector2(194f,48f));
+            ModalButton("PLAY OFFLINE", panel.transform, new Vector2(210f,-230f), menu.PlayOffline, new Vector2(194f,48f));
+            Set(menu, "loginPanel", panel.gameObject);
+            Set(menu, "usernameInput", username);
+            Set(menu, "passwordInput", password);
+            Set(menu, "connectionStatus", status);
+            Set(menu, "networkConfig", AssetDatabase.LoadAssetAtPath<NetworkConfig>("Assets/_Project/Resources/NetworkConfig.asset"));
+            panel.gameObject.SetActive(false);
+        }
+
+        private static InputField AccountField(string name, Transform panel, float y, InputField.ContentType type)
+        {
+            var image = Image(name + " field", panel, new Vector2(0f,y), new Vector2(600f,52f), ControlColor);
+            var field = image.gameObject.AddComponent<InputField>();
+            field.targetGraphic = image;
+            field.textComponent = Label("", field.transform, Vector2.zero, new Vector2(560f,48f), 22, TextAnchor.MiddleLeft);
+            field.contentType = type;
+            return field;
         }
 
         private static Button ModalButton(string label, Transform parent, Vector2 position, UnityEngine.Events.UnityAction action, Vector2 size)
@@ -1580,7 +1644,7 @@ namespace TheLightHouse.Editor
             };
             if (action != null) UnityEventTools.AddPersistentListener(button.onClick, action);
             Text text = Label(label, image.transform, Vector2.zero, size, 16, TextAnchor.MiddleCenter);
-            text.font = fontCinzel ?? text.font;
+            text.font = fontInter ?? text.font;
             text.color = ColorTitle;
             text.raycastTarget = false;
             return button;
@@ -1592,7 +1656,7 @@ namespace TheLightHouse.Editor
             Image box = Image("Box", root.transform, new Vector2(-195f, 0f), new Vector2(26f, 26f), ControlColor);
             Image check = Image("Checkmark", box.transform, Vector2.zero, new Vector2(16f, 16f), ColorSubtitle);
             Text text = Label(label, root.transform, new Vector2(18f, 0f), new Vector2(380f, 36f), 15, TextAnchor.MiddleLeft);
-            text.font = fontCinzel ?? text.font;
+            text.font = fontInter ?? text.font;
             text.color = ColorTextNormal;
             text.raycastTarget = false;
             var toggle = root.AddComponent<Toggle>();
@@ -1607,7 +1671,7 @@ namespace TheLightHouse.Editor
         {
             var root = RectObject(label, parent, position, new Vector2(440f, 54f));
             Text text = Label(label, root.transform, new Vector2(0f, 16f), new Vector2(440f, 22f), 14, TextAnchor.MiddleLeft);
-            text.font = fontCinzel ?? text.font;
+            text.font = fontInter ?? text.font;
             text.color = ColorTextNormal;
             text.raycastTarget = false;
 
@@ -1664,6 +1728,8 @@ namespace TheLightHouse.Editor
             go.AddComponent<CanvasRenderer>();
             var text = go.AddComponent<Text>();
             text.text = value;
+            text.font = fontInter ?? Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            text.raycastTarget = false;
             text.fontSize = fontSize;
             text.alignment = alignment;
             text.color = ColorTitle;

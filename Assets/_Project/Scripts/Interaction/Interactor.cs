@@ -14,39 +14,65 @@ namespace TheLightHouse
         [SerializeField] private Camera viewCamera;
         [SerializeField, Min(0.1f)] private float interactionDistance = 3f;
         [SerializeField] private LayerMask interactionLayers = ~0;
+        [SerializeField, Min(0f)] private float pickupAimRadius = .10f;
+        [SerializeField, Min(0f)] private float fuseAimRadius = .035f;
+        [SerializeField, Min(0f)] private float reachSeconds = .24f;
 
         [Header("UI")]
         [SerializeField] private InteractionPrompt interactionPrompt;
 
         private readonly RaycastHit[] raycastHits = new RaycastHit[32];
+        private readonly RaycastHit[] pickupHits = new RaycastHit[24];
         private InputAction interactAction;
         private IInteractable focusedInteractable;
         private bool isInteracting;
+        private bool requestedPress;
         private string shownPrompt;
+        private Transform contactSurface;
+        private Vector3 localContact;
         private FirstPersonController player;
+        private PlayerHealthState health;
+        private IReachInteraction pendingReach;
+        private float reachAt;
+
+        internal (Transform surface, Vector3 point) Contact => (contactSurface, localContact);
+        internal float ReachDuration => reachSeconds;
 
         private void Awake()
         {
             player = GetComponentInParent<FirstPersonController>();
+            if (player) health = player.GetComponent<PlayerHealthState>();
             ResolveAction();
         }
 
         private void OnEnable()
         {
-            interactAction?.Enable();
+            if (interactAction == null) return;
+            interactAction.started += RequestPress;
+            interactAction.Enable();
         }
+
+        void RequestPress(InputAction.CallbackContext context) => requestedPress = true;
 
         private void OnDisable()
         {
+            FinishReach(false);
             StopInteraction();
-            interactAction?.Disable();
+            requestedPress = false;
+            if (interactAction != null)
+            {
+                interactAction.started -= RequestPress;
+                interactAction.Disable();
+            }
             interactionPrompt?.Hide();
             shownPrompt = null;
         }
 
         private void Update()
         {
-            IInteractable nextInteractable = player && player.InteractionBlocked ? null : FindFocusedInteractable();
+            bool pressed = requestedPress;
+            requestedPress = false;
+            IInteractable nextInteractable = (player && player.InteractionBlocked) || (health && health.IsCaught) ? null : FindFocusedInteractable();
             if (!ReferenceEquals(nextInteractable, focusedInteractable))
             {
                 StopInteraction();
@@ -54,14 +80,38 @@ namespace TheLightHouse
             }
 
             UpdatePrompt();
+            if (pendingReach != null)
+            {
+                if (!ReferenceEquals(pendingReach, focusedInteractable) || !pendingReach.CanReach) FinishReach(false);
+                else if (Time.time >= reachAt) FinishReach(true);
+                return;
+            }
             if (focusedInteractable == null || interactAction == null)
             {
                 return;
             }
 
-            if (interactAction.WasPressedThisFrame() ||
-                (focusedInteractable.RequiresHold && interactAction.IsPressed()))
+            if (pressed && focusedInteractable is IReachInteraction reach)
             {
+                if (!reach.CanReach) return;
+                pendingReach = reach;
+                reachAt = Time.time + reachSeconds;
+                GameEvents.RaiseViewmodelInteractionChanged(this, reach, true);
+                return;
+            }
+
+            if (pressed && player && focusedInteractable is CrankStation { CanUse: true })
+            {
+                if (player.TryGetComponent<CampaignAxeEquipment>(out var equipment) && !equipment.TryHolster())
+                    return;
+                player.FpvHands?.HolsterForHands();
+            }
+
+            if (pressed ||
+                (isInteracting && focusedInteractable.RequiresHold && interactAction.IsPressed()))
+            {
+                if (!isInteracting || pressed)
+                    GameEvents.RaiseViewmodelInteractionChanged(this, focusedInteractable, true);
                 isInteracting = true;
                 if (focusedInteractable is Door door) door.InteractFrom(transform.position);
                 else focusedInteractable.Interact();
@@ -69,6 +119,7 @@ namespace TheLightHouse
             }
             else if (isInteracting && !interactAction.IsPressed())
             {
+                if (focusedInteractable is IInteractionRelease released) released.ReleaseInteract();
                 StopInteraction();
             }
         }
@@ -97,6 +148,82 @@ namespace TheLightHouse
 
         private IInteractable FocusFrom(Ray ray)
         {
+            IInteractable direct = RayFocus(ray);
+            if (fuseAimRadius > 0f && (direct == null || direct is LanternInteract) &&
+                FindNearbyFuseControl(ray) is { } fuse) return fuse;
+            if (direct != null || pickupAimRadius <= 0f) return direct;
+
+            int count = Physics.SphereCastNonAlloc(ray, pickupAimRadius, pickupHits, interactionDistance,
+                interactionLayers, QueryTriggerInteraction.Collide);
+            RaycastHit[] hits = pickupHits;
+            if (count == hits.Length)
+            {
+                hits = Physics.SphereCastAll(ray, pickupAimRadius, interactionDistance,
+                    interactionLayers, QueryTriggerInteraction.Collide);
+                count = hits.Length;
+            }
+            IWorldPickup best = null;
+            Transform bestSurface = null;
+            Vector3 bestPoint = default;
+            float bestDistance = float.PositiveInfinity;
+            for (int index = 0; index < count; index++)
+            {
+                var hit = hits[index];
+                if (hit.distance >= bestDistance || hit.collider.transform.IsChildOf(transform) ||
+                    hit.collider.GetComponentInParent<IWorldPickup>() is not { CanReach: true } pickup) continue;
+                Vector3 direction = hit.point - ray.origin;
+                if (direction.sqrMagnitude < .001f) direction = hit.collider.bounds.center - ray.origin;
+                if (!ReferenceEquals(RayFocus(new Ray(ray.origin, direction.normalized)), pickup) &&
+                    !ReferenceEquals(RayFocus(new Ray(ray.origin, (hit.collider.bounds.center - ray.origin).normalized)), pickup)) continue;
+                best = pickup;
+                bestDistance = hit.distance;
+                bestSurface = contactSurface;
+                bestPoint = localContact;
+            }
+            contactSurface = bestSurface;
+            localContact = bestPoint;
+            return best;
+        }
+
+        private PhysicalControl FindNearbyFuseControl(Ray ray)
+        {
+            int count = Physics.SphereCastNonAlloc(ray, fuseAimRadius, pickupHits, interactionDistance,
+                interactionLayers, QueryTriggerInteraction.Collide);
+            if (count == 0) return null;
+            Transform previousSurface = contactSurface;
+            Vector3 previousPoint = localContact;
+            var hits = pickupHits;
+            if (count == hits.Length)
+            {
+                hits = Physics.SphereCastAll(ray, fuseAimRadius, interactionDistance,
+                    interactionLayers, QueryTriggerInteraction.Collide);
+                count = hits.Length;
+            }
+
+            PhysicalControl best = null;
+            float bestAngle = float.PositiveInfinity;
+            for (int index = 0; index < count; index++)
+            {
+                var hit = hits[index];
+                if (!hit.collider.TryGetComponent<PhysicalControl>(out var control) ||
+                    !control.IsFuseControl || string.IsNullOrEmpty(control.Prompt)) continue;
+                Vector3 direction = (hit.collider.bounds.center - ray.origin).normalized;
+                float angle = 1f - Vector3.Dot(ray.direction, direction);
+                if (angle >= bestAngle || !ReferenceEquals(RayFocus(new Ray(ray.origin, direction)), control))
+                    continue;
+                best = control;
+                bestAngle = angle;
+                previousSurface = contactSurface;
+                previousPoint = localContact;
+            }
+
+            contactSurface = previousSurface;
+            localContact = previousPoint;
+            return best;
+        }
+
+        private IInteractable RayFocus(Ray ray)
+        {
             int count = Physics.RaycastNonAlloc(ray, raycastHits, interactionDistance,
                 interactionLayers, QueryTriggerInteraction.Collide);
             var hits = raycastHits;
@@ -106,19 +233,27 @@ namespace TheLightHouse
                 count = hits.Length;
             }
             Collider closest = null;
+            Vector3 point = default;
             float distance = float.PositiveInfinity;
             for (int index = 0; index < count; index++)
             {
                 var hit = hits[index];
                 if (hit.collider.isTrigger &&
                     !hit.collider.TryGetComponent<DoorInteractionTarget>(out _) &&
+                    !(hit.collider.GetComponentInParent<WetFootprints>() is { } trail && trail.OwnsFocus(hit.collider)) &&
+                    !(hit.collider.GetComponent<PhysicalControl>() is { isActiveAndEnabled: true }) &&
+                    hit.collider.GetComponentInParent<IWorldPickup>() is not Behaviour { isActiveAndEnabled: true } &&
                     !(hit.collider.GetComponent<HidingSpot>() is { isActiveAndEnabled: true }) &&
                     !(hit.collider.GetComponentInParent<Door>() is { IsOpen: true })) continue;
                 if (hit.collider.transform.IsChildOf(transform) || hit.distance >= distance) continue;
                 closest = hit.collider;
                 distance = hit.distance;
+                point = hit.point;
             }
             if (closest == null) return null;
+
+            contactSurface = closest.transform;
+            localContact = contactSurface.InverseTransformPoint(point);
 
             if (closest.TryGetComponent<DoorInteractionTarget>(out var target) &&
                 target.Door && target.Door.isActiveAndEnabled) return target.Door;
@@ -140,11 +275,32 @@ namespace TheLightHouse
 
         private void UpdatePrompt()
         {
-            string prompt = focusedInteractable?.Prompt;
-            if (string.Equals(prompt, shownPrompt)) return;
-            shownPrompt = prompt;
-            if (string.IsNullOrEmpty(prompt)) interactionPrompt?.Hide();
-            else interactionPrompt?.Show(prompt);
+            string label = focusedInteractable?.Prompt;
+            string category = focusedInteractable switch
+            {
+                PhysicalControl control => control.InterfaceName,
+                LanternInteract => "Lamp service",
+                Generator => "Generator",
+                CrankStation => "Emergency dynamo",
+                Radio or RadioSignalTracker => "Radio",
+                ReelToReelRecording => "Reel-to-reel",
+                _ => null
+            };
+            string prompt = category == null ? label : category + ":" + label;
+            if (!string.Equals(prompt, shownPrompt))
+            {
+                shownPrompt = prompt;
+                if (string.IsNullOrEmpty(label)) interactionPrompt?.Hide();
+                else
+                {
+                    string binding = interactAction?.GetBindingDisplayString(group: "Keyboard&Mouse");
+                    if (focusedInteractable is LanternInteract lantern)
+                        binding = lantern.PointsToFuseBox ? null : lantern.RequiresHold && !string.IsNullOrEmpty(binding)
+                            ? $"Hold {binding}" : binding;
+                    interactionPrompt?.Show(label, binding, category);
+                }
+            }
+            interactionPrompt?.SetProgress(string.IsNullOrEmpty(label) ? null : (focusedInteractable as IInteractionProgress)?.Progress);
         }
 
         private void StopInteraction()
@@ -152,9 +308,23 @@ namespace TheLightHouse
             if (isInteracting && focusedInteractable != null)
             {
                 focusedInteractable.StopInteract();
+                GameEvents.RaiseViewmodelInteractionChanged(this, focusedInteractable, false);
             }
 
             isInteracting = false;
+        }
+
+        private void FinishReach(bool commit)
+        {
+            var target = pendingReach;
+            pendingReach = null;
+            if (target == null) return;
+            if (commit)
+            {
+                target.Interact();
+                target.StopInteract();
+            }
+            GameEvents.RaiseViewmodelInteractionChanged(this, target, false);
         }
     }
 }

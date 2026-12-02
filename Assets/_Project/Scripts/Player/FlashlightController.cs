@@ -18,7 +18,6 @@ namespace TheLightHouse
         [SerializeField] private Texture2D lensCookie;
         [SerializeField] private Color lightColor = new Color(1.0f, 0.957f, 0.839f); // #FFF4D6 Incandescent White-Yellow
         [SerializeField] private float spotIntensity = 24f; // ~2200 lumens equivalent
-        [SerializeField] private float fillIntensity = 0.85f; // ~80 lumens soft ambient fill
         [SerializeField] private float spotRange = 22f;
         [SerializeField] private float fillRange = 1.25f;
         [SerializeField] private float spotInnerAngle = 18f;

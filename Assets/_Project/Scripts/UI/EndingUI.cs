@@ -1,19 +1,100 @@
 using System.Collections;
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.SceneManagement;
+using UnityEngine.EventSystems;
 
 namespace TheLightHouse
 {
     public sealed class EndingUI : MonoBehaviour
     {
+        const string DefaultCredits = "Developed by Team_depressed";
+        const string AudioCredits = "\n\nOceanwavescrushing · Luftrum · CC BY 3.0\nWWS Foghorn · Torsten Nilsson / Work With Sounds · CC BY 4.0";
         [SerializeField] CanvasGroup group;
         [SerializeField] Text title;
         [SerializeField] Text credits;
+        [SerializeField, TextArea] string creditsText;
         [SerializeField] float fadeDuration=3f;
-        void Awake(){if(group)group.alpha=0;}
+        Button mainMenu;
+
+        void Awake()
+        {
+            if (!group) return;
+            group.alpha = 0f;
+            group.interactable = false;
+            group.blocksRaycasts = false;
+            var node = new GameObject("Return to Main Menu", typeof(RectTransform), typeof(Image), typeof(Button));
+            var rect = (RectTransform)node.transform;
+            rect.SetParent(group.transform, false);
+            rect.anchorMin = new Vector2(.37f,.12f);
+            rect.anchorMax = new Vector2(.63f,.18f);
+            rect.offsetMin = rect.offsetMax = Vector2.zero;
+            node.GetComponent<Image>().color = new Color32(0x26,0x34,0x3D,0xFF);
+            mainMenu = node.GetComponent<Button>();
+            mainMenu.targetGraphic = node.GetComponent<Image>();
+            var text = new GameObject("Label", typeof(RectTransform), typeof(Text)).GetComponent<Text>();
+            text.transform.SetParent(node.transform, false);
+            text.rectTransform.anchorMin = Vector2.zero;
+            text.rectTransform.anchorMax = Vector2.one;
+            text.rectTransform.offsetMin = text.rectTransform.offsetMax = Vector2.zero;
+            text.font = Resources.Load<Font>("Interface/Inter") ?? Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            text.color = new Color32(0xD8,0xD4,0xC9,0xFF);
+            text.fontSize = 21;
+            text.alignment = TextAnchor.MiddleCenter;
+            text.text = "Main Menu";
+            text.raycastTarget = false;
+            mainMenu.onClick.AddListener(() =>
+            {
+                mainMenu.interactable = false;
+                Time.timeScale = 1f;
+                SceneManager.LoadScene("MainMenu");
+            });
+            node.SetActive(false);
+        }
+        FirstPersonController player;
         void OnEnable()=>GameEvents.GameStateChanged+=State;
-        void OnDisable()=>GameEvents.GameStateChanged-=State;
-        void State(GameStateChangedEvent e){if(e.Current==GameState.Ending)StartCoroutine(Fade());}
-        IEnumerator Fade(){if(title)title.text="The LightHouse";if(credits)credits.text="Credits placeholder";float t=0;while(t<fadeDuration){t+=Time.deltaTime;if(group)group.alpha=Mathf.Clamp01(t/fadeDuration);yield return null;}Cursor.lockState=CursorLockMode.None;Cursor.visible=true;}
+        void OnDisable()
+        {
+            GameEvents.GameStateChanged -= State;
+            if (player) player.UnlockControls(this);
+        }
+        void State(GameStateChangedEvent e)
+        {
+            if (e.Current != GameState.Ending) return;
+            player = FindAnyObjectByType<FirstPersonController>();
+            if (player) player.LockControls(this, lockLook: true);
+            if (group) group.blocksRaycasts = true;
+            StartCoroutine(Fade());
+        }
+        IEnumerator Fade()
+        {
+            if (title)
+            {
+                title.text = "The LightHouse";
+                title.font = Resources.Load<Font>("Interface/Cinzel") ?? title.font;
+                title.color = new Color32(220, 195, 145, 255);
+            }
+            if (credits) credits.text = (string.IsNullOrWhiteSpace(creditsText) ? DefaultCredits : creditsText) +
+                AudioCredits + "\n\nCinzel and Inter · SIL Open Font License 1.1";
+            float elapsed = 0f;
+            while (elapsed < fadeDuration)
+            {
+                elapsed += Time.unscaledDeltaTime;
+                if (group) group.alpha = Mathf.Clamp01(elapsed / fadeDuration);
+                yield return null;
+            }
+            if (group)
+            {
+                group.alpha = 1f;
+                group.interactable = true;
+            }
+            Cursor.lockState = CursorLockMode.None;
+            Cursor.visible = true;
+            if (mainMenu)
+            {
+                mainMenu.gameObject.SetActive(true);
+                if (EventSystem.current) EventSystem.current.SetSelectedGameObject(mainMenu.gameObject);
+            }
+        }
     }
 }

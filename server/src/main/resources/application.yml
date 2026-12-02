@@ -16,9 +16,11 @@ management:
         include: health,info,metrics,prometheus
 server:
   port: ${PORT:8080}
+  address: ${SERVER_ADDRESS:127.0.0.1}
+  shutdown: graceful
 app:
   jwt:
-    secret: ${JWT_SECRET:dev-only-secret-change-before-production-0123456789}
+    secret: ${JWT_SECRET}
     expiration-seconds: ${JWT_EXPIRATION_SECONDS:86400}
   websocket:
     outbound-capacity: ${WS_OUTBOUND_CAPACITY:64}
@@ -40,4 +42,4 @@ app:
     batch-interval-ms: ${TELEMETRY_BATCH_INTERVAL_MS:500}
     retention-days: ${TELEMETRY_RETENTION_DAYS:30}
   admin:
-    dev-token: ${ADMIN_DEV_TOKEN:dev-admin-token}
+    dev-token: ${ADMIN_DEV_TOKEN:}

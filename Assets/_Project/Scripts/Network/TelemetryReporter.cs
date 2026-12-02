@@ -38,17 +38,20 @@ namespace TheLightHouse
         int pendingBytes;
         float hiddenStartedAt = -1f;
         string act = "Act1";
+        AuthClient auth;
+        string owner;
 
         public int EventsSent { get; private set; }
         public int QueuedEvents => pending.Count;
         public int DroppedEvents { get; private set; }
-        public bool Enabled => saveSystem?.Data?.options?.telemetryEnabled ?? enabledByDefault;
+        public bool Enabled => (GameSettingsManager.Instance ? GameSettingsManager.Instance.CurrentOptions : saveSystem?.Data?.options)?.telemetryEnabled ?? enabledByDefault;
 
         void Awake()
         {
             DontDestroyOnLoad(gameObject);
             client = FindAnyObjectByType<NetworkClient>();
             saveSystem = FindAnyObjectByType<SaveSystem>();
+            auth = GetComponent<AuthClient>();
             AttachNoiseBridge();
         }
 
@@ -59,6 +62,7 @@ namespace TheLightHouse
             GameEvents.StoryBeatTriggered += Beat;
             GameEvents.CheckpointReached += Checkpoint;
             GameEvents.ServerConnectionChanged += ConnectionChanged;
+            if (auth) auth.TokenAccepted += AccountChanged;
             AttachNoiseBridge();
         }
 
@@ -70,6 +74,7 @@ namespace TheLightHouse
             GameEvents.CheckpointReached -= Checkpoint;
             GameEvents.ServerConnectionChanged -= ConnectionChanged;
             if (eventBridge) eventBridge.NoiseBatchReady -= NoiseBatch;
+            if (auth) auth.TokenAccepted -= AccountChanged;
         }
 
         void AttachNoiseBridge()
@@ -77,6 +82,15 @@ namespace TheLightHouse
             eventBridge ??= FindAnyObjectByType<ServerEventBridge>();
             if (eventBridge) eventBridge.NoiseBatchReady -= NoiseBatch;
             if (eventBridge) eventBridge.NoiseBatchReady += NoiseBatch;
+        }
+
+        void AccountChanged(string token)
+        {
+            string account = string.IsNullOrEmpty(token) || !auth ? null : auth.Username;
+            if (account == owner) return;
+            owner = account;
+            pending.Clear();
+            pendingBytes = 0;
         }
 
         void Death() => Report("DEATH", "{}");
@@ -125,7 +139,7 @@ namespace TheLightHouse
 
         void Report(string type, string payload, bool force = false)
         {
-            if (!force && !Enabled) return;
+            if (string.IsNullOrEmpty(owner) || !force && !Enabled) return;
             client ??= FindAnyObjectByType<NetworkClient>();
             if (client && client.Send(type, payload))
             {

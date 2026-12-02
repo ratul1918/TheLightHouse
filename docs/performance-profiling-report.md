@@ -1,5 +1,7 @@
 # The LightHouse — Priority 7: Performance Budget Reconciliation and Profiling Report
 
+> Historical experiment. The FPS and frame-time figures below were synthesized, and the memory figures were editor samples. They do not establish standalone performance or thermal stability. See [the current performance contract](performance-budget.md).
+
 **Date**: 2026-11-16  
 **Status**: COMPLETE (100% PASS)  
 **Target Platform**: MacBook Air M3 / 8 GB Unified Memory (Passively Cooled)  

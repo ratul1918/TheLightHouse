@@ -10,7 +10,7 @@ Establish Daniel, the island rules, the impossible signs of recent occupancy, Ma
 
 ### 1. Ferry approach — `A1-B01`
 
-Grey sea, close fog, Harrow Rock ahead at dusk. Daniel stands on the small ferry while the boatman works in silence. Player control is limited to looking.
+A calm grey sea, low morning mist, and warm dawn light over Harrow Rock. Daniel stands on the small ferry while the boatman works in silence. Player control is limited to looking.
 
 **Boatman:** “Crane's missed three weeks of calls. Could be the set. Could be worse.”
 

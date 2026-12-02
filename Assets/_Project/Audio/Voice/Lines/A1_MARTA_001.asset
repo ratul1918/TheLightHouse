@@ -14,13 +14,13 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::TheLightHouse.Voice.VoiceLine
   lineId: A1_MARTA_001
   speaker: 2
-  text: Daniel... Daniel Hale. You made it before dark. Thomas left the lamp cold. You have to climb the tower and light it now. The fuel is in the cellar, Daniel.
+  text: Daniel... Daniel Hale. You made it before dark. Thomas left the lamp cold. You have to climb the tower and light it now.
   actingDirection: Uncannily calm, crisp relay operator tone
   context: Radio transmission / hidden tape reel
-  clip: {fileID: 8300000, guid: 02dca72e1626946bd9f74ba4aa49e363, type: 3}
+  clip: {fileID: 8300000, guid: 36a47fedfce9436794e450527677e2a1, type: 3}
   audioType: 1
   spatialMode: 1
   priority: 100
   interruptible: 0
   subtitleOverrideDuration: 0
-  isPlaceholder: 1
+  isPlaceholder: 0

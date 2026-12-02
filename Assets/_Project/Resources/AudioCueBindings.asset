@@ -287,3 +287,53 @@ MonoBehaviour:
     clip: {fileID: 8300000, guid: 71ac76b07fb434cd39343824cf207a6c, type: 3}
   - id: music.tension
     clip: {fileID: 8300000, guid: 0a936e65dd5cf427a923a348119937fd, type: 3}
+  - id: ferry.engine
+    clip: {fileID: 8300000, guid: 368cb2ab24e96d11beae12f26b6edb2f, type: 3}
+  - id: ferry.hull
+    clip: {fileID: 8300000, guid: 60391e5f2fd8d85e644f58130ade5766, type: 3}
+  - id: ferry.rope
+    clip: {fileID: 8300000, guid: 05a3ef1bd037648e37a05772a69e6f4f, type: 3}
+  - id: ambience.investigation
+    clip: {fileID: 8300000, guid: 4da9dcea455c1f9c0d77d4adeae33817, type: 3}
+  - id: ambience.window.storm
+    clip: {fileID: 8300000, guid: fa5ba2eaadaffb7f7e1afff11f8b9dd2, type: 3}
+  - id: device.fuse.hinge
+    clip: {fileID: 8300000, guid: 7af38a2126b739ae7ced73c624439e2f, type: 3}
+  - id: device.fuse.pull
+    clip: {fileID: 8300000, guid: 60c5e870ee34fb7be64426e8704dde42, type: 3}
+  - id: device.fuse.seat
+    clip: {fileID: 8300000, guid: df3b5105ed6ae066b4edfc1ea26d548e, type: 3}
+  - id: device.fuse.switch
+    clip: {fileID: 8300000, guid: 8102cdebfce7628a75f50d227237e842, type: 3}
+  - id: device.fuse.fault
+    clip: {fileID: 8300000, guid: e4c658f9dca3f52d69b7ecefb698d1e9, type: 3}
+  - id: device.fuse.live
+    clip: {fileID: 8300000, guid: e4f1f3085bafa882cacced49a6888102, type: 3}
+  - id: device.generator.restart
+    clip: {fileID: 8300000, guid: 3f2f94dd1b1ef44ab4ae831d900a4a6c, type: 3}
+  - id: device.pour.stream
+    clip: {fileID: 8300000, guid: db0d4297076b7ff738853c56508f8e3c, type: 3}
+  - id: device.pour.cap
+    clip: {fileID: 8300000, guid: 8e0d13ae8d8c8e1f97972b88062cc20b, type: 3}
+  - id: device.pour.stop
+    clip: {fileID: 8300000, guid: 6ab8692f6804874dc2ab0be4c6cd47c0, type: 3}
+  - id: device.lock.wheel
+    clip: {fileID: 8300000, guid: 7bbed7097406ed64d0f1a119dd8664cb, type: 3}
+  - id: device.lock.denied
+    clip: {fileID: 8300000, guid: b95fd2d22a19166d521acd4bf1f58b0f, type: 3}
+  - id: device.lock.open
+    clip: {fileID: 8300000, guid: ba7160e7a1b654c34e9a342d546259ef, type: 3}
+  - id: device.tape.button
+    clip: {fileID: 8300000, guid: 34376ecf8253253c1d82492e6e209930, type: 3}
+  - id: crane.boss.breath
+    clip: {fileID: 8300000, guid: 4f0ca274c64c9d6f8e2a3d4edd65f51a, type: 3}
+  - id: drowned.exhale
+    clip: {fileID: 8300000, guid: 1c34dc12c473aafb111ca1dc9c868c98, type: 3}
+  - id: drowned.retreat
+    clip: {fileID: 8300000, guid: b7997cdfb4c12686d150c9af1041bfbc, type: 3}
+  - id: music.unease
+    clip: {fileID: 8300000, guid: 753f5cb9bbcd3e9a487727a0381b6ce3, type: 3}
+  - id: music.exposed
+    clip: {fileID: 8300000, guid: cd5bfb40cab2ac1606fabee758550449, type: 3}
+  - id: music.farewell
+    clip: {fileID: 8300000, guid: f53be52c97d1930420af31d35415118d, type: 3}

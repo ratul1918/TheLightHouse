@@ -212,6 +212,17 @@ AudioMixerController:
   - {fileID: -2787389599061200917}
   - {fileID: -5783687445634164531}
   - {fileID: -9196287684451693318}
+  - {fileID: 283851187369553351}
+  - {fileID: 743323704633263017}
+  - {fileID: 203257488340422852}
+  - {fileID: 591016900744763877}
+  - {fileID: 805046417417862290}
+  - {fileID: 226986368827175719}
+  - {fileID: 580278402189655292}
+  - {fileID: 867397743042738405}
+  - {fileID: 234316075856523212}
+  - {fileID: 1119820473713804866}
+  - {fileID: 164324521468162819}
   m_StartSnapshot: {fileID: 24500006}
   m_SuspendThreshold: -80
   m_EnableSuspend: 1
@@ -451,3 +462,157 @@ AudioMixerEffectController:
   m_SendTarget: {fileID: 0}
   m_EnableWetMix: 0
   m_Bypass: 0
+--- !u!245 &283851187369553351
+AudioMixerSnapshotController:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: CalmMorning
+  m_AudioMixer: {fileID: 24100000}
+  m_SnapshotID: 3f0703dd3971dc7a5ec2ad3e6cea7880
+  m_FloatValues:
+    dcfbaa08f99484f80b89527f580581a5: -3
+    30cdf497066d74f26b42a32a266bd8c6: -5
+    043867f8d965943af9e1202d8fbea916: -8
+  m_TransitionOverrides: {}
+--- !u!245 &743323704633263017
+AudioMixerSnapshotController:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: DaylightExploration
+  m_AudioMixer: {fileID: 24100000}
+  m_SnapshotID: a50d00fc325f3a9442d05b3c352c01df
+  m_FloatValues:
+    dcfbaa08f99484f80b89527f580581a5: -2
+    30cdf497066d74f26b42a32a266bd8c6: -4
+    043867f8d965943af9e1202d8fbea916: -6
+  m_TransitionOverrides: {}
+--- !u!245 &203257488340422852
+AudioMixerSnapshotController:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: Sunset
+  m_AudioMixer: {fileID: 24100000}
+  m_SnapshotID: 2d21cb301d300c4607060a5000739e76
+  m_FloatValues:
+    dcfbaa08f99484f80b89527f580581a5: -1
+    30cdf497066d74f26b42a32a266bd8c6: -2
+    043867f8d965943af9e1202d8fbea916: -4
+  m_TransitionOverrides: {}
+--- !u!245 &591016900744763877
+AudioMixerSnapshotController:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: NightRain
+  m_AudioMixer: {fileID: 24100000}
+  m_SnapshotID: 833b5d4947fc9e5881f0851424c3a838
+  m_FloatValues:
+    dcfbaa08f99484f80b89527f580581a5: 0
+    30cdf497066d74f26b42a32a266bd8c6: -1
+    043867f8d965943af9e1202d8fbea916: -1
+  m_TransitionOverrides: {}
+--- !u!245 &805046417417862290
+AudioMixerSnapshotController:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: Stalking
+  m_AudioMixer: {fileID: 24100000}
+  m_SnapshotID: b2c188ab53f6c9259534224f5a5eb4dc
+  m_FloatValues:
+    dcfbaa08f99484f80b89527f580581a5: 1
+    30cdf497066d74f26b42a32a266bd8c6: 0
+    043867f8d965943af9e1202d8fbea916: 0
+  m_TransitionOverrides: {}
+--- !u!245 &226986368827175719
+AudioMixerSnapshotController:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: SevereStorm
+  m_AudioMixer: {fileID: 24100000}
+  m_SnapshotID: 32669fd8627a327bb444e7785894d816
+  m_FloatValues:
+    dcfbaa08f99484f80b89527f580581a5: 1.5
+    30cdf497066d74f26b42a32a266bd8c6: 0
+    043867f8d965943af9e1202d8fbea916: 2
+  m_TransitionOverrides: {}
+--- !u!245 &580278402189655292
+AudioMixerSnapshotController:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: GeneratorFailure
+  m_AudioMixer: {fileID: 24100000}
+  m_SnapshotID: 80d8f390cb36cfcb810c826c6edc7a20
+  m_FloatValues:
+    dcfbaa08f99484f80b89527f580581a5: 0
+    30cdf497066d74f26b42a32a266bd8c6: -1
+    043867f8d965943af9e1202d8fbea916: -1
+  m_TransitionOverrides: {}
+--- !u!245 &867397743042738405
+AudioMixerSnapshotController:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: Pursuit
+  m_AudioMixer: {fileID: 24100000}
+  m_SnapshotID: c099cbdfc64a8e57271291adee256b75
+  m_FloatValues:
+    dcfbaa08f99484f80b89527f580581a5: 1.5
+    30cdf497066d74f26b42a32a266bd8c6: 0
+    043867f8d965943af9e1202d8fbea916: 0
+  m_TransitionOverrides: {}
+--- !u!245 &234316075856523212
+AudioMixerSnapshotController:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: Investigation
+  m_AudioMixer: {fileID: 24100000}
+  m_SnapshotID: 3407451edf25fcc6590618f9acb01ff1
+  m_FloatValues:
+    dcfbaa08f99484f80b89527f580581a5: -2
+    30cdf497066d74f26b42a32a266bd8c6: -2
+    043867f8d965943af9e1202d8fbea916: -4
+  m_TransitionOverrides: {}
+--- !u!245 &1119820473713804866
+AudioMixerSnapshotController:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: Sunrise
+  m_AudioMixer: {fileID: 24100000}
+  m_SnapshotID: f8a65e0d746b642e6a47875bef2312c8
+  m_FloatValues:
+    dcfbaa08f99484f80b89527f580581a5: -3
+    30cdf497066d74f26b42a32a266bd8c6: -5
+    043867f8d965943af9e1202d8fbea916: -10
+  m_TransitionOverrides: {}
+--- !u!245 &164324521468162819
+AudioMixerSnapshotController:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: Pause
+  m_AudioMixer: {fileID: 24100000}
+  m_SnapshotID: 247cb5f4559e303b4e3793db969de2e4
+  m_FloatValues:
+    dcfbaa08f99484f80b89527f580581a5: -10
+    30cdf497066d74f26b42a32a266bd8c6: -12
+    043867f8d965943af9e1202d8fbea916: -14
+  m_TransitionOverrides: {}

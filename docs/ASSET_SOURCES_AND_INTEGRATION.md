@@ -61,9 +61,9 @@ The following assets were downloaded, imported, and integrated directly into the
 
 | Asset Name | Direct Source URL | Audio Role & Scene | License & Attribution | Format & Specs | Exact Unity Path | Integration Status |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| **Ocean Waves Crushing** | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Oceanwavescrushing.ogg) | Continuous ambient sea surf loop (Acts 1–5, MainMenu) | Public Domain | Ogg Vorbis, 44.1 kHz, 120s seamless loop | `Assets/_Project/Audio/Ambience_Ocean_Waves.ogg` | **Integrated & Active** via `AmbientAudioDirector` |
+| **Ocean Waves Crushing** | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Oceanwavescrushing.ogg) | Continuous ambient sea surf loop (Acts 1–5, MainMenu) | CC BY 3.0, Luftrum | Ogg Vorbis, 44.1 kHz, 120s seamless loop | `Assets/_Project/Audio/Ambience_Ocean_Waves.ogg` | **Integrated & Active** via `AmbientAudioDirector` |
 | **Heavy Rain & Thunder** | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Rain_and_thunder.ogg) | Storm weather atmosphere loop (Acts 1–5) | Public Domain | Ogg Vorbis, 44.1 kHz, 18.9s loop | `Assets/_Project/Audio/Ambience_Rain_Storm.ogg` | **Integrated & Active** via `AmbientAudioDirector` |
-| **Historic Lighthouse Foghorn** | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:WWS_Foghorn.ogg) | Resonant diaphone foghorn blast across Harrow Rock | Public Domain / CC0 | Ogg Vorbis, 44.1 kHz, 133s periodic trigger | `Assets/_Project/Audio/Sfx_Lighthouse_Foghorn.ogg` | **Integrated & Active** via `AmbientAudioDirector` |
+| **Historic Lighthouse Foghorn** | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:WWS_Foghorn.ogg) | Resonant diaphone foghorn blast across Harrow Rock | CC BY 4.0, Torsten Nilsson / Work With Sounds | Ogg Vorbis, 44.1 kHz, 133s periodic trigger | `Assets/_Project/Audio/Sfx_Lighthouse_Foghorn.ogg` | **Integrated & Active** via `AmbientAudioDirector` |
 | **Radio Static & White Noise** | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:White_noise.ogg) | Marta's cottage radio hum & frequency static | Public Domain | Ogg Vorbis, 44.1 kHz, 10s loop, spatialized 3D | `Assets/_Project/Audio/Sfx_Radio_Static.ogg` | **Integrated & Active** via `AmbientAudioDirector` |
 
 ---

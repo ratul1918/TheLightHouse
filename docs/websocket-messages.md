@@ -1,7 +1,9 @@
 # WebSocket messages
 
-The server accepts WebSocket connections at `/ws?token=<JWT>`. Every text frame
-is a JSON envelope:
+The Unity client connects to `/ws` with an Authorization Bearer header. Legacy
+protocol clients can keep the query parameter on the same path. See the
+[current networking contract](backend/NETWORKING_IMPLEMENTATION.md) for reconnect,
+session context and sequence validation. Each text frame carries a JSON envelope.
 
 ```json
 { "type": "STORM_STATE", "seq": 12, "payload": { "intensity": 0.62, "thunderIn": 0.38 } }

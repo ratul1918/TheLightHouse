@@ -24,6 +24,8 @@ namespace TheLightHouse
         float breath;float nextNoise;bool occupied;bool released;
         float breathReadyAt;
         bool rearmed=true;
+        bool actTwoReady, hideReported;
+        float hiddenSinceKnock;
         InputAction interact,hold;
         public Transform Pose=>hidingPose?hidingPose:transform;
         public float PeekYaw=>peekYaw;
@@ -33,25 +35,34 @@ namespace TheLightHouse
         public bool RequiresHold=>false;
         public bool Occupied=>occupied;
         void Awake(){breath=breathCapacity;if(inputActions){interact=inputActions.FindAction("Player/Interact");hold=inputActions.FindAction("Player/HoldBreath");}}
-        void OnEnable(){GameEvents.HidingExited+=Exited;interact?.Enable();hold?.Enable();}
-        void OnDisable(){GameEvents.HidingExited-=Exited;if(occupied)GameEvents.RaiseHidingExited();}
-        void Exited(){if(occupied)rearmed=false;occupied=false;released=false;}
+        void OnEnable(){GameEvents.HidingExited+=Exited;GameEvents.ActTwoKnockingFinished+=KnockingFinished;interact?.Enable();hold?.Enable();}
+        void OnDisable(){GameEvents.HidingExited-=Exited;GameEvents.ActTwoKnockingFinished-=KnockingFinished;if(occupied)GameEvents.RaiseHidingExited();Exited();}
+        void KnockingFinished(){actTwoReady=true;hiddenSinceKnock=0f;}
+        void Exited(){if(occupied)rearmed=false;occupied=false;released=false;hiddenSinceKnock=0f;}
         public void Interact(){if(occupied||!rearmed)return;occupied=true;released=false;nextNoise=Time.time+breathInterval;GameEvents.RaiseHidingEntered(this);interact?.Enable();}
         public void StopInteract(){}
         void Update()
         {
             if(!occupied){if(interact!=null&&!interact.IsPressed())rearmed=true;return;}
-            if(!player || player.CurrentSpot!=this){occupied=false;return;}
+            if(!player || player.IsCaught || player.CurrentSpot!=this){Exited();return;}
             if(interact!=null&&!interact.IsPressed())released=true;
             if(released && interact!=null && interact.WasPressedThisFrame()){GameEvents.RaiseHidingExited();return;}
             bool holding=hold!=null&&hold.IsPressed()&&breath>0&&Time.time>=breathReadyAt;
             breath=Mathf.Clamp(breath+(holding?-breathDrainRate:breathRegen)*Time.deltaTime,0,breathCapacity);
             if(holding&&breath<=0)breathReadyAt=Time.time+breathRecoveryDelay;
             GameEvents.RaiseBreathChanged(breath/breathCapacity);
+            if (actTwoReady && !hideReported)
+            {
+                hiddenSinceKnock += Time.deltaTime;
+                if (hiddenSinceKnock >= breathInterval)
+                {
+                    hideReported = true;
+                    GameEvents.RaiseStorySignal("hide-success");
+                }
+            }
             if(Time.time<nextNoise)return;nextNoise=Time.time+breathInterval;
             float loudness=stalker&&stalker.gameObject.activeInHierarchy&&Vector3.Distance(stalker.position,Pose.position)<dangerRadius?scaredBreathLoudness:calmBreathLoudness;
             player.GetComponent<NoiseEmitter>().Emit(holding?heldBreathLoudness:loudness);
-            GameEvents.RaiseStorySignal("hide-success");
         }
     }
 }

@@ -142,6 +142,7 @@ namespace TheLightHouse.Editor
 
             SetObjectReference(controller, "inputActions", inputActions);
             SetObjectReference(controller, "cameraTransform", cameraObject.transform);
+            DanielAssets.Bind(cameraObject.transform);
             SetObjectReference(controller, "noiseEmitter", noiseEmitter);
             SetObjectReference(interactor, "inputActions", inputActions);
             SetObjectReference(interactor, "viewCamera", playerCamera);

@@ -30,17 +30,30 @@ public final class GameSession {
         this.director=new WorldDirector(json,stormRate,actRateStep,pressureMin,pressureMax,hideThreshold,weakLampThreshold,pressureStep,deathRelaxation,sendInterval,radioInterval);
         this.telemetry=telemetry; this.metrics=metrics;
     }
+    private static final boolean traceStorm = "1".equals(System.getenv("LIGHTHOUSE_NETWORK_TRACE"));
+    private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(GameSession.class);
     public String id(){return socket.getId();} public String username(){return username;}
-    public void accept(SocketEnvelope message){
+    private long lastClientSequence;
+    private java.util.UUID runId;
+    public synchronized void accept(SocketEnvelope message){
         long now=System.currentTimeMillis()/1000;
         if(inboundWindow.get()!=now){inboundWindow.set(now);inboundCount.set(0);}
-        if(inboundCount.incrementAndGet()>32||message==null||message.type()==null||message.payload()==null||message.payload().toString().length()>8192)return;
+        if (!running.get() || inboundCount.incrementAndGet() > 32 || message == null ||
+            !WorldDirector.valid(message)) return;
+        if (message.seq() > 0 && message.seq() <= lastClientSequence) return;
+        if (message.seq() > 0) lastClientSequence = message.seq();
         if (!inbound.offer(message)) metrics.droppedMessage(); else metrics.messageIn();
     }
-    public void tick(){if(!running.get())return;metrics.tick(() -> { SocketEnvelope message; while((message=inbound.poll())!=null){ telemetry.enqueue(username, message.type(), message.payload()); director.handle(this,message); } director.tick(this,1d); });}
+    public void tick(){if(!running.get())return;metrics.tick(() -> { SocketEnvelope message; while((message=inbound.poll())!=null){ if ("SESSION_CONTEXT".equals(message.type())) {
+            try { runId = java.util.UUID.fromString(message.payload().path("runId").asText()); }
+            catch (IllegalArgumentException ignored) { runId = null; }
+        } else telemetry.enqueue(username, message.type(), message.payload(), runId);
+        director.handle(this,message); } director.tick(this,1d); });}
     double elapsedSeconds(){return Duration.between(started,Instant.now()).toMillis()/1000d;}
     void emit(String type,JsonNode payload){enqueue(type,payload);}
     private void enqueue(String type,JsonNode payload){SocketEnvelope next=new SocketEnvelope(type,sequence.incrementAndGet(),payload);if(!outbound.offer(next)){outbound.poll();metrics.droppedMessage();outbound.offer(next);}metrics.outboundDepth(outbound.size());}
-    public void senderLoop(Runnable disconnected){try{while(running.get()&&socket.isOpen()){SocketEnvelope message=outbound.poll(250,TimeUnit.MILLISECONDS);if(message==null)continue;synchronized(socket){socket.sendMessage(new TextMessage(json.writeValueAsString(message)));}}}catch(InterruptedException ignored){Thread.currentThread().interrupt();}catch(IOException ignored){}finally{running.set(false);disconnected.run();}}
+    public void senderLoop(Runnable disconnected){try{while(running.get()&&socket.isOpen()){SocketEnvelope message=outbound.poll(250,TimeUnit.MILLISECONDS);if(message==null)continue;socket.sendMessage(new TextMessage(json.writeValueAsString(message)));metrics.messageOut();
+        if (traceStorm && "STORM_STATE".equals(message.type()))
+            log.info("Director storm sequence {}, intensity {}", message.seq(), message.payload().path("intensity").asDouble());}}catch(InterruptedException ignored){Thread.currentThread().interrupt();}catch(IOException ignored){}finally{running.set(false);disconnected.run();}}
     public void close(){running.set(false);try{if(socket.isOpen())socket.close();}catch(IOException ignored){}}
 }

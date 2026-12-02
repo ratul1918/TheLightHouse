@@ -1,0 +1,41 @@
+Unity Play Mode, New Game campaign input driver, 2026-12-02
+Selected lines from /tmp/lh-activation-input.log. Timestamps are game seconds.
+
+CONTINUOUS ACT 1 COMPLETE
+CONTINUOUS CONTINUE Act2 via Main Menu
+CONTINUOUS BEAT A3-B01 at 363.6s
+CONTINUOUS ACT 2 COMPLETE
+CONTINUOUS BEAT A3-B02 at 369.5s
+CONTINUOUS CATCH while reaching the flooded generator
+CONTINUOUS RETRY Act3 checkpoint via death screen
+CONTINUOUS BEAT A3-B03 at 398.0s
+CONTINUOUS BEAT A3-B06 at 411.6s
+CONTINUOUS BEAT A3-B04 at 413.3s
+ACTIVATION INPUT real darkness transformed Crane and committed checkpoint
+CONTINUOUS STORM charge=0.34, healthy=15.4s, Crane=Climb
+CONTINUOUS BEAT A3-B07 at 420.2s
+CONTINUOUS STORM charge=0.68, healthy=30.3s, Crane=Patrol
+CONTINUOUS STORM charge=0.82, healthy=45.3s, Crane=Patrol
+CONTINUOUS STORM charge=0.95, healthy=60.3s, Crane=Patrol
+CONTINUOUS BEAT A4-B01 at 536.8s
+CONTINUOUS BEAT A4-B02 at 539.4s
+CONTINUOUS BEAT A4-B03 at 556.7s
+CONTINUOUS BEAT A4-B04 at 560.7s
+CONTINUOUS BEAT A4-B05 at 621.5s
+CONTINUOUS CONTINUE Act4 via Main Menu
+CONTINUOUS BEAT A4-B06 at 622.1s
+ACTIVATION INPUT Act 5 restored supernatural form
+CONTINUOUS ACT 4 COMPLETE
+CONTINUOUS BEAT A5-B01 at 666.9s
+CONTINUOUS BEAT A5-B02 at 783.8s
+CONTINUOUS BEAT A5-B03 at 791.7s
+CONTINUOUS BEAT A5-B04 at 836.7s
+CONTINUOUS BEAT A5-B05 at 886.0s
+CONTINUOUS BEAT A5-B06 at 899.5s
+ACTIVATION INPUT Act 3 reveal hum count 1
+CONTINUOUS CREDITS Developed by Team_depressed
+CONTINUOUS CAMPAIGN COMPLETE 902.5s, 32 distinct beat flags and events
+
+Saved act: Act5
+Saved checkpoint: A5-B06
+Committed campaign flags: A3-B01, A3-B02, A3-B03, A3-B04, A3-B06, A3-B07, A4-B01, A4-B02, A4-B03, A4-B04, A4-B05, A5-B01, A5-B02, A5-B03, A5-B04, A5-B05, A5-B06

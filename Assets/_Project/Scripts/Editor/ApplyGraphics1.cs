@@ -27,14 +27,14 @@ namespace TheLightHouse.Editor
         {
             EnsureFolders();
             ConfigureMetalAndQuality();
-            AtmosphereSettings settings = CreateAtmosphereSettings();
-            VolumeProfile[] profiles = CreateProfiles();
+            CreateAtmosphereSettings();
+            CinematicVolumeSetup.SetupAllVolumes();
             Material fogMaterial = CreateMaterial(MaterialFolder + "/Fog.mat", "Universal Render Pipeline/Particles/Unlit", new Color(.08f, .11f, .14f, .08f));
             Material beamMaterial = CreateMaterial(MaterialFolder + "/LampBeam.mat", "TheLightHouse/Lamp Beam URP", new Color(1f, .85f, .60f, .16f));
             Mesh cone = CreateConeMesh();
             Sprite glow = CreateGlowSprite();
             foreach (string path in ActScenes)
-                if (File.Exists(path)) ApplyToScene(path, settings, profiles, fogMaterial, beamMaterial, cone, glow);
+                if (File.Exists(path)) ApplyToScene(path, fogMaterial, beamMaterial, cone, glow);
             ConfigureLightmapping();
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
@@ -109,7 +109,7 @@ namespace TheLightHouse.Editor
             return index;
         }
 
-        static AtmosphereSettings CreateAtmosphereSettings()
+        static void CreateAtmosphereSettings()
         {
             string path = SettingsFolder + "/AtmosphereSettings.asset";
             var settings = AssetDatabase.LoadAssetAtPath<AtmosphereSettings>(path);
@@ -121,7 +121,6 @@ namespace TheLightHouse.Editor
             settings.finale = Preset(new Color(.04f, .055f, .075f), .025f, new Color(.04f, .055f, .07f), new Color(.45f, .55f, .68f), .20f, .05f, 1f);
             settings.dawn = Preset(new Color(.25f, .32f, .38f), .009f, new Color(.20f, .22f, .24f), new Color(.95f, .85f, .75f), .55f, .75f, 1f);
             EditorUtility.SetDirty(settings);
-            return settings;
         }
 
         static AtmospherePreset Preset(Color fog, float density, Color ambient, Color sun, float intensity, float exposure, float weight) => new()
@@ -135,22 +134,12 @@ namespace TheLightHouse.Editor
             postProcessWeight = weight
         };
 
-        static VolumeProfile[] CreateProfiles()
-        {
-            CinematicVolumeSetup.SetupAllVolumes();
-            string[] names = { "Dusk", "Night", "Storm", "Finale", "Dawn" };
-            var profiles = new VolumeProfile[names.Length];
-            for (int i = 0; i < names.Length; i++)
-            {
-                string path = SettingsFolder + "/Volume_" + names[i] + ".asset";
-                profiles[i] = AssetDatabase.LoadAssetAtPath<VolumeProfile>(path);
-            }
-            return profiles;
-        }
-
-        static void ApplyToScene(string path, AtmosphereSettings settings, VolumeProfile[] profiles, Material fogMaterial, Material beamMaterial, Mesh cone, Sprite glow)
+        static void ApplyToScene(string path, Material fogMaterial, Material beamMaterial, Mesh cone, Sprite glow)
         {
             Scene scene = EditorSceneManager.OpenScene(path, OpenSceneMode.Single);
+            var settings = AssetDatabase.LoadAssetAtPath<AtmosphereSettings>(SettingsFolder + "/AtmosphereSettings.asset");
+            var profiles = System.Array.ConvertAll(new[] { "Dusk", "Night", "Storm", "Finale", "Dawn" },
+                name => AssetDatabase.LoadAssetAtPath<VolumeProfile>($"{SettingsFolder}/Volume_{name}.asset"));
             ApplyToOpenScene(settings, profiles, fogMaterial, beamMaterial, cone, glow, false);
             ConfigureLightmapping();
             EditorSceneManager.SaveScene(scene, path);
@@ -161,8 +150,7 @@ namespace TheLightHouse.Editor
             var old = GameObject.Find(RootName);
             if (old) Object.DestroyImmediate(old);
             var root = new GameObject(RootName);
-            Light sun = Object.FindAnyObjectByType<DuskTimer>()?.GetComponentInChildren<Light>();
-            if (!sun) sun = Object.FindAnyObjectByType<StormController>()?.GetComponentInChildren<Light>();
+            var sun = GameObject.Find("Dusk Sun")?.GetComponent<Light>();
             if (!sun) sun = Object.FindObjectsByType<Light>().FirstOrDefault(l => l.type == LightType.Directional);
             if (sun)
             {
@@ -175,9 +163,10 @@ namespace TheLightHouse.Editor
             var controller = root.AddComponent<AtmosphereController>();
             Set(controller, "settings", settings);
             Set(controller, "directionalLight", sun);
-            Set(controller, "duskTimer", Object.FindAnyObjectByType<DuskTimer>());
-            Set(controller, "stormController", Object.FindAnyObjectByType<StormController>());
-            Set(controller, "dawnController", Object.FindAnyObjectByType<DawnController>());
+            var storm = Object.FindAnyObjectByType<StormController>(FindObjectsInactive.Include);
+            Set(controller, "stormController", storm);
+            Set(controller, "rain", Object.FindAnyObjectByType<ReferenceRain>());
+            Set(controller, "wind", Object.FindAnyObjectByType<WindZone>());
             string[] names = { "Dusk", "Night", "Storm", "Finale", "Dawn" };
             string[] fields = { "duskVolume", "nightVolume", "stormVolume", "finaleVolume", "dawnVolume" };
             for (int i = 0; i < profiles.Length; i++)
@@ -195,8 +184,7 @@ namespace TheLightHouse.Editor
             AddProbes(root.transform);
             AddWarmLights(root.transform);
             AddLampBeam(root.transform, beamMaterial, cone, glow);
-            var wet = root.AddComponent<WetLookController>();
-            Set(wet, "stormController", Object.FindAnyObjectByType<StormController>());
+            root.AddComponent<WetLookController>();
             foreach (Camera camera in Object.FindObjectsByType<Camera>())
             {
                 var data = camera.GetUniversalAdditionalCameraData();

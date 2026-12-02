@@ -19,7 +19,7 @@ namespace TheLightHouse
 
         private void Update()
         {
-            bool isPlaying = (audioSource && audioSource.isPlaying) || (transmitter && transmitter.Prompt != "The recorder is stopped");
+            bool isPlaying = transmitter ? transmitter.IsPlaying : audioSource && audioSource.isPlaying;
             if (!isPlaying) return;
 
             float delta = rotationSpeed * Time.deltaTime;

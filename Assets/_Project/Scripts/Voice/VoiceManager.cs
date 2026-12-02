@@ -299,6 +299,7 @@ namespace TheLightHouse.Voice
 
         private void OnCrankActiveChanged(bool active)
         {
+            if (SubtitleUI.Instance) return;
             if (active && Time.time - _lastCrankReactionTime > 3.5f)
             {
                 _lastCrankReactionTime = Time.time;
@@ -321,13 +322,17 @@ namespace TheLightHouse.Voice
                 _staminaReactionIndex++;
                 if (voiceDatabase != null && voiceDatabase.TryGetLine(id, out var line))
                 {
-                    PlayVoiceLine(line);
+                    var subtitles = SubtitleUI.Instance;
+                    if (!subtitles) PlayVoiceLine(line);
+                    else if (!subtitles.Busy)
+                        GameEvents.RequestDialogue(new("Daniel", line.Text) { clip = line.Clip });
                 }
             }
         }
 
         private void OnPlayerHidden(PlayerHiddenEvent e)
         {
+            if (SpatialAudio.Instance) return;
             if (e.IsHidden && voiceDatabase != null && voiceDatabase.TryGetLine("REACT_DAN_HOLD_BREATH", out var line))
             {
                 PlayVoiceLine(line);

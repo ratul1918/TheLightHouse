@@ -41,6 +41,12 @@ namespace TheLightHouse
             if (e.Id == "A2-B01" || e.Id == "A4-B02") _searching = true;
         }
 
+        internal void Restore(bool played)
+        {
+            _searching = true;
+            _played = played;
+        }
+
         private void Signal(string id)
         {
             if (id == "find-fuel") _searching = true;

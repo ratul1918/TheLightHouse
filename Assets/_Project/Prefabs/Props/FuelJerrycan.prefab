@@ -1,0 +1,161 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &5955477150118848765
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 7128903739633486841}
+  - component: {fileID: 6691776751227482406}
+  m_Layer: 0
+  m_Name: FuelJerrycan
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &7128903739633486841
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5955477150118848765}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 6929059380013561294}
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &6691776751227482406
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5955477150118848765}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0fed2b06a41bc438a8dbfbdaaf1a51e4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TheLightHouse.GameplayPropVisual
+  tuningKnob: {fileID: 0}
+  volumeKnob: {fileID: 0}
+  powerSwitch: {fileID: 0}
+  bandSelector: {fileID: 0}
+  frequencyNeedle: {fileID: 0}
+  cap: {fileID: 2599829070813249381}
+  fuseDoor: {fileID: 0}
+  crankShaft: {fileID: 0}
+  gaugeNeedle: {fileID: 0}
+  lensAssembly: {fileID: 0}
+  valveWheel: {fileID: 0}
+  fuses: []
+  switches: []
+  lensGlass: {fileID: 0}
+  warningIndicator: {fileID: 0}
+  needleTravel: 0.17
+  crankAxis: {x: 0.8, y: 0, z: -0.6}
+  lensDegreesPerSecond: 24
+  healthyEmission: {r: 1.1, g: 0.67, b: 0.24, a: 1}
+--- !u!1001 &7467618775839707685
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 7128903739633486841}
+    m_Modifications:
+    - target: {fileID: -8679921383154817045, guid: 12d57757661f04d679d0ca5940ebc8c5, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 12d57757661f04d679d0ca5940ebc8c5, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 12d57757661f04d679d0ca5940ebc8c5, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 12d57757661f04d679d0ca5940ebc8c5, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 12d57757661f04d679d0ca5940ebc8c5, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 12d57757661f04d679d0ca5940ebc8c5, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 12d57757661f04d679d0ca5940ebc8c5, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 12d57757661f04d679d0ca5940ebc8c5, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 12d57757661f04d679d0ca5940ebc8c5, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 12d57757661f04d679d0ca5940ebc8c5, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -4245199930452179670, guid: 12d57757661f04d679d0ca5940ebc8c5, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 04eb49c2e7a8c4b2591b26a7ea7afba7, type: 2}
+    - target: {fileID: -1181598940920130191, guid: 12d57757661f04d679d0ca5940ebc8c5, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 04eb49c2e7a8c4b2591b26a7ea7afba7, type: 2}
+    - target: {fileID: 919132149155446097, guid: 12d57757661f04d679d0ca5940ebc8c5, type: 3}
+      propertyPath: m_Name
+      value: FuelJerrycan
+      objectReference: {fileID: 0}
+    - target: {fileID: 1383866129612938064, guid: 12d57757661f04d679d0ca5940ebc8c5, type: 3}
+      propertyPath: m_CastShadows
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1383866129612938064, guid: 12d57757661f04d679d0ca5940ebc8c5, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 4cdddddcbb6844c9fb368dbb69a2619c, type: 2}
+    - target: {fileID: 2748481236365170599, guid: 12d57757661f04d679d0ca5940ebc8c5, type: 3}
+      propertyPath: m_CastShadows
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2748481236365170599, guid: 12d57757661f04d679d0ca5940ebc8c5, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 4cdddddcbb6844c9fb368dbb69a2619c, type: 2}
+    - target: {fileID: 8812743851059235936, guid: 12d57757661f04d679d0ca5940ebc8c5, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 04eb49c2e7a8c4b2591b26a7ea7afba7, type: 2}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 12d57757661f04d679d0ca5940ebc8c5, type: 3}
+--- !u!4 &2599829070813249381 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: -4344217214317482688, guid: 12d57757661f04d679d0ca5940ebc8c5, type: 3}
+  m_PrefabInstance: {fileID: 7467618775839707685}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &6929059380013561294 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 12d57757661f04d679d0ca5940ebc8c5, type: 3}
+  m_PrefabInstance: {fileID: 7467618775839707685}
+  m_PrefabAsset: {fileID: 0}

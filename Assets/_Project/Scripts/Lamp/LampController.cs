@@ -14,6 +14,8 @@ namespace TheLightHouse
         [SerializeField] private Light lampLight;
         [SerializeField, Min(0f)] private float maximumLightIntensity = 8f;
 
+        [SerializeField, Min(.05f)] private float ignitionRampSeconds = 1.45f;
+        private float ignitionPresentationStarted = float.NegativeInfinity;
         private float currentFuel;
         private LampState currentState = LampState.Unlit;
         private bool isCranking;
@@ -36,12 +38,23 @@ namespace TheLightHouse
         [SerializeField] private FinaleSettings finaleSettings;
         private float readingDecayFactor = 1f;
         private bool finale;
+        private bool restored;
+        internal bool Ignited => ignited;
+        internal void Restore(float fuel, float savedCharge, bool lit, bool chargeMode, bool reserveRequested)
+        {
+            restored = true;
+            currentFuel = Mathf.Clamp(fuel, 0f, fuelCapacity);
+            charge = Mathf.Clamp01(savedCharge);
+            ignited = lit;
+            storm = chargeMode && stormSettings;
+            requestedReserve = reserveRequested;
+        }
         public bool ChargeMode=>storm;
         public float Charge=>charge;
         private void OnEnable(){GameEvents.GameStateChanged+=HandleState;GameEvents.StoryBeatTriggered+=StormBeat;GameEvents.ReadingStateChanged+=Reading;}
         private void OnDisable(){GameEvents.GameStateChanged-=HandleState;GameEvents.StoryBeatTriggered-=StormBeat;GameEvents.ReadingStateChanged-=Reading;}
         private void Reading(ReadingStateChangedEvent e)=>readingDecayFactor=e.IsReading?e.LampDecayFactor:1f;
-        private void HandleState(GameStateChangedEvent e){HandleGameState(e);if(e.Current==GameState.Storm&&stormSettings){charge=stormSettings.initialCharge;GameEvents.RaiseLampChargeChanged(charge);}if(e.Current==GameState.Finale&&finaleSettings){storm=true;finale=true;stormComplete=false;charge=finaleSettings.initialCharge;RefreshState(true);GameEvents.RaiseLampChargeChanged(charge);}if(e.Current==GameState.Dawn)finale=false;}
+        private void HandleState(GameStateChangedEvent e){HandleGameState(e);if(e.Current==GameState.Storm&&stormSettings&&!restored){charge=stormSettings.initialCharge;GameEvents.RaiseLampChargeChanged(charge);}if(e.Current==GameState.Finale&&finaleSettings){storm=true;finale=true;stormComplete=false;if(!restored)charge=finaleSettings.initialCharge;RefreshState(true);GameEvents.RaiseLampChargeChanged(charge);}if(e.Current==GameState.Dawn)finale=false;}
         private void StormBeat(StoryBeatTriggeredEvent e)
         {
             if(e.Id=="A3-B09"&&storm){stormComplete=true;charge=Mathf.Max(charge,stormSettings.healthyThreshold);RefreshState(true);}
@@ -50,11 +63,18 @@ namespace TheLightHouse
         public void AddCharge(float amount){if(!storm)return;charge=Mathf.Clamp01(charge+amount);}
         public void SetCharge(float value){if(!storm)return;charge=Mathf.Clamp01(value);RefreshState(true);GameEvents.RaiseLampChargeChanged(charge);}
         private void HandleGameState(GameStateChangedEvent e) => nightActive = e.Current == GameState.Night;
+        [SerializeField] FusePanel ignitionCircuit;
+        public bool CircuitReady => !ignitionCircuit || ignitionCircuit.Ready;
+        internal InteractionProgress? CircuitProgress => ignitionCircuit ? ignitionCircuit.RepairProgress : null;
         public bool TryIgnite()
         {
-            if(storm)return false;
+            if(storm || !CircuitReady)return false;
             if (requireFuelCan && currentFuel < minimumIgnitionFuel) return false;
-            if (!ignited) GameEvents.RaiseAudioCue(new("device.ignite",transform.position,.75f));
+            if (!ignited)
+            {
+                ignitionPresentationStarted = Time.time;
+                GameEvents.RaiseAudioCue(new("device.ignite", transform.position, .75f));
+            }
             ignited=true;
             RefreshState(false);
             return true;
@@ -66,6 +86,12 @@ namespace TheLightHouse
 
         private void Start()
         {
+            if (restored)
+            {
+                GameEvents.RaiseLampChargeChanged(charge);
+                RefreshState(true);
+                return;
+            }
             if(startInChargeMode&&stormSettings&&!finale){storm=true;charge=stormSettings.initialCharge;GameEvents.RaiseLampChargeChanged(charge);}
             ignited = !startWarmButUnlit;
             float previousFuel = currentFuel;
@@ -167,7 +193,9 @@ namespace TheLightHouse
             if (lampLight != null)
             {
                 lampLight.enabled = isLit;
-                lampLight.intensity = maximumLightIntensity * intensityNormalized;
+                float settled = Mathf.SmoothStep(.14f, 1f, Mathf.InverseLerp(0, ignitionRampSeconds,
+                    Time.time - ignitionPresentationStarted));
+                lampLight.intensity = maximumLightIntensity * intensityNormalized * settled;
             }
 
             if (forceEvent || previousState != currentState)

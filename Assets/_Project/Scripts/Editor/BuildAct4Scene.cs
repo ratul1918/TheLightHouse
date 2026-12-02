@@ -48,7 +48,7 @@ namespace TheLightHouse.Editor
             var journal=player.AddComponent<LogbookJournal>();Set(journal,"reader",reader);
             var journalPanel=Panel("Journal",canvas,new Vector2(.05f,.15f),new Vector2(.38f,.85f));
             var journalText=Text("Journal List",journalPanel.transform,new Vector2(.08f,.06f),new Vector2(.92f,.94f),22,TextAnchor.UpperLeft);
-            var journalUi=canvas.gameObject.AddComponent<JournalUI>();Set(journalUi,"journal",journal);Set(journalUi,"panel",journalPanel);Set(journalUi,"listLabel",journalText);Set(journalUi,"inputActions",actions);Set(journalUi,"player",controller);Set(journalUi,"health",health);Set(journalUi,"interactor",interactor);Set(journalUi,"settings",settings);journalPanel.SetActive(false);
+            var journalUi=canvas.gameObject.AddComponent<JournalUI>();Set(journalUi,"journal",journal);Set(journalUi,"panel",journalPanel);Set(journalUi,"listLabel",journalText);Set(journalUi,"inputActions",actions);Set(journalUi,"player",controller);Set(journalUi,"health",health);Set(journalUi,"settings",settings);journalPanel.SetActive(false);
             var grace=new GameObject("Reading Grace").AddComponent<ReadingGrace>();Set(grace,"settings",settings);Set(grace,"lamp",lamp);
             var vignette=Panel("Flashback Vignette",canvas,Vector2.zero,Vector2.one).GetComponent<Image>();vignette.color=new Color(.08f,0,0,0);vignette.raycastTarget=false;
             var flashback=vignette.gameObject.AddComponent<GuiltFlashback>();Set(flashback,"vignette",vignette);

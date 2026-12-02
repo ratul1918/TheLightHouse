@@ -1,0 +1,26 @@
+openjdk version "21.0.13.1" 2026-11-17 LTS
+OpenJDK Runtime Environment Temurin-21.0.13.1+2 (build 21.0.13.1+2-LTS)
+OpenJDK 64-Bit Server VM Temurin-21.0.13.1+2 (build 21.0.13.1+2-LTS, mixed mode, sharing)
+Telemetry enter lighthouse-telemetry-1 id=117 time=2026-12-02T19:45:58.925428Z
+Telemetry enter lighthouse-telemetry-2 id=118 time=2026-12-02T19:45:58.926216Z
+Telemetry commit lighthouse-telemetry-1 id=117 time=2026-12-02T19:45:58.956388Z
+Telemetry enter lighthouse-telemetry-1 id=117 time=2026-12-02T19:45:58.956809Z
+Telemetry commit lighthouse-telemetry-1 id=117 time=2026-12-02T19:45:58.956955Z
+Telemetry commit lighthouse-telemetry-2 id=118 time=2026-12-02T19:45:58.957179Z
+Telemetry isolation matched one committed checkpoint for each of two socket sessions (HikariDataSource)
+suite BackendFinalizationIntegrationTest
+suite telemetry.TelemetryConcurrencyTest
+suite ws.WorldDirectorTest
+suite CloudSaveIntegrationTest
+suite BackendThinSliceIntegrationTest
+
+Maven Surefire summary (final run, PostgreSQL)
+Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.049 s -- in com.thelighthouse.server.telemetry.TelemetryConcurrencyTest
+Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 19.03 s -- in com.thelighthouse.server.BackendThinSliceIntegrationTest
+Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.008 s -- in com.thelighthouse.server.ws.WorldDirectorTest
+Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.016 s -- in com.thelighthouse.server.BackendFinalizationIntegrationTest
+Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.494 s -- in com.thelighthouse.server.CloudSaveIntegrationTest
+Java 21 H2 run: the same 10 tests passed.
+Live JVM thread: lighthouse-telemetry-1
+Live JVM thread: lighthouse-telemetry-2
+Live JVM thread: lighthouse-storm-clock

@@ -27,6 +27,7 @@ namespace TheLightHouse
         public RoomAcousticsZone Rooms => rooms;
         public bool HasWorldProfile(AudioSource source) => occlusion.IsTracked(source);
         public int VoiceCap => voiceCap;
+        internal string ActiveSnapshot => mix.Snapshot;
         public Vector2 AllowedPeak => allowedPeak;
         public bool HasClip(string id) => cues.TryGetValue(id, out var cue) && Clip(cue);
 
@@ -143,13 +144,27 @@ namespace TheLightHouse
             voice.source.pitch = Mathf.Clamp(pitch, .1f, 3f);
         }
 
+        internal void StopLoop(string id, UnityEngine.Object owner)
+        {
+            foreach (var voice in voices)
+            {
+                if (voice.owner != owner || voice.cue?.id != id) continue;
+                voice.source.Stop();
+                voice.owner = null;
+                voice.target = voice.gain = 0f;
+                return;
+            }
+        }
+
         Voice Acquire(AudioCue cue, AudioClip clip, Vector3 position)
         {
             Voice voice = voices.Find(candidate => !candidate.source.isPlaying && !candidate.owner &&
                 Time.unscaledTime >= candidate.loadGraceUntil);
             if (voice == null)
             {
-                if (voices.Count >= Mathf.Max(1, voiceCap - reservedVoices)) return null;
+                bool background = cue.loop || cue.bus is "Ambience" or "Music";
+                int limit = background ? Mathf.Max(1, voiceCap - reservedVoices) : voiceCap;
+                if (voices.Count >= limit) return null;
                 var child = new GameObject("Audio Voice");
                 child.transform.SetParent(transform);
                 voice = new Voice { source = child.AddComponent<AudioSource>() };
@@ -172,8 +187,8 @@ namespace TheLightHouse
             string bus = cue.id switch
             {
                 "movement.breath" or "movement.heart" when mix.HasGroup("Body") => "Body",
-                "crane.breath" when mix.HasGroup("Thomas Crane") => "Thomas Crane",
-                "drowned.window" or "drowned.sing" when mix.HasGroup("The Drowned") => "The Drowned",
+                "crane.breath" or "crane.boss.breath" when mix.HasGroup("Thomas Crane") => "Thomas Crane",
+                "drowned.window" or "drowned.sing" or "drowned.exhale" when mix.HasGroup("The Drowned") => "The Drowned",
                 _ => cue.bus
             };
             Route(voice.source, bus, cue.profile, cue.id.StartsWith("crane.", StringComparison.Ordinal));
@@ -191,7 +206,10 @@ namespace TheLightHouse
             if (id is "movement.breath" or "movement.heart")
                 return voice.gain;
             if (voice.cue.bus is "UI" or "Voice") return voice.gain;
-            return voice.gain * mix.WorldGain;
+            float gain = voice.gain * mix.WorldGain;
+            if (GameSettingsManager.ActiveAudioOptions.nightListening && voice.cue.bus == "SFX")
+                gain /= 1f + gain * .55f;
+            return gain;
         }
 
         void Update()
@@ -247,7 +265,8 @@ namespace TheLightHouse
                 voice.source.volume = Gain(voice);
                 if (voice.cue.profile == "Screen" && voice.cue.bus == "Ambience" &&
                     voice.source.TryGetComponent<AudioLowPassFilter>(out var filter))
-                    filter.cutoffFrequency = mix.WorldCutoff;
+                    filter.cutoffFrequency = Mathf.Min(mix.WorldCutoff,
+                        rooms.Indoors && voice.cue.id is "ambience.wind" or "ambience.sea" ? 2800f : 22000f);
             }
 
             var keyboard = Keyboard.current;

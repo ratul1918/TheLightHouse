@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.IO;
 using UnityEditor;
+using UnityEditor.Build;
 using UnityEditor.Build.Reporting;
 using UnityEditor.Events;
 using UnityEditor.SceneManagement;
@@ -49,6 +50,9 @@ namespace TheLightHouse.Editor
             AssetIntegrationPass.ApplyToAllScenes();
             HarrowRockEnvironmentMasterPass.ApplyToAllScenes();
             WorldRepairBuilder.ApplyAll();
+            GameplayPropScenePass.ApplyAll();
+            MiniGameScenePass.ApplyAll();
+            FinalEnvironmentPass.ApplyAll();
             BuildMenu();
 
             var scenes = System.Array.ConvertAll(CampaignScenes, path => new EditorBuildSettingsScene(path, true));
@@ -62,42 +66,63 @@ namespace TheLightHouse.Editor
             MainMenuSceneBuilder.BuildMenuScene();
         }
 
-        public static void BuildStandalonePlayer()
-        {
-            BuildStandalone(false);
-        }
+        public static void BuildStandalonePlayer() => BuildMac(OSArchitecture.ARM64, "macOS", false);
 
-        public static void BuildAndRunStandalonePlayer()
-        {
-            BuildStandalone(true);
-        }
+        public static void BuildAndRunStandalonePlayer() => BuildMac(OSArchitecture.ARM64, "macOS", true);
 
-        private static void BuildStandalone(bool autoRun)
-        {
-            string buildFolder = Path.Combine(Directory.GetCurrentDirectory(), "Builds", "macOS");
-            if (!Directory.Exists(buildFolder)) Directory.CreateDirectory(buildFolder);
-            string buildPath = Path.Combine(buildFolder, "TheLightHouse.app");
+        [MenuItem("TheLightHouse/Build Windows x64 (DirectX 11)")]
+        public static void BuildWindowsPlayer() => BuildStandalone(BuildTarget.StandaloneWindows64,
+            OSArchitecture.x64, GraphicsDeviceType.Direct3D11, "windows", "TheLightHouse.exe", false);
 
-            var options = new BuildPlayerOptions
+        [MenuItem("TheLightHouse/Build macOS Universal (Metal)")]
+        public static void BuildMacUniversalPlayer() => BuildMac(OSArchitecture.x64ARM64, "macOS-universal", false);
+
+        private static void BuildMac(OSArchitecture architecture, string folder, bool autoRun) =>
+            BuildStandalone(BuildTarget.StandaloneOSX, architecture, GraphicsDeviceType.Metal, folder, "TheLightHouse.app", autoRun);
+
+        private static void BuildStandalone(BuildTarget target, OSArchitecture architecture, GraphicsDeviceType graphics,
+            string folder, string file, bool autoRun)
+        {
+            if (!BuildPipeline.IsBuildTargetSupported(BuildTargetGroup.Standalone, target))
+                throw new System.InvalidOperationException($"Install Unity {Application.unityVersion} build support for {target}.");
+
+            if (Application.isBatchMode && EditorUserBuildSettings.activeBuildTarget != target)
+                throw new System.InvalidOperationException($"Start Unity with -buildTarget {target} for this build.");
+
+            string platform = BuildPipeline.GetBuildTargetName(target);
+            string previousArchitecture = EditorUserBuildSettings.GetPlatformSettings(platform, "Architecture");
+            bool automaticGraphics = PlayerSettings.GetUseDefaultGraphicsAPIs(target);
+            var previousGraphics = PlayerSettings.GetGraphicsAPIs(target);
+            bool changeGraphics = previousGraphics.Length != 1 || previousGraphics[0] != graphics;
+            string buildPath = Path.Combine("Builds", folder, file);
+            Directory.CreateDirectory(Path.GetDirectoryName(buildPath));
+
+            try
             {
-                scenes = CampaignScenes,
-                locationPathName = buildPath,
-                target = BuildTarget.StandaloneOSX,
-                options = autoRun ? BuildOptions.AutoRunPlayer : BuildOptions.None
-            };
+                EditorUserBuildSettings.SetPlatformSettings(platform, "Architecture", architecture.ToString().ToLowerInvariant());
+                if (automaticGraphics) PlayerSettings.SetUseDefaultGraphicsAPIs(target, false);
+                if (changeGraphics) PlayerSettings.SetGraphicsAPIs(target, new[] { graphics });
+                Debug.Log($"[TheLightHouse] Building {target}, {architecture}, {graphics} to {buildPath}");
+                var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
+                {
+                    scenes = CampaignScenes,
+                    locationPathName = buildPath,
+                    target = target,
+                    subtarget = (int)StandaloneBuildSubtarget.Player,
+                    options = autoRun ? BuildOptions.AutoRunPlayer : BuildOptions.None
+                });
+                var summary = report.summary;
+                if (summary.result != BuildResult.Succeeded)
+                    throw new System.InvalidOperationException($"{target} build {summary.result} with {summary.totalErrors} errors.");
 
-            Debug.Log($"<color=#44AAFF>[TheLightHouse]</color> Starting Standalone macOS build to {buildPath}...");
-            BuildReport report = BuildPipeline.BuildPlayer(options);
-            BuildSummary summary = report.summary;
-
-            if (summary.result == BuildResult.Succeeded)
-            {
-                Debug.Log($"<color=#44FF88>[TheLightHouse]</color> Standalone macOS build succeeded! Size: {summary.totalSize / (1024 * 1024):F1} MB");
+                Debug.Log($"[TheLightHouse] {target} build succeeded, {summary.totalSize / (1024 * 1024):F1} MiB");
                 if (!Application.isBatchMode) EditorUtility.RevealInFinder(buildPath);
             }
-            else
+            finally
             {
-                throw new System.InvalidOperationException($"Standalone macOS build {summary.result} with {summary.totalErrors} errors.");
+                EditorUserBuildSettings.SetPlatformSettings(platform, "Architecture", previousArchitecture);
+                if (changeGraphics) PlayerSettings.SetGraphicsAPIs(target, previousGraphics);
+                if (automaticGraphics) PlayerSettings.SetUseDefaultGraphicsAPIs(target, true);
             }
         }
 

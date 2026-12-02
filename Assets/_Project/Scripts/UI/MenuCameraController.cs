@@ -58,7 +58,18 @@ namespace TheLightHouse
         private void Update()
         {
             float dt = Time.deltaTime;
+            var preferences = GameSettingsManager.Instance?.CurrentOptions;
+            bool reducedMotion = preferences != null &&
+                (preferences.reducedCameraShake || preferences.disableBobAndFov || preferences.motionSicknessReduction);
+            if (reducedMotion) transform.SetPositionAndRotation(initialPosition, initialRotation);
+            else UpdateCamera(dt);
 
+            if (lighthouseBeam) lighthouseBeam.Rotate(Vector3.up, beamRotationSpeed * dt, Space.World);
+            UpdateLightning(dt, preferences?.reducedFlashing == true);
+        }
+
+        private void UpdateCamera(float dt)
+        {
             // Slow cinematic dolly push-in
             dollyProgress = Mathf.Repeat(dollyProgress + dollySpeed * dt, dollyMaxDistance * 2f);
             float forwardPush = Mathf.PingPong(dollyProgress, dollyMaxDistance);
@@ -74,20 +85,18 @@ namespace TheLightHouse
             float yaw = Mathf.Cos(t * 0.54f) * yawSway;
             transform.rotation = initialRotation * Quaternion.Euler(pitch, yaw, 0f);
 
-            // Rotate sweeping lighthouse beacon beam
-            if (lighthouseBeam)
-            {
-                lighthouseBeam.Rotate(Vector3.up, beamRotationSpeed * dt, Space.World);
-            }
+        }
 
-            // Distant lightning logic
+        private void UpdateLightning(float dt, bool reduced)
+        {
             if (Time.time >= nextLightningTime)
             {
                 lightningFlashUntil = Time.time + Random.Range(0.09f, 0.24f);
                 nextLightningTime = Time.time + Random.Range(minLightningInterval, maxLightningInterval);
             }
 
-            if (Time.time < lightningFlashUntil)
+            if (reduced) currentLightningIntensity = 0f;
+            else if (Time.time < lightningFlashUntil)
             {
                 currentLightningIntensity = Random.Range(1.8f, 3.6f);
             }

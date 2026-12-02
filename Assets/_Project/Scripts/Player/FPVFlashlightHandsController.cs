@@ -8,14 +8,13 @@ namespace TheLightHouse
     public sealed class FPVFlashlightHandsController : MonoBehaviour
     {
         [SerializeField] private Animator handsAnimator;
-        [SerializeField] private bool isEquipped = true;
-        [SerializeField] private bool isOn = true;
+        private bool isEquipped;
+        private bool isOn;
         [SerializeField] private Light spotLight;
         [SerializeField] private Light fillLight;
         [SerializeField] private Renderer bulbFilamentRenderer;
         [SerializeField] private Material bulbMaterial;
         [SerializeField] private float spotIntensity = 24f;
-        [SerializeField] private float fillIntensity = .85f;
         [SerializeField] private AudioSource sfxSource;
         [SerializeField] private AudioSource humSource;
         [SerializeField] private AudioClip switchOnClip;
@@ -33,6 +32,11 @@ namespace TheLightHouse
         private bool _reading;
         private bool _started;
         private bool _enabledToggleAction;
+        private InputAction _toggle;
+        private FirstPersonController _player;
+        private PlayerHealthState _health;
+        private CampaignAxeEquipment _axe;
+        private DanielViewmodel _daniel;
         public bool IsEquipped => isEquipped;
         public bool IsOn => isOn;
         public bool IsTransitioning => _transition != null;
@@ -49,7 +53,9 @@ namespace TheLightHouse
         private void Start()
         {
             if (handsAnimator) handsAnimator.enabled = false;
-            _switchOn = isOn;
+            _health = _player ? _player.GetComponent<PlayerHealthState>() : null;
+            _axe = _player ? _player.GetComponent<CampaignAxeEquipment>() : null;
+            _daniel = _player ? _player.GetComponentInChildren<DanielViewmodel>() : null;
             if (!switchOnClip) switchOnClip = Resources.Load<AudioClip>("TorchAudio/Flashlight_Switch_On");
             if (!switchOffClip) switchOffClip = Resources.Load<AudioClip>("TorchAudio/Flashlight_Switch_Off");
             if (!clothRustleClip) clothRustleClip = Resources.Load<AudioClip>("TorchAudio/Coat_Rustle_WetWool");
@@ -58,7 +64,7 @@ namespace TheLightHouse
             if (humSource) humSource.clip = filamentHumClip;
             _viewmodel = gameObject.AddComponent<TorchViewmodel>();
             _viewmodel.Initialize(armRootTransform);
-            _viewmodel.DrawAmount = isEquipped ? 1f : 0f;
+            _viewmodel.DrawAmount = 0f;
             gameObject.AddComponent<TorchControlsHint>();
             if (bulbFilamentRenderer) bulbMaterial = bulbFilamentRenderer.material;
             int vmLayer = LayerMask.NameToLayer("Viewmodel");
@@ -79,7 +85,7 @@ namespace TheLightHouse
             // Old scenes can contain a second light pair created by the compatibility component.
             foreach (var light in GetComponentsInChildren<Light>(true))
                 if (light != spotLight && light != fillLight) light.enabled = false;
-            ApplyLight(isEquipped && _switchOn, false);
+            ApplyLight(false, false);
             _started = true;
             GameEvents.RaiseTorchEquippedChanged(isEquipped);
             GameEvents.RaiseItemCollected(new ItemCollectedEvent("torch"));
@@ -88,10 +94,14 @@ namespace TheLightHouse
         private void OnEnable()
         {
             GameEvents.ReadingStateChanged += OnReading;
-            if (toggleAction != null && toggleAction.action != null && !toggleAction.action.enabled)
+            GameEvents.PlayerRespawned += HolsterForHands;
+            _player = GetComponentInParent<FirstPersonController>();
+            _toggle = _player?.FlashlightInput ?? toggleAction?.action;
+            if (_toggle != null)
             {
-                toggleAction.action.Enable();
-                _enabledToggleAction = true;
+                _enabledToggleAction = !_toggle.enabled;
+                _toggle.Enable();
+                _toggle.performed += OnToggle;
             }
             if (_viewmodel) _viewmodel.enabled = true;
             if (_started) ApplyLight(isEquipped && _switchOn, false);
@@ -100,7 +110,9 @@ namespace TheLightHouse
         private void OnDisable()
         {
             GameEvents.ReadingStateChanged -= OnReading;
-            if (_enabledToggleAction) toggleAction.action.Disable();
+            GameEvents.PlayerRespawned -= HolsterForHands;
+            if (_toggle != null) _toggle.performed -= OnToggle;
+            if (_enabledToggleAction) _toggle?.Disable();
             _enabledToggleAction = false;
             if (_viewmodel) _viewmodel.enabled = false;
             if (_transition != null) StopCoroutine(_transition);
@@ -110,26 +122,40 @@ namespace TheLightHouse
         }
 
         private void OnReading(ReadingStateChangedEvent e) => _reading = e.IsReading;
-        private bool CanInput => Time.timeScale > 0f && !_reading && (Cursor.lockState == CursorLockMode.Locked || Application.isEditor);
+        private bool CanInput => Time.timeScale > 0f && !_reading && !(_player && _player.InteractionBlocked) &&
+            !(_health && _health.IsCaught) && !(_daniel && _daniel.UsesBothHands) &&
+            (Cursor.lockState == CursorLockMode.Locked || Application.isEditor);
+
+        private void OnToggle(InputAction.CallbackContext _) => Toggle();
 
         private void Update()
         {
-            if (!CanInput) return;
-            if (Keyboard.current != null && Keyboard.current.digit1Key.wasPressedThisFrame)
-            {
-                if (isEquipped) Unequip(); else Equip();
-                return;
-            }
-            bool pressed = (toggleAction != null && toggleAction.action != null && toggleAction.action.WasPressedThisFrame())
-                || (Keyboard.current != null && Keyboard.current.fKey.wasPressedThisFrame)
-                || (Gamepad.current != null && Gamepad.current.dpad.up.wasPressedThisFrame);
-            if (pressed) Toggle();
+            if (_health && _health.IsCaught && (isEquipped || IsTransitioning)) HolsterForHands();
+            if (_toggle == null && (Keyboard.current?.fKey.wasPressedThisFrame == true ||
+                Gamepad.current?.dpad.up.wasPressedThisFrame == true)) Toggle();
         }
 
-        public void Toggle()
+        public void Toggle() => TryToggle(null);
+
+        internal bool TryToggle(JournalUI journal)
         {
-            if (!isActiveAndEnabled || !isEquipped || IsTransitioning || !CanInput) return;
-            SetLight(!_switchOn);
+            if (!isActiveAndEnabled || !_started || IsTransitioning) return false;
+            if (journal)
+            {
+                if (!_player || !_player.AllowsInventoryAction(journal) || (_health && _health.IsCaught) ||
+                    (_daniel && _daniel.UsesBothHands)) return false;
+            }
+            else if (!CanInput) return false;
+
+            if (isEquipped)
+            {
+                BeginUnequip(journal);
+                return true;
+            }
+            if (_axe && !_axe.TryHolster()) return false;
+            _switchOn = true;
+            BeginEquip(journal);
+            return true;
         }
 
         public void SetLight(bool on)
@@ -139,26 +165,30 @@ namespace TheLightHouse
             ApplyLight(on, true);
         }
 
-        public void Equip()
+        public void Equip() => BeginEquip(false);
+
+        void BeginEquip(bool unscaled)
         {
             if (!isActiveAndEnabled || !_started || isEquipped || IsTransitioning) return;
-            _transition = StartCoroutine(AnimatePocket(true));
+            _transition = StartCoroutine(AnimatePocket(true, unscaled));
         }
 
-        public void Unequip()
+        public void Unequip() => BeginUnequip(false);
+
+        void BeginUnequip(bool unscaled)
         {
             if (!isActiveAndEnabled || !_started || !isEquipped || IsTransitioning) return;
             isEquipped = false;
-            ApplyLight(false, false);
+            ApplyLight(false, true);
             GameEvents.RaiseTorchEquippedChanged(false);
-            _transition = StartCoroutine(AnimatePocket(false));
+            _transition = StartCoroutine(AnimatePocket(false, unscaled));
         }
 
-        private IEnumerator AnimatePocket(bool drawing)
+        private IEnumerator AnimatePocket(bool drawing, bool unscaled)
         {
             PlayClothRustle();
             float from = _viewmodel.DrawAmount;
-            for (float elapsed = 0f; elapsed < equipDuration; elapsed += Time.deltaTime)
+            for (float elapsed = 0f; elapsed < equipDuration; elapsed += unscaled ? Time.unscaledDeltaTime : Time.deltaTime)
             {
                 _viewmodel.DrawAmount = Mathf.Lerp(from, drawing ? 1f : 0f,
                     Mathf.SmoothStep(0f, 1f, elapsed / equipDuration));
@@ -169,9 +199,21 @@ namespace TheLightHouse
             _transition = null;
             if (drawing)
             {
-                ApplyLight(_switchOn, false);
+                ApplyLight(_switchOn, true);
                 GameEvents.RaiseTorchEquippedChanged(true);
             }
+        }
+
+        internal void HolsterForHands()
+        {
+            if (!_started || (!isEquipped && !IsTransitioning)) return;
+            if (_transition != null) StopCoroutine(_transition);
+            _transition = null;
+            isEquipped = false;
+            _switchOn = false;
+            _viewmodel.DrawAmount = 0f;
+            ApplyLight(false, false);
+            GameEvents.RaiseTorchEquippedChanged(false);
         }
 
         // Compatibility for older animation events; procedural motion owns completion now.

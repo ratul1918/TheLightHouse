@@ -9,7 +9,7 @@
 ## Shared level and HUD additions
 
 - `FlashlightToggled: Action<bool>` reports effective torch illumination. The FPV controller is the sole publisher for a hand rig; the legacy controller delegates to it. Holstering and disabling cut illumination immediately; flicker cannot relight a pocketed torch.
-- `TorchEquippedChanged: Action<bool>` reports the pocket slot state after drawing completes, or immediately when holstering begins. The torch is owned from scene start (published once as `ItemCollected("torch")` for the existing inventory); `1` draws/holsters and `F` only switches illumination while fully equipped. Drawing restores the last switch preference. Inputs are ignored during transitions, pause, reading, or unlocked cursor UI. The existing initially equipped/lit state is preserved.
+- `TorchEquippedChanged: Action<bool>` reports draw completion or the start of holstering. The torch is owned from scene start but stays pocketed with its light off. F or D-pad Up draws and lights it, then switches it off and pockets it on the next press. Inputs are ignored during transitions, pause, reading, or unlocked cursor UI.
 - `RoomEntered: Action<RoomEnteredEvent>` is published by `RoomTrigger` when the player enters a generated room volume. The immutable payload carries stable `RoomId`, display-safe `DisplayName`, and integer `FloorLevel`. HUD subscribers may show a temporary room/floor label; it is not a minimap and does not own progression.
 - Noise, stamina, lamp, objective, inventory, checkpoint, journal, and interaction HUD elements remain presentation subscribers to their existing owning events. HUD settings never suppress gameplay events.
 
@@ -19,7 +19,7 @@
 - `DrownedLureRequested: Action<DrownedLureEvent>` carries immutable world `Position` and `Radius`. Crane's protective slams and courtyard route publish it; DrownedManager redirects only unobserved figures in range.
 - `CheckpointReached: Action<CheckpointReachedEvent>` carries stable checkpoint `Id` and world `Position`. SaveSystem writes JSON at Finale entry and Dawn-countdown entry.
 - `DawnThresholdReached: Action<float>` is published by DawnController after its authored duration. StoryDirector consumes it, commits `A5-B04`, and then remains the sole gameplay publisher of `DawnReached` with the elapsed duration.
-- `LedgerEndingRead: Action` announces that the boat ledger epilogue was opened. BoatEnding also requests the `next-keeper` story signal; StoryDirector alone commits `A5-B06`.
+- `LedgerEndingRead: Action` announces that the boat ledger epilogue was completed after departure. BoatEnding also requests the `next-keeper` story signal; StoryDirector alone commits `A5-B06`.
 
 `SaveSystem` serializes act/scene, checkpoint ID and position, collected item IDs, journal page IDs,
 completed beat flags, and accessibility/sensitivity/volume options to `Application.persistentDataPath`.
@@ -251,6 +251,11 @@ public readonly struct StoryBeatTriggeredEvent
 
 Example: `GameEvents.RaiseStoryBeatTriggered(new("A1-B04"));`
 
+### `ItemConsumed`
+
+Inventory publishes the item ID after successful consumption. SaveSystem removes it from live
+inventory and records the scene pickup as taken so checkpoint hydration can hide it without publishing a pickup event.
+
 ### `ItemCollected`
 
 Published by Interaction after a collectible enters player ownership or is consumed as a story pickup.
@@ -338,11 +343,11 @@ Disabling visual bob does not change audible gameplay events.
 
 ### ServerStormState
 
-`NetworkClient` publishes `Action<ServerStormStateEvent>` via `GameEvents.ServerStormState` on Unity's main thread after receiving `STORM_STATE`. The immutable payload contains normalized `float Intensity` and per-session `long Sequence`. `ServerDirectorApplier` also applies the server intensity to `StormController` while server influence is active; `StormController` falls back to its local intensity when that influence is cleared.
+`NetworkClient` publishes `Action<ServerStormStateEvent>` via `GameEvents.ServerStormState` on Unity's main thread after receiving `STORM_STATE`. The immutable payload contains normalized `float Intensity` and per-session `long Sequence`. `ServerDirectorApplier` also applies the server intensity to `StormController` only during the authorized Act 3 storm. The existing rain and wind multiplier stays within ±12% of the authored values. `StormController` returns to authored intensity after disconnection or silence. Remote pressure and story acknowledgments are diagnostic and do not drive AI or story progress.
 
 ### ServerConnectionChanged
 
-`NetworkClient` publishes `Action<ServerConnectionChangedEvent>` via `GameEvents.ServerConnectionChanged` on Unity's main thread. The payload contains display-safe `string Status` and `bool Connected`. Expected statuses are Logging in, Connecting, Online and Offline. Offline mode preserves all local gameplay.
+`NetworkClient` publishes `Action<ServerConnectionChangedEvent>` via `GameEvents.ServerConnectionChanged` on Unity's main thread. The payload contains display-safe `string Status` and `bool Connected`. Expected statuses are Logging in, Connecting, Online and Offline. Offline mode preserves all local gameplay. A new authenticated connection republishes the current act and checkpoint as session context and starts a new sequence. Checkpoint transport acknowledgments are separate from cloud database commits.
 
 ### StaminaChanged
 
@@ -367,9 +372,26 @@ Interaction raycasts ignore colliders belonging to the player, including when lo
 - `AudioCueRequested: Action<AudioCueEvent>` carries a catalog ID, world position, linear gain and pitch. Gameplay owners publish it when an interaction succeeds. Audio never emits gameplay noise in response.
 - `AudioSubmersionChanged: Action<bool>` selects the underwater mix when a sequence submerges or resurfaces the listener.
 - Footsteps use the same final surface-adjusted radius for NoiseEmitter and audio. Audio maps this radius to linear source gain using the serialized reference radius. Clip selection and pitch do not modify the radius. Small gain variation is applied to both outputs together.
-- Room volumes continue to publish `RoomEntered` on entry. Acoustics reads the same volumes to resolve overlaps and detect exits. Audio room changes, reading, hiding, storm, finale and dawn only affect presentation. Thunder audio selects an indoor or outdoor clip when the travelled sound arrives. NoiseMasking retains its existing trigger and timing.
-- `DrownedPressureChanged: Action<float>` reports normalized presentation pressure from DrownedManager. `StormAudioChanged: Action<Transform,float>` reports the active storm owner and its normalized effective rain/wind intensity.
-- `LightningAudioRequested: Action<float>` carries audio travel time in seconds at the flash. The indoor or outdoor thunder cue is chosen after that delay. The existing `Thunder` event retains its timing for gameplay masking.
+- Room volumes continue to publish `RoomEntered` on entry. Acoustics reads the same volumes to resolve overlaps and detect exits. Audio room changes, reading, hiding, storm, finale and dawn affect presentation. Thunder audio selects an indoor or outdoor clip when the sound arrives. NoiseMasking uses the existing duration and reduction.
+- `DrownedPressureChanged: Action<float>` reports normalized presentation pressure from DrownedManager. `StormAudioChanged` reports the scene atmosphere owner and normalized rain, wind, ocean and morning ambience values. `CampaignSoundscape` uses these values to mix its existing loops and selects its indoor or outdoor mix using room acoustics.
+- `LightningAudioRequested: Action<float>` carries audio travel time in seconds at the flash. At the end of that delay the soundscape plays thunder and the authorized Act 3 storm publishes `Thunder` for gameplay masking.
+- Mechanical owners publish cue IDs at accepted actions and use owner-scoped loops while the mechanism is in motion. The fuel stream loop follows measured transfer and stops on release, interruption or depletion. Recorder motor and hiss follow the accessible playback state. Audio never publishes an extra gameplay noise event for these cues.
+- Music uses committed reveals, weather, visible pursuit events, finale progress and dawn. Hidden and reading mix states take priority. Scene entry clears transient music and acoustic state. Drowned source pulses come from actual movement or the committed retreat. Crane's alternate breathing is selected from the existing actor's applied form.
+- The existing subtitle queue owns foreground playback. Dialogue ducking trims the music and ambience beds. The Voice control also trims spoken radio and tape playback, while Radio retains its device volume. Subtitles and night listening are saved preferences. Night listening lowers the loudest effects and environmental beds without changing emitted noise or dialogue timing.
+
+## Campaign environment
+
+The scene atmosphere controller owns directional light, ambient light, sky, fog, weather presentation and global volume weights. The campaign selects fixed targets from the current act and committed beats. Elapsed play time only blends to the authorized target. The Act 1 dusk deadline still records a missed beacon and the Act 5 dawn countdown still authorizes the first-light signal. The timers do not write lighting values.
+
+| Scene | Presentation milestones |
+|---|---|
+| Act 1 | Dawn during the ferry, morning at A1-B02, daylight at A1-B04, late afternoon at A1-B05. |
+| Act 2 | Late afternoon on entry, sunset at A2-B01, twilight at A2-B02, drizzle and night at A2-B03. |
+| Act 3 | Storm front on entry, peak storm after the generator fails at A3-B02, eased weather at A3-B09. |
+| Act 4 | Quiet, foggy night until A4-B06, then predawn. |
+| Act 5 | Predawn on entry, dim predawn during the authorized countdown, sunrise only after A5-B04. |
+
+Continue and Retry select the saved milestone from existing story flags and generator state before the first rendered frame. Earlier saves need no migration. Remote storm messages can vary presentation within the authorized Act 3 storm. Only Act 3's storm thunder drives its existing noise mask. Rain stops at sheltered interiors. Weather does not change beacon charge, flood height or Drowned behavior. Window glass reads the same blended rain intensity as the outdoor weather presentation. Exposed surface smoothness follows the existing wetness controller. Window streaks and surface wetness publish no gameplay events.
 
 ## Player control ownership
 
@@ -377,6 +399,109 @@ Timed scripted sequences acquire movement and look locks by owner and release on
 
 ## Door checkpoint state
 
-Each active hinged door preserves its stable ID. Checkpoint saves scope its lock, opening and signed swing direction to the act in the existing save flags. Continue and respawn restore the saved pose directly, without replaying door noise. A save without a door entry uses the authored state, with the Act 4 cellar gate and Crane's key remaining the story authorities. `DoorStateChanged` continues to describe interactive state changes and keeps the close, slam and story triggers intact.
+Each active hinged door preserves its stable ID. Checkpoint saves scope its lock, opening and signed swing direction to the act in the existing save flags. Continue and campaign Retry restore the saved pose directly without replaying door noise. A save without a door entry uses the authored state, with the Act 4 cellar gate and Crane's key remaining the story authorities. `DoorStateChanged` continues to describe interactive state changes and keeps the close, slam and story triggers intact.
 
-The hidden rack stores its revealed state with the active act's door snapshot. The rack and ordinary door leaves restore before the player resumes. On catch, earned story unlocks remain available when the checkpoint restores an older door pose.
+The hidden rack stores its revealed state with the active act's door snapshot. The rack and ordinary door leaves restore before the player resumes. Retry restores the story unlocks committed with the checkpoint.
+The `A4-B03` recorder checkpoint resumes on a clear standing spot inside the secret room. The `A4-B05` photograph checkpoint uses a clear standing spot in Crane's quarters. Older saves of either checkpoint that point at the Act 4 entry use the matching room spot.
+
+## Act 2 encounter and Crane perception
+
+- A committed `A2-B02` opens the final-print focus target. Only inspection emits `footprints`.
+- `stalker-noise` comes from reachable player-originated noise accepted by Crane after his spawn.
+- `ActTwoKnockingFinished` marks the end of the committed knock or its interruption by restored light. Hiding spots start a fresh continuous survival interval after it.
+- Crane remains primarily acoustic. Close presence still applies nearby. Torch light only extends visual range inside his frontal field of view and with an unobstructed line of sight.
+- Combat stagger and the post-reveal pause are timed independently of detection. During either, noise, light and proximity cannot change Crane's state. A hostile catch holds Crane until retry. The reveal disarms catch behavior, releases an in-progress hostile pursuit or hiding check, and preserves acoustic investigation and protective routing. The finale retains its separate protective control.
+
+## Thomas Crane animation
+
+- `CraneAnimationRequested: Action<Transform, CraneAnimationCue>` identifies the gameplay root and a presentation cue. StalkerAI publishes light and heavy hit cues after accepting a stagger, and catch after the existing catch request marks the player caught. ShorelineEnding publishes farewell when the authored shoreline movement begins.
+- The visual adapter reads the owning agent's planar velocity and Crane's current state. It derives the protective presentation from the restored reveal flag or the presence of CraneFinale. A retry starts with the current gameplay state and no pending animation cues.
+- The animator drives the rig in place. Navigation, the catch sequence, combat recovery, the shoreline translation, story signals and audio keep their existing gameplay owners. If the production visual is unavailable, the actor shows its procedural fallback.
+- The actor's Stalker-layer trigger capsule gives axe queries a damage target. AxeCombat considers it only when the hit is ahead of solid obstructions. Player clearance, doors, interaction focus, visibility and audio retain their existing obstruction behavior.
+
+## Boatman presentation
+
+- `BoatmanPresentationChanged: Action<Boatman, BoatmanPose>` carries the speaking actor and its current presentation. The existing dialogue sequence selects seated talk, the warning gesture or seated idle. The first departure may request a seated wave.
+- The visual binding observes the actor-scoped cue and owns only animation and fallback visibility. The ferry path, dialogue timing, player controls, departure interaction and ledger remain owned by their existing scripts. Session recovery starts the visual in seated idle and reconstructs presentation from the normal arrival or departure flow.
+
+## Shallows presentation
+
+- Each `DrownedFigure` forwards its accepted path steps, repels, lures and dawn phases to the visual bound to that actor. The production rig never moves the gameplay root or emits story signals.
+- `DrownedManager` supplies the existing weak-beacon, threat and phase permission to play. `DrownedFigure.CheckVisibility` forwards its existing `Seen` result as part of that gate. The animator pauses at the current pose when authorization closes. A healthy beacon or global freeze keeps the pose held, including after a light-pulse repel. The visibility test and its polling interval are unchanged.
+- The authored dawn movement can play retreat and submerge independently of the pressure gate. Checkpoint dawn restoration still deactivates the actor immediately. The existing per-actor detail budget selects between two meshes on the same skinned renderer and rig.
+
+## Crane supernatural form
+
+- Crane’s form adapter selects a visual and Animator on the same actor. A switch preserves the existing animation state or accepted cue phase. Stalker AI, navigation, damage, the finale and the shoreline sequence remain the gameplay owners.
+- Production authorizes the reveal on the live Act 3 `A3-B04` darkness beat. Development controls can request either form. The generator-failure checkpoint restores normal Crane. The darkness checkpoint and subsequent snapshots restore the supernatural form from the committed story flag without replaying the cue. A save without the flag restores normal. The photograph changes protection independently of the visual form.
+- A live opted-in reveal cues the existing positional Crane hum before the swap. Reduced flashing skips the eye flare and reduces the optional mist. A form change stops the outgoing breath before starting the new one. Direct restoration starts in the committed form without reveal audio, mist or an eye flare.
+- The optional still beat applies to stationary presentation only. Accepted hit, catch and farewell cues retain priority and no form change gates damage or changes the gameplay root.
+
+## Daniel first-person presentation
+
+- The camera-mounted Daniel adapter reads the player controller’s current movement, stance and stamina. The existing torch presenter supplies its equipped fraction and clearance. Only one procedural or production hand visual is shown. The existing URP overlay continues to composite the torch and hands.
+- `ViewmodelInteractionChanged` carries the owning Interactor, its accepted focus, and whether interaction has started. It drives transient hand presentation. Existing interactions own inventory, lamp charge, prop state, damage and story progression.
+- AxeCombat supplies presentation cues only after starting an existing attack or block. Swapping, reading, hiding, obstruction and respawn can cancel the visual cue without granting items or changing gameplay.
+
+## Production gameplay prop presentation
+
+The radio, crank, beacon and fuel art bind to existing interaction owners. The
+radio dial reads the tracker's normalized frequency. Crank grip targets and
+gauge read CrankStation angle and LampController charge. Beacon glass and
+chamber illumination follow the canonical lamp and dawn state. Mechanical
+controls on the fuse box expose presentation only.
+
+Daniel's right hand follows the dynamo handle through its turn. His left hand braces against the casing, leaving the handle clear. At the lamp, the cap and can supports use separate contacts. Hand presentation follows the accessible side of the mechanism and leaves the existing controls and charge state intact.
+
+The optional Act 2 fire axe uses the existing Pickup and Inventory event path
+with item ID `FireAxe`. The acquired axe can be equipped or holstered with 2 in
+Acts 2 and 3. Act 3 reads the carried inventory and uses the same combat rules
+against either Crane form. AxeCombat owns mouse combat, stamina, durability,
+hits and noise. The shove binding is G so F can still toggle the
+pocket torch. Taking the axe updates the existing Act 2 checkpoint inventory
+immediately, so Retry and Continue retain an acquired axe even between story
+checkpoints. Equip presentation starts holstered on scene entry and Retry. The
+axe remains optional.
+
+## Physical mini-game transactions
+
+Act 1 ignition requires the auxiliary fuse installed and the three circuit switches closed when the circuit panel is bound. Small fuse-panel controls accept a near-center aim when the same control has an unobstructed line of sight. Exact control hits take priority. The fuse panel clears outdated fault feedback after each successful action and saves the repair objective together with the completed circuit. The lamp supplies the current repair or fuel prompt. Decorative HUD graphics never intercept pointer input from paused menus. The existing lamp state still commits first light. Act 2 reserve storage opens only at the correct four-wheel combination. The low-fuel event remains the authority for reserve availability. A tap on the authored crank contributes a timed stroke. Holding the same interaction uses the original accessible continuous charge loop. Interrupted focus never submits a tap. Refueling transfers an actual measured amount into the lamp and preserves fuel left in the can when released or interrupted. Durable panel, padlock and refueling state is stored inside the existing checkpoint flags. The existing recorder and room-access story gates retain authority.
+
+The recorder's control bank faces the secret-room entrance. A bank authored toward the back wall is remounted on the accessible face when the recorder initializes.
+
+### First-person grip and torch ownership
+
+The campaign starts with Daniel's hands empty and the pocket torch switched off, including after a scene reload. The empty idle pose is hidden. Equipped tools and accepted physical interactions show the hands. The existing Flashlight input draws and lights the torch, or switches it off and pockets it. The beam keeps publishing the existing flashlight event. The imported torch mesh supplies the primary grip and lens positions. The existing axe and fuel can use their authored primary and support grips. Two-handed actions free the occupied hand before taking the crank or can. Single-handed controls retain the free hand and use the active interaction's authored contact. Item, fuel, combat and story owners retain their existing authority.
+
+One Interact press reaches for an eligible world pickup or readable prop. The pickup stays in the world until the grab commits. A small aim tolerance applies to pickups with a clear line of sight. Moving out of focus, being caught or disabling the interactor cancels an unfinished grab. Collection uses the authored item ID once and retains its current inventory and save rules. Readable props open their existing reader or inspection after the reach. Release is required before another press can collect or open anything else.
+
+The pickup hand uses the Interactor's reach duration to approach the authored grip or the focused surface and close its fingers near contact. Handled items use a palm grip and the room key uses a pinch. The hand retracts from its last pose after collection or a lost focus, even when the item has already disappeared. Reading, death and player control locks clear the pose immediately.
+
+### Evidence reading and interruption
+
+The journal registers pages once by their authored IDs and permits re-reading. Escape closes an open reader or photo inspection before it can open the pause menu. Page inspection, the journal and the family photograph release their own control locks when the existing death event interrupts them. The morning ledger displays Daniel's name with a visual strike through the first line. The next keeper text and the existing close-to-ending trigger retain their authored wording and behavior.
+
+Daniel rotates the upper sleeve and forearm toward contact and bounds sleeve travel to keep the cuff and rear arm in frame at close controls.
+The Act 4 diary sits beside the photograph in Crane's quarters. Its paper finish distinguishes it from the nightstand. The keeper-selection page stays in the boat shed beside the room-key pickup. Death screen lookup reuses an inactive screen in the current scene while a catch sequence is preparing it.
+The repaired Act 4 photo inspection camera faces the actual framed portrait in its current bedside location.
+The optional Act 2 axe pickup uses a ray-targetable trigger so its interaction volume leaves the cellar route clear before it is collected.
+
+In Act 1 the radio prompt states that the set is quiet until the meal has been inspected. After the first call, the lamp-room guidance still comes from the existing story objective. In Act 3, inspecting the running generator and attempting its failed restart use the existing Generator interaction and noise events. A restart attempt directs Daniel back to the emergency crank without repeating the failure dialogue on every press.
+
+First-person presentation closes the fingers further around small controls. During preparation for a pour the support hand moves to the cap and then returns to the can body as the pour begins. The private-room key turn aligns to the moving bow. These visual targets have no effect on equipment, fuel transfer, or door timing.
+
+The emergency crank measures the hold from the first accepted input update. A long rendered frame immediately before the press does not count toward starting the accessible hold.
+Reading Crane's last entry commits the existing beat immediately. The Act 4 to Act 5 transition waits for the open evidence reader to close, so the player can finish the diary at their own pace.
+
+Main Menu Continue checks the existing primary, backup and fallback saves. When neither local nor cloud continuation can be loaded, the menu remains available and reports the failure. Choosing offline play returns to the campaign menu, where New Game retains its overwrite confirmation. The menu camera follows the saved reduced-motion and reduced-flashing preferences.
+
+The inventory and journal read the current Inventory and LogbookJournal. Journal re-reading displays the collected page directly and does not publish clues or unlock story gates. Opening the journal from Pause keeps the session paused. Opening it from the gameplay binding uses the existing reading grace.
+
+Pause exposes the campaign settings, inventory and journal, and confirmation dialogs for leaving or retrying. The settings panel uses the shared campaign controls. Returning to the main menu or retrying does not write over the committed checkpoint. The credits expose a return-to-menu action after the closing fade.
+
+The loading overlay is owned by the existing ActFlowController. Cloud lookup shows status without a progress bar. During scene loading the bar reflects the asynchronous operation and clears when gameplay is ready.
+
+The account panel uses the existing username and password endpoints. Signing out clears the active token, ends the director connection and leaves local saves available. Cloud requests and queued save retries are scoped to the token that started them.
+### Cinematic presentation
+
+Skipping an arrival, farewell or departure advances presentation through its normal completion path. The arrival still commits dock, the farewell still commits the last line, and departure still opens the physical ledger. Photograph inspection can be completed with Space or cancelled with Escape. Both release the camera; only completion commits the revelation. The beacon's ignition light eases into place without delaying lamp state or the story event. Shoreline kneeling precedes the sinking movement on the same Crane actor. The sunrise atmosphere remains driven by the authorized campaign phase.

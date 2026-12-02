@@ -2,7 +2,7 @@
 
 ## Story brief
 
-Daniel Hale is a guilt-ridden former sailor who abandoned six sailors in a storm. At dusk, a boatman ferries him to Harrow Rock to replace lighthouse keeper Thomas Crane, who has been silent on the radio for three weeks. The boatman warns Daniel to light the lamp before dark and never answer any singing. The tower door is unlocked, the lamp is warm, a hot meal waits, and a radio voice named Marta greets Daniel by name.
+Daniel Hale is a guilt-ridden former sailor who abandoned six sailors in a storm. At dawn, a boatman ferries him to Harrow Rock to replace lighthouse keeper Thomas Crane, who has been silent on the radio for three weeks. The boatman warns Daniel to light the lamp before dark and never answer any singing. The tower door is unlocked, the lamp is warm, a hot meal waits, and a radio voice named Marta greets Daniel by name.
 
 As the lamp runs low on fuel, the cellar hums a sea shanty and wet footprints lead in but never out. A drowned thing in a keeper's coat stalks Daniel by sound. Pale Drowned figures wait in the shallows and advance whenever Daniel looks away. A storm kills the generator, forcing Daniel to hand-crank the lamp; the crank is loud and draws the stalker, while darkness lets the figures advance.
 
@@ -29,3 +29,10 @@ In the finale, the courtyard floods with Drowned as the lamp's fuel nearly runs 
 - Deliver vertical slices that run end to end.
 - Greybox with boxes and placeholders before adding art.
 - Cut scope early when a weekly slice is at risk.
+
+## Desktop release requirements
+
+- Ship Windows x86-64 as TheLightHouse.exe with the complete Unity data folder and runtime libraries. Validate on Windows using DirectX 11. Qualify DirectX 12 separately before offering it.
+- Ship TheLightHouse.app with a native Apple Silicon Metal build. Produce a Universal Apple Silicon and Intel app when modules and native dependencies support both slices. Preserve bundle permissions and verify the packaged app outside Unity.
+- Target sustained 60 FPS at a 16.67 ms frame budget on an 8 GB MacBook Air M3 at 1280 × 720 on optimized Low and Medium, and on documented suitable Windows hardware. Verify gameplay frame pacing and memory on each standalone player.
+- Run the storm, live pursuit, the fourteen-Drowned finale, scene loading and extended gameplay. Record mean FPS, median/P95/P99, 1% lows, CPU and GPU times where available, peak memory, GC stalls and thermal behavior. Keep release acceptance open until measured.

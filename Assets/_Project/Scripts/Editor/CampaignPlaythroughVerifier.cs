@@ -29,7 +29,7 @@ namespace TheLightHouse.Editor
         public static PlaythroughReport RunCampaignPlaythrough()
         {
             var report = new PlaythroughReport();
-            Debug.Log("<color=#44FF88>[Campaign Playthrough] Starting full playthrough simulation: MainMenu -> Acts 1-5 -> Epilogue...</color>");
+            Debug.Log("<color=#44FF88>[Campaign Playthrough] Starting scripted story-event simulation: MainMenu -> Acts 1-5 -> Epilogue...</color>");
 
             try
             {
@@ -49,11 +49,11 @@ namespace TheLightHouse.Editor
                 report.Issues.Add($"Playthrough Exception: {ex.Message}\n{ex.StackTrace}");
             }
 
-            Debug.Log($"<color=#44FF88>[Campaign Playthrough Complete]</color> Success: {report.OverallSuccess}, " +
+            Debug.Log($"<color=#44FF88>[Scripted Campaign Verification Complete]</color> Success: {report.OverallSuccess}, " +
                       $"Beats Checked: {report.TotalBeatsChecked}/34, " +
                       $"Objectives Checked: {report.TotalObjectivesChecked}, " +
-                      $"Transitions Checked: {report.TotalTransitionsChecked}/5, " +
-                      $"Death & Retry: {report.DeathAndRetryVerified}, " +
+                      $"Scripted transition checks: {report.TotalTransitionsChecked}, " +
+                      $"Death & Retry probe: {report.DeathAndRetryVerified}, " +
                       $"Ending & Epilogue: {report.EpilogueAndEndingVerified}");
 
             return report;
@@ -271,7 +271,7 @@ namespace TheLightHouse.Editor
             // A3-B09: storm-end
             GameEvents.RaiseStorySignal("storm-end");
             CheckBeatRecorded("A3-B09", director, report);
-            CheckObjective("Act 3 complete — Crane's logbook is available (Act 4 pending)", report);
+            CheckObjective("Act 3 complete — Crane's logbook is available", report);
 
             report.TransitionLogs.Add("[Act 3 -> Act 4] A3-B09 triggers Act 4 transition via ActFlowController.");
             report.TotalTransitionsChecked++;

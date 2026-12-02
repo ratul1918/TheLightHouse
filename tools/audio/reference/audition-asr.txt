@@ -1,0 +1,15 @@
+Boatman-bm_daniel Morning if the lights on.
+Boatman-bm_george morning if the lights aren't.
+Boatman-bm_lewis Morning, if the lights on.
+DanielHale-bm_fable Only the crank can keep it lit now.
+DanielHale-bm_george Only the crank can keep it lit now.
+DanielHale-bm_lewis Only the crank can keep it lit now.
+Marta-bf_alice Questions after the lamp, Daniel, you have minutes?
+Marta-bf_emma Questions after the lamp, Daniel, you have minutes.
+Marta-bf_isabella Questions after the lamp, Daniel, you have minutes.
+ThomasCrane-bm_daniel Time for us to leave her.
+ThomasCrane-bm_fable Time for us to leave her.
+ThomasCrane-bm_lewis Time for us to leave her.
+A3_DAN_GEN_RESTART_GUIDANCE Flooded, it won't start, back to the emergency crank.
+A1_MARTA_REASSURANCE_FULL Questions after the lamp, Daniel, you have minutes.
+A1_MARTA_001_Tape Daniel Daniel Hale, you made it before dark. Thomas left the lamp cold, you have to climb the tower and light it now.
