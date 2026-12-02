@@ -18,9 +18,10 @@ namespace TheLightHouse
         string serverStatus="Offline";float serverStorm;
         TelemetryReporter telemetry;
         PlayerDebugPanel movementDebug;
+        AuthClient auth;
         PerformanceHud performanceHud;
 
-        void OnEnable(){telemetry=FindAnyObjectByType<TelemetryReporter>();movementDebug=FindAnyObjectByType<PlayerDebugPanel>();performanceHud=FindAnyObjectByType<PerformanceHud>();GameEvents.ServerConnectionChanged+=ConnectionChanged;GameEvents.ServerStormState+=StormChanged;serverStatus=NetworkRuntimeState.Status;serverStorm=NetworkRuntimeState.StormIntensity;}
+        void OnEnable(){auth=FindAnyObjectByType<AuthClient>();telemetry=FindAnyObjectByType<TelemetryReporter>();movementDebug=FindAnyObjectByType<PlayerDebugPanel>();performanceHud=FindAnyObjectByType<PerformanceHud>();GameEvents.ServerConnectionChanged+=ConnectionChanged;GameEvents.ServerStormState+=StormChanged;serverStatus=NetworkRuntimeState.Status;serverStorm=NetworkRuntimeState.StormIntensity;}
         void OnDisable(){GameEvents.ServerConnectionChanged-=ConnectionChanged;GameEvents.ServerStormState-=StormChanged;}
         void ConnectionChanged(ServerConnectionChangedEvent e)=>serverStatus=e.Status;
         void StormChanged(ServerStormStateEvent e)=>serverStorm=e.Intensity;
@@ -33,6 +34,7 @@ namespace TheLightHouse
             if(fuelText)fuelText.enabled=debugVisible;
             if(stalkerStateText)stalkerStateText.enabled=debugVisible;
             if(!debugVisible)return;
+            string status = $"\n{(auth && !string.IsNullOrEmpty(auth.Token) ? "Authenticated" : "Local profile")} · {NetworkRuntimeState.LastMessageType} · cloud {NetworkRuntimeState.CloudStatus} r{NetworkRuntimeState.CloudRevision}";
             if (fuelText != null && lamp != null)
             {
                 fuelText.text = string.Format(
@@ -44,11 +46,11 @@ namespace TheLightHouse
 
             if (stalkerStateText != null && stalker != null)
             {
-                stalkerStateText.text = string.Format(stalkerFormat, stalker.StateName)+"\n"+string.Format(serverFormat,serverStatus,serverStorm)+(showServerInfluence?"\n"+string.Format(influenceFormat,NetworkRuntimeState.ServerInfluenceEnabled?"On":"Fallback",NetworkRuntimeState.LastSequence,NetworkRuntimeState.ServerPressureMultiplier,NetworkRuntimeState.LatencyMilliseconds):"")+(telemetry?"\n"+string.Format(telemetryFormat,telemetry.EventsSent,telemetry.QueuedEvents,telemetry.DroppedEvents):"");
+                stalkerStateText.text = string.Format(stalkerFormat, stalker.StateName)+"\n"+string.Format(serverFormat,serverStatus,serverStorm)+(showServerInfluence?"\n"+string.Format(influenceFormat,NetworkRuntimeState.ServerInfluenceEnabled?"On":"Fallback",NetworkRuntimeState.LastSequence,NetworkRuntimeState.ServerPressureMultiplier,NetworkRuntimeState.LatencyMilliseconds):"")+(telemetry?"\n"+string.Format(telemetryFormat,telemetry.EventsSent,telemetry.QueuedEvents,telemetry.DroppedEvents):"")+status;
             }
             else if(stalkerStateText != null)
             {
-                stalkerStateText.text=string.Format(serverFormat,serverStatus,serverStorm)+(showServerInfluence?"\n"+string.Format(influenceFormat,NetworkRuntimeState.ServerInfluenceEnabled?"On":"Fallback",NetworkRuntimeState.LastSequence,NetworkRuntimeState.ServerPressureMultiplier,NetworkRuntimeState.LatencyMilliseconds):"")+(telemetry?"\n"+string.Format(telemetryFormat,telemetry.EventsSent,telemetry.QueuedEvents,telemetry.DroppedEvents):"");
+                stalkerStateText.text=string.Format(serverFormat,serverStatus,serverStorm)+(showServerInfluence?"\n"+string.Format(influenceFormat,NetworkRuntimeState.ServerInfluenceEnabled?"On":"Fallback",NetworkRuntimeState.LastSequence,NetworkRuntimeState.ServerPressureMultiplier,NetworkRuntimeState.LatencyMilliseconds):"")+(telemetry?"\n"+string.Format(telemetryFormat,telemetry.EventsSent,telemetry.QueuedEvents,telemetry.DroppedEvents):"")+status;
             }
         }
     }

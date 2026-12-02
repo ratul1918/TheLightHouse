@@ -1,0 +1,7 @@
+# Java multithreading
+
+A shared single platform thread named lighthouse-storm-clock advances the director once per second. Fixed-delay scheduling prevents overlapping ticks. Each connected socket has an isolated virtual sender, bounded by session admission and its per-client outbound queue. There is one sender for each socket. Socket I/O stays outside the shared scheduler.
+
+The telemetry pipeline has one bounded queue with capacity 4,096 by default. Two named lighthouse-telemetry workers take up to 128 events per batch. Only these fixed long-running tasks are submitted to the worker executor. Admission and shutdown are synchronized to prevent accepting events after draining begins. Full queues reject new work. HTTP 202 means accepted into memory. The persisted counter advances only after the separate Spring-proxied worker transaction returns. Failed transactions are counted and logged without payload or identity. Worker count, queue capacity, batch size, polling interval, transaction timeout, retention and shutdown deadline are configurable. Defaults are two workers, 500 ms idle poll, five-second DB transaction timeout, 30 days retention and eight seconds to drain.
+
+The deterministic latch test places two real worker loops in the write boundary simultaneously, fills a one-element queue, checks a rejection, then verifies the third accepted task drains before shutdown. A different integration test uses two real WebSocket clients and a database to verify persistence and session isolation.

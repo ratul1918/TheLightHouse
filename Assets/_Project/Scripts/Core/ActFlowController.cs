@@ -6,6 +6,7 @@ namespace TheLightHouse
 {
     public sealed class ActFlowController : MonoBehaviour
     {
+        internal static ActFlowController Instance { get; private set; }
         [SerializeField] bool enableSceneChaining;
         [SerializeField] string act1Scene="Act1",act2Scene="Act2",act3Scene="Act3",act4Scene="Act4",act5Scene="Act5";
         [SerializeField,Min(0f)] float transitionReleaseDelay=.1f;
@@ -15,7 +16,19 @@ namespace TheLightHouse
         bool transitioning;
         bool continuing;
         string queuedAct;
-        void Awake(){var existing=FindObjectsByType<ActFlowController>();if(existing.Length>1){Destroy(gameObject);return;}DontDestroyOnLoad(gameObject);saves=GetComponent<SaveSystem>()??gameObject.AddComponent<SaveSystem>();}
+        void Awake()
+        {
+            if (Instance && Instance != this)
+            {
+                enabled = false;
+                Destroy(gameObject);
+                return;
+            }
+            Instance = this;
+            DontDestroyOnLoad(gameObject);
+            saves = GetComponent<SaveSystem>() ?? gameObject.AddComponent<SaveSystem>();
+        }
+        void OnDestroy(){if (Instance == this) Instance = null;}
         void OnEnable(){GameEvents.StoryBeatTriggered+=Beat;SceneManager.sceneLoaded+=Loaded;}
         void OnDisable(){GameEvents.StoryBeatTriggered-=Beat;SceneManager.sceneLoaded-=Loaded;}
         void Loaded(Scene scene,LoadSceneMode mode){if(mode==LoadSceneMode.Single)saves?.RestoreSceneState();}
@@ -37,37 +50,54 @@ namespace TheLightHouse
         public void StartNew(){saves.NewGame();FindAnyObjectByType<RunTracker>()?.StartRun();BeginTransition(act1Scene);}
         public void Continue() => Continue(null);
 
-        internal void Continue(System.Action onUnavailable)
+        internal void Continue(System.Action onUnavailable, System.Action<GameSaveData, CloudSavePayload, System.Action<bool>> chooseConflict = null)
         {
             if (continuing || transitioning) return;
             if (saves == null) saves = GetComponent<SaveSystem>() ?? gameObject.AddComponent<SaveSystem>();
-            StartCoroutine(ContinueRoutine(onUnavailable));
+            StartCoroutine(ContinueRoutine(onUnavailable, chooseConflict));
         }
 
-        IEnumerator ContinueRoutine(System.Action onUnavailable)
+        IEnumerator ContinueRoutine(System.Action onUnavailable, System.Action<GameSaveData, CloudSavePayload, System.Action<bool>> chooseConflict)
         {
             continuing = true;
             LoadingScreenUI.EnsureInstance().Show("Finding your checkpoint…", showProgress: false);
             bool syncDone = false;
             bool loadSuccess = false;
             bool timedOut = false;
+            bool awaitingChoice = false;
 
             bool localLoaded = saves.LoadWithCloudSync(success =>
             {
+                if (awaitingChoice)
+                {
+                    FinishContinue(success, onUnavailable);
+                    return;
+                }
                 loadSuccess = success;
                 syncDone = true;
-            }, () => timedOut);
+            }, () => timedOut, chooseConflict == null ? null : (local, remote, resolve) =>
+            {
+                awaitingChoice = true;
+                LoadingScreenUI.Instance?.Hide();
+                chooseConflict(local, remote, resolve);
+            });
 
             float waitTimeout = continueCloudWait;
-            while (!syncDone && waitTimeout > 0f)
+            while (!syncDone && !awaitingChoice && waitTimeout > 0f)
             {
                 waitTimeout -= Time.unscaledDeltaTime;
                 yield return null;
             }
 
+            if (awaitingChoice) yield break;
             timedOut = !syncDone;
+            FinishContinue(timedOut ? localLoaded : loadSuccess, onUnavailable);
+        }
+
+        void FinishContinue(bool loaded, System.Action onUnavailable)
+        {
             continuing = false;
-            if (timedOut ? localLoaded : loadSuccess)
+            if (loaded)
             {
                 string targetAct = string.IsNullOrEmpty(saves.Data.act) ? act1Scene : saves.Data.act;
                 BeginTransition(targetAct);

@@ -25,8 +25,13 @@ namespace TheLightHouse
         static string Endpoint(string variable, string fallback, string scheme, string secureScheme)
         {
             string value = Environment.GetEnvironmentVariable(variable);
-            return Uri.TryCreate(value, UriKind.Absolute, out var uri) && (uri.Scheme == scheme || uri.Scheme == secureScheme)
-                ? uri.AbsoluteUri : fallback;
+            if (!TryEndpoint(value, out var uri) && !TryEndpoint(fallback, out uri))
+                throw new InvalidOperationException("Network configuration requires a secure endpoint or a loopback development endpoint.");
+            return uri.AbsoluteUri;
+
+            bool TryEndpoint(string input, out Uri address) => Uri.TryCreate(input, UriKind.Absolute, out address) &&
+                string.IsNullOrEmpty(address.UserInfo) && (address.Scheme == secureScheme ||
+                    address.Scheme == scheme && address.IsLoopback);
         }
     }
 }

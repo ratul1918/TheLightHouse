@@ -8,7 +8,9 @@ namespace TheLightHouse
         static void Start()
         {
             var config = Resources.Load<NetworkConfig>("NetworkConfig");
-            if (!config || !config.Enabled)
+            if (!config || !config.Enabled || (!Application.isEditor && !Debug.isDebugBuild &&
+                (!config.BaseUrl.StartsWith("https://", System.StringComparison.Ordinal) ||
+                 !config.WebSocketUrl.StartsWith("wss://", System.StringComparison.Ordinal))))
             {
                 NetworkRuntimeState.SetStatus("Offline", false);
                 return;

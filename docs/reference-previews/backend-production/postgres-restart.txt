@@ -1,0 +1,10 @@
+Before restart: slot 3 revision 1, run, accepted telemetry and revoked token.
+After Java 21 restart: same save revision and payload, one owned run, one committed telemetry row, old token still denied.
+2026-12-03T01:47:39.253+06:00  INFO 90828 --- [           main] org.flywaydb.core.FlywayExecutor         : Database: jdbc:postgresql://127.0.0.1:55439/lighthouse_qa (PostgreSQL 16.15)
+2026-12-03T01:47:39.380+06:00  INFO 90828 --- [           main] o.f.core.internal.command.DbValidate     : Successfully validated 5 migrations (execution time 00:00.065s)
+2026-12-03T01:47:46.322+06:00  INFO 90828 --- [           main] c.t.server.LighthouseServerApplication   : Started LighthouseServerApplication in 12.741 seconds (process running for 14.137)
+1|t
+2|t
+3|t
+4|t
+5|t

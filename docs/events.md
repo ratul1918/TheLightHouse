@@ -343,11 +343,11 @@ Disabling visual bob does not change audible gameplay events.
 
 ### ServerStormState
 
-`NetworkClient` publishes `Action<ServerStormStateEvent>` via `GameEvents.ServerStormState` on Unity's main thread after receiving `STORM_STATE`. The immutable payload contains normalized `float Intensity` and per-session `long Sequence`. `ServerDirectorApplier` also applies the server intensity to `StormController` while server influence is active; `StormController` falls back to its local intensity when that influence is cleared.
+`NetworkClient` publishes `Action<ServerStormStateEvent>` via `GameEvents.ServerStormState` on Unity's main thread after receiving `STORM_STATE`. The immutable payload contains normalized `float Intensity` and per-session `long Sequence`. `ServerDirectorApplier` also applies the server intensity to `StormController` only during the authorized Act 3 storm. The existing rain and wind multiplier stays within ±12% of the authored values. `StormController` returns to authored intensity after disconnection or silence. Remote pressure and story acknowledgments are diagnostic and do not drive AI or story progress.
 
 ### ServerConnectionChanged
 
-`NetworkClient` publishes `Action<ServerConnectionChangedEvent>` via `GameEvents.ServerConnectionChanged` on Unity's main thread. The payload contains display-safe `string Status` and `bool Connected`. Expected statuses are Logging in, Connecting, Online and Offline. Offline mode preserves all local gameplay.
+`NetworkClient` publishes `Action<ServerConnectionChangedEvent>` via `GameEvents.ServerConnectionChanged` on Unity's main thread. The payload contains display-safe `string Status` and `bool Connected`. Expected statuses are Logging in, Connecting, Online and Offline. Offline mode preserves all local gameplay. A new authenticated connection republishes the current act and checkpoint as session context and starts a new sequence. Checkpoint transport acknowledgments are separate from cloud database commits.
 
 ### StaminaChanged
 
@@ -502,7 +502,6 @@ Pause exposes the campaign settings, inventory and journal, and confirmation dia
 The loading overlay is owned by the existing ActFlowController. Cloud lookup shows status without a progress bar. During scene loading the bar reflects the asynchronous operation and clears when gameplay is ready.
 
 The account panel uses the existing username and password endpoints. Signing out clears the active token, ends the director connection and leaves local saves available. Cloud requests and queued save retries are scoped to the token that started them.
-
 ### Cinematic presentation
 
 Skipping an arrival, farewell or departure advances presentation through its normal completion path. The arrival still commits dock, the farewell still commits the last line, and departure still opens the physical ledger. Photograph inspection can be completed with Space or cancelled with Escape. Both release the camera; only completion commits the revelation. The beacon's ignition light eases into place without delaying lamp state or the story event. Shoreline kneeling precedes the sinking movement on the same Crane actor. The sunrise atmosphere remains driven by the authorized campaign phase.

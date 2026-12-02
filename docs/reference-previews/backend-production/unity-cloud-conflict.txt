@@ -1,0 +1,23 @@
+BACKEND QA PASS Unity retrieves real run history
+BACKEND QA PASS Continue recognizes the cloud-only slot
+BACKEND QA PASS normal Continue restores the downloaded checkpoint
+BACKEND QA PASS independent cloud revision commits
+BACKEND QA PASS stale local upload stops at conflict
+BACKEND QA PASS local Continue remains available
+BACKEND QA PASS Continue presents real local and cloud copies
+BACKEND QA PASS the conflict choices are visible
+BACKEND QA PASS explicit cloud choice restores the remote value
+BACKEND QA PASS conflict restore releases the loading overlay
+BACKEND QA PASS independent cloud revision commits
+BACKEND QA PASS stale local upload stops at conflict
+BACKEND QA PASS local Continue remains available
+BACKEND QA PASS Continue presents real local and cloud copies
+BACKEND QA PASS the conflict choices are visible
+BACKEND QA PASS explicit local choice restores the local value
+BACKEND QA PASS conflict restore releases the loading overlay
+BACKEND QA PASS kept local copy uploads against the current server revision
+BACKEND CAMPAIGN FIXTURE PASSED
+PostgreSQL for the preceding Use cloud Unity run
+Unity save slot=1 act=Act1 checkpoint=A1-B02 revision=3 contains committed beat=true
+Unity persisted runs=1
+Unity persisted telemetry=8 with owned run=8

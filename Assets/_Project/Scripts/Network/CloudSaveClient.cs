@@ -16,6 +16,9 @@ namespace TheLightHouse
         public string optionsJson;
         public int version;
         public string updatedAt;
+        public int slotIndex;
+        [NonSerialized] internal int localVersion;
+        [NonSerialized] internal GameSaveData localData;
     }
 
     public sealed class CloudSaveClient : MonoBehaviour
@@ -26,25 +29,50 @@ namespace TheLightHouse
         internal string SessionToken => auth ? auth.Token : null;
 
         public void Configure(NetworkConfig value, AuthClient client) { config = value; auth = client; }
-        public void GetSave(Action<CloudSavePayload, string> completed) => StartCoroutine(Request("/save", UnityWebRequest.kHttpVerbGET, null, completed));
+        internal string Username => auth ? auth.Username : null;
+        [Serializable] sealed class Conflict { public CloudSavePayload serverCopy; }
+        public void GetSave(Action<CloudSavePayload, string> completed) => GetSave(1, completed);
+        public void GetSave(int slot, Action<CloudSavePayload, string> completed) =>
+            StartCoroutine(Request("/save?slot=" + slot, UnityWebRequest.kHttpVerbGET, null, completed));
         public void PutSave(CloudSavePayload payload, Action<CloudSavePayload, string> completed) =>
-            StartCoroutine(Request("/save", UnityWebRequest.kHttpVerbPUT, JsonUtility.ToJson(payload), completed));
+            StartCoroutine(Request("/save?slot=" + Mathf.Clamp(payload.slotIndex, 1, 3), UnityWebRequest.kHttpVerbPUT, JsonUtility.ToJson(payload), completed));
         public void StartRun(Action<string> completed) => StartCoroutine(RunRequest("/runs/start", null, value => completed?.Invoke(value)));
         public void EndRun(string id, string outcome, int deaths, int duration) {
             if (string.IsNullOrEmpty(id)) return;
             StartCoroutine(RunRequest("/runs/" + id + "/end", JsonUtility.ToJson(new RunEnd { outcome=outcome, deaths=deaths, durationSeconds=duration }), null));
         }
+        public void GetRunHistory(int page, Action<string> completed) => StartCoroutine(History(page, completed));
+
+        IEnumerator History(int page, Action<string> completed)
+        {
+            string token = SessionToken;
+            if (!config || string.IsNullOrEmpty(token)) { completed?.Invoke(null); yield break; }
+            using var request = UnityWebRequest.Get(config.BaseUrl + "/runs?page=" + Mathf.Max(0, page));
+            request.timeout = Mathf.CeilToInt(timeoutSeconds);
+            request.SetRequestHeader("Authorization", "Bearer " + token);
+            UnityWebRequestAsyncOperation operation = null;
+            try { operation = request.SendWebRequest(); } catch (InvalidOperationException) { }
+            if (operation == null) { completed?.Invoke(null); yield break; }
+            yield return operation;
+            if (SessionToken != token) yield break;
+            if (request.responseCode == 401) auth.Invalidate(token);
+            completed?.Invoke(request.result == UnityWebRequest.Result.Success ? request.downloadHandler.text : null);
+        }
+
         [Serializable] sealed class RunEnd { public string outcome; public int deaths; public int durationSeconds; }
         [Serializable] sealed class RunResult { public string id; }
         IEnumerator RunRequest(string path, string body, Action<string> completed)
         {
-            if (config == null || auth == null || string.IsNullOrEmpty(auth.Token)) { yield break; }
-            using var request = new UnityWebRequest(config.BaseUrl + path, body == null ? UnityWebRequest.kHttpVerbPOST : UnityWebRequest.kHttpVerbPOST);
+            string token = SessionToken;
+            if (config == null || string.IsNullOrEmpty(token)) yield break;
+            using var request = new UnityWebRequest(config.BaseUrl + path, UnityWebRequest.kHttpVerbPOST);
             request.downloadHandler = new DownloadHandlerBuffer();
             if (body != null) request.uploadHandler = new UploadHandlerRaw(Encoding.UTF8.GetBytes(body));
-            request.timeout = Mathf.CeilToInt(timeoutSeconds); request.SetRequestHeader("Authorization", "Bearer " + auth.Token);
+            request.timeout = Mathf.CeilToInt(timeoutSeconds); request.SetRequestHeader("Authorization", "Bearer " + token);
             if (body != null) request.SetRequestHeader("Content-Type", "application/json");
             yield return request.SendWebRequest();
+            if (token != SessionToken) yield break;
+            if (request.responseCode == 401) auth.Invalidate(token);
             if (request.result == UnityWebRequest.Result.Success && completed != null) completed(JsonUtility.FromJson<RunResult>(request.downloadHandler.text).id);
         }
         IEnumerator Request(string path, string method, string body, Action<CloudSavePayload, string> completed)
@@ -57,11 +85,24 @@ namespace TheLightHouse
             request.timeout = Mathf.CeilToInt(timeoutSeconds);
             request.SetRequestHeader("Authorization", "Bearer " + token);
             if (body != null) request.SetRequestHeader("Content-Type", "application/json");
-            yield return request.SendWebRequest();
+            UnityWebRequestAsyncOperation operation = null;
+            try { operation = request.SendWebRequest(); } catch (InvalidOperationException) { }
+            if (operation == null) { completed?.Invoke(null, "unavailable"); yield break; }
+            yield return operation;
             if (token != SessionToken) { completed?.Invoke(null, "session_changed"); yield break; }
             if (request.result == UnityWebRequest.Result.Success)
                 completed?.Invoke(JsonUtility.FromJson<CloudSavePayload>(request.downloadHandler.text), null);
-            else completed?.Invoke(null, request.responseCode == 404 ? "not_found" : request.error);
+            else if (request.responseCode == 409)
+                completed?.Invoke(JsonUtility.FromJson<Conflict>(request.downloadHandler.text)?.serverCopy, "conflict");
+            else
+            {
+                if (request.responseCode == 401) auth.Invalidate(token);
+                completed?.Invoke(null, request.responseCode switch
+                {
+                    401 => "unauthorized", 404 => "not_found", 400 => "invalid",
+                    413 => "invalid", _ => "unavailable"
+                });
+            }
         }
     }
 }

@@ -1,0 +1,16 @@
+BACKEND QA PASS authored generator failure enables the emergency crank
+BACKEND QA PASS virtual E drives the real dynamo before shutdown
+BACKEND QA PASS socket drops while the dynamo is held
+BACKEND QA PASS dynamo continues turning while offline
+BACKEND QA PASS server shutdown returns live weather to authored strength
+BACKEND QA PASS offline storm leaves gameplay controls available
+BACKEND QA PASS local checkpoint remains writable during server outage
+BACKEND QA PASS socket reconnect restores bounded weather
+BACKEND QA PASS ACCOUNT is an enabled visible UI button
+BACKEND QA PASS SIGN OUT is an enabled visible UI button
+BACKEND QA PASS logout closes the socket and local session
+BACKEND CAMPAIGN FIXTURE PASSED
+Stopped isolated Spring Boot
+Restarted the same Spring Boot JAR and PostgreSQL database
+2026-12-03T01:57:48.286+06:00  INFO 4633 --- [           main] org.flywaydb.core.FlywayExecutor         : Database: jdbc:postgresql://127.0.0.1:55439/lighthouse_qa (PostgreSQL 16.15)
+2026-12-03T01:57:50.586+06:00  INFO 4633 --- [           main] c.t.server.LighthouseServerApplication   : Started LighthouseServerApplication in 4.262 seconds (process running for 4.581)

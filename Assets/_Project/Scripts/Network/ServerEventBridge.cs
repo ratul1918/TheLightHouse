@@ -16,8 +16,23 @@ namespace TheLightHouse
         string checkpoint = "start";
         public event Action<float,float> NoiseBatchReady;
         void Awake(){DontDestroyOnLoad(gameObject);client=FindAnyObjectByType<NetworkClient>();}
-        void OnEnable(){GameEvents.NoiseEmitted+=Noise;GameEvents.PlayerHidden+=Hidden;GameEvents.LampStateChanged+=Lamp;GameEvents.StoryBeatTriggered+=Beat;GameEvents.CheckpointReached+=Checkpoint;StartCoroutine(FlushNoise());}
-        void OnDisable(){GameEvents.NoiseEmitted-=Noise;GameEvents.PlayerHidden-=Hidden;GameEvents.LampStateChanged-=Lamp;GameEvents.StoryBeatTriggered-=Beat;GameEvents.CheckpointReached-=Checkpoint;StopAllCoroutines();}
+        void OnEnable(){GameEvents.NoiseEmitted+=Noise;GameEvents.PlayerHidden+=Hidden;GameEvents.LampStateChanged+=Lamp;GameEvents.StoryBeatTriggered+=Beat;GameEvents.CheckpointReached+=Checkpoint;GameEvents.ServerConnectionChanged+=Connection;StartCoroutine(FlushNoise());}
+        void OnDisable(){GameEvents.NoiseEmitted-=Noise;GameEvents.PlayerHidden-=Hidden;GameEvents.LampStateChanged-=Lamp;GameEvents.StoryBeatTriggered-=Beat;GameEvents.CheckpointReached-=Checkpoint;GameEvents.ServerConnectionChanged-=Connection;StopAllCoroutines();}
+        void Connection(ServerConnectionChangedEvent value)
+        {
+            if (value.Connected) PublishContext();
+        }
+        internal void PublishContext()
+        {
+            var save = FindAnyObjectByType<SaveSystem>();
+            var current = save ? save.Data : null;
+            Send("SESSION_CONTEXT", JsonUtility.ToJson(new CheckpointPayload
+            {
+                act = current?.act ?? act,
+                checkpoint = current?.checkpointId ?? checkpoint,
+                runId = GetComponent<RunTracker>()?.ActiveRunId
+            }));
+        }
         void Noise(NoiseEmittedEvent e)=>noiseTotal+=Mathf.Max(0,e.Loudness);
         void Hidden(PlayerHiddenEvent e){hidden=e.IsHidden;}
         void Lamp(LampStateChangedEvent e){lampState=e.Current;lampCharge=e.IntensityNormalized;Send("LAMP_STATE",JsonUtility.ToJson(new LampPayload{state=lampState.ToString(),charge=lampCharge}));}
@@ -28,6 +43,6 @@ namespace TheLightHouse
         [Serializable] sealed class NoisePayload{public float loudness;}
         [Serializable] sealed class LampPayload{public string state;public float charge;}
         [Serializable] sealed class BeatPayload{public string id;}
-        [Serializable] sealed class CheckpointPayload{public string act;public string checkpoint;}
+        [Serializable] sealed class CheckpointPayload{public string act;public string checkpoint;public string runId;}
     }
 }

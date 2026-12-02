@@ -34,7 +34,8 @@ namespace TheLightHouse
         private bool authenticating;
         private AuthClient session;
         private string checkedCloudToken;
-        private bool cloudCheckpoint;
+        private CloudSavePayload cloudCheckpoint;
+        GameObject conflictPanel;
 
         private void Awake()
         {
@@ -70,13 +71,13 @@ namespace TheLightHouse
             if (token != checkedCloudToken)
             {
                 checkedCloudToken = token;
-                cloudCheckpoint = false;
+                cloudCheckpoint = null;
                 var cloud = FindAnyObjectByType<CloudSaveClient>();
                 if (cloud && !string.IsNullOrEmpty(token))
-                    cloud.GetSave((remote, error) =>
+                    cloud.GetSave(FindAnyObjectByType<SaveSystem>()?.CurrentSlot ?? 1, (remote, error) =>
                     {
                         if (!this || !isActiveAndEnabled || checkedCloudToken != token) return;
-                        cloudCheckpoint = error == null && remote?.act is "Act1" or "Act2" or "Act3" or "Act4" or "Act5";
+                        cloudCheckpoint = error == null && remote?.act is "Act1" or "Act2" or "Act3" or "Act4" or "Act5" ? remote : null;
                         CheckContinueState();
                     });
             }
@@ -98,9 +99,9 @@ namespace TheLightHouse
         {
             var saveSystem = FindAnyObjectByType<SaveSystem>();
             bool localValid = saveSystem && saveSystem.TryPreviewSlot(saveSystem.CurrentSlot, out _);
-            bool hasSave = localValid || cloudCheckpoint;
-            if (continueStatus) continueStatus.text = localValid && cloudCheckpoint ? "Local and cloud checkpoints available" :
-                localValid ? "Local checkpoint available" : cloudCheckpoint ? "Cloud checkpoint available" :
+            bool hasSave = localValid || cloudCheckpoint != null;
+            if (continueStatus) continueStatus.text = localValid && cloudCheckpoint != null ? "Local and cloud checkpoints available" :
+                localValid ? "Local checkpoint available" : cloudCheckpoint != null ? $"Cloud · {cloudCheckpoint.act} · {cloudCheckpoint.checkpoint} · revision {cloudCheckpoint.version}" :
                 saveSystem && saveSystem.HasSave ? "Local checkpoint could not be read" : string.Empty;
             if (continueButton)
             {
@@ -136,18 +137,76 @@ namespace TheLightHouse
         private void ExecuteStartNew()
         {
             root?.SetActive(false);
-            if (!flow) flow = FindAnyObjectByType<ActFlowController>();
+            if (ActFlowController.Instance) flow = ActFlowController.Instance;
             if (flow) flow.StartNew();
         }
 
         public void ContinueGame()
         {
-            if (!flow) flow = FindAnyObjectByType<ActFlowController>();
+            if (ActFlowController.Instance) flow = ActFlowController.Instance;
             if (flow) flow.Continue(() =>
             {
                 CheckContinueState();
                 if (continueStatus) continueStatus.text = "No playable checkpoint is available.";
-            });
+            }, ShowCloudConflict);
+        }
+
+        internal void ShowCloudConflict(GameSaveData local, CloudSavePayload remote, Action<bool> resolve)
+        {
+            var canvas = GetComponentInParent<Canvas>();
+            if (!canvas) { resolve(false); return; }
+            conflictPanel = new GameObject("Choose checkpoint", typeof(RectTransform), typeof(Image));
+            conflictPanel.transform.SetParent(canvas.transform, false);
+            var backdrop = (RectTransform)conflictPanel.transform;
+            backdrop.anchorMin = Vector2.zero;
+            backdrop.anchorMax = Vector2.one;
+            backdrop.offsetMin = Vector2.zero;
+            backdrop.offsetMax = Vector2.zero;
+            conflictPanel.GetComponent<Image>().color = new Color32(4, 9, 14, 154);
+            var frame = new GameObject("Checkpoint panel", typeof(RectTransform), typeof(Image));
+            frame.transform.SetParent(backdrop, false);
+            var rect = (RectTransform)frame.transform;
+            rect.sizeDelta = new Vector2(790, 350);
+            frame.GetComponent<Image>().color = new Color32(12, 21, 30, 255);
+            var description = new GameObject("Checkpoint details", typeof(RectTransform), typeof(Text)).GetComponent<Text>();
+            description.transform.SetParent(rect, false);
+            description.rectTransform.sizeDelta = new Vector2(720, 220);
+            description.rectTransform.anchoredPosition = new Vector2(0, 42);
+            description.font = Resources.Load<Font>("Interface/Inter") ?? Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            description.alignment = TextAnchor.MiddleCenter;
+            description.fontSize = 25;
+            description.raycastTarget = false;
+            static string Date(string stamp) => DateTimeOffset.TryParse(stamp, out var value) ? value.ToLocalTime().ToString("g") : "Unknown time";
+            description.text = $"CHOOSE A CHECKPOINT\n\nLocal · {local.act} · {local.checkpointId} · {Date(local.updatedAt)}\n" +
+                $"Cloud · {remote.act} · {remote.checkpoint} · revision {remote.version} · {Date(remote.updatedAt)}";
+            Button Choice(string title, float x, bool useCloud)
+            {
+                var node = DefaultControls.CreateButton(default);
+                node.name = title;
+                node.transform.SetParent(rect, false);
+                var place = (RectTransform)node.transform;
+                place.sizeDelta = new Vector2(255, 55);
+                place.anchoredPosition = new Vector2(x, -115);
+                var label = node.GetComponentInChildren<Text>();
+                label.text = title;
+                label.font = description.font;
+                label.fontSize = 23;
+                label.color = new Color32(23, 29, 35, 255);
+                var button = node.GetComponent<Button>();
+                button.onClick.AddListener(() =>
+                {
+                    if (!conflictPanel) return;
+                    Destroy(conflictPanel);
+                    conflictPanel = null;
+                    resolve(useCloud);
+                });
+                return button;
+            }
+            var keep = Choice("Keep local", -145, false);
+            var use = Choice("Use cloud", 145, true);
+            keep.navigation = new Navigation { mode = Navigation.Mode.Explicit, selectOnRight = use };
+            use.navigation = new Navigation { mode = Navigation.Mode.Explicit, selectOnLeft = keep };
+            if (EventSystem.current) EventSystem.current.SetSelectedGameObject(keep.gameObject);
         }
 
         public void ShowChapterSelect()
@@ -275,6 +334,7 @@ namespace TheLightHouse
                 connectionStatus.text = result switch
                 {
                     AuthClient.SignInResult.Success => $"Signed in as {auth.Username} · cloud sync available",
+                    AuthClient.SignInResult.Duplicate => "That username is already registered.",
                     AuthClient.SignInResult.Unavailable => "Could not reach the account service. Retry or play locally.",
                     _ when register => "Registration was rejected. Check your details and retry.",
                     _ => "Sign-in was rejected. Check your username and password."

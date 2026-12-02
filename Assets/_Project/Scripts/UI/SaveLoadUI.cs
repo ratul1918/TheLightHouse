@@ -14,6 +14,7 @@ namespace TheLightHouse
         [SerializeField] private Text headerTitle;
 
         private bool isSaveMode;
+        int refreshGeneration;
 
         private void Awake()
         {
@@ -33,14 +34,16 @@ namespace TheLightHouse
 
         public void Close()
         {
+            refreshGeneration++;
             if (panel) panel.SetActive(false);
         }
 
         public void Refresh()
         {
             var saveSystem = FindAnyObjectByType<SaveSystem>();
-            if (!flow) flow = FindAnyObjectByType<ActFlowController>();
 
+            int generation = ++refreshGeneration;
+            var cloud = FindAnyObjectByType<CloudSaveClient>();
             for (int i = 0; i < 3; i++)
             {
                 int slot = i + 1;
@@ -62,6 +65,29 @@ namespace TheLightHouse
                     slotButtons[i].onClick.RemoveAllListeners();
                     slotButtons[i].onClick.AddListener(() => OnSlotSelected(slot, valid));
                 }
+                if (isSaveMode || !cloud || string.IsNullOrEmpty(cloud.SessionToken)) continue;
+                int index = i;
+                cloud.GetSave(slot, (remote, error) =>
+                {
+                    if (generation != refreshGeneration || !panel || !panel.activeInHierarchy) return;
+                    if (remote == null)
+                    {
+                        if (error == "unavailable" && slotInfoTexts != null && index < slotInfoTexts.Length && slotInfoTexts[index])
+                            slotInfoTexts[index].text += "\nCloud unavailable";
+                        return;
+                    }
+                    if (slotInfoTexts != null && index < slotInfoTexts.Length && slotInfoTexts[index])
+                    {
+                        string cloudTime = DateTimeOffset.TryParse(remote.updatedAt, out var timestamp)
+                            ? $" · {timestamp.ToLocalTime():g}" : "";
+                        slotInfoTexts[index].text = (valid ? slotInfoTexts[index].text + "\n" : "") +
+                            $"Cloud · {remote.act} · {remote.checkpoint} · rev {remote.version}{cloudTime}";
+                    }
+                    if (slotButtons == null || index >= slotButtons.Length || !slotButtons[index]) return;
+                    slotButtons[index].interactable = true;
+                    slotButtons[index].onClick.RemoveAllListeners();
+                    slotButtons[index].onClick.AddListener(() => OnSlotSelected(slot, true));
+                });
             }
         }
 
@@ -81,8 +107,12 @@ namespace TheLightHouse
                 {
                     saveSystem.SetCurrentSlot(slot);
                     Close();
-                    if (!flow) flow = FindAnyObjectByType<ActFlowController>();
-                    if (flow) flow.Continue();
+                    if (ActFlowController.Instance) flow = ActFlowController.Instance;
+                    if (flow)
+                    {
+                        var menu = FindAnyObjectByType<MainMenu>();
+                        flow.Continue(null, menu ? menu.ShowCloudConflict : null);
+                    }
                 }
             }
         }

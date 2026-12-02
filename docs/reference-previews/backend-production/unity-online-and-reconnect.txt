@@ -1,0 +1,33 @@
+BACKEND QA PASS main menu ready
+BACKEND QA PASS ACCOUNT is an enabled visible UI button
+BACKEND QA PASS REGISTER is an enabled visible UI button
+BACKEND QA PASS account registration through visible UI
+BACKEND QA PASS SIGN OUT is an enabled visible UI button
+BACKEND QA PASS local sign-out clears credentials
+BACKEND QA PASS SIGN IN is an enabled visible UI button
+BACKEND QA PASS login and authenticated WebSocket
+BACKEND QA PASS NEW GAME is an enabled visible UI button
+BACKEND QA PASS New Game uses the canonical arrival
+BACKEND QA PASS Boatman arrival commits the real dock checkpoint
+BACKEND QA PASS actual gameplay checkpoint uploaded
+BACKEND QA PASS Continue recognizes the cloud-only slot
+BACKEND QA PASS CONTINUE is an enabled visible UI button
+BACKEND QA PASS normal Continue restores the downloaded checkpoint
+BACKEND QA PASS download restores slot revision, inventory and story flags
+BACKEND QA PASS cloud restoration releases the loading overlay
+BACKEND QA PASS selected the real Act 3 scene
+BACKEND QA PASS socket weather reaches the authored storm
+BACKEND QA PASS actual storm gain within twelve percent
+BACKEND QA STORM seq=59 gain=0.9749
+BACKEND QA PASS server shutdown returns live weather to authored strength
+BACKEND QA PASS offline storm leaves gameplay controls available
+BACKEND QA PASS socket reconnect restores bounded weather
+BACKEND QA PASS ACCOUNT is an enabled visible UI button
+BACKEND QA PASS SIGN OUT is an enabled visible UI button
+BACKEND QA PASS logout closes the socket and local session
+BACKEND CAMPAIGN FIXTURE PASSED
+
+Verified matching WebSocket payload:
+2026-12-03T01:46:16.396+06:00  INFO 84439 --- [     virtual-76] c.thelighthouse.server.ws.GameSession    : Director storm sequence 59, intensity 0.2774120839980528
+2026-12-03T01:46:17.535+06:00  INFO 84439 --- [tomcat-shutdown] o.s.b.w.e.tomcat.GracefulShutdown        : Graceful shutdown complete
+2026-12-03T01:46:38.541+06:00  INFO 82752 --- [           main] c.t.server.LighthouseServerApplication   : Started LighthouseServerApplication in 18.543 seconds (process running for 20.133)

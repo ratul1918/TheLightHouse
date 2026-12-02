@@ -94,6 +94,9 @@ namespace TheLightHouse
         public GameOptionsData options = new();
         public int version = -1;
         public string updatedAt;
+        public string cloudAccount;
+        public int cloudRevision;
+        public int cloudLocalVersion = -1;
         public int slotIndex = 1;
         public int highestUnlockedAct = 1;
         internal const int MissionVersion = 1;
@@ -127,6 +130,9 @@ namespace TheLightHouse
         HashSet<string> items = new(), pages = new(), flags = new();
         CloudSaveClient cloud;
         CloudSavePayload pendingCloud;
+        string pendingAccount;
+        bool cloudUploadActive;
+        int cloudUploadAttempts;
         string pendingActEntry;
         string objective;
         Transform scenePlayer;
@@ -166,6 +172,7 @@ namespace TheLightHouse
 
         void OnEnable()
         {
+            GameEvents.ServerConnectionChanged += CloudConnection;
             GameEvents.ItemCollected += Item;
             GameEvents.ItemConsumed += ConsumeItem;
             GameEvents.PageRead += Page;
@@ -177,6 +184,7 @@ namespace TheLightHouse
 
         void OnDisable()
         {
+            GameEvents.ServerConnectionChanged -= CloudConnection;
             GameEvents.ItemCollected -= Item;
             GameEvents.ItemConsumed -= ConsumeItem;
             GameEvents.PageRead -= Page;
@@ -278,7 +286,15 @@ namespace TheLightHouse
 
         internal void SaveToSlot(int slot)
         {
-            currentSlot = Mathf.Clamp(slot, 1, 3);
+            int destination = Mathf.Clamp(slot, 1, 3);
+            if (destination != currentSlot)
+            {
+                data = JsonUtility.FromJson<GameSaveData>(JsonUtility.ToJson(data));
+                data.cloudAccount = null;
+                data.cloudRevision = 0;
+                data.cloudLocalVersion = -1;
+            }
+            currentSlot = destination;
             Save();
         }
 
@@ -415,6 +431,13 @@ namespace TheLightHouse
             data.version++;
             data.updatedAt = DateTime.UtcNow.ToString("O");
 
+            bool written = WriteLocalSave();
+            if (written) PushCloud();
+            return written;
+        }
+
+        bool WriteLocalSave()
+        {
             string json = JsonUtility.ToJson(data, true);
             string primaryPath = Path.Combine(Application.persistentDataPath, GetSlotFileName(currentSlot));
             string tmpPath = primaryPath + ".tmp";
@@ -455,55 +478,96 @@ namespace TheLightHouse
                 }
             }
 
-            PushCloud();
             return writeSuccess;
         }
 
-        void PushCloud()
+        void CloudConnection(ServerConnectionChangedEvent connection)
         {
-            cloud ??= FindAnyObjectByType<CloudSaveClient>();
-            string token = cloud ? cloud.SessionToken : null;
-            if (string.IsNullOrEmpty(token))
-            {
-                pendingCloud = null;
-                return;
-            }
-            pendingCloud = new CloudSavePayload
-            {
-                act = data.act,
-                checkpoint = data.checkpointId,
-                itemsJson = JsonUtility.ToJson(new StringList { values = data.items }),
-                pagesJson = JsonUtility.ToJson(new StringList { values = data.pages }),
-                flagsJson = JsonUtility.ToJson(new StringList { values = data.flags, mission = data.mission }),
-                optionsJson = JsonUtility.ToJson(data.options),
-                version = data.version,
-                updatedAt = data.updatedAt
-            };
-            SendCloudSave(pendingCloud, token);
+            if (!connection.Connected) return;
+            cloudUploadAttempts = 0;
+            SendCloudSave();
         }
 
-        void SendCloudSave(CloudSavePayload payload, string token)
+        CloudSavePayload SnapshotForCloud() => new()
         {
-            if (!cloud || !ReferenceEquals(pendingCloud, payload)) return;
-            if (cloud.SessionToken != token)
-            {
-                pendingCloud = null;
-                return;
-            }
+            act = data.act,
+            checkpoint = data.checkpointId,
+            slotIndex = currentSlot,
+            localVersion = data.version,
+            localData = data,
+            itemsJson = JsonUtility.ToJson(new StringList { values = data.items }),
+            pagesJson = JsonUtility.ToJson(new StringList { values = data.pages }),
+            flagsJson = JsonUtility.ToJson(new StringList { values = data.flags, mission = data.mission }),
+            optionsJson = JsonUtility.ToJson(data.options),
+            version = cloud && data.cloudAccount == cloud.Username ? data.cloudRevision : 0
+        };
+
+        void PushCloud()
+        {
+            if (!cloud) cloud = FindAnyObjectByType<CloudSaveClient>();
+            if (!cloud || string.IsNullOrEmpty(cloud.SessionToken)) return;
+            pendingCloud = SnapshotForCloud();
+            pendingAccount = cloud.Username;
+            cloudUploadAttempts = 0;
+            SendCloudSave();
+        }
+
+        void SendCloudSave()
+        {
+            if (cloudUploadActive || pendingCloud == null || !cloud ||
+                string.IsNullOrEmpty(cloud.SessionToken) || pendingAccount != cloud.Username) return;
+            var payload = pendingCloud;
+            string token = cloud.SessionToken;
+            int localVersion = payload.localVersion;
+            cloudUploadActive = true;
             cloud.PutSave(payload, (remote, error) =>
             {
-                if (!ReferenceEquals(pendingCloud, payload)) return;
-                if (error != null && cloud && cloud.SessionToken == token)
-                    StartCoroutine(RetryCloud(payload, token));
-                else pendingCloud = null;
+                cloudUploadActive = false;
+                if (!cloud || cloud.SessionToken != token) { SendCloudSave(); return; }
+
+                bool accepted = remote != null && (error == null || error == "conflict" && SameCheckpoint(payload, remote));
+                if (accepted)
+                {
+                    if (currentSlot == payload.slotIndex && data.slotIndex == payload.slotIndex && ReferenceEquals(data, payload.localData))
+                    {
+                        SetCloudAnchor(remote.version, localVersion);
+                        WriteLocalSave();
+                    }
+                    if (ReferenceEquals(pendingCloud, payload)) pendingCloud = null;
+                    else if (pendingCloud?.slotIndex == payload.slotIndex && ReferenceEquals(pendingCloud.localData, payload.localData))
+                        pendingCloud.version = remote.version;
+                    NetworkRuntimeState.SetCloudStatus("Synced", remote.version);
+                    SendCloudSave();
+                }
+                else if (error == "conflict")
+                {
+                    pendingCloud = null;
+                    NetworkRuntimeState.SetCloudStatus("Conflict · choose from Continue", remote?.version ?? 0);
+                }
+                else if (error == "unavailable" && ++cloudUploadAttempts <= 3)
+                {
+                    NetworkRuntimeState.SetCloudStatus("Offline · checkpoint saved locally", payload.version);
+                    StartCoroutine(RetryCloud(token, cloudUploadAttempts));
+                }
             });
         }
 
-        System.Collections.IEnumerator RetryCloud(CloudSavePayload payload, string token)
+        System.Collections.IEnumerator RetryCloud(string token, int attempt)
         {
-            yield return new WaitForSecondsRealtime(5f);
-            SendCloudSave(payload, token);
+            yield return new WaitForSecondsRealtime(2f * attempt);
+            if (cloud && cloud.SessionToken == token) SendCloudSave();
         }
+
+        void SetCloudAnchor(int revision, int localVersion)
+        {
+            data.cloudAccount = cloud.Username;
+            data.cloudRevision = revision;
+            data.cloudLocalVersion = localVersion;
+        }
+
+        static bool SameCheckpoint(CloudSavePayload left, CloudSavePayload right) =>
+            left.act == right.act && left.checkpoint == right.checkpoint && left.itemsJson == right.itemsJson &&
+            left.pagesJson == right.pagesJson && left.flagsJson == right.flagsJson && left.optionsJson == right.optionsJson;
 
         public bool Load()
         {
@@ -586,7 +650,8 @@ namespace TheLightHouse
             flags = new(data.flags ?? new());
         }
 
-        public bool LoadWithCloudSync(Action<bool> onComplete, Func<bool> isCancelled = null)
+        public bool LoadWithCloudSync(Action<bool> onComplete, Func<bool> isCancelled = null,
+            Action<GameSaveData, CloudSavePayload, Action<bool>> chooseConflict = null)
         {
             bool localOk = Load();
             if (!cloud)
@@ -599,28 +664,67 @@ namespace TheLightHouse
             }
 
             bool callbackInvoked = false;
-            cloud.GetSave((remote, error) =>
+            int slot = currentSlot;
+            cloud.GetSave(slot, (remote, error) =>
             {
-                if (callbackInvoked || isCancelled?.Invoke() == true) return;
+                if (callbackInvoked || isCancelled?.Invoke() == true || currentSlot != slot) return;
                 callbackInvoked = true;
+                if (remote == null)
+                {
+                    if (localOk && error == "not_found") PushCloud();
+                    onComplete?.Invoke(localOk);
+                    return;
+                }
 
-                bool merged = remote != null && MergeCloud(remote);
-                if (merged) Save(captureDoors: false);
-                onComplete?.Invoke(localOk || merged);
+                bool tracked = data.cloudAccount == cloud.Username && data.cloudRevision > 0;
+                bool same = localOk && SameCheckpoint(SnapshotForCloud(), remote);
+                if (same)
+                {
+                    SetCloudAnchor(remote.version, data.version);
+                    WriteLocalSave();
+                    onComplete?.Invoke(true);
+                }
+                else if (!localOk || tracked && data.cloudLocalVersion == data.version)
+                    onComplete?.Invoke(RestoreCloud(remote) || localOk);
+                else if (tracked && remote.version == data.cloudRevision)
+                {
+                    PushCloud();
+                    onComplete?.Invoke(true);
+                }
+                else if (chooseConflict != null)
+                {
+                    string token = cloud.SessionToken;
+                    chooseConflict(data, remote, useCloud =>
+                    {
+                        if (token != cloud.SessionToken) { onComplete?.Invoke(localOk); return; }
+                        if (useCloud) { onComplete?.Invoke(RestoreCloud(remote) || localOk); return; }
+                        SetCloudAnchor(remote.version, -1);
+                        WriteLocalSave();
+                        PushCloud();
+                        onComplete?.Invoke(true);
+                    });
+                }
+                else
+                {
+                    NetworkRuntimeState.SetCloudStatus("Conflict · local checkpoint retained", remote.version);
+                    onComplete?.Invoke(localOk);
+                }
             });
             return localOk;
         }
 
+        bool RestoreCloud(CloudSavePayload remote)
+        {
+            if (!MergeCloud(remote)) return false;
+            SetCloudAnchor(remote.version, data.version);
+            WriteLocalSave();
+            NetworkRuntimeState.SetCloudStatus("Cloud checkpoint restored", remote.version);
+            return true;
+        }
+
         bool MergeCloud(CloudSavePayload remote)
         {
-            bool useCloud = false;
-            if (DateTime.TryParse(remote.updatedAt, out var cloudTime) && DateTime.TryParse(data.updatedAt, out var localTime))
-                useCloud = cloudTime > localTime;
-            else
-                useCloud = remote.version > data.version;
-
-            Debug.Log("Continue save choice: " + (useCloud ? "cloud" : "local"));
-            if (!useCloud || !IsAct(remote.act)) return false;
+            if (!IsAct(remote.act) || remote.slotIndex != 0 && remote.slotIndex != currentSlot) return false;
             StringList remoteFlags;
             List<string> remoteItems, remotePages;
             GameOptionsData remoteOptions;
@@ -639,17 +743,19 @@ namespace TheLightHouse
             var remoteMission = remoteFlags?.mission;
             if (remoteMission?.schema == 0) remoteMission = null;
             if (remoteMission != null && !remoteMission.IsValid(remote.act)) return false;
-            if (data.mission != null && remoteMission == null) return false;
+            if (remoteItems == null || remotePages == null || remoteFlags?.values == null) return false;
 
             data.act = remote.act;
             data.mission = remoteMission;
             data.checkpointId = remote.checkpoint;
-            data.version = remote.version;
+            data.version = Math.Max(0, data.version + 1);
+            data.slotIndex = currentSlot;
             data.updatedAt = remote.updatedAt;
             data.items = remoteMission?.items ?? remoteItems ?? new();
             data.pages = remoteMission?.pages ?? remotePages ?? new();
             data.flags = remoteMission?.flags ?? remoteFlags?.values ?? new();
             data.options = remoteOptions;
+            data.highestUnlockedAct = Math.Max(data.highestUnlockedAct, remote.act[3] - '0');
             items = new(data.items);
             pages = new(data.pages);
             flags = new(data.flags);
