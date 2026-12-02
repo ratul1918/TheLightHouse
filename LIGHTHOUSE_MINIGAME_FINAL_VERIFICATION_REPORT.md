@@ -84,6 +84,8 @@ The graphics-enabled Unity 6000.6.6f1 fixture uses normal keyboard and mouse inp
 
 The final dynamo fit passed a complete turn in both Acts 3 and 5. The fixture checked both contacts at eight positions per turn and verified that the sleeve ends stayed outside the view. The final Act 4 retest verified the visible diary surface, the photograph reach, the actual key turn and diary access after Continue. Both runs reported zero fixture failures. Reproduce with `TheLightHouse.Editor.MiniGameValidation.Run` and set `LIGHTHOUSE_MINIGAME_CHECK` to `close-up alignment`, `dynamo alignment` or `diary alignment`. Local logs are `/tmp/lh-grip-sleeve-orbit.log` and `/tmp/lh-grip-diary-final.log`.
 
+In batch mode, the fixture completes normal Play Mode teardown before returning its test result as the process exit code.
+
 - [Fuse](docs/reference-previews/mini-game-final/hand-fit-Grip-Act1-fuse.jpg) · [Fuel cap](docs/reference-previews/mini-game-final/hand-fit-Act1-fuel-cap.jpg) · [Pour](docs/reference-previews/mini-game-final/hand-fit-Act1-fuel-pour.jpg)
 - [Axe pickup](docs/reference-previews/mini-game-final/hand-fit-Grip-Act2-axe-pickup.jpg) · [Axe block](docs/reference-previews/mini-game-final/hand-fit-Grip-Act2-axe-block.jpg) · [Heavy swing](docs/reference-previews/mini-game-final/hand-fit-Grip-Act2-axe-heavy.jpg) · [Padlock dial](docs/reference-previews/mini-game-final/hand-fit-Grip-Act2-dial.jpg)
 - [Act 3 dynamo](docs/reference-previews/mini-game-final/hand-fit-Act3-dynamo.jpg) · [Act 5 dynamo](docs/reference-previews/mini-game-final/hand-fit-Act5-dynamo.jpg)

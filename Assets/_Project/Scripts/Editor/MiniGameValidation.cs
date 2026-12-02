@@ -20,6 +20,7 @@ namespace TheLightHouse.Editor
     public static class MiniGameValidation
     {
         const string Session = "TheLightHouse.PhysicalMiniGames";
+        const string BatchExit = Session + ".BatchExit";
         const BindingFlags Private = BindingFlags.Instance | BindingFlags.NonPublic;
         static bool GripAudit => Environment.GetEnvironmentVariable("LIGHTHOUSE_MINIGAME_CHECK") is
             "close-up alignment" or "dynamo alignment" or "diary alignment" or "pickup alignment";
@@ -72,6 +73,15 @@ namespace TheLightHouse.Editor
 
         static async void PlayMode(PlayModeStateChange state)
         {
+            if (state == PlayModeStateChange.EnteredEditMode)
+            {
+                int exitCode = SessionState.GetInt(BatchExit, -1);
+                SessionState.EraseInt(BatchExit);
+                if (exitCode >= 0)
+                    EditorApplication.delayCall += () => EditorApplication.Exit(exitCode);
+                return;
+            }
+
             if (state != PlayModeStateChange.EnteredPlayMode || !SessionState.GetBool(Session, false)) return;
             SessionState.EraseBool(Session);
             var settings = InputSystem.settings;
@@ -189,8 +199,8 @@ namespace TheLightHouse.Editor
                 settings.backgroundBehavior = previousBackground;
                 settings.editorInputBehaviorInPlayMode = previousInput;
                 Debug.Log($"MINIGAME FIXTURE FINISHED {failures} failure(s)");
-                if (Application.isBatchMode) EditorApplication.Exit(failures == 0 ? 0 : 1);
-                else EditorApplication.ExitPlaymode();
+                if (Application.isBatchMode) SessionState.SetInt(BatchExit, failures == 0 ? 0 : 1);
+                EditorApplication.ExitPlaymode();
             }
         }
 

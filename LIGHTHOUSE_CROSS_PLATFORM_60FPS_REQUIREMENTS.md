@@ -52,8 +52,6 @@ Both P95 values exceed 16.67 ms. Compare against a matching standalone route bef
 
 ## Verification status for this pass
 
-- Windows Mono support installed successfully. Unity started the Windows x86-64 build with DirectX 11. The cold URP Lit ForwardLit fragment pass reached 49 of 704 variants after 349 seconds. The build stopped while free space had fallen below 0.5 GiB.
-- Unity started the native macOS arm64 build with Metal. The same pass reached 199 of 640 variants after 596 seconds, and the run was stopped there. Universal build support is installed and the entry point is implemented. A finished Universal build remains unverified.
-- The build attempts produced no new runnable desktop player. Windows launch, DX11 rendering, DX12 qualification, macOS launch, distribution signing and sustained 60 FPS acceptance remain open. Full-platform testing requires a real Windows host as well as the Mac target.
-
-Local diagnostic logs are /tmp/lh-crane-windows-final.log and /tmp/lh-crane-macos-final.log.
+- The Apple Silicon player built successfully and launched outside the Editor on an Apple M3 using Metal at 1280 × 720. The Universal build completed and contains arm64 and x86_64 slices in both the player executable and Burst plugin. The installed Unity 6000.6.6f1 copy had a non-executable Burst `llvm-lipo`. The successful rebuild used an isolated Editor copy with the executable bit restored on that signed tool.
+- The nine desktop batch checks passed. They include the 34-beat campaign, audio and voice catalogs, saves, controls, movement and AI. The backend passed all six tests.
+- Windows x86-64 targets DirectX 11. Windows launch and rendering acceptance require a real Windows host. DX12, native full-campaign acceptance, distribution signing and sustained 60 FPS acceptance remain open.
