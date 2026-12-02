@@ -153,6 +153,15 @@ namespace TheLightHouse.Editor
                     cases = new (string, Func<Awaitable>)[] { ("diary after photo checkpoint", () => Investigation(keyboard, false)) };
                 if (string.Equals(selection, "storm timed objective", StringComparison.OrdinalIgnoreCase))
                     cases = new (string, Func<Awaitable>)[] { ("storm timed objective", () => StormTimer(keyboard)) };
+                if (string.Equals(selection, "task progress", StringComparison.OrdinalIgnoreCase))
+                {
+                    cases = new (string, Func<Awaitable>)[]
+                    {
+                        ("fuse and fuel", () => FuseAndFuel(keyboard)),
+                        ("rhythm and accessible crank", () => Crank(keyboard))
+                    };
+                    selection = null;
+                }
                 if (string.Equals(selection, "menu continue and audio", StringComparison.OrdinalIgnoreCase))
                 {
                     cases = new (string, Func<Awaitable>)[]
@@ -320,11 +329,23 @@ namespace TheLightHouse.Editor
             var lamp = Object.FindAnyObjectByType<LampController>();
             var inventory = Object.FindAnyObjectByType<Inventory>();
             Check(panel && lamp && !lamp.CircuitReady, "Act 1 fuse gates ignition");
+            float loadingDeadline = Time.realtimeSinceStartup + 5f;
+            while (GameObject.Find("Loading overlay") && Time.realtimeSinceStartup < loadingDeadline)
+                await Awaitable.NextFrameAsync();
+            var inlet = Object.FindAnyObjectByType<LanternInteract>();
+            Aim(inlet);
+            await Awaitable.NextFrameAsync();
+            Check(inlet.Prompt == "Use the fuse box beside the lamp" && !inlet.RequiresHold,
+                "blocked lamp directs players to the fuse box without a hold");
+            CheckTaskProgress(0, "Open the fuse box");
+            if (FinalUiPlaybackCapture.Enabled) Capture("task-progress-lamp-hint");
             await Press(keyboard, Target("Fuse box latch"));
             await Awaitable.WaitForSecondsAsync(.3f);
+            CheckTaskProgress(0, "Remove the burned C cartridge");
             await SampleControl(keyboard, Target("Set switch A"), "Grip-Act1-switch");
             Check(panel.Describe(4).Contains("fault"), "unsafe switch feedback");
             await SampleControl(keyboard, Target("Select fuse C"), "Grip-Act1-fuse");
+            CheckTaskProgress(.2f, "Take the spare");
             await Press(keyboard, Target("Select fuse C"));
             Check(panel.Describe(3).Contains("missing"), "missing replacement feedback");
             await Press(keyboard, Target("Spare cartridge holder"));
@@ -334,6 +355,7 @@ namespace TheLightHouse.Editor
             await Press(keyboard, Target("Select fuse C"));
             Check(!inventory.Contains(FusePanel.SpareId), "only C consumed the spare");
             await Press(keyboard, Target("Set switch A"));
+            CheckTaskProgress(.6f, "Switch on B and C");
 
             await Load("Act1");
             boatman = Object.FindAnyObjectByType<Boatman>();
@@ -349,6 +371,12 @@ namespace TheLightHouse.Editor
             await Press(keyboard, Target("Set switch B"));
             await Press(keyboard, Target("Set switch C"));
             Check(panel.Ready && lamp.CircuitReady, "all circuits restored after checkpoint");
+            CheckTaskProgress(1f, "Circuit restored");
+            var view = Object.FindAnyObjectByType<Interactor>().GetComponentInChildren<Camera>();
+            if (!view) view = Camera.main;
+            view.transform.rotation = Quaternion.Euler(-90f, 0f, 0f);
+            await Awaitable.NextFrameAsync();
+            Check(!GameObject.Find("Task progress"), "task progress hides when focus leaves the equipment");
 
             await Load("Act1");
             boatman = Object.FindAnyObjectByType<Boatman>();
@@ -361,13 +389,15 @@ namespace TheLightHouse.Editor
             Check(lamp.CircuitReady && objective == "Restore the lighthouse lamp",
                 "completed circuit and repair objective survive a real scene reload");
             await StarterFuelPickup(keyboard);
-            var inlet = Object.FindAnyObjectByType<LanternInteract>();
+            inlet = Object.FindAnyObjectByType<LanternInteract>();
             var torch = Object.FindAnyObjectByType<FPVFlashlightHandsController>();
             await EquipmentButton(keyboard, Key.F);
             Check(torch.IsOn, "the torch is drawn before taking the can");
             float before = lamp.CurrentFuel;
             await Press(keyboard, inlet, .25f, "Act1-fuel-cap", () =>
             {
+                var caption = GameObject.Find("Next step")?.GetComponent<Text>();
+                Check(caption && caption.text == "Preparing fuel can", "fuel preparation is labeled while held");
                 var daniel = Object.FindAnyObjectByType<DanielViewmodel>();
                 var capContact = (Transform)typeof(DanielViewmodel).GetField("heldSupportContact", Private).GetValue(daniel);
                 Check(capContact && capContact.name == "FuelCap", "the support hand targets the moving can cap");
@@ -376,6 +406,7 @@ namespace TheLightHouse.Editor
             Check(Mathf.Approximately(before, lamp.CurrentFuel), "releasing during cap preparation transfers no fuel");
             await Press(keyboard, inlet, .95f, "Act1-fuel-pour", () =>
             {
+                CheckTaskProgress(lamp.CurrentFuel / lamp.FuelCapacity, "Lamp fuel");
                 var heldCan = typeof(LanternInteract).GetField("can", Private).GetValue(inlet) as GameplayPropVisual;
                 Check(heldCan && heldCan.Anchor("CarryGrip") && heldCan.Anchor("PourAnchor"),
                     "a live pour equips the production can and grip anchors");
@@ -463,6 +494,7 @@ namespace TheLightHouse.Editor
             higher = lamp.Charge;
             await Press(keyboard, crank, 2.4f, GripAudit ? null : "Act3-dynamo");
             Check(lamp.Charge > higher + .08f && crank.PresentationAngle > 0f, "accessible hold shares the live lamp charge");
+            CheckTaskProgress(lamp.Charge, "Beacon charge");
             await Awaitable.WaitForSecondsAsync(1.15f);
             float beforeSlow = lamp.Charge;
             await Press(keyboard, crank);
@@ -502,6 +534,17 @@ namespace TheLightHouse.Editor
             Check(Mathf.Abs(Mathf.DeltaAngle(angle, crank.PresentationAngle)) > 2f && !health.IsCaught,
                 "the normal respawn releases the interaction for reuse");
             if (GripAudit) await Press(keyboard, crank, 6.0f, "Grip-Act3-dynamo", fullCrankView: true);
+        }
+
+        static void CheckTaskProgress(float expected, string next)
+        {
+            var progress = GameObject.Find("Task progress");
+            var fill = progress ? progress.transform.Find("Progress track/Progress fill") as RectTransform : null;
+            var caption = progress ? progress.transform.Find("Next step").GetComponent<Text>() : null;
+            Check(fill && caption && Mathf.Abs(fill.anchorMax.x - expected) < .025f && caption.text.Contains(next),
+                $"task displays {expected:P0} and {next} (showing {fill?.anchorMax.x:P0}, {caption?.text})");
+            Check(progress.GetComponentsInChildren<Graphic>().All(graphic => !graphic.raycastTarget),
+                "task progress graphics leave pointer input available");
         }
 
         static async Awaitable StarterFuelPickup(Keyboard keyboard)

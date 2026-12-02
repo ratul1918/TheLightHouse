@@ -287,10 +287,20 @@ namespace TheLightHouse
                 _ => null
             };
             string prompt = category == null ? label : category + ":" + label;
-            if (string.Equals(prompt, shownPrompt)) return;
-            shownPrompt = prompt;
-            if (string.IsNullOrEmpty(label)) interactionPrompt?.Hide();
-            else interactionPrompt?.Show(label, interactAction?.GetBindingDisplayString(group: "Keyboard&Mouse"), category);
+            if (!string.Equals(prompt, shownPrompt))
+            {
+                shownPrompt = prompt;
+                if (string.IsNullOrEmpty(label)) interactionPrompt?.Hide();
+                else
+                {
+                    string binding = interactAction?.GetBindingDisplayString(group: "Keyboard&Mouse");
+                    if (focusedInteractable is LanternInteract lantern)
+                        binding = lantern.PointsToFuseBox ? null : lantern.RequiresHold && !string.IsNullOrEmpty(binding)
+                            ? $"Hold {binding}" : binding;
+                    interactionPrompt?.Show(label, binding, category);
+                }
+            }
+            interactionPrompt?.SetProgress(string.IsNullOrEmpty(label) ? null : (focusedInteractable as IInteractionProgress)?.Progress);
         }
 
         private void StopInteraction()

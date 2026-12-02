@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace TheLightHouse
 {
-    public sealed class FusePanel : MonoBehaviour, IPhysicalControls
+    public sealed class FusePanel : MonoBehaviour, IPhysicalControls, IInteractionProgress
     {
         internal const string SaveKey = "beacon-circuit";
         public const string SpareId = "AuxiliarySpareFuse";
@@ -39,6 +39,29 @@ namespace TheLightHouse
         }
 
         public bool Ready => fuse == 2 && switches == 7;
+        InteractionProgress? IInteractionProgress.Progress => RepairProgress;
+        internal InteractionProgress RepairProgress
+        {
+            get
+            {
+                int completed = fuse + (switches & 1) + ((switches >> 1) & 1) + ((switches >> 2) & 1);
+                string next = Ready ? "Circuit restored · light the lamp" :
+                    !open ? "Open the fuse box" :
+                    fuse == 0 ? "Remove the burned C cartridge" :
+                    fuse == 1 ? (inventory && inventory.Contains(SpareId) ? "Fit the spare in slot C" : "Take the spare from inside the cover") :
+                    switches switch
+                    {
+                        1 => "Switch on B and C",
+                        2 => "Switch on A and C",
+                        3 => "Switch on C",
+                        4 => "Switch on A and B",
+                        5 => "Switch on B",
+                        6 => "Switch on A",
+                        _ => "Switch on A, B and C"
+                    };
+                return new InteractionProgress(completed / 5f, $"{completed}/5 steps · {next}");
+            }
+        }
         int State => (fuse << 3) | switches;
 
         void Start() => Restore();

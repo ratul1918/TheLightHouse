@@ -21,3 +21,7 @@ Font notices are included with the project. [Cinzel license](../Assets/_Project/
 Display changes are staged until Apply. Resolution and display mode share one 15-second preview measured in real time, including while paused. Revert, timeout and closing the settings panel restore the previous display. Keep writes the display choice to local device preferences. Exclusive fullscreen is offered only on Windows when Unity reports supported monitor modes.
 
 Inventory inspection uses icons rendered from production geometry. Equip and Holster go through the same torch and axe authorities as their gameplay shortcuts. Inventory actions cannot take over an active two-handed interaction.
+
+### Physical task progress
+
+The focused interaction can show a bar and a one-line next step directly beneath its prompt. The auxiliary circuit reports the two cartridge steps and three live switch states from the fuse panel. Looking at a lamp blocked by the circuit points the player to the fuse box without a hold instruction. Fuel pouring reports can preparation and real lamp fuel level. The emergency dynamo reports actual beacon charge. The HUD reads values from the equipment and follows focus, including when the player looks away, is caught, or enters a menu.

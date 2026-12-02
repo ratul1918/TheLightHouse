@@ -3,7 +3,7 @@ using UnityEngine;
 namespace TheLightHouse
 {
     [RequireComponent(typeof(NoiseEmitter))]
-    public sealed class CrankStation : MonoBehaviour, IInteractable, IDanielInteractionPose, IInteractionRelease
+    public sealed class CrankStation : MonoBehaviour, IInteractable, IDanielInteractionPose, IInteractionRelease, IInteractionProgress
     {
         [SerializeField] private string prompt = "Crank lamp (hold)";
         [SerializeField] private LampController lamp;
@@ -98,6 +98,8 @@ namespace TheLightHouse
         DanielCue IDanielInteractionPose.ViewmodelCue => DanielCue.HandCrank;
         Transform IDanielInteractionPose.ViewmodelAnchor => LeftGrip ? LeftGrip : handle;
         public bool RequiresHold => true;
+        InteractionProgress? IInteractionProgress.Progress => lamp && lamp.ChargeMode
+            ? new InteractionProgress(lamp.Charge, $"Beacon charge · {lamp.Charge:P0}") : null;
 
         private void Awake()
         {

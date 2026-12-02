@@ -65,6 +65,7 @@ namespace TheLightHouse
         private void HandleGameState(GameStateChangedEvent e) => nightActive = e.Current == GameState.Night;
         [SerializeField] FusePanel ignitionCircuit;
         public bool CircuitReady => !ignitionCircuit || ignitionCircuit.Ready;
+        internal InteractionProgress? CircuitProgress => ignitionCircuit ? ignitionCircuit.RepairProgress : null;
         public bool TryIgnite()
         {
             if(storm || !CircuitReady)return false;

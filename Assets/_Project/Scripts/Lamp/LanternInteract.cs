@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace TheLightHouse
 {
-    public sealed class LanternInteract : MonoBehaviour, IInteractable, IDanielInteractionPose
+    public sealed class LanternInteract : MonoBehaviour, IInteractable, IDanielInteractionPose, IInteractionProgress
     {
         [SerializeField] LampController lamp;
         [SerializeField] Inventory inventory;
@@ -33,12 +33,26 @@ namespace TheLightHouse
         Quaternion tilted = Quaternion.Euler(-8f, -18f, 79f);
 
         bool HasFuel => inventory && inventory.Contains(fuelItem);
+        bool CanPour => lamp && !lamp.ChargeMode && HasFuel && lamp.CurrentFuel < lamp.FuelCapacity - .01f;
+        internal bool PointsToFuseBox => lamp && !lamp.ChargeMode && !lamp.CircuitReady && !CanPour && !pouring;
         public string Prompt => !lamp || lamp.ChargeMode ? "Inspect lamp" :
-            pouring ? "Pour fuel · release to stop" :
-            HasFuel && lamp.CurrentFuel < lamp.FuelCapacity - .01f ? "Hold to pour fuel" :
-            !lamp.CircuitReady ? "Repair the auxiliary circuit" :
+            pouring ? "Pouring fuel · release to stop" :
+            CanPour ? "Pour fuel" :
+            PointsToFuseBox ? "Use the fuse box beside the lamp" :
             lamp.CurrentState is LampState.FuelLit or LampState.Failing ? "Tend lamp" : "Light lamp";
-        public bool RequiresHold => true;
+        public bool RequiresHold => pouring || CanPour;
+        InteractionProgress? IInteractionProgress.Progress
+        {
+            get
+            {
+                if (PointsToFuseBox) return lamp.CircuitProgress;
+                if (pouring && elapsed < prepareSeconds)
+                    return new InteractionProgress(elapsed / prepareSeconds, "Preparing fuel can");
+                if (!pouring && !CanPour) return null;
+                float level = Mathf.Clamp01(lamp.CurrentFuel / Mathf.Max(.01f, lamp.FuelCapacity));
+                return new InteractionProgress(level, $"Lamp fuel · {level:P0}");
+            }
+        }
         DanielCue IDanielInteractionPose.ViewmodelCue => HasFuel ? DanielCue.FuelPour : DanielCue.SwitchToggle;
         Transform IDanielInteractionPose.ViewmodelAnchor => serviceAnchor;
 

@@ -9,7 +9,7 @@ namespace TheLightHouse
         DanielCue Pose(int control);
     }
 
-    public sealed class PhysicalControl : MonoBehaviour, IInteractable, IDanielInteractionPose
+    public sealed class PhysicalControl : MonoBehaviour, IInteractable, IDanielInteractionPose, IInteractionProgress
     {
         [SerializeField] MonoBehaviour owner;
         [SerializeField] int control;
@@ -25,6 +25,7 @@ namespace TheLightHouse
             _ => null
         };
         public string Prompt => Target?.Describe(control);
+        InteractionProgress? IInteractionProgress.Progress => (Target as IInteractionProgress)?.Progress;
         public bool RequiresHold => false;
         public void Interact() => Target?.Operate(control);
         public void StopInteract() { }
