@@ -1,0 +1,165 @@
+package com.thelighthouse.server;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.WebSocket;
+import java.time.Duration;
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.*;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.web.client.TestRestTemplate;
+import org.springframework.boot.test.web.server.LocalServerPort;
+import org.springframework.http.*;
+import org.springframework.jdbc.core.JdbcTemplate;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+class BackendFinalizationIntegrationTest {
+    @Autowired TestRestTemplate http;
+    @Autowired JdbcTemplate db;
+    @Autowired ObjectMapper json;
+    @LocalServerPort int port;
+
+    @Test void simultaneousSavesSerializeByRevisionAndRemainPrivate() throws Exception {
+        String account = account(), other = account();
+        assertThat(call("/save?slot=2", HttpMethod.PUT, account, save("start", 0)).getStatusCode()).isEqualTo(HttpStatus.OK);
+        var barrier = new CyclicBarrier(2);
+        try (var pool = Executors.newFixedThreadPool(2)) {
+            var left = pool.submit(() -> { barrier.await(5, TimeUnit.SECONDS); return call("/save?slot=2", HttpMethod.PUT, account, save("dock", 1)); });
+            var right = pool.submit(() -> { barrier.await(5, TimeUnit.SECONDS); return call("/save?slot=2", HttpMethod.PUT, account, save("radio", 1)); });
+            assertThat(java.util.List.of(left.get(15, TimeUnit.SECONDS).getStatusCode(), right.get(15, TimeUnit.SECONDS).getStatusCode()))
+                .containsExactlyInAnyOrder(HttpStatus.OK, HttpStatus.CONFLICT);
+        }
+        assertThat(call("/save?slot=2", HttpMethod.GET, other, null).getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
+        assertThat(call("/save", HttpMethod.GET, account, null).getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
+        var malformed = new java.util.HashMap<>(save("corrupt", 2));
+        malformed.put("flagsJson", "{broken");
+        assertThat(call("/save?slot=2", HttpMethod.PUT, account, malformed).getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
+        assertThat(call("/save?slot=2", HttpMethod.GET, account, null).getBody().path("version").asInt()).isEqualTo(2);
+        assertThat(call("/save?slot=2", HttpMethod.PUT, account, "x".repeat(790_000)).getStatusCode())
+            .isEqualTo(HttpStatus.PAYLOAD_TOO_LARGE);
+    }
+
+    @Test void independentSocketsPersistEventsAndLogoutRevokesOneSession() throws Exception {
+        String a = account(), b = account();
+        String ownerA = call("/auth/me", HttpMethod.GET, a, null).getBody().path("username").asText();
+        String ownerB = call("/auth/me", HttpMethod.GET, b, null).getBody().path("username").asText();
+        var listenerA = new SocketProbe();
+        var listenerB = new SocketProbe();
+        var client = HttpClient.newHttpClient();
+        var futureA = connect(client, a, listenerA);
+        var futureB = connect(client, b, listenerB);
+        var socketA = futureA.get(8, TimeUnit.SECONDS);
+        var socketB = futureB.get(8, TimeUnit.SECONDS);
+        try {
+            var event = "{\"type\":\"CHECKPOINT\",\"seq\":1,\"payload\":{\"act\":\"Act3\",\"checkpoint\":\"A3-B02\"}}";
+            CompletableFuture.allOf(socketA.sendText(event, true), socketB.sendText(event, true)).get(5, TimeUnit.SECONDS);
+            socketA.sendText(event, true).get(5, TimeUnit.SECONDS);
+            socketA.sendText("{\"type\":\"CHECKPOINT\",\"seq\":2,\"payload\":{\"act\":\"Act8\"}}", true).get(5, TimeUnit.SECONDS);
+            assertThat(listenerB.await("CHECKPOINT_SAVED").path("payload").path("checkpoint").asText()).isEqualTo("A3-B02");
+            assertThat(listenerA.await("CHECKPOINT_SAVED").path("payload").path("checkpoint").asText()).isEqualTo("A3-B02");
+            assertThat(listenerA.await("STORM_STATE").path("payload").path("intensity").asDouble()).isBetween(0d, 1d);
+            waitForRows(ownerA, ownerB);
+            assertThat(call("/auth/logout", HttpMethod.POST, a, null).getStatusCode()).isEqualTo(HttpStatus.NO_CONTENT);
+            listenerA.closed.get(6, TimeUnit.SECONDS);
+            assertThat(call("/save", HttpMethod.GET, a, null).getStatusCode()).isEqualTo(HttpStatus.UNAUTHORIZED);
+            assertThat(call("/auth/me", HttpMethod.GET, b, null).getStatusCode()).isEqualTo(HttpStatus.OK);
+            assertThat(call("/telemetry", HttpMethod.POST, b, Map.of("type", "DEATH", "payload", Map.of())).getStatusCode())
+                .isEqualTo(HttpStatus.ACCEPTED);
+            assertThat(call("/runs", HttpMethod.GET, b, null).getBody().isArray()).isTrue();
+        } finally {
+            socketA.abort();
+            socketB.abort();
+        }
+    }
+
+    @Test void registrationErrorsAndAdminIsolation() {
+        String username = "test-" + UUID.randomUUID();
+        var credentials = Map.of("username", username, "password", "integration-password");
+        var registered = call("/auth/register", HttpMethod.POST, null, credentials);
+        assertThat(registered.getStatusCode()).isEqualTo(HttpStatus.CREATED);
+        assertThat(call("/auth/register", HttpMethod.POST, null, credentials).getStatusCode()).isEqualTo(HttpStatus.CONFLICT);
+        assertThat(call("/auth/login", HttpMethod.POST, null, Map.of("username", username, "password", "wrong-password")).getStatusCode())
+            .isEqualTo(HttpStatus.UNAUTHORIZED);
+        assertThat(call("/auth/me", HttpMethod.GET, "invalid-token", null).getStatusCode()).isEqualTo(HttpStatus.UNAUTHORIZED);
+        assertThat(call("/admin/stats", HttpMethod.GET, registered.getBody().path("token").asText(), null).getStatusCode())
+            .isEqualTo(HttpStatus.FORBIDDEN);
+    }
+
+    void waitForRows(String a, String b) throws InterruptedException {
+        long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(7);
+        int first, second;
+        do {
+            first = checkpoints(a);
+            second = checkpoints(b);
+            if (first == 1 && second == 1) break;
+            Thread.sleep(25);
+        } while (System.nanoTime() < deadline);
+        assertThat(first).isEqualTo(1);
+        assertThat(second).isEqualTo(1);
+        System.out.printf("Telemetry isolation matched one committed checkpoint for each of two socket sessions (%s)%n",
+            db.getDataSource() == null ? "unknown DB" : db.getDataSource().getClass().getSimpleName());
+    }
+
+    int checkpoints(String username) {
+        return db.queryForObject("""
+            select count(*) from telemetry_events t join players p on p.id=t.player_id
+            where p.username=? and t.type='CHECKPOINT'
+            """, Integer.class, username);
+    }
+
+    CompletableFuture<WebSocket> connect(HttpClient client, String token, SocketProbe listener) {
+        return client.newWebSocketBuilder().header("Authorization", "Bearer " + token)
+            .connectTimeout(Duration.ofSeconds(5)).buildAsync(URI.create("ws://127.0.0.1:" + port + "/ws"), listener);
+    }
+
+    String account() {
+        return call("/auth/register", HttpMethod.POST, null, Map.of("username", "qa-" + UUID.randomUUID(),
+            "password", "integration-password")).getBody().path("token").asText();
+    }
+
+    ResponseEntity<JsonNode> call(String path, HttpMethod method, String token, Object body) {
+        var headers = new HttpHeaders();
+        headers.setContentType(MediaType.APPLICATION_JSON);
+        if (token != null) headers.setBearerAuth(token);
+        return http.exchange(path, method, new HttpEntity<>(body, headers), JsonNode.class);
+    }
+
+    Map<String, Object> save(String checkpoint, int version) {
+        return Map.of("act", "Act1", "checkpoint", checkpoint, "itemsJson", "{\"values\":[\"torch\"]}",
+            "pagesJson", "{\"values\":[]}", "flagsJson", "{\"values\":[]}", "optionsJson", "{}", "version", version);
+    }
+
+    final class SocketProbe implements WebSocket.Listener {
+        final CompletableFuture<Integer> closed = new CompletableFuture<>();
+        final BlockingQueue<String> frames = new ArrayBlockingQueue<>(64);
+        final StringBuilder current = new StringBuilder();
+        @Override public void onOpen(WebSocket socket) { socket.request(1); }
+        @Override public CompletionStage<?> onText(WebSocket socket, CharSequence data, boolean last) {
+            current.append(data);
+            if (last) { frames.offer(current.toString()); current.setLength(0); }
+            socket.request(1);
+            return null;
+        }
+        @Override public CompletionStage<?> onClose(WebSocket socket, int status, String reason) {
+            closed.complete(status); return null;
+        }
+        JsonNode await(String type) throws Exception {
+            long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(8);
+            while (System.nanoTime() < deadline) {
+                String frame = frames.poll(500, TimeUnit.MILLISECONDS);
+                if (frame != null) {
+                    var value = json.readTree(frame);
+                    if (type.equals(value.path("type").asText())) return value;
+                }
+            }
+            throw new AssertionError("Missing socket message " + type);
+        }
+    }
+}

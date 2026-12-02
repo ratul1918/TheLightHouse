@@ -14,7 +14,9 @@ import org.springframework.web.socket.handler.TextWebSocketHandler;
 public class GameWebSocketHandler extends TextWebSocketHandler {
     private final JwtService jwt;private final SessionRegistry sessions;private final ObjectMapper json;
     public GameWebSocketHandler(JwtService jwt,SessionRegistry sessions,ObjectMapper json){this.jwt=jwt;this.sessions=sessions;this.json=json;}
-    @Override public void afterConnectionEstablished(WebSocketSession socket)throws Exception{try{String token=query(socket.getUri(),"token");String username=jwt.validateAndGetUsername(token);sessions.register(socket,username);}catch(Exception invalid){socket.close(CloseStatus.NOT_ACCEPTABLE.withReason("Invalid token"));}}
+    @Override public void afterConnectionEstablished(WebSocketSession socket)throws Exception{try{String header = socket.getHandshakeHeaders().getFirst("Authorization");
+        String token = header != null && header.startsWith("Bearer ") ? header.substring(7) : query(socket.getUri(), "token");
+        sessions.register(socket, jwt.validate(token));}catch(Exception invalid){socket.close(CloseStatus.NOT_ACCEPTABLE.withReason("Invalid token"));}}
     @Override protected void handleTextMessage(WebSocketSession socket,TextMessage message){GameSession session=sessions.get(socket.getId());if(session==null||message.getPayloadLength()>8192)return;try{session.accept(json.readValue(message.getPayload(),SocketEnvelope.class));}catch(Exception ignored){}}
     @Override public void afterConnectionClosed(WebSocketSession socket,CloseStatus status){sessions.remove(socket.getId());}
     @Override public void handleTransportError(WebSocketSession socket,Throwable exception){sessions.remove(socket.getId());}

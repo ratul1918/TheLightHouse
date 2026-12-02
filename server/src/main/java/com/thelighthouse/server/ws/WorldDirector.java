@@ -56,12 +56,27 @@ final class WorldDirector {
             case "PLAYER_HID" -> { if (p.has("hiding") && p.get("hiding").isBoolean()) hidden=p.get("hiding").booleanValue(); }
             case "LAMP_STATE" -> { if (text(p,"state",32) && number(p,"charge",0,1)) { lampState=p.get("state").textValue(); lampCharge=p.get("charge").doubleValue(); } }
             case "BEAT_REACHED" -> { if (text(p,"id",64)) { act=actFrom(p.get("id").textValue()); if(session!=null)session.emit("STORY_BEAT", node().put("id", p.get("id").textValue())); } }
+            case "SESSION_CONTEXT" -> act = p.path("act").asText();
             case "CHECKPOINT" -> { if (text(p,"act",128) && text(p,"checkpoint",128) && session!=null) session.emit("CHECKPOINT_SAVED", node().put("checkpoint",p.get("checkpoint").textValue())); }
             case "DEATH" -> deaths++;
             case "PING" -> { if(session!=null)session.emit("PONG", p); }
             default -> { }
         }
     }
+    static boolean valid(SocketEnvelope message) {
+        var payload = message.payload();
+        if (message.type() == null || payload == null || !payload.isObject()) return false;
+        return switch (message.type()) {
+            case "NOISE_EMITTED", "NOISE_BATCH" -> number(payload, "loudness", 0, 100);
+            case "PLAYER_HID" -> payload.path("hiding").isBoolean();
+            case "LAMP_STATE" -> text(payload, "state", 32) && number(payload, "charge", 0, 1);
+            case "BEAT_REACHED" -> payload.path("id").asText().matches("A[1-5]-B[0-9]{2}");
+            case "CHECKPOINT", "SESSION_CONTEXT" -> payload.path("act").asText().matches("Act[1-5]") && text(payload, "checkpoint", 128);
+            case "DEATH", "PING" -> true;
+            default -> false;
+        };
+    }
+
     private void emitState(GameSession session) {
         double actIndex=act.charAt(act.length()-1)-'1';
         double intensity=clamp(.5 + .5*Math.sin((session.elapsedSeconds())*stormRate*(1+actIndex*this.actRateStep)),0,1);
