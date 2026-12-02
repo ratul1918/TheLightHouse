@@ -17,6 +17,7 @@ namespace TheLightHouse.Editor
         [SerializeField,Min(1f)] float longAudioSeconds=30f;
         Vector2 scroll;readonly List<string> findings=new();
 
+        [MenuItem("TheLightHouse/Check Asset Budget")]
         static void Open()=>GetWindow<AssetBudgetChecker>("Asset Budget");
 
         void OnGUI()
@@ -50,7 +51,7 @@ namespace TheLightHouse.Editor
 
         void ScanScenes()
         {
-            SceneSetup[] setup=EditorSceneManager.GetSceneManagerSetup();try{foreach(string guid in AssetDatabase.FindAssets("t:Scene",new[]{"Assets/_Project/Scenes"})){string path=AssetDatabase.GUIDToAssetPath(guid);Scene scene=SceneManager.GetSceneByPath(path);bool opened=scene.IsValid()&&scene.isLoaded;if(!opened)scene=EditorSceneManager.OpenScene(path,OpenSceneMode.Additive);int count=scene.GetRootGameObjects().SelectMany(root=>root.GetComponentsInChildren<Light>(true)).Count(light=>light.enabled&&light.lightmapBakeType!=LightmapBakeType.Baked);if(count>realtimeLightLimit)findings.Add($"SCENE {path}: {count} realtime/mixed lights, budget {realtimeLightLimit}.");if(!opened)EditorSceneManager.CloseScene(scene,true);}}finally{EditorSceneManager.RestoreSceneManagerSetup(setup);}
+            SceneSetup[] setup=EditorSceneManager.GetSceneManagerSetup();try{foreach(string guid in AssetDatabase.FindAssets("t:Scene",new[]{"Assets/_Project/Scenes"})){string path=AssetDatabase.GUIDToAssetPath(guid);Scene scene=SceneManager.GetSceneByPath(path);bool opened=scene.IsValid()&&scene.isLoaded;if(!opened)scene=EditorSceneManager.OpenScene(path,OpenSceneMode.Additive);int count=scene.GetRootGameObjects().SelectMany(root=>root.GetComponentsInChildren<Light>(true)).Count(light=>light.enabled&&light.lightmapBakeType!=LightmapBakeType.Baked);if(count>realtimeLightLimit)findings.Add($"SCENE {path}: {count} realtime/mixed lights, budget {realtimeLightLimit}.");if(!opened)EditorSceneManager.CloseScene(scene,true);}}finally{if(setup.Any(scene=>scene.isActive&&scene.isLoaded&&!string.IsNullOrEmpty(scene.path)))EditorSceneManager.RestoreSceneManagerSetup(setup);}
         }
 
         void AutoFixImports()

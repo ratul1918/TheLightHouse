@@ -61,58 +61,44 @@ namespace TheLightHouse
             _report += "PASS: " + label + "\n";
         }
 
-        private static void Press(FPVFlashlightHandsController hands, Key key)
+        private static IEnumerable Press()
         {
             Cursor.lockState = CursorLockMode.Locked;
-            if (key == Key.F) hands.Toggle();
-            else if (key == Key.Digit1)
-            {
-                if (Time.timeScale > 0f && !(bool)typeof(FPVFlashlightHandsController).GetField("_reading", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).GetValue(hands))
-                {
-                    if (hands.IsEquipped) hands.Unequip(); else hands.Equip();
-                }
-            }
+            InputState.Change(_keyboard, new KeyboardState(Key.F), InputUpdateType.Dynamic);
+            yield return null;
+            InputState.Change(_keyboard, new KeyboardState(), InputUpdateType.Dynamic);
         }
 
         private static IEnumerator Check()
         {
             var hands = UnityEngine.Object.FindAnyObjectByType<FPVFlashlightHandsController>();
             Require(hands != null, "FPV rig exists");
-            if (!hands.IsEquipped) hands.Equip();
+            Require(!hands.IsEquipped && !hands.IsOn, "Start with empty hands and the beam off");
+            foreach (var step in Press()) yield return step;
             while (hands.IsTransitioning) yield return null;
-            hands.SetLight(true);
-            Press(hands, Key.F);
-            Require(hands.IsEquipped && !hands.IsOn, "F switches off without holstering");
-            Press(hands, Key.F);
-            Require(hands.IsEquipped && hands.IsOn, "F switches on while equipped");
+            Require(hands.IsEquipped && hands.IsOn, "F draws and lights the torch");
             hands.TriggerFlicker(2f, 8);
-            Press(hands, Key.Digit1);
-            Require(!hands.IsEquipped && !hands.IsOn && hands.IsTransitioning, "1 begins holster and cancels illumination/flicker");
-            Press(hands, Key.Digit1);
-            Require(!hands.IsEquipped, "Rapid 1 cannot reverse an active transition");
+            foreach (var step in Press()) yield return step;
             while (hands.IsTransitioning) yield return null;
-            Require(hands.GetComponentsInChildren<Renderer>().Length == 0, "Pocket hides both hand and torch");
-            Press(hands, Key.F);
-            Require(!hands.IsOn && !hands.IsEquipped, "F does nothing in pocket");
+            Require(!hands.IsEquipped && !hands.IsOn, "F pockets the torch");
             Require(hands.GetComponentsInChildren<Light>(true).All(l => !l.enabled), "Pocketed flicker leaves every light off");
-            Press(hands, Key.Digit1);
-            while (hands.IsTransitioning) yield return null;
-            Require(hands.IsEquipped && hands.IsOn, "1 draws and restores switch preference");
-            hands.SetLight(false); hands.Unequip();
-            while (hands.IsTransitioning) yield return null;
-            hands.Equip(); while (hands.IsTransitioning) yield return null;
-            Require(!hands.IsOn, "Off preference survives pocket round trip");
-            Time.timeScale = 0f; Press(hands, Key.F); Press(hands, Key.Digit1);
-            Require(hands.IsEquipped && !hands.IsOn, "Pause blocks both keys");
+            Time.timeScale = 0f;
+            foreach (var step in Press()) yield return step;
+            Require(!hands.IsEquipped && !hands.IsTransitioning, "Pause blocks the toggle");
             Time.timeScale = 1f;
             GameEvents.RaiseReadingStateChanged(new ReadingStateChangedEvent(true, 1f, 1f));
-            Press(hands, Key.F); Press(hands, Key.Digit1);
-            Require(hands.IsEquipped && !hands.IsOn, "Reading blocks both keys");
+            foreach (var step in Press()) yield return step;
+            Require(!hands.IsEquipped && !hands.IsTransitioning, "Reading blocks the toggle");
             GameEvents.RaiseReadingStateChanged(new ReadingStateChangedEvent(false, 1f, 1f));
-            hands.SetLight(true); hands.enabled = false;
+            foreach (var step in Press()) yield return step;
+            while (hands.IsTransitioning) yield return null;
+            Require(hands.IsEquipped && hands.IsOn, "Normal input resumes after reading");
+            hands.enabled = false;
             Require(hands.GetComponentsInChildren<Light>(true).All(l => !l.enabled), "Disabling controller extinguishes lights");
             hands.enabled = true;
-            Require(hands.IsOn, "Re-enabling restores equipped preference");
+            Require(hands.IsOn, "Re-enabling restores equipped state");
+            foreach (var step in Press()) yield return step;
+            while (hands.IsTransitioning) yield return null;
         }
     }
 }

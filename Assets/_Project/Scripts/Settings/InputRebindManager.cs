@@ -44,7 +44,6 @@ namespace TheLightHouse
             AddActionBinding(list, playerMap, "Flashlight", "Lantern / Flashlight", 0);
             AddActionBinding(list, playerMap, "Journal", "Nautical Journal", 0);
             AddActionBinding(list, playerMap, "HoldBreath", "Hold Breath", 0);
-            AddActionBinding(list, playerMap, "Attack", "Attack", 1);
 
             return list;
         }
@@ -116,6 +115,8 @@ namespace TheLightHouse
                 return null;
             }
 
+            string previousOverride = action.bindings[bindingIndex].overridePath;
+            string previousPath = action.bindings[bindingIndex].effectivePath;
             bool wasEnabled = action.enabled;
             if (wasEnabled) action.Disable();
 
@@ -126,12 +127,23 @@ namespace TheLightHouse
                 .OnMatchWaitForAnother(0.1f)
                 .OnComplete(op =>
                 {
+                    string path = action.bindings[bindingIndex].effectivePath;
+                    string conflict = !string.Equals(path, previousPath, StringComparison.OrdinalIgnoreCase)
+                        ? ConflictingAction(playerMap, action, bindingIndex, path) : null;
+                    if (conflict != null)
+                    {
+                        if (previousOverride == null) action.RemoveBindingOverride(bindingIndex);
+                        else action.ApplyBindingOverride(bindingIndex, previousOverride);
+                    }
                     string newDisplay = action.GetBindingDisplayString(bindingIndex);
                     op.Dispose();
                     if (wasEnabled) action.Enable();
-                    SaveOverrides(asset);
-                    OnBindingsChanged?.Invoke();
-                    onComplete?.Invoke(newDisplay);
+                    if (conflict == null)
+                    {
+                        SaveOverrides(asset);
+                        OnBindingsChanged?.Invoke();
+                    }
+                    onComplete?.Invoke(conflict == null ? newDisplay : $"Already used by {conflict}");
                 })
                 .OnCancel(op =>
                 {
@@ -142,6 +154,20 @@ namespace TheLightHouse
 
             operation.Start();
             return operation;
+        }
+
+        static string ConflictingAction(InputActionMap map, InputAction selected, int bindingIndex, string path)
+        {
+            if (string.IsNullOrEmpty(path)) return null;
+            foreach (var action in map.actions)
+                for (int index = 0; index < action.bindings.Count; index++)
+                {
+                    if (action == selected && index == bindingIndex) continue;
+                    var binding = action.bindings[index];
+                    if (!binding.isComposite && string.Equals(binding.effectivePath, path, StringComparison.OrdinalIgnoreCase))
+                        return action.name;
+                }
+            return null;
         }
 
         public static void ApplyManualOverride(InputActionAsset asset, string actionName, int bindingIndex, string overridePath)

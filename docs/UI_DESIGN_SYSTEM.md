@@ -1,0 +1,18 @@
+# The LightHouse interface design system
+
+The interface uses Unity uGUI for controls and the existing TextMesh Pro gameplay HUD. Cinzel is reserved for cinematic headings. Inter is used for menu labels, settings, account fields, inventory, evidence and subtitles. The UI follows the camera and input conventions already used by the campaign.
+
+| Role | Color |
+| --- | --- |
+| Midnight surface | `#0B1117` |
+| Slate control | `#26343D` |
+| Bone text | `#D8D4C9` |
+| Old Brass highlight | `#B69A65` |
+
+Use text to state a fault, a locked control or an available action. Brass marks selection and emphasis. Reserve red for danger or an error. Place labels inside the associated control and let its background receive pointer input. Decorative text, prompt backgrounds and subtitle backgrounds pass pointer input through. Use a selected control for keyboard navigation when opening a menu.
+
+Main Menu uses a width-height Canvas Scaler balanced around 1920 × 1080. Gameplay adds modal panels on its existing canvas. The settings prefab has the same five tabs on the title screen and in Pause. Inventory and evidence share a two-column panel with separate scrolling lists and detail views. The Main Menu camera uses the existing scene lighting and lighthouse. It respects reduced camera motion and reduced flashing.
+
+The world interaction prompt reads the active keyboard and mouse Interact binding from the Input System. Physical inventory, evidence, checkpoints, and events retain their authoritative owners. The loading bar uses the asynchronous scene operation. A cloud lookup is shown as status text.
+
+Font notices are included with the project. [Cinzel license](../Assets/_Project/Fonts/Cinzel-OFL.txt) · [Inter license](../Assets/_Project/Fonts/Inter-OFL.txt) · [Asset credits](../CREDITS.md)

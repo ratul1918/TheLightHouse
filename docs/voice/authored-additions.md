@@ -24,7 +24,7 @@ This document catalogs all narrative dialogue, internal monologues, and gameplay
 | `A1_BOAT_003` | Boatman | Spoken | ThreeDimensional | 50 | Morning. If the light's on. | Blunt, fatalistic shrug | Boat pushes off into the swell |
 | `A1_DAN_001` | DanielHale | Spoken | TwoDimensional | 50 | Crane? | Tentative call into the empty stone hallway | Front door opens into vestibule |
 | `A1_DAN_002` | DanielHale | Spoken | TwoDimensional | 50 | This was just made. | Muttered to self, touching hot stew bowl | Cottage kitchen table inspection |
-| `A1_MARTA_001` | Marta | Radio | ThreeDimensional | 100 | Daniel... Daniel Hale. You made it before dark. Thomas left the lamp cold. You have to climb the tower and light it now. The fuel is in the cellar, Daniel. | Uncannily calm, crisp relay operator tone | Radio transmission / hidden tape reel |
+| `A1_MARTA_001` | Marta | Radio | ThreeDimensional | 100 | Daniel... Daniel Hale. You made it before dark. Thomas left the lamp cold. You have to climb the tower and light it now. | Uncannily calm, crisp relay operator tone | Radio transmission / hidden tape reel |
 | `A1_DAN_003` | DanielHale | Spoken | TwoDimensional | 50 | Who is this? Where's Thomas Crane? | Startled, demanding answers into microphone | Radio desk dialogue |
 | `A1_MARTA_002` | Marta | Radio | ThreeDimensional | 100 | Marta. Harbor relay. Questions after the lamp, Daniel. You have minutes. | Firm, clinical urgency | Radio desk dialogue response |
 | `A1_DAN_004` | DanielHale | Spoken | TwoDimensional | 50 | I never gave you my name. | Whispered realization, hairs rising | Radio desk realization |

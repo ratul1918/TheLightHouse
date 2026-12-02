@@ -1,0 +1,187 @@
+using UnityEngine;
+
+namespace TheLightHouse
+{
+    public sealed class FusePanel : MonoBehaviour, IPhysicalControls
+    {
+        internal const string SaveKey = "beacon-circuit";
+        public const string SpareId = "AuxiliarySpareFuse";
+
+        [SerializeField] GameplayPropVisual visual;
+        [SerializeField] Inventory inventory;
+        [SerializeField] GameObject contacts, spare, serviceTag;
+        [SerializeField] Transform auxiliary;
+        [SerializeField] Renderer faultLens;
+        [SerializeField] Color damagedTint = new(.18f, .07f, .045f);
+        [SerializeField] Color restoredTint = new(.32f, .65f, .29f);
+
+        int fuse;
+        int switches;
+        bool open;
+        string feedback;
+        int feedbackControl = -1;
+        float feedbackUntil;
+        readonly string[] circuit = { "A Lantern", "B Rotation", "C Auxiliary" };
+        static readonly int BaseColor = Shader.PropertyToID("_BaseColor");
+        MaterialPropertyBlock tint;
+        float auxiliaryTravel;
+        float doorTravel = 1f;
+
+        void Update()
+        {
+            if (!visual) return;
+            float desired = fuse == 1 ? 1f : 0f;
+            auxiliaryTravel = Mathf.MoveTowards(auxiliaryTravel, desired, 5f * Time.deltaTime);
+            visual.SetFuse(2, auxiliaryTravel);
+            doorTravel = Mathf.MoveTowards(doorTravel, open ? 1f : 0f, 5f * Time.deltaTime);
+            visual.SetDoor(doorTravel);
+            if (auxiliary) auxiliary.gameObject.SetActive(fuse != 1 || auxiliaryTravel < .999f);
+        }
+
+        public bool Ready => fuse == 2 && switches == 7;
+        int State => (fuse << 3) | switches;
+
+        void Start() => Restore();
+        internal void Restore()
+        {
+            fuse = switches = 0;
+            var save = FindAnyObjectByType<SaveSystem>();
+            if (save && int.TryParse(save.ReadPhysicalState(SaveKey), out var state))
+            {
+                fuse = Mathf.Clamp(state >> 3, 0, 2);
+                switches = fuse == 2 ? state & 7 : 0;
+            }
+            else if (save && save.HasCommittedStoryFlag("A1-B06"))
+            {
+                fuse = 2;
+                switches = 7;
+            }
+            open = false;
+            feedbackControl = -1;
+            doorTravel = 0f;
+            auxiliaryTravel = fuse == 1 ? 1f : 0f;
+            Paint();
+        }
+
+        internal void Paint()
+        {
+            if (visual)
+            {
+                visual.SetDoor(doorTravel);
+                visual.SetFuse(2, auxiliaryTravel);
+                for (int i = 0; i < 3; i++) visual.SetSwitch(i, (switches & (1 << i)) != 0);
+                visual.SetWarning(!Ready);
+            }
+            if (auxiliary)
+            {
+                auxiliary.gameObject.SetActive(fuse != 1 || auxiliaryTravel < .999f);
+                foreach (var renderer in auxiliary.GetComponentsInChildren<Renderer>(true))
+                {
+                    tint ??= new MaterialPropertyBlock();
+                    renderer.GetPropertyBlock(tint);
+                    tint.SetColor(BaseColor, fuse == 0 ? damagedTint : Color.white);
+                    renderer.SetPropertyBlock(tint);
+                }
+            }
+            if (faultLens)
+            {
+                tint ??= new MaterialPropertyBlock();
+                faultLens.GetPropertyBlock(tint);
+                tint.SetColor(BaseColor, Ready ? restoredTint : Color.red);
+                faultLens.SetPropertyBlock(tint);
+            }
+            if (contacts) contacts.SetActive(open);
+            if (serviceTag) serviceTag.SetActive(open);
+            if (spare) spare.SetActive(open && fuse != 2 && inventory && !inventory.Contains(SpareId));
+        }
+
+        public string Describe(int control)
+        {
+            if (control == feedbackControl && Time.unscaledTime < feedbackUntil) return feedback;
+            if (control == 0) return open ? "Close fuse box" : Ready ? "Open fuse box · circuit restored" : "Open fuse box";
+            if (!open) return null;
+            if (control == 8) return "Take spare C cartridge";
+            if (control == 7) return "Service card: replace scorched C cartridge, then switch A, B and C on";
+            if (control <= 3)
+                return control != 3 ? circuit[control - 1] + " · intact" : fuse switch
+                {
+                    0 => "C Auxiliary · remove burned cartridge",
+                    1 => "C Auxiliary · fit spare cartridge",
+                    _ => "C Auxiliary · cartridge fitted"
+                };
+            var bit = 1 << (control - 4);
+            return circuit[control - 4] + ((switches & bit) != 0 ? " · On" : " · Off");
+        }
+
+        void Feedback(int control, string message)
+        {
+            feedbackControl = control;
+            feedback = message;
+            feedbackUntil = Time.unscaledTime + 2f;
+        }
+
+        public void Operate(int control)
+        {
+            if (control == 0)
+            {
+                open = !open;
+                GameEvents.RaiseAudioCue(new("device.fuse.hinge", transform.position, .5f, open ? .94f : 1.08f));
+                Paint();
+                return;
+            }
+            if (!open || Ready || control == 7) return;
+            if (control == 8)
+            {
+                if (!inventory || inventory.Contains(SpareId)) return;
+                GameEvents.RaiseItemCollected(new(SpareId));
+            }
+            else if (control is 1 or 2)
+            {
+                Feedback(control, "Intact cartridge · spare fits C only");
+                GameEvents.RaiseAudioCue(new("device.fuse.pull", transform.position, .26f));
+                return;
+            }
+            else if (control == 3)
+            {
+                if (fuse == 0) fuse = 1;
+                else if (fuse == 1)
+                {
+                    if (!inventory || !inventory.Consume(SpareId))
+                    {
+                        Feedback(control, "C cartridge missing · spare inside cover");
+                        GameEvents.RaiseAudioCue(new("device.fuse.pull", transform.position, .34f));
+                        return;
+                    }
+                    fuse = 2;
+                }
+                else return;
+            }
+            else if (control >= 4 && control <= 6)
+            {
+                if (fuse != 2)
+                {
+                    Feedback(control, "Auxiliary fault · replace C before closing switches");
+                    GameEvents.RaiseAudioCue(new("device.fuse.fault", transform.position, .54f));
+                    return;
+                }
+                switches ^= 1 << (control - 4);
+            }
+            feedbackControl = -1;
+            if (Ready) GameEvents.RaiseObjectiveChanged("Restore the lighthouse lamp");
+            FindAnyObjectByType<SaveSystem>()?.WritePhysicalState(SaveKey, State.ToString(), SpareId);
+            string cue = control == 3 && fuse == 1 ? "device.fuse.pull" :
+                control is 3 or 8 ? "device.fuse.seat" : Ready ? "device.fuse.live" : "device.fuse.switch";
+            GameEvents.RaiseAudioCue(new(cue, transform.position, .48f));
+            Paint();
+        }
+
+        public DanielCue Pose(int control) => control switch
+        {
+            0 => DanielCue.DoorOpen,
+            3 => fuse == 0 ? DanielCue.FuseRemove : DanielCue.FuseInsert,
+            4 or 5 or 6 => DanielCue.SwitchToggle,
+            8 => DanielCue.Pickup,
+            _ => DanielCue.ItemInspect
+        };
+    }
+}

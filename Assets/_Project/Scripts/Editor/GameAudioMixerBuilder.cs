@@ -157,7 +157,8 @@ namespace TheLightHouse.Editor
             var normal = (AudioMixerSnapshot)start.GetValue(mixer);
             normal.name = "Normal";
             EditorUtility.SetDirty(normal);
-            foreach (string name in new[] { "Hiding", "Reading", "Storm", "Finale", "Underwater-muffle" })
+            foreach (string name in new[] { "Hiding", "Reading", "Storm", "Finale", "Underwater-muffle" }
+                .Concat(AudioMixState.CampaignSnapshots.Select(item => item.Name)))
             {
                 var list = (Array)snapshots.GetValue(mixer);
                 if (list.Cast<AudioMixerSnapshot>().Any(item => item.name == name)) continue;
@@ -187,6 +188,12 @@ namespace TheLightHouse.Editor
             Set("The Drowned", "Storm", 2f);
             Set("The Drowned", "Finale", 3f);
             Set("The Drowned", "Underwater-muffle", -6f);
+            foreach (var preset in AudioMixState.CampaignSnapshots)
+            {
+                Set("Body", preset.Name, preset.Body);
+                Set("Thomas Crane", preset.Name, preset.Crane);
+                Set("The Drowned", preset.Name, preset.Drowned);
+            }
         }
 
         private static void BuildSpeakers(AudioMixer mixer)

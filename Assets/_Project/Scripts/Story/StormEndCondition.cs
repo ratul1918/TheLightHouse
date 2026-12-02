@@ -9,6 +9,13 @@ namespace TheLightHouse
   void OnDisable(){GameEvents.StoryBeatTriggered-=Beat;GameEvents.LampChargeChanged-=Charge;}
   void Charge(float value)=>charge=value;
   void Beat(StoryBeatTriggeredEvent e){if(e.Id=="A3-B02")active=true;if(e.Id=="A3-B04")ready=true;}
+  internal void Restore(bool darknessCommitted)
+  {
+      active = true;
+      ready = darknessCommitted;
+      total = 0f;
+      finished = false;
+  }
   void Update(){if(!active||finished)return;if(charge>=settings.healthyThreshold)total+=Time.deltaTime;if(ready&&total>=settings.stormHealthyTime){finished=true;GameEvents.RaiseStorySignal("storm-end");GameEvents.RequestDialogue(new("Daniel","The storm is easing. Crane's logbook might have answers."));}}
  }
 }

@@ -23,4 +23,4 @@ MonoBehaviour:
   priority: 50
   interruptible: 1
   subtitleOverrideDuration: 0
-  isPlaceholder: 1
+  isPlaceholder: 0

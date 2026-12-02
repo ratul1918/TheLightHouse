@@ -576,8 +576,15 @@ namespace TheLightHouse.Editor
             {
                 photoObj.position = standPos + new Vector3(0f, 0.85f, 0f);
                 photoObj.rotation = Quaternion.Euler(-10f, 20f, 0f);
+                photoObj.localScale = new Vector3(.22f, .26f, .035f);
             }
-            Box("Family Photo Print", photoObj.position + photoObj.forward * 0.02f, new Vector3(0.18f, 0.22f, 0.01f), photoObj.rotation, parchment, false, bedGroup);
+            var portrait = AssetDatabase.LoadAssetAtPath<Material>("Assets/_Project/Materials/Reference/FramedFamilyPhoto.mat");
+            Box("Family Photo Print", photoObj.position + photoObj.forward * 0.024f, new Vector3(0.18f, 0.22f, 0.01f),
+                photoObj.rotation, portrait ? portrait : parchment, false, bedGroup);
+            var inspection = Find("Photo inspection pose");
+            if (inspection)
+                inspection.SetPositionAndRotation(photoObj.position + photoObj.forward * .60f,
+                    Quaternion.LookRotation(-photoObj.forward, photoObj.up));
 
             // Bedside Warm Brass Lamp
             Cylinder("Bedside Lamp Base", standPos + new Vector3(0.12f, 0.74f, 0.12f), new Vector3(0.10f, 0.06f, 0.10f), Quaternion.identity, brass, false, bedGroup);

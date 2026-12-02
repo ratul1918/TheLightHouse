@@ -145,13 +145,10 @@ namespace TheLightHouse
             socketGo.transform.localPosition = new Vector3(-0.005f, 0.010f, 0.025f);
             socketGo.transform.localRotation = Quaternion.Euler(-2f, -4f, 0f); // Aligns barrel forward with crosshair
 
-            // Construct 1940s Vintage Flashlight Model under Hand_R_Socket
             var flashlightGo = new GameObject("Player_Flashlight");
             flashlightGo.transform.SetParent(socketGo.transform, false);
             flashlightGo.transform.localPosition = Vector3.zero;
             flashlightGo.transform.localRotation = Quaternion.identity;
-
-            var model = FlashlightModelBuilder.BuildFlashlightModel(flashlightGo.transform, out var bulbRend, out var bulbMat);
 
             // Front Lens Socket for Light Components
             var lensSocket = new GameObject("Flashlight_Lens_Socket");
@@ -174,6 +171,7 @@ namespace TheLightHouse
             spot.spotAngle = 38f;
             spot.color = new Color(1.0f, 0.957f, 0.839f);
             spot.intensity = 24f;
+            spot.enabled = false;
             spot.shadows = LightShadows.Soft;
             spot.shadowNearPlane = 0.05f;
             spot.cullingMask &= ~(1 << vmLayer);
@@ -227,15 +225,14 @@ namespace TheLightHouse
                 humAudio: humAudio,
                 spot: spot,
                 fill: fill,
-                bulbRenderer: bulbRend,
-                bulbMat: bulbMat,
+                bulbRenderer: null,
+                bulbMat: null,
                 armRootTransform: armRoot.transform,
                 flashlightRoot: flashlightGo.transform);
 
             // Also keep FlashlightController attached for legacy interfaces and inspector queries
             var legacyController = flashlightGo.AddComponent<FlashlightController>();
             legacyController.SetupLightsAndAudio();
-            legacyController.AssignModelReferences(model.transform, bulbRend, bulbMat);
 
             return rootGo;
         }

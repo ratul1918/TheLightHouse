@@ -7,4 +7,11 @@ namespace TheLightHouse
         void Interact();
         void StopInteract();
     }
+
+    public interface IReachInteraction : IInteractable
+    {
+        bool CanReach { get; }
+    }
+
+    public interface IWorldPickup : IReachInteraction { }
 }

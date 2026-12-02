@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: FinaleSettings
   m_EditorClassIdentifier: Assembly-CSharp::TheLightHouse.FinaleSettings
   floodDelay: 2
+  crankApproachGrace: 55
   holdDuration: 75
   interventionDelay: 4
   dawnDuration: 45

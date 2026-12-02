@@ -39,7 +39,7 @@ namespace TheLightHouse.Editor
             Add(lineList, "A1_DAN_002", SpeakerId.DanielHale, "This was just made.", "Muttered to self, touching hot stew bowl", "Cottage kitchen table inspection", VoiceAudioType.Spoken, SpatialMode.TwoDimensional, 50, true);
             
             // Marta Shared Greeting (A1 and A4 reveal)
-            var martaGreeting = Add(lineList, "A1_MARTA_001", SpeakerId.Marta, "Daniel... Daniel Hale. You made it before dark. Thomas left the lamp cold. You have to climb the tower and light it now. The fuel is in the cellar, Daniel.", "Uncannily calm, crisp relay operator tone", "Radio transmission / hidden tape reel", VoiceAudioType.Radio, SpatialMode.ThreeDimensional, 100, false);
+            var martaGreeting = Add(lineList, "A1_MARTA_001", SpeakerId.Marta, "Daniel... Daniel Hale. You made it before dark. Thomas left the lamp cold. You have to climb the tower and light it now.", "Uncannily calm, crisp relay operator tone", "Radio transmission / hidden tape reel", VoiceAudioType.Radio, SpatialMode.ThreeDimensional, 100, false);
             
             Add(lineList, "A1_DAN_003", SpeakerId.DanielHale, "Who is this? Where's Thomas Crane?", "Startled, demanding answers into microphone", "Radio desk dialogue", VoiceAudioType.Spoken, SpatialMode.TwoDimensional, 50, true);
             Add(lineList, "A1_MARTA_002", SpeakerId.Marta, "Marta. Harbor relay. Questions after the lamp, Daniel. You have minutes.", "Firm, clinical urgency", "Radio desk dialogue response", VoiceAudioType.Radio, SpatialMode.ThreeDimensional, 100, false);
@@ -78,6 +78,8 @@ namespace TheLightHouse.Editor
             Add(lineList, "A1_DAN_DUSK_WARNING", SpeakerId.DanielHale, "I need to get the lamp lit.", "Quiet urgency", "Dusk timer expires", VoiceAudioType.Spoken, SpatialMode.TwoDimensional, 50, true);
             Add(lineList, "A1_MARTA_REASSURANCE", SpeakerId.Marta, "Questions after the lamp, Daniel.", "Calm, clipped reply", "Radio reminder", VoiceAudioType.Radio, SpatialMode.ThreeDimensional, 50, true);
             Add(lineList, "A5_BOAT_DEPARTURE", SpeakerId.Boatman, "Sit down. We leave Harrow Rock behind.", "Quiet finality", "Morning ferry departure", VoiceAudioType.Spoken, SpatialMode.ThreeDimensional, 50, true);
+            Add(lineList, "A3_DAN_GEN_RESTART_GUIDANCE", SpeakerId.DanielHale, "Flooded. It won't start. Back to the emergency crank.", "Catching breath, practical and certain", "Failed generator start after A3-B02", VoiceAudioType.Spoken, SpatialMode.TwoDimensional, 50, true);
+            Add(lineList, "A1_MARTA_REASSURANCE_FULL", SpeakerId.Marta, "Questions after the lamp, Daniel. You have minutes.", "Quiet insistence with a measured delivery", "Optional repeat radio interaction after A1-B05", VoiceAudioType.Radio, SpatialMode.ThreeDimensional, 50, true);
 
             // 2. Authored Additions: Daniel Spoken Thoughts
             Add(lineList, "A1_DAN_TOWER_SEE", SpeakerId.DanielHale, "There it is. Harrow Rock.", "Weary, guarded, maritime inflection under breath", "Approaching harbor rock at dusk", VoiceAudioType.Spoken, SpatialMode.TwoDimensional, 50, true);

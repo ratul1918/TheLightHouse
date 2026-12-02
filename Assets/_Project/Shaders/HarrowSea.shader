@@ -60,6 +60,7 @@ Shader "TheLightHouse/Harrow Sea"
                 float _FoamDistance;
                 float _Smoothness;
             CBUFFER_END
+            float _CampaignSeaState;
 
             void GerstnerWave(float2 dir, float steepness, float wavelength, float speed, float3 pos, inout float3 offset, inout float3 normal)
             {
@@ -86,7 +87,7 @@ Shader "TheLightHouse/Harrow Sea"
                 float3 waveOffset = float3(0, 0, 0);
                 float3 waveNormal = float3(0, 1, 0);
 
-                float amp = _WaveHeight;
+                float amp = _WaveHeight * (1.0 + _CampaignSeaState);
                 float spd = _WaveSpeed;
                 // Primary rolling North Atlantic swell
                 GerstnerWave(float2(0.82, 0.48), amp * 0.70, 24.0, spd * 0.82, worldPos, waveOffset, waveNormal);
@@ -127,10 +128,11 @@ Shader "TheLightHouse/Harrow Sea"
                 float u2 = input.worldPos.x * 1.35 - input.worldPos.z * 0.85 - t * 1.15;
                 float v2 = input.worldPos.z * 1.55 + input.worldPos.x * 0.68 + t * 1.02;
 
+                float chop = 1.0 + _CampaignSeaState * 0.65;
                 float3 n = normalize(float3(
-                    -(sin(u1) * 0.10 + sin(u2) * 0.04),
+                    -(sin(u1) * 0.10 + sin(u2) * 0.04) * chop,
                     1.0,
-                    -(cos(v1) * 0.10 + cos(v2) * 0.04)
+                    -(cos(v1) * 0.10 + cos(v2) * 0.04) * chop
                 ));
 
                 // Soft shoreline depth fading: eliminates harsh white lines
@@ -139,7 +141,7 @@ Shader "TheLightHouse/Harrow Sea"
                 // Animated shoreline foam lapping against coastal rocks
                 float waveLapping = sin(t * 1.5 + input.worldPos.x * 0.5 + input.worldPos.z * 0.4) * 0.5 + 0.5;
                 float foamNoise = sin(input.worldPos.x * 2.5 + t * 1.2) * cos(input.worldPos.z * 2.5 - t * 0.95);
-                float shoreDist = waterDepth / max(0.08, _FoamDistance);
+                float shoreDist = waterDepth / max(0.08, _FoamDistance * (1.0 + _CampaignSeaState * 0.45));
                 
                 // Foam only occurs where water actually contacts coastal rocks at shallow depth
                 float shoreFoam = saturate((1.0 - shoreDist) * (0.75 + 0.35 * waveLapping) * (0.85 + 0.3 * foamNoise));

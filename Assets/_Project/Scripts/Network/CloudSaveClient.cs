@@ -23,6 +23,8 @@ namespace TheLightHouse
         [SerializeField, Min(.1f)] float timeoutSeconds = 10f;
         NetworkConfig config;
         AuthClient auth;
+        internal string SessionToken => auth ? auth.Token : null;
+
         public void Configure(NetworkConfig value, AuthClient client) { config = value; auth = client; }
         public void GetSave(Action<CloudSavePayload, string> completed) => StartCoroutine(Request("/save", UnityWebRequest.kHttpVerbGET, null, completed));
         public void PutSave(CloudSavePayload payload, Action<CloudSavePayload, string> completed) =>
@@ -47,14 +49,16 @@ namespace TheLightHouse
         }
         IEnumerator Request(string path, string method, string body, Action<CloudSavePayload, string> completed)
         {
-            if (config == null || auth == null || string.IsNullOrEmpty(auth.Token)) { completed?.Invoke(null, "offline"); yield break; }
+            string token = SessionToken;
+            if (config == null || string.IsNullOrEmpty(token)) { completed?.Invoke(null, "offline"); yield break; }
             using var request = new UnityWebRequest(config.BaseUrl + path, method);
             if (body != null) request.uploadHandler = new UploadHandlerRaw(Encoding.UTF8.GetBytes(body));
             request.downloadHandler = new DownloadHandlerBuffer();
             request.timeout = Mathf.CeilToInt(timeoutSeconds);
-            request.SetRequestHeader("Authorization", "Bearer " + auth.Token);
+            request.SetRequestHeader("Authorization", "Bearer " + token);
             if (body != null) request.SetRequestHeader("Content-Type", "application/json");
             yield return request.SendWebRequest();
+            if (token != SessionToken) { completed?.Invoke(null, "session_changed"); yield break; }
             if (request.result == UnityWebRequest.Result.Success)
                 completed?.Invoke(JsonUtility.FromJson<CloudSavePayload>(request.downloadHandler.text), null);
             else completed?.Invoke(null, request.responseCode == 404 ? "not_found" : request.error);

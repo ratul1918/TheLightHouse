@@ -1,32 +1,157 @@
-using System.Collections;
 using UnityEngine;
+
 namespace TheLightHouse
 {
- [RequireComponent(typeof(AudioSource))]
- public sealed class StormController:MonoBehaviour
- {
-  [SerializeField] StormSettings settings;
-  [SerializeField] ParticleSystem rain;
-  [SerializeField] WindZone wind;
-  [SerializeField] Light skyLight;
-  [SerializeField] AccessibilityOptions accessibility;
-  [SerializeField] AudioClip thunder;
-  [SerializeField] Vector2 flashDistance = new(180f, 850f);
-  [SerializeField, Min(1f)] float speedOfSound = 343f;
-  readonly System.Random audioRandom = new();
-  bool active,flashing;float started,baseIntensity;
-  public bool IsActive=>active;
-  public bool IsFlashing=>flashing;
-  public float Intensity=>!active||!settings?0f:serverIntensity>=0?serverIntensity:Mathf.Clamp01((Time.time-started)/Mathf.Max(.01f,settings.rampDuration));
-  public void ApplyServerIntensity(float value){if(!active)return;serverIntensity=Mathf.Clamp01(value);}
-  public void ClearServerIntensity(){serverIntensity=-1f;}
-  float serverIntensity=-1f;
-  void OnEnable(){GameEvents.GameStateChanged+=State;GameEvents.StoryBeatTriggered+=Beat;}
-  void OnDisable(){GameEvents.GameStateChanged-=State;GameEvents.StoryBeatTriggered-=Beat;StopAllCoroutines();flashing=false;if(skyLight)skyLight.intensity=baseIntensity;}
-  void Awake(){baseIntensity=skyLight.intensity;var source=GetComponent<AudioSource>();source.playOnAwake=false;SpatialAudio.Route(source,"Ambience","Screen");}
-  void State(GameStateChangedEvent e){if(e.Current!=GameState.Storm||active)return;active=true;started=Time.time;rain.Play();StartCoroutine(Flashes());}
-  void Beat(StoryBeatTriggeredEvent e){if(e.Id=="A3-B09"){active=false;GameEvents.RaiseStormAudioChanged(transform,0f);rain.Stop();if(wind)wind.windMain=0;}}
-  void Update(){if(!active)return;float t=Intensity;GameEvents.RaiseStormAudioChanged(transform,t);var emission=rain.emission;emission.rateOverTime=settings.rainRate*t*(accessibility.Reduced?settings.rainReduction:1);wind.windMain=settings.windStrength*t;}
-  IEnumerator Flashes(){while(active){yield return new WaitForSeconds(Random.Range(settings.lightningInterval.x,settings.lightningInterval.y));if(!active)yield break;flashing=true;GameEvents.RaiseLightningAudio(Mathf.Lerp(flashDistance.x, flashDistance.y, (float)audioRandom.NextDouble()) / speedOfSound);skyLight.intensity=baseIntensity+(accessibility.Reduced?settings.safeFlashIntensity:settings.flashIntensity);yield return new WaitForSeconds(settings.flashDuration);flashing=false;skyLight.intensity=baseIntensity;yield return new WaitForSeconds(settings.thunderDelay);if(!active)yield break;if(thunder&&(!SpatialAudio.Instance||!SpatialAudio.Instance.HasClip(SpatialAudio.Instance.Rooms.Indoors?"ambience.thunder.in":"ambience.thunder.out")))GetComponent<AudioSource>().PlayOneShot(thunder);GameEvents.RequestDialogue(new("","(thunder)"){duration=1});GameEvents.RaiseThunder();}}
- }
+    [RequireComponent(typeof(AudioSource))]
+    public sealed class StormController : MonoBehaviour
+    {
+        [SerializeField] StormSettings settings;
+        [SerializeField] ParticleSystem rain;
+        [SerializeField] WindZone wind;
+        [SerializeField] Light skyLight;
+        [SerializeField] AccessibilityOptions accessibility;
+        [SerializeField] AudioClip thunder;
+        [SerializeField] Vector2 flashDistance = new(180f, 850f);
+        [SerializeField, Min(1f)] float speedOfSound = 343f;
+        [SerializeField, Range(0f, .5f)] float maximumRemoteVariation = .12f;
+        [SerializeField, Min(.01f)] float remoteBlendSpeed = 1.5f;
+        [SerializeField, Range(.01f, 1f)] float minimumFrequency = .08f;
+        [SerializeField, Range(0f, 1f)] float reducedFlashFraction = .04f;
+
+        AudioSource source;
+        bool managed, localStorm, remoteAllowed, pendingMask;
+        float flashRemaining, thunderRemaining, nextFlash;
+        float localStarted, remoteTarget = 1f;
+        float baseLight;
+        public float RemoteGain { get; private set; } = 1f;
+        public bool IsActive => localStorm || remoteAllowed;
+        public bool IsFlashing => flashRemaining > 0f;
+        public float Intensity { get; private set; }
+        internal float FlashIntensity
+        {
+            get
+            {
+                if (!settings || !IsFlashing) return 0f;
+                bool reduced = accessibility ? accessibility.Reduced :
+                    GameSettingsManager.Instance && GameSettingsManager.Instance.CurrentOptions.reducedStorm;
+                float intensity = reduced ? Mathf.Min(settings.safeFlashIntensity, settings.flashIntensity * reducedFlashFraction) : settings.flashIntensity;
+                return intensity * Mathf.Clamp01(flashRemaining / Mathf.Max(.01f, settings.flashDuration)) * Intensity;
+            }
+        }
+
+        public void ApplyServerIntensity(float value)
+        {
+            if (IsActive) remoteTarget = 1f + (Mathf.Clamp01(value) * 2f - 1f) * maximumRemoteVariation;
+        }
+
+        public void ClearServerIntensity() => remoteTarget = 1f;
+
+        internal void BindAtmosphere()
+        {
+            managed = true;
+            localStorm = false;
+            if (rain) rain.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+            enabled = true;
+        }
+
+        void Awake()
+        {
+            baseLight = skyLight ? skyLight.intensity : 0f;
+            if (rain)
+            {
+                var main = rain.main;
+                main.playOnAwake = false;
+                rain.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+            }
+            source = GetComponent<AudioSource>();
+            source.playOnAwake = false;
+            SpatialAudio.Route(source, "Ambience", "Screen");
+        }
+
+        void OnEnable()
+        {
+            GameEvents.GameStateChanged += StateChanged;
+            GameEvents.StoryBeatTriggered += Beat;
+        }
+
+        void OnDisable()
+        {
+            GameEvents.GameStateChanged -= StateChanged;
+            GameEvents.StoryBeatTriggered -= Beat;
+            flashRemaining = thunderRemaining = nextFlash = 0f;
+            if (!managed && skyLight) skyLight.intensity = baseLight;
+        }
+
+        void StateChanged(GameStateChangedEvent change)
+        {
+            if (managed || change.Current != GameState.Storm || localStorm) return;
+            localStorm = true;
+            localStarted = Time.time;
+            if (rain) rain.Play();
+        }
+
+        void Beat(StoryBeatTriggeredEvent beat)
+        {
+            if (managed || beat.Id != "A3-B09") return;
+            localStorm = false;
+            if (rain) rain.Stop();
+            if (wind) wind.windMain = 0f;
+        }
+
+        void Update()
+        {
+            if (managed || !settings) return;
+            float intensity = localStorm ? Mathf.Clamp01((Time.time - localStarted) / Mathf.Max(.01f, settings.rampDuration)) : 0f;
+            Present(intensity, localStorm, Time.deltaTime);
+            if (rain && localStorm)
+            {
+                var emission = rain.emission;
+                emission.rateOverTime = settings.rainRate * intensity * (accessibility && accessibility.Reduced ? settings.rainReduction : 1f);
+            }
+            if (wind && localStorm) wind.windMain = settings.windStrength * intensity;
+            if (skyLight) skyLight.intensity = baseLight + FlashIntensity;
+            if (localStorm) GameEvents.RaiseStormAudioChanged(transform, intensity, intensity, intensity, 0f);
+        }
+
+        internal void Present(float intensity, bool allowMasking, float dt)
+        {
+            if (!settings) return;
+            Intensity = intensity;
+            remoteAllowed = allowMasking;
+            if (!remoteAllowed) ClearServerIntensity();
+            RemoteGain = Mathf.MoveTowards(RemoteGain, remoteTarget, dt * remoteBlendSpeed);
+            flashRemaining = Mathf.Max(0f, flashRemaining - dt);
+
+            if (thunderRemaining > 0f)
+            {
+                thunderRemaining -= dt;
+                if (thunderRemaining <= 0f) PlayThunder(allowMasking && pendingMask);
+            }
+
+            if (intensity < minimumFrequency)
+            {
+                nextFlash = 0f;
+                return;
+            }
+
+            if (nextFlash <= 0f)
+                nextFlash = Random.Range(settings.lightningInterval.x, settings.lightningInterval.y);
+            nextFlash -= dt * intensity;
+            if (nextFlash > 0f) return;
+            flashRemaining = settings.flashDuration;
+            thunderRemaining = Random.Range(flashDistance.x, flashDistance.y) / speedOfSound;
+            pendingMask = allowMasking;
+            GameEvents.RaiseLightningAudio(thunderRemaining);
+        }
+
+        void PlayThunder(bool mask)
+        {
+            var audio = SpatialAudio.Instance;
+            if (thunder && source && (!audio || !audio.HasClip(audio.Rooms.Indoors ? "ambience.thunder.in" : "ambience.thunder.out")))
+                source.PlayOneShot(thunder);
+            if (!mask) return;
+            GameEvents.RequestDialogue(new("", "(thunder)") { duration = 1f });
+            GameEvents.RaiseThunder();
+        }
+    }
 }

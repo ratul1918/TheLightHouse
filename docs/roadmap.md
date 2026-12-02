@@ -31,3 +31,13 @@ Deliver the flooded-courtyard finale, Crane's protection and lullaby, first-ligh
 ## Polish
 
 Only after the complete game is playable: replace proven placeholders, tune pacing and readability, improve audio and visuals, address accessibility, optimize, fix defects, and prepare the release build. Polish does not add acts or major mechanics.
+
+## Desktop release acceptance
+
+- [ ] Build Windows x86-64 with DirectX 11 and package the executable, Unity data and runtime dependencies. Validate rendering, keyboard and mouse, audio, New Game, Continue, offline and connected saves, and the full campaign on a real Windows PC. Test DirectX 12 separately.
+- [ ] Build native Apple Silicon with Metal. Verify bundle metadata, executable permissions, launch, New Game, Continue, offline and connected saves, and the full campaign. Produce and test a Universal build when the installed modules and dependencies support both CPU slices.
+- [ ] Verify sustained 60 FPS and stable frame pacing at 1280 × 720 on optimized Low and Medium on an 8 GB MacBook Air M3. Repeat on documented Windows reference hardware. Capture extended Act 3 and Act 5 gameplay, beacon maintenance, the development reveal, scene loads and thermal steady state. Record mean FPS, median/P95/P99, 1% lows, CPU/GPU where available, memory, GC and thermals.
+- [ ] Audit URP and production shader keyword usage, qualify variant stripping on Metal and DirectX, and measure cold and warm builds and first-launch stalls.
+- [ ] Validate the shipped display and quality controls and finish desktop preset tuning and higher-resolution coverage.
+
+See the [desktop requirements and profiling procedure](../LIGHTHOUSE_CROSS_PLATFORM_60FPS_REQUIREMENTS.md).

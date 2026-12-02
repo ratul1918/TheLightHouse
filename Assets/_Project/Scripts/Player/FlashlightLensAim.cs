@@ -7,7 +7,6 @@ namespace TheLightHouse
         [SerializeField] Transform view;
         [SerializeField] Transform lens;
         [SerializeField] Light beam;
-        [SerializeField, Min(1f)] float aimDistance = 30f;
         public void Configure(Transform cameraTransform, Transform glass, Light light)
         { view = cameraTransform; lens = glass; beam = light; }
         void LateUpdate()

@@ -183,17 +183,21 @@ namespace TheLightHouse.Editor
             save.SetCurrentSlot(1);
             save.Data.options.sensitivity = 1.35f;
             save.Data.options.volume = 0.75f;
+            save.Data.options.masterVolume = 1f;
             save.Save();
 
             save.RestoreSceneState();
-            if (Mathf.Approximately(AudioListener.volume, 0.75f))
+            var audioOptions = (GameOptionsData)typeof(GameSettingsManager)
+                .GetProperty("ActiveAudioOptions", BindingFlags.Static | BindingFlags.NonPublic).GetValue(null);
+            float listenerVolume = Resources.Load<UnityEngine.Audio.AudioMixer>("GameAudioMixer") ? 1f : .75f;
+            if (Mathf.Approximately(audioOptions.volume, .75f) && Mathf.Approximately(AudioListener.volume, listenerVolume))
             {
                 report.RestartSceneStatePassed = true;
-                report.Logs.Add("RestoreSceneState applied AudioListener.volume and options properly.");
+                report.Logs.Add("RestoreSceneState applied the saved volume through the active audio route.");
             }
             else
             {
-                report.Errors.Add($"AudioListener.volume mismatch: {AudioListener.volume}");
+                report.Errors.Add($"Restored audio volume: {audioOptions.volume}; listener: {AudioListener.volume}.");
             }
         }
 

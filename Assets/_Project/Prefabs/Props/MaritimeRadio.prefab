@@ -1,0 +1,189 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &8877502441659674057
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 6450284781012443641}
+  - component: {fileID: 3620985207268378296}
+  m_Layer: 0
+  m_Name: MaritimeRadio
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &6450284781012443641
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8877502441659674057}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 7863187132347514926}
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &3620985207268378296
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8877502441659674057}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0fed2b06a41bc438a8dbfbdaaf1a51e4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TheLightHouse.GameplayPropVisual
+  tuningKnob: {fileID: 4050987170021336698}
+  volumeKnob: {fileID: 7063054157743431838}
+  powerSwitch: {fileID: 8845863099030832729}
+  bandSelector: {fileID: 1083032698184012611}
+  frequencyNeedle: {fileID: 7674516303277683662}
+  cap: {fileID: 0}
+  fuseDoor: {fileID: 0}
+  crankShaft: {fileID: 0}
+  gaugeNeedle: {fileID: 0}
+  lensAssembly: {fileID: 0}
+  valveWheel: {fileID: 0}
+  fuses: []
+  switches: []
+  lensGlass: {fileID: 0}
+  warningIndicator: {fileID: 0}
+  needleTravel: 0.17
+  crankAxis: {x: 0.8, y: 0, z: -0.6}
+  lensDegreesPerSecond: 24
+  healthyEmission: {r: 1.1, g: 0.67, b: 0.24, a: 1}
+--- !u!1001 &7680078224445040581
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 6450284781012443641}
+    m_Modifications:
+    - target: {fileID: -9127862794777999164, guid: 7ca1f2af16616420cb7eeae13d8eaafb, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 04eb49c2e7a8c4b2591b26a7ea7afba7, type: 2}
+    - target: {fileID: -8679921383154817045, guid: 7ca1f2af16616420cb7eeae13d8eaafb, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 7ca1f2af16616420cb7eeae13d8eaafb, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 7ca1f2af16616420cb7eeae13d8eaafb, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 7ca1f2af16616420cb7eeae13d8eaafb, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 7ca1f2af16616420cb7eeae13d8eaafb, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 7ca1f2af16616420cb7eeae13d8eaafb, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 7ca1f2af16616420cb7eeae13d8eaafb, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 7ca1f2af16616420cb7eeae13d8eaafb, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 7ca1f2af16616420cb7eeae13d8eaafb, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 7ca1f2af16616420cb7eeae13d8eaafb, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -4659007488319752698, guid: 7ca1f2af16616420cb7eeae13d8eaafb, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 04eb49c2e7a8c4b2591b26a7ea7afba7, type: 2}
+    - target: {fileID: -3646629456056758192, guid: 7ca1f2af16616420cb7eeae13d8eaafb, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 04eb49c2e7a8c4b2591b26a7ea7afba7, type: 2}
+    - target: {fileID: -1545235627512110501, guid: 7ca1f2af16616420cb7eeae13d8eaafb, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 04eb49c2e7a8c4b2591b26a7ea7afba7, type: 2}
+    - target: {fileID: 352275604025409364, guid: 7ca1f2af16616420cb7eeae13d8eaafb, type: 3}
+      propertyPath: m_CastShadows
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 352275604025409364, guid: 7ca1f2af16616420cb7eeae13d8eaafb, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 4cdddddcbb6844c9fb368dbb69a2619c, type: 2}
+    - target: {fileID: 919132149155446097, guid: 7ca1f2af16616420cb7eeae13d8eaafb, type: 3}
+      propertyPath: m_Name
+      value: MaritimeRadio
+      objectReference: {fileID: 0}
+    - target: {fileID: 4351428066980780787, guid: 7ca1f2af16616420cb7eeae13d8eaafb, type: 3}
+      propertyPath: m_CastShadows
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4351428066980780787, guid: 7ca1f2af16616420cb7eeae13d8eaafb, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: caf0a11f9e026483a9198a568a50ff55, type: 2}
+    - target: {fileID: 6776656009250212364, guid: 7ca1f2af16616420cb7eeae13d8eaafb, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 04eb49c2e7a8c4b2591b26a7ea7afba7, type: 2}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 7ca1f2af16616420cb7eeae13d8eaafb, type: 3}
+--- !u!4 &1083032698184012611 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 7319100311395005574, guid: 7ca1f2af16616420cb7eeae13d8eaafb, type: 3}
+  m_PrefabInstance: {fileID: 7680078224445040581}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &4050987170021336698 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: -3268802807040638529, guid: 7ca1f2af16616420cb7eeae13d8eaafb, type: 3}
+  m_PrefabInstance: {fileID: 7680078224445040581}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &7063054157743431838 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: -8606347955636091045, guid: 7ca1f2af16616420cb7eeae13d8eaafb, type: 3}
+  m_PrefabInstance: {fileID: 7680078224445040581}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &7674516303277683662 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 5706047940269067, guid: 7ca1f2af16616420cb7eeae13d8eaafb, type: 3}
+  m_PrefabInstance: {fileID: 7680078224445040581}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &7863187132347514926 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 7ca1f2af16616420cb7eeae13d8eaafb, type: 3}
+  m_PrefabInstance: {fileID: 7680078224445040581}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &8845863099030832729 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 1177638437050278300, guid: 7ca1f2af16616420cb7eeae13d8eaafb, type: 3}
+  m_PrefabInstance: {fileID: 7680078224445040581}
+  m_PrefabAsset: {fileID: 0}

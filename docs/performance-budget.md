@@ -16,7 +16,7 @@ The target has 8 GB of shared CPU/GPU memory and passive cooling. Budgets are ha
 - Real-time lights: directional moon/sun, lamp spot, and one or two lanterns only.
 - Real-time shadows: directional light and lamp spot only, at short shadow distance with one cascade.
 - MSAA is off. Use the 0.7–1.0 render-scale option before adding expensive effects.
-- Target 30–60 FPS during a sustained play session, not only a cold editor run.
+- Target sustained 60 FPS (16.67 ms) in the native standalone at 1280 × 720 on optimized Low and Medium.
 
 ## Quality Presets & Hardware Contract Agreement
 
@@ -32,11 +32,15 @@ A discrepancy previously existed between this budget contract (specifying MSAA O
 2. **High / Desktop Preset (`PC_RPAsset.asset`)**:
    - For actively cooled desktop systems with dedicated discrete GPUs, multi-cascade shadows may be selected in settings.
 
-3. **Measured Benchmark Results (Act 3 Storm & Act 5 Finale)**:
-   - **Act 3 (Peak Storm)**: 60.8 Avg FPS (Min 55.6, Max 66.6), 16.45 ms avg frame time, 963.5 MB allocated memory.
-   - **Act 5 (Peak Finale & Flood)**: 60.8 Avg FPS (Min 55.6, Max 66.7), 16.45 ms avg frame time, 966.5 MB allocated memory.
-   - Both peak scenes remain completely within the 8 GB unified memory limit and sustain a stable 60 FPS profile.
+3. **Verification on target hardware**. The editor quality check reports the active URP configuration only.
+   The earlier storm and finale FPS values were derived from generated durations. Sustained frame time and memory
+   require a real standalone capture on the MacBook Air M3 during live storm and finale gameplay.
 
 Run **TheLightHouse → Check Asset Budget** before importing an art/audio batch and before every release candidate. Auto-fix is restricted to safe texture and audio importer changes; model reduction and scene-light decisions remain manual.
 
 The runtime light counter reads `Light.bakingOutput.lightmapBakeType`; `Light.lightmapBakeType` is editor-only and must not be used by player scripts.
+The performance overlay only starts its counters and samples lights while visible. Keep it closed during formal benchmarks.
+
+Saved desktop menu choices 0, 1 and 2 select the named Low, Mac and PC pipeline slots respectively. The Low setting uses a 75% render-scale ceiling. The slider can further reduce its cost. The other presets keep the existing slider range.
+
+Weather quality follows those same names. Medium keeps its reduced rain density and the optimized punctual shadow policy. High restores authored punctual shadows and full rain density. Low uses the smallest rain budget and keeps the lower shadow count.

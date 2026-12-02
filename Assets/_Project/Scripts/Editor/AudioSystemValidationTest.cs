@@ -27,20 +27,21 @@ namespace TheLightHouse.Editor
 
             try
             {
-                // 1. Verify 60/60 Voice Database Lines
-                var db = AssetDatabase.LoadAssetAtPath<VoiceDatabase>(VoiceDatabaseBuilder.DatabasePath);
+                // Check every registered line, including new takes.
+                var db = Resources.Load<VoiceDatabase>("VoiceDatabase");
                 if (db != null)
                 {
                     int total = db.AllLines.Count(l => l != null);
                     int withClip = db.AllLines.Count(l => l != null && l.Clip != null);
-                    if (total == 60 && withClip == 60)
+                    if (total >= 60 && withClip == total)
                     {
                         report.DatabaseComplete = true;
-                        report.Logs.Add($"VoiceDatabase verified: 60/60 voice lines have valid AudioClips assigned.");
+                        report.Logs.Add($"VoiceDatabase verified: {withClip}/{total} voice lines have valid AudioClips assigned.");
                     }
                     else
                     {
-                        report.Errors.Add($"VoiceDatabase incomplete: {withClip}/{total} clips assigned.");
+                        string missingClips = string.Join(", ", db.AllLines.Where(l => l != null && l.Clip == null).Select(l => l.LineId));
+                        report.Errors.Add($"VoiceDatabase incomplete: {withClip}/{total} clips assigned. Missing clips: {missingClips}");
                     }
                 }
                 else
@@ -112,7 +113,7 @@ namespace TheLightHouse.Editor
                     "Audio/REACT_DAN_CRANK_EFFORT",
                     "Audio/Voice_Crane_ShorelineFarewell",
                     "Audio/Voice_Crane_CellarShanty",
-                    "Audio/Voice_Marta_RadioGreeting",
+                    "Audio/A1_MARTA_001",
                     "Audio/Voice_Marta_HarborBoardLedger"
                 };
                 bool allResOk = true;
@@ -145,7 +146,7 @@ namespace TheLightHouse.Editor
                                report.ResourcesLoadingVerified;
 
             Debug.Log($"<color=#44FF88>[Audio System Test Complete]</color> Success: {report.AllPassed}\n" +
-                      $"Database 60/60: {report.DatabaseComplete}\n" +
+                      $"Voice database: {report.DatabaseComplete}\n" +
                       $"Drowned Lure: {report.DrownedLureVerified}\n" +
                       $"Crane Drag Footsteps: {report.CraneFootstepsVerified}\n" +
                       $"Daniel Crank Effort: {report.CrankEffortVerified}\n" +

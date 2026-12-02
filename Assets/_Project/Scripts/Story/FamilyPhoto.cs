@@ -1,25 +1,48 @@
 using System.Collections;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 namespace TheLightHouse
 {
-    public sealed class FamilyPhoto : MonoBehaviour, IInteractable
+    public sealed class FamilyPhoto : MonoBehaviour, IReachInteraction, IDanielInteractionPose
     {
         [SerializeField] Camera view;
         [SerializeField] FirstPersonController player;
         [SerializeField] Transform inspectionPose;
         [SerializeField] float moveDuration=1.2f;
         [SerializeField] float inspectDuration=4f;
-        bool held,revealed,inspecting;
+        bool held,revealed,inspecting,available;
         Vector3 originalPosition;
         Quaternion originalRotation;
+        internal bool IsInspecting => inspecting;
 
-        void OnDisable()
+        void OnEnable()
+        {
+            GameEvents.StoryBeatTriggered += Beat;
+            GameEvents.PlayerRespawned += CancelInspection;
+            GameEvents.PlayerDeath += CancelInspection;
+        }
+
+        void CancelInspection()
         {
             if (!inspecting) return;
             StopAllCoroutines();
             RestoreView();
             revealed = held = false;
+        }
+        void Beat(StoryBeatTriggeredEvent beat){if(beat.Id=="A4-B04")available=true;}
+
+        void OnDisable()
+        {
+            GameEvents.StoryBeatTriggered -= Beat;
+            GameEvents.PlayerRespawned -= CancelInspection;
+            GameEvents.PlayerDeath -= CancelInspection;
+            CancelInspection();
+        }
+
+        void Update()
+        {
+            if (inspecting && Keyboard.current?.escapeKey.wasPressedThisFrame == true) CancelInspection();
         }
 
         void RestoreView()
@@ -29,9 +52,17 @@ namespace TheLightHouse
             if (view) view.transform.SetLocalPositionAndRotation(originalPosition, originalRotation);
             if (player) player.UnlockControls(this);
         }
-        public string Prompt=>"Inspect the family photograph";
+        internal void Restore(bool canInspect, bool alreadyRevealed)
+        {
+            available = canInspect;
+            revealed = alreadyRevealed;
+        }
+        public string Prompt=>available && !revealed && view && inspectionPose ? "Inspect the family photograph" : null;
+        DanielCue IDanielInteractionPose.ViewmodelCue => DanielCue.ItemInspect;
+        Transform IDanielInteractionPose.ViewmodelAnchor => null;
         public bool RequiresHold=>false;
-        public void Interact(){if(held||revealed||!view||!inspectionPose)return;held=true;revealed=true;StartCoroutine(Reveal());}
+        public bool CanReach => isActiveAndEnabled && !held && Prompt != null;
+        public void Interact(){if(held||Prompt==null)return;held=true;revealed=true;StartCoroutine(Reveal());}
         public void StopInteract()=>held=false;
         IEnumerator Reveal()
         {

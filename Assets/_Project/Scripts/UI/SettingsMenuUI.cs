@@ -49,6 +49,7 @@ namespace TheLightHouse
         [SerializeField] private Slider horrorVolumeSlider;
         [SerializeField] private Slider radioVolumeSlider;
         [SerializeField] private Slider uiVolumeSlider;
+        [SerializeField] private Toggle nightListeningToggle;
 
         [Header("Gameplay Controls")]
         [SerializeField] private Slider sensitivitySlider;
@@ -74,6 +75,8 @@ namespace TheLightHouse
         [SerializeField] private InputActionAsset inputActions;
 
         private Resolution[] availableResolutions;
+        private GameOptionsData optionsBeforeOpen;
+        private bool fullscreenBeforeOpen;
         private Tab currentTab = Tab.Display;
         private InputActionRebindingExtensions.RebindingOperation activeRebindOp;
         private GameObject rebindScrollRoot;
@@ -96,22 +99,9 @@ namespace TheLightHouse
             PopulateQualityPresets();
             PopulateDifficulty();
             EnsureAudioSliders();
+            EnsureNightListeningToggle();
             SetupListeners();
-            if (keybindingsText)
-            {
-                keybindingsText.text =
-                    "MOVEMENT: W, A, S, D\n" +
-                    "LOOK: Mouse\n" +
-                    "SPRINT: Left Shift\n" +
-                    "CROUCH: Left Ctrl / C\n" +
-                    "JUMP: Space\n" +
-                    "INTERACT: E / Left Mouse Click\n" +
-                    "JOURNAL: J\n" +
-                    "PAUSE / MENU: Escape\n" +
-                    "LEAN LEFT/RIGHT: Q / E (while aiming)\n" +
-                    "AXE ATTACK: Left Mouse Button\n" +
-                    "AXE BLOCK / SHOVE: Right Mouse Button";
-            }
+
         }
 
         private void OnDestroy()
@@ -123,13 +113,36 @@ namespace TheLightHouse
         {
             if (!rootPanel) return;
             rootPanel.SetActive(true);
+            if (optionsBeforeOpen == null && GetSettings() is { } manager)
+            {
+                optionsBeforeOpen = JsonUtility.FromJson<GameOptionsData>(JsonUtility.ToJson(manager.CurrentOptions));
+                fullscreenBeforeOpen = Screen.fullScreen;
+            }
             RefreshUIFromSettings();
             SelectTab(Tab.Display);
+        }
+
+        public void Apply()
+        {
+            optionsBeforeOpen = null;
+            Close();
         }
 
         public void Close()
         {
             CancelActiveRebind();
+            if (optionsBeforeOpen != null)
+            {
+                var previous = optionsBeforeOpen;
+                optionsBeforeOpen = null;
+                Screen.fullScreen = fullscreenBeforeOpen;
+                var manager = GetSettings();
+                if (manager)
+                {
+                    manager.UpdateAudioOptions(options => options.CopyAudioFrom(previous));
+                    manager.SetOptions(previous);
+                }
+            }
             if (rootPanel) rootPanel.SetActive(false);
         }
 
@@ -196,6 +209,44 @@ namespace TheLightHouse
             horrorVolumeSlider = null;
         }
 
+        private void EnsureNightListeningToggle()
+        {
+            if (!audioTab || nightListeningToggle) return;
+            var row = new GameObject("Night Listening", typeof(RectTransform), typeof(Toggle));
+            var rect = row.GetComponent<RectTransform>();
+            rect.SetParent(audioTab.transform, false);
+            rect.anchorMin = rect.anchorMax = new Vector2(.5f, 0f);
+            rect.anchoredPosition = new Vector2(0f, 20f);
+            rect.sizeDelta = new Vector2(240f, 30f);
+
+            var box = new GameObject("Box", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
+            box.transform.SetParent(rect, false);
+            box.rectTransform.anchorMin = box.rectTransform.anchorMax = new Vector2(0f, .5f);
+            box.rectTransform.anchoredPosition = new Vector2(10f, 0f);
+            box.rectTransform.sizeDelta = new Vector2(20f, 20f);
+            box.color = new Color(.23f, .26f, .29f);
+            var mark = new GameObject("Enabled", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
+            mark.transform.SetParent(box.transform, false);
+            mark.rectTransform.sizeDelta = new Vector2(12f, 12f);
+            mark.color = new Color(.83f, .72f, .52f);
+            mark.raycastTarget = false;
+
+            var title = new GameObject("Label", typeof(RectTransform), typeof(Text)).GetComponent<Text>();
+            title.transform.SetParent(rect, false);
+            title.rectTransform.anchorMin = Vector2.zero;
+            title.rectTransform.anchorMax = Vector2.one;
+            title.rectTransform.offsetMin = new Vector2(33f, 0f);
+            title.rectTransform.offsetMax = Vector2.zero;
+            title.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            title.fontSize = 18;
+            title.alignment = TextAnchor.MiddleLeft;
+            title.color = Color.white;
+            title.text = "Night listening";
+            nightListeningToggle = row.GetComponent<Toggle>();
+            nightListeningToggle.targetGraphic = box;
+            nightListeningToggle.graphic = mark;
+        }
+
         private void SetupTabButtons()
         {
             if (displayTabButton) displayTabButton.onClick.AddListener(() => SelectTab(Tab.Display));
@@ -259,7 +310,7 @@ namespace TheLightHouse
         {
             if (!qualityPresetDropdown) return;
             qualityPresetDropdown.ClearOptions();
-            qualityPresetDropdown.AddOptions(new List<string> { "LOW / MAC", "MEDIUM", "HIGH" });
+            qualityPresetDropdown.AddOptions(new List<string> { "LOW", "MAC", "PC" });
         }
 
         private void PopulateDifficulty()
@@ -291,6 +342,7 @@ namespace TheLightHouse
             if (horrorVolumeSlider) horrorVolumeSlider.onValueChanged.AddListener(val => GetSettings()?.UpdateAudioOptions(o => o.horrorVolume = val));
             if (radioVolumeSlider) radioVolumeSlider.onValueChanged.AddListener(val => GetSettings()?.UpdateAudioOptions(o => o.radioVolume = val));
             if (uiVolumeSlider) uiVolumeSlider.onValueChanged.AddListener(val => GetSettings()?.UpdateAudioOptions(o => o.uiVolume = val));
+            if (nightListeningToggle) nightListeningToggle.onValueChanged.AddListener(val => GetSettings()?.UpdateAudioOptions(o => o.nightListening = val));
 
             // Gameplay
             if (sensitivitySlider) sensitivitySlider.onValueChanged.AddListener(OnSensitivityChanged);
@@ -302,7 +354,7 @@ namespace TheLightHouse
             if (difficultyDropdown) difficultyDropdown.onValueChanged.AddListener(val => GetSettings()?.UpdateOptions(o => o.difficulty = val));
 
             // Accessibility
-            if (subtitlesToggle) subtitlesToggle.onValueChanged.AddListener(val => GetSettings()?.UpdateOptions(o => o.subtitlesEnabled = val));
+            if (subtitlesToggle) subtitlesToggle.onValueChanged.AddListener(val => GetSettings()?.UpdateAudioOptions(o => o.subtitlesEnabled = val));
             if (subtitleSizeSlider) subtitleSizeSlider.onValueChanged.AddListener(val => GetSettings()?.UpdateOptions(o => o.subtitleSize = val));
             if (subtitleBgOpacitySlider) subtitleBgOpacitySlider.onValueChanged.AddListener(val => GetSettings()?.UpdateOptions(o => o.subtitleBackgroundOpacity = val));
             if (reducedFlashingToggle) reducedFlashingToggle.onValueChanged.AddListener(val => GetSettings()?.UpdateOptions(o => o.reducedFlashing = val));
@@ -316,10 +368,12 @@ namespace TheLightHouse
             var mgr = GetSettings();
             var o = mgr != null ? mgr.CurrentOptions : new GameOptionsData();
 
-            if (fullscreenToggle) fullscreenToggle.isOn = Screen.fullScreen;
-            if (vSyncToggle) vSyncToggle.isOn = o.vSync;
-            if (renderScaleSlider) { renderScaleSlider.value = o.renderScale; if (renderScaleValueText) renderScaleValueText.text = $"{Mathf.RoundToInt(o.renderScale * 100)}%"; }
-            if (qualityPresetDropdown) qualityPresetDropdown.value = Mathf.Clamp(o.qualityPreset, 0, 2);
+            if (fullscreenToggle) fullscreenToggle.SetIsOnWithoutNotify(Screen.fullScreen);
+            if (vSyncToggle) vSyncToggle.SetIsOnWithoutNotify(o.vSync);
+            if (targetFpsDropdown) targetFpsDropdown.SetValueWithoutNotify(o.frameRateLimit switch
+                { 30 => 0, 60 => 1, 120 => 2, _ => 3 });
+            if (renderScaleSlider) { renderScaleSlider.SetValueWithoutNotify(o.renderScale); if (renderScaleValueText) renderScaleValueText.text = $"{Mathf.RoundToInt(o.renderScale * 100)}%"; }
+            if (qualityPresetDropdown) qualityPresetDropdown.SetValueWithoutNotify(Mathf.Clamp(o.qualityPreset, 0, 2));
             if (fovSlider) { fovSlider.value = o.fov; if (fovValueText) fovValueText.text = $"{Mathf.RoundToInt(o.fov)}°"; }
             if (brightnessSlider) brightnessSlider.value = o.brightness;
 
@@ -332,20 +386,21 @@ namespace TheLightHouse
             if (horrorVolumeSlider) horrorVolumeSlider.SetValueWithoutNotify(o.horrorVolume);
             if (radioVolumeSlider) radioVolumeSlider.SetValueWithoutNotify(o.radioVolume);
             if (uiVolumeSlider) uiVolumeSlider.SetValueWithoutNotify(o.uiVolume);
+            if (nightListeningToggle) nightListeningToggle.SetIsOnWithoutNotify(o.nightListening);
 
-            if (sensitivitySlider) { sensitivitySlider.value = o.sensitivity; if (sensitivityValueText) sensitivityValueText.text = $"{o.sensitivity:0.0}x"; }
-            if (invertYToggle) invertYToggle.isOn = o.invertY;
-            if (cameraBobToggle) cameraBobToggle.isOn = o.cameraBob;
+            if (sensitivitySlider) { sensitivitySlider.SetValueWithoutNotify(o.sensitivity); if (sensitivityValueText) sensitivityValueText.text = $"{o.sensitivity:0.0}x"; }
+            if (invertYToggle) invertYToggle.SetIsOnWithoutNotify(o.invertY);
+            if (cameraBobToggle) cameraBobToggle.SetIsOnWithoutNotify(o.cameraBob);
             if (headBobIntensitySlider) headBobIntensitySlider.value = o.headBobIntensity;
             if (motionSicknessToggle) motionSicknessToggle.isOn = o.motionSicknessReduction;
             if (objectiveAssistanceToggle) objectiveAssistanceToggle.isOn = o.objectiveAssistance;
             if (difficultyDropdown) difficultyDropdown.value = Mathf.Clamp(o.difficulty, 0, 2);
 
-            if (subtitlesToggle) subtitlesToggle.isOn = o.subtitlesEnabled;
-            if (subtitleSizeSlider) subtitleSizeSlider.value = o.subtitleSize;
-            if (subtitleBgOpacitySlider) subtitleBgOpacitySlider.value = o.subtitleBackgroundOpacity;
-            if (reducedFlashingToggle) reducedFlashingToggle.isOn = o.reducedFlashing;
-            if (reducedCameraShakeToggle) reducedCameraShakeToggle.isOn = o.reducedCameraShake;
+            if (subtitlesToggle) subtitlesToggle.SetIsOnWithoutNotify(o.subtitlesEnabled);
+            if (subtitleSizeSlider) subtitleSizeSlider.SetValueWithoutNotify(o.subtitleSize);
+            if (subtitleBgOpacitySlider) subtitleBgOpacitySlider.SetValueWithoutNotify(o.subtitleBackgroundOpacity);
+            if (reducedFlashingToggle) reducedFlashingToggle.SetIsOnWithoutNotify(o.reducedFlashing);
+            if (reducedCameraShakeToggle) reducedCameraShakeToggle.SetIsOnWithoutNotify(o.reducedCameraShake);
             if (reducedStormToggle) reducedStormToggle.isOn = o.reducedStorm;
             if (toggleInteractionToggle) toggleInteractionToggle.isOn = o.toggleInteraction;
         }
@@ -396,13 +451,10 @@ namespace TheLightHouse
 
         public void CancelActiveRebind()
         {
-            if (activeRebindOp != null)
-            {
-                activeRebindOp.Cancel();
-                activeRebindOp.Dispose();
-                activeRebindOp = null;
-                RefreshControlsUI();
-            }
+            var operation = activeRebindOp;
+            if (operation == null) return;
+            activeRebindOp = null;
+            operation.Cancel();
         }
 
         private void EnsureInputActions()
@@ -677,6 +729,8 @@ namespace TheLightHouse
                         rebindBtnText.text = "REBIND";
                         rebindBtnText.color = Color.white;
                         RefreshControlsUI();
+                        if (display.StartsWith("Already used by ", StringComparison.Ordinal))
+                            keyText.text = display;
                     },
                     onCancel: () =>
                     {

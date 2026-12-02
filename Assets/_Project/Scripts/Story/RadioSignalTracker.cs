@@ -5,7 +5,7 @@ using UnityEngine.UI;
 namespace TheLightHouse
 {
     [RequireComponent(typeof(AudioSource))]
-    public sealed class RadioSignalTracker : MonoBehaviour, IInteractable
+    public sealed class RadioSignalTracker : MonoBehaviour, IInteractable, IDanielInteractionPose
     {
         [SerializeField] Transform player;
         [SerializeField] Transform transmitter;
@@ -25,6 +25,12 @@ namespace TheLightHouse
         bool active,held,reported;
         public string Prompt=>active?"Stop tuning":"Tune Marta's radio";
         public bool RequiresHold=>false;
+        public float Frequency => frequency;
+        public bool IsTuning => active;
+        [SerializeField] Transform tuningGrip;
+        [SerializeField] float tuningReach = 3.3f;
+        DanielCue IDanielInteractionPose.ViewmodelCue => DanielCue.RadioTune;
+        Transform IDanielInteractionPose.ViewmodelAnchor => tuningGrip;
 
         void Awake()
         {
@@ -34,11 +40,28 @@ namespace TheLightHouse
             source.loop=true;source.clip=staticLoop;SpatialAudio.Route(source,"Radio","World");
             if(needle)needle.gameObject.SetActive(false);
         }
-        void OnEnable(){tuneLeft?.Enable();tuneRight?.Enable();scroll?.Enable();}
-        void OnDisable(){tuneLeft?.Disable();tuneRight?.Disable();scroll?.Disable();source?.Stop();}
+        void OnEnable(){tuneLeft?.Enable();tuneRight?.Enable();scroll?.Enable();GameEvents.ViewmodelInteractionChanged+=OtherInteraction;}
+        void OnDisable(){tuneLeft?.Disable();tuneRight?.Disable();scroll?.Disable();GameEvents.ViewmodelInteractionChanged-=OtherInteraction;EndTuning();}
+        void OtherInteraction(Interactor owner, IInteractable target, bool started)
+        {
+            if (active && started && !ReferenceEquals(target, this)) EndTuning();
+        }
+        void EndTuning()
+        {
+            active = held = false;
+            if (needle) needle.gameObject.SetActive(false);
+            if (source) source.Stop();
+            if (SpatialAudio.Instance) SpatialAudio.Instance.Loop("device.static", this, transform.position, 0f);
+        }
         void Update()
         {
             if(!active||!player||!transmitter||!settings)return;
+            if ((player.position - transform.position).sqrMagnitude > tuningReach * tuningReach ||
+                (player.TryGetComponent<PlayerHealthState>(out var health) && health.IsCaught))
+            {
+                EndTuning();
+                return;
+            }
             float axis=(tuneRight?.ReadValue<float>()??0f)-(tuneLeft?.ReadValue<float>()??0f);
             float wheel=scroll?.ReadValue<Vector2>().y??0f;
             if ((Mathf.Abs(axis) > .01f || Mathf.Abs(wheel) > .01f) && Time.time >= nextDial)
@@ -46,7 +69,8 @@ namespace TheLightHouse
                 nextDial = Time.time + dialInterval;
                 GameEvents.RaiseAudioCue(new("device.dial", transform.position, .26f));
             }
-            frequency=Mathf.Clamp01(frequency+axis*settings.tuningSpeed*Time.deltaTime+Mathf.Sign(wheel)*settings.tuningWheelStep);
+            float wheelDelta = Mathf.Abs(wheel) > .01f ? Mathf.Sign(wheel) * settings.tuningWheelStep : 0f;
+            frequency = Mathf.Clamp01(frequency + axis * settings.tuningSpeed * Time.deltaTime + wheelDelta);
             float tuning=Mathf.Clamp01(1f-Mathf.Abs(frequency-targetFrequency)/Mathf.Max(.001f,settings.tuningTolerance));
             float proximity=1f-Mathf.Clamp01(Vector3.Distance(player.position,transmitter.position)/settings.signalRange);
             float strength=tuning*proximity;

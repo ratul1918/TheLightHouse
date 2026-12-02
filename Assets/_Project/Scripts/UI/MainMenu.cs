@@ -3,6 +3,7 @@ using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
 using UnityEngine.UI;
+using UnityEngine.EventSystems;
 
 namespace TheLightHouse
 {
@@ -29,6 +30,11 @@ namespace TheLightHouse
         [SerializeField] private InputField passwordInput;
         [SerializeField] private Text connectionStatus;
         [SerializeField] private Text telemetryNote;
+        [SerializeField] private Text continueStatus;
+        private bool authenticating;
+        private AuthClient session;
+        private string checkedCloudToken;
+        private bool cloudCheckpoint;
 
         private void Awake()
         {
@@ -49,13 +55,52 @@ namespace TheLightHouse
 
         private void OnEnable()
         {
+            session = FindAnyObjectByType<AuthClient>();
+            if (session) session.TokenAccepted += CloudSessionChanged;
+            CloudSessionChanged(session ? session.Token : null);
+        }
+
+        private void OnDisable()
+        {
+            if (session) session.TokenAccepted -= CloudSessionChanged;
+        }
+
+        private void CloudSessionChanged(string token)
+        {
+            if (token != checkedCloudToken)
+            {
+                checkedCloudToken = token;
+                cloudCheckpoint = false;
+                var cloud = FindAnyObjectByType<CloudSaveClient>();
+                if (cloud && !string.IsNullOrEmpty(token))
+                    cloud.GetSave((remote, error) =>
+                    {
+                        if (!this || !isActiveAndEnabled || checkedCloudToken != token) return;
+                        cloudCheckpoint = error == null && remote?.act is "Act1" or "Act2" or "Act3" or "Act4" or "Act5";
+                        CheckContinueState();
+                    });
+            }
             CheckContinueState();
+        }
+
+        private void Start()
+        {
+            Cursor.lockState = CursorLockMode.None;
+            Cursor.visible = true;
+            if (!EventSystem.current) return;
+            var first = continueButton && continueButton.IsInteractable() ? continueButton :
+                Array.Find(GetComponentsInChildren<Button>(), button => button.IsInteractable());
+            if (first) EventSystem.current.SetSelectedGameObject(first.gameObject);
         }
 
         private void CheckContinueState()
         {
             var saveSystem = FindAnyObjectByType<SaveSystem>();
-            bool hasSave = saveSystem != null && saveSystem.HasSave;
+            bool localValid = saveSystem && saveSystem.TryPreviewSlot(saveSystem.CurrentSlot, out _);
+            bool hasSave = localValid || cloudCheckpoint;
+            if (continueStatus) continueStatus.text = localValid && cloudCheckpoint ? "Local and cloud checkpoints available" :
+                localValid ? "Local checkpoint available" : cloudCheckpoint ? "Cloud checkpoint available" :
+                saveSystem && saveSystem.HasSave ? "Local checkpoint could not be read" : string.Empty;
             if (continueButton)
             {
                 continueButton.interactable = hasSave;
@@ -96,9 +141,12 @@ namespace TheLightHouse
 
         public void ContinueGame()
         {
-            root?.SetActive(false);
             if (!flow) flow = FindAnyObjectByType<ActFlowController>();
-            if (flow) flow.Continue();
+            if (flow) flow.Continue(() =>
+            {
+                CheckContinueState();
+                if (continueStatus) continueStatus.text = "No playable checkpoint is available.";
+            });
         }
 
         public void ShowChapterSelect()
@@ -145,11 +193,42 @@ namespace TheLightHouse
             if (creditsPanel) creditsPanel.SetActive(false);
         }
 
-        public void PlayOffline() => ExecuteStartNew();
+        public void PlayOffline()
+        {
+            SignOut();
+            CloseLogin();
+        }
+
+        public void SignOut()
+        {
+            FindAnyObjectByType<AuthClient>()?.SignOut();
+            authenticating = false;
+            CheckContinueState();
+            if (connectionStatus) connectionStatus.text = "Signed out. Local play is available.";
+            if (passwordInput) passwordInput.text = string.Empty;
+        }
+
+        public void CloseLogin()
+        {
+            if (passwordInput) passwordInput.text = string.Empty;
+            if (loginPanel) loginPanel.SetActive(false);
+        }
+
+        public void SetPasswordVisible(bool visible)
+        {
+            if (!passwordInput) return;
+            passwordInput.contentType = visible ? InputField.ContentType.Standard : InputField.ContentType.Password;
+            passwordInput.ForceLabelUpdate();
+        }
 
         public void ShowLogin()
         {
-            loginPanel?.SetActive(true);
+            if (loginPanel) loginPanel.SetActive(true);
+            var auth = FindAnyObjectByType<AuthClient>();
+            if (connectionStatus && !authenticating)
+                connectionStatus.text = auth && !string.IsNullOrEmpty(auth.Token)
+                    ? $"Signed in as {auth.Username} · cloud sync available" : "Local play available";
+            if (EventSystem.current && usernameInput) EventSystem.current.SetSelectedGameObject(usernameInput.gameObject);
         }
 
         public void Login()
@@ -164,18 +243,43 @@ namespace TheLightHouse
 
         private void Authenticate(bool register)
         {
+            if (authenticating) return;
             var auth = FindAnyObjectByType<AuthClient>();
-            if (!auth || !networkConfig)
+            if (!auth || !networkConfig || !networkConfig.Enabled)
             {
-                if (connectionStatus) connectionStatus.text = "Offline";
+                if (connectionStatus) connectionStatus.text = "Account service is unavailable. Local play is available.";
                 return;
             }
-            Action<bool> completed = success =>
+            string username = usernameInput ? usernameInput.text.Trim() : string.Empty;
+            string password = passwordInput ? passwordInput.text : string.Empty;
+            if (string.IsNullOrEmpty(username) || string.IsNullOrEmpty(password))
             {
-                if (connectionStatus) connectionStatus.text = success ? "Connected" : "Offline";
+                if (connectionStatus) connectionStatus.text = "Enter a username and password.";
+                return;
+            }
+            if (username.Length > 64 || password.Length is < 8 or > 128)
+            {
+                if (connectionStatus) connectionStatus.text = "Use a username of up to 64 characters and a password of 8–128 characters.";
+                return;
+            }
+            authenticating = true;
+            if (connectionStatus) connectionStatus.text = register ? "Creating account…" : "Signing in…";
+            Action<AuthClient.SignInResult> completed = result =>
+            {
+                if (!this) return;
+                authenticating = false;
+                CheckContinueState();
+                if (passwordInput) passwordInput.text = string.Empty;
+                if (!connectionStatus) return;
+                connectionStatus.text = result switch
+                {
+                    AuthClient.SignInResult.Success => $"Signed in as {auth.Username} · cloud sync available",
+                    AuthClient.SignInResult.Unavailable => "Could not reach the account service. Retry or play locally.",
+                    _ when register => "Registration was rejected. Check your details and retry.",
+                    _ => "Sign-in was rejected. Check your username and password."
+                };
             };
-            if (register) auth.Register(networkConfig, usernameInput?.text, passwordInput?.text, completed);
-            else auth.Login(networkConfig, usernameInput?.text, passwordInput?.text, completed);
+            auth.SignIn(networkConfig, username, password, register, completed);
         }
 
         public void SetReducedStorm(bool value)

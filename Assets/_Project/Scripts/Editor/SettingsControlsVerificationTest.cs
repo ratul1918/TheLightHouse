@@ -109,11 +109,15 @@ namespace TheLightHouse.EditorTests
                     o.dialogueVolume = 0.9f;
                     o.ambienceVolume = 0.4f;
                 });
-                Assert(Mathf.Approximately(AudioListener.volume, 0.65f), "Master AudioListener Volume", $"Volume={AudioListener.volume}");
-
                 var mixer = Resources.Load<AudioMixer>("GameAudioMixer");
                 if (mixer)
                 {
+                    bool masterExposed = mixer.GetFloat("MasterVolume", out float masterDb);
+                    Assert(masterExposed && Mathf.Approximately(AudioListener.volume, 1f),
+                        "Master mixer parameter and unity listener gain", $"Master exposed={masterExposed}, listener={AudioListener.volume:F2}");
+                    if (Application.isPlaying)
+                        Assert(Mathf.Abs(masterDb - 20f * Mathf.Log10(.65f)) < .01f,
+                            "Master mixer gain applied", $"Master={masterDb:F2} dB");
                     bool hasMusicParam = mixer.GetFloat("MusicVolume", out float musicDb);
                     Assert(hasMusicParam, "Music AudioMixer Exposed Parameter", "Parameter 'MusicVolume' verified on GameAudioMixer");
                 }
@@ -125,6 +129,7 @@ namespace TheLightHouse.EditorTests
                 // Display Settings
                 settingsMgr.UpdateOptions(o =>
                 {
+                    o.qualityPreset = 0;
                     o.vSync = true;
                     o.frameRateLimit = 60;
                     o.renderScale = 0.85f;
@@ -134,10 +139,14 @@ namespace TheLightHouse.EditorTests
                 Assert(QualitySettings.vSyncCount == 1, "VSync Setting Applied", "vSyncCount=1");
                 Assert(Application.targetFrameRate == 60, "Frame Rate Limit Applied", "targetFrameRate=60");
 
-                if (UnityEngine.Rendering.GraphicsSettings.currentRenderPipeline is UniversalRenderPipelineAsset urp)
-                {
-                    Assert(Mathf.Approximately(urp.renderScale, 0.85f), "Render Scale Applied to URP", $"renderScale={urp.renderScale}");
-                }
+                var lowPipeline = UnityEngine.Rendering.GraphicsSettings.currentRenderPipeline as UniversalRenderPipelineAsset;
+                Assert(lowPipeline && Mathf.Approximately(lowPipeline.renderScale, 0.75f),
+                    "Low preset caps URP render scale", $"renderScale={lowPipeline?.renderScale}");
+
+                settingsMgr.UpdateOptions(o => o.qualityPreset = 1);
+                var macPipeline = UnityEngine.Rendering.GraphicsSettings.currentRenderPipeline as UniversalRenderPipelineAsset;
+                Assert(macPipeline && Mathf.Approximately(macPipeline.renderScale, 0.85f),
+                    "Mac preset applies requested URP render scale", $"renderScale={macPipeline?.renderScale}");
 
                 // Camera FOV
                 var dummyCam = new GameObject("TestCam").AddComponent<Camera>();

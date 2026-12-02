@@ -1,5 +1,4 @@
 using System;
-using System.IO;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -45,39 +44,23 @@ namespace TheLightHouse
             for (int i = 0; i < 3; i++)
             {
                 int slot = i + 1;
-                string fileName = slot == 1 ? "thelighthouse-save.json" : $"thelighthouse-save-slot{slot}.json";
-                string fullPath = Path.Combine(Application.persistentDataPath, fileName);
-                bool exists = File.Exists(fullPath);
-
-                if (slotInfoTexts != null && i < slotInfoTexts.Length && slotInfoTexts[i] != null)
+                GameSaveData data = null;
+                bool valid = saveSystem && saveSystem.TryPreviewSlot(slot, out data);
+                bool exists = saveSystem && saveSystem.HasSlotSave(slot);
+                if (slotInfoTexts != null && i < slotInfoTexts.Length && slotInfoTexts[i])
                 {
-                    if (exists)
-                    {
-                        try
-                        {
-                            string json = File.ReadAllText(fullPath);
-                            var data = JsonUtility.FromJson<GameSaveData>(json);
-                            string date = !string.IsNullOrEmpty(data.updatedAt) && DateTime.TryParse(data.updatedAt, out var dt)
-                                ? dt.ToLocalTime().ToString("g")
-                                : "Unknown Date";
-                            slotInfoTexts[i].text = $"SLOT {slot}: {data.act.ToUpperInvariant()} — {data.checkpointId}\n<size=12>{date}</size>";
-                        }
-                        catch
-                        {
-                            slotInfoTexts[i].text = $"SLOT {slot}: Corrupted Save";
-                        }
-                    }
-                    else
-                    {
-                        slotInfoTexts[i].text = $"SLOT {slot}: — EMPTY —";
-                    }
+                    string date = valid && DateTime.TryParse(data.updatedAt, out var timestamp)
+                        ? $" · {timestamp.ToLocalTime():g}" : string.Empty;
+                    slotInfoTexts[i].text = valid
+                        ? $"SLOT {slot} · {data.act} · {data.checkpointId}\nLocal checkpoint{date}"
+                        : exists ? $"SLOT {slot} · Unreadable checkpoint" : $"SLOT {slot} · Empty";
                 }
 
                 if (slotButtons != null && i < slotButtons.Length && slotButtons[i] != null)
                 {
-                    slotButtons[i].interactable = isSaveMode || exists;
+                    slotButtons[i].interactable = isSaveMode || valid;
                     slotButtons[i].onClick.RemoveAllListeners();
-                    slotButtons[i].onClick.AddListener(() => OnSlotSelected(slot, exists));
+                    slotButtons[i].onClick.AddListener(() => OnSlotSelected(slot, valid));
                 }
             }
         }
@@ -89,8 +72,7 @@ namespace TheLightHouse
 
             if (isSaveMode)
             {
-                saveSystem.SetCurrentSlot(slot);
-                saveSystem.Save();
+                saveSystem.SaveToSlot(slot);
                 Refresh();
             }
             else

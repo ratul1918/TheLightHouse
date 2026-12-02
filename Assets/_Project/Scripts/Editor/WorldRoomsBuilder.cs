@@ -77,6 +77,7 @@ namespace TheLightHouse.Editor
                 serialized.ApplyModifiedPropertiesWithoutUndo();
             }
 
+            if (act == 2) PlaceActTwoFootprints();
             if (act >= 4) HiddenRoomLayoutRepair.ApplyCurrent(SceneManager.GetActiveScene());
 
             MoveHidingSpot("cellar-coal-bin", new(-9.1f, -3.55f, 3.15f));
@@ -111,8 +112,26 @@ namespace TheLightHouse.Editor
             CutFrontWindows();
             FitKeeperEntrance();
             ExpandKeeperRoom();
+            if (act == 4)
+            {
+                var diary = GameObject.Find("Crane's final entry");
+                if (!diary || !diary.TryGetComponent<LogbookPickup>(out var pickup) || !pickup.FitCraneFinalEntry())
+                    throw new System.InvalidOperationException("Act 4 requires the final entry on Crane's nightstand.");
+            }
+
             SealLantern();
             FixHidingPoses();
+        }
+
+        internal static void PlaceActTwoFootprints()
+        {
+            var trail = Object.FindAnyObjectByType<WetFootprints>();
+            if (!trail) return;
+            trail.transform.SetPositionAndRotation(new Vector3(-8f, -4.35f, 1.9f), Quaternion.identity);
+            var serialized = new SerializedObject(trail);
+            serialized.FindProperty("footprintMaterial").objectReferenceValue =
+                AssetDatabase.LoadAssetAtPath<Material>("Assets/_Project/Materials/Reference/WetFootprintDecal.mat");
+            serialized.ApplyModifiedPropertiesWithoutUndo();
         }
 
         private static void MoveHidingSpot(string id, Vector3 center)

@@ -1,29 +1,51 @@
+using System.Collections;
 using UnityEngine;
 
 namespace TheLightHouse
 {
-    public sealed class BoatEnding : MonoBehaviour,IInteractable
+    public sealed class BoatEnding : MonoBehaviour, IInteractable
     {
         [SerializeField] LogbookReaderUI reader;
         [SerializeField] Boatman boatman;
-        [SerializeField] string nextKeeperName="Elias Ward";
-        [SerializeField] string ledgerTitle="Harbor Board Keeper Ledger";
-        bool available,held,finished;
-        public string Prompt=>available?"Board the morning boat":"The boat has not arrived";
-        public bool RequiresHold=>false;
-        void OnEnable()=>GameEvents.StoryBeatTriggered+=Beat;
-        void OnDisable()=>GameEvents.StoryBeatTriggered-=Beat;
-        void Beat(StoryBeatTriggeredEvent e){if(e.Id=="A5-B05")available=true;}
+        [SerializeField] string nextKeeperName = "Elias Ward";
+        [SerializeField] string ledgerTitle = "Harbor Board Keeper Ledger";
+        bool available, started;
+        FirstPersonController player;
+
+        public string Prompt => available && !started ? "Board the morning boat" : null;
+        public bool RequiresHold => false;
+
+        void OnEnable() => GameEvents.StoryBeatTriggered += Beat;
+        void OnDisable()
+        {
+            GameEvents.StoryBeatTriggered -= Beat;
+            if (player) player.UnlockControls(this);
+        }
+        void Beat(StoryBeatTriggeredEvent e) { if (e.Id == "A5-B05") available = true; }
+
         public void Interact()
         {
-            if(held||!available||finished)return;held=true;finished=true;
-            var greeting = new DialogueLine("Boatman", "Light stayed on. That's enough for me.");
-            if (boatman) boatman.Speak(greeting);
-            else GameEvents.RequestDialogue(greeting);
-            reader?.Show(ledgerTitle,$"~~ Daniel Hale ~~\n\nMarta's hand: Next keeper — {nextKeeperName}");
-            boatman?.PlayFinale(new("Boatman","Sit down. We leave Harrow Rock behind."));
-            GameEvents.RaiseLedgerEndingRead();GameEvents.RaiseStorySignal("next-keeper");
+            if (!available || started || !boatman || !boatman.CanDepartInFinale || !reader) return;
+            started = true;
+            StartCoroutine(DepartureAndEpilogue());
         }
-        public void StopInteract()=>held=false;
+
+        IEnumerator DepartureAndEpilogue()
+        {
+            player = FindAnyObjectByType<FirstPersonController>();
+            if (player) player.LockControls(this, lockLook: true);
+            yield return boatman.DepartInFinale(new("Boatman", "Sit down. We leave Harrow Rock behind."));
+            reader.Show(ledgerTitle, $"Daniel Hale\n\nMarta's hand: Next keeper — {nextKeeperName}", strikeFirstLine: true);
+            if (!reader.IsOpen)
+            {
+                if (player) player.UnlockControls(this);
+                yield break;
+            }
+            while (reader.IsOpen) yield return null;
+            GameEvents.RaiseLedgerEndingRead();
+            GameEvents.RaiseStorySignal("next-keeper");
+        }
+
+        public void StopInteract() { }
     }
 }

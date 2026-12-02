@@ -7,10 +7,10 @@ namespace TheLightHouse
     public sealed class UITheme : ScriptableObject
     {
         [Header("Colours")]
-        [SerializeField] Color text=new(.91f,.92f,.88f,1f);
+        [SerializeField] Color text=new Color32(0xD8,0xD4,0xC9,0xFF);
         [SerializeField] Color mutedText=new(.58f,.64f,.64f,1f);
-        [SerializeField] Color panel=new(.025f,.035f,.04f,.86f);
-        [SerializeField] Color accent=new(.84f,.61f,.29f,1f);
+        [SerializeField] Color panel=new Color32(0x0B,0x11,0x17,0xDB);
+        [SerializeField] Color accent=new Color32(0xB6,0x9A,0x65,0xFF);
         [SerializeField] Color safe=new(.33f,.68f,.54f,1f);
         [SerializeField] Color warning=new(.9f,.62f,.22f,1f);
         [SerializeField] Color danger=new(.68f,.16f,.13f,1f);

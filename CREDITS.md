@@ -40,3 +40,9 @@ The procedural SFX and ambience placeholders are original project assets synthes
 ## World repair geometry
 
 The repaired cottage facade, thresholds, timber connectors, and lantern ceiling reuse project materials credited above. Unity generated the navigation meshes and QA views from the project scenes.
+
+## Maritime interface typography
+
+- Cinzel by Natanael Gama and the Cinzel Project Authors, SIL Open Font License 1.1. [Upstream license](https://github.com/google/fonts/blob/main/ofl/cinzel/OFL.txt)
+- Inter by the Inter Project Authors, SIL Open Font License 1.1. [Upstream license](https://github.com/google/fonts/blob/main/ofl/inter/OFL.txt)
+- Cormorant Garamond by Christian Thalmann and the Cormorant Project Authors, SIL Open Font License 1.1. [Bundled license](Assets/_Project/Fonts/CormorantGaramond-OFL.txt)

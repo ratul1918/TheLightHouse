@@ -9,11 +9,13 @@ namespace TheLightHouse
         [SerializeField] DrownedManager drowned;
         [SerializeField] PlayerStamina stamina;
         [SerializeField] PlayerHealthState player;
-        FinalePhase phase;float phaseTime,extinguishedTime;bool active,requested;
-        void OnEnable(){GameEvents.GameStateChanged+=State;GameEvents.StoryBeatTriggered+=Beat;GameEvents.LampStateChanged+=OnLampState;GameEvents.LampPulse+=Pulse;GameEvents.PlayerRespawned+=Respawn;}
-        void OnDisable(){GameEvents.GameStateChanged-=State;GameEvents.StoryBeatTriggered-=Beat;GameEvents.LampStateChanged-=OnLampState;GameEvents.LampPulse-=Pulse;GameEvents.PlayerRespawned-=Respawn;}
-        void State(GameStateChangedEvent e){if(e.Current==GameState.Finale)Begin();}
-        void Begin(){active=true;requested=false;phase=FinalePhase.Flood;phaseTime=0;GameEvents.RaiseFinalePhaseChanged(new(phase,0));GameEvents.RaiseObjectiveChanged("Reach the courtyard and hold the light");}
+        FinalePhase phase;float phaseTime,extinguishedTime;bool active;
+        float crankApproachTime;
+        bool restored;
+        void OnEnable(){GameEvents.GameStateChanged+=State;GameEvents.StoryBeatTriggered+=Beat;GameEvents.LampStateChanged+=OnLampState;GameEvents.LampPulse+=Pulse;GameEvents.RoomEntered+=EnterRoom;GameEvents.StorySignal+=OnStorySignal;}
+        void OnDisable(){GameEvents.GameStateChanged-=State;GameEvents.StoryBeatTriggered-=Beat;GameEvents.LampStateChanged-=OnLampState;GameEvents.LampPulse-=Pulse;GameEvents.RoomEntered-=EnterRoom;GameEvents.StorySignal-=OnStorySignal;}
+        void State(GameStateChangedEvent e){if(e.Current==GameState.Finale&&!restored)Begin();}
+        void Begin(){active=true;phase=FinalePhase.Flood;phaseTime=0;GameEvents.RaiseFinalePhaseChanged(new(phase,0));GameEvents.RaiseObjectiveChanged("Reach the courtyard and hold the light");}
         void Beat(StoryBeatTriggeredEvent e)
         {
             if(e.Id=="A5-B01")SetPhase(FinalePhase.Hold);
@@ -21,24 +23,46 @@ namespace TheLightHouse
             if(e.Id=="A5-B03")SetPhase(FinalePhase.DawnCountdown);
             if(e.Id=="A5-B04")SetPhase(FinalePhase.Escape);
         }
-        void SetPhase(FinalePhase next){phase=next;phaseTime=0;requested=false;GameEvents.RaiseFinalePhaseChanged(new(phase,0));}
+        void SetPhase(FinalePhase next)
+        {
+            phase = next;
+            phaseTime = extinguishedTime = 0f;
+            crankApproachTime = next == FinalePhase.Hold && settings ? settings.crankApproachGrace : 0f;
+            GameEvents.RaiseFinalePhaseChanged(new(phase,0));
+        }
+        void OnStorySignal(string id)
+        {
+            if (phase == FinalePhase.Hold && id == "first-crank") crankApproachTime = 0f;
+        }
         void OnLampState(LampStateChangedEvent e){if(e.Current!=TheLightHouse.LampState.Extinguished)extinguishedTime=0;}
         void Pulse(){if(active&&stamina&&settings)stamina.Spend(settings.pulseStaminaCost,settings.extinguishedGrace);}
-        void Respawn(){if(!active)return;lamp?.SetCharge(settings.initialCharge);SetPhase(FinalePhase.Hold);}
+        void EnterRoom(RoomEnteredEvent room)
+        {
+            if (active && phase == FinalePhase.Flood && room.RoomId == "courtyard")
+                GameEvents.RaiseStorySignal("courtyard-floods");
+        }
+
+        internal void Restore(FinalePhase savedPhase)
+        {
+            restored = true;
+            active = true;
+            SetPhase(savedPhase);
+        }
         void Update()
         {
-            if(!active||!settings)return;phaseTime+=Time.deltaTime;
-            if(lamp&&lamp.CurrentState==TheLightHouse.LampState.Extinguished&&drowned&&drowned.FiguresAtDoor>=settings.figuresAtDoorForFailure)
+            if(!active||!settings||phase is FinalePhase.Flood or FinalePhase.Escape||!player||player.IsCaught)return;
+            crankApproachTime = Mathf.Max(0f, crankApproachTime - Time.deltaTime);
+            if(crankApproachTime<=0f&&lamp&&lamp.CurrentState==TheLightHouse.LampState.Extinguished&&drowned&&drowned.FiguresAtDoor>=settings.figuresAtDoorForFailure)
             {
                 extinguishedTime+=Time.deltaTime;if(extinguishedTime>=settings.extinguishedGrace){extinguishedTime=0;if(player)GameEvents.RaisePlayerSpotted(new("drowned-at-door",player.transform.position));GameEvents.RaiseCatchRequested();}
             }
-            if(phase==FinalePhase.Flood&&!requested&&phaseTime>=settings.floodDelay){requested=true;GameEvents.RaiseStorySignal("courtyard-floods");}
             if(phase==FinalePhase.Hold)
             {
+                if (lamp && lamp.CurrentState is LampState.CrankPowered or LampState.FuelLit)
+                    phaseTime += Time.deltaTime;
                 float progress=Mathf.Clamp01(phaseTime/settings.holdDuration);GameEvents.RaiseFinalePhaseChanged(new(phase,progress));
-                if(!requested&&progress>=1){requested=true;GameEvents.RaiseStorySignal("hold-light");}
+                if(progress>=1)GameEvents.RaiseStorySignal("hold-light");
             }
-            if(phase==FinalePhase.CraneIntervenes&&!requested&&phaseTime>=settings.interventionDelay){requested=true;GameEvents.RaiseStorySignal("crane-remembers");}
         }
     }
 }

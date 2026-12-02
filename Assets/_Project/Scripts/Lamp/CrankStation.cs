@@ -3,7 +3,7 @@ using UnityEngine;
 namespace TheLightHouse
 {
     [RequireComponent(typeof(NoiseEmitter))]
-    public sealed class CrankStation : MonoBehaviour, IInteractable
+    public sealed class CrankStation : MonoBehaviour, IInteractable, IDanielInteractionPose, IInteractionRelease
     {
         [SerializeField] private string prompt = "Crank lamp (hold)";
         [SerializeField] private LampController lamp;
@@ -25,14 +25,45 @@ namespace TheLightHouse
         [SerializeField, Range(0f, 1f)] float chainGain = .4f;
         private float speed;
         private float recoveryUntil;
+        [SerializeField] bool rhythmEnabled;
+        [SerializeField] bool emergencyOnly;
+        [SerializeField, Min(.2f)] float beatSeconds = .85f;
+        [SerializeField, Min(.05f)] float timingWindow = .20f;
+        [SerializeField, Min(.05f)] float accessibleWindow = .35f;
+        [SerializeField, Min(.08f)] float holdDelay = .27f;
+        bool pressing;
+        float pressStartedAt;
+        float lastStroke = float.NegativeInfinity;
+        float visualMomentum;
+        float strokeAnglePending;
+        internal bool RecentStroke => rhythmEnabled && Time.time - lastStroke < .18f;
+        float feedbackUntil;
+        string rhythmFeedback;
         public float Speed=>speed;
+        internal bool CanUse => lamp && (!emergencyOnly || lamp.ChargeMode);
+        public float PresentationAngle { get; private set; }
+        [SerializeField] Transform rightGrip, leftGrip;
+        [SerializeField] Vector3 braceOffset = new(-.14f, .07f, .008f);
+        GameplayPropVisual crankVisual;
+        Transform brace;
+        Transform crankPivot;
+        internal Transform LeftGrip => brace ? brace : leftGrip;
+        internal Transform RightGrip => rightGrip;
+        internal Vector3 GripFacing => crankVisual ? crankVisual.CrankFacing(rightGrip) : transform.forward;
+        internal Transform CrankPivot => crankPivot;
+        internal bool PresentsTo(Vector3 viewpoint) => !crankVisual || Vector3.Dot(viewpoint - rightGrip.position, GripFacing) > 0f;
         private void Update()
         {
             if (!lamp) return;
-            UpdateCrankAudio(lamp.ChargeMode ? speed : isCranking ? 1f : 0f, lamp.Charge);
+            visualMomentum = Mathf.MoveTowards(visualMomentum, 0, Time.deltaTime * 3f);
+            UpdateCrankAudio(lamp.ChargeMode ? Mathf.Max(speed, visualMomentum) : isCranking ? 1f : 0f, lamp.Charge);
             if(!lamp.ChargeMode||!stormSettings)return;
             if(!isCranking)speed=Mathf.MoveTowards(speed,0,stormSettings.crankDeceleration*Time.deltaTime);
-            if(handle)handle.Rotate(Vector3.forward,speed*stormSettings.handleDegreesPerSecond*Time.deltaTime);
+            float strokeAngle = Mathf.Min(strokeAnglePending, 1250f * Time.deltaTime);
+            strokeAnglePending -= strokeAngle;
+            float turn = speed * stormSettings.handleDegreesPerSecond * Time.deltaTime + strokeAngle;
+            PresentationAngle = Mathf.Repeat(PresentationAngle + turn, 360f);
+            if (handle) handle.Rotate(Vector3.forward, turn);
             if(isCranking)lamp.AddCharge(speed*stormSettings.chargeGain*Time.deltaTime);
             if(speed>0&&Time.time>=nextNoiseTime)
             {
@@ -41,9 +72,11 @@ namespace TheLightHouse
                 if (speed > 0.25f && stamina && stamina.Normalized <= strainThreshold && Time.time >= nextEffortAudioTime && effortClip)
                 {
                     nextEffortAudioTime = Time.time + effortClip.length + 0.6f;
-                    if (audioSource)
-                        audioSource.PlayOneShot(effortClip, 0.75f);
-                    GameEvents.RequestDialogue(new DialogueLine("Daniel", "(strained physical exertion grunt)"));
+                    GameEvents.RequestDialogue(new DialogueLine("Daniel", "(strained physical exertion grunt)")
+                    {
+                        clip = effortClip,
+                        voiceEmitter = audioSource
+                    });
                 }
             }
         }
@@ -58,11 +91,29 @@ namespace TheLightHouse
                 velocity * chainGain * Mathf.Lerp(.65f, 1f, charge), pitch * .9f);
         }
 
-        public string Prompt => prompt;
+        public string Prompt => emergencyOnly && lamp && !lamp.ChargeMode
+            ? "Emergency crank · generator still live" : rhythmEnabled && lamp && lamp.ChargeMode
+            ? Time.time < feedbackUntil ? rhythmFeedback : "Tap steadily about once a second · hold for assisted crank"
+            : prompt;
+        DanielCue IDanielInteractionPose.ViewmodelCue => DanielCue.HandCrank;
+        Transform IDanielInteractionPose.ViewmodelAnchor => LeftGrip ? LeftGrip : handle;
         public bool RequiresHold => true;
 
         private void Awake()
         {
+            if (rightGrip && rightGrip.GetComponentInParent<GameplayPropVisual>() is { } visual)
+            {
+                crankVisual = visual;
+                crankPivot = visual.Anchor("CrankShaft");
+                if (crankPivot)
+                {
+                    Vector3 front = GripFacing;
+                    brace = new GameObject("Dynamo casing brace").transform;
+                    brace.SetParent(visual.transform, false);
+                    brace.position = crankPivot.position + Vector3.Cross(front, Vector3.up).normalized * braceOffset.x
+                        + Vector3.up * braceOffset.y + front * braceOffset.z;
+                }
+            }
             if (!noiseEmitter)
                 noiseEmitter = GetComponent<NoiseEmitter>();
             if (!audioSource && !TryGetComponent(out audioSource))
@@ -84,12 +135,21 @@ namespace TheLightHouse
 
         public void Interact()
         {
-            if (lamp == null)
+            if (!CanUse)
             {
                 return;
             }
             if(lamp.ChargeMode&&stormSettings)
             {
+                if (rhythmEnabled)
+                {
+                    if (!pressing)
+                    {
+                        pressing = true;
+                        pressStartedAt = Time.time;
+                    }
+                    if (Time.time - pressStartedAt < holdDelay) return;
+                }
                 if(!isCranking)GameEvents.RaiseCrankActiveChanged(true);
                 isCranking=true;
                 if(stamina&&stamina.Current<=0)recoveryUntil=Time.time+stormSettings.exhaustionRecovery;
@@ -116,8 +176,42 @@ namespace TheLightHouse
             }
         }
 
+        public void ReleaseInteract()
+        {
+            if (!rhythmEnabled || !pressing || isCranking || !lamp || !lamp.ChargeMode || !stormSettings) return;
+            float interval = Time.time - lastStroke;
+            lastStroke = Time.time;
+            bool rushed = interval < beatSeconds * .60f;
+            var settings = GameSettingsManager.Instance;
+            float tolerance = settings && (settings.CurrentOptions.reducedStorm || settings.CurrentOptions.motionSicknessReduction)
+                ? accessibleWindow : timingWindow;
+            bool steady = Mathf.Abs(interval - beatSeconds) <= tolerance;
+            float efficiency = steady ? 1.17f : rushed ? .20f : .63f;
+            if (stamina && (stamina.Current <= .01f || Time.time < recoveryUntil))
+            {
+                if (Time.time >= recoveryUntil) recoveryUntil = Time.time + stormSettings.exhaustionRecovery;
+                efficiency *= .4f;
+            }
+            else if (stamina)
+                stamina.Spend(stormSettings.staminaDrain * beatSeconds * (rushed ? 1.35f : .66f),
+                    stormSettings.exhaustionRecovery);
+            lamp.AddCharge(stormSettings.chargeGain * beatSeconds * efficiency);
+            strokeAnglePending += stormSettings.handleDegreesPerSecond * beatSeconds * efficiency;
+            visualMomentum = Mathf.Clamp01(efficiency);
+            if (Time.time >= nextNoiseTime)
+            {
+                noiseEmitter.Emit(stormSettings.crankMaxNoise * (rushed ? 1.4f : steady ? .75f : .95f));
+                nextNoiseTime = Time.time + stormSettings.noiseInterval * (rushed ? .52f : .85f);
+            }
+            GameEvents.RaiseAudioCue(new("device.dial", transform.position, rushed ? .85f : .52f));
+            GameEvents.RaiseStorySignal("first-crank");
+            rhythmFeedback = steady ? "Steady · keep the rhythm" : rushed ? "Too fast · ease the crank" : "Crank turns · tap steadily";
+            feedbackUntil = Time.time + .7f;
+        }
+
         public void StopInteract()
         {
+            pressing = false;
             if (!isCranking)
             {
                 return;

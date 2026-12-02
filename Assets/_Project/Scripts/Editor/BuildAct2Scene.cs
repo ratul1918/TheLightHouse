@@ -37,6 +37,7 @@ namespace TheLightHouse.Editor
             Set(lamp.GetComponent<LanternInteract>(),"fuelObjective","Find more fuel in the storeroom");
             var stalker=GameObject.Find("Stalker");
             if(!stalker)foreach(var root in scene.GetRootGameObjects())if(root.name=="Stalker"){stalker=root;break;}
+            ThomasCraneBinding.Apply(stalker);
             var ai=stalker.GetComponent<StalkerAI>();
             Set(ai,"actTwo",true);Set(ai,"player",health);
             stalker.AddComponent<CraneHerding>();
@@ -114,6 +115,7 @@ namespace TheLightHouse.Editor
                 root.transform.position=position;
                 var body=GameObject.CreatePrimitive(PrimitiveType.Capsule);body.name="Pale placeholder";body.transform.SetParent(root.transform,false);body.transform.localPosition=Vector3.up;
                 figures[i]=root.AddComponent<DrownedFigure>();Set(figures[i],"figureId","shallows-"+i);
+                ShallowsAssets.Bind(figures[i]);
                 var serialized=new SerializedObject(figures[i]);var path=serialized.FindProperty("path");path.arraySize=FigurePathPoints;
                 Vector3[] figurePath={position,new(14+i,0,-7+i*.6f),new(11+i*.5f,0,-11-i*.5f),new(6+i*.7f,0,-11-i*.5f),new(i*.5f,0,-11)};
                 for(int j=0;j<figurePath.Length;j++)path.GetArrayElementAtIndex(j).vector3Value=figurePath[j];
@@ -141,6 +143,7 @@ namespace TheLightHouse.Editor
             var director=Object.FindAnyObjectByType<StoryDirector>();SetArray(director,"beats",beats);Set(director,"allowPendingActTwoSignals",true);
             stalker.SetActive(false);
             LighthouseLayoutBuilder.BuildSharedLayout("Act2");
+            if (scenePath == ScenePath) WorldRoomsBuilder.PlaceActTwoFootprints();
             EditorSceneManager.SaveScene(scene,scenePath);AssetDatabase.SaveAssets();
             Debug.Log("Act 2 saved at Night. Bake Navigation/NavMeshSurface, then Play. Crane spawns after A2-B03.");
         }

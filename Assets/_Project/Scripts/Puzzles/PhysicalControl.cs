@@ -1,0 +1,32 @@
+using UnityEngine;
+
+namespace TheLightHouse
+{
+    public interface IPhysicalControls
+    {
+        string Describe(int control);
+        void Operate(int control);
+        DanielCue Pose(int control);
+    }
+
+    public sealed class PhysicalControl : MonoBehaviour, IInteractable, IDanielInteractionPose
+    {
+        [SerializeField] MonoBehaviour owner;
+        [SerializeField] int control;
+        [SerializeField] Transform grip;
+
+        IPhysicalControls Target => owner && owner.isActiveAndEnabled ? owner as IPhysicalControls : null;
+        internal bool IsFuseControl => Target is FusePanel;
+        public string Prompt => Target?.Describe(control);
+        public bool RequiresHold => false;
+        public void Interact() => Target?.Operate(control);
+        public void StopInteract() { }
+        DanielCue IDanielInteractionPose.ViewmodelCue => Target?.Pose(control) ?? DanielCue.Reach;
+        Transform IDanielInteractionPose.ViewmodelAnchor => grip ? grip : transform;
+    }
+
+    public interface IInteractionRelease
+    {
+        void ReleaseInteract();
+    }
+}

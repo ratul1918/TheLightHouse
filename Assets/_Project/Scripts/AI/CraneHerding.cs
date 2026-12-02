@@ -10,6 +10,7 @@ namespace TheLightHouse
         void OnEnable()=>GameEvents.StoryBeatTriggered+=Beat;
         void OnDisable()=>GameEvents.StoryBeatTriggered-=Beat;
         void Beat(StoryBeatTriggeredEvent e){if(e.Id=="A4-B05")postReveal=true;}
+        internal void RestoreReveal() => postReveal = true;
         public Vector3 Bias(Vector3 destination)
         {
             // Intentional foreshadowing: Crane subtly favours the boat shed, protecting his son (Act 4).

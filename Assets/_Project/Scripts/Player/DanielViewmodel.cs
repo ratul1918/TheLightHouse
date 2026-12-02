@@ -1,0 +1,543 @@
+using UnityEngine;
+
+namespace TheLightHouse
+{
+    public enum DanielCue
+    {
+        Locomotion, Crouch, Jump, Land, Reach, Pickup, DoorOpen, ButtonPress, SwitchToggle,
+        ItemInspect, Hide, HoldBreath, FlashlightEquip, FlashlightUnequip, AxeEquip, AxeIdle,
+        AxeLightAttack, AxeHeavyAttack, AxeBlock, AxeShove, AxeUnequip, FuelPour,
+        GeneratorRepair, HandCrank, RadioTune, JournalInspect, TapeRecorderInteract,
+        FuseInsert, FuseRemove, PadlockTurn, KeyInsert, KeyTurn
+    }
+
+    public interface IDanielInteractionPose
+    {
+        DanielCue ViewmodelCue { get; }
+        Transform ViewmodelAnchor { get; }
+    }
+
+    [DefaultExecutionOrder(140)]
+    [DisallowMultipleComponent]
+    public sealed class DanielViewmodel : MonoBehaviour
+    {
+        [SerializeField] private Animator animator;
+        [SerializeField] private SkinnedMeshRenderer skin;
+        [SerializeField] private Transform leftForearm, rightForearm;
+        [SerializeField] private Transform leftHand, rightHand;
+        [SerializeField] private Transform leftPalmGuide, rightPalmGuide;
+        [SerializeField] private Transform[] leftDigits, rightDigits;
+        [SerializeField] private Transform leftSocket, rightSocket, twoHandGripTarget, interactionTarget;
+        [SerializeField, Range(0f, 1f)] private float wallConcealment = .58f;
+        [SerializeField, Min(0f)] private float gripTravel = .10f;
+        [SerializeField, Min(0f)] private float forearmTravel = .38f;
+        [SerializeField, Min(0f)] private float dynamoForearmTravel = .48f;
+        [SerializeField, Range(0f, 45f)] private float sleeveReachDegrees = 16f;
+        [SerializeField, Range(0f, 45f)] private float dynamoSleeveReachDegrees = 34f;
+        [SerializeField, Min(.1f)] private float maximumSleeveSpan = .49f;
+        [SerializeField, Min(.1f)] private float dynamoSleeveSpan = .64f;
+        [SerializeField, Range(0f, 1f)] private float torchCurl = .56f;
+        [SerializeField, Range(0f, 1f)] private float toolCurl = .64f;
+        [SerializeField, Range(0f, 1f)] private float smallGripCurl = .54f;
+        [SerializeField, Min(0f)] private float pickupReturnSeconds = .12f;
+        [SerializeField, Min(0f)] private float swayStrength = .0018f;
+        [SerializeField, Min(0f)] private float poseResponse = 13f;
+
+        private static readonly int Gait = Animator.StringToHash("Gait");
+        private static readonly int TorchLocomotion = Animator.StringToHash("Base Layer.Flashlight");
+        private static readonly int[] States = BuildStates();
+
+        private FirstPersonController player;
+        private PlayerHealthState health;
+        private AxeCombat axe;
+        private Transform crankRightGrip, axeSupportGrip, heldEquipmentSupport;
+        private CrankStation activeCrank;
+        private Transform heldSupportContact;
+        private float heldSupportBlend;
+        private Transform view;
+        private Camera poseCamera;
+        private Transform authoredAnchor;
+        private Transform contactSurface;
+        private Vector3 contactPoint;
+        private RadioSignalTracker tunedRadio;
+        private Quaternion lastCameraRotation;
+        private Vector2 sway;
+        private Hand left;
+        private Hand right;
+        private float draw;
+        private float wall;
+        private float remaining;
+        private float actionDuration;
+        private float reach;
+        private float pickupStarted;
+        private float pickupDuration;
+        private float pickupProgress;
+        private Vector3 pickupTargetInView;
+        private Grip pickupGrip;
+        private float previousDraw;
+        private Vector3 heldGripPoint;
+        private float heldGripBlend;
+        private bool grounded;
+        private bool reading;
+        private bool held;
+        private bool visible;
+        private bool axeWasEquipped;
+        private int currentState;
+        private DanielCue cue;
+
+        public Transform RightHandSocket => rightSocket;
+        public Transform LeftHandSocket => leftSocket;
+        public Transform TwoHandGripTarget => twoHandGripTarget;
+        public Transform InteractionTarget => interactionTarget;
+        public bool IsReady => animator && animator.runtimeAnimatorController && animator.avatar &&
+            animator.avatar.isValid && skin && skin.sharedMesh && leftHand && rightHand && rightSocket;
+        internal bool TorchVisible => visible && !heldEquipmentSupport && !AxeEquipped && draw > .02f;
+        internal bool UsesBothHands => heldEquipmentSupport != null || held && cue == DanielCue.HandCrank;
+        private bool AxeEquipped => axe && axe.isActiveAndEnabled && axe.IsEquipped;
+
+        private void Awake()
+        {
+            player = GetComponentInParent<FirstPersonController>();
+            if (!player || !IsReady)
+            {
+                if (skin) skin.enabled = false;
+                enabled = false;
+                return;
+            }
+            poseCamera = GetComponentInParent<Camera>();
+            view = poseCamera.transform;
+            health = player.GetComponent<PlayerHealthState>();
+            left = new Hand(view, leftForearm, leftHand, leftPalmGuide, leftDigits);
+            right = new Hand(view, rightForearm, rightHand, rightPalmGuide, rightDigits);
+            lastCameraRotation = view.rotation;
+        }
+
+        private void OnEnable()
+        {
+            GameEvents.ViewmodelInteractionChanged += Interaction;
+            GameEvents.ReadingStateChanged += Reading;
+            GameEvents.FlashlightToggled += LightSwitch;
+            GameEvents.PlayerRespawned += ResetVisual;
+        }
+
+        private void OnDisable()
+        {
+            GameEvents.ViewmodelInteractionChanged -= Interaction;
+            GameEvents.ReadingStateChanged -= Reading;
+            GameEvents.FlashlightToggled -= LightSwitch;
+            GameEvents.PlayerRespawned -= ResetVisual;
+            if (skin) skin.enabled = false;
+        }
+
+        internal void TorchPose(float amount, float obstruction)
+        {
+            draw = amount;
+            wall = obstruction;
+        }
+
+        public void AttachProp(Transform prop, Transform grip, bool leftHandGrip, Quaternion rotation)
+        {
+            var socket = leftHandGrip ? leftSocket : rightSocket;
+            if (!prop || !socket || !skin) return;
+            prop.SetParent(socket, false);
+            AlignProp(prop, grip, rotation);
+            foreach (var renderer in prop.GetComponentsInChildren<Renderer>(true))
+            {
+                renderer.gameObject.layer = skin.gameObject.layer;
+                renderer.renderingLayerMask = skin.renderingLayerMask;
+                renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            }
+        }
+
+        internal static void AlignProp(Transform prop, Transform grip, Quaternion rotation)
+        {
+            prop.SetLocalPositionAndRotation(Vector3.zero, rotation);
+            if (grip) prop.position += prop.parent.position - grip.position;
+        }
+
+        internal void BeginEquipmentPose(Transform support)
+        {
+            player.FpvHands?.HolsterForHands();
+            heldEquipmentSupport = support;
+            heldSupportContact = null;
+            heldSupportBlend = 0f;
+        }
+
+        internal void AimEquipmentSupport(Transform contact, float weight)
+        {
+            heldSupportContact = contact;
+            heldSupportBlend = weight;
+        }
+
+        internal void AimHeldGrip(Vector3 point, float weight)
+        {
+            heldGripPoint = point;
+            heldGripBlend = weight;
+        }
+
+        internal void EndEquipmentPose(Transform support)
+        {
+            if (heldEquipmentSupport != support) return;
+            heldEquipmentSupport = null;
+            heldSupportContact = null;
+            heldSupportBlend = 0f;
+            heldGripBlend = 0f;
+        }
+
+        internal void BindAxe(AxeCombat owner, Transform supportGrip = null)
+        {
+            axe = owner;
+            axeSupportGrip = supportGrip;
+        }
+
+        internal void AxePose(DanielCue action, float duration)
+        {
+            if (AxeEquipped && visible) Play(action, duration);
+        }
+
+        internal void CancelAxeBlock()
+        {
+            if (cue == DanielCue.AxeBlock) Cancel();
+        }
+
+        private void ResetVisual()
+        {
+            Cancel();
+            heldEquipmentSupport = null;
+            heldSupportContact = null;
+            heldSupportBlend = 0f;
+            heldGripBlend = 0f;
+            tunedRadio = null;
+            reading = false;
+            grounded = player && player.Grounded;
+            if (view) lastCameraRotation = view.rotation;
+            sway = Vector2.zero;
+            currentState = 0;
+        }
+
+        private void LightSwitch(bool on)
+        {
+            if (visible && !AxeEquipped && draw > .98f && remaining <= 0f) Play(DanielCue.SwitchToggle,.22f);
+        }
+
+        private void Reading(ReadingStateChangedEvent change)
+        {
+            reading = change.IsReading;
+            if (reading) Cancel();
+        }
+
+        private void Interaction(Interactor source, IInteractable target, bool started)
+        {
+            if (!source || !source.transform.IsChildOf(player.transform)) return;
+            if (!started)
+            {
+                if (held && target is CrankStation crank && crank.RecentStroke)
+                {
+                    held = false;
+                    Play(DanielCue.HandCrank, .20f);
+                }
+                else if (held && cue == DanielCue.Pickup)
+                {
+                    held = false;
+                    Play(DanielCue.Pickup, pickupReturnSeconds);
+                }
+                else if (held) Cancel();
+                return;
+            }
+
+            var authored = target as IDanielInteractionPose;
+            authoredAnchor = authored?.ViewmodelAnchor;
+            (contactSurface, contactPoint) = source.Contact;
+            if (target is LogbookPickup page)
+            {
+                contactSurface = page.transform;
+                contactPoint = Vector3.up * .5f;
+            }
+            tunedRadio = target as RadioSignalTracker;
+            var station = target as CrankStation;
+            if (station && !station.CanUse) return;
+            if (target is LockedRoomDoor lockable && lockable.IsLocked && !lockable.CanStartKeyTurn) return;
+            crankRightGrip = station ? station.RightGrip : null;
+            activeCrank = station;
+            var action = authored?.ViewmodelCue ?? (target switch
+            {
+                Door => DanielCue.DoorOpen,
+                HidingSpot => DanielCue.Hide,
+                IWorldPickup => DanielCue.Pickup,
+                CrankStation => DanielCue.HandCrank,
+                Generator => DanielCue.GeneratorRepair,
+                LanternInteract => DanielCue.FuelPour,
+                Radio => DanielCue.RadioTune,
+                RadioSignalTracker => DanielCue.RadioTune,
+                ReelToReelRecording => DanielCue.TapeRecorderInteract,
+                LogbookPickup or Ledger => DanielCue.JournalInspect,
+                WetFootprints => DanielCue.ItemInspect,
+                _ => DanielCue.Reach
+            });
+            held = target.RequiresHold || target is IReachInteraction;
+            if (action == DanielCue.Pickup && target is IReachInteraction)
+            {
+                pickupStarted = Time.time;
+                pickupDuration = source.ReachDuration;
+                pickupProgress = 0f;
+                pickupGrip = target is KeyItem ? Grip.Pinch : Grip.Palm;
+            }
+            Play(action, held ? float.PositiveInfinity : .42f);
+        }
+
+        private void Play(DanielCue action, float duration)
+        {
+            cue = action;
+            remaining = duration;
+            actionDuration = duration;
+        }
+
+        private void Cancel()
+        {
+            held = false;
+            authoredAnchor = null;
+            crankRightGrip = null;
+            activeCrank = null;
+            remaining = 0f;
+        }
+
+        private void LateUpdate()
+        {
+            if (!player || !IsReady) return;
+            float dt = Time.deltaTime;
+            var options = GameSettingsManager.Instance ? GameSettingsManager.Instance.CurrentOptions : null;
+            bool accessible = options != null && (options.motionSicknessReduction || options.disableBobAndFov || !options.cameraBob);
+            bool hasAxe = AxeEquipped;
+            bool canPresent = !reading && !player.IsHidden && !player.InteractionBlocked && !(health && health.IsCaught);
+            if (!canPresent) Cancel();
+            if (canPresent && !held && hasAxe != axeWasEquipped)
+                Play(hasAxe ? DanielCue.AxeEquip : DanielCue.AxeUnequip, .32f);
+            if (canPresent && !hasAxe && previousDraw >= .99f && draw < .99f && remaining <= 0f)
+                Play(DanielCue.FlashlightUnequip, .45f);
+            if (canPresent && !hasAxe && previousDraw <= .01f && draw > .01f && remaining <= 0f)
+                Play(DanielCue.FlashlightEquip, .45f);
+            previousDraw = draw;
+            axeWasEquipped = hasAxe;
+
+            remaining -= dt;
+            if (canPresent && tunedRadio && tunedRadio.IsTuning && remaining < .10f)
+                Play(DanielCue.RadioTune, .20f);
+            bool touching = remaining > 0f && IsContactCue(cue) && (!activeCrank || activeCrank.PresentsTo(view.position));
+            bool carry = heldEquipmentSupport;
+            bool equipped = hasAxe || draw > .02f;
+            bool equipping = remaining > 0f && cue is DanielCue.FlashlightEquip or DanielCue.FlashlightUnequip or DanielCue.AxeEquip or DanielCue.AxeUnequip;
+            visible = canPresent && (touching || carry || ((equipped || equipping) && wall < wallConcealment));
+            skin.enabled = visible;
+            if (rightSocket.gameObject.activeSelf != visible) rightSocket.gameObject.SetActive(visible);
+            if (leftSocket.gameObject.activeSelf != visible) leftSocket.gameObject.SetActive(visible);
+
+            if (!accessible && visible && remaining <= 0f)
+            {
+                if (grounded && !player.Grounded && player.VerticalSpeed > 0f) Play(DanielCue.Jump, .24f);
+                if (!grounded && player.Grounded) Play(DanielCue.Land, .25f);
+            }
+            grounded = player.Grounded;
+
+            var stance = hasAxe ? DanielCue.AxeIdle : player.IsCrouching ? DanielCue.Crouch : DanielCue.Locomotion;
+            int desired = remaining > 0f ? States[(int)cue] : draw > .98f && !hasAxe && stance == DanielCue.Locomotion
+                ? TorchLocomotion : States[(int)stance];
+            if (desired != currentState)
+            {
+                animator.CrossFadeInFixedTime(desired, .09f);
+                currentState = desired;
+            }
+            float gait = player.IsSprinting ? 2f : Mathf.Clamp01(player.Speed / player.Settings.walkSpeed);
+            animator.SetFloat(Gait, accessible ? 0f : gait, .10f, dt);
+
+            var angle = (Quaternion.Inverse(lastCameraRotation) * view.rotation).eulerAngles;
+            lastCameraRotation = view.rotation;
+            float blend = 1f - Mathf.Exp(-poseResponse * dt);
+            var delta = new Vector2(Mathf.DeltaAngle(0f, angle.y), Mathf.DeltaAngle(0f, angle.x));
+            sway = Vector2.Lerp(sway, accessible ? Vector2.zero : Vector2.ClampMagnitude(delta, 8f), blend);
+            bool pickingUp = touching && cue == DanielCue.Pickup;
+            reach = Mathf.Lerp(reach, touching && !pickingUp ? 1f : 0f, blend);
+            float breath = accessible ? 0f : Mathf.Sin(Time.time * 2.5f) *
+                Mathf.Lerp(.001f,.003f,1f-player.Stamina.Normalized);
+            transform.localPosition = new Vector3(-sway.x*swayStrength,
+                breath-sway.y*swayStrength-(touching ? 0f : wall*.12f), touching ? 0f : -wall*.12f);
+            bool twoHandCrank = touching && cue == DanielCue.HandCrank && crankRightGrip;
+            float extension = twoHandCrank ? dynamoForearmTravel : forearmTravel;
+            float sleeveTurn = twoHandCrank ? dynamoSleeveReachDegrees : sleeveReachDegrees;
+            float sleeveSpan = twoHandCrank ? dynamoSleeveSpan : maximumSleeveSpan;
+            right.Pose(hasAxe || twoHandCrank || carry ? toolCurl : Mathf.Lerp(.05f,torchCurl,draw),
+                twoHandCrank ? crankRightGrip.position : heldGripPoint,
+                twoHandCrank ? reach : carry ? heldGripBlend : 0f, gripTravel, extension, sleeveTurn, Grip.Palm);
+            bool rightVisible = equipped || twoHandCrank || carry || remaining > 0f && !touching;
+            if (!rightVisible) right.Lower(view.up);
+            else if (twoHandCrank || carry) right.LowerSleeveEdge(poseCamera, sleeveSpan);
+            UpdateRightSocket(hasAxe);
+            bool supportAxe = hasAxe && !touching;
+            var aim = carry ? heldEquipmentSupport : supportAxe ? (axeSupportGrip ? axeSupportGrip : twoHandGripTarget) : authoredAnchor;
+            Vector3 contact = contactSurface ? contactSurface.TransformPoint(contactPoint) : left.GripPoint;
+            Vector3 leftTarget = aim ? aim.position : contact;
+            if (carry && heldSupportContact)
+                leftTarget = Vector3.Lerp(leftTarget, heldSupportContact.position, heldSupportBlend);
+            Grip leftGrip = supportAxe || twoHandCrank || carry && heldSupportBlend < .5f ? Grip.Palm :
+                carry || cue is DanielCue.FuseInsert or DanielCue.FuseRemove or DanielCue.PadlockTurn or DanielCue.RadioTune or DanielCue.KeyTurn
+                    ? Grip.Pinch : cue is DanielCue.ButtonPress or DanielCue.SwitchToggle or DanielCue.TapeRecorderInteract or DanielCue.JournalInspect
+                        ? Grip.Index : Grip.Palm;
+            float curl = supportAxe || twoHandCrank || carry && leftGrip == Grip.Palm ? toolCurl :
+                leftGrip == Grip.Pinch ? smallGripCurl : .23f;
+            float leftReach = supportAxe || carry ? 1f : reach;
+            if (pickingUp && !carry)
+            {
+                if (held)
+                {
+                    pickupProgress = pickupDuration > 0f ? (Time.time - pickupStarted) / pickupDuration : 1f;
+                    pickupTargetInView = view.InverseTransformPoint(leftTarget);
+                }
+                float recovery = held ? 1f : Mathf.SmoothStep(0f, 1f, remaining / actionDuration);
+                leftReach = Mathf.SmoothStep(0f, 1f, pickupProgress / .65f) * recovery;
+                float closure = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(.35f, .80f, pickupProgress));
+                leftTarget = view.TransformPoint(pickupTargetInView);
+                leftGrip = pickupGrip;
+                curl = Mathf.Lerp(curl, leftGrip == Grip.Pinch ? smallGripCurl : toolCurl, closure * recovery);
+            }
+            left.Pose(curl, leftTarget, leftReach, gripTravel, extension, sleeveTurn, leftGrip);
+            if (!touching && !carry && !hasAxe) left.Lower(view.up);
+            else
+            {
+                if (pickingUp && !carry) left.Lower(view.up, Mathf.SmoothStep(1f, 0f, leftReach / .7f));
+                left.LowerSleeveEdge(poseCamera, sleeveSpan);
+            }
+            leftSocket.SetPositionAndRotation(left.Contact(leftGrip), leftHand.rotation);
+        }
+
+        private static bool IsContactCue(DanielCue action) =>
+            action is >= DanielCue.Reach and <= DanielCue.ItemInspect or >= DanielCue.FuelPour;
+
+        private void UpdateRightSocket(bool hasAxe)
+        {
+            Vector3 swing = Vector3.zero;
+            if (hasAxe && remaining > 0f)
+            {
+                float arc = float.IsPositiveInfinity(actionDuration) ? 1f :
+                    Mathf.Sin(Mathf.PI*Mathf.Clamp01(1f-remaining/Mathf.Max(.01f,actionDuration)));
+                swing = cue switch
+                {
+                    DanielCue.AxeLightAttack => new Vector3(22f,-47f,26f)*arc,
+                    DanielCue.AxeHeavyAttack => new Vector3(-40f,-57f,54f)*arc,
+                    DanielCue.AxeBlock => new Vector3(-18f,-16f,31f)*arc,
+                    DanielCue.AxeShove => new Vector3(12f,-16f,7f)*arc,
+                    _ => Vector3.zero
+                };
+            }
+            if (swing != Vector3.zero) right.Twist(Quaternion.Euler(swing));
+            rightSocket.SetPositionAndRotation(right.GripPoint, right.GripFrame);
+            if (hasAxe) twoHandGripTarget.SetPositionAndRotation(
+                rightSocket.TransformPoint(new Vector3(-.075f,-.11f,.025f)),rightSocket.rotation);
+        }
+
+        private static int[] BuildStates()
+        {
+            var names = System.Enum.GetNames(typeof(DanielCue));
+            var hashes = new int[names.Length];
+            for (int i = 0; i < names.Length; i++) hashes[i] = Animator.StringToHash("Base Layer." + names[i]);
+            return hashes;
+        }
+
+        private enum Grip { Palm, Pinch, Index }
+
+        private sealed class Hand
+        {
+            private readonly Transform forearm;
+            private readonly Transform hand;
+            private readonly Transform guide;
+            private readonly Transform[] digits;
+            private readonly Quaternion[] rest;
+            private readonly Vector3[] axis;
+            private readonly Quaternion armRest;
+            private readonly Vector3 armPosition;
+            private readonly Quaternion handRest;
+            private readonly Quaternion sleeveRotation;
+            private readonly Vector3 sleeveRest;
+            private readonly Quaternion restInView;
+
+            internal Hand(Transform camera, Transform forearm, Transform hand, Transform guide, Transform[] digits)
+            {
+                this.forearm = forearm;
+                this.hand = hand;
+                this.guide = guide;
+                this.digits = digits;
+                armRest = forearm.localRotation;
+                armPosition = forearm.localPosition;
+                handRest = hand.localRotation;
+                sleeveRotation = forearm.parent.localRotation;
+                sleeveRest = forearm.parent.localPosition;
+                restInView = Quaternion.Inverse(camera.rotation) * hand.rotation;
+                rest = new Quaternion[digits.Length];
+                axis = new Vector3[digits.Length];
+                Vector3 palmNormal = guide.position-hand.position;
+                for (int i = 0; i < digits.Length; i++)
+                {
+                    var joint = digits[i];
+                    Vector3 direction = i%3 < 2 ? digits[i+1].position-joint.position : joint.position-joint.parent.position;
+                    rest[i] = joint.localRotation;
+                    axis[i] = joint.InverseTransformDirection(Vector3.Cross(direction, palmNormal).normalized);
+                }
+            }
+
+            internal Vector3 GripPoint => Vector3.Lerp(hand.position,guide.position,.72f);
+            internal Quaternion GripFrame => hand.rotation * Quaternion.Inverse(restInView);
+            internal void Twist(Quaternion rotation) => hand.rotation = GripFrame * rotation * restInView;
+            internal void Lower(Vector3 up, float weight = 1f) => forearm.parent.position -= .70f * weight * up;
+
+            internal void LowerSleeveEdge(Camera camera, float maximumSpan)
+            {
+                var sleeve = forearm.parent;
+                Vector3 edge = camera.WorldToViewportPoint(sleeve.position);
+                Vector3 forearmPosition = forearm.position;
+                Quaternion forearmRotation = forearm.rotation;
+                Vector3 rear = sleeve.position;
+                if (edge.z > camera.nearClipPlane && edge.y > -.18f)
+                {
+                    float depth = Mathf.Max(camera.nearClipPlane + .035f, edge.z - .07f);
+                    rear = camera.ViewportToWorldPoint(new Vector3(edge.x, -.18f, depth));
+                }
+                sleeve.position = forearmPosition + Vector3.ClampMagnitude(rear - forearmPosition, maximumSpan);
+                forearm.SetPositionAndRotation(forearmPosition, forearmRotation);
+            }
+
+            internal Vector3 Contact(Grip grip) => grip switch
+            {
+                Grip.Index => FingerTip(5),
+                Grip.Pinch => (FingerTip(2) + FingerTip(5)) * .5f,
+                _ => GripPoint
+            };
+
+            private Vector3 FingerTip(int joint) => Vector3.LerpUnclamped(digits[joint - 1].position, digits[joint].position, 1.55f);
+
+            internal void Pose(float curl, Vector3 target, float reach, float travel, float extension, float sleeveReach, Grip grip)
+            {
+                var sleeve = forearm.parent;
+                sleeve.SetLocalPositionAndRotation(sleeveRest, sleeveRotation);
+                forearm.SetLocalPositionAndRotation(armPosition, armRest);
+                hand.localRotation = handRest;
+                for (int i = 0; i < digits.Length; i++)
+                {
+                    float bend = grip == Grip.Index && i is >= 3 and <= 5 ? .05f : curl;
+                    digits[i].localRotation = rest[i] * Quaternion.AngleAxis((i < 3 ? 24f : 52f)*bend,axis[i]);
+                }
+                if (reach > .001f)
+                {
+                    Vector3 contact = Contact(grip);
+                    Vector3 destination = Vector3.Lerp(contact, target, reach);
+                    var shoulderTurn = Quaternion.FromToRotation(contact - sleeve.position, destination - sleeve.position);
+                    sleeve.rotation = Quaternion.RotateTowards(Quaternion.identity, shoulderTurn, sleeveReach * reach) * sleeve.rotation;
+                    Vector3 from = Contact(grip) - forearm.position;
+                    Vector3 to = destination - forearm.position;
+                    var rotation = Quaternion.RotateTowards(Quaternion.identity, Quaternion.FromToRotation(from,to),
+                        64f*reach);
+                    forearm.rotation = rotation*forearm.rotation;
+                    sleeve.position += Vector3.ClampMagnitude(destination - Contact(grip), travel);
+                    forearm.position += Vector3.ClampMagnitude(destination - Contact(grip), extension * reach);
+                }
+            }
+        }
+    }
+}

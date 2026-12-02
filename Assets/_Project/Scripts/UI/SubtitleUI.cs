@@ -30,6 +30,12 @@ namespace TheLightHouse
         {
             if (Instance == null) Instance = this;
             EnsureRaycastTargetOff();
+            if (label)
+            {
+                var font = Resources.Load<Font>("Interface/Inter");
+                if (font) label.font = font;
+                label.color = new Color32(0xD8,0xD4,0xC9,0xFF);
+            }
             Hide();
         }
 
@@ -46,6 +52,7 @@ namespace TheLightHouse
             StopAllCoroutines();
             queue.Clear();
             if (activeVoice) activeVoice.Stop();
+            if (activeVoice && VoiceoverDirector.Instance) VoiceoverDirector.Instance.FinishVoice();
             activeVoice = null;
             activeLine = null;
             skipActiveLine = false;
@@ -65,7 +72,8 @@ namespace TheLightHouse
                 background.color = color;
             }
             EnsureRaycastTargetOff();
-            Hide();
+            if (activeLine != null) Show(activeLine.speaker, activeLine.text);
+            else Hide();
         }
 
         private void EnsureRaycastTargetOff()
@@ -83,11 +91,10 @@ namespace TheLightHouse
                 }
             }
 
-            // Also ensure any graphics on the same or parent canvas overlay do not absorb mouse/keyboard raycasts
             var allGraphics = GetComponentsInChildren<Graphic>(true);
             foreach (var g in allGraphics)
             {
-                if (g != null && !(g is Button) && !(g is Toggle) && !(g is Slider))
+                if (g && !g.GetComponentInParent<Selectable>(true))
                 {
                     g.raycastTarget = false;
                 }
@@ -175,6 +182,11 @@ namespace TheLightHouse
 
             if (!label) label = GetComponent<Text>();
             if (!label) return;
+            if (!GameSettingsManager.ActiveAudioOptions.subtitlesEnabled)
+            {
+                Hide();
+                return;
+            }
 
             EnsureRaycastTargetOff();
             label.text = string.IsNullOrEmpty(speaker) ? text : $"{speaker}: {text}";

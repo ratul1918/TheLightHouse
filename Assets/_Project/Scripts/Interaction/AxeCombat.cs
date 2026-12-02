@@ -37,7 +37,10 @@ namespace TheLightHouse
         [SerializeField] private AudioClip blockImpactSound;
 
         private AudioSource audioSource;
+        [SerializeField] private GameObject equippedVisual;
+        [SerializeField] private Key shoveKey = Key.F;
         private GameObject axeModel;
+        private DanielViewmodel daniel;
         private bool isAttacking;
         private bool isBlocking;
         private float attackHoldTimer;
@@ -47,19 +50,34 @@ namespace TheLightHouse
         public bool IsBlocking => isBlocking;
         public bool IsEquipped { get; private set; } = true;
         public WeaponDurability Durability => durability;
+        internal bool CanHolster => !isAttacking && !isHoldingAttack;
+        private FirstPersonController campaignPlayer;
 
         private void Awake()
         {
+            if (GetComponent<CampaignAxeEquipment>()) campaignPlayer = GetComponent<FirstPersonController>();
             if (!cameraTransform && Camera.main) cameraTransform = Camera.main.transform;
             if (!arms) arms = GetComponentInChildren<FirstPersonArms>();
             if (!stamina) stamina = GetComponent<PlayerStamina>();
             if (!noiseEmitter) noiseEmitter = GetComponent<NoiseEmitter>();
-            if (!durability) durability = GetComponent<WeaponDurability>() ?? gameObject.AddComponent<WeaponDurability>();
+            if (!durability) durability = GetComponent<WeaponDurability>();
+            if (!durability) durability = gameObject.AddComponent<WeaponDurability>();
 
-            audioSource = GetComponent<AudioSource>() ?? gameObject.AddComponent<AudioSource>();
+            audioSource = GetComponent<AudioSource>();
+            if (!audioSource) audioSource = gameObject.AddComponent<AudioSource>();
             audioSource.spatialBlend = 0.5f;
 
+            daniel = GetComponentInChildren<DanielViewmodel>();
+            if (daniel && !daniel.IsReady) daniel = null;
             BuildAxeModel();
+            axeModel.SetActive(isActiveAndEnabled && IsEquipped);
+            if (daniel)
+            {
+                var visual = axeModel.GetComponentInChildren<GameplayPropVisual>();
+                var grip = visual ? visual.Anchor("MainGrip") : null;
+                daniel.AttachProp(axeModel.transform, grip, false, Quaternion.Euler(6f,0f,-23f));
+                daniel.BindAxe(this, visual ? visual.Anchor("SupportGrip") : null);
+            }
         }
 
         private void BuildAxeModel()
@@ -71,6 +89,12 @@ namespace TheLightHouse
             axeModel.transform.SetParent(mount, false);
             axeModel.transform.localPosition = new Vector3(0.04f, 0.05f, 0.12f);
             axeModel.transform.localRotation = Quaternion.Euler(15f, -10f, 45f);
+
+            if (equippedVisual)
+            {
+                Instantiate(equippedVisual, axeModel.transform, false);
+                return;
+            }
 
             // Handle (Hickory Wood)
             var handle = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
@@ -106,9 +130,18 @@ namespace TheLightHouse
             blade.GetComponent<Renderer>().sharedMaterial = bladeMat;
         }
 
+        private void OnEnable() { if (axeModel) axeModel.SetActive(IsEquipped); }
+        private void OnDisable()
+        {
+            if (axeModel) axeModel.SetActive(false);
+            isBlocking = false;
+            isHoldingAttack = false;
+            if (daniel) daniel.CancelAxeBlock();
+        }
+
         private void Update()
         {
-            if (!IsEquipped || isAttacking) return;
+            if (!IsEquipped || isAttacking || (campaignPlayer && campaignPlayer.InteractionBlocked)) return;
 
             var mouse = Mouse.current;
             var keyboard = Keyboard.current;
@@ -121,6 +154,7 @@ namespace TheLightHouse
                 {
                     isBlocking = true;
                     if (arms) arms.AnimateBlock(true);
+                    if (daniel) daniel.AxePose(DanielCue.AxeBlock,float.PositiveInfinity);
                 }
                 return;
             }
@@ -128,10 +162,11 @@ namespace TheLightHouse
             {
                 isBlocking = false;
                 if (arms) arms.AnimateBlock(false);
+                if (daniel) daniel.CancelAxeBlock();
             }
 
             // Shove handling ('F' key)
-            if (keyboard != null && keyboard.fKey.wasPressedThisFrame)
+            if (keyboard != null && keyboard[shoveKey].wasPressedThisFrame)
             {
                 if (CanAffordStamina(shoveStaminaCost))
                 {
@@ -181,6 +216,7 @@ namespace TheLightHouse
             if (swingSound && audioSource) audioSource.PlayOneShot(swingSound, 0.8f);
 
             float duration = 0.38f;
+            if (daniel) daniel.AxePose(DanielCue.AxeLightAttack,duration);
             float elapsed = 0f;
             bool hitDetected = false;
 
@@ -211,6 +247,7 @@ namespace TheLightHouse
             if (heavySwingSound && audioSource) audioSource.PlayOneShot(heavySwingSound, 1f);
 
             float duration = 0.72f;
+            if (daniel) daniel.AxePose(DanielCue.AxeHeavyAttack,duration);
             float elapsed = 0f;
             bool hitDetected = false;
 
@@ -239,6 +276,7 @@ namespace TheLightHouse
             EmitNoise(0.3f);
 
             float duration = 0.32f;
+            if (daniel) daniel.AxePose(DanielCue.AxeShove,duration);
             float elapsed = 0f;
             bool hitDetected = false;
 
@@ -268,6 +306,8 @@ namespace TheLightHouse
             Vector3 direction = cameraTransform.forward;
             int count = Physics.SphereCastNonAlloc(origin, attackRadius, direction, hitResults, attackRange, hitLayers, QueryTriggerInteraction.Ignore);
 
+            if (TryHitStalkerTrigger(origin, direction, count, damage, isHeavy)) return;
+
             for (int i = 0; i < count; i++)
             {
                 var hit = hitResults[i];
@@ -277,10 +317,7 @@ namespace TheLightHouse
                 var damageable = hit.collider.GetComponentInParent<IDamageable>();
                 if (damageable != null)
                 {
-                    damageable.TakeHit(damage, hit.point, direction, isHeavy);
-                    if (durability) durability.Consume(1);
-                    PlayImpactAudio(fleshImpactSound);
-                    EmitNoise(0.9f); // Impact makes loud noise
+                    Damage(damageable, hit, direction, damage, isHeavy);
                     return;
                 }
 
@@ -313,6 +350,38 @@ namespace TheLightHouse
                     return;
                 }
             }
+        }
+
+        private bool TryHitStalkerTrigger(Vector3 origin, Vector3 direction, int count, float damage, bool isHeavy)
+        {
+            int stalkerMask = hitLayers.value & LayerMask.GetMask("Stalker");
+            if (!Physics.SphereCast(origin, attackRadius, direction, out var hit, attackRange, stalkerMask,
+                    QueryTriggerInteraction.Collide) || !hit.collider.isTrigger ||
+                hit.collider.GetComponentInParent<IDamageable>() is not { } target)
+                return false;
+
+            var solids = hitResults;
+            if (count == solids.Length)
+            {
+                solids = Physics.SphereCastAll(origin, attackRadius, direction, attackRange, hitLayers,
+                    QueryTriggerInteraction.Ignore);
+                count = solids.Length;
+            }
+
+            for (int i = 0; i < count; i++)
+                if (solids[i].distance <= hit.distance && !solids[i].collider.transform.IsChildOf(transform))
+                    return false;
+
+            Damage(target, hit, direction, damage, isHeavy);
+            return true;
+        }
+
+        private void Damage(IDamageable target, RaycastHit hit, Vector3 direction, float damage, bool isHeavy)
+        {
+            target.TakeHit(damage, hit.point, direction, isHeavy);
+            if (durability) durability.Consume(1);
+            PlayImpactAudio(fleshImpactSound);
+            EmitNoise(.9f);
         }
 
         private void PlayImpactAudio(AudioClip clip)

@@ -50,7 +50,8 @@ namespace TheLightHouse.Editor
             var lurePoints=new[]{Point("Crane lure west",new Vector3(-7,0,-13)),Point("Crane lure east",new Vector3(7,0,-13)),Point("Crane lure shed",new Vector3(8,0,-16))};SetArray(finaleAi,"lurePoints",lurePoints);
 
             var finale=new GameObject("Finale Director").AddComponent<FinaleDirector>();Set(finale,"settings",settings);Set(finale,"lamp",lamp);Set(finale,"drowned",drowned);Set(finale,"stamina",stamina);Set(finale,"player",health);
-            var dawn=new GameObject("Dawn Controller").AddComponent<DawnController>();Set(dawn,"settings",settings);Set(dawn,"skyLight",GameObject.Find("Dusk Sun")?.GetComponent<Light>());Set(dawn,"rain",GameObject.Find("Storm rain placeholder")?.GetComponent<ParticleSystem>());Set(dawn,"wind",GameObject.Find("Storm Wind")?.GetComponent<WindZone>());Set(dawn,"player",player.transform);
+            var dawn = new GameObject("Dawn Controller").AddComponent<DawnController>();
+            Set(dawn, "settings", settings);
 
             var catchSequence=Object.FindAnyObjectByType<CatchSequence>();var blockPose=Point("Crane doorway block",new(0,0,-9.4f));var aside=Point("Crane steps aside",new(-2.2f,0,-9));
             var doorway=new GameObject("Doorway Block").AddComponent<DoorwayBlock>();Set(doorway,"settings",settings);Set(doorway,"crane",crane.transform);Set(doorway,"blockPose",blockPose);Set(doorway,"stepAsidePose",aside);Set(doorway,"catchSequence",catchSequence);

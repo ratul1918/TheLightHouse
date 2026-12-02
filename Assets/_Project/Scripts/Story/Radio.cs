@@ -4,9 +4,9 @@ namespace TheLightHouse
 {
     [RequireComponent(typeof(NoiseEmitter))]
     [RequireComponent(typeof(AudioSource))]
-    public sealed class Radio : MonoBehaviour, IInteractable
+    public sealed class Radio : MonoBehaviour, IInteractable, IDanielInteractionPose
     {
-        [SerializeField] private DialogueLine greeting = new("Marta", "Daniel... Daniel Hale. You made it before dark. Thomas left the lamp cold. You have to climb the tower and light it now. The fuel is in the cellar, Daniel.");
+        [SerializeField] private DialogueLine greeting = new("Marta", "Daniel... Daniel Hale. You made it before dark. Thomas left the lamp cold. You have to climb the tower and light it now.");
         [SerializeField] private DialogueLine[] reassurance = { new("Marta", "Questions after the lamp, Daniel. You have minutes.") };
         [SerializeField] private TheLightHouse.Voice.VoiceLine martaVoiceLine;
         [SerializeField] private float loudness = 7f;
@@ -20,8 +20,12 @@ namespace TheLightHouse
         private int index;
         private bool greetingPlayed;
 
-        public string Prompt => "Operate radio";
+        public string Prompt => available ? "Operate radio" : gameObject.scene.name == "Act1"
+            ? "Radio quiet · inspect the warm meal" : "Radio quiet";
         public bool RequiresHold => false;
+        [SerializeField] Transform tuningGrip;
+        DanielCue IDanielInteractionPose.ViewmodelCue => DanielCue.RadioTune;
+        Transform IDanielInteractionPose.ViewmodelAnchor => tuningGrip;
 
         private void Awake()
         {
@@ -77,6 +81,8 @@ namespace TheLightHouse
                 }
             }
         }
+
+        internal void RestoreGreeting() => available = greetingPlayed = true;
 
         public void StopInteract() => held = false;
 

@@ -16,7 +16,7 @@ MonoBehaviour:
   prerequisiteId: A3-B04
   trigger: 0
   triggerId: storm-end
-  objective: "Act 3 complete \u2014 Crane's logbook is available (Act 4 pending)"
+  objective: "Act 3 complete \u2014 Crane's logbook is available"
   lines: []
   optionalAction:
     m_PersistentCalls:

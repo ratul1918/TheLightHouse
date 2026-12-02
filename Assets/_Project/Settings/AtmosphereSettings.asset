@@ -53,3 +53,280 @@ MonoBehaviour:
     directionalLightIntensity: 0.55
     skyboxExposure: 0.75
     postProcessWeight: 1
+  campaign:
+  - hour: 6
+    transitionSeconds: 0
+    volume: 5
+    sunAngles: {x: 9, y: -97}
+    light:
+      fogColor: {r: 0.48, g: 0.4, b: 0.38, a: 1}
+      fogDensity: 0.0055
+      ambientColor: {r: 0.35, g: 0.4, b: 0.49, a: 1}
+      directionalLightColor: {r: 1, g: 0.78, b: 0.58, a: 1}
+      directionalLightIntensity: 1.3
+      skyboxExposure: 1.22
+      postProcessWeight: 0.82
+    skyHorizon: {r: 0.76, g: 0.54, b: 0.41, a: 1}
+    skyZenith: {r: 0.26, g: 0.43, b: 0.64, a: 1}
+    daylight: 1
+    clouds: 0.34
+    rain: 0
+    wind: 0.14
+    ocean: 0.15
+    lightning: 0
+    wetness: 0.06
+  - hour: 8.5
+    transitionSeconds: 24
+    volume: 5
+    sunAngles: {x: 25, y: -76}
+    light:
+      fogColor: {r: 0.53, g: 0.6, b: 0.65, a: 1}
+      fogDensity: 0.0045
+      ambientColor: {r: 0.38, g: 0.44, b: 0.53, a: 1}
+      directionalLightColor: {r: 1, g: 0.89, b: 0.74, a: 1}
+      directionalLightIntensity: 1.4
+      skyboxExposure: 1.21
+      postProcessWeight: 0.79
+    skyHorizon: {r: 0.74, g: 0.72, b: 0.64, a: 1}
+    skyZenith: {r: 0.34, g: 0.55, b: 0.76, a: 1}
+    daylight: 1
+    clouds: 0.26
+    rain: 0
+    wind: 0.16
+    ocean: 0.19
+    lightning: 0
+    wetness: 0.04
+  - hour: 12.5
+    transitionSeconds: 20
+    volume: 5
+    sunAngles: {x: 52, y: -28}
+    light:
+      fogColor: {r: 0.5, g: 0.59, b: 0.65, a: 1}
+      fogDensity: 0.0038
+      ambientColor: {r: 0.42, g: 0.47, b: 0.53, a: 1}
+      directionalLightColor: {r: 1, g: 0.94, b: 0.83, a: 1}
+      directionalLightIntensity: 1.52
+      skyboxExposure: 1.22
+      postProcessWeight: 0.72
+    skyHorizon: {r: 0.72, g: 0.76, b: 0.78, a: 1}
+    skyZenith: {r: 0.33, g: 0.56, b: 0.8, a: 1}
+    daylight: 0.88
+    clouds: 0.22
+    rain: 0
+    wind: 0.22
+    ocean: 0.23
+    lightning: 0
+    wetness: 0.05
+  - hour: 16.5
+    transitionSeconds: 23
+    volume: 1
+    sunAngles: {x: 24, y: 17}
+    light:
+      fogColor: {r: 0.4, g: 0.43, b: 0.49, a: 1}
+      fogDensity: 0.0067
+      ambientColor: {r: 0.31, g: 0.35, b: 0.44, a: 1}
+      directionalLightColor: {r: 1, g: 0.83, b: 0.65, a: 1}
+      directionalLightIntensity: 1.13
+      skyboxExposure: 1.1
+      postProcessWeight: 0.68
+    skyHorizon: {r: 0.67, g: 0.54, b: 0.45, a: 1}
+    skyZenith: {r: 0.26, g: 0.43, b: 0.62, a: 1}
+    daylight: 0.42
+    clouds: 0.46
+    rain: 0
+    wind: 0.33
+    ocean: 0.34
+    lightning: 0
+    wetness: 0.12
+  - hour: 18.25
+    transitionSeconds: 22
+    volume: 1
+    sunAngles: {x: 7, y: 47}
+    light:
+      fogColor: {r: 0.34, g: 0.29, b: 0.3, a: 1}
+      fogDensity: 0.008
+      ambientColor: {r: 0.23, g: 0.24, b: 0.33, a: 1}
+      directionalLightColor: {r: 1, g: 0.64, b: 0.4, a: 1}
+      directionalLightIntensity: 0.86
+      skyboxExposure: 0.95
+      postProcessWeight: 0.72
+    skyHorizon: {r: 0.64, g: 0.34, b: 0.23, a: 1}
+    skyZenith: {r: 0.2, g: 0.29, b: 0.49, a: 1}
+    daylight: 0.22
+    clouds: 0.58
+    rain: 0
+    wind: 0.47
+    ocean: 0.43
+    lightning: 0
+    wetness: 0.2
+  - hour: 19.5
+    transitionSeconds: 18
+    volume: 2
+    sunAngles: {x: 16, y: 55}
+    light:
+      fogColor: {r: 0.14, g: 0.19, b: 0.27, a: 1}
+      fogDensity: 0.0105
+      ambientColor: {r: 0.145, g: 0.18, b: 0.26, a: 1}
+      directionalLightColor: {r: 0.64, g: 0.73, b: 0.92, a: 1}
+      directionalLightIntensity: 0.4
+      skyboxExposure: 0.79
+      postProcessWeight: 0.74
+    skyHorizon: {r: 0.28, g: 0.25, b: 0.34, a: 1}
+    skyZenith: {r: 0.08, g: 0.132, b: 0.25, a: 1}
+    daylight: 0.06
+    clouds: 0.68
+    rain: 0
+    wind: 0.57
+    ocean: 0.55
+    lightning: 0
+    wetness: 0.27
+  - hour: 21.5
+    transitionSeconds: 14
+    volume: 2
+    sunAngles: {x: 24, y: 67}
+    light:
+      fogColor: {r: 0.08, g: 0.115, b: 0.17, a: 1}
+      fogDensity: 0.0125
+      ambientColor: {r: 0.12, g: 0.155, b: 0.21, a: 1}
+      directionalLightColor: {r: 0.54, g: 0.67, b: 0.9, a: 1}
+      directionalLightIntensity: 0.34
+      skyboxExposure: 0.74
+      postProcessWeight: 0.76
+    skyHorizon: {r: 0.19, g: 0.25, b: 0.34, a: 1}
+    skyZenith: {r: 0.079, g: 0.114, b: 0.19, a: 1}
+    daylight: 0
+    clouds: 0.77
+    rain: 0.33
+    wind: 0.64
+    ocean: 0.62
+    lightning: 0
+    wetness: 0.55
+  - hour: 23
+    transitionSeconds: 0
+    volume: 3
+    sunAngles: {x: 31, y: 76}
+    light:
+      fogColor: {r: 0.063, g: 0.089, b: 0.13, a: 1}
+      fogDensity: 0.0155
+      ambientColor: {r: 0.1, g: 0.125, b: 0.17, a: 1}
+      directionalLightColor: {r: 0.48, g: 0.61, b: 0.77, a: 1}
+      directionalLightIntensity: 0.28
+      skyboxExposure: 0.69
+      postProcessWeight: 0.83
+    skyHorizon: {r: 0.14, g: 0.185, b: 0.265, a: 1}
+    skyZenith: {r: 0.041, g: 0.063, b: 0.123, a: 1}
+    daylight: 0
+    clouds: 0.87
+    rain: 0.68
+    wind: 0.82
+    ocean: 0.84
+    lightning: 0.72
+    wetness: 0.83
+  - hour: 24
+    transitionSeconds: 9
+    volume: 3
+    sunAngles: {x: 34, y: 83}
+    light:
+      fogColor: {r: 0.052, g: 0.073, b: 0.105, a: 1}
+      fogDensity: 0.02
+      ambientColor: {r: 0.082, g: 0.106, b: 0.145, a: 1}
+      directionalLightColor: {r: 0.44, g: 0.57, b: 0.74, a: 1}
+      directionalLightIntensity: 0.2
+      skyboxExposure: 0.61
+      postProcessWeight: 0.9
+    skyHorizon: {r: 0.117, g: 0.157, b: 0.223, a: 1}
+    skyZenith: {r: 0.055, g: 0.075, b: 0.122, a: 1}
+    daylight: 0
+    clouds: 0.98
+    rain: 1
+    wind: 1
+    ocean: 1
+    lightning: 1
+    wetness: 1
+  - hour: 27
+    transitionSeconds: 18
+    volume: 2
+    sunAngles: {x: 29, y: 102}
+    light:
+      fogColor: {r: 0.075, g: 0.102, b: 0.15, a: 1}
+      fogDensity: 0.0165
+      ambientColor: {r: 0.115, g: 0.144, b: 0.2, a: 1}
+      directionalLightColor: {r: 0.5, g: 0.62, b: 0.81, a: 1}
+      directionalLightIntensity: 0.26
+      skyboxExposure: 0.72
+      postProcessWeight: 0.79
+    skyHorizon: {r: 0.1, g: 0.15, b: 0.22, a: 1}
+    skyZenith: {r: 0.041, g: 0.066, b: 0.13, a: 1}
+    daylight: 0
+    clouds: 0.74
+    rain: 0.17
+    wind: 0.36
+    ocean: 0.5
+    lightning: 0.16
+    wetness: 0.71
+  - hour: 28.7
+    transitionSeconds: 16
+    volume: 4
+    sunAngles: {x: 21, y: 112}
+    light:
+      fogColor: {r: 0.068, g: 0.095, b: 0.14, a: 1}
+      fogDensity: 0.0185
+      ambientColor: {r: 0.096, g: 0.129, b: 0.18, a: 1}
+      directionalLightColor: {r: 0.49, g: 0.62, b: 0.82, a: 1}
+      directionalLightIntensity: 0.23
+      skyboxExposure: 0.7
+      postProcessWeight: 0.86
+    skyHorizon: {r: 0.15, g: 0.185, b: 0.26, a: 1}
+    skyZenith: {r: 0.042, g: 0.067, b: 0.13, a: 1}
+    daylight: 0
+    clouds: 0.86
+    rain: 0.54
+    wind: 0.68
+    ocean: 0.76
+    lightning: 0.49
+    wetness: 0.82
+  - hour: 29.65
+    transitionSeconds: 23
+    volume: 4
+    sunAngles: {x: 16, y: 122}
+    light:
+      fogColor: {r: 0.116, g: 0.142, b: 0.19, a: 1}
+      fogDensity: 0.016
+      ambientColor: {r: 0.115, g: 0.147, b: 0.2, a: 1}
+      directionalLightColor: {r: 0.53, g: 0.65, b: 0.86, a: 1}
+      directionalLightIntensity: 0.27
+      skyboxExposure: 0.74
+      postProcessWeight: 0.82
+    skyHorizon: {r: 0.17, g: 0.2, b: 0.29, a: 1}
+    skyZenith: {r: 0.057, g: 0.079, b: 0.15, a: 1}
+    daylight: 0
+    clouds: 0.75
+    rain: 0.35
+    wind: 0.5
+    ocean: 0.63
+    lightning: 0.28
+    wetness: 0.77
+  - hour: 30
+    transitionSeconds: 11
+    volume: 5
+    sunAngles: {x: 10, y: -97}
+    light:
+      fogColor: {r: 0.53, g: 0.41, b: 0.35, a: 1}
+      fogDensity: 0.0069
+      ambientColor: {r: 0.34, g: 0.39, b: 0.48, a: 1}
+      directionalLightColor: {r: 1, g: 0.73, b: 0.48, a: 1}
+      directionalLightIntensity: 1.32
+      skyboxExposure: 1.23
+      postProcessWeight: 0.82
+    skyHorizon: {r: 0.81, g: 0.52, b: 0.35, a: 1}
+    skyZenith: {r: 0.23, g: 0.4, b: 0.6, a: 1}
+    daylight: 1
+    clouds: 0.42
+    rain: 0
+    wind: 0.18
+    ocean: 0.28
+    lightning: 0
+    wetness: 0.56
+  cloudWindSpeed: 0.075
+  skyFlashScale: 0.28
+  lightningColor: {r: 0.71, g: 0.83, b: 1, a: 1}

@@ -9,12 +9,20 @@ namespace TheLightHouse
         [SerializeField] string beatId="A2-B03";
         void OnEnable()=>GameEvents.StoryBeatTriggered+=Beat;
         void OnDisable()=>GameEvents.StoryBeatTriggered-=Beat;
-        void Start(){stalker.SetActive(false);}
+        void Awake(){if(stalker)stalker.SetActive(false);}
         void Beat(StoryBeatTriggeredEvent e)
         {
-            if(e.Id!=beatId)return;
-            stalker.transform.SetPositionAndRotation(spawn.position,spawn.rotation);stalker.SetActive(true);
-            var agent=stalker.GetComponent<NavMeshAgent>();if(agent.isOnNavMesh)agent.Warp(spawn.position);
+            if(e.Id!=beatId||!stalker||!spawn||stalker.activeSelf)return;
+            var agent=stalker.GetComponent<NavMeshAgent>();
+            var filter=new NavMeshQueryFilter { agentTypeID=agent.agentTypeID, areaMask=agent.areaMask };
+            if (!NavMesh.SamplePosition(spawn.position, out var hit, spawnSnapDistance, filter))
+            {
+                Debug.LogError("Crane's spawn has no nearby baked navigation surface.", this);
+                return;
+            }
+            stalker.transform.SetPositionAndRotation(hit.position,spawn.rotation);
+            stalker.SetActive(true);
         }
+        [SerializeField, Min(.1f)] float spawnSnapDistance = 2f;
     }
 }

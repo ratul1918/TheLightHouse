@@ -24,6 +24,7 @@ namespace TheLightHouse
         };
 
         [SerializeField] private bool finaleMode;
+        [SerializeField] private Vector3 passengerPosition = new(0f, .75f, -.6f);
         private bool departed;
 
         private void Awake()
@@ -53,6 +54,8 @@ namespace TheLightHouse
         {
             // Unconditional recovery if component or object disabled mid-sequence
             ReleasePlayerControls();
+            FerryAudio(0f, 0f);
+            GameEvents.RaiseBoatmanPresentationChanged(this, BoatmanPose.SeatedIdle);
         }
 
         private void OnDestroy()
@@ -60,17 +63,21 @@ namespace TheLightHouse
             ReleasePlayerControls();
         }
 
+        internal bool ArrivalRestored { get; set; }
+
         private IEnumerator Start()
         {
             if (finaleMode) yield break;
+            if (ArrivalRestored) { Depart(); yield break; }
 
             GameEvents.RaiseStorySignal("arrival");
             if (player) player.LockControls(this, timed: true);
+            FerryAudio(.23f, .40f);
 
             // Dialogue runner with auto-advance timeout
             for (int i = 0; i < warnings.Length; i++)
             {
-                yield return StartCoroutine(PlayDialogueLine(warnings[i]));
+                yield return StartCoroutine(PlayDialogueLine(warnings[i], pointDuringLine: i == 1));
             }
 
             // Sequence Completion Guarantee:
@@ -78,14 +85,18 @@ namespace TheLightHouse
             ReleasePlayerControls();
 
             GameEvents.RaiseStorySignal("dock");
+            if (boat) GameEvents.RaiseAudioCue(new("ferry.rope", boat.position, .52f));
             Depart();
         }
 
-        public IEnumerator PlayDialogueLine(DialogueLine line)
+        public IEnumerator PlayDialogueLine(DialogueLine line, bool pointDuringLine = false)
         {
             if (line == null) yield break;
 
             Speak(line);
+            bool boatmanSpeaking = line.speaker == "Boatman";
+            if (boatmanSpeaking)
+                GameEvents.RaiseBoatmanPresentationChanged(this, pointDuringLine ? BoatmanPose.Pointing : BoatmanPose.SeatedTalking);
             var keyboard = UnityEngine.InputSystem.Keyboard.current;
             var mouse = UnityEngine.InputSystem.Mouse.current;
             while (subtitles && subtitles.IsPending(line))
@@ -99,6 +110,7 @@ namespace TheLightHouse
                     while (subtitles && subtitles.IsPending(line)) yield return null;
                 }
             }
+            if (boatmanSpeaking) GameEvents.RaiseBoatmanPresentationChanged(this, BoatmanPose.SeatedIdle);
         }
 
         internal void Speak(DialogueLine line)
@@ -116,20 +128,27 @@ namespace TheLightHouse
         {
             if (departed) return;
             departed = true;
+            if (!finaleMode && !ArrivalRestored) GameEvents.RaiseBoatmanPresentationChanged(this, BoatmanPose.Waving);
             StopCoroutine(nameof(MoveBoat));
             StartCoroutine(MoveBoat());
         }
 
-        public void PlayFinale(DialogueLine line)
-        {
-            if (finaleMode) StartCoroutine(FinalFarewell(line));
-        }
+        internal bool CanDepartInFinale => finaleMode && boat && !departed;
 
-        private IEnumerator FinalFarewell(DialogueLine line)
+        internal IEnumerator DepartInFinale(DialogueLine line)
         {
-            Speak(line);
-            while (subtitles && subtitles.IsPending(line)) yield return null;
-            Depart();
+            if (!CanDepartInFinale) yield break;
+            departed = true;
+            yield return PlayDialogueLine(line);
+            if (player && player.TryGetComponent<CharacterController>(out var capsule))
+            {
+                capsule.enabled = false;
+                player.transform.SetParent(boat, false);
+                player.transform.SetLocalPositionAndRotation(passengerPosition, Quaternion.identity);
+            }
+            if (audioSource && !audioSource.transform.IsChildOf(boat))
+                audioSource.transform.SetParent(boat, true);
+            yield return MoveBoat();
         }
 
         private IEnumerator MoveBoat()
@@ -147,8 +166,18 @@ namespace TheLightHouse
                 float turn = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(.13f, .52f, progress));
                 boat.SetPositionAndRotation(Vector3.Lerp(start, start + departureOffset, progress),
                     Quaternion.Slerp(facingAtDock, outbound, turn));
+                FerryAudio(.43f, .51f);
                 yield return null;
             }
+            FerryAudio(0f, 0f);
+        }
+
+        void FerryAudio(float engine, float hull)
+        {
+            var audio = SpatialAudio.Instance;
+            if (!audio || !boat) return;
+            audio.Loop("ferry.engine", this, boat.position, engine);
+            audio.Loop("ferry.hull", this, boat.position, hull);
         }
 
     }

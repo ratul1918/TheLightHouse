@@ -4,7 +4,7 @@
 |---|---|---|---:|---:|---:|
 | 1 | Dock to house | Pass | 37.87 | 9.62 | 0.051 |
 | 1 | Cellar down and back | Pass | 24.59 | 5.45 | 0.046 |
-| 1 | Cottage living room and kitchen | Pass | 9.37 | 2.35 | 0.300 |
+| 1 | Cottage living room and kitchen | Pass | 9.13 | 2.20 | 0.300 |
 | 1 | Tower flight 1 up and down | Pass | 29.31 | 7.15 | 0.023 |
 | 1 | Tower flight 2 up and down | Pass | 29.31 | 7.15 | 0.023 |
 | 1 | Tower flight 3 up and down | Pass | 25.29 | 6.12 | 0.028 |

@@ -28,7 +28,8 @@ namespace TheLightHouse
         void Message(string type,string payload,long sequence)
         {
             if(sequence<=lastSequence)return;lastSequence=sequence;lastMessageTime=Time.unscaledTime;
-            storm??=FindAnyObjectByType<StormController>();drowned??=FindAnyObjectByType<DrownedManager>();stalker??=FindAnyObjectByType<StalkerAI>();
+            if (!storm) storm = FindAnyObjectByType<StormController>();
+            drowned??=FindAnyObjectByType<DrownedManager>();stalker??=FindAnyObjectByType<StalkerAI>();
             switch(type)
             {
                 case "STORM_STATE":{var p=JsonUtility.FromJson<StormPayload>(payload);storm?.ApplyServerIntensity(Mathf.Clamp01(p.intensity));influenced=true;break;}

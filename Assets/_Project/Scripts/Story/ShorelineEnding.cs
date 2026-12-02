@@ -58,7 +58,9 @@ namespace TheLightHouse
             if (e.Id == "A5-B04") available = true;
         }
 
-        private void OnTriggerEnter(Collider other)
+        internal void RestoreAvailability() => available = true;
+
+        private void OnTriggerStay(Collider other)
         {
             if (available && !played && other.GetComponent<FirstPersonController>())
             {
@@ -89,6 +91,7 @@ namespace TheLightHouse
             };
             GameEvents.RequestDialogue(farewellLine);
 
+            if (crane) GameEvents.RaiseCraneAnimationRequested(crane, CraneAnimationCue.Farewell);
             Vector3 start = crane ? crane.position : Vector3.zero;
             float duration = settings ? settings.shorelineSequenceDuration : 9f;
             float t = 0;

@@ -28,7 +28,7 @@ Upon arrival, Daniel discovers that the lighthouse beacon is not an aid for navi
 ## 🎮 Core Gameplay Systems
 
 ### 🔊 1. Acoustic Stealth & Sound-Hunting Stalker AI (`StalkerAI`)
-- **Blind Acoustic Predator**: The drowned keeper stalks Daniel strictly through acoustic propagation rather than visual cones.
+- **Acoustic Predator**: Crane follows sound and notices Daniel nearby. A drawn, lit torch extends detection within Crane's frontal view when the line of sight is clear.
 - **Dynamic Surface Acoustics**: Footstep noise scales with surface types (stone flagstones, wooden planks, shallow water, mud) and movement phases.
 - **Noise Budget vs. Stealth**: Sprinting, hard vertical landings, opening heavy iron doors, and hand-cranking emit radial sound spheres.
 - **Survival Maneuvers**: Breath-holding hiding spots, door barricades, and auditory masking during thunderstorm lightning strikes.
@@ -169,9 +169,15 @@ Built natively with **Unity's New Input System**:
 
 The campaign supports local play and local saves with the default offline fallback enabled.
 
-### Build the macOS player
+### Build the desktop players
 
 With Play Mode stopped, select **TheLightHouse → Build & Run Standalone (macOS)**. Unity builds the main menu and all five acts to `Builds/macOS/TheLightHouse.app` and launches the player. **TheLightHouse → Rebuild Campaign Scenes** is a separate editor command that regenerates the main menu and act scene assets, including their NavMeshes.
+
+Use **TheLightHouse → Build Windows x64 (DirectX 11)** for the complete Windows player folder or **TheLightHouse → Build macOS Universal (Metal)** for the dual-architecture app. [Build and release acceptance](LIGHTHOUSE_CROSS_PLATFORM_60FPS_REQUIREMENTS.md)
+
+For batch builds, use `-buildTarget OSXUniversal` with `-executeMethod TheLightHouse.Editor.BuildFullGameScenes.BuildStandalonePlayer` for Apple Silicon, or `-buildTarget Win64` with `-executeMethod TheLightHouse.Editor.BuildFullGameScenes.BuildWindowsPlayer` for Windows x64. Let the first shader compile finish before starting another build.
+
+Run `TheLightHouse.Editor.DesktopReleaseValidation.Run` as a batch execute method in a disposable project copy with a product name ending in `Release QA`. It verifies the campaign scenes and routes, gameplay props, movement and AI, saves, audio, and controls. The separate product name keeps the checks from writing to the regular player profile.
 
 Git ignores local player builds in `Builds/`, Unity's `Library/` cache, generated IDE projects, and Maven `target/` directories. Unity reimports assets when its cache is deleted. Use the standalone build command to regenerate the macOS player.
 
@@ -186,7 +192,7 @@ mvn test
 mvn spring-boot:run
 ```
 
-The Unity client is configured to connect to `http://localhost:8080` and `ws://localhost:8080/ws` with offline fallback enabled. [Network configuration](Assets/_Project/Resources/NetworkConfig.asset)
+The Unity client uses the local backend by default. Sign in or register from the menu. To use another deployment, set `LIGHTHOUSE_API_URL` and `LIGHTHOUSE_WS_URL` before launching Unity or the player. Optional demo automation can supply `LIGHTHOUSE_DEMO_USER` and `LIGHTHOUSE_DEMO_PASSWORD` through the process environment. Local play and saves remain available offline. [Network configuration](Assets/_Project/Resources/NetworkConfig.asset)
 
 ### Run the bot client and load tests
 

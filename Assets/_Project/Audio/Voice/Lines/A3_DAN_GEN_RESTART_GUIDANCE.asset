@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 40ea81093ca3d4c24af12dcc1609ad8c, type: 3}
+  m_Name: A3_DAN_GEN_RESTART_GUIDANCE
+  m_EditorClassIdentifier: Assembly-CSharp::TheLightHouse.Voice.VoiceLine
+  lineId: A3_DAN_GEN_RESTART_GUIDANCE
+  speaker: 0
+  text: "Flooded. It won't start. Back to the emergency crank."
+  actingDirection: "Catching breath, practical and certain"
+  context: "Failed generator start after A3-B02"
+  clip: {fileID: 8300000, guid: 4a9700b070364af501dcba486d7029ab, type: 3}
+  audioType: 0
+  spatialMode: 0
+  priority: 50
+  interruptible: 1
+  subtitleOverrideDuration: 0
+  isPlaceholder: 0

@@ -163,7 +163,10 @@ namespace TheLightHouse.Editor
             }
             finally
             {
-                EditorSceneManager.RestoreSceneManagerSetup(setup);
+                if (setup.Any(scene => scene.isActive && scene.isLoaded && !string.IsNullOrEmpty(scene.path)))
+                    EditorSceneManager.RestoreSceneManagerSetup(setup);
+                else
+                    EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             }
         }
 

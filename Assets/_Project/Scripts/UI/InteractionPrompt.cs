@@ -9,7 +9,7 @@ namespace TheLightHouse
         [SerializeField] private Text label;
         [SerializeField] private TMP_Text styledLabel;
         [SerializeField] private Image keyIcon;
-        [SerializeField] private string promptFormat = "[E] {0}";
+        [SerializeField] private string promptFormat = "{0}";
         CanvasGroup group;
 
         private void Awake()
@@ -23,19 +23,21 @@ namespace TheLightHouse
             if(keyIcon){keyIcon.sprite=sprite;keyIcon.enabled=sprite&&group&&group.alpha>0f;}
         }
 
-        public void Show(string prompt)
+        public void Show(string prompt, string binding)
         {
             if (label == null)
             {
                 if(styledLabel==null)return;
             }
 
-            string value=string.Format(promptFormat,prompt);
+            string format = promptFormat == "[E] {0}" ? "{0}" : promptFormat;
+            string action = string.Format(format, prompt);
+            string value = string.IsNullOrWhiteSpace(binding) ? action : $"[{binding}] {action}";
             if(label){label.text=value;label.enabled=styledLabel==null;}
             if(styledLabel){styledLabel.text=value;styledLabel.enabled=true;}
-            if(keyIcon)keyIcon.enabled=true;
+            if(keyIcon)keyIcon.enabled=keyIcon.sprite && string.IsNullOrWhiteSpace(binding);
             group.alpha=1f;
-            group.blocksRaycasts=true;
+            group.blocksRaycasts=false;
         }
 
         public void Hide()

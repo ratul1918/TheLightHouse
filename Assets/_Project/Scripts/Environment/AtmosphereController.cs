@@ -1,107 +1,313 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering;
 
 namespace TheLightHouse
 {
+    [DisallowMultipleComponent]
     public sealed class AtmosphereController : MonoBehaviour
     {
         [SerializeField] AtmosphereSettings settings;
         [SerializeField] Light directionalLight;
         [SerializeField] Material skyboxMaterial;
-        [SerializeField] Volume duskVolume;
-        [SerializeField] Volume nightVolume;
-        [SerializeField] Volume stormVolume;
-        [SerializeField] Volume finaleVolume;
-        [SerializeField] Volume dawnVolume;
-        [SerializeField] DuskTimer duskTimer;
+        [SerializeField] Volume duskVolume, nightVolume, stormVolume, finaleVolume, dawnVolume;
         [SerializeField] StormController stormController;
-        [SerializeField] DawnController dawnController;
-        [SerializeField] bool enableFog=true;
+        [SerializeField] ReferenceRain rain;
+        [SerializeField] WindZone wind;
+        [SerializeField] bool enableFog = true;
+        [SerializeField] bool limitPointShadowsOnLowerQuality = true;
 
-        GameState state=GameState.Dusk;
-        AtmospherePreset displayed;
-        AtmospherePreset from;
-        AtmospherePreset target;
-        float blendElapsed;
+        static readonly int Exposure = Shader.PropertyToID("_Exposure");
+        static readonly int Horizon = Shader.PropertyToID("_SkyHorizonColor");
+        static readonly int Zenith = Shader.PropertyToID("_SkyZenithColor");
+        static readonly int CloudCoverage = Shader.PropertyToID("_CloudCoverage");
+        static readonly int CloudTravel = Shader.PropertyToID("_CloudTravel");
+        static readonly int Glow = Shader.PropertyToID("_SunGlowColor");
+        static readonly int SunDirection = Shader.PropertyToID("_SunDirection");
+        static readonly int MoonDirection = Shader.PropertyToID("_MoonDirection");
+        static readonly int MoonVisibility = Shader.PropertyToID("_MoonVisibility");
+        static readonly int Flash = Shader.PropertyToID("_LightningIntensity");
+        static readonly int SeaState = Shader.PropertyToID("_CampaignSeaState");
+
+        Material originalSky, sky;
+        WetLookController wetLook;
+        AtmospherePreset previewFrom, previewTarget, previewDisplayed;
+        CampaignAtmospherePreset from, target, displayed;
+        readonly float[] fromWeights = new float[5];
+        readonly float[] targetWeights = new float[5];
+        readonly List<(Light light, LightShadows shadows)> pointShadows = new();
+        Volume[] volumes;
+        CampaignEnvironmentPhase phase;
+        int act;
+        int lastQuality = -1;
+        float elapsed, duration, cloudTravel;
+        bool fading, customSky;
+
+        public float FictionalHour => Mathf.Repeat(displayed.hour, 24f);
+        internal CampaignEnvironmentPhase Phase => phase;
+        static readonly int WindowRain = Shader.PropertyToID("_HarrowWindowRain");
+
+        internal float RainIntensity => displayed.rain;
+        internal float OceanIntensity => displayed.ocean;
+        internal bool IsBlending => fading;
+
+        int highQuality;
 
         void Awake()
         {
-            if(!settings)return;
-            displayed=from=target=settings.For(state);
-            Apply(displayed);
-            ApplyVolumeWeights(1f);
+            if (!settings) return;
+            highQuality = System.Array.IndexOf(QualitySettings.names, "PC");
+            act = gameObject.scene.name switch { "Act1" => 1, "Act2" => 2, "Act3" => 3, "Act4" => 4, "Act5" => 5, _ => 0 };
+            volumes = new[] { duskVolume, nightVolume, stormVolume, finaleVolume, dawnVolume };
+            wetLook = GetComponent<WetLookController>();
+            originalSky = RenderSettings.skybox;
+            Material source = skyboxMaterial ? skyboxMaterial : originalSky;
+            if (source)
+            {
+                sky = new Material(source) { name = source.name + " (scene)" };
+                customSky = sky.HasProperty(CloudCoverage);
+                RenderSettings.skybox = sky;
+            }
+
+            if (act == 0 || !settings.HasCampaign)
+            {
+                act = 0;
+                PreviewState(GameState.Dusk);
+                FinishTransition();
+                return;
+            }
+
+            if (!rain) rain = FindAnyObjectByType<ReferenceRain>();
+            if (!wind) wind = FindAnyObjectByType<WindZone>();
+            if (!stormController) stormController = FindAnyObjectByType<StormController>();
+            if (stormController) stormController.BindAtmosphere();
+            if (directionalLight) RenderSettings.sun = directionalLight;
+            if (limitPointShadowsOnLowerQuality)
+                foreach (var light in FindObjectsByType<Light>())
+                    if (light.gameObject.scene == gameObject.scene && light.type == LightType.Point &&
+                        light.shadows != LightShadows.None && light.name is not ("Dock Lantern Light" or "Secret Room Overhead Light"))
+                        pointShadows.Add((light, light.shadows));
+
+            SetPhase(EntryPhase, immediate: true);
         }
 
-        void OnEnable()=>GameEvents.GameStateChanged+=OnGameStateChanged;
-        void OnDisable()=>GameEvents.GameStateChanged-=OnGameStateChanged;
-
-        void OnGameStateChanged(GameStateChangedEvent change)=>SetState(change.Current);
-
-        public void PreviewState(GameState previewState)=>SetState(previewState);
-
-        void SetState(GameState next)
+        void OnEnable()
         {
-            if(!settings)return;
-            state=next;
-            from=displayed;
-            target=settings.For(next);
-            blendElapsed=0f;
+            GameEvents.StoryBeatTriggered += Beat;
+            GameEvents.GameStateChanged += StateChanged;
+        }
+
+        void OnDisable()
+        {
+            GameEvents.StoryBeatTriggered -= Beat;
+            GameEvents.GameStateChanged -= StateChanged;
+            if (act != 0) GameEvents.RaiseStormAudioChanged(transform, 0f, 0f, 0f, 0f);
+        }
+
+        void OnDestroy()
+        {
+            if (act != 0)
+            {
+                Shader.SetGlobalFloat(SeaState, 0f);
+                Shader.SetGlobalFloat(WindowRain, 0f);
+            }
+            if (sky && RenderSettings.skybox == sky) RenderSettings.skybox = originalSky;
+            if (sky) Destroy(sky);
+        }
+
+        CampaignEnvironmentPhase EntryPhase => act switch
+        {
+            1 => CampaignEnvironmentPhase.Arrival,
+            2 => CampaignEnvironmentPhase.LateAfternoon,
+            3 => CampaignEnvironmentPhase.StormFront,
+            4 => CampaignEnvironmentPhase.Investigation,
+            _ => CampaignEnvironmentPhase.Predawn
+        };
+
+        internal void RestoreCommitted(HashSet<string> flags, bool generatorDead)
+        {
+            if (act == 0) return;
+            CampaignEnvironmentPhase restored = act switch
+            {
+                1 when flags.Contains("A1-B05") || flags.Contains("A1-B06") => CampaignEnvironmentPhase.LateAfternoon,
+                1 when flags.Contains("A1-B04") => CampaignEnvironmentPhase.Daylight,
+                1 when flags.Contains("A1-B02") => CampaignEnvironmentPhase.Morning,
+                2 when flags.Contains("A2-B03") => CampaignEnvironmentPhase.NightDrizzle,
+                2 when flags.Contains("A2-B02") => CampaignEnvironmentPhase.Twilight,
+                2 when flags.Contains("A2-B01") => CampaignEnvironmentPhase.Sunset,
+                3 when flags.Contains("A3-B09") => CampaignEnvironmentPhase.Investigation,
+                3 when generatorDead || flags.Contains("A3-B02") => CampaignEnvironmentPhase.MidnightStorm,
+                4 when flags.Contains("A4-B06") => CampaignEnvironmentPhase.Predawn,
+                5 when flags.Contains("A5-B04") || flags.Contains("A5-B06") => CampaignEnvironmentPhase.Sunrise,
+                5 when flags.Contains("A5-B03") => CampaignEnvironmentPhase.DawnWatch,
+                _ => EntryPhase
+            };
+            SetPhase(restored, immediate: true);
+        }
+
+        void Beat(StoryBeatTriggeredEvent beat)
+        {
+            CampaignEnvironmentPhase next = (act, beat.Id) switch
+            {
+                (1, "A1-B02") => CampaignEnvironmentPhase.Morning,
+                (1, "A1-B04") => CampaignEnvironmentPhase.Daylight,
+                (1, "A1-B05") => CampaignEnvironmentPhase.LateAfternoon,
+                (2, "A2-B01") => CampaignEnvironmentPhase.Sunset,
+                (2, "A2-B02") => CampaignEnvironmentPhase.Twilight,
+                (2, "A2-B03") => CampaignEnvironmentPhase.NightDrizzle,
+                (3, "A3-B02") => CampaignEnvironmentPhase.MidnightStorm,
+                (3, "A3-B09") => CampaignEnvironmentPhase.Investigation,
+                (4, "A4-B06") => CampaignEnvironmentPhase.Predawn,
+                (5, "A5-B03") => CampaignEnvironmentPhase.DawnWatch,
+                (5, "A5-B04") => CampaignEnvironmentPhase.Sunrise,
+                _ => phase
+            };
+            if (next != phase) SetPhase(next, immediate: false);
+        }
+
+        void SetPhase(CampaignEnvironmentPhase next, bool immediate)
+        {
+            phase = next;
+            from = displayed;
+            target = settings.Campaign(next);
+            BeginTransition(target.volume, target.light.postProcessWeight, target.transitionSeconds);
+            if (immediate) FinishTransition();
+        }
+
+        void StateChanged(GameStateChangedEvent change)
+        {
+            if (act == 0) PreviewState(change.Current);
+        }
+
+        public void PreviewState(GameState state)
+        {
+            if (!settings || act != 0) return;
+            previewFrom = previewDisplayed;
+            previewTarget = settings.For(state);
+            BeginTransition(state, previewTarget.postProcessWeight, settings.blendSeconds);
+        }
+
+        void BeginTransition(GameState volumeState, float weight, float seconds)
+        {
+            for (int i = 0; i < volumes.Length; i++)
+            {
+                fromWeights[i] = volumes[i] ? volumes[i].weight : 0f;
+                targetWeights[i] = 0f;
+            }
+
+            int index = volumeState switch
+            {
+                GameState.Night => 1,
+                GameState.Storm => 2,
+                GameState.Finale => 3,
+                GameState.Dawn or GameState.Ending => 4,
+                _ => 0
+            };
+            targetWeights[index] = weight;
+            elapsed = 0f;
+            duration = seconds;
+            fading = true;
+        }
+
+        void FinishTransition()
+        {
+            SetProgress(1f);
+            if (act != 0) ApplyCampaign(0f, immediate: true);
+        }
+
+        void SetProgress(float amount)
+        {
+            fading = amount < 1f;
+            float t = Mathf.SmoothStep(0f, 1f, amount);
+            for (int i = 0; i < volumes.Length; i++)
+                if (volumes[i]) volumes[i].weight = Mathf.Lerp(fromWeights[i], targetWeights[i], t);
+
+            if (act != 0) displayed = CampaignAtmospherePreset.Lerp(from, target, t);
+            else
+            {
+                previewDisplayed = AtmospherePreset.Lerp(previewFrom, previewTarget, t);
+                ApplyLight(previewDisplayed, stormController ? stormController.FlashIntensity : 0f);
+            }
         }
 
         void Update()
         {
-            if(!settings)return;
-            blendElapsed+=Time.deltaTime;
-            float t=Mathf.SmoothStep(0f,1f,Mathf.Clamp01(blendElapsed/Mathf.Max(.01f,settings.blendSeconds)));
-            displayed=Lerp(from,target,t);
-            Apply(displayed);
-            ApplyVolumeWeights(t);
-        }
-
-        void Apply(AtmospherePreset preset)
-        {
-            RenderSettings.fog=enableFog;
-            RenderSettings.fogMode=FogMode.ExponentialSquared;
-            RenderSettings.fogColor=preset.fogColor;
-            if(!dawnController||!dawnController.IsActive)RenderSettings.fogDensity=preset.fogDensity;
-            bool duskOwnsLight=duskTimer&&duskTimer.IsActive;
-            bool dawnOwnsLight=dawnController&&dawnController.IsActive;
-            bool lightningOwnsLight=stormController&&stormController.IsFlashing;
-            if(!duskOwnsLight){RenderSettings.ambientMode=AmbientMode.Flat;RenderSettings.ambientLight=preset.ambientColor;}
-            if(directionalLight&&!duskOwnsLight&&!dawnOwnsLight&&!lightningOwnsLight)
+            if (!settings) return;
+            if (fading)
             {
-                directionalLight.color=preset.directionalLightColor;
-                directionalLight.intensity=preset.directionalLightIntensity;
+                elapsed += Time.deltaTime;
+                SetProgress(Mathf.Clamp01(elapsed / Mathf.Max(.01f, duration)));
             }
-            Material sky=skyboxMaterial?skyboxMaterial:RenderSettings.skybox;
-            if(sky&&sky.HasProperty("_Exposure"))sky.SetFloat("_Exposure",preset.skyboxExposure);
+            if (act != 0) ApplyCampaign(Time.deltaTime, immediate: false);
+            else if (!fading) ApplyLight(previewDisplayed, stormController ? stormController.FlashIntensity : 0f);
         }
 
-        void ApplyVolumeWeights(float blend)
+        void ApplyCampaign(float dt, bool immediate)
         {
-            SetWeight(duskVolume,GameState.Dusk,blend);
-            SetWeight(nightVolume,GameState.Night,blend);
-            SetWeight(stormVolume,GameState.Storm,blend);
-            SetWeight(finaleVolume,GameState.Finale,blend);
-            SetWeight(dawnVolume,GameState.Dawn,blend);
-        }
-
-        void SetWeight(Volume volume,GameState volumeState,float blend)
-        {
-            if(!volume)return;
-            bool selected=state==volumeState||(volumeState==GameState.Dusk&&state==GameState.Intro)||(volumeState==GameState.Dawn&&state==GameState.Ending);
-            volume.weight=Mathf.MoveTowards(volume.weight,selected?settings.For(state).postProcessWeight:0f,Time.deltaTime/Mathf.Max(.01f,settings.blendSeconds));
-        }
-
-        static AtmospherePreset Lerp(AtmospherePreset a,AtmospherePreset b,float t)
-        {
-            return new AtmospherePreset
+            int quality = QualitySettings.GetQualityLevel();
+            if (quality != lastQuality)
             {
-                fogColor=Color.Lerp(a.fogColor,b.fogColor,t),fogDensity=Mathf.Lerp(a.fogDensity,b.fogDensity,t),
-                ambientColor=Color.Lerp(a.ambientColor,b.ambientColor,t),directionalLightColor=Color.Lerp(a.directionalLightColor,b.directionalLightColor,t),
-                directionalLightIntensity=Mathf.Lerp(a.directionalLightIntensity,b.directionalLightIntensity,t),skyboxExposure=Mathf.Lerp(a.skyboxExposure,b.skyboxExposure,t),
-                postProcessWeight=Mathf.Lerp(a.postProcessWeight,b.postProcessWeight,t)
-            };
+                foreach (var (light, shadows) in pointShadows)
+                    if (light) light.shadows = quality == highQuality ? shadows : LightShadows.None;
+                lastQuality = quality;
+            }
+
+            CampaignAtmospherePreset weather = displayed;
+            if (stormController)
+            {
+                bool actThreeStorm = act == 3 && phase is CampaignEnvironmentPhase.StormFront or CampaignEnvironmentPhase.MidnightStorm;
+                stormController.Present(weather.lightning, actThreeStorm, dt);
+                float response = stormController.RemoteGain;
+                if (actThreeStorm)
+                {
+                    weather.rain = Mathf.Clamp01(weather.rain * response);
+                    weather.wind = Mathf.Clamp01(weather.wind * response);
+                }
+            }
+            float flash = stormController ? stormController.FlashIntensity : 0f;
+            Quaternion rotation = Quaternion.Euler(weather.sunAngles.x, weather.sunAngles.y, 0f);
+            if (directionalLight) directionalLight.transform.rotation = rotation;
+            ApplyLight(weather.light, flash);
+            cloudTravel += weather.wind * dt * settings.cloudWindSpeed;
+            if (customSky)
+            {
+                var direction = rotation * Vector3.back;
+                sky.SetColor(Horizon, weather.skyHorizon);
+                sky.SetColor(Zenith, weather.skyZenith);
+                sky.SetFloat(CloudCoverage, weather.clouds);
+                sky.SetFloat(CloudTravel, cloudTravel);
+                sky.SetColor(Glow, weather.light.directionalLightColor * weather.daylight);
+                sky.SetVector(SunDirection, direction);
+                sky.SetVector(MoonDirection, direction);
+                sky.SetFloat(MoonVisibility, 1f - weather.daylight);
+            }
+
+            if (rain) rain.SetWeather(weather.rain, weather.wind);
+            if (wind) wind.windMain = weather.wind;
+            if (wetLook) wetLook.ApplyWeather(weather.wetness, immediate);
+            Shader.SetGlobalFloat(WindowRain, weather.rain);
+            Shader.SetGlobalFloat(SeaState, Mathf.Lerp(-.68f, .9f, weather.ocean));
+            GameEvents.RaiseStormAudioChanged(transform, weather.rain, weather.wind, weather.ocean, weather.daylight);
+        }
+
+        void ApplyLight(AtmospherePreset preset, float flash)
+        {
+            RenderSettings.fog = enableFog;
+            RenderSettings.fogMode = FogMode.ExponentialSquared;
+            RenderSettings.fogColor = preset.fogColor;
+            RenderSettings.fogDensity = preset.fogDensity;
+            RenderSettings.ambientMode = AmbientMode.Flat;
+            var options = GameSettingsManager.Instance ? GameSettingsManager.Instance.CurrentOptions : null;
+            float brightness = options == null ? 1f : Mathf.Clamp(options.brightness, .2f, 2f);
+            RenderSettings.ambientLight = preset.ambientColor * brightness;
+            if (directionalLight)
+            {
+                directionalLight.color = Color.Lerp(preset.directionalLightColor, settings.lightningColor, Mathf.Clamp01(flash));
+                directionalLight.intensity = preset.directionalLightIntensity + flash;
+            }
+            if (!sky) return;
+            if (sky.HasProperty(Exposure)) sky.SetFloat(Exposure, preset.skyboxExposure);
+            if (customSky) sky.SetFloat(Flash, flash * settings.skyFlashScale);
         }
     }
 }

@@ -8,6 +8,11 @@ Shader "TheLightHouse/Harrow Storm Sky"
         _CloudHighlightColor("Cloud Highlight Slate", Color) = (0.09, 0.13, 0.17, 1.0)
         _MoonGlowColor("Lunar Glow Color", Color) = (0.28, 0.36, 0.45, 1.0)
         _MoonDirection("Moon Direction", Vector) = (-0.55, 0.45, 0.70, 0.0)
+        _MoonVisibility("Moon Visibility", Range(0, 1)) = 1
+        _SunDirection("Sun Direction", Vector) = (0.85, 0.16, 0.50, 0)
+        _SunGlowColor("Solar Glow", Color) = (0, 0, 0, 0)
+        _CloudCoverage("Cloud Coverage", Range(0, 1)) = 0.72
+        _CloudTravel("Cloud Travel", Float) = 0
         _WindSpeed("Wind Speed", Range(0.01, 0.5)) = 0.06
         _Exposure("Exposure Boost", Range(0.1, 3.0)) = 1.0
         _LightningIntensity("Lightning Flash Boost", Range(0.0, 5.0)) = 0.0
@@ -48,6 +53,11 @@ Shader "TheLightHouse/Harrow Storm Sky"
                 half4 _CloudHighlightColor;
                 half4 _MoonGlowColor;
                 float4 _MoonDirection;
+                float _MoonVisibility;
+                float4 _SunDirection;
+                half4 _SunGlowColor;
+                float _CloudCoverage;
+                float _CloudTravel;
                 float _WindSpeed;
                 float _Exposure;
                 float _LightningIntensity;
@@ -104,21 +114,29 @@ Shader "TheLightHouse/Harrow Storm Sky"
 
                 // Volumetric Overcast Storm Cloud projection
                 float2 windDir = float2(0.85, 0.52);
-                float timeOffset = _Time.y * _WindSpeed;
+                float timeOffset = _Time.y * _WindSpeed + _CloudTravel;
                 float2 uv = (dir.xz / max(0.12, dir.y + 0.28)) * 1.8;
 
                 float n1 = fbm(uv + windDir * timeOffset);
                 float n2 = fbm(uv * 1.8 - windDir * (timeOffset * 1.35) + float2(1.4, 2.7));
-                float stormClouds = saturate((n1 * 0.65 + n2 * 0.35) * 1.45 - 0.2);
+                float cloudNoise = n1 * 0.65 + n2 * 0.35;
+                float cloudEdge = lerp(0.64, 0.16, _CloudCoverage);
+                float stormClouds = smoothstep(cloudEdge, cloudEdge + 0.30, cloudNoise);
 
                 // Lunar glow through thin cloud overcast
                 float3 moonDir = normalize(_MoonDirection.xyz);
                 float moonDot = saturate(dot(dir, moonDir));
                 float moonHalo = pow(moonDot, 18.0) * 0.8 + pow(moonDot, 4.0) * 0.35;
-                half3 lunarGlow = _MoonGlowColor.rgb * moonHalo * (1.0 - stormClouds * 0.7);
+                half3 lunarGlow = _MoonGlowColor.rgb * moonHalo * (1.0 - stormClouds * 0.7) * _MoonVisibility;
+
+                float sunDot = saturate(dot(dir, normalize(_SunDirection.xyz)));
+                float sunDisc = smoothstep(0.99968, 0.99986, sunDot);
+                float sunHalo = pow(sunDot, 16.0) * 0.23 + pow(sunDot, 100.0) * 0.35;
 
                 // Cloud shading: dark heavy storm bellies with slate-blue edge rim
                 half3 cloudColor = lerp(_CloudDarkColor.rgb, _CloudHighlightColor.rgb, pow(stormClouds, 1.5));
+                cloudColor = lerp(_SkyHorizonColor.rgb * lerp(0.65, 1.08, cloudNoise),
+                    cloudColor, _MoonVisibility);
                 cloudColor += lunarGlow * (stormClouds * 0.5 + 0.5);
 
                 // Blend sky and clouds
@@ -127,6 +145,8 @@ Shader "TheLightHouse/Harrow Storm Sky"
                 // Horizon fog blend: smooth transition into sea-level dense fog
                 float horizonFog = pow(1.0 - abs(dir.y), 3.5);
                 finalColor = lerp(finalColor, _SkyHorizonColor.rgb, horizonFog * 0.95);
+                finalColor += _SunGlowColor.rgb * (sunHalo + sunDisc * 1.6) *
+                    (1.0 - stormClouds * 0.88) * smoothstep(-0.045, 0.035, dir.y);
 
                 // Lightning flash burst
                 half3 lightningColor = half3(0.65, 0.78, 0.95) * _LightningIntensity;

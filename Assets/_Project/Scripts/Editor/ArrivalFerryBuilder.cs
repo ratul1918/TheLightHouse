@@ -120,6 +120,7 @@ namespace TheLightHouse.Editor
                 speaker.transform.localScale = Vector3.one;
                 if (speaker.TryGetComponent<Renderer>(out var placeholder)) placeholder.enabled = false;
                 if (speaker.TryGetComponent<Collider>(out var hullProxy)) hullProxy.enabled = false;
+                BoatmanAssets.Bind(speaker, figure);
             }
 
             if (boat.TryGetComponent<BoatEnding>(out _))
