@@ -2,9 +2,15 @@
 
 The LightHouse is a first-person maritime horror game by **Team_depressed**. You play Daniel Hale, a former sailor sent to replace a keeper who has stopped answering the radio. Keep the beacon lit, investigate Harrow Rock, and listen before you move. Crane follows noise, and the figures in the shallows advance when the light fails.
 
-| Harrow Rock | Lantern room |
+## Screenshots
+
+| Harrow Rock in daylight | The Boatman’s warning |
 | --- | --- |
+| ![Daylight view of the lighthouse and cottages from the boardwalk](docs/reference-previews/dynamic-environment/02-daylight.jpg) | ![The Boatman beside the dock at dawn](docs/reference-previews/final-ui-cinematic/opening-warning.jpg) |
+| **Harrow Rock after dark** | **First beacon activation** |
 | ![Harrow Rock from the dock](docs/level-previews/dock-approach.png) | ![The first beacon activation](docs/reference-previews/final-ui-cinematic/first-beacon.jpg) |
+| **Hidden radio room** | **Flooded courtyard** |
+| ![An illuminated radio desk in the stone cellar](docs/level-previews/hidden-radio-room.png) | ![The flooded courtyard under storm light](docs/reference-previews/final-environment/after/17-flooded-courtyard.jpg) |
 
 ## Play
 
