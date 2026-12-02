@@ -12,6 +12,16 @@ The LightHouse is a first-person maritime horror game by **Team_depressed**. You
 | **Hidden radio room** | **Flooded courtyard** |
 | ![An illuminated radio desk in the stone cellar](docs/level-previews/hidden-radio-room.png) | ![The flooded courtyard under storm light](docs/reference-previews/final-environment/after/17-flooded-courtyard.jpg) |
 
+## Character screenshots
+
+| Thomas Crane | The Boatman | The Drowned |
+| --- | --- | --- |
+| ![Thomas Crane in his keeper’s coat and cap](docs/reference-previews/thomas-crane/idle.png) | ![The Boatman holding an oil lantern](docs/reference-previews/boatman/lantern-hold.png) | ![A Drowned figure in tattered clothes](docs/reference-previews/shallows/studio-idle.png) |
+
+**Daniel Hale · first-person view**
+
+<img src="docs/reference-previews/daniel-fpv/act2-production-torch.jpg" alt="Daniel Hale holding his pocket torch in the lantern room in first person" width="600">
+
 ## Play
 
 1. Clone the repository and open its root in **Unity 6000.6.6f1**. Let the initial import finish.
