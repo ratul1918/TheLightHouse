@@ -130,6 +130,10 @@ The courtyard entrance is a permanently open passage between its walls. The dock
 
 The path from the dock uses the shore transition to reach the coastal road. It passes west of the raised courtyard boardwalk. A separate timber ramp leads from the courtyard onto the boardwalk and into the double doors of the boat shed. The dock deck has continuous support under the board seams and side guards along its mooring edge.
 
+The courtyard slab has a small visual clearance over the flush foundation and doorway supports. Its walkable collision stays at the original height. Island terrain stays below the slab across the courtyard footprint and blends back into the shoreline outside it.
+
+The lantern room uses flat iron shading for the deck and general metalwork. The ribbed sheet normal remains available for materials that intentionally depict corrugated metal.
+
 The current tower uses the four decks documented under Interior joint repair. The library and study occupy the 3.35 m deck, Crane's quarters and watchroom occupy the 6.55 m deck, and the lantern room and gallery share the 26.50 m deck. The cottage upper-floor rows above describe the legacy modular layout. New trigger volumes follow the positions in the shipped four-deck scenes. Acts 4 and 5 enable the hidden-room trigger and retain the original cellar rack, recorder and ledger anchors.
 
 Navigation bakes use the walking colliders and the existing humanoid agent footprint. Door and shelf leaves are omitted from the static bake. Runtime obstacles account for locked doors and the concealed shelf. The generated room plans and route measurements are in [the repair report](final-qa/repair/summary.md).

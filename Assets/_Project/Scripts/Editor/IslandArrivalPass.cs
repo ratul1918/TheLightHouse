@@ -278,7 +278,7 @@ namespace TheLightHouse.Editor
                         py = Mathf.Lerp(py, settings.landHeight + .05f, westApron * apronEdge);
                     }
 
-                    points.Add(new Vector3(px, py, pz));
+                    points.Add(ClearCourtyardTerrain(new Vector3(px, py, pz)));
                 }
             }
 
@@ -306,6 +306,16 @@ namespace TheLightHouse.Editor
             }
 
             return SaveMesh("Island", points, triangles);
+        }
+
+        internal static Vector3 ClearCourtyardTerrain(Vector3 point)
+        {
+            const float terrainCeiling = .09f;
+            float outsideX = Mathf.Abs(point.x) - 13.5f;
+            float outsideZ = Mathf.Abs(point.z + 12.5f) - 7.5f;
+            float blend = 1f - Mathf.SmoothStep(0f, 1f, Mathf.Max(outsideX, outsideZ) / 1.5f);
+            point.y = Mathf.Lerp(point.y, Mathf.Min(point.y, terrainCeiling), blend);
+            return point;
         }
 
         static void Land()

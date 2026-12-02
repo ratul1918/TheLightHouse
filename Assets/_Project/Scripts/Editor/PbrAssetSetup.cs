@@ -20,7 +20,7 @@ namespace TheLightHouse.Editor
             SetupPbrMaterial("LighthouseStone", "PBR_LighthouseStone", 4f, 4f, 0.05f, 0.45f);
             SetupPbrMaterial("CoastalRock", "PBR_CoastalRock", 6f, 6f, 0.1f, 0.35f);
             SetupPbrMaterial("WeatheredPlanks", "PBR_WeatheredPlanks", 3f, 3f, 0.0f, 0.4f);
-            SetupPbrMaterial("RustedIron", "PBR_RustedIron", 2f, 2f, 0.65f, 0.35f);
+            SetupPbrMaterial("RustedIron", "PBR_RustedIron", 2f, 2f, 0.65f, 0.35f, useNormal: false);
             SetupPbrMaterial("WeatheredPlaster", "PBR_WeatheredPlaster", 3f, 3f, 0.0f, 0.25f);
 
             SetupModelMaterials();
@@ -30,7 +30,8 @@ namespace TheLightHouse.Editor
             Debug.Log("[PbrAssetSetup] All PBR materials, textures, and models successfully configured.");
         }
 
-        private static void SetupPbrMaterial(string folderName, string matName, float tileX, float tileY, float metallic, float smoothness)
+        private static void SetupPbrMaterial(string folderName, string matName, float tileX, float tileY, float metallic,
+            float smoothness, bool useNormal = true)
         {
             string texDir = $"{PbrTexRoot}/{folderName}";
             string diffPath = $"{texDir}/{folderName}_diff.jpg";
@@ -73,11 +74,16 @@ namespace TheLightHouse.Editor
                 mat.SetTextureScale("_BaseMap", new Vector2(tileX, tileY));
             }
 
-            if (norTex)
+            if (useNormal && norTex)
             {
                 mat.SetTexture("_BumpMap", norTex);
                 mat.SetTextureScale("_BumpMap", new Vector2(tileX, tileY));
                 mat.EnableKeyword("_NORMALMAP");
+            }
+            else
+            {
+                mat.SetTexture("_BumpMap", null);
+                mat.DisableKeyword("_NORMALMAP");
             }
 
             if (aoTex)
