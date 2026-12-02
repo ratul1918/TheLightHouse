@@ -87,6 +87,7 @@ namespace TheLightHouse
         {
             Cursor.lockState = CursorLockMode.None;
             Cursor.visible = true;
+            StudioIntroduction.ShowOnce();
             if (!EventSystem.current) return;
             var first = continueButton && continueButton.IsInteractable() ? continueButton :
                 Array.Find(GetComponentsInChildren<Button>(), button => button.IsInteractable());

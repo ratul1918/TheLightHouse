@@ -14,6 +14,8 @@ namespace TheLightHouse
         [SerializeField] private Light lampLight;
         [SerializeField, Min(0f)] private float maximumLightIntensity = 8f;
 
+        [SerializeField, Min(.05f)] private float ignitionRampSeconds = 1.45f;
+        private float ignitionPresentationStarted = float.NegativeInfinity;
         private float currentFuel;
         private LampState currentState = LampState.Unlit;
         private bool isCranking;
@@ -67,7 +69,11 @@ namespace TheLightHouse
         {
             if(storm || !CircuitReady)return false;
             if (requireFuelCan && currentFuel < minimumIgnitionFuel) return false;
-            if (!ignited) GameEvents.RaiseAudioCue(new("device.ignite",transform.position,.75f));
+            if (!ignited)
+            {
+                ignitionPresentationStarted = Time.time;
+                GameEvents.RaiseAudioCue(new("device.ignite", transform.position, .75f));
+            }
             ignited=true;
             RefreshState(false);
             return true;
@@ -186,7 +192,9 @@ namespace TheLightHouse
             if (lampLight != null)
             {
                 lampLight.enabled = isLit;
-                lampLight.intensity = maximumLightIntensity * intensityNormalized;
+                float settled = Mathf.SmoothStep(.14f, 1f, Mathf.InverseLerp(0, ignitionRampSeconds,
+                    Time.time - ignitionPresentationStarted));
+                lampLight.intensity = maximumLightIntensity * intensityNormalized * settled;
             }
 
             if (forceEvent || previousState != currentState)

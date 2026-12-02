@@ -32,6 +32,11 @@ namespace TheLightHouse
         ScrollRect reader;
         Button itemsButton;
         Button pagesButton;
+        Button equipmentButton;
+        Text equipmentLabel;
+        string selectedItem;
+        bool equipmentPending;
+        readonly System.Collections.Generic.Dictionary<string, Texture2D> itemIcons = new();
         GameObject priorSelection;
         CursorLockMode priorCursor;
         bool priorCursorVisible;
@@ -80,6 +85,11 @@ namespace TheLightHouse
 
         void Update()
         {
+            if (equipmentPending && (!player || !player.FpvHands || !player.FpvHands.IsTransitioning))
+            {
+                equipmentPending = false;
+                if (selectedItem != null && IsOpen) ShowItem(selectedItem);
+            }
             if (!toggleRequested) return;
             toggleRequested = false;
             if (IsOpen) Close();
@@ -126,6 +136,7 @@ namespace TheLightHouse
                 child.gameObject.SetActive(false);
                 Destroy(child.gameObject);
             }
+            selectedItem = null;
             bool evidence = tab != Tab.Items;
             if (evidence)
             {
@@ -143,7 +154,7 @@ namespace TheLightHouse
                     foreach (string id in inventory.Items.OrderBy(ItemName))
                     {
                         string name = ItemName(id);
-                        Entry(name, () => ShowDetail(name, DescribeItem(id)));
+                        Entry(name, () => ShowItem(id), IconFor(id));
                     }
             }
         }
@@ -168,11 +179,13 @@ namespace TheLightHouse
             "FuelCan" => "Fuel can",
             FusePanel.SpareId => "Auxiliary fuse",
             "CraneKey" or "CraneRoomKey" => "Crane’s room key",
+            "HarborBoardLedger" => "Harbor Board ledger",
             _ => id.Replace('-', ' ')
         };
 
-        void ShowDetail(string heading, string content)
+        void ShowDetail(string heading, string content, bool item = false)
         {
+            if (!item) equipmentButton.gameObject.SetActive(false);
             title.text = heading;
             detail.text = content;
             reader.verticalNormalizedPosition = 1f;
@@ -201,7 +214,9 @@ namespace TheLightHouse
             entries.gameObject.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
             title = Label(frame,"Title",24,Brass);
             Place(title.rectTransform,new(.40f,.73f),new(.96f,.82f));
-            reader = AddScroll(frame, "Item details", new(.40f,.07f), new(.96f,.70f));
+            reader = AddScroll(frame, "Item details", new(.40f,.19f), new(.96f,.70f));
+            equipmentButton = ButtonAt(frame, "Equip", new(.40f,.07f), new(.67f,.16f), ToggleEquipment);
+            equipmentLabel = equipmentButton.GetComponentInChildren<Text>();
             detail = reader.content.gameObject.AddComponent<Text>();
             detail.font = bodyFont;
             detail.fontSize = 23;
@@ -230,10 +245,53 @@ namespace TheLightHouse
             return scroll;
         }
 
-        void Entry(string name, UnityEngine.Events.UnityAction open)
+        void ShowItem(string id)
+        {
+            selectedItem = id;
+            ShowDetail(ItemName(id), DescribeItem(id), item: true);
+            if (!player || !inventory.Contains(id)) return;
+            var axe = player.GetComponent<CampaignAxeEquipment>();
+            var torch = player.FpvHands;
+            bool equipped = id == "torch" ? torch && torch.IsEquipped : axe && axe.IsEquipped;
+            bool supported = id == "torch" ? (bool)torch : id == CampaignAxeEquipment.ItemId && axe;
+            equipmentButton.gameObject.SetActive(supported);
+            equipmentButton.interactable = !equipmentPending && (!health || !health.IsCaught);
+            equipmentLabel.text = equipped ? "Holster" : "Equip";
+        }
+
+        void ToggleEquipment()
+        {
+            if (!IsOpen || !player || !inventory || !inventory.Contains(selectedItem) || (health && health.IsCaught)) return;
+            if (selectedItem == "torch")
+                equipmentPending = player.FpvHands && player.FpvHands.TryToggle(this);
+            else if (selectedItem == CampaignAxeEquipment.ItemId)
+                player.GetComponent<CampaignAxeEquipment>()?.TryToggle(this);
+            ShowItem(selectedItem);
+        }
+
+        Texture2D IconFor(string id)
+        {
+            string key = id == "CraneKey" ? "CraneRoomKey" : id;
+            if (!itemIcons.TryGetValue(key, out var icon))
+                itemIcons[key] = icon = Resources.Load<Texture2D>("Interface/Inventory/" + key);
+            return icon;
+        }
+
+        void Entry(string name, UnityEngine.Events.UnityAction open, Texture2D icon = null)
         {
             var button = ButtonAt(entries,name,Vector2.zero,Vector2.one,open);
             button.gameObject.AddComponent<LayoutElement>().preferredHeight = 50f;
+            if (!icon) return;
+            var tile = new GameObject("Production item icon", typeof(RectTransform), typeof(RawImage)).GetComponent<RawImage>();
+            tile.transform.SetParent(button.transform, false);
+            tile.rectTransform.anchorMin = tile.rectTransform.anchorMax = new Vector2(0f,.5f);
+            tile.rectTransform.anchoredPosition = new(27f, 0f);
+            tile.rectTransform.sizeDelta = new(44f, 44f);
+            tile.texture = icon;
+            tile.raycastTarget = false;
+            var label = button.GetComponentInChildren<Text>().rectTransform;
+            label.anchorMin = new(0f, .08f);
+            label.offsetMin = new(56f, 0f);
         }
 
         Button ButtonAt(Transform root, string name, Vector2 min, Vector2 max, UnityEngine.Events.UnityAction action)

@@ -16,3 +16,8 @@ Main Menu uses a width-height Canvas Scaler balanced around 1920 × 1080. Gamepl
 The world interaction prompt reads the active keyboard and mouse Interact binding from the Input System. Physical inventory, evidence, checkpoints, and events retain their authoritative owners. The loading bar uses the asynchronous scene operation. A cloud lookup is shown as status text.
 
 Font notices are included with the project. [Cinzel license](../Assets/_Project/Fonts/Cinzel-OFL.txt) · [Inter license](../Assets/_Project/Fonts/Inter-OFL.txt) · [Asset credits](../CREDITS.md)
+# Final polish interaction rules
+
+Display changes are staged until Apply. Resolution and display mode share one 15-second preview measured in real time, including while paused. Revert, timeout and closing the settings panel restore the previous display. Keep writes the display choice to local device preferences. Exclusive fullscreen is offered only on Windows when Unity reports supported monitor modes.
+
+Inventory inspection uses icons rendered from production geometry. Equip and Holster go through the same torch and axe authorities as their gameplay shortcuts. Inventory actions cannot take over an active two-handed interaction.

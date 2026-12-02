@@ -49,6 +49,7 @@ namespace TheLightHouse
             Instance = this;
             DontDestroyOnLoad(gameObject);
             LoadFromPrefs();
+            DisplayOptions.RestoreSaved();
             ApplyAll(currentOptions);
         }
 

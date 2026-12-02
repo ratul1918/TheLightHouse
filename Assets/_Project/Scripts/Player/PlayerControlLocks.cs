@@ -43,6 +43,15 @@ namespace TheLightHouse
             expired.Clear();
         }
 
+        internal bool AllowsInventoryAction(JournalUI journal)
+        {
+            Refresh();
+            if (!claims.ContainsKey(journal)) return false;
+            foreach (var owner in claims.Keys)
+                if (owner != journal && owner is not PauseMenu) return false;
+            return true;
+        }
+
         public void Clear()
         {
             claims.Clear();

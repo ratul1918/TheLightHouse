@@ -256,6 +256,13 @@ namespace TheLightHouse.Editor
                 Check(player.GetComponent<Inventory>().Contains("FuelCan"), "the actual Act 1 fuel pickup supplies the can");
                 await Press(keyboard, lamp, 3.4f);
                 Check(beats.Contains("A1-B06"), "actual fuel and switch input commit first light");
+                if (FinalUiPlaybackCapture.Enabled)
+                {
+                    var lens = Object.FindObjectsByType<GameplayPropVisual>()
+                        .Select(prop => prop.Anchor("RotatingLensAssembly")).FirstOrDefault(anchor => anchor);
+                    if (lens) CaptureOverlook("first-beacon", player, lens.position, 2.1f);
+                    else FinalUiPlaybackCapture.Save("first-beacon");
+                }
                 await ReachScene("Act2", 40f);
                 Debug.Log("CAMPAIGN ACT 1 INPUT PASS ferry to first light and normal Act 2 transition");
             }
@@ -630,6 +637,7 @@ namespace TheLightHouse.Editor
             await Press(keyboard, crank, GripAudit ? 4.0f : 1.8f, GripAudit ? "Grip-Act5-dynamo" : null,
                 inspect: () => heldCharge = lamp.Charge, fullCrankView: GripAudit,
                 measureHold: GripAudit ? null : () => MeasureFinaleHold(crank));
+            if (FinalUiPlaybackCapture.Enabled) FinalUiPlaybackCapture.Save("Act5-dynamo");
             Debug.Log($"FINALE HOLD charge before={before:F5}, held={heldCharge:F5}, released={lamp.Charge:F5}");
             Check(heldCharge > before, "Act 5 accessible hold recharges the finale lamp");
         }
@@ -721,7 +729,8 @@ namespace TheLightHouse.Editor
                 if (GripAudit)
                     await Press(keyboard, photo, .17f, "Grip-Act4-photo", () => SampleGrip(FocusContact(), "photo reach"));
                 else await Press(keyboard, photo, 1.7f, "Act4-family-photo");
-                await Awaitable.WaitForSecondsAsync(5.7f);
+                float revealDeadline = Time.time + 16f;
+                while (!revealed && Time.time < revealDeadline) await Awaitable.NextFrameAsync();
                 Check(revealed && !Object.FindAnyObjectByType<FirstPersonController>().InteractionBlocked,
                     "family photograph commits its original reveal and restores controls");
                 Check(Object.FindObjectsByType<StalkerAI>(FindObjectsInactive.Include).Any(ai => ai.PostRevealMode),
@@ -854,25 +863,65 @@ namespace TheLightHouse.Editor
             Check(state.Current == GameState.Dawn && !health.IsCaught,
                 $"actual courtyard and crank input reach dawn (state {state.Current}, caught {health.IsCaught}, charge {Object.FindAnyObjectByType<LampController>().Charge:F2})");
             var shore = Object.FindAnyObjectByType<ShorelineEnding>();
+            if (FinalUiPlaybackCapture.Enabled) CaptureOverlook("sunrise", player, shore.transform.position + Vector3.up);
             MovePlayer(player, shore.GetComponent<Collider>().bounds.center);
             var boat = Object.FindAnyObjectByType<BoatEnding>();
             until = Time.time + 65f;
-            while (boat.Prompt == null && Time.time < until) await Awaitable.NextFrameAsync();
+            bool kneelCaptured = false;
+            bool sinkCaptured = false;
+            var crane = (Transform)new SerializedObject(shore).FindProperty("crane").objectReferenceValue;
+            float shoreStarted = Time.time;
+            while (boat.Prompt == null && Time.time < until)
+            {
+                if (FinalUiPlaybackCapture.Enabled && crane && !kneelCaptured && Time.time - shoreStarted >= 2.5f)
+                {
+                    CaptureOverlook("crane-kneel", player, crane.position + Vector3.up, 2.65f, crane.forward);
+                    kneelCaptured = true;
+                }
+                if (FinalUiPlaybackCapture.Enabled && crane && !sinkCaptured && Time.time - shoreStarted >= 6.0f)
+                {
+                    CaptureOverlook("crane-sinking", player, crane.position + Vector3.up, 2.65f, crane.forward);
+                    sinkCaptured = true;
+                }
+                await Awaitable.NextFrameAsync();
+            }
             Check(boat.Prompt != null, "shoreline farewell unlocks the morning ferry");
             await Press(keyboard, boat);
             var reader = Object.FindAnyObjectByType<LogbookReaderUI>();
             until = Time.time + 90f;
-            while (!reader.IsOpen && Time.time < until) await Awaitable.NextFrameAsync();
+            bool departureCaptured = false;
+            while (!reader.IsOpen && Time.time < until)
+            {
+                if (FinalUiPlaybackCapture.Enabled && !departureCaptured && player.transform.parent)
+                {
+                    FinalUiPlaybackCapture.Save("morning-departure");
+                    departureCaptured = true;
+                }
+                await Awaitable.NextFrameAsync();
+            }
             Check(reader.IsOpen && ReaderBody(reader).Contains("Daniel Hale") && ReaderBody(reader).Contains("Elias Ward"),
                 "departure shows Daniel's entry and the next keeper");
             Check(reader.GetComponentsInChildren<RectTransform>().Any(rect => rect.name == "Crossed-out keeper" &&
                 rect.rect.width > 10f && rect.rect.height > 0f), "final ledger draws a visible strike-through");
-            CaptureReader(reader, "Act5-final-ledger");
+            if (FinalUiPlaybackCapture.Enabled) FinalUiPlaybackCapture.Save("final-ledger");
+            else CaptureReader(reader, "Act5-final-ledger");
             await CloseReader(keyboard, reader);
             Check(state.Current == GameState.Ending, "closing the real ledger triggers the canonical ending");
             var ending = Object.FindAnyObjectByType<EndingUI>();
             var credits = (Text)new SerializedObject(ending).FindProperty("credits").objectReferenceValue;
             Check(credits && !string.IsNullOrWhiteSpace(credits.text), "existing credits are populated");
+            if (!FinalUiPlaybackCapture.Enabled) return;
+            var returnButton = Object.FindObjectsByType<Button>(FindObjectsInactive.Include)
+                .FirstOrDefault(button => button.name == "Return to Main Menu");
+            Check(returnButton, "credits return control is authored");
+            float creditsDeadline = Time.realtimeSinceStartup + 8f;
+            while (!returnButton.gameObject.activeInHierarchy && Time.realtimeSinceStartup < creditsDeadline)
+                await Awaitable.NextFrameAsync();
+            Check(returnButton.gameObject.activeInHierarchy && returnButton.interactable, "credits expose Main Menu");
+            FinalUiPlaybackCapture.Save("ending-credits");
+            returnButton.onClick.Invoke();
+            await ReachScene("MainMenu", 20f);
+            Check(!Object.FindAnyObjectByType<StudioIntroduction>(), "credits return without replaying the studio introduction");
         }
 
         static async Awaitable LiveFinalePressure(Keyboard keyboard)
@@ -1030,7 +1079,7 @@ namespace TheLightHouse.Editor
             GameEvents.StoryBeatTriggered += Beat;
             try
             {
-                await Press(keyboard, generator);
+                await Press(keyboard, generator, capture: FinalUiPlaybackCapture.Enabled ? "Act3-generator" : null);
                 await Press(keyboard, generator);
                 Check(generator.Prompt == "Try generator restart" && lamp.ChargeMode && attempts == 2 && explanations == 1 && commits == 1,
                     $"two restart attempts leave the generator flooded (noise {attempts}, guidance {explanations}, commits {commits})");
@@ -1246,9 +1295,28 @@ namespace TheLightHouse.Editor
             Check(!tracker.IsTuning, "walking away stops tuning");
         }
 
+        static void CaptureOverlook(string name, FirstPersonController player, Vector3 target, float distance = 3.7f,
+            Vector3 outward = default)
+        {
+            var camera = player.GetComponentInChildren<Camera>();
+            var oldPosition = camera.transform.position;
+            var oldRotation = camera.transform.rotation;
+            var direction = Vector3.ProjectOnPlane(outward == Vector3.zero ? oldPosition - target : outward, Vector3.up).normalized;
+            if (direction == Vector3.zero) direction = Vector3.back;
+            camera.transform.position = target + direction * distance + Vector3.up * .6f;
+            camera.transform.LookAt(target);
+            try { FinalUiPlaybackCapture.Save(name, camera: camera); }
+            finally { camera.transform.SetPositionAndRotation(oldPosition, oldRotation); }
+        }
+
         static void Capture(string name)
         {
             if (SystemInfo.graphicsDeviceType == GraphicsDeviceType.Null) return;
+            if (FinalUiPlaybackCapture.Enabled)
+            {
+                FinalUiPlaybackCapture.Save(name);
+                return;
+            }
             var interactor = Object.FindAnyObjectByType<Interactor>();
             var view = (Camera)typeof(Interactor).GetField("viewCamera", Private).GetValue(interactor);
             var rendering = view.GetUniversalAdditionalCameraData();
@@ -1292,7 +1360,7 @@ namespace TheLightHouse.Editor
             return go.GetComponent<PhysicalControl>();
         }
 
-        static async Awaitable Press(Keyboard keyboard, MonoBehaviour target, float duration = .07f,
+        internal static async Awaitable Press(Keyboard keyboard, MonoBehaviour target, float duration = .07f,
             string capture = null, Action inspect = null, bool fullCrankView = false, Func<Awaitable> measureHold = null)
         {
             var player = Object.FindAnyObjectByType<FirstPersonController>();

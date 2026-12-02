@@ -102,6 +102,7 @@ GameObject:
   - component: {fileID: 4529839096547235820}
   - component: {fileID: 5477502149599434834}
   - component: {fileID: 5485239110970778928}
+  - component: {fileID: 1795666866655473491}
   - component: {fileID: 2222316645708089399}
   - component: {fileID: 3650646195958863775}
   - component: {fileID: 3042288790892714761}
@@ -163,7 +164,7 @@ AudioSource:
   m_GameObject: {fileID: 5076030098689923876}
   m_Enabled: 1
   serializedVersion: 4
-  OutputAudioMixerGroup: {fileID: 0}
+  OutputAudioMixerGroup: {fileID: 215075503288642898, guid: 5c7f5495113bd4279a08d4a888c4c5c5, type: 2}
   m_audioClip: {fileID: 0}
   m_Resource: {fileID: 0}
   m_PlayOnAwake: 0
@@ -174,9 +175,9 @@ AudioSource:
   Spatialize: 0
   SpatializePostEffects: 0
   Priority: 128
-  DopplerLevel: 1
+  DopplerLevel: 0
   MinDistance: 1
-  MaxDistance: 500
+  MaxDistance: 30
   Pan2D: 0
   rolloffMode: 0
   BypassEffects: 0
@@ -211,7 +212,7 @@ AudioSource:
     m_Curve:
     - serializedVersion: 3
       time: 0
-      value: 0
+      value: 1
       inSlope: 0
       outSlope: 0
       tangentMode: 0
@@ -226,7 +227,7 @@ AudioSource:
     m_Curve:
     - serializedVersion: 3
       time: 0
-      value: 0
+      value: 0.022222223
       inSlope: 0
       outSlope: 0
       tangentMode: 0
@@ -306,18 +307,43 @@ MonoBehaviour:
   darkSightRange: 1.2
   visionFovAngle: 140
   stormSettings: {fileID: 0}
-  stairFootsteps: {fileID: 0}
-  dragFootstepClip: {fileID: 0}
+  stairFootsteps: {fileID: 8300000, guid: 3da385789334a4ba28bf3de53924a8cc, type: 3}
+  dragFootstepClip: {fileID: 8300000, guid: 3da385789334a4ba28bf3de53924a8cc, type: 3}
   stepCadence: {x: 1.25, y: 1, z: 0.72, w: 1.5}
   creatureBreathGain: 0.42
   rumbleGain: 0.35
   postRevealMode: 0
   actFourSettings: {fileID: 0}
-  lullabyHum: {fileID: 0}
+  lullabyHum: {fileID: 8300000, guid: ae86ae6938626430a889e2b25d781daf, type: 3}
   lightStaggerSeconds: 2
   heavyStaggerSeconds: 4
   doorReach: 1.2
   doorOpenDelay: 0.3
+--- !u!169 &1795666866655473491
+AudioLowPassFilter:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5076030098689923876}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_LowpassResonanceQ: 1
+  lowpassLevelCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
 --- !u!114 &2222316645708089399
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -390,7 +416,6 @@ MonoBehaviour:
   - {fileID: 8097512391722353695}
   mist: {fileID: 6431524383267145838}
   settings: {fileID: 11400000, guid: 745e0eafa15c848b2b836b6b74fc8b76, type: 2}
-  mistCount: 15
 --- !u!1001 &297771600413644425
 PrefabInstance:
   m_ObjectHideFlags: 0

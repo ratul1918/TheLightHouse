@@ -2,6 +2,7 @@ using System.Collections;
 using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.SceneManagement;
+using UnityEngine.EventSystems;
 
 namespace TheLightHouse
 {
@@ -42,7 +43,12 @@ namespace TheLightHouse
             text.alignment = TextAnchor.MiddleCenter;
             text.text = "Main Menu";
             text.raycastTarget = false;
-            mainMenu.onClick.AddListener(() => SceneManager.LoadScene("MainMenu"));
+            mainMenu.onClick.AddListener(() =>
+            {
+                mainMenu.interactable = false;
+                Time.timeScale = 1f;
+                SceneManager.LoadScene("MainMenu");
+            });
             node.SetActive(false);
         }
         FirstPersonController player;
@@ -62,7 +68,12 @@ namespace TheLightHouse
         }
         IEnumerator Fade()
         {
-            if (title) title.text = "The LightHouse";
+            if (title)
+            {
+                title.text = "The LightHouse";
+                title.font = Resources.Load<Font>("Interface/Cinzel") ?? title.font;
+                title.color = new Color32(220, 195, 145, 255);
+            }
             if (credits) credits.text = (string.IsNullOrWhiteSpace(creditsText) ? DefaultCredits : creditsText) +
                 AudioCredits + "\n\nCinzel and Inter · SIL Open Font License 1.1";
             float elapsed = 0f;
@@ -79,7 +90,11 @@ namespace TheLightHouse
             }
             Cursor.lockState = CursorLockMode.None;
             Cursor.visible = true;
-            if (mainMenu) mainMenu.gameObject.SetActive(true);
+            if (mainMenu)
+            {
+                mainMenu.gameObject.SetActive(true);
+                if (EventSystem.current) EventSystem.current.SetSelectedGameObject(mainMenu.gameObject);
+            }
         }
     }
 }

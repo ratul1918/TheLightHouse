@@ -12,6 +12,8 @@ namespace TheLightHouse
         [SerializeField] private CanvasGroup canvasGroup;
         [SerializeField] private Text tipText;
         [SerializeField] private Image progressBar;
+        [SerializeField, Min(.1f)] private float fadeSeconds = .5f;
+        [SerializeField, Min(.02f)] private float maximumFadeStep = .10f;
 
         Coroutine fade;
         RectTransform progressFill;
@@ -104,11 +106,10 @@ namespace TheLightHouse
         private IEnumerator FadeOutRoutine()
         {
             float elapsed = 0f;
-            const float duration = 0.5f;
-            while (elapsed < duration)
+            while (elapsed < fadeSeconds)
             {
-                elapsed += Time.unscaledDeltaTime;
-                if (canvasGroup) canvasGroup.alpha = Mathf.Lerp(1f, 0f, elapsed / duration);
+                elapsed += Mathf.Min(Time.unscaledDeltaTime, maximumFadeStep);
+                if (canvasGroup) canvasGroup.alpha = Mathf.Lerp(1f, 0f, elapsed / fadeSeconds);
                 yield return null;
             }
             if (canvasGroup) canvasGroup.alpha = 0f;

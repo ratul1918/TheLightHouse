@@ -100,6 +100,9 @@ namespace TheLightHouse
             lastJumpTime = float.NegativeInfinity;
         }
 
+        internal bool AllowsInventoryAction(JournalUI journal) => journal && journal.IsOpen &&
+            !hidden && !lookLocked && controlLocks.AllowsInventoryAction(journal);
+
         public void UnlockControls(Behaviour owner) => controlLocks.Release(owner);
 
         public void ResetControlLocks()

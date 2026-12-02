@@ -23,7 +23,7 @@ namespace TheLightHouse
             if(keyIcon){keyIcon.sprite=sprite;keyIcon.enabled=sprite&&group&&group.alpha>0f;}
         }
 
-        public void Show(string prompt, string binding)
+        public void Show(string prompt, string binding, string category = null)
         {
             if (label == null)
             {
@@ -34,7 +34,11 @@ namespace TheLightHouse
             string action = string.Format(format, prompt);
             string value = string.IsNullOrWhiteSpace(binding) ? action : $"[{binding}] {action}";
             if(label){label.text=value;label.enabled=styledLabel==null;}
-            if(styledLabel){styledLabel.text=value;styledLabel.enabled=true;}
+            if (styledLabel)
+            {
+                styledLabel.text = category == null ? value : $"<size=70%><color=#D8BC86>{category.ToUpperInvariant()}</color></size>\n{value}";
+                styledLabel.enabled = true;
+            }
             if(keyIcon)keyIcon.enabled=keyIcon.sprite && string.IsNullOrWhiteSpace(binding);
             group.alpha=1f;
             group.blocksRaycasts=false;

@@ -135,13 +135,27 @@ namespace TheLightHouse
                 Gamepad.current?.dpad.up.wasPressedThisFrame == true)) Toggle();
         }
 
-        public void Toggle()
+        public void Toggle() => TryToggle(null);
+
+        internal bool TryToggle(JournalUI journal)
         {
-            if (!isActiveAndEnabled || !_started || IsTransitioning || !CanInput) return;
-            if (isEquipped) { Unequip(); return; }
-            if (_axe && !_axe.TryHolster()) return;
+            if (!isActiveAndEnabled || !_started || IsTransitioning) return false;
+            if (journal)
+            {
+                if (!_player || !_player.AllowsInventoryAction(journal) || (_health && _health.IsCaught) ||
+                    (_daniel && _daniel.UsesBothHands)) return false;
+            }
+            else if (!CanInput) return false;
+
+            if (isEquipped)
+            {
+                BeginUnequip(journal);
+                return true;
+            }
+            if (_axe && !_axe.TryHolster()) return false;
             _switchOn = true;
-            Equip();
+            BeginEquip(journal);
+            return true;
         }
 
         public void SetLight(bool on)
@@ -151,26 +165,30 @@ namespace TheLightHouse
             ApplyLight(on, true);
         }
 
-        public void Equip()
+        public void Equip() => BeginEquip(false);
+
+        void BeginEquip(bool unscaled)
         {
             if (!isActiveAndEnabled || !_started || isEquipped || IsTransitioning) return;
-            _transition = StartCoroutine(AnimatePocket(true));
+            _transition = StartCoroutine(AnimatePocket(true, unscaled));
         }
 
-        public void Unequip()
+        public void Unequip() => BeginUnequip(false);
+
+        void BeginUnequip(bool unscaled)
         {
             if (!isActiveAndEnabled || !_started || !isEquipped || IsTransitioning) return;
             isEquipped = false;
             ApplyLight(false, true);
             GameEvents.RaiseTorchEquippedChanged(false);
-            _transition = StartCoroutine(AnimatePocket(false));
+            _transition = StartCoroutine(AnimatePocket(false, unscaled));
         }
 
-        private IEnumerator AnimatePocket(bool drawing)
+        private IEnumerator AnimatePocket(bool drawing, bool unscaled)
         {
             PlayClothRustle();
             float from = _viewmodel.DrawAmount;
-            for (float elapsed = 0f; elapsed < equipDuration; elapsed += Time.deltaTime)
+            for (float elapsed = 0f; elapsed < equipDuration; elapsed += unscaled ? Time.unscaledDeltaTime : Time.deltaTime)
             {
                 _viewmodel.DrawAmount = Mathf.Lerp(from, drawing ? 1f : 0f,
                     Mathf.SmoothStep(0f, 1f, elapsed / equipDuration));

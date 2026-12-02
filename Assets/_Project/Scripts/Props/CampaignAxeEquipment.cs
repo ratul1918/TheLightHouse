@@ -55,15 +55,21 @@ namespace TheLightHouse
             return true;
         }
 
-        void Equip(InputAction.CallbackContext eventContext)
+        internal bool IsEquipped => combat && combat.enabled;
+
+        void Equip(InputAction.CallbackContext _) => TryToggle(null);
+
+        internal bool TryToggle(JournalUI journal)
         {
             if (!handling && combat && inventory && player && inventory.Contains(ItemId) &&
-                !player.InteractionBlocked && combat.CanHolster &&
+                (journal ? player.AllowsInventoryAction(journal) : !player.InteractionBlocked) && combat.CanHolster &&
                 !(player.GetComponentInChildren<DanielViewmodel>() is { UsesBothHands: true }))
             {
                 if (!combat.enabled) player.FpvHands?.HolsterForHands();
                 combat.enabled = !combat.enabled;
+                return true;
             }
+            return false;
         }
     }
 }

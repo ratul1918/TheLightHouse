@@ -34,6 +34,8 @@ namespace TheLightHouse
             if (!ready) animator = null;
         }
 
+        internal Transform Face => animator ? animator.GetBoneTransform(HumanBodyBones.Head) : null;
+
         private void OnEnable() => GameEvents.BoatmanPresentationChanged += PoseChanged;
         private void OnDisable() => GameEvents.BoatmanPresentationChanged -= PoseChanged;
 

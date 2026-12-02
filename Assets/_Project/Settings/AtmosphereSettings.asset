@@ -288,7 +288,7 @@ MonoBehaviour:
   - hour: 29.65
     transitionSeconds: 23
     volume: 4
-    sunAngles: {x: 16, y: 122}
+    sunAngles: {x: 4, y: -97}
     light:
       fogColor: {r: 0.116, g: 0.142, b: 0.19, a: 1}
       fogDensity: 0.016

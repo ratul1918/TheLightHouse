@@ -17,6 +17,13 @@ namespace TheLightHouse
 
         IPhysicalControls Target => owner && owner.isActiveAndEnabled ? owner as IPhysicalControls : null;
         internal bool IsFuseControl => Target is FusePanel;
+        internal string InterfaceName => Target switch
+        {
+            FusePanel => "Auxiliary circuit",
+            FuelStorageLock => "Reserve cabinet",
+            RecordedTransmitter => "Reel-to-reel",
+            _ => null
+        };
         public string Prompt => Target?.Describe(control);
         public bool RequiresHold => false;
         public void Interact() => Target?.Operate(control);

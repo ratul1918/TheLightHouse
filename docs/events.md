@@ -502,3 +502,7 @@ Pause exposes the campaign settings, inventory and journal, and confirmation dia
 The loading overlay is owned by the existing ActFlowController. Cloud lookup shows status without a progress bar. During scene loading the bar reflects the asynchronous operation and clears when gameplay is ready.
 
 The account panel uses the existing username and password endpoints. Signing out clears the active token, ends the director connection and leaves local saves available. Cloud requests and queued save retries are scoped to the token that started them.
+
+### Cinematic presentation
+
+Skipping an arrival, farewell or departure advances presentation through its normal completion path. The arrival still commits dock, the farewell still commits the last line, and departure still opens the physical ledger. Photograph inspection can be completed with Space or cancelled with Escape. Both release the camera; only completion commits the revelation. The beacon's ignition light eases into place without delaying lamp state or the story event. Shoreline kneeling precedes the sinking movement on the same Crane actor. The sunrise atmosphere remains driven by the authorized campaign phase.

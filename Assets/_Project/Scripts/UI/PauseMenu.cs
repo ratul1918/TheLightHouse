@@ -52,7 +52,9 @@ namespace TheLightHouse
             if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
             {
                 if (!paused && (FindAnyObjectByType<LogbookReaderUI>() is { IsOpen: true } ||
-                    FindAnyObjectByType<FamilyPhoto>() is { IsInspecting: true })) return;
+                    FindAnyObjectByType<FamilyPhoto>() is { OwnsCancelInput: true } ||
+                    FindAnyObjectByType<Boatman>() is { IsPresenting: true } ||
+                    FindAnyObjectByType<ShorelineEnding>() is { IsPresenting: true })) return;
                 if (confirmation && confirmation.activeSelf) CloseConfirmation();
                 else if (journal && journal.IsOpen) journal.Close();
                 else if (settingsMenu && settingsMenu.gameObject.activeSelf) settingsMenu.Close();

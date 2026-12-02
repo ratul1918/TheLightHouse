@@ -49,6 +49,8 @@ namespace TheLightHouse
         [SerializeField] TMP_Text roomText;
         [SerializeField,Min(.1f)] float toastDuration=2f;
 
+        [SerializeField, Min(1f)] float actCardSeconds = 4f;
+
         [Header("Composure")]
         [SerializeField] GameObject composureRoot;
         [SerializeField] Image composureFill;
@@ -102,13 +104,20 @@ namespace TheLightHouse
             var title = new GameObject("Act title", typeof(RectTransform), typeof(CanvasGroup), typeof(TextMeshProUGUI));
             var rect = (RectTransform)title.transform;
             rect.SetParent(scalableRoot, false);
-            rect.anchorMin = new Vector2(.20f,.74f);
-            rect.anchorMax = new Vector2(.80f,.83f);
+            rect.anchorMin = new Vector2(.20f,.43f);
+            rect.anchorMax = new Vector2(.80f,.59f);
             rect.offsetMin = rect.offsetMax = Vector2.zero;
             var label = title.GetComponent<TMP_Text>();
             if (theme.DisplayFont) label.font = theme.DisplayFont;
-            label.text = heading;
-            label.fontSize = 36f;
+            var words = heading.Split(" · ");
+            label.text = $"<size=55%><cspace=.3em>{words[0]}</cspace></size>\n{words[1]}";
+            label.fontSize = 45f;
+            label.enableAutoSizing = true;
+            label.fontSizeMin = 24f;
+            label.fontSizeMax = 45f;
+            label.lineSpacing = 8f;
+            label.fontStyle = FontStyles.SmallCaps;
+            label.overflowMode = TextOverflowModes.Truncate;
             label.alignment = TextAlignmentOptions.Center;
             label.color = theme.Text;
             label.raycastTarget = false;
@@ -119,7 +128,7 @@ namespace TheLightHouse
 
         IEnumerator FadeActTitle(CanvasGroup group)
         {
-            const float duration = 4f;
+            float duration = actCardSeconds;
             float start = Time.unscaledTime;
             while (Time.unscaledTime - start < duration)
             {
@@ -156,6 +165,14 @@ namespace TheLightHouse
             GameEvents.PageRead-=Page;
             GameEvents.RoomEntered-=Room;
             GameEvents.GameStateChanged -= OnGameState;
+        }
+
+        internal void SetEpiloguePresentation(bool hide)
+        {
+            if (!scalableRoot) return;
+            if (!scalableRoot.TryGetComponent<CanvasGroup>(out var panel))
+                panel = scalableRoot.gameObject.AddComponent<CanvasGroup>();
+            if (panel) panel.alpha = hide ? 0f : 1f;
         }
 
         void OnGameState(GameStateChangedEvent state)

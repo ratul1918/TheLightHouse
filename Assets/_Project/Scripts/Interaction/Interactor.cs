@@ -275,11 +275,22 @@ namespace TheLightHouse
 
         private void UpdatePrompt()
         {
-            string prompt = focusedInteractable?.Prompt;
+            string label = focusedInteractable?.Prompt;
+            string category = focusedInteractable switch
+            {
+                PhysicalControl control => control.InterfaceName,
+                LanternInteract => "Lamp service",
+                Generator => "Generator",
+                CrankStation => "Emergency dynamo",
+                Radio or RadioSignalTracker => "Radio",
+                ReelToReelRecording => "Reel-to-reel",
+                _ => null
+            };
+            string prompt = category == null ? label : category + ":" + label;
             if (string.Equals(prompt, shownPrompt)) return;
             shownPrompt = prompt;
-            if (string.IsNullOrEmpty(prompt)) interactionPrompt?.Hide();
-            else interactionPrompt?.Show(prompt, interactAction?.GetBindingDisplayString(group: "Keyboard&Mouse"));
+            if (string.IsNullOrEmpty(label)) interactionPrompt?.Hide();
+            else interactionPrompt?.Show(label, interactAction?.GetBindingDisplayString(group: "Keyboard&Mouse"), category);
         }
 
         private void StopInteraction()
