@@ -483,6 +483,8 @@ Equipment input waits for the reach and return to finish.
 
 ## Physical mini-game transactions
 
+Small fuse, reserve lock and tape controls favor an exact ray hit. A near miss can select the closest visible control in the same interaction area. Read-only controls may show information without a key label or hand motion. The crank prompt distinguishes the available tap timing window from assisted hold.
+
 Act 1 ignition requires the auxiliary fuse installed and the three circuit switches closed when the circuit panel is bound. Small fuse-panel controls accept a near-center aim when the same control has an unobstructed line of sight. Exact control hits take priority. The fuse panel clears outdated fault feedback after each successful action and saves the repair objective together with the completed circuit. The lamp supplies the current repair or fuel prompt. Decorative HUD graphics never intercept pointer input from paused menus. The existing lamp state still commits first light. Act 2 reserve storage opens only at the correct four-wheel combination. The low-fuel event remains the authority for reserve availability. A tap on the authored crank contributes a timed stroke. Holding the same interaction uses the original accessible continuous charge loop. Interrupted focus never submits a tap. Refueling transfers an actual measured amount into the lamp and preserves fuel left in the can when released or interrupted. Durable panel, padlock and refueling state is stored inside the existing checkpoint flags. The existing recorder and room-access story gates retain authority.
 
 The recorder's control bank faces the secret-room entrance. A bank authored toward the back wall is remounted on the accessible face when the recorder initializes.

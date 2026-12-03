@@ -18,6 +18,7 @@ namespace TheLightHouse
         Quaternion closedLid;
 
         public bool Unlocked => unlocked;
+        public bool CanOperate(int control) => !unlocked && control is >= 0 and <= 4;
 
         void Awake()
         {

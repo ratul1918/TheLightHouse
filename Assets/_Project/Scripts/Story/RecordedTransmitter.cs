@@ -82,6 +82,14 @@ namespace TheLightHouse
             UpdatePlayback();
         }
 
+        public bool CanOperate(int control) => Accessible && (control switch
+        {
+            0 => true,
+            1 => powered && !playing,
+            2 => IsPlaying,
+            _ => false
+        });
+
         public string Describe(int control) => !Accessible ? null : control switch
         {
             0 => powered ? "Power off recorder" : "Power on recorder",

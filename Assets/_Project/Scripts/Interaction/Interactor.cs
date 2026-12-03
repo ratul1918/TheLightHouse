@@ -119,7 +119,7 @@ namespace TheLightHouse
             {
                 return;
             }
-            if (pressed && focusedInteractable is PhysicalControl && string.IsNullOrEmpty(focusedInteractable.Prompt))
+            if (pressed && focusedInteractable is PhysicalControl { HasAction: false })
                 return;
 
             if (pressed && focusedInteractable is IReachInteraction reach)
@@ -196,7 +196,7 @@ namespace TheLightHouse
         {
             IInteractable direct = RayFocus(ray);
             if (fuseAimRadius > 0f && (direct == null || direct is LanternInteract) &&
-                FindNearbyFuseControl(ray) is { } fuse) return fuse;
+                FindNearbyPhysicalControl(ray, fuseOnly: direct is LanternInteract) is { } control) return control;
             if (direct != null || pickupAimRadius <= 0f) return direct;
 
             int count = Physics.SphereCastNonAlloc(ray, pickupAimRadius, pickupHits, interactionDistance,
@@ -231,7 +231,7 @@ namespace TheLightHouse
             return best;
         }
 
-        private PhysicalControl FindNearbyFuseControl(Ray ray)
+        private PhysicalControl FindNearbyPhysicalControl(Ray ray, bool fuseOnly)
         {
             int count = Physics.SphereCastNonAlloc(ray, fuseAimRadius, pickupHits, interactionDistance,
                 interactionLayers, QueryTriggerInteraction.Collide);
@@ -252,7 +252,7 @@ namespace TheLightHouse
             {
                 var hit = hits[index];
                 if (!hit.collider.TryGetComponent<PhysicalControl>(out var control) ||
-                    !control.IsFuseControl || string.IsNullOrEmpty(control.Prompt)) continue;
+                    (fuseOnly && !control.IsFuseControl) || string.IsNullOrEmpty(control.Prompt)) continue;
                 Vector3 direction = (hit.collider.bounds.center - ray.origin).normalized;
                 float angle = 1f - Vector3.Dot(ray.direction, direction);
                 if (angle >= bestAngle || !ReferenceEquals(RayFocus(new Ray(ray.origin, direction)), control))
@@ -345,7 +345,8 @@ namespace TheLightHouse
                 {
                     string binding = interactAction?.GetBindingDisplayString(
                         InputBinding.DisplayStringOptions.DontIncludeInteractions, group: "Keyboard&Mouse");
-                    if (focusedInteractable is LanternInteract { PointsToFuseBox: true }) binding = null;
+                    if (focusedInteractable is LanternInteract { PointsToFuseBox: true } or PhysicalControl { HasAction: false })
+                        binding = null;
                     else if (!string.IsNullOrEmpty(binding) && focusedInteractable.RequiresHold &&
                         focusedInteractable is not CrankStation)
                         binding = $"Hold {binding}";

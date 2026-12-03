@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace TheLightHouse
 {
-    public sealed class LockedRoomDoor : Door, IDanielInteractionPose
+    public sealed class LockedRoomDoor : Door, IDanielInteractionPose, IInteractionProgress
     {
         [SerializeField] Transform keyway, visibleKey;
         [SerializeField] float unlockSeconds = .7f;
@@ -14,6 +14,8 @@ namespace TheLightHouse
 
         public override bool RequiresHold => IsLocked && keyway && visibleKey;
         internal bool CanStartKeyTurn => RequiresHold && FindAnyObjectByType<Inventory>() is { } inventory && inventory.Contains(keyId);
+        InteractionProgress? IInteractionProgress.Progress => turning
+            ? new InteractionProgress(Mathf.Clamp01(insertion / unlockSeconds), "Turning the key") : null;
         DanielCue IDanielInteractionPose.ViewmodelCue => IsLocked ? DanielCue.KeyTurn : DanielCue.DoorOpen;
         Transform IDanielInteractionPose.ViewmodelAnchor => IsLocked ? keyGrip ? keyGrip : keyway : null;
 

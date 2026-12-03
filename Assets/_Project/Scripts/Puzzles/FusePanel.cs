@@ -118,6 +118,15 @@ namespace TheLightHouse
             if (spare) spare.SetActive(open && fuse != 2 && inventory && !inventory.Contains(SpareId));
         }
 
+        public bool CanOperate(int control) => control == 0 || open && !Ready && (control switch
+        {
+            1 or 2 => true,
+            3 => fuse < 2,
+            4 or 5 or 6 => true,
+            8 => inventory && !inventory.Contains(SpareId),
+            _ => false
+        });
+
         public string Describe(int control)
         {
             if (control == feedbackControl && Time.unscaledTime < feedbackUntil) return feedback;

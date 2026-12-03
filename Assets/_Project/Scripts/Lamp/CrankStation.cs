@@ -93,8 +93,23 @@ namespace TheLightHouse
 
         public string Prompt => emergencyOnly && lamp && !lamp.ChargeMode
             ? "Emergency crank · generator still live" : rhythmEnabled && lamp && lamp.ChargeMode
-            ? Time.time < feedbackUntil ? rhythmFeedback : "Tap steadily about once a second · hold for assisted crank"
+            ? RhythmPrompt()
             : prompt;
+
+        float TapTolerance()
+        {
+            var settings = GameSettingsManager.Instance;
+            return settings && (settings.CurrentOptions.reducedStorm || settings.CurrentOptions.motionSicknessReduction)
+                ? accessibleWindow : timingWindow;
+        }
+
+        string RhythmPrompt()
+        {
+            if (isCranking) return "Assisted cranking";
+            if (!pressing && Mathf.Abs(Time.time - lastStroke - beatSeconds) <= TapTolerance())
+                return "Tap now · hold for assisted crank";
+            return Time.time < feedbackUntil ? rhythmFeedback : "Tap steadily · hold for assisted crank";
+        }
         DanielCue IDanielInteractionPose.ViewmodelCue => DanielCue.HandCrank;
         Transform IDanielInteractionPose.ViewmodelAnchor => LeftGrip ? LeftGrip : handle;
         public bool RequiresHold => true;
@@ -184,10 +199,7 @@ namespace TheLightHouse
             float interval = Time.time - lastStroke;
             lastStroke = Time.time;
             bool rushed = interval < beatSeconds * .60f;
-            var settings = GameSettingsManager.Instance;
-            float tolerance = settings && (settings.CurrentOptions.reducedStorm || settings.CurrentOptions.motionSicknessReduction)
-                ? accessibleWindow : timingWindow;
-            bool steady = Mathf.Abs(interval - beatSeconds) <= tolerance;
+            bool steady = Mathf.Abs(interval - beatSeconds) <= TapTolerance();
             float efficiency = steady ? 1.17f : rushed ? .20f : .63f;
             if (stamina && (stamina.Current <= .01f || Time.time < recoveryUntil))
             {

@@ -5,6 +5,7 @@ namespace TheLightHouse
     public interface IPhysicalControls
     {
         string Describe(int control);
+        bool CanOperate(int control);
         void Operate(int control);
         DanielCue Pose(int control);
     }
@@ -17,6 +18,7 @@ namespace TheLightHouse
 
         IPhysicalControls Target => owner && owner.isActiveAndEnabled ? owner as IPhysicalControls : null;
         internal bool IsFuseControl => Target is FusePanel;
+        internal bool HasAction => Target is { } target && target.CanOperate(control);
         internal string InterfaceName => Target switch
         {
             FusePanel => "Auxiliary circuit",
@@ -27,7 +29,10 @@ namespace TheLightHouse
         public string Prompt => Target?.Describe(control);
         InteractionProgress? IInteractionProgress.Progress => (Target as IInteractionProgress)?.Progress;
         public bool RequiresHold => false;
-        public void Interact() => Target?.Operate(control);
+        public void Interact()
+        {
+            if (Target is { } target && target.CanOperate(control)) target.Operate(control);
+        }
         public void StopInteract() { }
         DanielCue IDanielInteractionPose.ViewmodelCue => Target?.Pose(control) ?? DanielCue.Reach;
         Transform IDanielInteractionPose.ViewmodelAnchor => grip ? grip : transform;
