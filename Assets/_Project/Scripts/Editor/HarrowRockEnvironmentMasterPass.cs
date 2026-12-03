@@ -308,10 +308,11 @@ namespace TheLightHouse.Editor
 
             // 19. Framed Family Photograph Material
             matPhoto = EnsureMaterial("FramedFamilyPhoto", "Universal Render Pipeline/Lit");
-            var photoTex = AssetDatabase.LoadAssetAtPath<Texture2D>($"{TexPropsRoot}/Crane_Daniel_Photo.png");
+            var photoTex = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/_Project/Resources/Interface/Crane_Daniel_Photo.png");
             if (photoTex) matPhoto.SetTexture("_BaseMap", photoTex);
-            matPhoto.SetFloat("_Smoothness", 0.88f);
-            matPhoto.SetFloat("_Metallic", 0.05f);
+            matPhoto.SetColor("_BaseColor", new Color(.38f, .38f, .38f));
+            matPhoto.SetFloat("_Smoothness", 0.22f);
+            matPhoto.SetFloat("_Metallic", 0f);
 
             // 20. Vacuum Tube Glass & Glowing Tungsten Filament
             matVacuumTubeGlass = EnsureMaterial("VacuumTubeGlass", "Universal Render Pipeline/Lit");

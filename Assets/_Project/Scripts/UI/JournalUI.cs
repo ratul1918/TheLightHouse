@@ -30,6 +30,7 @@ namespace TheLightHouse
         Text title;
         Text detail;
         ScrollRect reader;
+        RawImage familyPhotograph;
         Button itemsButton;
         Button pagesButton;
         Button equipmentButton;
@@ -140,11 +141,15 @@ namespace TheLightHouse
             bool evidence = tab != Tab.Items;
             if (evidence)
             {
-                ShowDetail("Collected evidence", journal && journal.Pages.Count > 0
+                ShowDetail("Collected evidence", journal && (journal.Pages.Count > 0 || journal.HasFamilyPhotograph)
                     ? "Select a page to read it again." : "No pages collected.");
                 if (journal)
+                {
                     foreach (var page in journal.Pages)
                         Entry(page.title, () => ShowDetail(page.title, page.body));
+                    if (journal.HasFamilyPhotograph)
+                        Entry("Family photograph", ShowFamilyPhotograph);
+                }
             }
             else
             {
@@ -186,9 +191,21 @@ namespace TheLightHouse
         void ShowDetail(string heading, string content, bool item = false)
         {
             if (!item) equipmentButton.gameObject.SetActive(false);
+            familyPhotograph.gameObject.SetActive(false);
+            reader.gameObject.SetActive(true);
             title.text = heading;
             detail.text = content;
             reader.verticalNormalizedPosition = 1f;
+        }
+
+        void ShowFamilyPhotograph()
+        {
+            ShowDetail("Family photograph", string.Empty);
+            if (!familyPhotograph.texture)
+                familyPhotograph.texture = Resources.Load<Texture2D>("Interface/Crane_Daniel_Photo");
+            if (!familyPhotograph.texture) return;
+            reader.gameObject.SetActive(false);
+            familyPhotograph.gameObject.SetActive(true);
         }
 
         void BuildPresentation()
@@ -215,6 +232,17 @@ namespace TheLightHouse
             title = Label(frame,"Title",24,Brass);
             Place(title.rectTransform,new(.40f,.73f),new(.96f,.82f));
             reader = AddScroll(frame, "Item details", new(.40f,.19f), new(.96f,.70f));
+            var photoArea = new GameObject("Evidence illustration", typeof(RectTransform));
+            photoArea.transform.SetParent(frame, false);
+            Place((RectTransform)photoArea.transform, new(.40f,.09f), new(.96f,.70f));
+            familyPhotograph = new GameObject("Family photograph print", typeof(RawImage),
+                typeof(AspectRatioFitter)).GetComponent<RawImage>();
+            familyPhotograph.transform.SetParent(photoArea.transform, false);
+            familyPhotograph.raycastTarget = false;
+            var photoAspect = familyPhotograph.GetComponent<AspectRatioFitter>();
+            photoAspect.aspectMode = AspectRatioFitter.AspectMode.FitInParent;
+            photoAspect.aspectRatio = .82f;
+            familyPhotograph.gameObject.SetActive(false);
             equipmentButton = ButtonAt(frame, "Equip", new(.40f,.07f), new(.67f,.16f), ToggleEquipment);
             equipmentLabel = equipmentButton.GetComponentInChildren<Text>();
             detail = reader.content.gameObject.AddComponent<Text>();

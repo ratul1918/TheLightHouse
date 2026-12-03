@@ -10,9 +10,10 @@ namespace TheLightHouse
         readonly List<LogbookPage> pages = new();
         readonly HashSet<string> read = new();
         public IReadOnlyList<LogbookPage> Pages => pages;
+        public bool HasFamilyPhotograph => HasRead("crane-photo-unlock");
         public bool HasRead(string id) => read.Contains(id);
         internal bool CanRead(LogbookPage page) =>
-            page && (!page.lockedUntilPhoto || HasRead("crane-photo-unlock"));
+            page && (!page.lockedUntilPhoto || HasFamilyPhotograph);
 
         void OnEnable() => GameEvents.StoryBeatTriggered += Beat;
         void OnDisable() => GameEvents.StoryBeatTriggered -= Beat;
