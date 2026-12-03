@@ -4,8 +4,11 @@ namespace TheLightHouse
 {
     public sealed class BeaconKnifeSwitch : MonoBehaviour, IInteractable
     {
+        const string SwitchAction = "Throw power switch";
+        const string LegacyPrompt = "Press [E] to Throw Power Switch";
+
         [Header("Interaction")]
-        [SerializeField] private string prompt = "Press [E] to Throw Power Switch";
+        [SerializeField] private string prompt = SwitchAction;
         [SerializeField] private bool requiresHold = false;
 
         [Header("Switch Geometry")]
@@ -27,7 +30,7 @@ namespace TheLightHouse
         private float currentAngle;
         private float sparkTimer;
 
-        public string Prompt => prompt;
+        public string Prompt => prompt == LegacyPrompt ? SwitchAction : prompt;
         public bool RequiresHold => requiresHold;
         public bool IsClosed => isClosed;
 

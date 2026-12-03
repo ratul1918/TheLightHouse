@@ -5,7 +5,11 @@ public class Pickup : MonoBehaviour,IWorldPickup,IDanielInteractionPose {
 [SerializeField] string prompt="Take fuel can";
 bool taken;
 Transform grabGrip;
+GameplayPropVisual visual;
 public string ItemId => itemId;
+internal bool IsFireAxe => itemId == CampaignAxeEquipment.ItemId;
+internal Transform AxeGrip => IsFireAxe ? grabGrip : null;
+internal GameplayPropVisual AxeVisual => IsFireAxe ? visual : null;
 internal bool WasTaken => taken;
 public virtual bool CanReach => isActiveAndEnabled && !taken;
 internal void RestoreTaken(){taken=true;gameObject.SetActive(false);}
@@ -16,7 +20,8 @@ Transform IDanielInteractionPose.ViewmodelAnchor => grabGrip;
 void Awake()
 {
     if(this is FuelCan)ItemDropAudio.Bind(this,ItemDropAudio.ItemKind.Can);
-    if (GetComponentInChildren<GameplayPropVisual>() is { } visual) grabGrip = visual.Anchor("MainGrip");
+    visual = GetComponentInChildren<GameplayPropVisual>();
+    if (visual) grabGrip = visual.Anchor("MainGrip");
 }
 public virtual void Interact()
 {

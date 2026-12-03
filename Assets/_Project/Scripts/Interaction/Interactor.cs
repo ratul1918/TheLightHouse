@@ -17,6 +17,8 @@ namespace TheLightHouse
         [SerializeField, Min(0f)] private float pickupAimRadius = .10f;
         [SerializeField, Min(0f)] private float fuseAimRadius = .035f;
         [SerializeField, Min(0f)] private float reachSeconds = .24f;
+        [SerializeField, Min(.1f)] private float axePickupDistance = 1.45f;
+        [SerializeField, Min(0f)] private float axeReturnSeconds = .24f;
 
         [Header("UI")]
         [SerializeField] private InteractionPrompt interactionPrompt;
@@ -34,14 +36,26 @@ namespace TheLightHouse
         private PlayerHealthState health;
         private IReachInteraction pendingReach;
         private float reachAt;
+        private float handsFreeAt;
+        private bool restoreTorch;
+        private bool restoreTorchLight;
+        private bool waitingForTorch;
+        private DanielViewmodel viewmodel;
+        private CampaignAxeEquipment crankEquipment;
 
         internal (Transform surface, Vector3 point) Contact => (contactSurface, localContact);
         internal float ReachDuration => reachSeconds;
+        internal bool OwnsAxePickupHands => pendingReach is Pickup { IsFireAxe: true } || Time.time < handsFreeAt;
+        internal bool IsFocusedOn(IInteractable target) => ReferenceEquals(focusedInteractable, target);
 
         private void Awake()
         {
             player = GetComponentInParent<FirstPersonController>();
-            if (player) health = player.GetComponent<PlayerHealthState>();
+            if (player)
+            {
+                health = player.GetComponent<PlayerHealthState>();
+                viewmodel = player.GetComponentInChildren<DanielViewmodel>();
+            }
             ResolveAction();
         }
 
@@ -57,6 +71,8 @@ namespace TheLightHouse
         private void OnDisable()
         {
             FinishReach(false);
+            restoreTorch = false;
+            handsFreeAt = 0f;
             StopInteraction();
             requestedPress = false;
             if (interactAction != null)
@@ -83,27 +99,57 @@ namespace TheLightHouse
             if (pendingReach != null)
             {
                 if (!ReferenceEquals(pendingReach, focusedInteractable) || !pendingReach.CanReach) FinishReach(false);
+                else if (waitingForTorch)
+                {
+                    if (player.FpvHands is not { IsTransitioning: true }) StartReachPose();
+                }
                 else if (Time.time >= reachAt) FinishReach(true);
+                return;
+            }
+            if (health && health.IsCaught) restoreTorch = false;
+            if (OwnsAxePickupHands) return;
+            if (restoreTorch && player && !player.InteractionBlocked &&
+                player.FpvHands is { IsTransitioning: false } torch)
+            {
+                restoreTorch = false;
+                torch.RestoreAfterPickup(restoreTorchLight);
                 return;
             }
             if (focusedInteractable == null || interactAction == null)
             {
                 return;
             }
+            if (pressed && focusedInteractable is PhysicalControl && string.IsNullOrEmpty(focusedInteractable.Prompt))
+                return;
 
             if (pressed && focusedInteractable is IReachInteraction reach)
             {
                 if (!reach.CanReach) return;
+                if (reach is Pickup { IsFireAxe: true } && player)
+                {
+                    if (player.TryGetComponent<CampaignAxeEquipment>(out var axe) && !axe.TryHolster())
+                        return;
+                    if (player.FpvHands is { IsEquipped: true, IsTransitioning: false } equippedTorch)
+                    {
+                        restoreTorch = true;
+                        restoreTorchLight = equippedTorch.IsOn;
+                        equippedTorch.Unequip();
+                        waitingForTorch = true;
+                    }
+                    else if (player.FpvHands is { IsTransitioning: true }) return;
+                }
                 pendingReach = reach;
-                reachAt = Time.time + reachSeconds;
-                GameEvents.RaiseViewmodelInteractionChanged(this, reach, true);
+                if (!waitingForTorch) StartReachPose();
                 return;
             }
 
             if (pressed && player && focusedInteractable is CrankStation { CanUse: true })
             {
-                if (player.TryGetComponent<CampaignAxeEquipment>(out var equipment) && !equipment.TryHolster())
-                    return;
+                if (!crankEquipment && player.TryGetComponent<CampaignAxeEquipment>(out var equipment))
+                {
+                    if (!equipment.BeginHandling()) return;
+                    crankEquipment = equipment;
+                }
                 player.FpvHands?.HolsterForHands();
             }
 
@@ -266,6 +312,10 @@ namespace TheLightHouse
                 }
                 if (behaviour is IInteractable interactable)
                 {
+                    if (interactable is IWorldPickup { CanReach: false }) return null;
+                    if (interactable is Pickup pickup && pickup.AxeGrip &&
+                        (pickup.AxeGrip.position - ray.origin).sqrMagnitude > axePickupDistance * axePickupDistance)
+                        return null;
                     return interactable;
                 }
             }
@@ -275,7 +325,7 @@ namespace TheLightHouse
 
         private void UpdatePrompt()
         {
-            string label = focusedInteractable?.Prompt;
+            string label = OwnsAxePickupHands ? null : focusedInteractable?.Prompt;
             string category = focusedInteractable switch
             {
                 PhysicalControl control => control.InterfaceName,
@@ -293,10 +343,12 @@ namespace TheLightHouse
                 if (string.IsNullOrEmpty(label)) interactionPrompt?.Hide();
                 else
                 {
-                    string binding = interactAction?.GetBindingDisplayString(group: "Keyboard&Mouse");
-                    if (focusedInteractable is LanternInteract lantern)
-                        binding = lantern.PointsToFuseBox ? null : lantern.RequiresHold && !string.IsNullOrEmpty(binding)
-                            ? $"Hold {binding}" : binding;
+                    string binding = interactAction?.GetBindingDisplayString(
+                        InputBinding.DisplayStringOptions.DontIncludeInteractions, group: "Keyboard&Mouse");
+                    if (focusedInteractable is LanternInteract { PointsToFuseBox: true }) binding = null;
+                    else if (!string.IsNullOrEmpty(binding) && focusedInteractable.RequiresHold &&
+                        focusedInteractable is not CrankStation)
+                        binding = $"Hold {binding}";
                     interactionPrompt?.Show(label, binding, category);
                 }
             }
@@ -312,6 +364,8 @@ namespace TheLightHouse
             }
 
             isInteracting = false;
+            if (crankEquipment) crankEquipment.EndHandling();
+            crankEquipment = null;
         }
 
         private void FinishReach(bool commit)
@@ -319,12 +373,26 @@ namespace TheLightHouse
             var target = pendingReach;
             pendingReach = null;
             if (target == null) return;
+            bool started = !waitingForTorch;
+            waitingForTorch = false;
             if (commit)
             {
+                if (target is Pickup { IsFireAxe: true } axe && viewmodel && axe.AxeVisual && axe.AxeGrip)
+                {
+                    handsFreeAt = Time.time + axeReturnSeconds;
+                    viewmodel.CollectAxeVisual(axe.AxeVisual.transform, axe.AxeGrip, axeReturnSeconds);
+                }
                 target.Interact();
                 target.StopInteract();
             }
-            GameEvents.RaiseViewmodelInteractionChanged(this, target, false);
+            if (started) GameEvents.RaiseViewmodelInteractionChanged(this, target, false);
+        }
+
+        private void StartReachPose()
+        {
+            waitingForTorch = false;
+            reachAt = Time.time + reachSeconds;
+            GameEvents.RaiseViewmodelInteractionChanged(this, pendingReach, true);
         }
     }
 }

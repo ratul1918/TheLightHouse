@@ -40,6 +40,8 @@ namespace TheLightHouse
         [SerializeField, Range(0f, 1f)] private float toolCurl = .64f;
         [SerializeField, Range(0f, 1f)] private float smallGripCurl = .54f;
         [SerializeField, Min(0f)] private float pickupReturnSeconds = .12f;
+        [SerializeField, Min(.01f)] private float axePocketSeconds = .28f;
+        [SerializeField, Range(0f, 45f)] private float pickupWristAlignment = 26f;
         [SerializeField, Min(0f)] private float swayStrength = .0018f;
         [SerializeField, Min(0f)] private float poseResponse = 13f;
 
@@ -51,6 +53,10 @@ namespace TheLightHouse
         private PlayerHealthState health;
         private AxeCombat axe;
         private Transform crankRightGrip, axeSupportGrip, heldEquipmentSupport;
+        private GameObject axePresentation;
+        private Transform collectedAxe, collectedGrip;
+        private float collectedReturnSeconds;
+        private Vector3 axePickupAxisInView;
         private CrankStation activeCrank;
         private Transform heldSupportContact;
         private float heldSupportBlend;
@@ -82,6 +88,9 @@ namespace TheLightHouse
         private bool held;
         private bool visible;
         private bool axeWasEquipped;
+        private float contactPocket;
+        private IInteractable interactionOwner;
+        private Interactor interactionSource;
         private int currentState;
         private DanielCue cue;
 
@@ -91,9 +100,13 @@ namespace TheLightHouse
         public Transform InteractionTarget => interactionTarget;
         public bool IsReady => animator && animator.runtimeAnimatorController && animator.avatar &&
             animator.avatar.isValid && skin && skin.sharedMesh && leftHand && rightHand && rightSocket;
-        internal bool TorchVisible => visible && !heldEquipmentSupport && !AxeEquipped && draw > .02f;
-        internal bool UsesBothHands => heldEquipmentSupport != null || held && cue == DanielCue.HandCrank;
+        internal bool TorchVisible => visible && !EquipmentInteraction && !PresentingAxe && draw > .02f;
+        internal bool UsesBothHands => EquipmentInteraction;
+        internal bool EquipmentInteraction => heldEquipmentSupport || remaining > 0f &&
+            (interactionOwner is PhysicalControl && IsContactCue(cue) || cue is DanielCue.FuelPour or DanielCue.HandCrank or
+                DanielCue.RadioTune or DanielCue.KeyTurn);
         private bool AxeEquipped => axe && axe.isActiveAndEnabled && axe.IsEquipped;
+        private bool PresentingAxe => AxeEquipped || (remaining > 0f && cue == DanielCue.AxeUnequip);
 
         private void Awake()
         {
@@ -126,6 +139,7 @@ namespace TheLightHouse
             GameEvents.ReadingStateChanged -= Reading;
             GameEvents.FlashlightToggled -= LightSwitch;
             GameEvents.PlayerRespawned -= ResetVisual;
+            ClearCollectedAxe();
             if (skin) skin.enabled = false;
         }
 
@@ -141,6 +155,11 @@ namespace TheLightHouse
             if (!prop || !socket || !skin) return;
             prop.SetParent(socket, false);
             AlignProp(prop, grip, rotation);
+            UseViewmodelRendering(prop);
+        }
+
+        private void UseViewmodelRendering(Transform prop)
+        {
             foreach (var renderer in prop.GetComponentsInChildren<Renderer>(true))
             {
                 renderer.gameObject.layer = skin.gameObject.layer;
@@ -184,10 +203,32 @@ namespace TheLightHouse
             heldGripBlend = 0f;
         }
 
-        internal void BindAxe(AxeCombat owner, Transform supportGrip = null)
+        internal void BindAxe(AxeCombat owner, GameObject presentation, Transform supportGrip)
         {
             axe = owner;
+            axePresentation = presentation;
             axeSupportGrip = supportGrip;
+        }
+
+        internal void CollectAxeVisual(Transform prop, Transform grip, float duration)
+        {
+            ClearCollectedAxe();
+            if (!IsReady || !leftSocket) return;
+            collectedAxe = prop;
+            collectedGrip = grip;
+            collectedReturnSeconds = duration;
+            prop.SetParent(leftSocket, true);
+            UseViewmodelRendering(prop);
+        }
+
+        private void ClearCollectedAxe()
+        {
+            if (collectedAxe)
+            {
+                collectedAxe.gameObject.SetActive(false);
+                Destroy(collectedAxe.gameObject);
+            }
+            collectedAxe = collectedGrip = null;
         }
 
         internal void AxePose(DanielCue action, float duration)
@@ -231,6 +272,7 @@ namespace TheLightHouse
             if (!source || !source.transform.IsChildOf(player.transform)) return;
             if (!started)
             {
+                if (!ReferenceEquals(target, interactionOwner)) return;
                 if (held && target is CrankStation crank && crank.RecentStroke)
                 {
                     held = false;
@@ -239,12 +281,16 @@ namespace TheLightHouse
                 else if (held && cue == DanielCue.Pickup)
                 {
                     held = false;
-                    Play(DanielCue.Pickup, pickupReturnSeconds);
+                    Play(DanielCue.Pickup, collectedAxe ? collectedReturnSeconds : pickupReturnSeconds);
                 }
                 else if (held) Cancel();
                 return;
             }
 
+            if (target is CrankStation { CanUse: false } ||
+                target is LockedRoomDoor { IsLocked: true, CanStartKeyTurn: false }) return;
+            interactionOwner = target;
+            interactionSource = source;
             var authored = target as IDanielInteractionPose;
             authoredAnchor = authored?.ViewmodelAnchor;
             (contactSurface, contactPoint) = source.Contact;
@@ -255,8 +301,6 @@ namespace TheLightHouse
             }
             tunedRadio = target as RadioSignalTracker;
             var station = target as CrankStation;
-            if (station && !station.CanUse) return;
-            if (target is LockedRoomDoor lockable && lockable.IsLocked && !lockable.CanStartKeyTurn) return;
             crankRightGrip = station ? station.RightGrip : null;
             activeCrank = station;
             var action = authored?.ViewmodelCue ?? (target switch
@@ -281,6 +325,10 @@ namespace TheLightHouse
                 pickupDuration = source.ReachDuration;
                 pickupProgress = 0f;
                 pickupGrip = target is KeyItem ? Grip.Pinch : Grip.Palm;
+                axePickupAxisInView = Vector3.zero;
+                if (target is Pickup { IsFireAxe: true } axePickup && axePickup.AxeVisual &&
+                    axePickup.AxeVisual.Anchor("SupportGrip") is { } support && authoredAnchor)
+                    axePickupAxisInView = view.InverseTransformDirection(support.position - authoredAnchor.position);
             }
             Play(action, held ? float.PositiveInfinity : .42f);
         }
@@ -299,6 +347,10 @@ namespace TheLightHouse
             crankRightGrip = null;
             activeCrank = null;
             remaining = 0f;
+            interactionOwner = null;
+            tunedRadio = null;
+            interactionSource = null;
+            ClearCollectedAxe();
         }
 
         private void LateUpdate()
@@ -310,8 +362,8 @@ namespace TheLightHouse
             bool hasAxe = AxeEquipped;
             bool canPresent = !reading && !player.IsHidden && !player.InteractionBlocked && !(health && health.IsCaught);
             if (!canPresent) Cancel();
-            if (canPresent && !held && hasAxe != axeWasEquipped)
-                Play(hasAxe ? DanielCue.AxeEquip : DanielCue.AxeUnequip, .32f);
+            if (canPresent && !held && hasAxe != axeWasEquipped && !collectedAxe)
+                Play(hasAxe ? DanielCue.AxeEquip : DanielCue.AxeUnequip, axePocketSeconds);
             if (canPresent && !hasAxe && previousDraw >= .99f && draw < .99f && remaining <= 0f)
                 Play(DanielCue.FlashlightUnequip, .45f);
             if (canPresent && !hasAxe && previousDraw <= .01f && draw > .01f && remaining <= 0f)
@@ -320,7 +372,9 @@ namespace TheLightHouse
             axeWasEquipped = hasAxe;
 
             remaining -= dt;
-            if (canPresent && tunedRadio && tunedRadio.IsTuning && remaining < .10f)
+            if (collectedAxe && (cue != DanielCue.Pickup || remaining <= 0f)) ClearCollectedAxe();
+            if (canPresent && tunedRadio && tunedRadio.IsTuning && interactionSource &&
+                interactionSource.IsFocusedOn(tunedRadio) && remaining < .10f)
                 Play(DanielCue.RadioTune, .20f);
             bool touching = remaining > 0f && IsContactCue(cue) && (!activeCrank || activeCrank.PresentsTo(view.position));
             bool carry = heldEquipmentSupport;
@@ -364,13 +418,25 @@ namespace TheLightHouse
             float extension = twoHandCrank ? dynamoForearmTravel : forearmTravel;
             float sleeveTurn = twoHandCrank ? dynamoSleeveReachDegrees : sleeveReachDegrees;
             float sleeveSpan = twoHandCrank ? dynamoSleeveSpan : maximumSleeveSpan;
-            right.Pose(hasAxe || twoHandCrank || carry ? toolCurl : Mathf.Lerp(.05f,torchCurl,draw),
+            right.Pose(PresentingAxe || twoHandCrank || carry ? toolCurl : Mathf.Lerp(.05f,torchCurl,draw),
                 twoHandCrank ? crankRightGrip.position : heldGripPoint,
                 twoHandCrank ? reach : carry ? heldGripBlend : 0f, gripTravel, extension, sleeveTurn, Grip.Palm);
             bool rightVisible = equipped || twoHandCrank || carry || remaining > 0f && !touching;
             if (!rightVisible) right.Lower(view.up);
             else if (twoHandCrank || carry) right.LowerSleeveEdge(poseCamera, sleeveSpan);
+            contactPocket = Mathf.MoveTowards(contactPocket, EquipmentInteraction ? 1f : 0f, dt / axePocketSeconds);
+            if (rightVisible && equipped && !carry && !twoHandCrank)
+                right.Lower(view.up, Mathf.SmoothStep(0f, 1f, contactPocket));
+            if (remaining > 0f && cue is DanielCue.AxeEquip or DanielCue.AxeUnequip)
+            {
+                float lowered = remaining / actionDuration;
+                if (cue == DanielCue.AxeUnequip) lowered = 1f - lowered;
+                right.Lower(view.up, Mathf.SmoothStep(0f, 1f, lowered));
+            }
             UpdateRightSocket(hasAxe);
+            bool showAxe = canPresent && PresentingAxe && !carry && !twoHandCrank && contactPocket < 1f;
+            if (axePresentation && axePresentation.activeSelf != showAxe)
+                axePresentation.SetActive(showAxe);
             bool supportAxe = hasAxe && !touching;
             var aim = carry ? heldEquipmentSupport : supportAxe ? (axeSupportGrip ? axeSupportGrip : twoHandGripTarget) : authoredAnchor;
             Vector3 contact = contactSurface ? contactSurface.TransformPoint(contactPoint) : left.GripPoint;
@@ -399,6 +465,8 @@ namespace TheLightHouse
                 curl = Mathf.Lerp(curl, leftGrip == Grip.Pinch ? smallGripCurl : toolCurl, closure * recovery);
             }
             left.Pose(curl, leftTarget, leftReach, gripTravel, extension, sleeveTurn, leftGrip);
+            if (pickingUp && axePickupAxisInView.sqrMagnitude > .001f && !collectedAxe)
+                left.AlignAcrossPalm(view.TransformDirection(axePickupAxisInView), pickupWristAlignment * leftReach);
             if (!touching && !carry && !hasAxe) left.Lower(view.up);
             else
             {
@@ -406,6 +474,11 @@ namespace TheLightHouse
                 left.LowerSleeveEdge(poseCamera, sleeveSpan);
             }
             leftSocket.SetPositionAndRotation(left.Contact(leftGrip), leftHand.rotation);
+            if (collectedAxe && collectedGrip)
+            {
+                float blendToPalm = 1f - Mathf.Exp(-poseResponse * dt);
+                collectedAxe.position += (leftSocket.position - collectedGrip.position) * blendToPalm;
+            }
         }
 
         private static bool IsContactCue(DanielCue action) =>
@@ -486,6 +559,16 @@ namespace TheLightHouse
             internal Quaternion GripFrame => hand.rotation * Quaternion.Inverse(restInView);
             internal void Twist(Quaternion rotation) => hand.rotation = GripFrame * rotation * restInView;
             internal void Lower(Vector3 up, float weight = 1f) => forearm.parent.position -= .70f * weight * up;
+
+            internal void AlignAcrossPalm(Vector3 axis, float degrees)
+            {
+                Vector3 contact = GripPoint;
+                Vector3 across = digits[12].position - digits[3].position;
+                if (Vector3.Dot(across, axis) < 0f) axis = -axis;
+                hand.rotation = Quaternion.RotateTowards(Quaternion.identity,
+                    Quaternion.FromToRotation(across, axis), degrees) * hand.rotation;
+                hand.position += contact - GripPoint;
+            }
 
             internal void LowerSleeveEdge(Camera camera, float maximumSpan)
             {

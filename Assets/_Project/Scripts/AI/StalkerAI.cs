@@ -125,6 +125,11 @@ namespace TheLightHouse
         public void TakeHit(float damage, Vector3 hitPoint, Vector3 hitDirection, bool isHeavy)
         {
             if (!isActiveAndEnabled || stormComplete || currentState == StalkerState.Retreat) return;
+            Stagger(isHeavy);
+        }
+
+        private void Stagger(bool isHeavy)
+        {
             float duration = isHeavy ? Mathf.Max(lightStaggerSeconds, heavyStaggerSeconds) : lightStaggerSeconds;
             BeginRetreat(RetreatCause.Stagger, duration);
             GameEvents.RaiseCraneAnimationRequested(transform, isHeavy ? CraneAnimationCue.HeavyHit : CraneAnimationCue.LightHit);
@@ -330,7 +335,8 @@ namespace TheLightHouse
                 agent.isStopped=false;
                 if(Arrived())
                 {
-                    if(playerCranking&&player&&!playerHidden)
+                    if(playerCranking&&player&&!playerHidden &&
+                        Vector3.Distance(transform.position, player.transform.position) <= catchDistance)
                     {
                         ReachPlayer();
                     }
@@ -586,6 +592,11 @@ namespace TheLightHouse
             {
                 BeginRetreat(RetreatCause.RevealPause, actFourSettings ? actFourSettings.postRevealPause : 2.5f);
                 GameEvents.RequestDialogue(new("","(he stops, humming)"));
+                return;
+            }
+            if (player.TryGetComponent<AxeCombat>(out var axe) && axe.TryBlockContact(transform.position))
+            {
+                Stagger(false);
                 return;
             }
             BeginRetreat(RetreatCause.Catch, 0f);

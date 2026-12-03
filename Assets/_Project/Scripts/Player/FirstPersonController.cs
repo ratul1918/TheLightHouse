@@ -42,10 +42,29 @@ namespace TheLightHouse
         private bool lookLocked;
         private readonly PlayerControlLocks controlLocks = new();
         private bool LookLocked => lookLocked || controlLocks.LookLocked;
-        private float peekYawLimit, peekPitchLimit, peekYaw;
+        private float peekYawLimit, peekPitchLimit, peekYaw, peekPitchCenter;
         public void SetPeekLimits(float yaw, float pitchLimit)
         {
-            peekYawLimit=yaw;peekPitchLimit=pitchLimit;peekYaw=0f;pitch=0f;
+            peekYawLimit=yaw;peekPitchLimit=pitchLimit;peekYaw=0f;peekPitchCenter=0f;pitch=0f;
+        }
+        internal void FramePeek(Vector3 focus)
+        {
+            peekYaw = 0f;
+            FollowPeek(focus, false);
+        }
+
+        internal void FollowPeek(Vector3 focus, bool retainPitch = true)
+        {
+            Vector3 direction = focus - cameraTransform.position;
+            Vector3 flat = Vector3.ProjectOnPlane(direction, Vector3.up);
+            if (flat.sqrMagnitude <= .01f) return;
+
+            transform.rotation = Quaternion.AngleAxis(peekYaw, Vector3.up) * Quaternion.LookRotation(flat);
+            float offset = retainPitch ? pitch - peekPitchCenter : 0f;
+            peekPitchCenter = Mathf.Clamp(Mathf.Atan2(-direction.y, flat.magnitude) * Mathf.Rad2Deg,
+                settings.minimumPitch, settings.maximumPitch);
+            pitch = Mathf.Clamp(peekPitchCenter + offset,
+                settings.minimumPitch, settings.maximumPitch);
         }
         private bool hidden;
         private bool crouching;
@@ -298,7 +317,7 @@ namespace TheLightHouse
             Vector2 lookInput = lookAction.ReadValue<Vector2>() * settings.lookSensitivity * lookSensitivityMultiplier;
             float yDelta = invertY ? lookInput.y : -lookInput.y;
             pitch = Mathf.Clamp(pitch + yDelta, settings.minimumPitch, settings.maximumPitch);
-            if (peekPitchLimit > 0f) pitch = Mathf.Clamp(pitch, -peekPitchLimit, peekPitchLimit);
+            if (peekPitchLimit > 0f) pitch = Mathf.Clamp(pitch, peekPitchCenter - peekPitchLimit, peekPitchCenter + peekPitchLimit);
             if (peekYawLimit > 0f)
             {
                 float nextYaw = Mathf.Clamp(peekYaw + lookInput.x, -peekYawLimit, peekYawLimit);

@@ -2,6 +2,7 @@
 import hashlib
 from pathlib import Path
 import struct
+import sys
 import zlib
 
 import bpy
@@ -160,6 +161,59 @@ def skin(body, rig):
     armature.object = rig
 
 
+def soften_rear_coat(body):
+    groups = {group.name: group for group in body.vertex_groups}
+    pelvis = groups["Hips"]
+    count = 0
+    for vertex in body.data.vertices:
+        x, depth, height = vertex.co / HEIGHT
+        rear = ramp(depth, .049, .107)
+        hem = ramp(height, .18, .27) * (1 - ramp(height, .37, .48))
+        amount = rear * hem * .88
+        if amount <= .001:
+            continue
+        side = "Left" if x >= 0 else "Right"
+        donor = groups[side + "LowerLeg"]
+        weights = {entry.group: entry.weight for entry in vertex.groups}
+        transfer = weights.get(donor.index, 0.0) * amount
+        if transfer <= .0001:
+            continue
+        weights[donor.index] -= transfer
+        weights[pelvis.index] = weights.get(pelvis.index, 0.0) + transfer
+        strongest = sorted(weights.items(), key=lambda entry: -entry[1])[:4]
+        total = sum(weight for _, weight in strongest)
+        for index in weights:
+            body.vertex_groups[index].remove([vertex.index])
+        for index, weight in strongest:
+            body.vertex_groups[index].add([vertex.index], weight / total, "REPLACE")
+        count += 1
+    print(body.name, "rear coat vertices adjusted", count)
+
+
+def export_rig(rig, lod0, lod1, path):
+    select(rig)
+    for lod in (lod0, lod1):
+        lod.hide_set(False)
+        lod.select_set(True)
+    bpy.ops.export_scene.fbx(filepath=str(path), use_selection=True, object_types={'ARMATURE','MESH'},
+                             axis_forward='-Z', axis_up='Y', add_leaf_bones=False, bake_anim=False, path_mode='STRIP')
+    for lod in (lod0, lod1):
+        lod.hide_set(True)
+
+
+def retouch_coat(source, blend, fbx):
+    bpy.ops.wm.open_mainfile(filepath=source)
+    rig = bpy.data.objects["Crane Boss Armature"]
+    lod0 = bpy.data.objects["Crane Boss LOD0"]
+    lod1 = bpy.data.objects["Crane Boss LOD1"]
+    for body in (bpy.data.objects["Crane Boss High Source"], lod0, lod1):
+        soften_rear_coat(body)
+    export_rig(rig, lod0, lod1, fbx)
+    select(rig)
+    bpy.context.preferences.filepaths.save_version = 0
+    bpy.ops.wm.save_as_mainfile(filepath=blend, compress=True)
+
+
 def emission_mask(body, path, size=1024):
     """Project a small feathered ellipse at each original pupil into the existing UVs."""
     body.data.calc_loop_triangles()
@@ -242,14 +296,9 @@ def main():
     skin(body,rig)
     lod0 = detail(body,"Crane Boss LOD0",17450)
     lod1 = detail(body,"Crane Boss LOD1",8800)
-    select(rig)
-    lod0.select_set(True)
-    lod1.select_set(True)
-    bpy.ops.export_scene.fbx(filepath=str(ART/"Models/ThomasCrane_Boss_Rigged.fbx"),
-                             use_selection=True, object_types={'ARMATURE','MESH'}, axis_forward='-Z',
-                             axis_up='Y', add_leaf_bones=False, bake_anim=False, path_mode='STRIP')
-    lod0.hide_set(True)
-    lod1.hide_set(True)
+    for mesh in (body, lod0, lod1):
+        soften_rear_coat(mesh)
+    export_rig(rig, lod0, lod1, ART/"Models/ThomasCrane_Boss_Rigged.fbx")
     select(rig)
     bpy.context.preferences.filepaths.save_version = 0
     bpy.ops.wm.save_as_mainfile(filepath=str(WORK/"ThomasCraneBoss.blend"),compress=True)
@@ -257,4 +306,7 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    if "--retouch-coat" in sys.argv:
+        retouch_coat(*sys.argv[sys.argv.index("--retouch-coat") + 1:])
+    else:
+        main()

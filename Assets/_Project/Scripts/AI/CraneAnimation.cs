@@ -12,6 +12,10 @@ namespace TheLightHouse
         [SerializeField] private GameObject fallback;
         [SerializeField, Min(0f)] private float movementThreshold = .15f;
         [SerializeField, Min(0f)] private float blendSeconds = .12f;
+        [SerializeField, Min(0f)] private float footFitRange = 9f;
+        [SerializeField, Min(0f)] private float footContactHeight = .08f;
+        [SerializeField, Min(0f)] private float alternateAnkleAllowance = .05f;
+        [SerializeField, Min(0f)] private float maximumFootCorrection = .22f;
 
         private static readonly int Speed = Animator.StringToHash("Speed");
         private static readonly int Locomotion = Animator.StringToHash("Base Layer.Locomotion");
@@ -31,6 +35,10 @@ namespace TheLightHouse
         private CraneAnimationCue? cue;
         private GameObject activeVisual;
         private bool formAnticipation;
+        private CraneFootPlant footPlant;
+        private Camera gameplayCamera;
+        private SkinnedMeshRenderer activeSkin;
+        private bool alternateRig;
 
         private void Awake()
         {
@@ -74,6 +82,9 @@ namespace TheLightHouse
             if (selected) selected.SetActive(valid);
             activeVisual = selected;
             animator = valid ? selected.GetComponentInChildren<Animator>() : null;
+            activeSkin = animator ? selected.GetComponentInChildren<SkinnedMeshRenderer>() : null;
+            footPlant = animator ? new CraneFootPlant(transform, animator) : null;
+            alternateRig = useAlternate;
             if (animator && carry.fullPathHash != 0 && animator.HasState(0, carry.fullPathHash))
             {
                 animator.SetFloat(Speed, speed);
@@ -102,7 +113,11 @@ namespace TheLightHouse
             GameEvents.CraneAnimationRequested += Animate;
         }
 
-        private void OnDisable() => GameEvents.CraneAnimationRequested -= Animate;
+        private void OnDisable()
+        {
+            GameEvents.CraneAnimationRequested -= Animate;
+            footPlant?.Clear();
+        }
 
         private void Animate(Transform owner, CraneAnimationCue requested)
         {
@@ -137,9 +152,22 @@ namespace TheLightHouse
                 _ => Locomotion
             };
 
-            if (nextPose == pose) return;
-            animator.CrossFadeInFixedTime(nextPose, blendSeconds);
-            pose = nextPose;
+            if (nextPose != pose)
+            {
+                animator.CrossFadeInFixedTime(nextPose, blendSeconds);
+                pose = nextPose;
+                footPlant?.Clear();
+                return;
+            }
+
+            if (!gameplayCamera) gameplayCamera = Camera.main;
+            if (footPlant == null) return;
+            if ((pose == Locomotion || pose == Threat) && speed >= movementThreshold && !animator.IsInTransition(0) &&
+                activeSkin && activeSkin.isVisible && gameplayCamera &&
+                (gameplayCamera.transform.position - transform.position).sqrMagnitude <= footFitRange * footFitRange)
+                footPlant.Fit(velocity, footContactHeight + (alternateRig ? alternateAnkleAllowance : 0f),
+                    maximumFootCorrection, Time.deltaTime);
+            else footPlant.Clear();
         }
     }
 }

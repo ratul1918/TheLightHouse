@@ -28,6 +28,8 @@ namespace TheLightHouse
         private bool dawn;
         private bool fullDetail = true;
         private float remainingStride;
+        private Vector3 visualRest;
+        private Vector3 strideOffset;
         private float submergeLength = 1f;
         private int pose;
 
@@ -45,6 +47,7 @@ namespace TheLightHouse
 
             nearMesh = skin.sharedMesh;
             nearBones = skin.bones;
+            visualRest = transform.localPosition;
             foreach (var clip in animator.runtimeAnimatorController.animationClips)
                 if (clip.name == "Shallows_Submerge") submergeLength = clip.length;
             uint hash = 2166136261;
@@ -68,6 +71,8 @@ namespace TheLightHouse
             if (!ready || dawn || playing == authorized) return;
             playing = authorized;
             animator.speed = playing ? 1f : 0f;
+            if (!playing) SettleStride();
+            else if (remainingStride <= 0f) ChangePose(Idle);
         }
 
         internal void Step(Vector3 displacement, bool retreat)
@@ -75,6 +80,9 @@ namespace TheLightHouse
             if (!ready || !playing || dawn) return;
             float distance = Face(displacement);
             if (distance <= Mathf.Epsilon) return;
+            Vector3 movement = transform.parent ? transform.parent.InverseTransformVector(displacement) : displacement;
+            strideOffset = transform.localPosition - visualRest - movement;
+            transform.localPosition = visualRest + strideOffset;
             animator.SetFloat(GaitRate, PlaybackRate(distance / stepDuration));
             remainingStride = stepDuration;
             ChangePose(retreat ? Retreat : Walk);
@@ -83,6 +91,7 @@ namespace TheLightHouse
         internal void BeginDawnRetreat(Vector3 displacement, float duration)
         {
             if (!ready) return;
+            SettleStride();
             dawn = true;
             animator.speed = 1f;
             float distance = Face(displacement);
@@ -112,13 +121,23 @@ namespace TheLightHouse
             playing = false;
             dawn = false;
             animator.speed = 0f;
+            SettleStride();
         }
 
         private void Update()
         {
             if (!playing || dawn || remainingStride <= 0f) return;
             remainingStride -= Time.deltaTime;
-            if (remainingStride <= 0f) ChangePose(Idle);
+            transform.localPosition = visualRest + strideOffset * Mathf.Clamp01(remainingStride / stepDuration);
+            if (remainingStride <= 0f) SettleStride();
+        }
+
+        private void SettleStride()
+        {
+            remainingStride = 0f;
+            transform.localPosition = visualRest;
+            if (animator.isActiveAndEnabled) ChangePose(Idle);
+            else pose = 0;
         }
 
         private float Face(Vector3 displacement)

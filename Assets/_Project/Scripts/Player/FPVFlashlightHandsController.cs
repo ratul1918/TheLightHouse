@@ -37,6 +37,7 @@ namespace TheLightHouse
         private PlayerHealthState _health;
         private CampaignAxeEquipment _axe;
         private DanielViewmodel _daniel;
+        private Interactor _interactor;
         public bool IsEquipped => isEquipped;
         public bool IsOn => isOn;
         public bool IsTransitioning => _transition != null;
@@ -56,6 +57,7 @@ namespace TheLightHouse
             _health = _player ? _player.GetComponent<PlayerHealthState>() : null;
             _axe = _player ? _player.GetComponent<CampaignAxeEquipment>() : null;
             _daniel = _player ? _player.GetComponentInChildren<DanielViewmodel>() : null;
+            _interactor = _player ? _player.GetComponent<Interactor>() : null;
             if (!switchOnClip) switchOnClip = Resources.Load<AudioClip>("TorchAudio/Flashlight_Switch_On");
             if (!switchOffClip) switchOffClip = Resources.Load<AudioClip>("TorchAudio/Flashlight_Switch_Off");
             if (!clothRustleClip) clothRustleClip = Resources.Load<AudioClip>("TorchAudio/Coat_Rustle_WetWool");
@@ -139,7 +141,8 @@ namespace TheLightHouse
 
         internal bool TryToggle(JournalUI journal)
         {
-            if (!isActiveAndEnabled || !_started || IsTransitioning) return false;
+            if (!isActiveAndEnabled || !_started || IsTransitioning || (_interactor && _interactor.OwnsAxePickupHands))
+                return false;
             if (journal)
             {
                 if (!_player || !_player.AllowsInventoryAction(journal) || (_health && _health.IsCaught) ||
@@ -166,6 +169,12 @@ namespace TheLightHouse
         }
 
         public void Equip() => BeginEquip(false);
+
+        internal void RestoreAfterPickup(bool lightOn)
+        {
+            _switchOn = lightOn;
+            BeginEquip(false);
+        }
 
         void BeginEquip(bool unscaled)
         {

@@ -13,7 +13,16 @@ namespace TheLightHouse
         [SerializeField] FirstPersonController player;
         [SerializeField] string equipBinding = "<Keyboard>/2";
         InputAction equipAction;
+        Interactor interactor;
+        PlayerHealthState health;
         bool handling;
+        bool resumeAfterHandling;
+
+        void Awake()
+        {
+            interactor = GetComponent<Interactor>();
+            health = GetComponent<PlayerHealthState>();
+        }
 
         void OnEnable()
         {
@@ -31,17 +40,31 @@ namespace TheLightHouse
                 equipAction = null;
             }
             if (combat) combat.enabled = false;
+            handling = resumeAfterHandling = false;
         }
 
         void Update()
         {
-            if (combat && inventory && !inventory.Contains(ItemId))
+            if (!combat || !inventory) return;
+            if (!inventory.Contains(ItemId) || (health && health.IsCaught))
+            {
                 combat.enabled = false;
+                resumeAfterHandling = false;
+                return;
+            }
+            if (resumeAfterHandling && !handling && player && !player.InteractionBlocked)
+            {
+                resumeAfterHandling = false;
+                combat.enabled = true;
+            }
         }
 
         internal bool BeginHandling()
         {
+            if (handling) return true;
+            bool wasEquipped = IsEquipped;
             if (!TryHolster()) return false;
+            resumeAfterHandling |= wasEquipped;
             handling = true;
             return true;
         }
@@ -61,7 +84,8 @@ namespace TheLightHouse
 
         internal bool TryToggle(JournalUI journal)
         {
-            if (!handling && combat && inventory && player && inventory.Contains(ItemId) &&
+            if (!handling && !(interactor && interactor.OwnsAxePickupHands) &&
+                combat && inventory && player && inventory.Contains(ItemId) &&
                 (journal ? player.AllowsInventoryAction(journal) : !player.InteractionBlocked) && combat.CanHolster &&
                 !(player.GetComponentInChildren<DanielViewmodel>() is { UsesBothHands: true }))
             {

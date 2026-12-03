@@ -19,6 +19,7 @@ namespace TheLightHouse
         [SerializeField] private float heavyStaminaCost = 35f;
         [SerializeField] private float shoveStaminaCost = 20f;
         [SerializeField] private float blockStaminaCostPerHit = 15f;
+        [SerializeField, Range(0f, 90f)] private float blockHalfAngle = 60f;
 
         [Header("Durability")]
         [SerializeField] private WeaponDurability durability;
@@ -45,6 +46,8 @@ namespace TheLightHouse
         private bool isBlocking;
         private float attackHoldTimer;
         private bool isHoldingAttack;
+        private bool attackButtonDown;
+        private bool shoveButtonDown;
         private readonly RaycastHit[] hitResults = new RaycastHit[8];
 
         public bool IsBlocking => isBlocking;
@@ -76,7 +79,7 @@ namespace TheLightHouse
                 var visual = axeModel.GetComponentInChildren<GameplayPropVisual>();
                 var grip = visual ? visual.Anchor("MainGrip") : null;
                 daniel.AttachProp(axeModel.transform, grip, false, Quaternion.Euler(6f,0f,-23f));
-                daniel.BindAxe(this, visual ? visual.Anchor("SupportGrip") : null);
+                daniel.BindAxe(this, axeModel, visual ? visual.Anchor("SupportGrip") : null);
             }
         }
 
@@ -136,20 +139,32 @@ namespace TheLightHouse
             if (axeModel) axeModel.SetActive(false);
             isBlocking = false;
             isHoldingAttack = false;
+            attackButtonDown = false;
+            shoveButtonDown = false;
             if (daniel) daniel.CancelAxeBlock();
         }
 
         private void Update()
         {
-            if (!IsEquipped || isAttacking || (campaignPlayer && campaignPlayer.InteractionBlocked)) return;
-
             var mouse = Mouse.current;
-            var keyboard = Keyboard.current;
-            if (mouse == null) return;
-
+            var shove = Keyboard.current?[shoveKey];
+            bool attackPressed = mouse?.leftButton.isPressed == true;
+            bool attackStarted = (attackPressed && !attackButtonDown) || mouse?.leftButton.wasPressedThisFrame == true;
+            bool shovePressed = shove?.isPressed == true;
+            bool shoveStarted = (shovePressed && !shoveButtonDown) || shove?.wasPressedThisFrame == true;
+            attackButtonDown = attackPressed;
+            shoveButtonDown = shovePressed;
+            if (!IsEquipped || isAttacking || mouse == null || (campaignPlayer && campaignPlayer.InteractionBlocked) ||
+                (daniel && daniel.EquipmentInteraction))
+            {
+                isHoldingAttack = false;
+                ReleaseBlock();
+                return;
+            }
             // Block handling (Right click)
             if (mouse.rightButton.isPressed)
             {
+                isHoldingAttack = false;
                 if (!isBlocking)
                 {
                     isBlocking = true;
@@ -158,15 +173,9 @@ namespace TheLightHouse
                 }
                 return;
             }
-            else if (isBlocking)
-            {
-                isBlocking = false;
-                if (arms) arms.AnimateBlock(false);
-                if (daniel) daniel.CancelAxeBlock();
-            }
+            ReleaseBlock();
 
-            // Shove handling ('F' key)
-            if (keyboard != null && keyboard[shoveKey].wasPressedThisFrame)
+            if (shoveStarted)
             {
                 if (CanAffordStamina(shoveStaminaCost))
                 {
@@ -176,7 +185,7 @@ namespace TheLightHouse
             }
 
             // Attack handling (Left click - tap for light, hold for heavy)
-            if (mouse.leftButton.wasPressedThisFrame)
+            if (attackStarted)
             {
                 isHoldingAttack = true;
                 attackHoldTimer = 0f;
@@ -185,7 +194,7 @@ namespace TheLightHouse
             if (isHoldingAttack)
             {
                 attackHoldTimer += Time.deltaTime;
-                if (mouse.leftButton.wasReleasedThisFrame)
+                if (!attackPressed)
                 {
                     isHoldingAttack = false;
                     if (attackHoldTimer >= 0.35f)
@@ -200,6 +209,14 @@ namespace TheLightHouse
                     }
                 }
             }
+        }
+
+        private void ReleaseBlock()
+        {
+            if (!isBlocking) return;
+            isBlocking = false;
+            if (arms) arms.AnimateBlock(false);
+            if (daniel) daniel.CancelAxeBlock();
         }
 
         private bool CanAffordStamina(float cost)
@@ -402,16 +419,36 @@ namespace TheLightHouse
 
         public bool TryBlock(float incomingDamage, out float reducedDamage)
         {
-            if (isBlocking && CanAffordStamina(blockStaminaCostPerHit))
+            if (SpendBlock())
             {
-                ConsumeStamina(blockStaminaCostPerHit);
-                PlayImpactAudio(blockImpactSound);
                 reducedDamage = incomingDamage * 0.3f; // 70% damage reduction
                 return true;
             }
 
             reducedDamage = incomingDamage;
             return false;
+        }
+
+        internal bool TryBlockContact(Vector3 attackerPosition)
+        {
+            Vector3 direction = Vector3.ProjectOnPlane(attackerPosition - transform.position, Vector3.up);
+            Transform view = cameraTransform ? cameraTransform : transform;
+            Vector3 forward = Vector3.ProjectOnPlane(view.forward, Vector3.up);
+            return direction.sqrMagnitude > Mathf.Epsilon &&
+                Vector3.Angle(forward, direction) <= blockHalfAngle && SpendBlock();
+        }
+
+        private bool SpendBlock()
+        {
+            if (!isActiveAndEnabled || !IsEquipped || !isBlocking ||
+                (campaignPlayer && campaignPlayer.InteractionBlocked) ||
+                (daniel && daniel.EquipmentInteraction) ||
+                !CanAffordStamina(blockStaminaCostPerHit))
+                return false;
+
+            ConsumeStamina(blockStaminaCostPerHit);
+            PlayImpactAudio(blockImpactSound);
+            return true;
         }
     }
 }

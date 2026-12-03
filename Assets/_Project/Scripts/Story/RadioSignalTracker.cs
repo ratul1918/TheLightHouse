@@ -20,6 +20,7 @@ namespace TheLightHouse
         [SerializeField, Range(0f,1f)] float maximumVolume=.55f;
         InputAction tuneLeft,tuneRight,scroll;
         AudioSource source;
+        FirstPersonController playerController;
         float frequency, nextDial;
         [SerializeField, Min(.01f)] float dialInterval = .13f;
         bool active,held,reported;
@@ -35,6 +36,7 @@ namespace TheLightHouse
         void Awake()
         {
             source=GetComponent<AudioSource>();frequency=startingFrequency;
+            if (player) playerController = player.GetComponentInParent<FirstPersonController>();
             var playerMap=inputActions?.FindActionMap("Player");tuneLeft=playerMap?.FindAction("TuneLeft");tuneRight=playerMap?.FindAction("TuneRight");
             scroll=inputActions?.FindActionMap("UI")?.FindAction("ScrollWheel");
             source.loop=true;source.clip=staticLoop;SpatialAudio.Route(source,"Radio","World");
@@ -62,6 +64,7 @@ namespace TheLightHouse
                 EndTuning();
                 return;
             }
+            if (Time.timeScale <= 0f || (playerController && playerController.InteractionBlocked)) return;
             float axis=(tuneRight?.ReadValue<float>()??0f)-(tuneLeft?.ReadValue<float>()??0f);
             float wheel=scroll?.ReadValue<Vector2>().y??0f;
             if ((Mathf.Abs(axis) > .01f || Mathf.Abs(wheel) > .01f) && Time.time >= nextDial)

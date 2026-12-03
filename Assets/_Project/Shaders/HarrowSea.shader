@@ -61,6 +61,7 @@ Shader "TheLightHouse/Harrow Sea"
                 float _Smoothness;
             CBUFFER_END
             float _CampaignSeaState;
+            float4 _FarewellSubmersion;
 
             void GerstnerWave(float2 dir, float steepness, float wavelength, float speed, float3 pos, inout float3 offset, inout float3 normal)
             {
@@ -187,6 +188,12 @@ Shader "TheLightHouse/Harrow Sea"
 
                 // Alpha blending: transparent at rock contact, opaque in deep water
                 float alpha = saturate(depthFade * 0.95 + shoreFoam * 0.5);
+                if (_FarewellSubmersion.w > 0.0)
+                {
+                    float fromCrane = distance(input.worldPos.xz, _FarewellSubmersion.xy);
+                    float mask = 1.0 - smoothstep(_FarewellSubmersion.z * 0.35, _FarewellSubmersion.z, fromCrane);
+                    alpha = lerp(alpha, 1.0, mask * _FarewellSubmersion.w);
+                }
 
                 return half4(MixFog(surfaceColor, input.fogFactor), alpha);
             }
