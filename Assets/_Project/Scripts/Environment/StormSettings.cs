@@ -21,6 +21,7 @@ namespace TheLightHouse
   public float stairPause=3, stairY=1.2f, lanternY=2.7f, lanternSearchTime=8, lanternHidingCheckChance=.4f;
   public float failingAdvanceInterval=5, extinguishedAdvanceInterval=1.5f, stormHealthyTime=90;
   public int courtyardCount=3;
+  [SerializeField] internal DrownedFigure.Approach[] drownedApproaches;
   public float rainReduction=.2f;
  }
 }

@@ -4,6 +4,14 @@ namespace TheLightHouse
 {
     public sealed class DrownedFigure : MonoBehaviour
     {
+        [System.Serializable]
+        internal struct Approach
+        {
+            public string figureId;
+            public Vector3[] points;
+            public bool sidePressure;
+        }
+
         [SerializeField] string figureId;
         [SerializeField] Vector3[] path;
         [SerializeField] Vector3 visibilityOffset=new(0,1,0);
@@ -18,10 +26,23 @@ namespace TheLightHouse
         readonly RaycastHit[] sightHits = new RaycastHit[12];
         int step;
         bool everSeen;
+        bool sidePressure;
         public bool Seen { get; private set; }
         public bool HasBeenSeen=>everSeen;
         public Vector3 ShorePosition => path != null && path.Length > 0 ? path[0] : transform.position;
-        public bool AtDoor=>path!=null&&step>=path.Length-1;
+        private bool AtPathEnd => path != null && step >= path.Length - 1;
+        public bool AtDoor => !sidePressure && AtPathEnd;
+
+        internal void ApplyApproach(Approach approach)
+        {
+            if (approach.figureId != figureId || approach.points is not { Length: > 1 }) return;
+            path = approach.points;
+            sidePressure = approach.sidePressure;
+            transform.position = path[0];
+            Vector3 direction = path[1] - path[0];
+            direction.y = 0f;
+            if (direction.sqrMagnitude > .001f) transform.rotation = Quaternion.LookRotation(direction);
+        }
         void Awake()
         {
             if (!lodGroup) lodGroup = GetComponent<LODGroup>();
@@ -84,7 +105,7 @@ namespace TheLightHouse
 
         public bool Advance()
         {
-            if(Seen||path==null||path.Length==0||AtDoor)return false;
+            if(Seen||path==null||AtPathEnd)return false;
             Vector3 from=transform.position;step++;transform.position=path[step];
             if (presentation) presentation.Step(transform.position - from, false);
             GameEvents.RaiseFigureAdvanced(new(figureId,from,transform.position,step));

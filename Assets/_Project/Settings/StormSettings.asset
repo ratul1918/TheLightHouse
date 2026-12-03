@@ -78,3 +78,64 @@ MonoBehaviour:
   stormHealthyTime: 90
   courtyardCount: 3
   rainReduction: 0.2
+  drownedApproaches:
+  - figureId: courtyard-0
+    points:
+    - {x: -16, y: 0, z: -14}
+    - {x: -15.25, y: 0, z: -19.5}
+    - {x: -13, y: 0, z: -18.5}
+    - {x: -9.875, y: 0, z: -15.125}
+    - {x: -6.75, y: 0, z: -11.75}
+  - figureId: courtyard-1
+    points:
+    - {x: -10.5, y: 0, z: -23}
+    - {x: -10, y: 0, z: -18.5}
+    - {x: -8.625, y: 0, z: -16.6875}
+    - {x: -7.25, y: 0, z: -14.875}
+    - {x: -4.5, y: 0, z: -11.25}
+  - figureId: courtyard-2
+    points:
+    - {x: 0.5, y: 0, z: -23}
+    - {x: 0.75, y: 0, z: -18.25}
+    - {x: 0.25, y: 0, z: -15.75}
+    - {x: -0.25, y: 0, z: -13.25}
+    - {x: -0.25, y: 0, z: -11.25}
+  - figureId: courtyard-3
+    points:
+    - {x: 11, y: 0, z: -20.5}
+    - {x: 6, y: 0, z: -18.25}
+    - {x: 5, y: 0, z: -16.75}
+    - {x: 4.25, y: 0, z: -12.75}
+    - {x: 4, y: 0, z: -12.5}
+  - figureId: shallows-0
+    sidePressure: 1
+    points:
+    - {x: 17, y: 0, z: -5}
+    - {x: 16.375, y: 0, z: -4.75}
+    - {x: 15.75, y: 0, z: -4.5}
+    - {x: 15.125, y: 0, z: -4.25}
+    - {x: 14.5, y: 0, z: -4}
+  - figureId: shallows-1
+    sidePressure: 1
+    points:
+    - {x: 17.5, y: 0, z: -2}
+    - {x: 16.375, y: 0, z: -1.9375}
+    - {x: 15.25, y: 0, z: -1.875}
+    - {x: 14.125, y: 0, z: -1.8125}
+    - {x: 13, y: 0, z: -1.75}
+  - figureId: shallows-2
+    sidePressure: 1
+    points:
+    - {x: 16.75, y: 0, z: 1}
+    - {x: 16, y: 0, z: 1.125}
+    - {x: 15.25, y: 0, z: 1.25}
+    - {x: 14.5, y: 0, z: 1.375}
+    - {x: 13.75, y: 0, z: 1.5}
+  - figureId: shallows-3
+    sidePressure: 1
+    points:
+    - {x: 15, y: 0, z: 4.25}
+    - {x: 14.4375, y: 0, z: 4.1875}
+    - {x: 13.875, y: 0, z: 4.125}
+    - {x: 13.3125, y: 0, z: 4.0625}
+    - {x: 12.75, y: 0, z: 4}

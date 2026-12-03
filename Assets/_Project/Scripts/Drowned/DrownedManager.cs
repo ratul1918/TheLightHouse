@@ -10,6 +10,7 @@ namespace TheLightHouse
         [SerializeField] float failingMultiplier=1.5f;
         [SerializeField] float extinguishedMultiplier=2;
         [SerializeField] float missedDuskMultiplier=1.5f;
+        [SerializeField, Range(0f, .5f)] float approachSpread=.3f;
         [SerializeField,Min(1)] int maxFullDetailFigures=4;
         [SerializeField,Min(.05f)] float detailRefreshInterval=.5f;
         [SerializeField] Transform detailTarget;
@@ -17,13 +18,32 @@ namespace TheLightHouse
         readonly Plane[] frustum = new Plane[6];
         Vector3 sightOrigin, sightDirection;
         System.Comparison<DrownedFigure> compareDetail;
+        DrownedFigure[] detailFigures;
         Vector3 detailOrigin;
+        int approachingFigure;
+        float waveStart, waveSpread;
 
         LampState lamp=LampState.FuelLit;
         [SerializeField] StormSettings stormSettings;
-        bool storm;int courtyard;
+        bool storm;
         [SerializeField] FinaleSettings finaleSettings;
         bool finale,frozen,dawnActive,finaleStarted;float pressure, lastAudioPressure = -1f;
+        void Start()
+        {
+            if (figures == null) return;
+            foreach (var figure in figures)
+            {
+                if (!figure) continue;
+                ApplyApproaches(figure, stormSettings ? stormSettings.drownedApproaches : null);
+                ApplyApproaches(figure, finaleSettings ? finaleSettings.drownedApproaches : null);
+            }
+        }
+
+        static void ApplyApproaches(DrownedFigure figure, DrownedFigure.Approach[] approaches)
+        {
+            if (approaches == null) return;
+            foreach (var approach in approaches) figure.ApplyApproach(approach);
+        }
         void OnEnable(){GameEvents.LampStateChanged+=Lamp;GameEvents.LampNotLitInTime+=Missed;GameEvents.StoryBeatTriggered+=Beat;GameEvents.GameStateChanged+=State;GameEvents.LampPulse+=Pulse;GameEvents.ReadingStateChanged+=Reading;GameEvents.FinalePhaseChanged+=Phase;GameEvents.DrownedLureRequested+=Lure;GameEvents.DawnReached+=Dawn;}
         void OnDisable(){GameEvents.LampStateChanged-=Lamp;GameEvents.LampNotLitInTime-=Missed;GameEvents.StoryBeatTriggered-=Beat;GameEvents.GameStateChanged-=State;GameEvents.LampPulse-=Pulse;GameEvents.ReadingStateChanged-=Reading;GameEvents.FinalePhaseChanged-=Phase;GameEvents.DrownedLureRequested-=Lure;GameEvents.DawnReached-=Dawn;RefreshPresentationGate();}
         void Reading(ReadingStateChangedEvent e)
@@ -43,7 +63,16 @@ namespace TheLightHouse
             foreach (var figure in figures)
                 if (figure) figure.gameObject.SetActive(false);
         }
-        public int FiguresAtDoor{get{int count=0;foreach(var figure in figures)if(figure&&figure.AtDoor)count++;return count;}}
+        public int FiguresAtDoor
+        {
+            get
+            {
+                int count = 0;
+                foreach (var figure in figures)
+                    if (figure && figure.isActiveAndEnabled && figure.AtDoor) count++;
+                return count;
+            }
+        }
         public void SetFrozen(bool value)
         {
             frozen = value;
@@ -94,12 +123,37 @@ namespace TheLightHouse
             if(frozen||dawnActive||Time.time<nextCheck)return;nextCheck=Time.time+checkRate;
             if (!SampleView()) return;
             foreach (var figure in figures) if (figure) CheckVisibility(figure);
-            if(!CanAdvance||Time.time<nextAdvance)return;
+            if (!CanAdvance)
+            {
+                approachingFigure = figures.Length;
+                return;
+            }
+            if (Time.time >= nextAdvance) BeginApproachWave();
+            while (approachingFigure < figures.Length &&
+                Time.time >= waveStart + waveSpread * approachingFigure / Mathf.Max(1, figures.Length - 1))
+            {
+                var figure = figures[approachingFigure++];
+                if (!CanAdvanceFigure(figure) || !figure.Advance() || !storm) continue;
+                GameEvents.RaiseStorySignal("storm-darkness");
+                if (figure.AtDoor && stormSettings && FiguresAtDoor >= stormSettings.courtyardCount)
+                    GameEvents.RaiseStorySignal("courtyard-filling");
+                if (!CanAdvance) break;
+            }
+        }
+
+        void BeginApproachWave()
+        {
             float rate=lamp==LampState.Failing?failingMultiplier:extinguishedMultiplier;
             if(missedDusk)rate*=missedDuskMultiplier;
             float finalePressure=finale&&finaleSettings?Mathf.Lerp(1f,finaleSettings.maximumPressureMultiplier,pressure):1f;
-            nextAdvance=Time.time+((storm&&stormSettings?(lamp==LampState.Failing?stormSettings.failingAdvanceInterval:stormSettings.extinguishedAdvanceInterval):advanceInterval/Mathf.Max(.01f,rate))/Mathf.Max(.05f,readingSpeed))/finalePressure;
-            foreach(var figure in figures)if(CanAdvanceFigure(figure)&&figure.Advance()&&storm){GameEvents.RaiseStorySignal("storm-darkness");if(figure.AtDoor)courtyard++;if(stormSettings&&courtyard>=stormSettings.courtyardCount)GameEvents.RaiseStorySignal("courtyard-filling");}
+            float interval = storm && stormSettings
+                ? (lamp == LampState.Failing ? stormSettings.failingAdvanceInterval : stormSettings.extinguishedAdvanceInterval)
+                : advanceInterval / Mathf.Max(.01f, rate);
+            interval /= Mathf.Max(.05f, readingSpeed) * finalePressure;
+            waveStart = Time.time;
+            waveSpread = interval * approachSpread;
+            nextAdvance = waveStart + interval;
+            approachingFigure = 0;
         }
         private void RefreshPresentationGate()
         {
@@ -109,14 +163,15 @@ namespace TheLightHouse
                 if (figure) figure.SetPresentationAllowed(allowed && CanAdvanceFigure(figure));
         }
 
-        bool CanAdvanceFigure(DrownedFigure figure) => figure && (storm || figure.HasBeenSeen);
+        bool CanAdvanceFigure(DrownedFigure figure) => figure && figure.isActiveAndEnabled && (storm || figure.HasBeenSeen);
         void RefreshDetailLevels()
         {
             if(Time.time<nextDetailRefresh||figures==null)return;nextDetailRefresh=Time.time+detailRefreshInterval;Transform target=detailTarget?detailTarget:(view?view.transform:null);if(!target)return;
             detailOrigin = target.position;
             compareDetail ??= CompareDetail;
-            System.Array.Sort(figures, compareDetail);
-            int full=0;foreach(var figure in figures){if(!figure||!figure.gameObject.activeSelf)continue;figure.SetFullDetail(full<maxFullDetailFigures);full++;}
+            detailFigures ??= (DrownedFigure[])figures.Clone();
+            System.Array.Sort(detailFigures, compareDetail);
+            int full=0;foreach(var figure in detailFigures){if(!figure||!figure.gameObject.activeSelf)continue;figure.SetFullDetail(full<maxFullDetailFigures);full++;}
         }
         int CompareDetail(DrownedFigure a, DrownedFigure b) => Distance(a).CompareTo(Distance(b));
         float Distance(DrownedFigure figure) => figure ? (figure.transform.position - detailOrigin).sqrMagnitude : float.MaxValue;

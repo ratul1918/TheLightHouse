@@ -19,6 +19,7 @@ namespace TheLightHouse
         [Min(1)] public int figuresAtDoorForFailure=2;
         [Header("Drowned")]
         [Min(1)] public int figureCount=14;
+        [SerializeField] internal DrownedFigure.Approach[] drownedApproaches;
         [Min(1f)] public float maximumPressureMultiplier=3f;
         [Min(.1f)] public float lureStepDistance=2f;
         [Min(.1f)] public float returnDuration=6f;

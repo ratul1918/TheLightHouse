@@ -431,6 +431,7 @@ The `A4-B03` recorder checkpoint resumes on a clear standing spot inside the sec
 
 ## Shallows presentation
 
+- Storm and finale settings provide authored approach paths by figure ID. The storm has east, west and southern approaches. The finale spreads its fourteen actors across those approaches. Earlier scenes retain their authored reveal. Eligible figures take one step per pressure interval, with short offsets between steps. Every step rechecks the existing observation and weak-beacon gates. Only the courtyard routes count toward the door and courtyard thresholds.
 - Each `DrownedFigure` forwards its accepted path steps, repels, lures and dawn phases to the visual bound to that actor. The production rig never moves the gameplay root or emits story signals.
 - `DrownedManager` supplies the existing weak-beacon, threat and phase permission to play. `DrownedFigure.CheckVisibility` forwards its existing `Seen` result as part of that gate. The animator pauses at the current pose when authorization closes. A healthy beacon or global freeze keeps the pose held, including after a light-pulse repel. The visibility test and its polling interval are unchanged.
 - The authored dawn movement can play retreat and submerge independently of the pressure gate. Checkpoint dawn restoration still deactivates the actor immediately. The existing per-actor detail budget selects between two meshes on the same skinned renderer and rig.
@@ -532,7 +533,7 @@ The saved graphics values 0, 1 and 2 continue to select Low, Medium (Mac) and Hi
 
 With no valid confirmed mode, Windows and macOS desktop players choose a borderless display size that fits the current monitor. HD, Full HD and higher output sizes, including the desktop size, remain available in Display settings. Explicit startup screen arguments take precedence for profiling and QA. Manual display changes retain the confirmation and rollback flow.
 
-The Drowned manager samples the active camera's six frustum planes once for each observation, pulse or lure pass. Each figure applies the same angle, frustum and obstruction rules in the existing iteration order. Observation freezes presentation under the same conditions.
+The Drowned manager samples the active camera's six frustum planes once for each observation, pulse or lure pass. Each figure applies the same angle, frustum and obstruction rules. Detail ranking sorts a separate array so camera distance has no effect on the next figure to advance. Observation freezes presentation under the same conditions.
 
 Low keeps scene depth for water and excludes the full-resolution SSAO pass and opaque color copy. The main light keeps shadows on every tier. Low still shades punctual lights, with no punctual shadow-map pass. Medium keeps punctual shadows, SSAO and depth. High and Ultra retain the authored high-detail feature set.
 
