@@ -1,0 +1,5 @@
+preset,scene,load_ms,width,height,scale,lights,punctual_shadow_lights,animators,drowned_active,used_bytes,reserved_bytes
+PC,Act3,229.38,1280,720,1.000,55,16,11,8,421018299,591167488
+PC,Act5,739.44,1280,720,1.000,56,16,18,14,415607481,591167488
+Ultra,Act3,432.90,1280,720,1.000,55,16,11,8,415082956,591167488
+Ultra,Act5,233.44,1280,720,1.000,56,16,18,14,418752972,591167488

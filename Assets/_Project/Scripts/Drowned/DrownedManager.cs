@@ -14,6 +14,11 @@ namespace TheLightHouse
         [SerializeField,Min(.05f)] float detailRefreshInterval=.5f;
         [SerializeField] Transform detailTarget;
         float nextCheck,nextAdvance,nextDetailRefresh;bool threat;bool missedDusk;bool night;float readingSpeed=1f;
+        readonly Plane[] frustum = new Plane[6];
+        Vector3 sightOrigin, sightDirection;
+        System.Comparison<DrownedFigure> compareDetail;
+        Vector3 detailOrigin;
+
         LampState lamp=LampState.FuelLit;
         [SerializeField] StormSettings stormSettings;
         bool storm;int courtyard;
@@ -46,7 +51,27 @@ namespace TheLightHouse
         }
         public void SetServerPressure(float value)=>readingSpeed=Mathf.Clamp(value,.5f,2f);
         public void ClearServerPressure()=>readingSpeed=1f;
-        void Pulse(){foreach(var figure in figures){figure.CheckVisibility(view);if(!figure.Seen)figure.StepBack();}}
+        void Pulse()
+        {
+            if (!SampleView()) return;
+            foreach (var figure in figures)
+            {
+                if (!figure) continue;
+                CheckVisibility(figure);
+                if (!figure.Seen) figure.StepBack();
+            }
+        }
+
+        bool SampleView()
+        {
+            if (!view) return false;
+            GeometryUtility.CalculateFrustumPlanes(view, frustum);
+            sightOrigin = view.transform.position;
+            sightDirection = view.transform.forward;
+            return true;
+        }
+
+        void CheckVisibility(DrownedFigure figure) => figure.CheckVisibility(sightOrigin, sightDirection, frustum);
         void Lamp(LampStateChangedEvent e)
         {
             lamp = e.Current;
@@ -67,7 +92,8 @@ namespace TheLightHouse
             RefreshDetailLevels();
             RefreshPresentationGate();
             if(frozen||dawnActive||Time.time<nextCheck)return;nextCheck=Time.time+checkRate;
-            foreach(var figure in figures)figure.CheckVisibility(view);
+            if (!SampleView()) return;
+            foreach (var figure in figures) if (figure) CheckVisibility(figure);
             if(!CanAdvance||Time.time<nextAdvance)return;
             float rate=lamp==LampState.Failing?failingMultiplier:extinguishedMultiplier;
             if(missedDusk)rate*=missedDuskMultiplier;
@@ -87,14 +113,18 @@ namespace TheLightHouse
         void RefreshDetailLevels()
         {
             if(Time.time<nextDetailRefresh||figures==null)return;nextDetailRefresh=Time.time+detailRefreshInterval;Transform target=detailTarget?detailTarget:(view?view.transform:null);if(!target)return;
-            System.Array.Sort(figures,(a,b)=>Distance(a,target).CompareTo(Distance(b,target)));
+            detailOrigin = target.position;
+            compareDetail ??= CompareDetail;
+            System.Array.Sort(figures, compareDetail);
             int full=0;foreach(var figure in figures){if(!figure||!figure.gameObject.activeSelf)continue;figure.SetFullDetail(full<maxFullDetailFigures);full++;}
         }
-        static float Distance(DrownedFigure figure,Transform target)=>figure?(figure.transform.position-target.position).sqrMagnitude:float.MaxValue;
+        int CompareDetail(DrownedFigure a, DrownedFigure b) => Distance(a).CompareTo(Distance(b));
+        float Distance(DrownedFigure figure) => figure ? (figure.transform.position - detailOrigin).sqrMagnitude : float.MaxValue;
         public void LureNearest(Vector3 position)
         {
-            if(!CanAdvance)return;DrownedFigure nearest=null;float distance=float.MaxValue;
-            foreach(var figure in figures){if(!figure)continue;figure.CheckVisibility(view);float value=(figure.transform.position-position).sqrMagnitude;if(CanAdvanceFigure(figure)&&!figure.Seen&&value<distance){nearest=figure;distance=value;}}
+            if (!CanAdvance || !SampleView()) return;
+            DrownedFigure nearest=null;float distance=float.MaxValue;
+            foreach(var figure in figures){if(!figure)continue;CheckVisibility(figure);float value=(figure.transform.position-position).sqrMagnitude;if(CanAdvanceFigure(figure)&&!figure.Seen&&value<distance){nearest=figure;distance=value;}}
             if(nearest)nearest.Advance();
         }
     }

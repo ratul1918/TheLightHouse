@@ -1,0 +1,11 @@
+2026-12-03T19:17:53.059+06:00  INFO 48246 --- [           main] org.flywaydb.core.FlywayExecutor         : Database: jdbc:h2:mem:lighthouse (H2 2.3)
+2026-12-03T19:17:53.061+06:00  WARN 48246 --- [           main] o.f.c.internal.database.base.Database    : Flyway upgrade recommended: H2 2.3.232 is newer than this version of Flyway and support has not been tested. The latest supported version of H2 is 2.2.224.
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 5.950 s -- in com.thelighthouse.server.BackendThinSliceIntegrationTest
+2026-12-03T19:17:57.828+06:00  INFO 48246 --- [           main] org.flywaydb.core.FlywayExecutor         : Database: jdbc:h2:mem:lighthouse (H2 2.3)
+2026-12-03T19:17:57.828+06:00  WARN 48246 --- [           main] o.f.c.internal.database.base.Database    : Flyway upgrade recommended: H2 2.3.232 is newer than this version of Flyway and support has not been tested. The latest supported version of H2 is 2.2.224.
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.882 s -- in com.thelighthouse.server.CloudSaveIntegrationTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.009 s -- in com.thelighthouse.server.telemetry.TelemetryConcurrencyTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.003 s -- in com.thelighthouse.server.ws.WorldDirectorTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.462 s -- in com.thelighthouse.server.BackendFinalizationIntegrationTest
+[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS

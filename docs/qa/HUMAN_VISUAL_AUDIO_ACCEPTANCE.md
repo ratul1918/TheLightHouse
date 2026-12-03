@@ -10,6 +10,8 @@ Record one of **Pass**, **Needs correction**, **Not reviewed** or **Approved wit
 
 Functional evidence, recorded evidence and implementation are tracked independently from human decisions. Use the gallery’s export for the completed review.
 
+The Phase 8 graphics presets add comparison frames for performance review. The approval export and individual review decisions retain their existing scope. Review photograph likeness and glass glare, grip contact, Crane deformation and farewell clearance, the Boatman's seat and foot contact, subjective audio and first-time pacing on the intended build. [Phase 8 rendered evidence](../reference-previews/phase8-performance/README.md)
+
 ## First-person hands
 
 | Criterion | Automated functional evidence | Rendered or listener evidence | Implementation | Human visual / playtest | Human audio | Notes |

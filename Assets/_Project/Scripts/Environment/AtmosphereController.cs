@@ -51,12 +51,13 @@ namespace TheLightHouse
         internal float OceanIntensity => displayed.ocean;
         internal bool IsBlending => fading;
 
-        int highQuality;
+        int highQuality, ultraQuality;
 
         void Awake()
         {
             if (!settings) return;
             highQuality = System.Array.IndexOf(QualitySettings.names, "PC");
+            ultraQuality = System.Array.IndexOf(QualitySettings.names, "Ultra");
             act = gameObject.scene.name switch { "Act1" => 1, "Act2" => 2, "Act3" => 3, "Act4" => 4, "Act5" => 5, _ => 0 };
             volumes = new[] { duskVolume, nightVolume, stormVolume, finaleVolume, dawnVolume };
             wetLook = GetComponent<WetLookController>();
@@ -248,7 +249,7 @@ namespace TheLightHouse
             if (quality != lastQuality)
             {
                 foreach (var (light, shadows) in pointShadows)
-                    if (light) light.shadows = quality == highQuality ? shadows : LightShadows.None;
+                    if (light) light.shadows = (quality == highQuality || quality == ultraQuality) ? shadows : LightShadows.None;
                 lastQuality = quality;
             }
 

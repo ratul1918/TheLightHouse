@@ -54,18 +54,41 @@ namespace TheLightHouse.Editor
             PlayerSettings.SetUseDefaultGraphicsAPIs(BuildTarget.StandaloneOSX, false);
             PlayerSettings.SetGraphicsAPIs(BuildTarget.StandaloneOSX, new[] { GraphicsDeviceType.Metal });
             var source = AssetDatabase.LoadAssetAtPath<UniversalRenderPipelineAsset>("Assets/Settings/PC_RPAsset.asset");
-            var mac = ClonePipeline(source, SettingsFolder + "/URP_Mac.asset", 1f, 40f, 8);
-            var low = ClonePipeline(source, SettingsFolder + "/URP_Low.asset", .75f, 30f, 4);
+            var mac = ClonePipeline(source, SettingsFolder + "/URP_Mac.asset", .90f, 35f, 8);
+            var low = ClonePipeline(source, SettingsFolder + "/URP_Low.asset", .75f, 24f, 4);
+            var ultra = GetOrCreatePipeline(source, SettingsFolder + "/URP_Ultra.asset");
+            var ultraSettings = new SerializedObject(ultra);
+            Set(ultraSettings, "m_ShadowDistance", 65f);
+            Set(ultraSettings, "m_MainLightShadowmapResolution", 4096);
+            Set(ultraSettings, "m_EnableLODCrossFade", false);
+            ultraSettings.ApplyModifiedPropertiesWithoutUndo();
+
+            var lowRenderer = AssetDatabase.LoadAssetAtPath<ScriptableRendererData>(
+                SettingsFolder + "/URP_Low_Renderer.asset");
+            if (!lowRenderer) throw new FileNotFoundException("Low quality requires URP_Low_Renderer.asset.");
+            var lowSettings = new SerializedObject(low);
+            lowSettings.FindProperty("m_RendererDataList").GetArrayElementAtIndex(0).objectReferenceValue = lowRenderer;
+            Set(lowSettings, "m_RequireOpaqueTexture", false);
+            Set(lowSettings, "m_AdditionalLightShadowsSupported", false);
+            Set(lowSettings, "m_MainLightShadowmapResolution", 1024);
+            Set(lowSettings, "m_SoftShadowQuality", 1);
+            lowSettings.ApplyModifiedPropertiesWithoutUndo();
+
+            var mediumSettings = new SerializedObject(mac);
+            Set(mediumSettings, "m_SoftShadowQuality", 2);
+            Set(mediumSettings, "m_AdditionalLightsShadowResolutionTierHigh", 1024);
+            mediumSettings.ApplyModifiedPropertiesWithoutUndo();
             Object qualityAsset = AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/QualitySettings.asset")[0];
             var quality = new SerializedObject(qualityAsset);
             SerializedProperty levels = quality.FindProperty("m_QualitySettings");
-            int macIndex = EnsureQuality(levels, "Mac", mac, 8, 40f);
-            EnsureQuality(levels, "Low", low, 4, 30f);
+            int macIndex = EnsureQuality(levels, "Mac", mac, 8, 35f);
+            EnsureQuality(levels, "Low", low, 4, 24f);
+            EnsureQuality(levels, "Ultra", ultra, 2, 65f);
             quality.FindProperty("m_CurrentQuality").intValue = macIndex;
             quality.ApplyModifiedPropertiesWithoutUndo();
         }
 
-        static UniversalRenderPipelineAsset ClonePipeline(UniversalRenderPipelineAsset source, string path, float renderScale, float shadowDistance, int lightLimit)
+        static UniversalRenderPipelineAsset GetOrCreatePipeline(UniversalRenderPipelineAsset source, string path)
         {
             var asset = AssetDatabase.LoadAssetAtPath<UniversalRenderPipelineAsset>(path);
             if (!asset)
@@ -74,6 +97,13 @@ namespace TheLightHouse.Editor
                 asset.name = Path.GetFileNameWithoutExtension(path);
                 AssetDatabase.CreateAsset(asset, path);
             }
+            return asset;
+        }
+
+        static UniversalRenderPipelineAsset ClonePipeline(UniversalRenderPipelineAsset source, string path,
+            float renderScale, float shadowDistance, int lightLimit)
+        {
+            var asset = GetOrCreatePipeline(source, path);
             var serialized = new SerializedObject(asset);
             Set(serialized, "m_RenderScale", renderScale);
             Set(serialized, "m_SupportsHDR", true);
@@ -84,6 +114,7 @@ namespace TheLightHouse.Editor
             Set(serialized, "m_AdditionalLightShadowsSupported", true);
             Set(serialized, "m_MainLightShadowmapResolution", 2048);
             Set(serialized, "m_AdditionalLightsShadowmapResolution", 1024);
+            Set(serialized, "m_EnableLODCrossFade", false);
             Set(serialized, "m_MSAA", 1);
             serialized.ApplyModifiedPropertiesWithoutUndo();
             EditorUtility.SetDirty(asset);
@@ -104,6 +135,7 @@ namespace TheLightHouse.Editor
             level.FindPropertyRelative("shadowCascades").intValue = 1; // 1 cascade
             level.FindPropertyRelative("shadowDistance").floatValue = shadowDistance;
             level.FindPropertyRelative("antiAliasing").intValue = 0; // MSAA Off (camera SMAA active)
+            level.FindPropertyRelative("enableLODCrossFade").boolValue = false;
             level.FindPropertyRelative("realtimeReflectionProbes").boolValue = false;
             level.FindPropertyRelative("customRenderPipeline").objectReferenceValue = pipeline;
             return index;

@@ -1,0 +1,34 @@
+# Phase 8 profiling runbook
+
+Use an isolated project copy and Unity 6000.6.6f1. Rename the copy’s Product Name to a unique value ending in ` Performance QA` before using the probe. Enable Frame Timing Stats on that copy. Preserve the tracked scenes for an exact before/after comparison. Confirm sufficient disk headroom and AC or battery state. Run one Unity workload at a time.
+
+Copy [PhaseEightProbe.cs](../../tools/performance/PhaseEightProbe.cs) to the disposable project’s `Assets/_Project/Scripts/Core/`. To sample the Editor, launch Unity from a shell with `LIGHTHOUSE_PHASE8_PROBE` set to an absolute capture directory. Enter Play Mode from Main Menu. For batch playback, copy [PhaseEightEditorEntry.cs](../../tools/performance/PhaseEightEditorEntry.cs) into the disposable project’s Editor scripts, then pass `-batchmode -executeMethod TheLightHouse.Editor.PhaseEightEntry.Run`. The effective Game view size depends on the editor layout. Use the captured dimensions when reporting Editor results. The probe writes counters and exits the Editor when complete. For a native comparison, build a temporary arm64 Metal player using the existing macOS build method. Run its executable directly.
+
+```sh
+LIGHTHOUSE_PHASE8_PRESETS=Low,Mac LIGHTHOUSE_PHASE8_CAP=60 \
+  sh tools/performance/run-player.sh /absolute/path/to/TheLightHouse /absolute/capture/directory \
+  -screen-width 1280 -screen-height 720
+python3 tools/performance/summarize.py /absolute/capture/directory /absolute/summary.csv
+```
+
+Optional probe values include `LIGHTHOUSE_PHASE8_PRESETS=Low,Mac,PC,Ultra`, comma-separated `LIGHTHOUSE_PHASE8_SCENES`, `LIGHTHOUSE_PHASE8_SECONDS`, `LIGHTHOUSE_PHASE8_REPEATS`, `LIGHTHOUSE_PHASE8_WIDTH`, `LIGHTHOUSE_PHASE8_HEIGHT` and `LIGHTHOUSE_PHASE8_SCREENSHOTS=1`. Leave the cap unset for a headroom run. Inspect the actual recorded dimensions in `stages.csv`.
+
+## Method
+
+Sample consecutive rendered-loop intervals after a two-second settle period, plus the Act 3 startup allowance. The stage log records separate asynchronous scene-load latency. The probe stages selected scene state and camera motion. Use a separate normal-input campaign to measure real play and preserve story progression. The optional stage screenshot is written after the timed window. Long frames remain in the data.
+
+Average FPS is 1000 divided by the mean elapsed frame interval in milliseconds. Percentiles use nearest rank. The 1% low takes the inverse mean of the slowest ceiling-one-percent of observed intervals. FrameTimingManager reports CPU and GPU times when available. Zero or inactive instrument counters that cannot identify a valid sample are blank in the summary. Unity memory is recorded after each scene settles. The macOS launcher records process RSS and host swap and thermal signals. It polls for the first stage at two-second intervals, which includes the initial scene load and settle. RSS excludes some shared or compressed allocations.
+
+The punctual-shadow column counts enabled authored light components with shadows selected. Whether a preset actually submits those maps depends on its pipeline. The actor column counts active Drowned GameObjects. It can include off-screen actors. Use submitted draw and SetPass counters to interpret GPU work, and use the authority regression for observation and movement.
+
+For shader work, capture a cold attempt and a repeat with Unity’s project shader cache. Record the compiler count, cache hits, Metal pass, variant counts, elapsed build time and whether the built player launched. Compare cold only with cold, and warm only with equivalent warmed caches. A long-running compile with advancing variant progress is different from a fixed or failed compiler.
+
+For sustained validation, use six 50-second rounds per tier across Act 3 and Act 5 with the desktop unlocked and the game visible. This collects 20 minutes of timed native frames plus scene loading and settling. Check the console lock status in the host logs when reviewing frame-time changes. Compare early, middle and late stages within each tier. Run the normal-input campaign separately through the healthy-light objectives and ending. Windows timing and diagnostics require an actual Windows DX11 run.
+
+```sh
+LIGHTHOUSE_PHASE8_PRESETS=Low,Mac LIGHTHOUSE_PHASE8_CAP=60 \
+LIGHTHOUSE_PHASE8_SECONDS=50 LIGHTHOUSE_PHASE8_REPEATS=6 \
+LIGHTHOUSE_PHASE8_SCENES=Act3,Act5 \
+  sh tools/performance/run-player.sh /absolute/path/to/TheLightHouse /absolute/sustained/capture \
+  -screen-width 1280 -screen-height 720
+```

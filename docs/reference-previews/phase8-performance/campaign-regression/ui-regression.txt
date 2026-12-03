@@ -1,0 +1,90 @@
+FINAL UI PASS studio intro appears over the title
+FINAL UI CAPTURE studio 1280x720 camera=Menu Camera
+FINAL UI PASS Escape skips the intro
+FINAL UI PASS title selection restores after skip
+FINAL UI CAPTURE title-1280x720 1280x720 camera=Menu Camera
+FINAL UI CAPTURE title-1920x1080 1920x1080 camera=Menu Camera
+FINAL UI CAPTURE title-2560x1440 2560x1440 camera=Menu Camera
+FINAL UI CAPTURE title-1920x1200 1920x1200 camera=Menu Camera
+FINAL UI CAPTURE title-3440x1440 3440x1440 camera=Menu Camera
+FINAL UI CAPTURE chapters 1280x720 camera=Menu Camera
+FINAL UI CAPTURE load-game 1280x720 camera=Menu Camera
+FINAL UI CAPTURE settings-1280x720 1280x720 camera=Menu Camera
+FINAL UI CAPTURE settings-1920x1080 1920x1080 camera=Menu Camera
+FINAL UI CAPTURE settings-2560x1440 2560x1440 camera=Menu Camera
+FINAL UI CAPTURE settings-1920x1200 1920x1200 camera=Menu Camera
+FINAL UI CAPTURE settings-3440x1440 3440x1440 camera=Menu Camera
+FINAL UI CAPTURE settings-audio 1280x720 camera=Menu Camera
+FINAL UI CAPTURE settings-gameplay 1280x720 camera=Menu Camera
+FINAL UI CAPTURE settings-accessibility 1280x720 camera=Menu Camera
+FINAL UI CAPTURE settings-controls 1280x720 camera=Menu Camera
+FINAL UI PASS settings populate supported display choices
+FINAL UI PASS Apply starts the 15-second display confirmation
+FINAL UI PASS the display timer can run while focus changes
+FINAL UI CAPTURE display-confirmation 1280x720 camera=Menu Camera
+FINAL UI PASS display preview automatically rolls back during pause
+FINAL UI PASS display rollback waits 15 real seconds
+FINAL UI PASS rollback restores the previous background policy
+FINAL UI PASS rollback restores the complete prior display selection
+FINAL UI PASS timed-out preview does not persist
+FINAL UI PASS Keep settings receives the top pointer hit (Text (Legacy))
+FINAL UI PASS Keep persists the selected display mode and size locally
+FINAL UI PASS New Game uses the campaign loading overlay
+FINAL UI CAPTURE loading 1280x720 camera=Menu Camera
+FINAL UI PASS actual arrival scene loads
+FINAL UI PASS loading dissolves over live Act 1 geometry
+FINAL UI CAPTURE loading-dissolve 1280x720 camera=Player Camera
+FINAL UI PASS loading releases the ferry picture
+FINAL UI CAPTURE act1-title-ferry 1280x720 camera=Player Camera
+FINAL UI PASS ferry dialogue begins after the approach
+FINAL UI PASS Boatman speaks the canonical warning
+FINAL UI PASS warning wording matches the canon
+FINAL UI CAPTURE opening-warning 1280x720 camera=Player Camera
+FINAL UI PASS arrival is still running before Skip
+FINAL UI PASS whole-arrival skip hands control back
+FINAL UI PASS the gameplay pause controller is ready
+FINAL UI PASS Escape opens Pause in gameplay
+FINAL UI CAPTURE pause-1280x720 1280x720 camera=Player Camera
+FINAL UI CAPTURE pause-1920x1080 1920x1080 camera=Player Camera
+FINAL UI CAPTURE pause-2560x1440 2560x1440 camera=Player Camera
+FINAL UI CAPTURE pause-1920x1200 1920x1200 camera=Player Camera
+FINAL UI CAPTURE pause-3440x1440 3440x1440 camera=Player Camera
+FINAL UI PASS pause inventory opens
+FINAL UI PASS new game has the existing pocket torch item
+FINAL UI PASS Pocket torch receives the top pointer hit (Pocket torch)
+FINAL UI PASS inventory shows its production torch render
+FINAL UI PASS Equip receives the top pointer hit (Equip)
+FINAL UI PASS inventory equips the existing torch while paused
+FINAL UI CAPTURE inventory-1280x720 1280x720 camera=Player Camera
+FINAL UI CAPTURE inventory-1920x1080 1920x1080 camera=Player Camera
+FINAL UI CAPTURE inventory-2560x1440 2560x1440 camera=Player Camera
+FINAL UI CAPTURE inventory-1920x1200 1920x1200 camera=Player Camera
+FINAL UI CAPTURE inventory-3440x1440 3440x1440 camera=Player Camera
+FINAL UI PASS Equip receives the top pointer hit (Equip)
+FINAL UI PASS inventory holsters through the same torch controller
+FINAL UI CAPTURE journal 1280x720 camera=Player Camera
+FINAL UI PASS closing UI and resuming restores first-person input
+FINAL UI PASS authored physical control exists
+FINAL UI CAPTURE auxiliary-circuit 1280x720 camera=Player Camera
+FINAL UI CAPTURE act2-title 1280x720 camera=Player Camera
+FINAL UI PASS authored physical control exists
+FINAL UI CAPTURE reserve-cabinet 1280x720 camera=Player Camera
+FINAL UI PASS Fire axe receives the top pointer hit (Fire axe)
+FINAL UI PASS Equip receives the top pointer hit (Equip)
+FINAL UI PASS inventory equips the existing axe authority
+FINAL UI CAPTURE inventory-axe 1280x720 camera=Player Camera
+FINAL UI PASS Equip receives the top pointer hit (Equip)
+FINAL UI PASS inventory holsters the same axe
+FINAL UI CAPTURE act3-title 1280x720 camera=Player Camera
+FINAL UI CAPTURE act4-title 1280x720 camera=Player Camera
+FINAL UI CAPTURE journal-collected-evidence 1280x720 camera=Player Camera
+FINAL UI PASS the family photograph takes the authored inspection view
+FINAL UI CAPTURE family-photograph 1280x720 camera=Player Camera
+FINAL UI PASS cancelling the photograph releases input and preserves another inspection
+FINAL UI PASS cancelling restores the camera pose and field of view
+FINAL UI PASS cinematic skip completes the photograph and releases input
+FINAL UI CAPTURE act5-title 1280x720 camera=Player Camera
+FINAL UI PASS the authorized shoreline trigger enters the farewell
+FINAL UI PASS Escape advances the shoreline to its end pose
+FINAL UI PASS shoreline skip releases the movement lock
+FINAL UI AND CINEMATIC FIXTURE PASSED

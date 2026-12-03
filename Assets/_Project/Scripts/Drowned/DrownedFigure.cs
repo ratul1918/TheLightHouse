@@ -14,6 +14,7 @@ namespace TheLightHouse
         [SerializeField] ShallowsPresentation presentation;
         [SerializeField] Renderer placeholder;
         bool presentationAllowed;
+        Plane[] standaloneFrustum;
         readonly RaycastHit[] sightHits = new RaycastHit[12];
         int step;
         bool everSeen;
@@ -48,10 +49,19 @@ namespace TheLightHouse
         }
         public void CheckVisibility(Camera view)
         {
-            Vector3 point=transform.position+visibilityOffset;Vector3 delta=point-view.transform.position;
-            Seen=Vector3.Angle(view.transform.forward,delta)<=visibilityAngle*.5f &&
-                GeometryUtility.TestPlanesAABB(GeometryUtility.CalculateFrustumPlanes(view),new Bounds(point,Vector3.one)) &&
-                !Obstructed(view.transform.position, delta);
+            if (!view) return;
+            standaloneFrustum ??= new Plane[6];
+            GeometryUtility.CalculateFrustumPlanes(view, standaloneFrustum);
+            CheckVisibility(view.transform.position, view.transform.forward, standaloneFrustum);
+        }
+
+        internal void CheckVisibility(Vector3 eye, Vector3 direction, Plane[] frustum)
+        {
+            Vector3 point = transform.position + visibilityOffset;
+            Vector3 delta = point - eye;
+            Seen = Vector3.Angle(direction, delta) <= visibilityAngle * .5f &&
+                GeometryUtility.TestPlanesAABB(frustum, new Bounds(point, Vector3.one)) &&
+                !Obstructed(eye, delta);
             everSeen|=Seen;
             RefreshPresentation();
         }

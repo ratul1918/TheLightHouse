@@ -1,0 +1,132 @@
+
+Elapsed seconds: 61
+Note: No thermal warning level has been recorded
+Note: No performance warning level has been recorded
+Note: No CPU power status has been recorded
+vm.swapusage: total = 7168.00M  used = 5998.44M  free = 1169.56M  (encrypted)
+
+Elapsed seconds: 122
+Note: No thermal warning level has been recorded
+Note: No performance warning level has been recorded
+Note: No CPU power status has been recorded
+vm.swapusage: total = 7168.00M  used = 5966.44M  free = 1201.56M  (encrypted)
+
+Elapsed seconds: 183
+Note: No thermal warning level has been recorded
+Note: No performance warning level has been recorded
+Note: No CPU power status has been recorded
+vm.swapusage: total = 7168.00M  used = 5766.25M  free = 1401.75M  (encrypted)
+
+Elapsed seconds: 244
+Note: No thermal warning level has been recorded
+Note: No performance warning level has been recorded
+Note: No CPU power status has been recorded
+vm.swapusage: total = 7168.00M  used = 5750.25M  free = 1417.75M  (encrypted)
+
+Elapsed seconds: 304
+Note: No thermal warning level has been recorded
+Note: No performance warning level has been recorded
+Note: No CPU power status has been recorded
+vm.swapusage: total = 7168.00M  used = 5542.25M  free = 1625.75M  (encrypted)
+
+Elapsed seconds: 365
+Note: No thermal warning level has been recorded
+Note: No performance warning level has been recorded
+Note: No CPU power status has been recorded
+vm.swapusage: total = 7168.00M  used = 5498.06M  free = 1669.94M  (encrypted)
+
+Elapsed seconds: 425
+Note: No thermal warning level has been recorded
+Note: No performance warning level has been recorded
+Note: No CPU power status has been recorded
+vm.swapusage: total = 7168.00M  used = 5498.06M  free = 1669.94M  (encrypted)
+
+Elapsed seconds: 486
+Note: No thermal warning level has been recorded
+Note: No performance warning level has been recorded
+Note: No CPU power status has been recorded
+vm.swapusage: total = 7168.00M  used = 5490.06M  free = 1677.94M  (encrypted)
+
+Elapsed seconds: 547
+Note: No thermal warning level has been recorded
+Note: No performance warning level has been recorded
+Note: No CPU power status has been recorded
+vm.swapusage: total = 7168.00M  used = 5490.06M  free = 1677.94M  (encrypted)
+
+Elapsed seconds: 608
+Note: No thermal warning level has been recorded
+Note: No performance warning level has been recorded
+Note: No CPU power status has been recorded
+vm.swapusage: total = 7168.00M  used = 5490.06M  free = 1677.94M  (encrypted)
+
+Elapsed seconds: 668
+Note: No thermal warning level has been recorded
+Note: No performance warning level has been recorded
+Note: No CPU power status has been recorded
+vm.swapusage: total = 7168.00M  used = 5482.06M  free = 1685.94M  (encrypted)
+
+Elapsed seconds: 729
+Note: No thermal warning level has been recorded
+Note: No performance warning level has been recorded
+Note: No CPU power status has been recorded
+vm.swapusage: total = 7168.00M  used = 5458.06M  free = 1709.94M  (encrypted)
+
+Elapsed seconds: 790
+Note: No thermal warning level has been recorded
+Note: No performance warning level has been recorded
+Note: No CPU power status has been recorded
+vm.swapusage: total = 7168.00M  used = 5458.06M  free = 1709.94M  (encrypted)
+
+Elapsed seconds: 850
+Note: No thermal warning level has been recorded
+Note: No performance warning level has been recorded
+Note: No CPU power status has been recorded
+vm.swapusage: total = 7168.00M  used = 5442.06M  free = 1725.94M  (encrypted)
+
+Elapsed seconds: 911
+Note: No thermal warning level has been recorded
+Note: No performance warning level has been recorded
+Note: No CPU power status has been recorded
+vm.swapusage: total = 7168.00M  used = 5442.06M  free = 1725.94M  (encrypted)
+
+Elapsed seconds: 972
+Note: No thermal warning level has been recorded
+Note: No performance warning level has been recorded
+Note: No CPU power status has been recorded
+vm.swapusage: total = 7168.00M  used = 5434.06M  free = 1733.94M  (encrypted)
+
+Elapsed seconds: 1032
+Note: No thermal warning level has been recorded
+Note: No performance warning level has been recorded
+Note: No CPU power status has been recorded
+vm.swapusage: total = 7168.00M  used = 5434.06M  free = 1733.94M  (encrypted)
+
+Elapsed seconds: 1093
+Note: No thermal warning level has been recorded
+Note: No performance warning level has been recorded
+Note: No CPU power status has been recorded
+vm.swapusage: total = 5120.00M  used = 4304.62M  free = 815.38M  (encrypted)
+
+Elapsed seconds: 1154
+Note: No thermal warning level has been recorded
+Note: No performance warning level has been recorded
+Note: No CPU power status has been recorded
+vm.swapusage: total = 5120.00M  used = 4296.62M  free = 823.38M  (encrypted)
+
+Elapsed seconds: 1214
+Note: No thermal warning level has been recorded
+Note: No performance warning level has been recorded
+Note: No CPU power status has been recorded
+vm.swapusage: total = 5120.00M  used = 4296.62M  free = 823.38M  (encrypted)
+
+Elapsed seconds: 1275
+Note: No thermal warning level has been recorded
+Note: No performance warning level has been recorded
+Note: No CPU power status has been recorded
+vm.swapusage: total = 5120.00M  used = 4296.62M  free = 823.38M  (encrypted)
+
+Elapsed seconds: 1336
+Note: No thermal warning level has been recorded
+Note: No performance warning level has been recorded
+Note: No CPU power status has been recorded
+vm.swapusage: total = 5120.00M  used = 4296.62M  free = 823.38M  (encrypted)

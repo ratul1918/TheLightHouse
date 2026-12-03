@@ -148,6 +148,19 @@ namespace TheLightHouse.EditorTests
                 Assert(macPipeline && Mathf.Approximately(macPipeline.renderScale, 0.85f),
                     "Mac preset applies requested URP render scale", $"renderScale={macPipeline?.renderScale}");
 
+                settingsMgr.UpdateOptions(o => o.renderScale = 1f);
+                Assert(macPipeline && Mathf.Approximately(macPipeline.renderScale, .90f),
+                    "Medium caps internal shading resolution", $"renderScale={macPipeline?.renderScale}");
+                Assert(lowPipeline && lowPipeline.supportsCameraDepthTexture && !lowPipeline.supportsCameraOpaqueTexture,
+                    "Low retains depth without copying camera color", $"pipeline={lowPipeline?.name}");
+                settingsMgr.UpdateOptions(o => o.qualityPreset = 3);
+                var ultraPipeline = UnityEngine.Rendering.GraphicsSettings.currentRenderPipeline as UniversalRenderPipelineAsset;
+                Assert(ultraPipeline && ultraPipeline.name == "URP_Ultra" && Mathf.Approximately(ultraPipeline.renderScale, 1f),
+                    "Ultra resolves the authored full-scale pipeline", $"pipeline={ultraPipeline?.name}");
+                Assert(lowPipeline && macPipeline && ultraPipeline && !lowPipeline.enableLODCrossFade &&
+                    !macPipeline.enableLODCrossFade && !ultraPipeline.enableLODCrossFade,
+                    "Scalable desktop tiers strip unused LOD cross-fade variants", "Existing production LODs use None");
+
                 // Camera FOV
                 var dummyCam = new GameObject("TestCam").AddComponent<Camera>();
                 dummyCam.tag = "MainCamera";

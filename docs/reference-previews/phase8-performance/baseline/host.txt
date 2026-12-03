@@ -1,0 +1,22 @@
+71268324e96b604a9b08cfebb271e654217bee12
+ProductName:		macOS
+ProductVersion:		27.0.1
+BuildVersion:		26A434
+hw.model: Mac15,12
+hw.memsize: 8589934592
+hw.physicalcpu: 8
+hw.logicalcpu: 8
+      Model Name: MacBook Air
+      Chip: Apple M3
+      Total Number of Cores: 8 (4 Performance and 4 Efficiency)
+      Memory: 8 GB
+      Total Number of Cores: 8
+      Metal Support: Metal 4
+          Resolution: 2560 x 1664 Retina
+Filesystem      Size    Used   Avail Capacity iused ifree %iused  Mounted on
+/dev/disk3s5   228Gi   185Gi    13Gi    94%    3.0M  135M    2%   /System/Volumes/Data
+Now drawing from 'AC Power'
+ -InternalBattery-0 (id=22478947)	100%; finishing charge; 0:00 remaining present: true
+Note: No thermal warning level has been recorded
+Note: No performance warning level has been recorded
+Note: No CPU power status has been recorded

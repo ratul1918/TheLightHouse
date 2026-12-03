@@ -1,0 +1,2 @@
+Stopped isolated Spring Boot on the Unity fixture marker.
+Restarted the same build and PostgreSQL database on the Unity fixture marker.

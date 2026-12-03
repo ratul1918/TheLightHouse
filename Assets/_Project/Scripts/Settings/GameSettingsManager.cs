@@ -103,6 +103,7 @@ namespace TheLightHouse
                 0 => "Low",
                 1 => "Mac",
                 2 => "PC",
+                3 => "Ultra",
                 _ => null
             };
             int quality = Array.IndexOf(QualitySettings.names, preset);
@@ -112,11 +113,7 @@ namespace TheLightHouse
             QualitySettings.vSyncCount = options.vSync ? 1 : 0;
             Application.targetFrameRate = options.frameRateLimit > 0 ? options.frameRateLimit : -1;
 
-            if (GraphicsSettings.currentRenderPipeline is UniversalRenderPipelineAsset urp)
-            {
-                float maximumScale = preset == "Low" && quality >= 0 ? .75f : 1f;
-                urp.renderScale = Mathf.Clamp(options.renderScale, .7f, maximumScale);
-            }
+            ApplyRenderScale(options.renderScale);
 
             var activeScene = SceneManager.GetActiveScene();
             bool titleScreen = false;
@@ -166,6 +163,18 @@ namespace TheLightHouse
             {
                 InputRebindManager.LoadOverrides(inputAsset);
             }
+        }
+
+        internal static void ApplyRenderScale(float requestedScale)
+        {
+            if (GraphicsSettings.currentRenderPipeline is not UniversalRenderPipelineAsset urp) return;
+            float maximumScale = QualitySettings.names[QualitySettings.GetQualityLevel()] switch
+            {
+                "Low" => .75f,
+                "Mac" => .90f,
+                _ => 1f
+            };
+            urp.renderScale = Mathf.Clamp(requestedScale, .7f, maximumScale);
         }
 
         public void ResetToDefaults()

@@ -1,0 +1,29 @@
+Now drawing from 'AC Power'
+ -InternalBattery-0 (id=22478947)	100%; charged; 0:00 remaining present: true
+Note: No thermal warning level has been recorded
+Note: No performance warning level has been recorded
+Note: No CPU power status has been recorded
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                     5162.
+Pages active:                                  94290.
+Pages inactive:                                87124.
+Pages speculative:                              6196.
+Pages throttled:                                   0.
+Pages wired down:                             166696.
+Pages purgeable:                                1745.
+"Translation faults":                    17270484892.
+Pages copy-on-write:                      1337638039.
+Pages zero filled:                        7517753160.
+Pages reactivated:                        4342521087.
+Pages purged:                              541714222.
+File-backed pages:                             70114.
+Anonymous pages:                              117496.
+Pages stored in compressor:                   313475.
+Pages occupied by compressor:                 128413.
+Decompressions:                           4612401605.
+Compressions:                             5367499876.
+Pageins:                                  1168601602.
+Pageouts:                                   19395139.
+Swapins:                                   199924307.
+Swapouts:                                  242920466.
+vm.swapusage: total = 5120.00M  used = 4017.62M  free = 1102.38M  (encrypted)

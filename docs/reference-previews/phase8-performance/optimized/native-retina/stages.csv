@@ -1,0 +1,5 @@
+preset,scene,load_ms,width,height,scale,lights,punctual_shadow_lights,animators,drowned_active,used_bytes,reserved_bytes
+Low,Act3,433.53,2560,1664,0.750,55,7,11,8,373729811,584941568
+Low,Act5,1048.70,2560,1664,0.750,56,7,18,14,382249420,584941568
+Mac,Act3,858.14,2560,1664,0.900,55,7,11,8,386509260,587038720
+Mac,Act5,322.43,2560,1664,0.900,56,7,18,14,403745228,587038720

@@ -64,8 +64,12 @@ namespace TheLightHouse
 
         Transform player;
         StalkerAI stalker;
+        DrownedFigure[] drowned;
         LampState currentLamp;
-        Coroutine checkpointRoutine,pageRoutine,roomRoutine,noiseRoutine,staminaRoutine,lampRoutine,objectiveRoutine,inventoryRoutine;
+        LampState? displayedLamp;
+        float staminaFadeAt = float.NegativeInfinity;
+        float lampFadeAt = float.NegativeInfinity;
+        Coroutine checkpointRoutine,pageRoutine,roomRoutine,noiseRoutine,objectiveRoutine,inventoryRoutine;
 
         void Awake()
         {
@@ -184,6 +188,8 @@ namespace TheLightHouse
         void Update()
         {
             UpdateObjectiveVisibility();
+            UpdateGaugeFade(staminaGroup, staminaFadeAt);
+            UpdateGaugeFade(lampGroup, lampFadeAt);
             var soundscape = SpatialAudio.Instance ? SpatialAudio.Instance.GetComponent<CampaignSoundscape>() : null;
             if(!settings||!settings.ShowComposure||!composureFill)
             {
@@ -194,7 +200,14 @@ namespace TheLightHouse
             player??=FindAnyObjectByType<FirstPersonController>()?.transform;
             stalker??=FindAnyObjectByType<StalkerAI>();
             float figures=0f;
-            if(player)foreach(var figure in FindObjectsByType<DrownedFigure>(FindObjectsSortMode.None))figures=Mathf.Max(figures,1f-Mathf.Clamp01(Vector3.Distance(player.position,figure.transform.position)/figureRadius));
+            if (player)
+            {
+                // Campaign figures are authored into the scene and retire by deactivating their roots.
+                drowned ??= FindObjectsByType<DrownedFigure>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+                foreach (var figure in drowned)
+                    if (figure && figure.gameObject.activeInHierarchy)
+                        figures = Mathf.Max(figures, 1f - Mathf.Clamp01(Vector3.Distance(player.position, figure.transform.position) / figureRadius));
+            }
             float crane=player&&stalker?1f-Mathf.Clamp01(Vector3.Distance(player.position,stalker.transform.position)/stalkerRadius):0f;
             float weak=currentLamp is LampState.Failing or LampState.Extinguished?1f:0f;
             float value=Mathf.Clamp01(figures*figureWeight+crane*stalkerWeight+weak*weakLampWeight);
@@ -219,10 +232,35 @@ namespace TheLightHouse
             for(int i=0;i<noiseSegments.Length;i++)if(noiseSegments[i])noiseSegments[i].color=i<level?activeNoiseColor:inactiveNoiseColor;
             ShowGroup(noiseGroup);RestartFade(ref noiseRoutine,noiseGroup,noiseIdleSeconds);
         }
-        void Stamina(StaminaChangedEvent value){if(staminaFill)staminaFill.fillAmount=value.Capacity>0?value.Current/value.Capacity:0;ShowGroup(staminaGroup);RestartFade(ref staminaRoutine,staminaGroup,value.Capacity>0&&value.Current>=value.Capacity-.01f?0f:gaugeIdleSeconds);}
+        void Stamina(StaminaChangedEvent value)
+        {
+            if (staminaFill) staminaFill.fillAmount = value.Capacity > 0f ? value.Current / value.Capacity : 0f;
+            ShowGroup(staminaGroup);
+            staminaFadeAt = Time.unscaledTime + (value.Capacity > 0f && value.Current >= value.Capacity - .01f ? 0f : gaugeIdleSeconds);
+        }
         void Lamp(LampStateChangedEvent value){currentLamp=value.Current;SetLamp(value.IntensityNormalized,value.Current);}
         void Charge(float value)=>SetLamp(value,currentLamp);
-        void SetLamp(float value,LampState state){if(lampFill){lampFill.fillAmount=Mathf.Clamp01(value);lampFill.color=state==LampState.Failing?theme.Warning:state==LampState.Extinguished?theme.Danger:lampColor;}if(lampState)lampState.text=state.ToString();ShowGroup(lampGroup);RestartFade(ref lampRoutine,lampGroup,value>=.999f?0f:gaugeIdleSeconds);}
+        void SetLamp(float value, LampState state)
+        {
+            if (lampFill)
+            {
+                lampFill.fillAmount = Mathf.Clamp01(value);
+                lampFill.color = state == LampState.Failing ? theme.Warning : state == LampState.Extinguished ? theme.Danger : lampColor;
+            }
+            if (lampState && displayedLamp != state)
+            {
+                displayedLamp = state;
+                lampState.text = state.ToString();
+            }
+            ShowGroup(lampGroup);
+            lampFadeAt = Time.unscaledTime + (value >= .999f ? 0f : gaugeIdleSeconds);
+        }
+
+        void UpdateGaugeFade(CanvasGroup group, float begins)
+        {
+            if (!group || group.alpha <= 0f || Time.unscaledTime < begins) return;
+            group.alpha = Mathf.Clamp01(1f - (Time.unscaledTime - begins) / fadeSeconds);
+        }
         void Objective(string value)
         {
             if (objectiveText)

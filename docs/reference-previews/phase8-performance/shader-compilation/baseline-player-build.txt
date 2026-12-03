@@ -1,0 +1,146 @@
+Compiling shader "Universal Render Pipeline/Lit"
+  Pass "ForwardLit" (vp)
+    Target graphics API: metal
+    Full variant space:         1.769.472
+    After settings filtering:   12.288
+    After built-in stripping:   96
+    After scriptable stripping: 32
+    Processed in 0.00 seconds
+  Pass "ForwardLit" (fp)
+Launching external process: /Applications/Unity/Hub/Editor/6000.6.6f1/Unity.app/Contents/Helpers/UnityShaderCompiler
+    Target graphics API: metal
+    Full variant space:         797.253.304.320
+    After settings filtering:   540.672
+    After built-in stripping:   4.224
+    After scriptable stripping: 704
+    Processed in 0.05 seconds
+  Pass "ShadowCaster" (vp)
+    Target graphics API: metal
+    Full variant space:         32
+    After settings filtering:   32
+    After built-in stripping:   16
+    After scriptable stripping: 16
+    Processed in 0.00 seconds
+  Pass "ShadowCaster" (fp)
+    Target graphics API: metal
+    Full variant space:         16
+    After settings filtering:   16
+    After built-in stripping:   8
+    After scriptable stripping: 8
+    Processed in 0.00 seconds
+  Pass "GBuffer" (vp)
+    Target graphics API: metal
+    Full variant space:         73.728
+    After settings filtering:   3.072
+    After built-in stripping:   48
+    After scriptable stripping: 0
+    Processed in 0.00 seconds
+  Pass "GBuffer" (fp)
+    Target graphics API: metal
+    Full variant space:         3.397.386.240
+    After settings filtering:   27.648
+    After built-in stripping:   432
+    After scriptable stripping: 0
+    Processed in 0.00 seconds
+  Pass "DepthOnly" (vp)
+    Target graphics API: metal
+    Full variant space:         16
+    After settings filtering:   16
+    After built-in stripping:   8
+    After scriptable stripping: 8
+    Processed in 0.00 seconds
+  Pass "DepthOnly" (fp)
+    Target graphics API: metal
+    Full variant space:         16
+    After settings filtering:   16
+    After built-in stripping:   8
+    After scriptable stripping: 8
+    Processed in 0.00 seconds
+  Pass "DepthNormals" (vp)
+    Target graphics API: metal
+    Full variant space:         64
+    After settings filtering:   32
+    After built-in stripping:   16
+    After scriptable stripping: 16
+    Processed in 0.00 seconds
+  Pass "DepthNormals" (fp)
+    Target graphics API: metal
+    Full variant space:         256
+    After settings filtering:   32
+    After built-in stripping:   16
+    After scriptable stripping: 16
+    Processed in 0.00 seconds
+  Pass "Universal2D" (vp)
+    Target graphics API: metal
+    Full variant space:         2
+    After settings filtering:   2
+    After built-in stripping:   1
+    After scriptable stripping: 0
+    Processed in 0.00 seconds
+  Pass "Universal2D" (fp)
+    Target graphics API: metal
+    Full variant space:         6
+    After settings filtering:   6
+    After built-in stripping:   3
+    After scriptable stripping: 0
+    Processed in 0.00 seconds
+  Pass "MotionVectors" (vp)
+    Target graphics API: metal
+    Full variant space:         16
+    After settings filtering:   16
+    After built-in stripping:   8
+    After scriptable stripping: 8
+    Processed in 0.00 seconds
+  Pass "MotionVectors" (fp)
+    Target graphics API: metal
+    Full variant space:         16
+    After settings filtering:   16
+    After built-in stripping:   8
+    After scriptable stripping: 8
+    Processed in 0.00 seconds
+  Pass "XRMotionVectors" (vp)
+    Target graphics API: metal
+    Full variant space:         32
+    After settings filtering:   32
+    After built-in stripping:   16
+    After scriptable stripping: 0
+    Processed in 0.00 seconds
+  Pass "XRMotionVectors" (fp)
+    Target graphics API: metal
+    Full variant space:         32
+    After settings filtering:   32
+    After built-in stripping:   16
+    After scriptable stripping: 0
+    Processed in 0.00 seconds
+  Pass ForwardLit (vp, metal) finished in 0.07 seconds. Local cache hits 32 (0.01s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+Launched and connected shader compiler UnityShaderCompiler after 0.10 seconds
+Launching external process: /Applications/Unity/Hub/Editor/6000.6.6f1/Unity.app/Contents/Helpers/UnityShaderCompiler
+Launched and connected shader compiler UnityShaderCompiler after 0.01 seconds
+Launching external process: /Applications/Unity/Hub/Editor/6000.6.6f1/Unity.app/Contents/Helpers/UnityShaderCompiler
+Launched and connected shader compiler UnityShaderCompiler after 0.01 seconds
+    [ 97s] 394 / 704 variants ready
+  Pass ForwardLit (fp, metal) finished in 112.75 seconds. Local cache hits 652 (0.25s CPU time), remote cache hits 0 (0.00s CPU time), compiled 52 variants (444.43s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.05s
+  Pass ShadowCaster (vp, metal) finished in 4.69 seconds. Local cache hits 16 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+  Pass ShadowCaster (fp, metal) finished in 4.69 seconds. Local cache hits 8 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+  Pass DepthOnly (vp, metal) finished in 4.68 seconds. Local cache hits 8 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+  Pass DepthOnly (fp, metal) finished in 4.69 seconds. Local cache hits 8 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+  Pass DepthNormals (vp, metal) finished in 4.68 seconds. Local cache hits 16 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+  Pass DepthNormals (fp, metal) finished in 4.69 seconds. Local cache hits 16 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+  Pass MotionVectors (vp, metal) finished in 4.68 seconds. Local cache hits 8 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+  Pass MotionVectors (fp, metal) finished in 4.69 seconds. Local cache hits 8 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+Serialized binary data for shader Universal Render Pipeline/Lit in 0.00s
+    metal (total internal programs: 824, unique: 824)
+Compressed shader 'Universal Render Pipeline/Lit' on metal from 50.12MB to 6.40MB
+Compressed shader 'Universal Render Pipeline/Lit' in 0.36s
+##utp:{"success":true,"type":"PlayerBuildInfo","version":2,"phase":"Immediate","time":1796300116528,"processId":61630,"steps":[{"description":"Call PrepareForBuild callbacks","duration":4},{"description":"Call internal build started callbacks","duration":0},{"description":"Preprocess Player","duration":706},{"description":"Save scenes before build","duration":0},{"description":"Prepare For Build","duration":89},{"description":"ProducePlayerScriptAssemblies","duration":1509},{"description":"Verify Build setup","duration":125},{"description":"Prepare assets for target platform","duration":6},{"description":"Prepare splash screen","duration":57},{"description":"Build scripts DLLs","duration":54},{"description":"Building scenes","duration":6650},{"description":"Build GlobalGameManagers file","duration":134},{"description":"Writing asset files","duration":119035},{"description":"Building Resources/unity_builtin_extra","duration":105},{"description":"Write data build dirty tracking information","duration":2473},{"description":"Postprocess built player","duration":10918},{"description":"Call Post-Process callbacks","duration":838}],"duration":142703}
+[TheLightHouse] StandaloneOSX build succeeded, 231.0 MiB

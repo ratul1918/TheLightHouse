@@ -1,0 +1,8 @@
+PHASE7B GUARD PASS expected form supernatural=False
+PHASE7B GUARD PASS campaign camera releases input
+PHASE7B GUARD PASS Act 3 retains the axe
+PHASE7B GUARD PASS keyboard equips the carried axe
+PHASE7B GUARD PASS courtyard provides connected setup positions
+PHASE7B GUARD PASS fixture places the existing actor on the courtyard NavMesh
+PHASE7B GUARD PASS raw right mouse raises guard
+InvalidOperationException: Crane hears a staged cue and actively follows the normal NavMesh

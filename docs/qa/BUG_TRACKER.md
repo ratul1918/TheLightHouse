@@ -13,6 +13,18 @@ P0 covers a crash, loss of progress or a campaign blocker. P1 covers major gamep
 | LH7-007 | Axe mouse input between updates | P2 | Verified through raw light, heavy and shove during live Hunt in both forms. |
 | LH7-008 | Act 5, shoreline farewell framing | P2 | Verified in the normal gameplay camera. |
 
+## Phase 8 performance
+
+| ID | Issue | Priority | Disposition |
+| --- | --- | --- | --- |
+| LH8-001 | Checkpoint restore could apply a render scale above the active tier's ceiling. | P2 | Options and checkpoint restore now share one scale implementation. The release settings regression and native tier captures passed. |
+| LH8-002 | Low incurred a full-screen SSAO pass, an opaque color copy and punctual shadow maps. | P2 | Dedicated Low renderer and per-tier shadow settings. Weather, beacon logic and ocean depth remain in their existing paths. |
+| LH8-003 | Metal Lit ForwardLit compilation is slow on cold caches under memory pressure. | P1 | The final build retained 704 variants versus 1,408 in the first multi-tier trial. Both fully cached builds finished in under 18 seconds. Cold-cache duration remains open. |
+| LH8-004 | 720p Medium has long-frame tails and larger resolutions stress the M3. | P1 | Native Medium recorded 20.68 and 20.98 ms P95 in the uncapped 720p storm and finale. The longer series was affected by the locked macOS console. Foreground endurance remains open. |
+| LH8-005 | First-use and scene-transition stalls remain in the Editor and higher native presets. | P2 | Preserve the measured outliers, including the 3.07-second High storm frame. Root cause and per-action cold-start cost remain open. |
+
+[Phase 8 results](../../LIGHTHOUSE_PHASE8_PERFORMANCE_OPTIMIZATION_REPORT.md) · [Benchmark traces](../reference-previews/phase8-performance/README.md)
+
 ## Phase 7C follow-up
 
 | ID | Issue | Priority | Disposition |

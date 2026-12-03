@@ -139,18 +139,17 @@ Shader "TheLightHouse/Harrow Sea"
                 // Soft shoreline depth fading: eliminates harsh white lines
                 float depthFade = smoothstep(0.04, 0.45, waterDepth);
 
-                // Animated shoreline foam lapping against coastal rocks
-                float waveLapping = sin(t * 1.5 + input.worldPos.x * 0.5 + input.worldPos.z * 0.4) * 0.5 + 0.5;
-                float foamNoise = sin(input.worldPos.x * 2.5 + t * 1.2) * cos(input.worldPos.z * 2.5 - t * 0.95);
                 float shoreDist = waterDepth / max(0.08, _FoamDistance * (1.0 + _CampaignSeaState * 0.45));
-                
-                // Foam only occurs where water actually contacts coastal rocks at shallow depth
-                float shoreFoam = saturate((1.0 - shoreDist) * (0.75 + 0.35 * waveLapping) * (0.85 + 0.3 * foamNoise));
-                shoreFoam = smoothstep(0.35, 0.85, shoreFoam) * depthFade;
-
-                // Prevent false foam near camera near-clip plane
-                float cameraProximityFade = saturate((surfaceDepth - 1.2) * 0.6);
-                shoreFoam *= cameraProximityFade;
+                float shoreFoam = 0.0;
+                // Beyond the foam range the original falloff is exactly zero.
+                UNITY_BRANCH
+                if (shoreDist < 1.0 && surfaceDepth > 1.2)
+                {
+                    float waveLapping = sin(t * 1.5 + input.worldPos.x * 0.5 + input.worldPos.z * 0.4) * 0.5 + 0.5;
+                    float foamNoise = sin(input.worldPos.x * 2.5 + t * 1.2) * cos(input.worldPos.z * 2.5 - t * 0.95);
+                    float amount = saturate((1.0 - shoreDist) * (0.75 + 0.35 * waveLapping) * (0.85 + 0.3 * foamNoise));
+                    shoreFoam = smoothstep(0.35, 0.85, amount) * depthFade * saturate((surfaceDepth - 1.2) * 0.6);
+                }
 
                 // Lighting & cold North Atlantic Fresnel reflection
                 float3 viewDir = GetWorldSpaceNormalizeViewDir(input.worldPos);

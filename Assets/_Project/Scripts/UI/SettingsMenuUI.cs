@@ -463,7 +463,7 @@ namespace TheLightHouse
         {
             if (!qualityPresetDropdown) return;
             qualityPresetDropdown.ClearOptions();
-            qualityPresetDropdown.AddOptions(new List<string> { "LOW", "MAC", "PC" });
+            qualityPresetDropdown.AddOptions(new List<string> { "LOW", "MEDIUM", "HIGH", "ULTRA" });
         }
 
         private void PopulateDifficulty()
@@ -524,7 +524,7 @@ namespace TheLightHouse
             if (targetFpsDropdown) targetFpsDropdown.SetValueWithoutNotify(o.frameRateLimit switch
                 { 30 => 0, 60 => 1, 120 => 2, _ => 3 });
             if (renderScaleSlider) { renderScaleSlider.SetValueWithoutNotify(o.renderScale); if (renderScaleValueText) renderScaleValueText.text = $"{Mathf.RoundToInt(o.renderScale * 100)}%"; }
-            if (qualityPresetDropdown) qualityPresetDropdown.SetValueWithoutNotify(Mathf.Clamp(o.qualityPreset, 0, 2));
+            if (qualityPresetDropdown) qualityPresetDropdown.SetValueWithoutNotify(Mathf.Clamp(o.qualityPreset, 0, 3));
             if (fovSlider) { fovSlider.value = o.fov; if (fovValueText) fovValueText.text = $"{Mathf.RoundToInt(o.fov)}°"; }
             if (brightnessSlider) brightnessSlider.value = o.brightness;
 

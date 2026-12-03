@@ -1,0 +1,6 @@
+Unity 6000.6.6f1 arm64 Metal, 1280 x 720, VSync off, target cap 60. Staged worlds on native player.
+First completed Low Act 3 stage, consecutive full five-second bins: 59.9, 59.3, 59.7, 26.4, 15.4, 17.1, 17.6, 20.2, 19.4 FPS.
+macOS reported a locked console while the affected trace was recorded. Exact lock onset was not observed.
+A three-second sample of the player at about 19:28 Asia/Dhaka found the main thread in AppKit/CoreFoundation event processing for all 372 samples, with 290 waiting on Mach messages. Unity returned a GPU mean around 6 ms for the affected settled Low windows.
+pmset reported no thermal or performance warning in the sampled intervals. This test does not establish foreground frame pacing, GPU thermal headroom or thermal stability.
+All 24 timing windows completed. A lock-status logging edit interrupted the launcher's automatic footer after the player finished, so the final OS state was collected manually.

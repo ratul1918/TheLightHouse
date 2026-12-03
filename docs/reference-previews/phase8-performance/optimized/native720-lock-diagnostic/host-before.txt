@@ -1,0 +1,45 @@
+ProductName:		macOS
+ProductVersion:		27.0.1
+BuildVersion:		26A434
+hw.model: Mac15,12
+hw.memsize: 8589934592
+hw.physicalcpu: 8
+hw.logicalcpu: 8
+      Model Name: MacBook Air
+      Chip: Apple M3
+      Total Number of Cores: 8 (4 Performance and 4 Efficiency)
+      Memory: 8 GB
+      Total Number of Cores: 8
+      Metal Support: Metal 4
+          Resolution: 2560 x 1664 Retina
+Filesystem      Size    Used   Avail Capacity iused ifree %iused  Mounted on
+/dev/disk3s5   228Gi   187Gi    10Gi    95%    3.0M  108M    3%   /System/Volumes/Data
+Now drawing from 'AC Power'
+ -InternalBattery-0 (id=22478947)	100%; charged; 0:00 remaining present: true
+Note: No thermal warning level has been recorded
+Note: No performance warning level has been recorded
+Note: No CPU power status has been recorded
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                   118826.
+Pages active:                                  74298.
+Pages inactive:                                62306.
+Pages speculative:                             14272.
+Pages throttled:                                   0.
+Pages wired down:                             140729.
+Pages purgeable:                                 233.
+"Translation faults":                    17322689025.
+Pages copy-on-write:                      1341423913.
+Pages zero filled:                        7545216530.
+Pages reactivated:                        4356752901.
+Pages purged:                              543122465.
+File-backed pages:                             89878.
+Anonymous pages:                               60998.
+Pages stored in compressor:                   169834.
+Pages occupied by compressor:                  77466.
+Decompressions:                           4624491624.
+Compressions:                             5383621841.
+Pageins:                                  1173576239.
+Pageouts:                                   19425755.
+Swapins:                                   200177038.
+Swapouts:                                  243305302.
+vm.swapusage: total = 7168.00M  used = 6062.44M  free = 1105.56M  (encrypted)

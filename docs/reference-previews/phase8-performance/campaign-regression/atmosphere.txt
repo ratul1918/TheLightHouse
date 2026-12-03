@@ -1,0 +1,45 @@
+ENVIRONMENT PASS New Game opened Act 1
+ENVIRONMENT PASS New Game starts at 06:00
+ENVIRONMENT PASS opening ferry is dry
+ENVIRONMENT PASS ferry dock beat authorizes morning
+ENVIRONMENT PASS daylight blends from the current sky
+ENVIRONMENT PASS environment blend settled
+ENVIRONMENT PASS exploration time alone does not select a new phase
+ENVIRONMENT PASS Act 2 enters in late afternoon
+ENVIRONMENT PASS environment blend settled
+ENVIRONMENT PASS twilight begins dry
+ENVIRONMENT PASS environment blend settled
+ENVIRONMENT PASS footprint milestone authorizes drizzle
+ENVIRONMENT PASS live generator failure authorizes peak storm
+ENVIRONMENT PASS generator authority commits failure
+ENVIRONMENT PASS generator electric lights are off
+ENVIRONMENT PASS weather leaves beacon power with the lamp controller
+ENVIRONMENT PASS environment blend settled
+ENVIRONMENT PASS Act 3 reaches peak rain
+ENVIRONMENT PASS peak weather feeds the window material
+ENVIRONMENT PASS the lantern deck has authored rain glass
+ENVIRONMENT PASS the diesel art retains the original interaction collider
+ENVIRONMENT PASS exposed masonry uses the existing wetness drive
+ENVIRONMENT PASS outdoor storm emits local rain
+ENVIRONMENT PASS the storm produces a lightning flash
+ENVIRONMENT PASS thunder travel delay precedes noise masking
+ENVIRONMENT PASS reduced flashing lowers the same strike
+ENVIRONMENT PASS audible thunder still activates the gameplay noise mask
+ENVIRONMENT PASS low quality and accessibility reduce rain density
+ENVIRONMENT PASS sheltered generator room suppresses rain
+ENVIRONMENT PASS the new diesel roof shelters the restart stance
+ENVIRONMENT PASS generator checkpoint immediately restores the storm
+ENVIRONMENT PASS remote weather stays inside the locally authorized phase
+ENVIRONMENT PASS Act 4 loads the eased, foggy investigation night
+ENVIRONMENT PASS Act 5 starts dark before dawn
+ENVIRONMENT PASS the finale keeps its fourteen authored Drowned
+ENVIRONMENT PASS environment blend settled
+ENVIRONMENT PASS the countdown milestone still leaves the sun below the horizon
+ENVIRONMENT PASS the existing countdown commits first light and publishes the Drowned retreat
+ENVIRONMENT PASS environment blend settled
+ENVIRONMENT PASS authorized sunrise clears the storm
+ENVIRONMENT PASS window streaks clear at authorized sunrise
+ENVIRONMENT PASS the shoreline farewell authorizes boarding
+ENVIRONMENT PASS the morning ferry seats the player for departure
+ENVIRONMENT PASS first-light checkpoint restores sunrise immediately
+ENVIRONMENT FIXTURE PASSED

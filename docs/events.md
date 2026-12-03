@@ -525,3 +525,15 @@ Skipping an arrival, farewell or departure advances presentation through its nor
 
 - The photograph becomes selectable in the evidence journal when A4-B05 unlocks Crane’s final entry. The journal and the physical inspection use the same texture. Restoring the committed reveal restores access through the existing journal unlock.
 - During the Act 5 farewell, the shoreline owner stages the kneel, applies the contact pose and carries Crane toward open water before retiring the actor. The local sea mask follows Crane only during the descent. Ending, skip and disable clear that mask.
+
+### Graphics quality and visibility sampling
+
+The saved graphics values 0, 1 and 2 continue to select Low, Medium (Mac) and High (PC). Value 3 selects Ultra. The active quality asset caps internal render scale while the output resolution and overlay UI retain their existing settings. Lower-cost rendering features must not gate weather, lamp or enemy simulation.
+
+The Drowned manager samples the active camera's six frustum planes once for each observation, pulse or lure pass. Each figure applies the same angle, frustum and obstruction rules in the existing iteration order. Observation freezes presentation under the same conditions.
+
+Low keeps scene depth for water and excludes the full-resolution SSAO pass and opaque color copy. The main light keeps shadows on every tier. Low still shades punctual lights, with no punctual shadow-map pass. Medium keeps punctual shadows, SSAO and depth. High and Ultra retain the authored high-detail feature set.
+
+Checkpoint restoration applies the same internal scale ceiling as the options menu. The desktop pipelines omit Unity Terrain-hole and URP lens-flare support because the current campaign uses mesh terrain and authored glow meshes or sprites.
+
+The desktop pipelines disable dithering variants for LOD cross-fades. Production LOD groups select geometry at their existing thresholds and use the None fade mode. Assets that introduce cross-fades require a matching pipeline and build audit before integration.

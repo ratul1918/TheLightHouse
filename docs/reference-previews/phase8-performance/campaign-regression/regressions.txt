@@ -1,0 +1,15 @@
+Desktop release pass: voice and resource audio
+Desktop release pass: scene build
+All 25 interior route checks passed.
+Desktop release pass: interior routes
+<color=#44FF88>[Scripted Campaign Verification Complete]</color> Success: True, Beats Checked: 34/34, Objectives Checked: 29, Scripted transition checks: 6, Death & Retry probe: True, Ending & Epilogue: True
+Desktop release pass: gameplay props
+<color=#44FF88>[Scripted Campaign Verification Complete]</color> Success: True, Beats Checked: 34/34, Objectives Checked: 29, Scripted transition checks: 6, Death & Retry probe: True, Ending & Epilogue: True
+Desktop release pass: campaign
+Tests Run: 51, Passed: 51, Failed: 0
+Desktop release pass: movement and AI
+Desktop release pass: saves
+Desktop release pass: spatial audio
+=== ALL TESTS PASSED ===
+Desktop release pass: controls and settings
+Desktop release validation passed all nine checks.

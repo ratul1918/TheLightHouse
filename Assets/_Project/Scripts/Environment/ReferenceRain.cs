@@ -28,7 +28,7 @@ namespace TheLightHouse
         AccessibilityOptions accessibility;
         float intensity, wind, checkAt;
         bool covered;
-        int mediumQuality, highQuality;
+        int mediumQuality, highQuality, ultraQuality;
 
         internal bool IsSheltered { get; private set; }
         internal float EmissionRate => particles ? particles.emission.rateOverTime.constant : 0f;
@@ -41,6 +41,7 @@ namespace TheLightHouse
             var qualityNames = QualitySettings.names;
             mediumQuality = System.Array.IndexOf(qualityNames, "Mac");
             highQuality = System.Array.IndexOf(qualityNames, "PC");
+            ultraQuality = System.Array.IndexOf(qualityNames, "Ultra");
             particles.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
             var main = particles.main;
             main.playOnAwake = false;
@@ -82,7 +83,7 @@ namespace TheLightHouse
             }
             IsSheltered = covered || (audio && audio.Listener == view && audio.Rooms.Indoors);
             int quality = QualitySettings.GetQualityLevel();
-            float density = quality == highQuality ? 1f : quality == mediumQuality ? mediumQualityDensity : lowQualityDensity;
+            float density = (quality == highQuality || quality == ultraQuality) ? 1f : quality == mediumQuality ? mediumQualityDensity : lowQualityDensity;
             var options = GameSettingsManager.Instance ? GameSettingsManager.Instance.CurrentOptions : null;
             if (accessibility ? accessibility.Reduced : options?.reducedStorm == true) density *= reducedDensity;
 

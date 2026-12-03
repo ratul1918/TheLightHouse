@@ -1,0 +1,32 @@
+Manually collected after exit. The running launcher retained the old shell definitions and its newly added lock-status call stopped the automated footer.
+2026-12-03 19:46:04 +06
+Now drawing from 'AC Power'
+ -InternalBattery-0 (id=22478947)	100%; charged; 0:00 remaining present: true
+Note: No thermal warning level has been recorded
+Note: No performance warning level has been recorded
+Note: No CPU power status has been recorded
+macOS console: locked
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                    21507.
+Pages active:                                 117000.
+Pages inactive:                               109344.
+Pages speculative:                              7565.
+Pages throttled:                                   0.
+Pages wired down:                             135477.
+Pages purgeable:                                4128.
+"Translation faults":                    17340690442.
+Pages copy-on-write:                      1343944470.
+Pages zero filled:                        7556267419.
+Pages reactivated:                        4358265008.
+Pages purged:                              543227922.
+File-backed pages:                            102183.
+Anonymous pages:                              131726.
+Pages stored in compressor:                   232016.
+Pages occupied by compressor:                  97003.
+Decompressions:                           4625799401.
+Compressions:                             5385054606.
+Pageins:                                  1174219741.
+Pageouts:                                   19426612.
+Swapins:                                   200238645.
+Swapouts:                                  243320122.
+vm.swapusage: total = 5120.00M  used = 4288.62M  free = 831.38M  (encrypted)

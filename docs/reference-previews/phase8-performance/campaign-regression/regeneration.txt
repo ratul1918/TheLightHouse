@@ -1,0 +1,2 @@
+Full game scenes built and added to Build Settings. MainMenu is scene zero.
+Exiting batchmode successfully now!

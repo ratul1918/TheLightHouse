@@ -1,0 +1,31 @@
+CRANE GUARD PASS expected form supernatural=False
+CRANE GUARD PASS campaign camera releases input
+CRANE GUARD PASS Act 3 retains the axe
+CRANE GUARD PASS keyboard equips the carried axe
+CRANE GUARD PASS Crane's courtyard setup is on the NavMesh
+CRANE GUARD PASS Daniel's courtyard setup is on the NavMesh
+CRANE GUARD PASS fixture places the existing actor on the courtyard NavMesh
+CRANE GUARD PASS raw right mouse raises guard
+CRANE GUARD APPROACH supernatural=False from=(-0.28, 0.23, -15.18) player=(-0.29, 0.23, -10.98) crane=(0.07, 0.19, -10.32) moving=True hunted=True state=Retreat
+CRANE GUARD PASS ordinary player movement generates an active Hunt before contact
+CRANE GUARD PASS real Crane contact resolves into retreat
+CRANE GUARD PASS frontal guard prevents the real catch and spends its stamina, supernatural=False, stamina=100.0->85.0
+CRANE GUARD PASS raw release drops guard
+CRANE GUARD PASS Crane recovers from the guard stagger
+CRANE GUARD PASS unblocked contact still catches Daniel
+CRANE GUARD PASS expected form supernatural=True
+CRANE GUARD PASS campaign camera releases input
+CRANE GUARD PASS Act 3 retains the axe
+CRANE GUARD PASS keyboard equips the carried axe
+CRANE GUARD PASS Crane's courtyard setup is on the NavMesh
+CRANE GUARD PASS Daniel's courtyard setup is on the NavMesh
+CRANE GUARD PASS fixture places the existing actor on the courtyard NavMesh
+CRANE GUARD PASS raw right mouse raises guard
+CRANE GUARD APPROACH supernatural=True from=(-0.28, 0.23, -15.18) player=(-0.29, 0.23, -10.98) crane=(0.07, 0.19, -10.32) moving=True hunted=True state=Retreat
+CRANE GUARD PASS ordinary player movement generates an active Hunt before contact
+CRANE GUARD PASS real Crane contact resolves into retreat
+CRANE GUARD PASS frontal guard prevents the real catch and spends its stamina, supernatural=True, stamina=100.0->85.0
+CRANE GUARD PASS raw release drops guard
+CRANE GUARD PASS Crane recovers from the guard stagger
+CRANE GUARD PASS unblocked contact still catches Daniel
+CRANE GUARD FIXTURE PASSED
