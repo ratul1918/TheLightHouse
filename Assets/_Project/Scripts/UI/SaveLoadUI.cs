@@ -41,6 +41,9 @@ namespace TheLightHouse
         public void Refresh()
         {
             var saveSystem = FindAnyObjectByType<SaveSystem>();
+            string saveBlock = isSaveMode
+                ? saveSystem ? saveSystem.ManualSaveBlockReason() : "Save unavailable."
+                : null;
 
             int generation = ++refreshGeneration;
             var cloud = FindAnyObjectByType<CloudSaveClient>();
@@ -57,11 +60,12 @@ namespace TheLightHouse
                     slotInfoTexts[i].text = valid
                         ? $"SLOT {slot} · {data.act} · {data.checkpointId}\nLocal checkpoint{date}"
                         : exists ? $"SLOT {slot} · Unreadable checkpoint" : $"SLOT {slot} · Empty";
+                    if (saveBlock != null) slotInfoTexts[i].text += "\n" + saveBlock;
                 }
 
                 if (slotButtons != null && i < slotButtons.Length && slotButtons[i] != null)
                 {
-                    slotButtons[i].interactable = isSaveMode || valid;
+                    slotButtons[i].interactable = isSaveMode ? saveBlock == null : valid;
                     slotButtons[i].onClick.RemoveAllListeners();
                     slotButtons[i].onClick.AddListener(() => OnSlotSelected(slot, valid));
                 }
@@ -98,8 +102,11 @@ namespace TheLightHouse
 
             if (isSaveMode)
             {
-                saveSystem.SaveToSlot(slot);
+                bool saved = saveSystem.SaveToSlot(slot);
                 Refresh();
+                if (!saved && saveSystem.ManualSaveBlockReason() == null && slotInfoTexts != null &&
+                    slot <= slotInfoTexts.Length && slotInfoTexts[slot - 1])
+                    slotInfoTexts[slot - 1].text += "\nCould not write the checkpoint.";
             }
             else
             {

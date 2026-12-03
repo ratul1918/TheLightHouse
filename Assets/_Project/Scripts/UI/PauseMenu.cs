@@ -153,10 +153,12 @@ namespace TheLightHouse
 
         public void Save()
         {
-            FindAnyObjectByType<SaveSystem>()?.Save();
+            var save = FindAnyObjectByType<SaveSystem>();
+            string reason = save ? save.ManualSaveBlockReason() : "Save unavailable.";
+            bool saved = reason == null && save.SaveToSlot(save.CurrentSlot);
             if (saveStatus)
             {
-                saveStatus.text = "Game Saved!";
+                saveStatus.text = reason ?? (saved ? "Checkpoint saved." : "Could not write the checkpoint.");
                 saveStatus.gameObject.SetActive(true);
             }
         }

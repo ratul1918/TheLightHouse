@@ -400,6 +400,8 @@ Timed scripted sequences acquire movement and look locks by owner and release on
 
 ## Door checkpoint state
 
+Manual saves copy the last committed checkpoint. They are unavailable while Crane is pursuing or checking a hiding spot, during the active finale threat, or after a catch. Pause and the save picker report the reason. Story and physical transaction autosaves keep their existing authority. Checkpoint restore and retry give Daniel a short attack recovery window. Dawn and story gates continue to control enemy behavior.
+
 Each active hinged door preserves its stable ID. Checkpoint saves scope its lock, opening and signed swing direction to the act in the existing save flags. Continue and campaign Retry restore the saved pose directly without replaying door noise. A save without a door entry uses the authored state, with the Act 4 cellar gate and Crane's key remaining the story authorities. `DoorStateChanged` continues to describe interactive state changes and keeps the close, slam and story triggers intact.
 
 The hidden rack stores its revealed state with the active act's door snapshot. The rack and ordinary door leaves restore before the player resumes. Retry restores the story unlocks committed with the checkpoint.

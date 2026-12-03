@@ -284,9 +284,28 @@ namespace TheLightHouse
                 CollisionLayers.PlayerClearanceMask, QueryTriggerInteraction.Ignore);
         }
 
-        internal void SaveToSlot(int slot)
+        internal string ManualSaveBlockReason()
         {
+            if (!Application.isPlaying || !IsAct(SceneManager.GetActiveScene().name)) return null;
+            if (pendingActEntry != null) return "Wait for the scene to finish loading.";
+            var health = scenePlayer ? scenePlayer.GetComponent<PlayerHealthState>() : FindAnyObjectByType<PlayerHealthState>();
+            if (!health || health.IsCaught) return "Continue from a checkpoint before saving.";
+            var stalker = FindAnyObjectByType<StalkerAI>();
+            if (stalker && stalker.isActiveAndEnabled && !stalker.PostRevealMode &&
+                stalker.CurrentState is StalkerAI.StalkerState.Hunt or StalkerAI.StalkerState.Climb or
+                    StalkerAI.StalkerState.CheckHidingSpot)
+                return "Lose Crane before saving.";
+            if (FindAnyObjectByType<FinaleDirector>() is { ThreatActive: true })
+                return "Hold the light until dawn before saving.";
+            return null;
+        }
+
+        internal bool SaveToSlot(int slot)
+        {
+            if (ManualSaveBlockReason() != null) return false;
             int destination = Mathf.Clamp(slot, 1, 3);
+            var previousData = data;
+            int previousSlot = currentSlot;
             if (destination != currentSlot)
             {
                 data = JsonUtility.FromJson<GameSaveData>(JsonUtility.ToJson(data));
@@ -295,7 +314,10 @@ namespace TheLightHouse
                 data.cloudLocalVersion = -1;
             }
             currentSlot = destination;
-            Save();
+            if (Save()) return true;
+            data = previousData;
+            currentSlot = previousSlot;
+            return false;
         }
 
         public void SetCurrentSlot(int slot)
@@ -877,7 +899,12 @@ namespace TheLightHouse
                 if (wasEnabled) capsule.enabled = false;
                 scenePlayer.SetPositionAndRotation(position, rotation);
                 if (wasEnabled) capsule.enabled = true;
-                scenePlayer.GetComponent<PlayerHealthState>()?.SetCheckpoint(position);
+                var health = scenePlayer.GetComponent<PlayerHealthState>();
+                if (health)
+                {
+                    health.SetCheckpoint(position);
+                    if (mission.id != "start") health.BeginCheckpointRecovery();
+                }
             }
 
             if (mission.hasLamp)

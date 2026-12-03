@@ -14,6 +14,8 @@ namespace TheLightHouse
 
         [Header("Respawn & Hiding")]
         [SerializeField] private Transform checkpoint;
+        [SerializeField, Min(0f)] private float checkpointRecoverySeconds = 1.25f;
+        private float protectedUntil;
 
         private FirstPersonController controller;
         private CharacterController capsule;
@@ -23,6 +25,7 @@ namespace TheLightHouse
 
         public bool IsHidden { get; private set; }
         public bool IsCaught { get; set; }
+        internal bool IsRecoveringFromCheckpoint => Time.time < protectedUntil;
         public Vector3 CheckpointPosition { get; private set; }
         public HidingSpot CurrentSpot { get; private set; }
 
@@ -134,6 +137,8 @@ namespace TheLightHouse
             CheckpointPosition = position;
         }
 
+        internal void BeginCheckpointRecovery() => protectedUntil = Time.time + checkpointRecoverySeconds;
+
         private void Enter(HidingEnteredEvent request)
         {
             var spot = request.Spot;
@@ -174,6 +179,7 @@ namespace TheLightHouse
             transform.position = CheckpointPosition;
             if (capsule) capsule.enabled = true;
             IsCaught = false;
+            BeginCheckpointRecovery();
             currentHealth = maxHealth;
             isBleeding = false;
             HealthChanged?.Invoke(currentHealth, maxHealth);

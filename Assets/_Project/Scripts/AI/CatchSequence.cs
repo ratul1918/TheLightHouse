@@ -24,7 +24,11 @@ namespace TheLightHouse
                 movement.UnlockControls(this);
         }
         void OnRespawned() { StopAllCoroutines(); active = false; fade = 0; }
-        void Begin() { if (active || player.IsHidden || player.IsCaught) return; StartCoroutine(Catch()); }
+        void Begin()
+        {
+            if (active || !player || player.IsHidden || player.IsCaught || player.IsRecoveringFromCheckpoint) return;
+            StartCoroutine(Catch());
+        }
         IEnumerator Catch()
         {
             active = true; player.IsCaught = true; GameEvents.RaisePlayerDeath();

@@ -12,6 +12,7 @@ namespace TheLightHouse
         FinalePhase phase;float phaseTime,extinguishedTime;bool active;
         float crankApproachTime;
         bool restored;
+        internal bool ThreatActive => active && phase is FinalePhase.Hold or FinalePhase.CraneIntervenes or FinalePhase.DawnCountdown;
         void OnEnable(){GameEvents.GameStateChanged+=State;GameEvents.StoryBeatTriggered+=Beat;GameEvents.LampStateChanged+=OnLampState;GameEvents.LampPulse+=Pulse;GameEvents.RoomEntered+=EnterRoom;GameEvents.StorySignal+=OnStorySignal;}
         void OnDisable(){GameEvents.GameStateChanged-=State;GameEvents.StoryBeatTriggered-=Beat;GameEvents.LampStateChanged-=OnLampState;GameEvents.LampPulse-=Pulse;GameEvents.RoomEntered-=EnterRoom;GameEvents.StorySignal-=OnStorySignal;}
         void State(GameStateChangedEvent e){if(e.Current==GameState.Finale&&!restored)Begin();}
@@ -52,7 +53,7 @@ namespace TheLightHouse
         {
             if(!active||!settings||phase is FinalePhase.Flood or FinalePhase.Escape||!player||player.IsCaught)return;
             crankApproachTime = Mathf.Max(0f, crankApproachTime - Time.deltaTime);
-            if(crankApproachTime<=0f&&lamp&&lamp.CurrentState==TheLightHouse.LampState.Extinguished&&drowned&&drowned.FiguresAtDoor>=settings.figuresAtDoorForFailure)
+            if(!player.IsRecoveringFromCheckpoint&&crankApproachTime<=0f&&lamp&&lamp.CurrentState==TheLightHouse.LampState.Extinguished&&drowned&&drowned.FiguresAtDoor>=settings.figuresAtDoorForFailure)
             {
                 extinguishedTime+=Time.deltaTime;if(extinguishedTime>=settings.extinguishedGrace){extinguishedTime=0;if(player)GameEvents.RaisePlayerSpotted(new("drowned-at-door",player.transform.position));GameEvents.RaiseCatchRequested();}
             }

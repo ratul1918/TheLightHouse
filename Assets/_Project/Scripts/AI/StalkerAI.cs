@@ -587,7 +587,7 @@ namespace TheLightHouse
         }
         void ReachPlayer()
         {
-            if (!player || player.IsCaught || currentState == StalkerState.Retreat) return;
+            if (!player || player.IsCaught || player.IsRecoveringFromCheckpoint || currentState == StalkerState.Retreat) return;
             if(postRevealMode)
             {
                 BeginRetreat(RetreatCause.RevealPause, actFourSettings ? actFourSettings.postRevealPause : 2.5f);
