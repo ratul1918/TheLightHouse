@@ -491,6 +491,8 @@ The recorder's control bank faces the secret-room entrance. A bank authored towa
 
 ### First-person grip and torch ownership
 
+In the production hand rig, drawing and pocketing use the same transition fraction for the palm and torch. The beam samples the resolved grip after the hand is posed. The existing button and pocket ownership are unchanged.
+
 The campaign starts with Daniel's hands empty and the pocket torch switched off, including after a scene reload. The empty idle pose is hidden. Equipped tools and accepted physical interactions show the hands. The existing Flashlight input draws and lights the torch, or switches it off and pockets it. The beam keeps publishing the existing flashlight event. The imported torch mesh supplies the primary grip and lens positions. The existing axe and fuel can use their authored primary and support grips. Two-handed actions free the occupied hand before taking the crank or can. Single-handed controls retain the free hand and use the active interaction's authored contact. Item, fuel, combat and story owners retain their existing authority.
 
 One Interact press reaches for an eligible world pickup or readable prop. The pickup stays in the world until the grab commits. A small aim tolerance applies to pickups with a clear line of sight. Moving out of focus, being caught or disabling the interactor cancels an unfinished grab. Collection uses the authored item ID once and retains its current inventory and save rules. Readable props open their existing reader or inspection after the reach. Release is required before another press can collect or open anything else.

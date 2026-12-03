@@ -37,6 +37,7 @@ namespace TheLightHouse
         [SerializeField, Min(.1f)] private float maximumSleeveSpan = .49f;
         [SerializeField, Min(.1f)] private float dynamoSleeveSpan = .64f;
         [SerializeField, Range(0f, 1f)] private float torchCurl = .56f;
+        [SerializeField, Range(0f, 1f)] private float torchPocketDrop = .32f;
         [SerializeField, Range(0f, 1f)] private float toolCurl = .64f;
         [SerializeField, Range(0f, 1f)] private float smallGripCurl = .54f;
         [SerializeField, Min(0f)] private float pickupReturnSeconds = .12f;
@@ -418,7 +419,8 @@ namespace TheLightHouse
             float extension = twoHandCrank ? dynamoForearmTravel : forearmTravel;
             float sleeveTurn = twoHandCrank ? dynamoSleeveReachDegrees : sleeveReachDegrees;
             float sleeveSpan = twoHandCrank ? dynamoSleeveSpan : maximumSleeveSpan;
-            right.Pose(PresentingAxe || twoHandCrank || carry ? toolCurl : Mathf.Lerp(.05f,torchCurl,draw),
+            float torchContact = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(.06f, .40f, draw));
+            right.Pose(PresentingAxe || twoHandCrank || carry ? toolCurl : Mathf.Lerp(.05f, torchCurl, torchContact),
                 twoHandCrank ? crankRightGrip.position : heldGripPoint,
                 twoHandCrank ? reach : carry ? heldGripBlend : 0f, gripTravel, extension, sleeveTurn, Grip.Palm);
             bool rightVisible = equipped || twoHandCrank || carry || remaining > 0f && !touching;
@@ -426,7 +428,10 @@ namespace TheLightHouse
             else if (twoHandCrank || carry) right.LowerSleeveEdge(poseCamera, sleeveSpan);
             contactPocket = Mathf.MoveTowards(contactPocket, EquipmentInteraction ? 1f : 0f, dt / axePocketSeconds);
             if (rightVisible && equipped && !carry && !twoHandCrank)
-                right.Lower(view.up, Mathf.SmoothStep(0f, 1f, contactPocket));
+            {
+                float pocket = PresentingAxe ? 0f : (1f - draw) * torchPocketDrop;
+                right.Lower(view.up, Mathf.Max(pocket, Mathf.SmoothStep(0f, 1f, contactPocket)));
+            }
             if (remaining > 0f && cue is DanielCue.AxeEquip or DanielCue.AxeUnequip)
             {
                 float lowered = remaining / actionDuration;

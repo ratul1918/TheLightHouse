@@ -182,10 +182,9 @@ namespace TheLightHouse
             Destroy(_overlayCamera.gameObject);
         }
 
-        private void LateUpdate()
+        private void Update()
         {
             if (!_grip || !_view) return;
-            if (_overlayCamera) _overlayCamera.fieldOfView = _worldCamera.fieldOfView;
             float dt = Time.deltaTime;
             var delta = Quaternion.Inverse(_lastRotation) * _view.rotation;
             _lastRotation = _view.rotation;
@@ -217,6 +216,12 @@ namespace TheLightHouse
             _grip.rotation = _view.rotation * Quaternion.Euler(gripAngles + pocketAngles * lowered
                 + new Vector3(_sway.x, _sway.y, 0f));
             if (_daniel) _daniel.TorchPose(DrawAmount, _obstruction);
+        }
+
+        private void LateUpdate()
+        {
+            if (!_grip || !_view) return;
+            if (_overlayCamera) _overlayCamera.fieldOfView = _worldCamera.fieldOfView;
             bool drawn = DrawAmount > .02f && _obstruction < concealAtObstruction;
             if (_fallbackHand) _fallbackHand.SetActive(drawn);
             if (_casing) _casing.gameObject.SetActive(drawn && (!_daniel || _daniel.TorchVisible));
