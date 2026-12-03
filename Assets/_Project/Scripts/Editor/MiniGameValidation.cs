@@ -162,6 +162,10 @@ namespace TheLightHouse.Editor
                     };
                     selection = null;
                 }
+                if (string.Equals(selection, "sealed recorder", StringComparison.OrdinalIgnoreCase))
+                    cases = new (string, Func<Awaitable>)[] { ("sealed recorder", VerifySealedRecorder) };
+                if (string.Equals(selection, "rebound beacon", StringComparison.OrdinalIgnoreCase))
+                    cases = new (string, Func<Awaitable>)[] { ("rebound beacon", () => VerifyReboundBeacon(keyboard)) };
                 if (string.Equals(selection, "menu continue and audio", StringComparison.OrdinalIgnoreCase))
                 {
                     cases = new (string, Func<Awaitable>)[]
@@ -573,6 +577,7 @@ namespace TheLightHouse.Editor
             if (GripAudit)
             {
                 await CancelPickup(keyboard, player, pickup, skin);
+                await CancelAxePickupWhilePausing(keyboard, player, pickup);
                 await CheckAxePickupMotion(keyboard, daniel, pickup, skin);
             }
             else await Press(keyboard, pickup);
@@ -706,7 +711,65 @@ namespace TheLightHouse.Editor
             Check(crank.Speed > 0f, "Act 5 accessible hold turns the dynamo");
         }
 
-        static async Awaitable Investigation(Keyboard keyboard, bool followFinale = true)
+        static async Awaitable VerifyReboundBeacon(Keyboard keyboard)
+        {
+            var boatman = Object.FindAnyObjectByType<Boatman>();
+            if (boatman) boatman.gameObject.SetActive(false);
+            var target = Object.FindAnyObjectByType<BeaconKnifeSwitch>();
+            var interactor = Object.FindAnyObjectByType<Interactor>();
+            var action = (InputAction)typeof(Interactor).GetField("interactAction", Private).GetValue(interactor);
+            int index = Array.FindIndex(action.bindings.ToArray(), binding => binding.path == "<Keyboard>/e");
+            Check(target && index >= 0, "the live beacon and its keyboard binding exist");
+            var player = Object.FindAnyObjectByType<FirstPersonController>();
+            bool playerWasEnabled = player.enabled;
+            string previous = action.bindings[index].overridePath;
+            try
+            {
+                action.ApplyBindingOverride(index, "<Keyboard>/g");
+                player.enabled = false;
+                Aim(target);
+                await Awaitable.NextFrameAsync();
+                await Awaitable.NextFrameAsync();
+                var prompt = GameObject.Find("Styled Prompt")?.GetComponent<TMPro.TMP_Text>();
+                Check(prompt && prompt.text.Contains("[G]") && !prompt.text.Contains("[E]"),
+                    $"beacon shows only the rebound key (displayed {prompt?.text})");
+                bool previousState = target.IsClosed;
+                Check(action.enabled, "the live interact action remains enabled after the rebind");
+                InputSystem.QueueStateEvent(keyboard, new KeyboardState(Key.G));
+                float deadline = Time.unscaledTime + .6f;
+                while (target.IsClosed == previousState && Time.unscaledTime < deadline)
+                    await Awaitable.NextFrameAsync();
+                Check(target.IsClosed != previousState,
+                    $"the rebound key operates the actual switch (key {keyboard.gKey.isPressed}, action {action.phase})");
+            }
+            finally
+            {
+                InputSystem.QueueStateEvent(keyboard, new KeyboardState());
+                if (previous == null) action.RemoveBindingOverride(index);
+                else action.ApplyBindingOverride(index, previous);
+                player.enabled = playerWasEnabled;
+            }
+        }
+
+        static async Awaitable VerifySealedRecorder()
+        {
+            await Load("Act4");
+            var tape = Object.FindAnyObjectByType<RecordedTransmitter>();
+            Check(tape && tape.Describe(2) == null, "the recorder begins behind the sealed shelf");
+            int noiseEvents = 0;
+            void Noise(NoiseEmittedEvent noise) { if (noise.Source == tape.gameObject) noiseEvents++; }
+            GameEvents.NoiseEmitted += Noise;
+            try
+            {
+                float interval = (float)typeof(RecordedTransmitter).GetField("repeatInterval", Private).GetValue(tape);
+                await Awaitable.WaitForSecondsAsync(interval + .5f);
+            }
+            finally { GameEvents.NoiseEmitted -= Noise; }
+            Check(noiseEvents == 0, $"sealed recorder emits no gameplay noise (observed {noiseEvents})");
+        }
+
+        internal static async Awaitable Investigation(Keyboard keyboard, bool followFinale = true,
+            Func<Awaitable> whileTapePlays = null, Func<Awaitable> afterLedger = null)
         {
             await Load("Act4");
             var tape = Object.FindAnyObjectByType<RecordedTransmitter>();
@@ -735,6 +798,7 @@ namespace TheLightHouse.Editor
             await Press(keyboard, cover);
             Check(cover.IsRevealed, "E physically opens the false shelf");
             await Awaitable.WaitForSecondsAsync(1.8f);
+            if (whileTapePlays != null) await whileTapePlays();
             await Press(keyboard, Target("STOP control"));
             Check(tape.HasDiscovered && !tape.IsPlaying, "authorized stop discovers the recording");
             await SampleControl(keyboard, Target("PLAY control"), "Grip-Act4-tape");
@@ -752,6 +816,7 @@ namespace TheLightHouse.Editor
             Check(ReaderBody(reader).Contains("03 October 1911") && ReaderBody(reader).Contains("Daniel Hale"),
                 "the ledger names Daniel before his arrival");
             await CloseReader(keyboard, reader);
+            if (afterLedger != null) await afterLedger();
             await Press(keyboard, key);
             Check(Object.FindAnyObjectByType<Inventory>().Contains("CraneRoomKey"), "ledger authorizes the existing key");
             await Press(keyboard, door);
@@ -1042,24 +1107,36 @@ namespace TheLightHouse.Editor
             Check(generator.Prompt == "Try generator restart" && Object.FindAnyObjectByType<LampController>().ChargeMode, "the generator fails through the real storm sequence");
 
             player.enabled = false;
-            Aim(crank);
+            MovePlayer(player, new Vector3(-.79f, 26.58f, -2.66f));
+            var view = player.GetComponentInChildren<Camera>();
+            view.transform.LookAt(crank.GetComponent<BoxCollider>().bounds.center);
             await Awaitable.NextFrameAsync();
+            var filter = new NavMeshQueryFilter { agentTypeID = agent.agentTypeID, areaMask = agent.areaMask };
             float startingDistance = Vector3.Distance(crane.transform.position, player.transform.position);
             float startHeight = crane.transform.position.y;
             float highestPoint = startHeight;
             bool heardCrank = false;
             bool followedPath = false;
             bool caughtByCrane = false;
+            float catchSeparation = float.PositiveInfinity;
+            float contactDistance = new SerializedObject(crane).FindProperty("catchDistance").floatValue;
+            Check(startingDistance > contactDistance && startHeight < player.transform.position.y - contactDistance,
+                "Crane starts on a different elevation outside catch range");
             var crankSource = crank.gameObject;
             void Heard(NoiseEmittedEvent noise) { if (noise.Source == crankSource) heardCrank = true; }
-            void Spotted(PlayerSpottedEvent spotted) { if (spotted.ObserverId == "crane-stalker") caughtByCrane = true; }
+            void Spotted(PlayerSpottedEvent spotted)
+            {
+                if (spotted.ObserverId != "crane-stalker") return;
+                caughtByCrane = true;
+                catchSeparation = Vector3.Distance(crane.transform.position, player.transform.position);
+            }
             GameEvents.NoiseHeard += Heard;
             GameEvents.PlayerSpotted += Spotted;
             try
             {
                 float stamina = player.Stamina.Current;
                 InputState.Change(keyboard, new KeyboardState(Key.E), InputUpdateType.Dynamic);
-                until = Time.time + 55f;
+                until = Time.time + 32f;
                 while (!health.IsCaught && Time.time < until)
                 {
                     player.Stamina.Tick(false, Time.deltaTime);
@@ -1070,10 +1147,19 @@ namespace TheLightHouse.Editor
                 }
                 Check(heardCrank && followedPath, $"live crank noise reaches navigating Crane (state {crane.StateName}, initial separation {startingDistance:F1} m)");
                 Check(player.Stamina.Current < stamina, "cranking under live threat spends actual stamina");
+                Check(!health.IsCaught && highestPoint > startHeight + 1f,
+                    $"the lower stair approach stays out of contact while Crane climbs from {startHeight:F2} to {highestPoint:F2} m");
+                Vector3 besidePlayer = player.transform.position + Vector3.right * 1.05f;
+                Check(NavMesh.SamplePosition(besidePlayer, out var approach, .25f, filter) &&
+                    agent.Warp(approach.position), "positive catch fixture stages Crane next to Daniel on the lantern deck");
+                until = Time.time + 6f;
+                while (!health.IsCaught && Time.time < until) await Awaitable.NextFrameAsync();
                 Check(health.IsCaught && caughtByCrane, "existing Crane AI catches Daniel during the held action");
+                Check(catchSeparation <= contactDistance,
+                    $"stair pursuit reaches physical contact before the catch ({catchSeparation:F2} m, limit {contactDistance:F2} m)");
                 Check(crank.Speed <= 1f, "crank stays within its configured speed bound");
-                Debug.Log($"MINIGAME THREAT PASS Crane hears a held crank, follows the authored NavMesh and catches Daniel " +
-                          $"(started at {startHeight:F2} m, reached {highestPoint:F2} m)");
+                Debug.Log($"MINIGAME THREAT PASS lower stair pursuit rises from {startHeight:F2} to {highestPoint:F2} m without a catch. " +
+                          $"The separate lantern-deck contact catches at {catchSeparation:F2} m.");
                 InputState.Change(keyboard, new KeyboardState(), InputUpdateType.Dynamic);
                 var death = DeathScreenUI.EnsureInstance();
                 var retry = (Button)new SerializedObject(death).FindProperty("retryButton").objectReferenceValue;
@@ -1506,9 +1592,13 @@ namespace TheLightHouse.Editor
             var digits = new SerializedObject(rig).FindProperty("leftDigits");
             var indexJoint = (Transform)digits.GetArrayElementAtIndex(4).objectReferenceValue;
             var contact = ((IDanielInteractionPose)pickup).ViewmodelAnchor;
+            var worldAxe = pickup.GetComponentInChildren<GameplayPropVisual>().transform;
             InputState.Change(keyboard, new KeyboardState(Key.E), InputUpdateType.Dynamic);
             await Awaitable.WaitForSecondsAsync(.04f);
             Quaternion open = indexJoint.localRotation;
+            InputState.Change(keyboard, new KeyboardState(), InputUpdateType.Dynamic);
+            await Awaitable.NextFrameAsync();
+            InputState.Change(keyboard, new KeyboardState(Key.E), InputUpdateType.Dynamic);
             await Awaitable.WaitForSecondsAsync(.13f);
             Check(pickup.gameObject.activeSelf && Quaternion.Angle(open, indexJoint.localRotation) > 4f,
                 "the pickup remains in place while Daniel closes his fingers");
@@ -1521,8 +1611,43 @@ namespace TheLightHouse.Editor
                 await Awaitable.NextFrameAsync();
             Check(!pickup.gameObject.activeSelf && (float)remaining.GetValue(rig) > 0f && skin.enabled,
                 "the hand starts retracting after the axe is collected");
-            await Awaitable.WaitForSecondsAsync(.20f);
+            Check(worldAxe.parent == rig.LeftHandSocket,
+                "the original world axe transfers to the left hand at contact");
+            Check(Object.FindAnyObjectByType<Inventory>().Contains(CampaignAxeEquipment.ItemId),
+                "rapid repeat input still commits the same axe");
+            await Awaitable.WaitForSecondsAsync(.30f);
+            Check(!worldAxe, "the carried pickup presentation is removed after pocketing");
             InputState.Change(keyboard, new KeyboardState(), InputUpdateType.Dynamic);
+        }
+
+        static async Awaitable CancelAxePickupWhilePausing(Keyboard keyboard, FirstPersonController player, Pickup pickup)
+        {
+            await EquipmentButton(keyboard, Key.F);
+            Check(player.FpvHands is { IsEquipped: true, IsOn: true },
+                "the torch is equipped before testing an interrupted axe reach");
+            Aim(pickup);
+            await Awaitable.NextFrameAsync();
+            InputState.Change(keyboard, new KeyboardState(Key.E), InputUpdateType.Dynamic);
+            await Awaitable.NextFrameAsync();
+            await Awaitable.NextFrameAsync();
+            float priorScale = Time.timeScale;
+            try
+            {
+                Time.timeScale = 0f;
+                await Awaitable.NextFrameAsync();
+                await Awaitable.NextFrameAsync();
+                Check(pickup.gameObject.activeSelf && !player.GetComponent<Inventory>().Contains(pickup.ItemId),
+                    "pause before contact leaves the world axe and inventory unchanged");
+            }
+            finally
+            {
+                InputState.Change(keyboard, new KeyboardState(), InputUpdateType.Dynamic);
+                Time.timeScale = priorScale;
+            }
+            await Awaitable.WaitForSecondsAsync(1.1f);
+            Check(player.FpvHands is { IsEquipped: true, IsOn: true },
+                "the prior torch beam resumes after the cancelled grab");
+            await EquipmentButton(keyboard, Key.F);
         }
 
         static async Awaitable CancelPickup(Keyboard keyboard, FirstPersonController player, Pickup pickup, SkinnedMeshRenderer skin)

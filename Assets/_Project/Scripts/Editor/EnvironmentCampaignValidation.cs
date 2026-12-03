@@ -107,11 +107,14 @@ namespace TheLightHouse.Editor
                 float normalRate = Value<float>(rain, "EmissionRate");
                 Check(normalRate > 100f && !Value<bool>(rain, "IsSheltered"), "outdoor storm emits local rain");
                 float thunderDelay = 0f;
-                Action<float> listen = seconds => thunderDelay = seconds;
+                Action<float> listen = seconds =>
+                {
+                    if (mask.Reduction >= .99f) thunderDelay = seconds;
+                };
                 GameEvents.LightningAudioRequested += listen;
                 try
                 {
-                    await Until(() => flash.IsFlashing, "the storm produces a lightning flash");
+                    await Until(() => thunderDelay > 0f && flash.IsFlashing, "the storm produces a lightning flash");
                     Check(thunderDelay is > .4f and < 3f && mask.Reduction >= .99f, "thunder travel delay precedes noise masking");
                     float normalFlash = Value<float>(flash, "FlashIntensity");
                     Capture("05-midnight-storm");

@@ -102,17 +102,23 @@ namespace TheLightHouse.Editor
                     await VerifyConflict(save, useCloud: true);
                     await VerifyConflict(save, useCloud: false);
                 }
-                var storm = await VerifyLiveStorm();
-
-                if (Environment.GetEnvironmentVariable("LIGHTHOUSE_BACKEND_RESTART") == "1")
+                if (Environment.GetEnvironmentVariable("LIGHTHOUSE_BACKEND_ACT4_OUTAGE") == "1")
                 {
-                    await InterruptWhileCranking(storm);
-                    Check(Find<FirstPersonController>().MovementEnabled, "offline storm leaves gameplay controls available");
-                    Check(save.Save() && save.TryPreviewSlot(save.CurrentSlot, out var offline) &&
-                        offline.version == save.Data.version, "local checkpoint remains writable during server outage");
-                    File.WriteAllText(Path.Combine(Evidence, "restart-request"), "ready");
-                    await Until(() => Find<NetworkClient>().IsConnected && Mathf.Abs(storm.RemoteGain - 1f) > .015f,
-                        "socket reconnect restores bounded weather", 55);
+                    await InterruptDuringInvestigation(save, cloud);
+                }
+                else
+                {
+                    var storm = await VerifyLiveStorm();
+                    if (Environment.GetEnvironmentVariable("LIGHTHOUSE_BACKEND_RESTART") == "1")
+                    {
+                        await InterruptWhileCranking(storm);
+                        Check(Find<FirstPersonController>().MovementEnabled, "offline storm leaves gameplay controls available");
+                        Check(save.Save() && save.TryPreviewSlot(save.CurrentSlot, out var offline) &&
+                            offline.version == save.Data.version, "local checkpoint remains writable during server outage");
+                        File.WriteAllText(Path.Combine(Evidence, "restart-request"), "ready");
+                        await Until(() => Find<NetworkClient>().IsConnected && Mathf.Abs(storm.RemoteGain - 1f) > .015f,
+                            "socket reconnect restores bounded weather", 55);
+                    }
                 }
 
                 await SceneManager.LoadSceneAsync("MainMenu");
@@ -147,6 +153,75 @@ namespace TheLightHouse.Editor
             Capture("live-storm");
             if (debug && debug.IsVisible) debug.Toggle();
             return storm;
+        }
+
+        static async Awaitable InterruptDuringInvestigation(SaveSystem save, CloudSaveClient cloud)
+        {
+            var keyboard = InputSystem.AddDevice<Keyboard>();
+            var settings = InputSystem.settings;
+            var background = settings.backgroundBehavior;
+            var behavior = settings.editorInputBehaviorInPlayMode;
+            settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
+            settings.editorInputBehaviorInPlayMode = InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
+            try
+            {
+                await MiniGameValidation.Investigation(keyboard, followFinale: false, whileTapePlays: StopOnRecording,
+                    afterLedger: VerifyCheckpoint);
+                Debug.Log("BACKEND ACT 4 OUTAGE FIXTURE PASSED");
+            }
+            finally
+            {
+                InputSystem.RemoveDevice(keyboard);
+                settings.backgroundBehavior = background;
+                settings.editorInputBehaviorInPlayMode = behavior;
+            }
+
+            async Awaitable StopOnRecording()
+            {
+                Check(Find<RecordedTransmitter>().IsPlaying && Find<NetworkClient>().IsConnected,
+                    "authored investigation exposes a playing tape while online");
+                Capture("act4-investigation-online");
+                File.WriteAllText(Path.Combine(Evidence, "stop-request"), "ready");
+                await Until(() => NetworkRuntimeState.Status == "Offline", "service outage arrives during tape playback", 35);
+                Check(Find<RecordedTransmitter>().IsPlaying, "local tape continues while offline");
+                var subtitle = Find<SubtitleUI>().GetComponent<Text>();
+                await Until(() => subtitle && subtitle.enabled && subtitle.text.StartsWith("Marta (recording)", StringComparison.Ordinal),
+                    "Marta's authored subtitle remains visible during the outage", 20);
+                var canvas = subtitle.GetComponentInParent<Canvas>();
+                RectTransform area = (RectTransform)canvas.transform;
+                var corners = new Vector3[4];
+                subtitle.rectTransform.GetWorldCorners(corners);
+                float rightEdge = area.InverseTransformPoint(corners[2]).x;
+                Check(rightEdge < Mathf.Lerp(area.rect.xMin, area.rect.xMax, .83f) &&
+                    subtitle.rectTransform.rect.height > subtitle.fontSize,
+                    "long tape subtitle wraps before the right-hand HUD");
+                Capture("act4-investigation-offline");
+            }
+
+            async Awaitable VerifyCheckpoint()
+            {
+                Check(NetworkRuntimeState.Status == "Offline" && !Find<FirstPersonController>().InteractionBlocked,
+                    "offline ledger closes and restores interaction");
+                Check(save.TryPreviewSlot(save.CurrentSlot, out var offline) && offline.act == "Act4" &&
+                    offline.checkpointId == "A4-B03" && offline.flags.Contains("A4-B03") &&
+                    offline.pages.Count == 5 && offline.pages.Distinct().Count() == 5,
+                    "offline recording commits the authored checkpoint and five unique pages");
+                File.WriteAllText(Path.Combine(Evidence, "restart-request"), "ready");
+                await Until(() => Find<NetworkClient>().IsConnected && NetworkRuntimeState.CloudStatus == "Synced" &&
+                    save.Data.cloudLocalVersion == save.Data.version && save.Data.cloudRevision > offline.cloudRevision,
+                    "reconnect uploads the pending Act 4 investigation checkpoint", 65);
+                CloudSavePayload checkpoint = null;
+                cloud.GetSave(save.CurrentSlot, (payload, error) => checkpoint = payload);
+                await Until(() => checkpoint != null, "REST returns the reconciled checkpoint");
+                Check(checkpoint.checkpoint == "A4-B03" && checkpoint.version == save.Data.cloudRevision,
+                    "cloud has the exact locally committed checkpoint and revision");
+                string history = null;
+                cloud.GetRunHistory(0, result => history = result);
+                await Until(() => history != null, "run history is available after reconnection");
+                Check(System.Text.RegularExpressions.Regex.Matches(history, "\"startedAt\"").Count == 1,
+                    "reconnect preserves one run");
+                Capture("act4-investigation-reconnected");
+            }
         }
 
         static async Awaitable InterruptWhileCranking(StormController storm)

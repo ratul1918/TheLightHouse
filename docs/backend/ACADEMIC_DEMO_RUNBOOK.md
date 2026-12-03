@@ -40,6 +40,8 @@ Set LIGHTHOUSE_API_URL to http://127.0.0.1:18089 and LIGHTHOUSE_WS_URL to ws://1
 
 The BackendCampaignValidation.Run Editor entry point uses the same menu button actions. Set the disposable Unity product name to end in Backend QA and set LIGHTHOUSE_BACKEND_EVIDENCE to an existing private log directory. The fixture requires port 18089. A fresh username and password are generated for the run. With LIGHTHOUSE_BACKEND_RESTART=1 it writes stop-request and restart-request markers in the evidence directory. When the first appears, terminate only the isolated server with SIGTERM. When the second appears, restart the same copied JAR with the same database and signing key. Review the terminal and log markers before ending the fixture.
 
+Use LIGHTHOUSE_BACKEND_ACT4_OUTAGE=1 to exercise the recorder and ledger instead of the Act 3 dynamo. The two markers are emitted during live playback and after the offline ledger interaction. The fixture checks the local A4-B03 checkpoint, unique pages, reconnected revision and single run. Add LIGHTHOUSE_BACKEND_CONFLICT=1 to exercise both cloud conflict choices before the outage.
+
 ## Verify isolation and concurrency
 
 ```sh

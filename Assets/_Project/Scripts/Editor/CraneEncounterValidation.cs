@@ -312,12 +312,29 @@ namespace TheLightHouse.Editor
                     var state = animator.GetCurrentAnimatorStateInfo(0);
                     return state.fullPathHash == kneel && state.normalizedTime >= .55f;
                 }, "the supernatural rig plays the kneeling clip");
+                var gameplayCamera = player.GetComponentInChildren<Camera>();
+                Vector3 kneelScreen = gameplayCamera.WorldToViewportPoint(finale.transform.position + Vector3.up * .85f);
+                Check(kneelScreen.z > 0f && kneelScreen.x is > .12f and < .88f && kneelScreen.y is > .10f and < .90f,
+                    $"Daniel's gameplay camera frames the shoreline kneel ({kneelScreen:F2})");
+                var doorway = Object.FindAnyObjectByType<DoorwayBlock>();
+                Check(!doorway || !(bool)typeof(DoorwayBlock).GetProperty("IsBlocking", Hidden).GetValue(doorway),
+                    "doorway releases Crane before the shoreline owns the kneel");
+                Vector3 kneelRoot = finale.transform.position;
+                int groundMask = Physics.DefaultRaycastLayers & ~LayerMask.GetMask("Player", "Props", "Viewmodel", "Triggers");
+                Check(Physics.Raycast(kneelRoot + Vector3.up * .20f, Vector3.down, out var deck, .30f,
+                    groundMask, QueryTriggerInteraction.Ignore) &&
+                    Mathf.Abs(deck.point.y - kneelRoot.y) <= .08f, "the farewell root rests on the actual dock deck");
+                var sea = GameObject.Find("Open Sea")?.GetComponent<Renderer>();
+                Check(sea && gameplayCamera.transform.position.y > sea.bounds.center.y,
+                    "Daniel's camera stays above the sea at the farewell");
                 Capture(finale.transform, "05-act5-shoreline-kneel", true);
                 var waterRest = (Transform)Read(shore, "waterPose");
                 await Until(() => Vector3.Distance(finale.transform.position, waterRest.position) < .1f && form.IsBoss,
                     "the same supernatural actor reaches the authored sinking position");
                 Capture(finale.transform, "06-act5-shoreline-sinking", true);
                 await Until(() => !finale.gameObject.activeSelf, "authored lullaby finishes and the actor is retired", 55f);
+                Check(Shader.GetGlobalVector("_FarewellSubmersion") == Vector4.zero,
+                    "the farewell clears the local sea mask");
                 Check(figures.All(figure => !figure || !figure.gameObject.activeSelf), "all fourteen Drowned retire at dawn");
                 Check(Object.FindAnyObjectByType<SaveSystem>().Data.checkpointId == "A5-B04", "dawn commits the escape checkpoint");
             }

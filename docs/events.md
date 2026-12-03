@@ -54,7 +54,7 @@ read page grants 0.08 normalized charge once. These are authored in `ActFourSett
 - `LampChargeChanged: Action<float>`: LampController publishes normalized 0–1 charge for the gauge/end condition.
 - `LampPulse: Action`: LampController publishes after charge exceeds 0.85 for 3 seconds, with a 15-second cooldown.
   DrownedManager pushes back unobserved figures by one path point.
-- `CrankActiveChanged: Action<bool>`: CrankStation publishes held/released state so arrival can use the existing catch flow.
+- `CrankActiveChanged: Action<bool>`: CrankStation publishes held/released state so Crane can catch Daniel when his climb brings him within the existing contact distance. Reaching a stair waypoint on another floor continues the existing search.
 
 Storm crank noise = 20 m × serialized crankNoiseCurve(speed), emitted once per second while speed is positive.
 Default curve ranges from 0.1 at rest to 1 at maximum speed; zero speed emits nothing.
@@ -72,7 +72,7 @@ The contract's watched-figure freeze rule takes precedence over the request to i
 - `PlayerDeath: Action`: CatchSequence announces a catch/death for telemetry. It does not replace
   `CatchRequested`, which remains the gameplay request event.
 
-- `CatchRequested: Action`: StalkerAI requests a non-gory catch only after PlayerSpotted.
+- `CatchRequested: Action`: StalkerAI requests a non-gory catch only after PlayerSpotted. Before either event, the hostile actor lets an equipped axe guard absorb a frontal contact by spending the existing guard stamina cost. A successful guard uses the existing short stagger and leaves the catch available on a later unguarded contact.
 - `PlayerRespawned: Action`: PlayerHealthState announces checkpoint recovery; StalkerAI returns to Patrol.
 - `HidingEntered: Action<HidingEnteredEvent>`: immutable payload with readonly `HidingSpot Spot`. PlayerHealthState owns the hidden state and publishes the existing PlayerHidden payload.
 - `HidingExited: Action`: request to leave hiding, from the player or Crane's hiding-spot check.
@@ -376,6 +376,7 @@ Interaction raycasts ignore colliders belonging to the player, including when lo
 - `DrownedPressureChanged: Action<float>` reports normalized presentation pressure from DrownedManager. `StormAudioChanged` reports the scene atmosphere owner and normalized rain, wind, ocean and morning ambience values. `CampaignSoundscape` uses these values to mix its existing loops and selects its indoor or outdoor mix using room acoustics.
 - `LightningAudioRequested: Action<float>` carries audio travel time in seconds at the flash. At the end of that delay the soundscape plays thunder and the authorized Act 3 storm publishes `Thunder` for gameplay masking.
 - Mechanical owners publish cue IDs at accepted actions and use owner-scoped loops while the mechanism is in motion. The fuel stream loop follows measured transfer and stops on release, interruption or depletion. Recorder motor and hiss follow the accessible playback state. Audio never publishes an extra gameplay noise event for these cues.
+- The sealed Act 4 recorder publishes no gameplay noise or dialogue. Opening the hidden shelf makes the existing playback loop and its ordinary noise event available. STOP still owns the recording discovery signal.
 - Music uses committed reveals, weather, visible pursuit events, finale progress and dawn. Hidden and reading mix states take priority. Scene entry clears transient music and acoustic state. Drowned source pulses come from actual movement or the committed retreat. Crane's alternate breathing is selected from the existing actor's applied form.
 - The existing subtitle queue owns foreground playback. Dialogue ducking trims the music and ambience beds. The Voice control also trims spoken radio and tape playback, while Radio retains its device volume. Subtitles and night listening are saved preferences. Night listening lowers the loudest effects and environmental beds without changing emitted noise or dialogue timing.
 
@@ -414,9 +415,13 @@ The `A4-B03` recorder checkpoint resumes on a clear standing spot inside the sec
 
 ## Thomas Crane animation
 
-- `CraneAnimationRequested: Action<Transform, CraneAnimationCue>` identifies the gameplay root and a presentation cue. StalkerAI publishes light and heavy hit cues after accepting a stagger, and catch after the existing catch request marks the player caught. ShorelineEnding publishes farewell when the authored shoreline movement begins.
+- `CraneAnimationRequested: Action<Transform, CraneAnimationCue>` identifies the gameplay root and a presentation cue. StalkerAI publishes light and heavy hit cues after accepting a stagger, and catch after the existing catch request marks the player caught. ShorelineEnding places the same actor on the shoreline and centers Daniel's limited view before publishing farewell. The existing water pose, line, timing and skip retain their authority.
 - The visual adapter reads the owning agent's planar velocity and Crane's current state. It derives the protective presentation from the restored reveal flag or the presence of CraneFinale. A retry starts with the current gameplay state and no pending animation cues.
 - The animator drives the rig in place. Navigation, the catch sequence, combat recovery, the shoreline translation, story signals and audio keep their existing gameplay owners. If the production visual is unavailable, the actor shows its procedural fallback.
+- Visible Crane locomotion can hold a planted foot against nearby floor geometry for the duration of its stance. This adjusts only the active visual rig's leg joints. The foot fit releases during swings, scripted poses, staggers, catches, form changes and farewell.
+- The farewell samples the dock deck for the kneel and compensates the authored kneel's leg penetration while Crane is supported by the deck. He clears the end of the dock before descending to the authored water pose. Daniel's existing look limits follow the actor's framing during this motion. The sea's local opacity masks submerged geometry while the sequence owns the presentation and is cleared on completion or interruption.
+- The dawn doorway sequence releases Crane before the shoreline can take control of his transform. A restored dawn checkpoint applies the completed doorway clearance immediately.
+- Drowned advance and divert commit gameplay position as before. The authorized visual spends its stride moving into that position. When observed, it settles at the committed position and pauses. Dawn retreat uses the existing continuous root movement.
 - The actor's Stalker-layer trigger capsule gives axe queries a damage target. AxeCombat considers it only when the hit is ahead of solid obstructions. Player clearance, doors, interaction focus, visibility and audio retain their existing obstruction behavior.
 
 ## Boatman presentation
@@ -456,12 +461,22 @@ Daniel's right hand follows the dynamo handle through its turn. His left hand br
 The optional Act 2 fire axe uses the existing Pickup and Inventory event path
 with item ID `FireAxe`. The acquired axe can be equipped or holstered with 2 in
 Acts 2 and 3. Act 3 reads the carried inventory and uses the same combat rules
-against either Crane form. AxeCombat owns mouse combat, stamina, durability,
+against either Crane form. AxeCombat tracks attack button and shove key state across gameplay
+updates so a held input still reaches the existing tap or hold decision.
+AxeCombat owns mouse combat, stamina, durability,
 hits and noise. The shove binding is G so F can still toggle the
 pocket torch. Taking the axe updates the existing Act 2 checkpoint inventory
 immediately, so Retry and Continue retain an acquired axe even between story
 checkpoints. Equip presentation starts holstered on scene entry and Retry. The
 axe remains optional.
+
+The Act 2 world axe exposes the production handle grip. Interactor owns the
+reach and rechecks the focused pickup until contact. It pockets the torch for
+the grab and resumes the previous torch state after recovery when gameplay
+allows it. A cancelled reach leaves the axe and ownership in the world. At
+contact, the current world mesh follows Daniel's left grip for the return
+motion while the existing pickup path commits inventory and checkpoint state.
+Equipment input waits for the reach and return to finish.
 
 ## Physical mini-game transactions
 
@@ -505,3 +520,8 @@ The account panel uses the existing username and password endpoints. Signing out
 ### Cinematic presentation
 
 Skipping an arrival, farewell or departure advances presentation through its normal completion path. The arrival still commits dock, the farewell still commits the last line, and departure still opens the physical ledger. Photograph inspection can be completed with Space or cancelled with Escape. Both release the camera; only completion commits the revelation. The beacon's ignition light eases into place without delaying lamp state or the story event. Shoreline kneeling precedes the sinking movement on the same Crane actor. The sunrise atmosphere remains driven by the authorized campaign phase.
+
+### Act 4 photograph and Act 5 farewell presentation
+
+- The photograph becomes selectable in the evidence journal when A4-B05 unlocks Crane’s final entry. The journal and the physical inspection use the same texture. Restoring the committed reveal restores access through the existing journal unlock.
+- During the Act 5 farewell, the shoreline owner stages the kneel, applies the contact pose and carries Crane toward open water before retiring the actor. The local sea mask follows Crane only during the descent. Ending, skip and disable clear that mask.
