@@ -28,7 +28,11 @@ The LightHouse is a first-person maritime horror game by **Team_depressed**. You
 2. Select **TheLightHouse → Play Game (MainMenu)** in the Unity editor.
 3. Choose **New Game** for the ferry arrival or **Continue** to resume a checkpoint.
 
-The five-act campaign and local saves work offline. The **Account** menu connects to the optional backend for cloud checkpoints, run history, and live storm variation. In Act 1, use the fuse box beside the lamp. Its progress bar shows the next repair step. The lamp and dynamo show fuel and beacon charge as you use them.
+The five-act campaign and local saves work offline. The **Account** menu connects to the optional backend for cloud checkpoints, run history, and live storm variation.
+
+During the storm and finale, the Drowned approach from the east, west, and south in staggered steps. Keep them in sight to stop their advance. Manual saves copy the latest committed checkpoint and are unavailable during Crane’s pursuit or the active finale threat. Restoring a checkpoint gives Daniel a brief window before attacks can land.
+
+In Act 1, use the fuse box beside the lamp. Its progress bar shows the next repair step. The lamp and dynamo show fuel and beacon charge as you use them. Watch for the dynamo’s **Tap now** cue or hold Interact for assisted cranking. Daniel grips the pocket torch during the draw, and the beam lights when the draw finishes.
 
 | Default input | Action |
 | --- | --- |
@@ -59,7 +63,7 @@ Install the Unity Hub build support for the target platform. With Play Mode stop
 
 Keep the full Windows output folder or macOS application bundle. **Rebuild Campaign Scenes** is a separate command for regenerating the authored scenes and navigation data. The repository excludes generated builds and Unity's `Library/` cache.
 
-Phase 8 profiled a native arm64 Metal player on an 8 GB MacBook Air M3. At 720p, Low improved storm and finale frame times, and short capped Low and Medium tests averaged close to 60 FPS. Foreground endurance and current Windows DX11 runtime qualification remain open. The runtime display choices include HD and higher resolutions. [Phase 8 performance report](LIGHTHOUSE_PHASE8_PERFORMANCE_OPTIMIZATION_REPORT.md) · [Benchmarks and screenshots](docs/reference-previews/phase8-performance/README.md) · [Desktop build and acceptance guide](LIGHTHOUSE_CROSS_PLATFORM_60FPS_REQUIREMENTS.md)
+Phase 8B verified the full native arm64 Metal campaign and the connected Act 3 pursuit on an 8 GB MacBook Air M3 at 720p Low. The campaign reached the ledger, credits, and Main Menu in **13 minutes 3 seconds** with zero deaths or retries. Per-act P95 ranged from **17.49 to 17.82 ms**. The 1% lows stayed below 50 FPS. The 20-minute foreground test and Windows DX11 runtime qualification remain open. [Phase 8B acceptance report](LIGHTHOUSE_PHASE8B_FINAL_PERFORMANCE_ACCEPTANCE_REPORT.md) · [Native evidence](docs/reference-previews/phase8b-final-performance/README.md) · [Desktop build and acceptance guide](LIGHTHOUSE_CROSS_PLATFORM_60FPS_REQUIREMENTS.md)
 
 ## Run the optional backend
 
@@ -82,6 +86,7 @@ The service uses authenticated REST for three cloud save slots, run history, and
 - Run `mvn -f server/pom.xml test` on Java 21. The suite covers authentication, ownership, save conflicts, WebSockets, and bounded concurrent telemetry. The demo runbook explains how to repeat it against PostgreSQL.
 - Run `TheLightHouse.Editor.DesktopReleaseValidation.Run` as a Unity batch execute method in a disposable copy with a product name ending in `Release QA`. The suite checks scenes, campaign beats, navigation, movement, AI, saves, audio, and controls.
 - Run **TheLightHouse → QA → Physical Mini-games Play Mode** in a disposable profile to check the interactive puzzles. The focused `LIGHTHOUSE_MINIGAME_CHECK='task progress'` selection runs the fuse, fuel, and dynamo checks.
+- The gameplay follow-up passed all 13 physical interaction scenarios and nine desktop regression groups, including scripted coverage of all 34 canonical story beats.
 
 ## Project documentation
 
