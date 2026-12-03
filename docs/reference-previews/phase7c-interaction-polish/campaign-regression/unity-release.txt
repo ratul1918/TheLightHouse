@@ -1,0 +1,10 @@
+Desktop release pass: voice and resource audio
+Desktop release pass: scene build
+Desktop release pass: interior routes
+Desktop release pass: gameplay props
+Desktop release pass: campaign
+Desktop release pass: movement and AI
+Desktop release pass: saves
+Desktop release pass: spatial audio
+Desktop release pass: controls and settings
+Desktop release validation passed all nine checks.

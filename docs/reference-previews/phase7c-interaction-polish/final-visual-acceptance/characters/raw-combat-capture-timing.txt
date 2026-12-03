@@ -1,0 +1,2 @@
+PHASE7B GUARD PASS raw light connects with stamina/durability type=False, attack=True, distance=1.16 stamina=100.0->73.6 durability=50->49
+InvalidOperationException: raw light connects with stamina/durability type=True, attack=True, distance=0.77 stamina=100.0->72.7 durability=50->50

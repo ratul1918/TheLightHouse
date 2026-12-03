@@ -1,0 +1,95 @@
+Dispatched in Unity 6000.6.6f1. The scene audit enumerates verified triggered owners, including inactive objects.
+
+Checked-in scenes before correction
+PHASE7B AUDIO SCENE MainMenu: triggered clipless autoplay=0; retained autoplay with clip or loop=1
+PHASE7B AUDIO DEFAULT Act1 1636079510 Stalker
+PHASE7B AUDIO DEFAULT Act1 1040741824 Debug Canvas
+PHASE7B AUDIO DEFAULT Act1 887359360 Subtitles
+PHASE7B AUDIO DEFAULT Act1 219891291 Radio
+PHASE7B AUDIO DEFAULT Act1 643539655 Cellar Hum
+PHASE7B AUDIO SCENE Act1: triggered clipless autoplay=5; retained autoplay with clip or loop=0
+PHASE7B AUDIO DEFAULT Act2 2054069612 Stalker
+PHASE7B AUDIO DEFAULT Act2 398795880 Debug Canvas
+PHASE7B AUDIO DEFAULT Act2 1549139925 Subtitles
+PHASE7B AUDIO DEFAULT Act2 390986680 Radio
+PHASE7B AUDIO DEFAULT Act2 966966124 Cellar Hum
+PHASE7B AUDIO DEFAULT Act2 683226648 Front Door Knocking
+PHASE7B AUDIO DEFAULT Act2 1643381958 Singing From Shore
+PHASE7B AUDIO SCENE Act2: triggered clipless autoplay=7; retained autoplay with clip or loop=0
+PHASE7B AUDIO DEFAULT Act3 1655170507 Stalker
+PHASE7B AUDIO DEFAULT Act3 1830989330 Debug Canvas
+PHASE7B AUDIO DEFAULT Act3 1615402277 Subtitles
+PHASE7B AUDIO DEFAULT Act3 949282094 Radio
+PHASE7B AUDIO DEFAULT Act3 2094049045 Cellar Hum
+PHASE7B AUDIO DEFAULT Act3 1060181547 Front Door Knocking
+PHASE7B AUDIO DEFAULT Act3 360776444 Singing From Shore
+PHASE7B AUDIO DEFAULT Act3 570544380 Storm Controller
+PHASE7B AUDIO DEFAULT Act3 2078133669 Flooded Generator
+PHASE7B AUDIO SCENE Act3: triggered clipless autoplay=9; retained autoplay with clip or loop=0
+PHASE7B AUDIO DEFAULT Act4 1302643046 Stalker
+PHASE7B AUDIO DEFAULT Act4 1032498124 Debug Canvas
+PHASE7B AUDIO DEFAULT Act4 865516214 Subtitles
+PHASE7B AUDIO DEFAULT Act4 1036033127 Flashback Vignette
+PHASE7B AUDIO DEFAULT Act4 663808595 Radio
+PHASE7B AUDIO DEFAULT Act4 663808602 Radio
+PHASE7B AUDIO DEFAULT Act4 523844466 Cellar Hum
+PHASE7B AUDIO DEFAULT Act4 41866625 Front Door Knocking
+PHASE7B AUDIO DEFAULT Act4 1312178935 Singing From Shore
+PHASE7B AUDIO DEFAULT Act4 370285941 Storm Controller
+PHASE7B AUDIO DEFAULT Act4 1806305641 Flooded Generator
+PHASE7B AUDIO SCENE Act4: triggered clipless autoplay=11; retained autoplay with clip or loop=0
+PHASE7B AUDIO DEFAULT Act5 768875490 Stalker
+PHASE7B AUDIO DEFAULT Act5 1033282960 Debug Canvas
+PHASE7B AUDIO DEFAULT Act5 1257181931 Subtitles
+PHASE7B AUDIO DEFAULT Act5 806351338 Flashback Vignette
+PHASE7B AUDIO DEFAULT Act5 145698073 Radio
+PHASE7B AUDIO DEFAULT Act5 145698080 Radio
+PHASE7B AUDIO DEFAULT Act5 1160611345 Cellar Hum
+PHASE7B AUDIO DEFAULT Act5 121610117 Front Door Knocking
+PHASE7B AUDIO DEFAULT Act5 1733259384 Singing From Shore
+PHASE7B AUDIO DEFAULT Act5 952964777 Storm Controller
+PHASE7B AUDIO DEFAULT Act5 481647756 Flooded Generator
+PHASE7B AUDIO SCENE Act5: triggered clipless autoplay=11; retained autoplay with clip or loop=0
+
+Full scene regeneration after builder correction
+Full game scenes built and added to Build Settings. MainMenu is scene zero.
+PHASE7B AUDIO SCENE MainMenu: triggered clipless autoplay=0; retained autoplay with clip or loop=1
+PHASE7B AUDIO SCENE Act1: triggered clipless autoplay=0; retained autoplay with clip or loop=0
+PHASE7B AUDIO SCENE Act2: triggered clipless autoplay=0; retained autoplay with clip or loop=0
+PHASE7B AUDIO SCENE Act3: triggered clipless autoplay=0; retained autoplay with clip or loop=0
+PHASE7B AUDIO SCENE Act4: triggered clipless autoplay=0; retained autoplay with clip or loop=0
+PHASE7B AUDIO SCENE Act5: triggered clipless autoplay=0; retained autoplay with clip or loop=0
+
+Rendered Audio Production QA using the regenerated scenes
+AUDIO PASS test uses a separate product and save location
+AUDIO PASS all 65 voice assets have clips
+AUDIO PASS campaign snapshots import
+AUDIO PASS New Game enters the ferry scene
+AUDIO PASS the restored environment selects the morning mix
+AUDIO PASS one gameplay listener
+AUDIO CAPTURE 01-morning-ferry activeSources=6 outputPeak=0.0804 samples=536576 filePeak=0.1459 unityRealVoiceLimit=32
+AUDIO PASS 01-morning-ferry contains non-clipping listener output
+AUDIO PASS fuse cues follow actual panel state changes
+AUDIO PASS live generator reaches its existing failure condition
+AUDIO PASS electrical failure plays both staged cues
+AUDIO PASS restart attempt plays the starter
+AUDIO PASS the exact restart subtitle has an offline spoken take
+AUDIO CAPTURE 02-storm-and-generator activeSources=16 outputPeak=0.4040 samples=976896 filePeak=0.4119 unityRealVoiceLimit=32
+AUDIO PASS 02-storm-and-generator contains non-clipping listener output
+AUDIO PASS the restart guidance starts during the storm mix
+AUDIO PASS Act 4 selects the investigation mix after scene entry
+AUDIO PASS Act 4 loads the tape treatment of the canonical arrival line
+AUDIO PASS STOP releases playback
+AUDIO PASS Daniel clears the foreground channel before tape replay
+AUDIO PASS PLAY and STOP each emit one transport click
+AUDIO CAPTURE 03-investigation-tape activeSources=19 outputPeak=0.2588 samples=884736 filePeak=0.2817 unityRealVoiceLimit=32
+AUDIO PASS 03-investigation-tape contains non-clipping listener output
+AUDIO PASS Marta's tape takes the foreground voice channel
+AUDIO PASS power off stops tape audio
+AUDIO PASS night mode and subtitles use existing saved settings
+AUDIO PASS pause takes priority in the audio mix
+AUDIO PASS resuming returns to the current weather mix
+AUDIO PRODUCTION FIXTURE PASSED
+
+Matching empty-clip Unity warnings during Audio Production QA: 0
+Matching empty-clip Unity warnings on the corrected checked-in scene load: 0

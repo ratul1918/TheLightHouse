@@ -1,0 +1,7 @@
+PHASE7C MOTION PASS Act 1 loads
+PHASE7C MOTION PASS boatman presentation begins
+PHASE7C MOTION PASS the production Boatman animator is bound
+PHASE7C MOTION PASS Boatman seated conversation, pointing and departure wave play through the normal arrival
+PHASE7C BOATMAN frames=189
+PHASE7C MOTION PASS Act 3 actors are present
+PHASE7C MOTION PASS Crane is on the Act 3 NavMesh

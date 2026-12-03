@@ -1,0 +1,42 @@
+PHASE7 INPUT PASS studio completes naturally
+PHASE7 INPUT PASS real Continue restores Act 2 for optional axe pickup
+PHASE7 INPUT PASS night fuel naturally reaches the reserve threshold
+PHASE7 USED Tower Door at (0.19, 0.23, -4.56)
+PHASE7 INPUT PASS the camera observes a Drowned before approaching Crane
+PHASE7 INPUT PASS cellar door opens
+PHASE7 INPUT PASS player enters the shanty trigger
+PHASE7 USED Fire Axe Pickup at (-8.00, -4.27, 2.11)
+PHASE7 WALK Wet footprints (Act 2) from (-8.00, -4.27, 2.11) toward (-8.12, -4.32, 3.40)
+PHASE7 BEAT A2-B03 t=37.6s
+PHASE7 USED Wet footprints (Act 2) at (-8.14, -4.27, 3.63)
+PHASE7 INPUT PASS final footprint activates Crane
+PHASE7 BEAT A2-B04 t=44.6s
+PHASE7 BEAT A2-B05 t=44.6s
+PHASE7 INPUT PASS player noise starts the stalker encounter
+PHASE7B HIDE id=generator-locker sim=43.52s player=(1.45, 1.27, -2.93) sprint=False crouch=False crane=(7.96, 0.16, -0.06) ai=Hunt remaining=7.39
+PHASE7 USED generator-locker at (0.50, 0.23, -1.50)
+PHASE7 INPUT PASS player enters a normal hiding spot
+PHASE7 BEAT A2-B06 t=54.0s
+PHASE7 INPUT PASS unobserved figures advance into the knock
+PHASE7 BEAT A2-B07 t=81.3s
+PHASE7 INPUT PASS post-knock hide advances the campaign
+PHASE7 BEAT A3-B01 t=82.2s
+PHASE7 INPUT PASS transition to Act 3
+PHASE7 INPUT PASS Act 3 hands off the carried axe
+PHASE7 INPUT PASS keyboard equips the naturally collected axe
+PHASE7B PURSUIT SAMPLE sim=81.39s player=(0.00, 26.58, -2.60) sprint=False crouch=False crane=(-6.11, 0.15, 6.87) ai=Patrol remaining=Infinity
+PHASE7B PATH DOOR id=lantern-balcony-door open=True angle=-31.66 blocker= sim=82.81s player=(0.08, 26.58, -2.89) sprint=False crouch=False crane=(-1.21, 0.12, 6.14) ai=Patrol remaining=Infinity
+PHASE7B PURSUIT SAMPLE sim=83.22s player=(0.08, 26.58, -2.89) sprint=False crouch=False crane=(0.23, 0.12, 5.92) ai=Patrol remaining=Infinity
+PHASE7B PURSUIT SAMPLE sim=84.97s player=(3.82, 25.08, -0.44) sprint=False crouch=False crane=(5.27, 0.08, 2.89) ai=Patrol remaining=Infinity
+PHASE7 BEAT A3-B02 t=88.2s
+PHASE7B PURSUIT SAMPLE sim=86.72s player=(-0.69, 22.71, 3.62) sprint=False crouch=False crane=(6.35, 0.22, 0.13) ai=Investigate remaining=0.78
+PHASE7B PURSUIT SAMPLE sim=88.47s player=(-3.20, 20.30, -1.81) sprint=False crouch=False crane=(6.49, 0.11, 1.95) ai=Search remaining=4.47
+PHASE7B PURSUIT SAMPLE sim=90.24s player=(2.74, 17.87, -2.38) sprint=False crouch=False crane=(6.11, 0.25, -2.34) ai=Search remaining=Infinity
+PHASE7B PURSUIT SAMPLE sim=91.99s player=(1.39, 15.46, 3.39) sprint=False crouch=False crane=(3.98, 0.16, 1.11) ai=Patrol remaining=2.11
+PHASE7B PURSUIT SAMPLE sim=93.76s player=(-3.66, 13.03, 0.17) sprint=False crouch=False crane=(-0.85, 0.16, 2.51) ai=Patrol remaining=1.40
+PHASE7B PURSUIT SAMPLE sim=95.52s player=(1.08, 10.60, -3.53) sprint=False crouch=False crane=(-1.80, 0.16, -1.30) ai=Climb remaining=Infinity
+PHASE7B PURSUIT SAMPLE sim=97.28s player=(-0.11, 6.95, 3.67) sprint=True crouch=False crane=(-3.52, 0.64, -1.01) ai=Hunt remaining=Infinity
+PHASE7B PURSUIT SAMPLE sim=99.04s player=(0.75, 4.40, -3.61) sprint=True crouch=False crane=(-2.17, 1.70, 3.01) ai=Hunt remaining=Infinity
+PHASE7B CAUGHT sim=100.39s player=(2.06, 2.79, 3.19) sprint=False crouch=False crane=(1.39, 2.57, 3.43) ai=Retreat remaining=0.00
+InvalidOperationException: caught during ordinary player movement
+PHASE7 CONTINUOUS SUMMARY 102.2s, sim=100.39s, acts=Act3, deaths=1, retries=0, beats=A2-B03,A2-B04,A2-B05,A2-B06,A2-B07,A3-B01,A3-B02

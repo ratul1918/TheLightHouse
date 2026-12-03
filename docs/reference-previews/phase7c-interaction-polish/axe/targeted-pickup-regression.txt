@@ -1,0 +1,3 @@
+MINIGAME LIVE PASS starter fuel pickup
+GRIP CONTACT PASS axe pickup handle: gap 0.000 m, sleeve 0.245 m, viewport (0.50, 0.50, 0.56)
+MINIGAME LIVE PASS axe pickup motion

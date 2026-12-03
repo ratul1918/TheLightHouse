@@ -1,0 +1,62 @@
+PHASE7 INPUT PASS studio completes naturally
+PHASE7 BEAT A1-B01 t=4.5s
+PHASE7 INPUT PASS normal New Game begins Act 1
+PHASE7 INPUT PASS ferry begins
+PHASE7 BEAT A1-B02 t=22.7s
+PHASE7 OBJECTIVE Reach the tower
+PHASE7 INPUT PASS dawn arrival hands off normal movement
+PHASE7 WALK Tower Door from (-3.20, 0.23, -33.50) toward (0.00, 0.27, -8.80)
+PHASE7 BEAT A1-B03 t=29.3s
+PHASE7 OBJECTIVE Inspect the meal
+PHASE7 USED Tower Door at (0.05, 0.28, -8.69)
+PHASE7 INPUT PASS entrance commits the authored beat
+PHASE7 WALK Keeper House Front Door from (0.05, 0.28, -8.69) toward (-6.96, 0.24, -10.20)
+PHASE7 USED Keeper House Front Door at (-7.05, 0.23, -10.22)
+PHASE7 INPUT PASS cottage entrance opens
+PHASE7 WALK Hot Meal from (-7.05, 0.23, -10.22) toward (-8.13, 0.23, -8.00)
+PHASE7 BEAT A1-B04 t=33.2s
+PHASE7 OBJECTIVE Operate the radio
+PHASE7 USED Hot Meal at (-8.13, 0.23, -7.88)
+PHASE7 INPUT PASS hot meal inspected
+PHASE7 BEAT A1-B05 t=33.6s
+PHASE7 OBJECTIVE Light the lamp
+PHASE7 USED Radio at (-8.13, 0.23, -7.88)
+PHASE7 INPUT PASS Marta opens the lamp objective
+PHASE7 WALK Keeper Room Tower Gate from (-8.13, 0.23, -7.88) toward (-6.45, 0.16, -4.59)
+PHASE7 USED Keeper Room Tower Gate at (-6.43, 0.23, -4.52)
+PHASE7 INPUT PASS keeper tower gate opens
+PHASE7 WALK Fuse box latch from (-6.43, 0.23, -4.52) toward (0.94, 26.52, -1.49)
+PHASE7 OPENED PATH DOOR lantern-balcony-door
+PHASE7 USED Fuse box latch at (0.94, 26.58, -1.38)
+PHASE7 WALK Spare cartridge holder from (0.94, 26.58, -1.38) toward (0.98, 26.52, -0.45)
+PHASE7 USED Spare cartridge holder at (0.98, 26.58, -0.36)
+PHASE7 USED Select fuse C at (0.98, 26.58, -0.36)
+PHASE7 USED Select fuse C at (0.98, 26.58, -0.36)
+PHASE7 USED Set switch A at (0.98, 26.58, -0.36)
+PHASE7 USED Set switch B at (0.98, 26.58, -0.36)
+PHASE7 OBJECTIVE Restore the lighthouse lamp
+PHASE7 USED Set switch C at (0.98, 26.58, -0.36)
+PHASE7 WALK Boat Shed Door Left from (0.98, 26.58, -0.36) toward (4.23, 0.16, -11.50)
+PHASE7 USED Boat Shed Door Left at (4.31, 0.23, -11.60)
+PHASE7 INPUT PASS boat shed entrance opens
+PHASE7 WALK Fuel Can from (4.31, 0.23, -11.60) toward (6.73, 0.64, -15.17)
+PHASE7 USED Fuel Can at (6.85, 0.69, -15.15)
+PHASE7 WALK Lamp from (6.85, 0.69, -15.15) toward (0.00, 26.52, -2.47)
+PHASE7 BEAT A1-B06 t=127.1s
+PHASE7 OBJECTIVE Act 1 complete — keep the lamp fed
+PHASE7 USED Lamp at (0.01, 26.58, -2.38)
+PHASE7 INPUT PASS first light commits
+PHASE7 OBJECTIVE Keep the lamp fed
+PHASE7 INPUT PASS transition to Act 2
+PHASE7 ACT2 ENTRY at (0.00, 26.58, -2.60) fuel=65.0
+PHASE7 BEAT A2-B01 t=201.8s
+PHASE7 OBJECTIVE Find more fuel in the storeroom
+PHASE7 INPUT PASS night fuel naturally reaches the reserve threshold
+PHASE7 WALK Locked Cellar Door from (0.00, 26.58, -2.60) toward (-6.57, 0.16, -5.83)
+PHASE7 OPENED PATH DOOR lantern-balcony-door
+PHASE7 OPENED PATH DOOR keeper-tower-gate
+PHASE7 USED Locked Cellar Door at (-6.57, 0.23, -5.95)
+PHASE7 INPUT PASS cellar door opens
+PHASE7 OPENED PATH DOOR Keeper House Front Door
+InvalidOperationException: player enters the shanty trigger
+PHASE7 CONTINUOUS SUMMARY 260.3s, acts=Act2, deaths=0, beats=A1-B01,A1-B02,A1-B03,A1-B04,A1-B05,A1-B06,A2-B01

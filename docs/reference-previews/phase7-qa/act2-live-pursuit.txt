@@ -1,0 +1,25 @@
+PHASE7 INPUT PASS studio completes naturally
+PHASE7 OBJECTIVE Inspect the wet footprints
+PHASE7 INPUT PASS normal Continue restores the Act 2 checkpoint
+PHASE7 ACT2 ENTRY at (0.00, 26.58, -2.60) fuel=14.4
+PHASE7 INPUT PASS night fuel naturally reaches the reserve threshold
+PHASE7 INPUT PASS cellar door opens
+PHASE7 CELLAR ARRIVAL at (-8.00, -4.27, 2.09) trigger=Center: (-8.00, -1.80, 2.00), Extents: (2.00, 1.50, 2.00)
+PHASE7 INPUT PASS player enters the shanty trigger
+PHASE7 WALK Wet footprints (Act 2) from (-8.00, -4.27, 2.09) toward (-8.12, -4.32, 3.40)
+PHASE7 BEAT A2-B03 t=32.2s
+PHASE7 OBJECTIVE Keep quiet. Find somewhere to hide.
+PHASE7 USED Wet footprints (Act 2) at (-8.13, -4.27, 3.54)
+PHASE7 INPUT PASS final footprint activates Crane
+PHASE7 OPENED PATH DOOR keeper-house-front-door-right
+PHASE7 CRANE APPROACH actor (4.55, 0.16, 0.28), player (-5.62, 0.23, -10.95)
+PHASE7 OPENED PATH DOOR tower-front-door
+PHASE7 BEAT A2-B04 t=43.3s
+PHASE7 OBJECTIVE Stay quiet; watch the shallows through the windows
+PHASE7 BEAT A2-B05 t=43.3s
+PHASE7 OBJECTIVE Keep the light alive
+PHASE7 INPUT PASS player noise starts the stalker encounter
+PHASE7 BEAT A2-B06 t=52.5s
+PHASE7 OBJECTIVE Do not open the front door
+InvalidOperationException: walk stalled approaching (1.44, 0.16, -2.16), player (1.63, 0.23, -1.43)
+PHASE7 CONTINUOUS SUMMARY 52.9s, acts=Act2, deaths=1, beats=A2-B03,A2-B04,A2-B05,A2-B06

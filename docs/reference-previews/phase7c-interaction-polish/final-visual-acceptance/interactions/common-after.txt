@@ -1,0 +1,5 @@
+MINIGAME LIVE PASS visual common interactions door
+MINIGAME LIVE PASS visual common interactions beacon
+VISUAL HIDING recovery lantern-cabinet occupied=False
+MINIGAME LIVE PASS visual common interactions hiding
+MINIGAME FIXTURE FINISHED 0 failure(s)

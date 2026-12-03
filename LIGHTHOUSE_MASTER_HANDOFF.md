@@ -2,9 +2,37 @@
 
 > **Continuation prompt**
 >
-> You are continuing The LightHouse for Team_depressed. Read AGENTS.md and LIGHTHOUSE_MASTER_HANDOFF.md first. Inspect Git status and the checked-out code, scene-builder bindings and asset sources. Preserve the existing team changes, story contracts, save compatibility and Java backend. Continue the highest-priority unfinished task in this handoff after verifying it is still open. Read LIGHTHOUSE_CAMPAIGN_POLISH_REPORT_V2.md for the latest campaign runs, fixed blockers and remaining contact work. Continue from the existing project.
+> You are continuing The LightHouse for Team_depressed. Read AGENTS.md and LIGHTHOUSE_MASTER_HANDOFF.md first. Inspect Git status and the checked-out code, scene-builder bindings and asset sources. Preserve the existing team changes, story contracts, save compatibility and Java backend. Continue the highest-priority unfinished task in this handoff after verifying it is still open. Read LIGHTHOUSE_PHASE7C_INTERACTION_ANIMATION_POLISH_REPORT.md for the latest interaction, animation and verification results. Continue from the existing project.
 
-Updated **2026-12-03** (Asia/Dhaka) for **`main`**. This handoff covers final UI and cinematic polish, authenticated Spring Boot and PostgreSQL integration, and the task-progress and floor-rendering fixes. Separate Unity regression checks passed for all 34 canonical beats. Continuous player travel and target-device performance remain open. [Campaign polish V2](LIGHTHOUSE_CAMPAIGN_POLISH_REPORT_V2.md)
+Updated **2026-12-03** (Asia/Dhaka) for **`main`**. This handoff covers final UI and cinematic polish, authenticated Spring Boot and PostgreSQL integration, and the task-progress and floor-rendering fixes. Separate Unity regression checks passed for all 34 canonical beats. Phase 7B verified continuous player travel. The Phase 7C report tracks the remaining visual acceptance and the handoff retains the target-device performance work. [Campaign polish V2](LIGHTHOUSE_CAMPAIGN_POLISH_REPORT_V2.md)
+
+## Final human visual and audio review
+
+The local gallery collects rendered evidence, Unity listener excerpts, measurements and reviewer decisions. It includes the interim family image, an offline review export and a disposable checkpoint workflow. The fresh Unity normal-input run finished in 802.8 seconds with zero deaths or retries and reached Main Menu. All nine release groups, 44 atmosphere assertions, 47 cinematic/UI assertions and 13 physical scenarios passed in the review pass. Final visual and audio decisions remain open for a designated reviewer. [Final human acceptance report](LIGHTHOUSE_FINAL_HUMAN_VISUAL_AUDIO_ACCEPTANCE_REPORT.md) · [Local gallery](docs/reference-previews/final-human-acceptance/index.html) · [Approval checklist](docs/qa/HUMAN_VISUAL_AUDIO_ACCEPTANCE.md)
+
+## Phase 7C interaction and animation polish
+
+The axe pickup now transfers the world prop into Daniel’s left-hand return motion at the existing inventory commitment. Cancelled grabs leave the axe in place, and the previous torch state resumes after recovery. In-world controls pocket incompatible presentation while the existing equipment owner retains the equipped item. The Act 5 shoreline now waits for the dawn doorway handoff, uses the dock surface for the kneel and masks Crane’s submerged geometry locally. The connected pursuit passed again after the interaction changes, with zero deaths, zero retries and 15.15 metres of separation. [Phase 7C report](LIGHTHOUSE_PHASE7C_INTERACTION_ANIMATION_POLISH_REPORT.md) · [Physical interaction matrix](docs/qa/PHYSICAL_INTERACTION_MATRIX.md)
+
+A fresh offline campaign completed in 892.4 seconds without deaths or retries. A separate normal dawn Continue verified the final dock-entry polish through the ledger and Main Menu. The clean physical suite passed all 13 scenarios, and desktop release validation passed all nine groups.
+
+The final visual pass reduced nearby foot sliding on both Crane rigs and corrected knee penetration on the dock. An ordinary dawn Continue reached Main Menu in 64.2 seconds with zero deaths or retries. The focused retest passed 77 Crane assertions, 46 raw defense assertions and 13 physical scenarios in each matched capture run. Scoped motion evidence covers both Crane forms, the Boatman, the Drowned, prop interactions and the live farewell. Full coat and skin judgement, Boatman sole and control contact, obscured fine hand detail and part of the farewell waterline view remain open. [Final visual evidence](docs/reference-previews/phase7c-interaction-polish/final-visual-acceptance/README.md) · [Phase 7C report](LIGHTHOUSE_PHASE7C_INTERACTION_ANIMATION_POLISH_REPORT.md#final-visual-acceptance-pass)
+
+The follow-up adjusted only the supernatural rig’s rear-coat weights, fitted Crane’s palm to the farewell pose and moved the descent west around the dock rail. Two normal dawn Continue runs reached Main Menu in 66.4 and 64.0 seconds with both ending beats, zero deaths and zero retries. All 77 Crane encounter assertions passed after the changes. Fine fingertip and full hem clearance remain subject to direct visual review. [Coat, hand and waterline evidence](docs/reference-previews/phase7c-interaction-polish/contact-and-waterline/README.md)
+
+The developer’s December 3 image is the temporary family photograph in the physical frame, Act 4 inspection and evidence journal. The committed A4-B05 checkpoint restores the journal entry. Daniel’s approved likeness is still required for the final photograph. [Character provenance](docs/qa/CHARACTER_IMAGE_PROVENANCE.md)
+
+## Phase 7B gameplay QA
+
+A clean offline New Game completed all five acts, final ledger, credits and return to Main Menu at 789.4 seconds, with zero deaths and zero retries. It committed 32 beats. The canonical regression retained all 34. Both Crane forms accepted actual light, heavy, shove and guard input during separate pursuit checks. [Complete fresh trace](docs/reference-previews/phase7b-closure/complete-fresh-campaign-input.txt) · [Combat trace](docs/reference-previews/phase7b-closure/raw-axe-input.txt)
+
+LH7-004 is closed. The act builders and five checked-in scenes disable inappropriate autoplay on 43 triggered sources. Full regeneration produced zero audited candidates. Rendered audio checks verified the ferry, generator and tape listener output and the existing routing. The fresh keyboard and mouse run completed all of Act 2, held the generator locker through the knock and committed A2-B07 at 293.0 seconds. It reached Act 3 and ended with one real catch on the generator approach at 322.1 seconds. A later fresh run completed A3-B09 and reached A4-B02 with zero deaths and retries. It ended at the Act 4 cellar-door approach. Separate Continue runs verified the cellar, photograph, diary, 75 healthy-beacon seconds, authorized sunrise, farewell, final ledger and credits return. Crane's hostile catch now checks the equipped frontal axe guard. The Act 3 climb also requires physical contact. A before-and-after Continue traced the remote catch from a lower landing, then a successful climb to an in-range catch on the lantern deck. The grounded kneel framing was corrected and verified through one normal dawn Continue to Main Menu. [Phase 7B report](LIGHTHOUSE_PHASE7B_QA_CLOSURE_REPORT.md) · [Phase 7B evidence](docs/reference-previews/phase7b-closure/) · [Manual playtest](docs/qa/MANUAL_PLAYTEST_CHECKLIST.md)
+
+## Phase 7 gameplay QA
+
+A fresh offline keyboard and mouse run completed Act 1 and entered Act 2 in 133.1 seconds with no deaths or retries. An extended run reached the natural Act 2 low-fuel milestone. A separate normal Continue confirmed the cellar route, shanty, footprints and reserve can through input. Later staged fixtures reached credits. Phase 7B subsequently completed the uninterrupted New Game to credits run. [Phase 7 report](LIGHTHOUSE_PHASE7_COMPLETE_GAMEPLAY_QA_REPORT.md) · [Campaign test matrix](docs/qa/FULL_CAMPAIGN_TEST_MATRIX.md)
+
+On regenerated scenes, a real Spring Boot shutdown during Act 4 tape playback left the recorder and ledger usable. The A4-B03 checkpoint and five unique pages persisted locally. Restart reconciled the exact checkpoint revision and preserved one run. Phase 7 also fixed concealed tape noise, rebound interaction hints and long subtitle layout. All nine Unity release checks and all ten Maven tests on each database passed. [Bug tracker](docs/qa/BUG_TRACKER.md) · [Outage evidence](docs/reference-previews/phase7-qa/act4-outage.txt)
 
 The approved Crane transformation is enabled in the campaign at A3-B04. The activation report tracks checkpoint behavior, visual captures and encounter acceptance. [Campaign activation report](LIGHTHOUSE_SUPERNATURAL_CAMPAIGN_ACTIVATION_REPORT.md)
 
@@ -16,6 +44,9 @@ The native studio card is shown once per session. The dawn arrival frames the sa
 
 ## Contents
 
+- [Phase 7C interaction and animation polish](#phase-7c-interaction-and-animation-polish)
+- [Phase 7B gameplay QA](#phase-7b-gameplay-qa)
+- [Phase 7 gameplay QA](#phase-7-gameplay-qa)
 - [Project and academic deliverables](#project-and-academic-deliverables)
 - [Story and canonical campaign](#story-and-canonical-campaign)
 - [Dynamic campaign environment](#dynamic-campaign-environment)
@@ -602,4 +633,4 @@ Phase B includes the production prop meshes, moving parts, shared textures, pref
 
 ## Next implementation task
 
-**Verify the five-act route in versioned Windows DX11 and native macOS Metal standalone builds.** Use the December 2 Play Mode trace as the gameplay baseline. Record target-device frame pacing during the storm and finale, and capture authenticated save and reconnect evidence on the same revision. Use the approved A3-B04 activation and checkpoint behavior as the Crane baseline. [Campaign activation report](LIGHTHOUSE_SUPERNATURAL_CAMPAIGN_ACTIVATION_REPORT.md) [Campaign polish V2](LIGHTHOUSE_CAMPAIGN_POLISH_REPORT_V2.md)
+**Complete the uninterrupted five-act input run and active-pursuit defensive combat.** Record traversal, timings, deaths, Retry and offline save recovery through credits, using the finished Act 1 and Act 4 outage evidence as regression baselines. Carry the verified route to Windows DX11 and native macOS Metal during the dedicated desktop phase. Preserve the A3-B04 transformation and the existing Act 3 and Act 5 survival durations. [Manual checklist](docs/qa/MANUAL_PLAYTEST_CHECKLIST.md) · [Phase 7 report](LIGHTHOUSE_PHASE7_COMPLETE_GAMEPLAY_QA_REPORT.md)

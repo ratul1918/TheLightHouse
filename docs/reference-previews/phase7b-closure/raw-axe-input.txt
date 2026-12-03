@@ -1,0 +1,75 @@
+Before held-button tracking
+PHASE7B RAW STATE before light state=Patrol caught=False crane=(-0.56, 0.19, -10.28) player=(-0.35, 0.59, -12.91)
+PHASE7B BUTTON frame=0 current=5 test=5 pressed=True down=True active=True blocked=False caught=False distance=2.67 attacking=False
+PHASE7B BUTTON frame=1 current=5 test=5 pressed=True down=False active=True blocked=False caught=False distance=2.66 attacking=False
+PHASE7B BUTTON frame=2 current=5 test=5 pressed=True down=False active=True blocked=False caught=False distance=2.66 attacking=False
+PHASE7B BUTTON frame=3 current=5 test=5 pressed=True down=False active=True blocked=False caught=False distance=2.67 attacking=False
+PHASE7B BUTTON frame=4 current=5 test=5 pressed=True down=False active=True blocked=False caught=False distance=2.68 attacking=False
+InvalidOperationException: raw light press arms the input
+
+After held-button tracking
+PHASE7B RAW STATE before light state=Patrol caught=False crane=(-0.55, 0.19, -10.34) player=(-0.35, 0.60, -12.98)
+PHASE7B BUTTON frame=0 current=5 test=5 pressed=True down=True active=True blocked=False caught=False distance=2.68 attacking=False
+PHASE7B GUARD PASS raw light press arms the input
+InvalidOperationException: raw light connects with stamina/durability in Hunt type=False, distance=4.59 stamina=100.0->100.0 durability=50->50
+
+Driven patrol-to-Hunt approach on the actual courtyard surface
+PHASE7B RAW STATE before light tracked=True state=Hunt caught=False crane=(-2.24, 0.18, -10.34) player=(-3.28, 0.23, -10.87)
+PHASE7B GUARD PASS raw light press arms the input
+InvalidOperationException: raw light connects with stamina/durability type=False, attack=True, distance=0.80 stamina=100.0->70.1 durability=50->50
+
+Distance-timed input against active Hunt
+PHASE7B RAW STATE before light tracked=True state=Hunt caught=False crane=(-2.47, 0.17, -10.57) player=(-3.92, 0.23, -11.15)
+PHASE7B GUARD PASS raw light press arms the input
+PHASE7B GUARD PASS raw light connects with stamina/durability type=False, attack=True, distance=1.09 stamina=100.0->72.3 durability=50->49
+PHASE7B GUARD PASS Crane recovers from light
+PHASE7B RAW STATE before heavy tracked=True state=Hunt caught=False crane=(-3.08, 0.16, -10.93) player=(-6.36, 0.23, -11.59)
+InvalidOperationException: raw heavy connects with stamina/durability type=False, attack=True, distance=3.55 stamina=100.0->61.2 durability=49->49
+
+Heavy contact and shove timing retest
+PHASE7B GUARD PASS raw heavy press arms the input
+PHASE7B RAW STATE before heavy tracked=True state=Hunt caught=False crane=(-2.08, 0.18, -10.18) player=(-5.76, 0.23, -11.35)
+PHASE7B GUARD PASS raw heavy connects with stamina/durability type=False, attack=True, distance=1.26 stamina=100.0->65.0 durability=50->49
+PHASE7B GUARD PASS Crane recovers from heavy
+PHASE7B RAW STATE before shove tracked=True state=Hunt caught=False crane=(-3.01, 0.16, -11.60) player=(-4.09, 0.23, -11.64)
+InvalidOperationException: raw shove connects with stamina/durability type=False, attack=False, distance=0.78 stamina=100.0->87.5 durability=49->49
+
+Supernatural form pursuit
+PHASE7B GUARD PASS Crane recovers from the guard stagger
+PHASE7B RAW STATE before light tracked=True state=Hunt caught=False crane=(-2.43, 0.17, -10.53) player=(-3.81, 0.23, -11.11)
+PHASE7B GUARD PASS raw light press arms the input
+PHASE7B GUARD PASS raw light connects with stamina/durability type=True, attack=True, distance=1.03 stamina=100.0->72.0 durability=50->49
+PHASE7B GUARD PASS Crane recovers from light
+PHASE7B GUARD PASS raw heavy press arms the input
+PHASE7B RAW STATE before heavy tracked=True state=Hunt caught=False crane=(-3.04, 0.16, -11.31) player=(-5.73, 0.23, -11.61)
+PHASE7B GUARD PASS raw heavy connects with stamina/durability type=True, attack=True, distance=1.45 stamina=100.0->58.5 durability=49->48
+PHASE7B GUARD PASS Crane recovers from heavy
+PHASE7B RAW STATE before shove tracked=True state=Hunt caught=False crane=(-3.12, 0.16, -10.64) player=(-4.15, 0.23, -11.22)
+InvalidOperationException: raw shove connects with stamina/durability type=True, attack=False, distance=0.79 stamina=100.0->87.5 durability=48->48
+PHASE7B RAW STATE before shove tracked=True state=Hunt caught=False crane=(-2.47, 0.17, -10.57) player=(-3.92, 0.23, -11.15)
+PHASE7B RAW SHOVE key=True current=4 test=4 binding=G
+PHASE7B GUARD PASS raw shove connects with stamina/durability type=False, attack=True, distance=1.18 stamina=100.0->67.1 durability=50->49
+PHASE7B GUARD PASS Crane recovers from shove
+PHASE7B RAW STATE before shove tracked=True state=Hunt caught=False crane=(-2.43, 0.17, -10.53) player=(-3.81, 0.23, -11.11)
+PHASE7B RAW SHOVE key=True current=4 test=4 binding=G
+PHASE7B GUARD PASS raw shove connects with stamina/durability type=True, attack=True, distance=1.12 stamina=100.0->66.7 durability=50->49
+PHASE7B GUARD PASS Crane recovers from shove
+PHASE7B GUARD FIXTURE PASSED
+
+Escape window after genuine shove contact
+PHASE7B RAW STATE before shove tracked=True state=Hunt caught=False crane=(-2.43, 0.17, -10.53) player=(-3.81, 0.23, -11.11)
+PHASE7B GUARD PASS raw shove connects with stamina/durability type=False, attack=True, distance=1.12 stamina=100.0->66.7 durability=50->49
+PHASE7B GUARD PASS ordinary movement escapes to a safe separation after the defensive hit
+PHASE7B GUARD PASS Daniel remains alive and separated after the defensive hit, supernatural=False
+PHASE7B RAW STATE before shove tracked=True state=Hunt caught=False crane=(-2.43, 0.17, -10.53) player=(-3.81, 0.23, -11.11)
+PHASE7B GUARD PASS raw shove connects with stamina/durability type=True, attack=True, distance=1.12 stamina=100.0->66.7 durability=50->49
+PHASE7B GUARD PASS ordinary movement escapes to a safe separation after the defensive hit
+PHASE7B GUARD PASS Daniel remains alive and separated after the defensive hit, supernatural=True
+PHASE7B GUARD FIXTURE PASSED
+
+Solid cover with actual light input after a live Hunt begins
+PHASE7B RAW STATE before light tracked=True state=Hunt caught=False crane=(-2.43, 0.17, -10.53) player=(-3.81, 0.23, -11.11)
+PHASE7B GUARD PASS solid cover intercepts real light attack during pursuit, supernatural=False, stamina=100.0->72.0, durability=50
+PHASE7B RAW STATE before light tracked=True state=Hunt caught=False crane=(-2.43, 0.17, -10.53) player=(-3.81, 0.23, -11.11)
+PHASE7B GUARD PASS solid cover intercepts real light attack during pursuit, supernatural=True, stamina=100.0->72.0, durability=50
+PHASE7B GUARD FIXTURE PASSED

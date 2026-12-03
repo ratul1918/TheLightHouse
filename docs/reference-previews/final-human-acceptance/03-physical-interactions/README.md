@@ -1,0 +1,21 @@
+# Physical interactions
+
+[Open the local gallery](../index.html#03-physical-interactions)
+
+- **Tower door** — Track the hand against the real handle, then the door swing and release. [Tower door](../../phase7c-interaction-polish/final-visual-acceptance/interactions/tower-door.mp4)
+- **Cabinet and hiding** — Review the approach, entering the cabinet, breath UI, leaving and recovered movement. [Cabinet and hiding](../../phase7c-interaction-polish/final-visual-acceptance/interactions/lantern-cabinet.mp4)
+- **Fuse box latch** — Look for thumb placement against the opening latch. [Fuse box latch](../../phase7c-interaction-polish/final-visual-acceptance/interactions/fuse-box-latch-0.mp4)
+- **Burned fuse removal** — Track the pinch and cartridge travel. [Burned fuse removal](../../phase7c-interaction-polish/final-visual-acceptance/interactions/select-fuse-c-0.mp4)
+- **Replacement fuse insertion** — Check cartridge orientation, fingertip spacing and release. [Replacement fuse insertion](../../phase7c-interaction-polish/final-visual-acceptance/interactions/select-fuse-c-2.mp4)
+- **Spare fuse pickup** — Check simple contextual pickup and return. [Spare fuse pickup](../../phase7c-interaction-polish/final-visual-acceptance/interactions/spare-cartridge-holder-0.mp4)
+- **Electrical switch** — Check the hand follows the actual lever and the task feedback belongs to the panel. [Electrical switch](../../phase7c-interaction-polish/final-visual-acceptance/interactions/set-switch-a-0.mp4)
+- **Fuel can pickup** — Check weight, handle contact and recovery. [Fuel can pickup](../../phase7c-interaction-polish/final-visual-acceptance/interactions/fuel-pickup-0.mp4)
+- **Fuel pouring** — Follow support, tilt and returning to neutral. [Fuel pouring](../../phase7c-interaction-polish/final-visual-acceptance/interactions/fuel-pour-0.mp4) · [Cap preparation](../../phase7c-interaction-polish/final-visual-acceptance/interactions/fuel-cap-0.mp4)
+- **Beacon activation** — Check switch feedback and the actual rebound prompt. [Beacon activation](../../phase7c-interaction-polish/final-visual-acceptance/interactions/beacon-switch.mp4)
+- **Combination lock** — Check the digits follow the selected wheel and cancel restores look. [Combination lock](../../phase7c-interaction-polish/final-visual-acceptance/interactions/dial-1-0.mp4)
+- **Generator restart** — Check handle reach, sound and the authored failure. [Generator restart](../../phase7c-interaction-polish/final-visual-acceptance/interactions/generator-0.mp4)
+- **Emergency dynamo** — Watch both wrists throughout travel, weather visibility and release. [Emergency dynamo](../../phase7c-interaction-polish/final-visual-acceptance/interactions/dynamo-1.mp4)
+- **Radio tuning** — Watch pinch, the tuning HUD and correct input context. [Radio tuning](../../phase7c-interaction-polish/final-visual-acceptance/interactions/radio-dial-0.mp4)
+- **Tape recorder** — Watch transport control motion, caption timing and release. [Tape recorder](../../phase7c-interaction-polish/final-visual-acceptance/interactions/play-control-0.mp4) · [Stop](../../phase7c-interaction-polish/final-visual-acceptance/interactions/stop-control-0.mp4)
+- **Physical key and lock** — Watch key insertion, wrist rotation and return. [Physical key and lock](../../phase7c-interaction-polish/final-visual-acceptance/interactions/key-turn-0.mp4) · [Key pickup](../../phase7c-interaction-polish/final-visual-acceptance/interactions/key-0.mp4)
+- **Loose page** — Check that the page uses the simple reading flow and normal return to movement. [Loose page](../../phase7c-interaction-polish/final-visual-acceptance/interactions/page-0.mp4)

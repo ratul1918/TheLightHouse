@@ -1,0 +1,38 @@
+DEFENSIVE INPUT PASS using form normal
+DEFENSIVE INPUT PASS player is ready
+DEFENSIVE INPUT PASS Act 3 keeps the collected axe
+DEFENSIVE INPUT PASS 2 equips the carried axe
+DEFENSIVE INPUT PASS stage the same Crane actor in the courtyard
+DEFENSIVE INPUT PASS the equipped axe accepts input at the test stance
+DEFENSIVE INPUT PASS right mouse raises the block
+DEFENSIVE INPUT PASS the existing block absorbs a hit and spends stamina
+DEFENSIVE INPUT PASS releasing right mouse drops the block
+DEFENSIVE INPUT PASS solid cover intercepts the swing
+DEFENSIVE INPUT PASS the existing swing reaches the target and cues LightHit (durability=50->49, stamina=70.0->55.0, state=Retreat, cue=True)
+DEFENSIVE INPUT PASS Crane recovers and remains alive
+DEFENSIVE INPUT PASS the existing swing reaches the target and cues HeavyHit (durability=49->48, stamina=55.0->20.0, state=Retreat, cue=True)
+DEFENSIVE INPUT PASS Crane recovers and remains alive
+DEFENSIVE INPUT PASS the existing swing reaches the target and cues HeavyHit (durability=48->47, stamina=20.0->0.0, state=Retreat, cue=True)
+DEFENSIVE INPUT PASS Crane recovers and remains alive
+DEFENSIVE INPUT PASS 2 holsters the carried axe after fighting
+DEFENSIVE INPUT PASS using form supernatural
+DEFENSIVE INPUT PASS player is ready
+DEFENSIVE INPUT PASS Act 3 keeps the collected axe
+DEFENSIVE INPUT PASS 2 equips the carried axe
+DEFENSIVE INPUT PASS stage the same Crane actor in the courtyard
+DEFENSIVE INPUT PASS the equipped axe accepts input at the test stance
+DEFENSIVE INPUT PASS right mouse raises the block
+DEFENSIVE INPUT PASS the existing block absorbs a hit and spends stamina
+DEFENSIVE INPUT PASS releasing right mouse drops the block
+DEFENSIVE INPUT PASS solid cover intercepts the swing
+DEFENSIVE INPUT PASS the existing swing reaches the target and cues LightHit (durability=50->49, stamina=70.0->55.0, state=Retreat, cue=True)
+DEFENSIVE INPUT PASS Crane recovers and remains alive
+DEFENSIVE INPUT PASS the existing swing reaches the target and cues HeavyHit (durability=49->48, stamina=55.0->20.0, state=Retreat, cue=True)
+DEFENSIVE INPUT PASS Crane recovers and remains alive
+DEFENSIVE INPUT PASS the existing swing reaches the target and cues HeavyHit (durability=48->47, stamina=20.0->0.0, state=Retreat, cue=True)
+DEFENSIVE INPUT PASS Crane recovers and remains alive
+DEFENSIVE INPUT PASS 2 holsters the carried axe after fighting
+DEFENSIVE INPUT FIXTURE PASSED
+The staged hit checks use the existing attack coroutines. Separate raw-input probe excerpts follow.
+DEFENSIVE INPUT PASS right mouse raises the block
+InvalidOperationException: the existing swing reaches the target and cues LightHit (durability=50->50, stamina=85.0->85.0, state=Patrol, cue=False)

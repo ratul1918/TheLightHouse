@@ -1,0 +1,15 @@
+Sealed recorder before correction
+InvalidOperationException: sealed recorder emits no gameplay noise (observed 1)
+MINIGAME FIXTURE FINISHED 1 failure(s)
+Sealed recorder after correction
+MINIGAME LIVE PASS sealed recorder
+MINIGAME FIXTURE FINISHED 0 failure(s)
+Rebound switch before correction
+InvalidOperationException: beacon shows only the rebound key (displayed [Hold G] Press [E] to Throw Power Switch)
+MINIGAME FIXTURE FINISHED 1 failure(s)
+Rebound switch after correction
+MINIGAME LIVE PASS rebound beacon
+MINIGAME FIXTURE FINISHED 0 failure(s)
+Subtitle geometry on regenerated scenes during the actual outage
+BACKEND QA PASS Marta's authored subtitle remains visible during the outage
+BACKEND QA PASS long tape subtitle wraps before the right-hand HUD

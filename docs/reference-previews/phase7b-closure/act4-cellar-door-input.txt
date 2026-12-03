@@ -1,0 +1,310 @@
+PHASE7 INPUT PASS studio completes naturally
+PHASE7B INPUT CLICK CONTINUE sim=1.73
+PHASE7 INPUT PASS Continue restores the investigation or finale
+PHASE7 INPUT PASS Act 4 hands off normal input
+PHASE7 WALK Marguerite page — keeper's room from (0.00, 26.58, -2.60) toward (-12.49, 0.16, -5.30)
+PHASE7B INPUT KEYS W sim=2.75
+PHASE7B INPUT KEYS release sim=3.78
+PHASE7B INPUT TAP E hold=0.12 sim=3.82
+PHASE7B PATH DOOR id=lantern-balcony-door open=True angle=-33.64 blocker= sim=4.10s player=(0.08, 26.58, -2.90) sprint=False crouch=False crane=(-7.00, 0.13, 7.00) ai=Idle remaining=0.00
+PHASE7B INPUT KEYS W sim=4.52
+PHASE7B INPUT KEYS release sim=4.73
+PHASE7B INPUT KEYS W sim=4.73
+PHASE7B INPUT KEYS release sim=4.85
+PHASE7B INPUT KEYS W sim=4.85
+PHASE7B INPUT KEYS release sim=4.97
+PHASE7B INPUT KEYS W sim=4.97
+PHASE7B INPUT KEYS release sim=5.42
+PHASE7B INPUT KEYS W sim=5.42
+PHASE7B INPUT KEYS release sim=5.75
+PHASE7B INPUT KEYS W sim=5.75
+PHASE7B INPUT KEYS release sim=6.13
+PHASE7B INPUT KEYS W sim=6.13
+PHASE7B INPUT KEYS release sim=6.50
+PHASE7B INPUT KEYS W sim=6.50
+PHASE7B INPUT KEYS release sim=6.82
+PHASE7B INPUT KEYS W sim=6.82
+PHASE7B INPUT KEYS release sim=7.23
+PHASE7B INPUT KEYS W sim=7.23
+PHASE7B INPUT KEYS release sim=7.57
+PHASE7B INPUT KEYS W sim=7.57
+PHASE7B INPUT KEYS release sim=7.80
+PHASE7B INPUT KEYS W sim=7.80
+PHASE7B INPUT KEYS release sim=8.05
+PHASE7B INPUT KEYS W sim=8.05
+PHASE7B INPUT KEYS release sim=8.27
+PHASE7B INPUT KEYS W sim=8.27
+PHASE7B INPUT KEYS release sim=8.68
+PHASE7B INPUT KEYS W sim=8.68
+PHASE7B INPUT KEYS release sim=9.02
+PHASE7B INPUT KEYS W sim=9.02
+PHASE7B INPUT KEYS release sim=9.25
+PHASE7B INPUT KEYS W sim=9.25
+PHASE7B INPUT KEYS release sim=9.50
+PHASE7B INPUT KEYS W sim=9.50
+PHASE7B INPUT KEYS release sim=9.83
+PHASE7B INPUT KEYS W sim=9.83
+PHASE7B INPUT KEYS release sim=10.25
+PHASE7B INPUT KEYS W sim=10.25
+PHASE7B INPUT KEYS release sim=10.47
+PHASE7B INPUT KEYS W sim=10.47
+PHASE7B INPUT KEYS release sim=10.70
+PHASE7B INPUT KEYS W sim=10.70
+PHASE7B INPUT KEYS release sim=10.95
+PHASE7B INPUT KEYS W sim=10.95
+PHASE7B INPUT KEYS release sim=11.28
+PHASE7B INPUT KEYS W sim=11.28
+PHASE7B INPUT KEYS release sim=11.70
+PHASE7B INPUT KEYS W sim=11.70
+PHASE7B INPUT KEYS release sim=11.92
+PHASE7B INPUT KEYS W sim=11.92
+PHASE7B INPUT KEYS release sim=12.15
+PHASE7B INPUT KEYS W sim=12.15
+PHASE7B INPUT KEYS release sim=12.40
+PHASE7B INPUT KEYS W sim=12.40
+PHASE7B INPUT KEYS release sim=12.62
+PHASE7B INPUT KEYS W sim=12.62
+PHASE7B INPUT KEYS release sim=13.03
+PHASE7B INPUT KEYS W sim=13.03
+PHASE7B INPUT KEYS release sim=13.37
+PHASE7B INPUT KEYS W sim=13.37
+PHASE7B INPUT KEYS release sim=13.60
+PHASE7B INPUT KEYS W sim=13.60
+PHASE7B INPUT KEYS release sim=13.85
+PHASE7B INPUT KEYS W sim=13.85
+PHASE7B INPUT KEYS release sim=14.07
+PHASE7B INPUT KEYS W sim=14.07
+PHASE7B INPUT KEYS release sim=14.49
+PHASE7B INPUT KEYS W sim=14.49
+PHASE7B INPUT KEYS release sim=14.83
+PHASE7B INPUT KEYS W sim=14.83
+PHASE7B INPUT KEYS release sim=15.06
+PHASE7B INPUT KEYS W sim=15.06
+PHASE7B INPUT KEYS release sim=15.29
+PHASE7B INPUT KEYS W sim=15.29
+PHASE7B INPUT KEYS release sim=15.63
+PHASE7B INPUT KEYS W sim=15.63
+PHASE7B INPUT KEYS release sim=16.06
+PHASE7B INPUT KEYS W sim=16.06
+PHASE7B INPUT KEYS release sim=16.28
+PHASE7B INPUT KEYS W sim=16.28
+PHASE7B INPUT KEYS release sim=16.51
+PHASE7B INPUT KEYS W sim=16.51
+PHASE7B INPUT KEYS release sim=16.74
+PHASE7B INPUT KEYS W sim=16.74
+PHASE7B INPUT KEYS release sim=17.08
+PHASE7B INPUT KEYS W sim=17.08
+PHASE7B INPUT KEYS release sim=17.51
+PHASE7B INPUT KEYS W sim=17.51
+PHASE7B INPUT KEYS release sim=17.73
+PHASE7B INPUT KEYS W sim=17.73
+PHASE7B INPUT KEYS release sim=17.96
+PHASE7B INPUT KEYS W sim=17.96
+PHASE7B INPUT KEYS release sim=18.19
+PHASE7B INPUT KEYS W sim=18.19
+PHASE7B INPUT KEYS release sim=18.41
+PHASE7B INPUT KEYS W sim=18.41
+PHASE7B INPUT KEYS release sim=18.84
+PHASE7B INPUT KEYS W sim=18.84
+PHASE7B INPUT KEYS release sim=19.18
+PHASE7B INPUT KEYS W sim=19.18
+PHASE7B INPUT KEYS release sim=19.41
+PHASE7B INPUT KEYS W sim=19.41
+PHASE7B INPUT KEYS release sim=19.68
+PHASE7B INPUT KEYS W sim=19.68
+PHASE7B INPUT KEYS release sim=20.07
+PHASE7B INPUT KEYS W sim=20.07
+PHASE7B INPUT KEYS release sim=20.27
+PHASE7B INPUT KEYS W sim=20.27
+PHASE7B INPUT KEYS release sim=20.50
+PHASE7B INPUT KEYS W sim=20.50
+PHASE7B INPUT KEYS release sim=20.84
+PHASE7B INPUT KEYS W sim=20.84
+PHASE7B INPUT KEYS release sim=21.15
+PHASE7B INPUT KEYS W sim=21.15
+PHASE7B INPUT KEYS release sim=21.44
+PHASE7B INPUT KEYS W sim=21.44
+PHASE7B INPUT KEYS release sim=21.69
+PHASE7B INPUT KEYS W sim=21.69
+PHASE7B INPUT KEYS release sim=21.99
+PHASE7B INPUT KEYS W sim=21.99
+PHASE7B INPUT KEYS release sim=22.29
+PHASE7B INPUT KEYS W sim=22.29
+PHASE7B INPUT KEYS release sim=22.50
+PHASE7B INPUT KEYS W sim=22.50
+PHASE7B INPUT KEYS release sim=22.82
+PHASE7B INPUT KEYS W sim=22.82
+PHASE7B INPUT KEYS release sim=23.35
+PHASE7B INPUT KEYS W sim=23.35
+PHASE7B INPUT KEYS release sim=23.45
+PHASE7B INPUT KEYS W sim=23.45
+PHASE7B INPUT KEYS release sim=24.05
+PHASE7B INPUT KEYS W sim=24.05
+PHASE7B INPUT KEYS release sim=24.44
+PHASE7B INPUT KEYS W sim=24.44
+PHASE7B INPUT KEYS release sim=24.87
+PHASE7B INPUT KEYS W sim=24.87
+PHASE7B INPUT KEYS release sim=25.22
+PHASE7B INPUT KEYS W sim=25.22
+PHASE7B INPUT KEYS release sim=25.52
+PHASE7B INPUT KEYS W sim=25.52
+PHASE7B INPUT KEYS release sim=25.82
+PHASE7B INPUT KEYS W sim=25.82
+PHASE7B INPUT KEYS release sim=26.07
+PHASE7B INPUT KEYS W sim=26.07
+PHASE7B INPUT KEYS release sim=26.37
+PHASE7B INPUT KEYS W sim=26.37
+PHASE7B INPUT KEYS release sim=26.67
+PHASE7B INPUT KEYS W sim=26.67
+PHASE7B INPUT KEYS release sim=27.09
+PHASE7B INPUT KEYS W sim=27.09
+PHASE7B INPUT KEYS release sim=27.20
+PHASE7B INPUT KEYS W sim=27.20
+PHASE7B INPUT KEYS release sim=27.44
+PHASE7B INPUT KEYS W sim=27.44
+PHASE7B INPUT KEYS release sim=27.49
+PHASE7B INPUT KEYS W sim=27.49
+PHASE7B INPUT KEYS release sim=29.12
+PHASE7B INPUT TAP E hold=0.12 sim=29.15
+PHASE7B PATH DOOR id=keeper-tower-gate open=True angle=31.67 blocker= sim=29.44s player=(-4.85, 0.23, -3.59) sprint=False crouch=False crane=(-7.00, 0.13, 7.00) ai=Idle remaining=0.00
+PHASE7B INPUT KEYS W sim=29.84
+PHASE7B INPUT KEYS release sim=30.22
+PHASE7B INPUT KEYS W sim=30.22
+PHASE7B INPUT KEYS release sim=30.34
+PHASE7B INPUT KEYS W sim=30.34
+PHASE7B INPUT KEYS release sim=30.70
+PHASE7B INPUT KEYS W sim=30.70
+PHASE7B INPUT KEYS release sim=30.84
+PHASE7B INPUT KEYS W sim=30.84
+PHASE7B INPUT KEYS release sim=31.37
+PHASE7B INPUT KEYS W sim=31.37
+PHASE7B INPUT KEYS release sim=31.94
+PHASE7B INPUT KEYS W sim=31.94
+PHASE7B INPUT KEYS release sim=32.24
+PHASE7B INPUT TAP E hold=0.14 sim=32.45
+PHASE7 BEAT A4-B01 t=34.2s
+PHASE7 OBJECTIVE Find out what happened
+PHASE7 USED Marguerite page — keeper's room at (-12.59, 0.23, -5.29)
+PHASE7 INPUT PASS real document opens marguerite-wreck
+PHASE7B INPUT TAP Escape hold=0.12 sim=33.28
+PHASE7 INPUT PASS closing the reader returns normal input
+PHASE7 WALK Leash page — storeroom from (-12.59, 0.23, -5.29) toward (-10.35, 0.16, -5.70)
+PHASE7B INPUT KEYS W sim=33.63
+PHASE7B INPUT KEYS release sim=34.00
+PHASE7B INPUT KEYS W sim=34.00
+PHASE7B INPUT KEYS release sim=34.25
+PHASE7B INPUT TAP E hold=0.14 sim=34.48
+PHASE7 BEAT A4-B02 t=36.2s
+PHASE7 OBJECTIVE Follow the signal
+PHASE7 OBJECTIVE Follow the signal
+PHASE7 USED Leash page — storeroom at (-10.26, 0.23, -5.73)
+PHASE7 INPUT PASS real document opens lighthouse-leash
+PHASE7B INPUT TAP Escape hold=0.12 sim=35.23
+PHASE7 INPUT PASS closing the reader returns normal input
+PHASE7 WALK Radio from (-10.26, 0.23, -5.73) toward (-7.90, 0.16, -6.70)
+PHASE7B INPUT KEYS W sim=35.52
+PHASE7B INPUT KEYS release sim=35.80
+PHASE7B INPUT KEYS W sim=35.80
+PHASE7B INPUT KEYS release sim=36.20
+PHASE7B INPUT TAP E hold=0.14 sim=36.42
+PHASE7 USED Radio at (-7.83, 0.23, -6.74)
+PHASE7B INPUT KEYS T sim=36.72
+PHASE7 OBJECTIVE Follow the signal into the cellar
+PHASE7 INPUT PASS ordinary radio tuning locates the cellar signal
+PHASE7B INPUT KEYS release sim=38.07
+PHASE7B INPUT KEYS W sim=38.40
+PHASE7B INPUT KEYS release sim=38.85
+PHASE7B CELLAR BEFORE OPEN door=(-8.60, 0.15, -5.00) locked=False open=False angle=0.00 sim=39.04s player=(-6.41, 0.23, -5.74) sprint=False crouch=False crane=(7.33, 0.16, -0.28) ai=Patrol remaining=5.63
+PHASE7B INPUT TAP E hold=0.14 sim=39.12
+PHASE7 USED Locked Cellar Door at (-6.41, 0.23, -5.74)
+PHASE7B CELLAR AFTER OPEN locked=False open=True angle=33.65 blocker= sim=39.42s player=(-6.41, 0.23, -5.74) sprint=False crouch=False crane=(6.99, 0.16, -0.48) ai=Patrol remaining=5.33
+PHASE7 INPUT PASS ordinary Interact opens Act 4 cellar door
+PHASE7B INPUT KEYS W sim=39.60
+PHASE7B INPUT KEYS release sim=39.90
+PHASE7B INPUT KEYS W sim=39.90
+PHASE7B INPUT KEYS release sim=40.02
+PHASE7B INPUT KEYS W sim=40.02
+PHASE7B INPUT KEYS release sim=41.82
+PHASE7 WALK hidden shelf from (-8.00, -4.27, 1.98) toward (-8.00, -4.32, 4.02)
+PHASE7B INPUT KEYS W sim=42.00
+PHASE7B INPUT KEYS release sim=42.55
+PHASE7B INPUT TAP E hold=0.14 sim=42.77
+PHASE7 OBJECTIVE Find the source of Marta's voice
+PHASE7 USED hidden shelf at (-8.00, -4.27, 4.10)
+PHASE7 INPUT PASS physical shelf reveals the playing recorder
+PHASE7 WALK STOP control from (-8.00, -4.27, 4.10) toward (-8.87, -4.32, 8.17)
+PHASE7B INPUT KEYS W sim=43.07
+PHASE7B INPUT KEYS release sim=43.82
+PHASE7B INPUT KEYS W sim=43.82
+PHASE7B INPUT KEYS release sim=44.15
+PHASE7B INPUT TAP E hold=0.14 sim=44.37
+PHASE7 BEAT A4-B03 t=47.0s
+PHASE7 OBJECTIVE Read the harbor ledger
+PHASE7 OBJECTIVE Read the harbor ledger
+PHASE7 USED STOP control at (-8.90, -4.27, 8.24)
+PHASE7 INPUT PASS STOP discovers the recorded Marta
+PHASE7B INPUT TAP E hold=0.14 sim=44.71
+PHASE7 BEAT A4-B04 t=47.6s
+PHASE7 OBJECTIVE Find the key to Crane's room
+PHASE7 OBJECTIVE Find the key to Crane's room
+PHASE7 USED Harbor board ledger at (-8.90, -4.27, 8.24)
+PHASE7B INPUT TAP Escape hold=0.12 sim=45.46
+PHASE7 INPUT PASS closing the reader returns normal input
+PHASE7 INPUT PASS reading the ledger reveals Daniel's entry
+PHASE7 WALK Crane Room Key from (-8.90, -4.27, 8.24) toward (6.22, 0.64, -13.88)
+PHASE7B INPUT KEYS W sim=45.79
+PHASE7B INPUT KEYS release sim=46.21
+PHASE7B INPUT KEYS W sim=46.21
+PHASE7B INPUT KEYS release sim=46.97
+PHASE7B INPUT KEYS W sim=46.97
+PHASE7B INPUT KEYS release sim=47.44
+PHASE7B INPUT KEYS W sim=47.44
+PHASE7B INPUT KEYS release sim=50.97
+PHASE7B INPUT TAP E hold=0.12 sim=51.01
+PHASE7B PATH DOOR id=keeper-house-front-door-right open=True angle=-27.34 blocker= sim=51.29s player=(-8.08, 0.28, -8.57) sprint=False crouch=False crane=(-3.69, 0.91, 0.11) ai=Climb remaining=Infinity
+PHASE7B INPUT KEYS W sim=51.69
+PHASE7B INPUT KEYS release sim=51.91
+PHASE7B INPUT KEYS W sim=51.91
+PHASE7B INPUT KEYS release sim=52.04
+PHASE7B INPUT KEYS W sim=52.04
+PHASE7B INPUT KEYS release sim=53.46
+PHASE7B INPUT KEYS W sim=53.46
+PHASE7B INPUT KEYS release sim=53.57
+PHASE7B INPUT KEYS W sim=53.57
+PHASE7B INPUT KEYS release sim=53.79
+PHASE7B INPUT KEYS W sim=53.81
+PHASE7B INPUT KEYS release sim=54.52
+PHASE7B INPUT KEYS W sim=54.52
+PHASE7B INPUT KEYS release sim=54.72
+PHASE7B INPUT KEYS W sim=54.72
+PHASE7B INPUT KEYS release sim=54.96
+PHASE7B INPUT KEYS W sim=54.96
+PHASE7B INPUT KEYS release sim=55.61
+PHASE7B INPUT KEYS W sim=55.61
+PHASE7B INPUT KEYS release sim=56.71
+PHASE7B INPUT TAP E hold=0.12 sim=56.74
+PHASE7B PATH DOOR id=boat-shed-door-left open=False angle=0.00 blocker=Player sim=57.02s player=(5.70, 0.66, -13.87) sprint=False crouch=False crane=(1.24, 2.53, 3.46) ai=Climb remaining=2.09
+PHASE7B INPUT KEYS W sim=57.04
+PHASE7B INPUT KEYS release sim=58.04
+PHASE7B INPUT TAP E hold=0.12 sim=58.07
+PHASE7B PATH DOOR id=boat-shed-door-left open=False angle=0.00 blocker=Player sim=58.36s player=(5.70, 0.66, -13.88) sprint=False crouch=False crane=(3.66, 3.32, 1.26) ai=Search remaining=1.50
+PHASE7B INPUT KEYS W sim=58.37
+PHASE7B INPUT KEYS release sim=59.37
+PHASE7B INPUT TAP E hold=0.12 sim=59.41
+PHASE7B PATH DOOR id=boat-shed-door-left open=False angle=0.00 blocker=Player sim=59.69s player=(5.70, 0.66, -13.88) sprint=False crouch=False crane=(2.96, 3.36, 0.11) ai=Search remaining=Infinity
+PHASE7B INPUT KEYS W sim=59.71
+PHASE7B INPUT KEYS release sim=60.69
+PHASE7B INPUT TAP E hold=0.12 sim=60.72
+PHASE7B PATH DOOR id=boat-shed-door-left open=False angle=0.00 blocker=Player sim=61.01s player=(5.70, 0.66, -13.87) sprint=False crouch=False crane=(3.68, 3.38, -0.93) ai=Search remaining=2.48
+PHASE7B INPUT KEYS W sim=61.02
+PHASE7B INPUT KEYS release sim=62.02
+PHASE7B INPUT TAP E hold=0.12 sim=62.06
+PHASE7B PATH DOOR id=boat-shed-door-left open=False angle=0.00 blocker=Player sim=62.34s player=(5.70, 0.66, -13.87) sprint=False crouch=False crane=(1.85, 3.36, -0.35) ai=Search remaining=1.97
+PHASE7B INPUT KEYS W sim=62.36
+PHASE7B INPUT KEYS release sim=63.36
+PHASE7B INPUT TAP E hold=0.12 sim=63.39
+PHASE7B PATH DOOR id=boat-shed-door-left open=False angle=0.00 blocker=Player sim=63.67s player=(5.70, 0.66, -13.87) sprint=False crouch=False crane=(3.63, 3.37, -0.83) ai=Search remaining=0.00
+PHASE7B INPUT KEYS W sim=63.69
+PHASE7B INPUT KEYS release sim=64.62
+InvalidOperationException: walk stalled approaching (6.22, 0.64, -13.88), player (5.70, 0.66, -13.88)
+PHASE7 CONTINUOUS SUMMARY 67.2s, sim=64.62s, acts=Act4, deaths=0, retries=0, beats=A4-B01,A4-B02,A4-B03,A4-B04

@@ -1,0 +1,78 @@
+CRANE ENCOUNTER PASS Act 1 has no active Crane
+CRANE ENCOUNTER PASS Act 2 uses normal Crane
+CRANE ENCOUNTER PASS the carried axe starts holstered against normal Crane
+CRANE ENCOUNTER PASS player can act against normal Crane
+CRANE ENCOUNTER PASS 2 equips the carried axe against normal Crane
+CRANE ENCOUNTER PASS 2 holsters the carried axe against normal Crane
+CRANE ENCOUNTER PASS the failed generator commits the normal-form checkpoint
+CRANE ENCOUNTER PASS Main Menu Continue loads Act3
+CRANE ENCOUNTER PASS Act3 releases its finished Continue transition
+CRANE ENCOUNTER PASS Main Menu Continue into Act3 does not replay the reveal
+CRANE ENCOUNTER PASS Continue from the generator failure restores normal Crane
+CRANE ENCOUNTER PASS Act 3 generator fails through its own authority
+CRANE ENCOUNTER PASS one AI and one agent start in normal form
+CRANE ENCOUNTER PASS generator failure commits the pre-reveal checkpoint
+CRANE ENCOUNTER PASS the shared production asset enables A3-B04
+CRANE ENCOUNTER PASS disabled configuration suppresses the darkness cue
+CRANE ENCOUNTER PASS authorized darkness cues one positional hum before the swap
+CRANE ENCOUNTER PASS authorized darkness swaps the production visual
+CRANE ENCOUNTER PASS reduced flashing suppresses the eye flare
+CRANE ENCOUNTER PASS darkness commits the post-reveal checkpoint
+CRANE ENCOUNTER PASS darkness checkpoint restores silently
+CRANE ENCOUNTER PASS only one animator is active and the agent is retained
+CRANE ENCOUNTER PASS alternate form selects the routed supernatural breath
+CRANE ENCOUNTER PASS preview camera comparison uses the courtyard floor
+CRANE ENCOUNTER PASS the supernatural rig plays the accepted heavy stagger
+CRANE ENCOUNTER PASS a repeated hit and an appearance swap preserve the existing stagger deadline
+CRANE ENCOUNTER PASS restoration clears reveal FX without replaying sound
+CRANE ENCOUNTER PASS normal recovery timer owns stagger release
+CRANE ENCOUNTER PASS normal form restores the routed human breath
+CRANE ENCOUNTER PASS normal Crane accepts the existing light stagger
+CRANE ENCOUNTER PASS normal Crane returns to live behavior after the light stagger
+CRANE ENCOUNTER PASS both visual captures share the courtyard comparison floor
+CRANE ENCOUNTER PASS full presentation preview starts
+CRANE ENCOUNTER PASS preview shows supernatural form in gameplay
+CRANE ENCOUNTER PASS ordinary preview allows the brief eye flare
+CRANE ENCOUNTER PASS live door probe starts at the closed, unlocked balcony
+CRANE ENCOUNTER PASS supernatural Crane opens the balcony door and walks through
+CRANE ENCOUNTER PASS disabled profile restores normal even with a stored darkness beat
+CRANE ENCOUNTER PASS Main Menu Continue loads Act3
+CRANE ENCOUNTER PASS Act3 releases its finished Continue transition
+CRANE ENCOUNTER PASS Main Menu Continue into Act3 does not replay the reveal
+CRANE ENCOUNTER PASS Continue restores supernatural Crane and the failed generator without mist
+CRANE ENCOUNTER PASS the carried axe starts holstered against supernatural Crane
+CRANE ENCOUNTER PASS player can act against supernatural Crane
+CRANE ENCOUNTER PASS 2 equips the carried axe against supernatural Crane
+CRANE ENCOUNTER PASS 2 holsters the carried axe against supernatural Crane
+CRANE ENCOUNTER PASS Act 4 loads the committed supernatural visual on the same actor
+CRANE ENCOUNTER PASS the photograph ends an active hostile pursuit
+CRANE ENCOUNTER PASS photo protection prevents a hostile catch in supernatural form
+CRANE ENCOUNTER PASS the photograph commits its protective checkpoint
+CRANE ENCOUNTER PASS Main Menu Continue loads Act4
+CRANE ENCOUNTER PASS Act4 releases its finished Continue transition
+CRANE ENCOUNTER PASS Main Menu Continue into Act4 does not replay the reveal
+CRANE ENCOUNTER PASS Continue restores the photograph's protection and the supernatural form
+CRANE ENCOUNTER PASS the finale restores the supernatural protector with all fourteen Drowned
+CRANE ENCOUNTER PASS protective intervention moves the same agent and publishes a Drowned lure
+CRANE ENCOUNTER PASS dawn releases the finale agent to the ending
+CRANE ENCOUNTER PASS the shoreline trigger requests the authored kneel on the same actor
+CRANE ENCOUNTER PASS the supernatural rig plays the kneeling clip
+CRANE ENCOUNTER PASS Daniel's gameplay camera frames the shoreline kneel ((0.50, 0.48, 2.55))
+CRANE ENCOUNTER PASS doorway releases Crane before the shoreline owns the kneel
+CRANE ENCOUNTER PASS the farewell root rests on the actual dock deck
+CRANE ENCOUNTER PASS Daniel's camera stays above the sea at the farewell
+CRANE ENCOUNTER PASS the same supernatural actor reaches the authored sinking position
+CRANE ENCOUNTER PASS authored lullaby finishes and the actor is retired
+CRANE ENCOUNTER PASS the farewell clears the local sea mask
+CRANE ENCOUNTER PASS all fourteen Drowned retire at dawn
+CRANE ENCOUNTER PASS dawn commits the escape checkpoint
+CRANE ENCOUNTER PASS Main Menu Continue loads Act5
+CRANE ENCOUNTER PASS Act5 releases its finished Continue transition
+CRANE ENCOUNTER PASS Main Menu Continue into Act5 does not replay the reveal
+CRANE ENCOUNTER PASS Continue after dawn restores the supernatural farewell and completed Drowned retreat
+CRANE ENCOUNTER PASS the completed ending commits its final checkpoint
+CRANE ENCOUNTER PASS Main Menu Continue loads Act5
+CRANE ENCOUNTER PASS Act5 releases its finished Continue transition
+CRANE ENCOUNTER PASS Main Menu Continue into Act5 does not replay the reveal
+CRANE ENCOUNTER PASS Continue from the completed ending keeps Crane retired
+CRANE ENCOUNTER FIXTURE PASSED

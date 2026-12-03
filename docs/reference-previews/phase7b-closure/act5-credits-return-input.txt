@@ -1,0 +1,9 @@
+PHASE7 INPUT PASS studio completes naturally
+PHASE7B INPUT CLICK CONTINUE sim=1.64
+PHASE7 OBJECTIVE The LightHouse
+PHASE7 INPUT PASS Continue restores the investigation or finale
+PHASE7 INPUT PASS Act 5 finishes loading
+PHASE7 INPUT PASS the credits offer a return to Main Menu
+PHASE7B INPUT CLICK Return to Main Menu sim=4.97
+PHASE7 INPUT PASS normal credits button returns to the real Main Menu
+PHASE7 CONTINUOUS SUMMARY 7.1s, sim=5.45s, acts=MainMenu, deaths=0, retries=0, beats=

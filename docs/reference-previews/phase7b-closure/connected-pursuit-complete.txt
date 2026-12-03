@@ -1,0 +1,239 @@
+Unity 6000.6.6f1 rendered Play Mode. Normal Main Menu Continue from an earned Act 3 checkpoint in a disposable profile.
+The Act 3 scene, baked NavMesh and pursuit runtime scripts matched the working tree. The driver used normal keyboard and mouse actions.
+Filtered Unity log. Coordinates are Unity world metres. sim marks elapsed simulation time. PHASE7 BEAT times and the first summary time are wall-clock values.
+PHASE7 INPUT PASS studio completes naturally
+PHASE7B INPUT CLICK CONTINUE sim=0.12
+PHASE7 INPUT PASS real Continue hands off Act 3 pursuit
+PHASE7B INPUT TAP Digit2 hold=0.08 sim=0.96
+PHASE7B PURSUIT AXE ready=True sim=1.19s player=(0.00, 26.58, -2.60) sprint=False crouch=False crane=(-7.00, 0.15, 7.00) ai=Patrol remaining=0.00
+PHASE7B PURSUIT SAMPLE sim=1.19s player=(0.00, 26.58, -2.60) sprint=False crouch=False crane=(-7.00, 0.15, 7.00) ai=Patrol remaining=0.00
+PHASE7B PURSUIT SAMPLE sim=2.94s player=(3.76, 25.26, -0.97) sprint=False crouch=False crane=(-2.36, 0.13, 6.31) ai=Patrol remaining=Infinity
+PHASE7B PURSUIT SAMPLE sim=4.69s player=(-0.14, 22.90, 3.65) sprint=False crouch=False crane=(3.49, 0.12, 4.80) ai=Patrol remaining=Infinity
+PHASE7B PURSUIT SAMPLE sim=6.46s player=(-3.40, 20.46, -1.37) sprint=False crouch=False crane=(6.74, 0.20, 0.22) ai=Patrol remaining=5.08
+PHASE7B PURSUIT SAMPLE sim=8.23s player=(2.42, 18.03, -2.74) sprint=False crouch=False crane=(2.13, 0.16, -1.85) ai=Patrol remaining=Infinity
+PHASE7B PURSUIT SAMPLE sim=9.99s player=(1.76, 15.60, 3.21) sprint=False crouch=False crane=(1.79, 0.16, 2.50) ai=Patrol remaining=4.10
+PHASE7B PURSUIT SAMPLE sim=11.74s player=(-3.61, 13.19, 0.64) sprint=False crouch=False crane=(-1.68, 0.16, 1.89) ai=Climb remaining=Infinity
+PHASE7B PURSUIT SAMPLE sim=13.51s player=(0.62, 10.75, -3.62) sprint=False crouch=False crane=(-2.34, 0.16, -3.36) ai=Climb remaining=Infinity
+PHASE7B PURSUIT SAMPLE sim=15.26s player=(0.72, 7.23, 3.62) sprint=True crouch=False crane=(-3.45, 1.22, 1.43) ai=Hunt remaining=Infinity
+PHASE7B PURSUIT SAMPLE sim=17.03s player=(-0.57, 4.71, -3.67) sprint=True crouch=False crane=(0.27, 2.30, 3.66) ai=Hunt remaining=Infinity
+PHASE7B PURSUIT GUARD stamina=42.9->42.3 sim=19.13s player=(3.83, 3.47, -1.16) sprint=False crouch=False crane=(3.72, 3.36, -0.38) ai=Retreat remaining=0.00
+PHASE7B PURSUIT SAMPLE sim=19.13s player=(3.83, 3.47, -1.16) sprint=False crouch=False crane=(3.72, 3.36, -0.38) ai=Retreat remaining=0.00
+PHASE7B PURSUIT SAMPLE sim=20.89s player=(-0.14, 2.26, 3.66) sprint=False crouch=False crane=(3.81, 3.39, -1.03) ai=Retreat remaining=0.00
+PHASE7B PURSUIT SAMPLE sim=22.64s player=(-3.85, 0.56, -1.71) sprint=True crouch=False crane=(1.24, 4.23, -3.45) ai=Patrol remaining=Infinity
+PHASE7B PURSUIT SAMPLE sim=24.41s player=(-4.79, 0.23, -3.59) sprint=True crouch=False crane=(-2.69, 5.27, -2.51) ai=Patrol remaining=Infinity
+PHASE7B INPUT TAP E hold=0.12 sim=24.69
+PHASE7B PATH DOOR id=keeper-tower-gate open=True angle=33.64 blocker= sim=24.98s player=(-5.07, 0.23, -3.59) sprint=False crouch=False crane=(-3.52, 5.60, -1.19) ai=Patrol remaining=Infinity
+PHASE7B PURSUIT SAMPLE sim=26.18s player=(-6.58, 0.23, -5.46) sprint=True crouch=False crane=(-3.28, 6.39, 2.03) ai=Hunt remaining=Infinity
+PHASE7B INPUT TAP E hold=0.14 sim=26.49
+PHASE7 USED Locked Cellar Door at (-6.38, 0.23, -6.40)
+PHASE7 INPUT PASS the real storage doorway clears
+PHASE7B PURSUIT SAMPLE sim=27.94s player=(-7.70, 0.23, -5.19) sprint=False crouch=True crane=(-3.02, 5.38, -2.13) ai=Hunt remaining=Infinity
+PHASE7B PURSUIT SAMPLE sim=29.71s player=(-7.85, -1.99, -1.66) sprint=False crouch=True crane=(1.07, 4.28, -3.54) ai=Hunt remaining=Infinity
+PHASE7B PURSUIT MARK storage lower stairs sim=31.63s player=(-8.00, -4.27, 1.86) sprint=False crouch=False crane=(3.77, 3.43, -1.25) ai=Hunt remaining=Infinity
+PHASE7B PURSUIT SAMPLE sim=31.63s player=(-8.00, -4.27, 1.86) sprint=False crouch=False crane=(3.77, 3.43, -1.25) ai=Hunt remaining=Infinity
+PHASE7B PURSUIT SAMPLE sim=33.39s player=(-8.09, -2.13, -1.47) sprint=False crouch=True crane=(1.69, 2.65, 3.26) ai=Hunt remaining=Infinity
+PHASE7B PURSUIT SAMPLE sim=35.14s player=(-8.18, 0.23, -4.97) sprint=False crouch=True crane=(-2.05, 1.73, 3.06) ai=Hunt remaining=Infinity
+PHASE7B INPUT TAP E hold=0.14 sim=37.04
+PHASE7 USED Keeper House Front Door Right at (-8.15, 0.23, -7.80)
+PHASE7 INPUT PASS keeper house door opens to the courtyard
+PHASE7B PURSUIT SAMPLE sim=37.61s player=(-8.15, 0.23, -7.80) sprint=False crouch=False crane=(-6.64, 0.16, -3.80) ai=Search remaining=Infinity
+PHASE7B PURSUIT GUARD stamina=100.0->100.0 sim=38.21s player=(-8.10, 0.29, -8.92) sprint=False crouch=True crane=(-6.65, 0.16, -5.54) ai=Investigate remaining=Infinity
+PHASE7B PURSUIT GUARD stamina=100.0->100.0 sim=38.29s player=(-8.09, 0.29, -9.09) sprint=False crouch=True crane=(-6.68, 0.16, -5.78) ai=Investigate remaining=Infinity
+PHASE7B PURSUIT GUARD stamina=100.0->100.0 sim=38.38s player=(-8.03, 0.29, -9.24) sprint=False crouch=True crane=(-6.70, 0.16, -5.97) ai=Investigate remaining=Infinity
+PHASE7B PURSUIT GUARD stamina=100.0->100.0 sim=38.46s player=(-7.94, 0.29, -9.38) sprint=False crouch=True crane=(-6.71, 0.16, -6.10) ai=Investigate remaining=Infinity
+PHASE7B PURSUIT GUARD stamina=100.0->100.0 sim=38.54s player=(-7.83, 0.28, -9.50) sprint=False crouch=True crane=(-6.72, 0.16, -6.18) ai=Investigate remaining=Infinity
+PHASE7B PURSUIT GUARD stamina=100.0->100.0 sim=38.63s player=(-7.69, 0.25, -9.59) sprint=False crouch=True crane=(-6.72, 0.16, -6.20) ai=Investigate remaining=Infinity
+PHASE7B PURSUIT GUARD stamina=100.0->100.0 sim=38.71s player=(-7.55, 0.23, -9.68) sprint=False crouch=True crane=(-6.72, 0.16, -6.17) ai=Investigate remaining=Infinity
+PHASE7B PURSUIT GUARD stamina=100.0->100.0 sim=38.79s player=(-7.40, 0.23, -9.76) sprint=False crouch=True crane=(-6.71, 0.16, -6.08) ai=Investigate remaining=Infinity
+PHASE7B PURSUIT GUARD stamina=100.0->100.0 sim=38.88s player=(-7.26, 0.23, -9.85) sprint=False crouch=True crane=(-6.70, 0.16, -5.94) ai=Investigate remaining=Infinity
+PHASE7B PURSUIT SAMPLE sim=39.36s player=(-6.44, 0.23, -10.35) sprint=False crouch=True crane=(-5.62, 0.15, -3.66) ai=Investigate remaining=Infinity
+PHASE7B PURSUIT GUARD stamina=100.0->100.0 sim=41.04s player=(-3.58, 0.23, -10.99) sprint=False crouch=True crane=(-1.79, 0.26, -7.41) ai=Investigate remaining=3.15
+PHASE7B PURSUIT SAMPLE sim=41.13s player=(-3.41, 0.23, -11.01) sprint=False crouch=True crane=(-1.63, 0.26, -7.65) ai=Investigate remaining=2.86
+PHASE7B PURSUIT GUARD stamina=100.0->100.0 sim=41.13s player=(-3.41, 0.23, -11.01) sprint=False crouch=True crane=(-1.63, 0.26, -7.65) ai=Investigate remaining=2.86
+PHASE7B PURSUIT GUARD stamina=100.0->100.0 sim=41.21s player=(-3.25, 0.23, -11.02) sprint=False crouch=True crane=(-1.46, 0.26, -7.89) ai=Investigate remaining=2.57
+PHASE7B PURSUIT GUARD stamina=100.0->100.0 sim=41.29s player=(-3.08, 0.23, -11.04) sprint=False crouch=True crane=(-1.29, 0.26, -8.13) ai=Investigate remaining=2.28
+PHASE7B PURSUIT GUARD stamina=100.0->100.0 sim=41.38s player=(-2.92, 0.23, -11.06) sprint=False crouch=True crane=(-1.13, 0.27, -8.37) ai=Investigate remaining=1.99
+PHASE7B PURSUIT GUARD stamina=100.0->100.0 sim=41.46s player=(-2.75, 0.23, -11.08) sprint=False crouch=True crane=(-0.96, 0.25, -8.61) ai=Investigate remaining=1.69
+PHASE7B PURSUIT GUARD stamina=100.0->100.0 sim=41.54s player=(-2.58, 0.24, -11.10) sprint=False crouch=True crane=(-0.80, 0.22, -8.85) ai=Investigate remaining=1.40
+PHASE7B PURSUIT GUARD stamina=100.0->100.0 sim=41.63s player=(-2.42, 0.24, -11.11) sprint=False crouch=True crane=(-0.63, 0.21, -9.09) ai=Investigate remaining=1.11
+PHASE7B PURSUIT GUARD stamina=100.0->100.0 sim=41.71s player=(-2.25, 0.23, -11.13) sprint=False crouch=True crane=(-0.47, 0.20, -9.32) ai=Investigate remaining=0.82
+PHASE7B PURSUIT GUARD stamina=100.0->100.0 sim=41.79s player=(-2.09, 0.23, -11.15) sprint=False crouch=True crane=(-0.33, 0.20, -9.53) ai=Investigate remaining=0.57
+PHASE7B PURSUIT GUARD stamina=100.0->85.0 sim=43.11s player=(-1.17, 0.26, -11.25) sprint=False crouch=True crane=(-0.72, 0.20, -10.62) ai=Retreat remaining=0.00
+PHASE7B PURSUIT SAMPLE sim=43.11s player=(-1.17, 0.26, -11.25) sprint=False crouch=True crane=(-0.72, 0.20, -10.62) ai=Retreat remaining=0.00
+PHASE7B PURSUIT SAMPLE sim=44.88s player=(1.45, 0.23, -10.80) sprint=False crouch=True crane=(-1.06, 0.19, -11.10) ai=Retreat remaining=0.00
+PHASE7B PURSUIT GUARD stamina=100.0->100.0 sim=45.13s player=(1.73, 0.23, -10.38) sprint=False crouch=True crane=(-1.06, 0.19, -11.10) ai=Climb remaining=0.00
+PHASE7B PURSUIT GUARD stamina=100.0->100.0 sim=45.21s player=(1.82, 0.23, -10.24) sprint=False crouch=True crane=(-1.06, 0.19, -11.10) ai=Climb remaining=Infinity
+PHASE7B PURSUIT GUARD stamina=100.0->100.0 sim=45.29s player=(1.91, 0.23, -10.10) sprint=False crouch=True crane=(-1.08, 0.19, -11.07) ai=Climb remaining=Infinity
+PHASE7B PURSUIT GUARD stamina=100.0->100.0 sim=45.38s player=(2.00, 0.23, -9.97) sprint=False crouch=True crane=(-1.11, 0.19, -10.99) ai=Climb remaining=Infinity
+PHASE7B PURSUIT GUARD stamina=100.0->100.0 sim=45.46s player=(2.09, 0.23, -9.83) sprint=False crouch=True crane=(-1.16, 0.19, -10.86) ai=Climb remaining=Infinity
+PHASE7B PURSUIT GUARD stamina=100.0->100.0 sim=45.54s player=(2.19, 0.23, -9.69) sprint=False crouch=True crane=(-1.24, 0.19, -10.67) ai=Climb remaining=Infinity
+PHASE7B PURSUIT GUARD stamina=100.0->100.0 sim=45.63s player=(2.28, 0.23, -9.55) sprint=False crouch=True crane=(-1.34, 0.19, -10.43) ai=Climb remaining=Infinity
+PHASE7B PURSUIT GUARD stamina=100.0->100.0 sim=45.71s player=(2.37, 0.23, -9.41) sprint=False crouch=True crane=(-1.45, 0.18, -10.16) ai=Climb remaining=Infinity
+PHASE7B INPUT TAP E hold=0.14 sim=46.59
+PHASE7 BEAT A3-B05 t=50.4s
+PHASE7 USED Flooded Generator at (2.95, 0.23, -8.26)
+PHASE7B PURSUIT MARK failed generator sim=46.89s player=(2.95, 0.23, -8.26) sprint=False crouch=False crane=(-0.20, 0.20, -9.29) ai=Investigate remaining=5.60
+PHASE7B PURSUIT SAMPLE sim=46.89s player=(2.95, 0.23, -8.26) sprint=False crouch=False crane=(-0.20, 0.20, -9.29) ai=Investigate remaining=5.60
+PHASE7B PURSUIT GUARD stamina=100.0->100.0 sim=46.89s player=(2.95, 0.23, -8.26) sprint=False crouch=False crane=(-0.20, 0.20, -9.29) ai=Investigate remaining=5.60
+PHASE7B PURSUIT GUARD stamina=99.6->99.6 sim=46.98s player=(2.95, 0.23, -8.26) sprint=True crouch=False crane=(0.09, 0.25, -9.31) ai=Investigate remaining=5.31
+PHASE7B PURSUIT GUARD stamina=97.8->97.8 sim=47.06s player=(2.83, 0.23, -8.30) sprint=True crouch=False crane=(0.38, 0.26, -9.34) ai=Investigate remaining=5.02
+PHASE7B PURSUIT MARK courtyard return from machinery sim=47.29s player=(2.58, 0.23, -8.41) sprint=False crouch=False crane=(1.19, 0.20, -9.41) ai=Investigate remaining=4.21
+PHASE7B PURSUIT GUARD stamina=99.6->100.0 sim=48.33s player=(2.58, 0.23, -8.41) sprint=False crouch=False crane=(1.03, 0.18, -9.87) ai=Investigate remaining=1.03
+PHASE7B PURSUIT GUARD stamina=98.5->98.5 sim=48.41s player=(2.57, 0.23, -8.47) sprint=True crouch=False crane=(0.75, 0.18, -9.91) ai=Investigate remaining=0.75
+PHASE7B PURSUIT GUARD stamina=96.7->96.7 sim=48.49s player=(2.57, 0.23, -8.68) sprint=True crouch=False crane=(0.51, 0.18, -9.94) ai=Investigate remaining=0.51
+PHASE7B PURSUIT SAMPLE sim=48.64s player=(2.46, 0.23, -9.37) sprint=True crouch=False crane=(0.17, 0.19, -10.03) ai=Search remaining=Infinity
+PHASE7B PURSUIT GUARD stamina=83.1->95.7 sim=49.89s player=(1.47, 0.23, -9.46) sprint=False crouch=False crane=(-0.50, 0.19, -11.63) ai=Investigate remaining=1.71
+PHASE7B PURSUIT GUARD stamina=95.7->95.7 sim=49.98s player=(1.49, 0.23, -9.46) sprint=True crouch=False crane=(-0.42, 0.19, -11.42) ai=Investigate remaining=1.48
+PHASE7B PURSUIT GUARD stamina=94.5->94.5 sim=50.06s player=(1.62, 0.23, -9.45) sprint=False crouch=False crane=(-0.33, 0.18, -11.17) ai=Investigate remaining=1.21
+PHASE7B PURSUIT GUARD stamina=94.6->94.6 sim=50.14s player=(1.66, 0.23, -9.44) sprint=True crouch=False crane=(-0.23, 0.17, -10.90) ai=Investigate remaining=0.93
+PHASE7B PURSUIT GUARD stamina=92.8->92.8 sim=50.23s player=(1.55, 0.26, -9.36) sprint=True crouch=False crane=(-0.17, 0.18, -10.64) ai=Investigate remaining=0.66
+PHASE7B PURSUIT SAMPLE sim=50.39s player=(0.93, 0.28, -9.01) sprint=True crouch=False crane=(-0.06, 0.18, -10.26) ai=Search remaining=2.49
+PHASE7B INPUT TAP E hold=0.14 sim=50.81
+PHASE7 USED Tower Door at (-0.80, 0.28, -8.07)
+PHASE7B PURSUIT GUARD stamina=94.2->83.0 sim=51.34s player=(-0.80, 0.28, -8.07) sprint=False crouch=False crane=(-0.35, 0.21, -8.71) ai=Retreat remaining=0.00
+PHASE7B PURSUIT SAMPLE sim=52.14s player=(0.99, 0.23, -4.29) sprint=True crouch=False crane=(-0.70, 0.22, -8.22) ai=Retreat remaining=0.00
+PHASE7B PURSUIT MARK corridor and generator locker sim=52.53s player=(1.92, 0.23, -2.33) sprint=False crouch=False crane=(-0.70, 0.22, -8.22) ai=Retreat remaining=0.00 ray=True
+PHASE7B PURSUIT SAMPLE sim=53.91s player=(-3.44, 0.45, -2.07) sprint=True crouch=False crane=(-0.40, 0.23, -7.32) ai=Climb remaining=Infinity
+PHASE7B PURSUIT SAMPLE sim=55.66s player=(-2.53, 1.64, 2.66) sprint=True crouch=False crane=(-2.97, 0.32, -2.20) ai=Climb remaining=Infinity
+PHASE7B PURSUIT SAMPLE sim=57.43s player=(3.51, 3.40, 1.11) sprint=False crouch=False crane=(-3.33, 1.27, 1.62) ai=Hunt remaining=Infinity
+PHASE7B PURSUIT SAMPLE sim=59.19s player=(-0.36, 4.67, -3.63) sprint=True crouch=False crane=(-3.59, 0.76, -0.50) ai=Hunt remaining=Infinity
+PHASE7B PURSUIT SAMPLE sim=60.96s player=(-3.19, 6.41, 1.85) sprint=False crouch=False crane=(-1.77, 1.81, 3.23) ai=Hunt remaining=Infinity
+PHASE7B PURSUIT SAMPLE sim=62.73s player=(2.79, 8.10, 2.31) sprint=False crouch=False crane=(2.72, 2.98, 2.53) ai=Hunt remaining=Infinity
+PHASE7B PURSUIT SAMPLE sim=64.49s player=(1.26, 10.53, -3.46) sprint=False crouch=False crane=(3.42, 3.64, -2.05) ai=Hunt remaining=Infinity
+PHASE7B PURSUIT SAMPLE sim=66.24s player=(-3.67, 12.94, -0.09) sprint=False crouch=False crane=(-1.28, 4.86, -3.49) ai=Hunt remaining=Infinity
+PHASE7B PURSUIT SAMPLE sim=68.01s player=(1.15, 15.37, 3.50) sprint=False crouch=False crane=(-3.68, 5.93, 0.04) ai=Hunt remaining=Infinity
+PHASE7B PURSUIT SAMPLE sim=69.76s player=(2.90, 17.78, -2.17) sprint=False crouch=False crane=(0.18, 6.99, 3.69) ai=Hunt remaining=Infinity
+PHASE7B PURSUIT SAMPLE sim=71.51s player=(-3.06, 20.18, -2.10) sprint=False crouch=False crane=(3.54, 8.54, 1.13) ai=Search remaining=0.93
+PHASE7B PURSUIT SAMPLE sim=73.26s player=(-1.02, 22.59, 3.57) sprint=False crouch=False crane=(1.53, 7.49, 3.35) ai=Search remaining=Infinity
+PHASE7B PURSUIT SAMPLE sim=75.03s player=(3.84, 24.99, -0.17) sprint=False crouch=False crane=(-1.87, 6.56, 2.24) ai=Search remaining=1.93
+PHASE7B PURSUIT MARK upper stairs and lantern sim=76.89s player=(-0.18, 26.58, -2.82) sprint=False crouch=False crane=(-2.49, 6.56, 3.23) ai=Search remaining=0.55
+PHASE7B INPUT TAP E hold=1.60 sim=76.93
+PHASE7 BEAT A3-B03 t=81.0s
+PHASE7 BEAT A3-B04 t=81.0s
+PHASE7 BEAT A3-B06 t=81.0s
+PHASE7 BEAT A3-B08 t=81.0s
+PHASE7B HEARD-BUS source=Crank Station origin=(-0.65, 27.15, -0.35) loudness=2.14 craneDistance=21.08 sim=77.23s player=(-0.18, 26.58, -2.82) sprint=False crouch=False crane=(-2.88, 6.56, 3.56) ai=Search remaining=0.00
+PHASE7B HEARD-BUS source=Crank Station origin=(-0.65, 27.15, -0.35) loudness=10.24 craneDistance=21.08 sim=78.23s player=(-0.18, 26.58, -2.82) sprint=False crouch=False crane=(-2.89, 6.56, 3.56) ai=Search remaining=0.00
+PHASE7 USED Crank Station at (-0.18, 26.58, -2.82)
+PHASE7B PURSUIT MARK dynamo lure sim=78.68s player=(-0.18, 26.58, -2.82) sprint=False crouch=False crane=(-2.89, 6.56, 3.56) ai=Search remaining=0.00
+PHASE7B INPUT TAP E hold=1.60 sim=78.69
+PHASE7B HEARD-BUS source=Crank Station origin=(-0.65, 27.15, -0.35) loudness=12.66 craneDistance=21.08 sim=79.23s player=(-0.18, 26.58, -2.82) sprint=False crouch=False crane=(-2.89, 6.56, 3.56) ai=Search remaining=0.00
+PHASE7B HEARD-BUS source=Crank Station origin=(-0.65, 27.15, -0.35) loudness=20.00 craneDistance=21.08 sim=80.23s player=(-0.18, 26.58, -2.82) sprint=False crouch=False crane=(-2.89, 6.56, 3.56) ai=Search remaining=0.00
+PHASE7 USED Crank Station at (-0.18, 26.58, -2.82)
+PHASE7B PURSUIT MARK dynamo lure sim=80.46s player=(-0.18, 26.58, -2.82) sprint=False crouch=False crane=(-2.89, 6.56, 3.56) ai=Search remaining=0.00
+PHASE7B INPUT TAP E hold=1.60 sim=80.48
+PHASE7B HEARD-BUS source=Crank Station origin=(-0.65, 27.15, -0.35) loudness=20.00 craneDistance=21.08 sim=81.23s player=(-0.18, 26.58, -2.82) sprint=False crouch=False crane=(-2.89, 6.56, 3.56) ai=Search remaining=0.00
+PHASE7B HEARD-BUS source=Crank Station origin=(-0.65, 27.15, -0.35) loudness=19.40 craneDistance=21.08 sim=82.24s player=(-0.18, 26.58, -2.82) sprint=False crouch=False crane=(-2.89, 6.56, 3.56) ai=Search remaining=0.00
+PHASE7 USED Crank Station at (-0.18, 26.58, -2.82)
+PHASE7B PURSUIT MARK dynamo lure sim=82.24s player=(-0.18, 26.58, -2.82) sprint=False crouch=False crane=(-2.89, 6.56, 3.56) ai=Search remaining=0.00
+PHASE7B INPUT TAP E hold=1.60 sim=82.26
+PHASE7B HEARD-BUS source=Crank Station origin=(-0.65, 27.15, -0.35) loudness=20.00 craneDistance=21.03 sim=83.24s player=(-0.18, 26.58, -2.82) sprint=False crouch=False crane=(-2.32, 6.56, 3.58) ai=Patrol remaining=Infinity
+PHASE7 USED Crank Station at (-0.18, 26.58, -2.82)
+PHASE7B PURSUIT MARK dynamo lure sim=84.03s player=(-0.18, 26.58, -2.82) sprint=False crouch=False crane=(0.31, 7.04, 3.67) ai=Patrol remaining=Infinity
+PHASE7B INPUT TAP E hold=1.60 sim=84.04
+PHASE7B HEARD-BUS source=Crank Station origin=(-0.65, 27.15, -0.35) loudness=18.35 craneDistance=20.29 sim=84.26s player=(-0.18, 26.58, -2.82) sprint=False crouch=False crane=(1.07, 7.32, 3.59) ai=Patrol remaining=Infinity
+PHASE7B HEARD-BUS source=Crank Station origin=(-0.65, 27.15, -0.35) loudness=20.00 craneDistance=19.35 sim=85.26s player=(-0.18, 26.58, -2.82) sprint=False crouch=False crane=(3.27, 8.32, 1.77) ai=Patrol remaining=Infinity
+PHASE7 USED Crank Station at (-0.18, 26.58, -2.82)
+PHASE7B PURSUIT MARK dynamo lure sim=85.81s player=(-0.18, 26.58, -2.82) sprint=False crouch=False crane=(3.69, 8.88, 0.11) ai=Patrol remaining=Infinity
+PHASE7B INPUT TAP E hold=1.60 sim=85.83
+PHASE7B HEARD-BUS source=Crank Station origin=(-0.65, 27.15, -0.35) loudness=19.05 craneDistance=18.43 sim=86.26s player=(-0.18, 26.58, -2.82) sprint=False crouch=False crane=(3.60, 9.23, -0.92) ai=Patrol remaining=Infinity
+PHASE7B HEARD-BUS source=Crank Station origin=(-0.65, 27.15, -0.35) loudness=5.00 craneDistance=17.37 sim=87.26s player=(-0.18, 26.58, -2.82) sprint=False crouch=False crane=(2.03, 10.21, -3.12) ai=Patrol remaining=Infinity
+PHASE7 USED Crank Station at (-0.18, 26.58, -2.82)
+PHASE7B PURSUIT MARK dynamo lure sim=87.59s player=(-0.18, 26.58, -2.82) sprint=False crouch=False crane=(1.07, 10.56, -3.55) ai=Patrol remaining=Infinity
+PHASE7B INPUT TAP E hold=1.60 sim=87.61
+PHASE7B HEARD-BUS source=Crank Station origin=(-0.65, 27.15, -0.35) loudness=5.00 craneDistance=16.31 sim=88.28s player=(-0.18, 26.58, -2.82) sprint=False crouch=False crane=(-0.76, 11.17, -3.63) ai=Patrol remaining=Infinity
+PHASE7B HEARD-BUS source=Crank Station origin=(-0.65, 27.15, -0.35) loudness=4.94 craneDistance=15.33 sim=89.28s player=(-0.18, 26.58, -2.82) sprint=False crouch=False crane=(-3.03, 12.12, -2.17) ai=Patrol remaining=Infinity
+PHASE7 USED Crank Station at (-0.18, 26.58, -2.82)
+PHASE7B PURSUIT MARK dynamo lure sim=89.36s player=(-0.18, 26.58, -2.82) sprint=False crouch=False crane=(-3.13, 12.19, -2.00) ai=Patrol remaining=Infinity
+PHASE7B INPUT TAP E hold=1.60 sim=89.38
+PHASE7B HEARD-BUS source=Crank Station origin=(-0.65, 27.15, -0.35) loudness=20.00 craneDistance=14.38 sim=90.28s player=(-0.18, 26.58, -2.82) sprint=False crouch=False crane=(-3.65, 13.12, 0.61) ai=Patrol remaining=Infinity
+PHASE7 USED Crank Station at (-0.18, 26.58, -2.82)
+PHASE7B PURSUIT MARK dynamo lure sim=91.13s player=(-0.18, 26.58, -2.82) sprint=False crouch=False crane=(-3.06, 13.70, 2.12) ai=Patrol remaining=Infinity
+PHASE7B INPUT TAP E hold=1.60 sim=91.14
+PHASE7 BEAT A3-B07 t=95.0s
+PHASE7B HEARD-BUS source=Crank Station origin=(-0.65, 27.15, -0.35) loudness=18.73 craneDistance=13.77 sim=91.28s player=(-0.18, 26.58, -2.82) sprint=False crouch=False crane=(-2.82, 13.83, 2.39) ai=Patrol remaining=Infinity
+PHASE7B HEARD-BUS source=Crank Station origin=(-0.65, 27.15, -0.35) loudness=20.00 craneDistance=13.19 sim=92.29s player=(-0.18, 26.58, -2.82) sprint=False crouch=False crane=(-0.94, 14.57, 3.61) ai=Patrol remaining=Infinity
+PHASE7 USED Crank Station at (-0.18, 26.58, -2.82)
+PHASE7B PURSUIT MARK dynamo lure sim=92.91s player=(-0.18, 26.58, -2.82) sprint=False crouch=False crane=(0.75, 15.17, 3.62) ai=Patrol remaining=Infinity
+PHASE7B INPUT TAP E hold=1.60 sim=92.93
+PHASE7B HEARD-BUS source=Crank Station origin=(-0.65, 27.15, -0.35) loudness=18.51 craneDistance=12.39 sim=93.29s player=(-0.18, 26.58, -2.82) sprint=False crouch=False crane=(1.72, 15.54, 3.27) ai=Patrol remaining=Infinity
+PHASE7B HEARD-BUS source=Crank Station origin=(-0.65, 27.15, -0.35) loudness=20.00 craneDistance=11.56 sim=94.29s player=(-0.18, 26.58, -2.82) sprint=False crouch=False crane=(3.52, 16.48, 1.20) ai=Patrol remaining=Infinity
+PHASE7 USED Crank Station at (-0.18, 26.58, -2.82)
+PHASE7B PURSUIT MARK dynamo lure sim=94.69s player=(-0.18, 26.58, -2.82) sprint=False crouch=False crane=(3.68, 16.95, -0.08) ai=Patrol remaining=Infinity
+PHASE7B INPUT TAP E hold=1.60 sim=94.71
+PHASE7B HEARD-BUS source=Crank Station origin=(-0.65, 27.15, -0.35) loudness=20.00 craneDistance=10.60 sim=95.31s player=(-0.18, 26.58, -2.82) sprint=False crouch=False crane=(3.40, 17.42, -1.48) ai=Patrol remaining=Infinity
+PHASE7B HEARD-BUS source=Crank Station origin=(-0.65, 27.15, -0.35) loudness=20.00 craneDistance=9.46 sim=96.33s player=(-0.18, 26.58, -2.82) sprint=False crouch=False crane=(1.32, 18.43, -3.44) ai=Patrol remaining=Infinity
+PHASE7 USED Crank Station at (-0.18, 26.58, -2.82)
+PHASE7B PURSUIT MARK dynamo lure sim=96.48s player=(-0.18, 26.58, -2.82) sprint=False crouch=False crane=(0.92, 18.57, -3.61) ai=Patrol remaining=Infinity
+PHASE7B INPUT TAP E hold=1.60 sim=96.49
+PHASE7B HEARD-BUS source=Crank Station origin=(-0.65, 27.15, -0.35) loudness=20.00 craneDistance=8.42 sim=97.34s player=(-0.18, 26.58, -2.82) sprint=False crouch=False crane=(-1.29, 19.36, -3.48) ai=Patrol remaining=Infinity
+PHASE7 USED Crank Station at (-0.18, 26.58, -2.82)
+PHASE7B PURSUIT MARK dynamo lure sim=98.24s player=(-0.18, 26.58, -2.82) sprint=False crouch=False crane=(-3.22, 20.24, -1.83) ai=Patrol remaining=Infinity
+PHASE7B INPUT TAP E hold=1.60 sim=98.26
+PHASE7B HEARD-BUS source=Crank Station origin=(-0.65, 27.15, -0.35) loudness=4.72 craneDistance=7.39 sim=98.36s player=(-0.18, 26.58, -2.82) sprint=False crouch=False crane=(-3.37, 20.37, -1.48) ai=Patrol remaining=Infinity
+PHASE7B HEARD-BUS source=Crank Station origin=(-0.65, 27.15, -0.35) loudness=5.00 craneDistance=6.69 sim=99.36s player=(-0.18, 26.58, -2.82) sprint=False crouch=False crane=(-3.55, 21.30, 1.13) ai=Patrol remaining=Infinity
+PHASE7 USED Crank Station at (-0.18, 26.58, -2.82)
+PHASE7B PURSUIT MARK dynamo lure sim=100.01s player=(-0.18, 26.58, -2.82) sprint=False crouch=False crane=(-2.39, 22.00, 2.77) ai=Patrol remaining=Infinity
+PHASE7B INPUT TAP E hold=1.60 sim=100.03
+PHASE7B HEARD-BUS source=Crank Station origin=(-0.65, 27.15, -0.35) loudness=4.56 craneDistance=6.17 sim=100.36s player=(-0.18, 26.58, -2.82) sprint=False crouch=False crane=(-1.71, 22.30, 3.30) ai=Patrol remaining=Infinity
+PHASE7B HEARD-BUS source=Crank Station origin=(-0.65, 27.15, -0.35) loudness=20.00 craneDistance=5.77 sim=101.38s player=(-0.18, 26.58, -2.82) sprint=False crouch=False crane=(1.06, 23.27, 3.57) ai=Patrol remaining=Infinity
+PHASE7 USED Crank Station at (-0.18, 26.58, -2.82)
+PHASE7B PURSUIT MARK dynamo lure sim=101.78s player=(-0.18, 26.58, -2.82) sprint=False crouch=False crane=(2.18, 23.69, 3.02) ai=Patrol remaining=Infinity
+PHASE7B INPUT TAP E hold=1.60 sim=101.79
+PHASE7B HEARD-BUS source=Crank Station origin=(-0.65, 27.15, -0.35) loudness=20.00 craneDistance=5.33 sim=102.38s player=(-0.18, 26.58, -2.82) sprint=False crouch=False crane=(3.06, 24.15, 2.04) ai=Patrol remaining=Infinity
+PHASE7B HEARD-BUS source=Crank Station origin=(-0.65, 27.15, -0.35) loudness=20.00 craneDistance=5.04 sim=103.38s player=(-0.18, 26.58, -2.82) sprint=False crouch=False crane=(3.90, 24.99, -0.32) ai=Patrol remaining=Infinity
+PHASE7 USED Crank Station at (-0.18, 26.58, -2.82)
+PHASE7B PURSUIT MARK dynamo lure sim=103.54s player=(-0.18, 26.58, -2.82) sprint=False crouch=False crane=(3.87, 25.10, -0.63) ai=Patrol remaining=Infinity
+PHASE7B INPUT TAP E hold=0.14 sim=103.61
+PHASE7 USED lantern-cabinet at (1.80, 25.70, -1.80)
+PHASE7 INPUT PASS ordinary input occupies the lantern cabinet
+FINAL UI CAPTURE phase7b-connected-lantern-hide 1280x720 camera=Player Camera
+PHASE7B PURSUIT HIDDEN sim=103.91s player=(1.80, 25.70, -1.80) sprint=False crouch=False crane=(3.56, 25.41, -1.50) ai=Patrol remaining=Infinity separation=1.81
+PHASE7B HEARD-BUS source=Crank Station origin=(-0.65, 27.15, -0.35) loudness=15.59 craneDistance=4.48 sim=104.39s player=(1.80, 25.70, -1.80) sprint=False crouch=False crane=(2.83, 25.91, -2.88) ai=Patrol remaining=Infinity
+PHASE7B PURSUIT HIDDEN sim=104.92s player=(1.80, 25.70, -1.80) sprint=False crouch=False crane=(1.25, 26.44, -3.69) ai=Patrol remaining=Infinity separation=2.10
+PHASE7B HEARD-BUS source=Crank Station origin=(-0.65, 27.15, -0.35) loudness=11.02 craneDistance=3.71 sim=105.40s player=(1.80, 25.70, -1.80) sprint=False crouch=False crane=(-0.35, 26.52, -3.99) ai=Patrol remaining=2.88
+PHASE7B PURSUIT HIDDEN sim=105.94s player=(1.80, 25.70, -1.80) sprint=False crouch=False crane=(-2.05, 26.52, -3.30) ai=Patrol remaining=1.03 separation=4.22
+PHASE7B HEARD-BUS source=Crank Station origin=(-0.65, 27.15, -0.35) loudness=6.52 craneDistance=3.21 sim=106.40s player=(1.80, 25.70, -1.80) sprint=False crouch=False crane=(-2.76, 26.52, -2.68) ai=Patrol remaining=Infinity
+PHASE7B PURSUIT HIDDEN sim=106.95s player=(1.80, 25.70, -1.80) sprint=False crouch=False crane=(-2.00, 26.52, -3.40) ai=Patrol remaining=Infinity separation=4.21
+PHASE7B HEARD-BUS source=Player origin=(1.80, 25.70, -1.80) loudness=0.10 craneDistance=2.87 sim=107.65s player=(1.80, 25.70, -1.80) sprint=False crouch=False crane=(0.14, 26.52, -3.99) ai=Patrol remaining=Infinity
+PHASE7B PURSUIT HIDDEN sim=107.97s player=(1.80, 25.70, -1.80) sprint=False crouch=False crane=(0.32, 26.52, -3.84) ai=Patrol remaining=Infinity separation=2.65
+PHASE7B PURSUIT HIDDEN sim=108.99s player=(1.80, 25.70, -1.80) sprint=False crouch=False crane=(0.71, 26.52, -1.67) ai=Patrol remaining=1.82 separation=1.37
+PHASE7B HEARD-BUS source=Player origin=(1.80, 25.70, -1.80) loudness=0.10 craneDistance=1.32 sim=109.65s player=(1.80, 25.70, -1.80) sprint=False crouch=False crane=(1.79, 26.52, -0.77) ai=Patrol remaining=0.00
+PHASE7B PURSUIT HIDDEN sim=110.00s player=(1.80, 25.70, -1.80) sprint=False crouch=False crane=(1.79, 26.52, -0.77) ai=Patrol remaining=0.00 separation=1.32
+PHASE7B PURSUIT HIDDEN sim=111.00s player=(1.80, 25.70, -1.80) sprint=False crouch=False crane=(0.67, 26.52, -1.47) ai=Patrol remaining=Infinity separation=1.44
+PHASE7B HEARD-BUS source=Player origin=(1.80, 25.70, -1.80) loudness=0.10 craneDistance=2.62 sim=111.65s player=(1.80, 25.70, -1.80) sprint=False crouch=False crane=(0.00, 26.52, -3.52) ai=Patrol remaining=Infinity
+PHASE7B PURSUIT HIDDEN sim=112.02s player=(1.80, 25.70, -1.80) sprint=False crouch=False crane=(0.36, 26.52, -4.40) ai=Patrol remaining=Infinity separation=3.08
+PHASE7B PURSUIT HIDDEN sim=113.02s player=(1.80, 25.70, -1.80) sprint=False crouch=False crane=(1.72, 26.30, -3.57) ai=Patrol remaining=Infinity separation=1.87
+PHASE7B HEARD-BUS source=Player origin=(1.80, 25.70, -1.80) loudness=0.10 craneDistance=1.36 sim=113.65s player=(1.80, 25.70, -1.80) sprint=False crouch=False crane=(2.91, 25.82, -2.57) ai=Patrol remaining=Infinity
+PHASE7B PURSUIT HIDDEN sim=114.02s player=(1.80, 25.70, -1.80) sprint=False crouch=False crane=(3.29, 25.62, -2.07) ai=Patrol remaining=Infinity separation=1.52
+PHASE7B PURSUIT HIDDEN sim=115.04s player=(1.80, 25.70, -1.80) sprint=False crouch=False crane=(3.84, 24.65, 0.75) ai=Patrol remaining=Infinity separation=3.43
+PHASE7B HEARD-BUS source=Player origin=(1.80, 25.70, -1.80) loudness=0.10 craneDistance=4.67 sim=115.67s player=(1.80, 25.70, -1.80) sprint=False crouch=False crane=(2.69, 23.96, 2.44) ai=Patrol remaining=Infinity
+PHASE7B PURSUIT HIDDEN sim=116.05s player=(1.80, 25.70, -1.80) sprint=False crouch=False crane=(2.08, 23.65, 3.08) ai=Patrol remaining=Infinity separation=5.30
+PHASE7B PURSUIT HIDDEN sim=117.05s player=(1.80, 25.70, -1.80) sprint=False crouch=False crane=(-0.66, 22.66, 3.65) ai=Patrol remaining=Infinity separation=6.71
+PHASE7B HEARD-BUS source=Player origin=(1.80, 25.70, -1.80) loudness=0.03 craneDistance=7.21 sim=117.67s player=(1.80, 25.70, -1.80) sprint=False crouch=False crane=(-2.21, 22.09, 2.98) ai=Patrol remaining=Infinity
+PHASE7B PURSUIT HIDDEN sim=118.07s player=(1.80, 25.70, -1.80) sprint=False crouch=False crane=(-2.99, 21.71, 2.22) ai=Patrol remaining=Infinity separation=7.42
+PHASE7B PURSUIT HIDDEN sim=119.09s player=(1.80, 25.70, -1.80) sprint=False crouch=False crane=(-3.64, 20.69, -0.56) ai=Patrol remaining=Infinity separation=7.50
+PHASE7B HEARD-BUS source=Player origin=(1.80, 25.70, -1.80) loudness=0.03 craneDistance=7.40 sim=119.67s player=(1.80, 25.70, -1.80) sprint=False crouch=False crane=(-3.12, 20.18, -2.00) ai=Patrol remaining=Infinity
+PHASE7B PURSUIT HIDDEN sim=120.10s player=(1.80, 25.70, -1.80) sprint=False crouch=False crane=(-2.19, 19.71, -2.94) ai=Patrol remaining=Infinity separation=7.28
+PHASE7B PURSUIT HIDDEN sim=121.10s player=(1.80, 25.70, -1.80) sprint=False crouch=False crane=(0.44, 18.73, -3.65) ai=Patrol remaining=Infinity separation=7.33
+PHASE7B HEARD-BUS source=Player origin=(1.80, 25.70, -1.80) loudness=0.10 craneDistance=7.58 sim=121.67s player=(1.80, 25.70, -1.80) sprint=False crouch=False crane=(1.79, 18.26, -3.23) ai=Patrol remaining=Infinity
+PHASE7B PURSUIT HIDDEN sim=122.12s player=(1.80, 25.70, -1.80) sprint=False crouch=False crane=(2.69, 17.85, -2.50) ai=Patrol remaining=Infinity separation=7.93
+PHASE7B PURSUIT HIDDEN sim=123.12s player=(1.80, 25.70, -1.80) sprint=False crouch=False crane=(3.69, 17.05, -0.40) ai=Patrol remaining=Infinity separation=8.97
+PHASE7B HEARD-BUS source=Player origin=(1.80, 25.70, -1.80) loudness=0.10 craneDistance=9.72 sim=123.69s player=(1.80, 25.70, -1.80) sprint=False crouch=False crane=(3.60, 16.56, 0.97) ai=Patrol remaining=Infinity
+PHASE7B PURSUIT HIDDEN sim=124.14s player=(1.80, 25.70, -1.80) sprint=False crouch=False crane=(2.98, 16.10, 2.22) ai=Patrol remaining=Infinity separation=10.47
+PHASE7B PURSUIT HIDDEN sim=125.15s player=(1.80, 25.70, -1.80) sprint=False crouch=False crane=(0.64, 15.13, 3.66) ai=Patrol remaining=Infinity separation=11.95
+PHASE7B PURSUIT CLEAR EXIT sim=125.29s player=(1.80, 25.70, -1.80) sprint=False crouch=False crane=(0.20, 14.99, 3.68) ai=Patrol remaining=Infinity exitGap=13.29 searchWhileHidden=False
+PHASE7B INPUT TAP E hold=0.12 sim=125.29
+PHASE7 INPUT PASS ordinary input exits safe cover and restores movement
+FINAL UI CAPTURE phase7b-connected-lantern-exit 1280x720 camera=Player Camera
+PHASE7B PURSUIT CABINET EXIT sim=125.57s player=(-0.18, 26.58, -2.82) sprint=False crouch=False crane=(-0.57, 14.71, 3.66) ai=Patrol remaining=Infinity
+PHASE7B INPUT TAP Digit2 hold=0.08 sim=125.57
+PHASE7B PURSUIT AXE ready=True sim=125.81s player=(-0.18, 26.58, -2.82) sprint=False crouch=False crane=(-1.00, 14.55, 3.59) ai=Patrol remaining=Infinity
+PHASE7B PURSUIT SAMPLE sim=126.16s player=(0.00, 26.58, -3.35) sprint=False crouch=True crane=(-2.01, 14.19, 3.15) ai=Patrol remaining=Infinity
+PHASE7B PURSUIT SAMPLE sim=127.93s player=(2.86, 25.86, -2.56) sprint=False crouch=True crane=(-3.58, 12.57, -1.04) ai=Patrol remaining=Infinity
+PHASE7B PURSUIT SAMPLE sim=129.69s player=(3.75, 24.70, 0.70) sprint=False crouch=True crane=(-0.25, 11.00, -3.69) ai=Patrol remaining=Infinity
+PHASE7B PURSUIT SAMPLE sim=131.44s player=(1.89, 23.64, 3.11) sprint=False crouch=True crane=(3.24, 9.58, -1.80) ai=Patrol remaining=Infinity
+PHASE7B PURSUIT SAMPLE sim=133.21s player=(-1.49, 22.42, 3.37) sprint=False crouch=True crane=(2.41, 7.84, 2.80) ai=Patrol remaining=Infinity
+PHASE7B PURSUIT SUCCESS sim=134.44s player=(-3.10, 21.67, 1.99) sprint=False crouch=False crane=(-0.99, 6.60, 3.54) ai=Patrol remaining=Infinity separation=15.30
+FINAL UI CAPTURE phase7b-connected-lantern-escape 1280x720 camera=Player Camera
+PHASE7 CONTINUOUS SUMMARY 138.9s, sim=134.44s, acts=Act3, deaths=0, retries=0, beats=A3-B05,A3-B03,A3-B04,A3-B06,A3-B08,A3-B07

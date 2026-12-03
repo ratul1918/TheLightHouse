@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The LightHouse · Human acceptance</title>
+<link rel="stylesheet" href="review.css">
+</head>
+<body>
+<header>
+  <h1>The LightHouse</h1>
+  <p>Visual and audio acceptance</p>
+  <nav id="sections" aria-label="Review areas"></nav>
+</header>
+<main>
+  <div class="toolbar">
+    <label>Reviewer <input id="reviewer" autocomplete="off"></label>
+    <p id="progress" aria-live="polite"></p>
+    <button type="button" id="export">Export review JSON</button>
+  </div>
+  <p>Choose a decision after watching or listening. Notes and selections stay in this browser when storage is available. Export a copy to share your review.</p>
+  <p><a href="../../../LIGHTHOUSE_FINAL_HUMAN_VISUAL_AUDIO_ACCEPTANCE_REPORT.md">QA report</a> · <a href="../../qa/HUMAN_VISUAL_AUDIO_ACCEPTANCE.md">Acceptance checklist</a> · <a href="../../qa/MANUAL_PLAYTEST_CHECKLIST.md">Unity walkthrough and checkpoints</a></p>
+  <div id="review"></div>
+</main>
+<script src="evidence.js"></script>
+<script src="review.js"></script>
+</body>
+</html>

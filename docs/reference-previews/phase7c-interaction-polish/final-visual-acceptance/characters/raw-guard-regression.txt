@@ -1,0 +1,47 @@
+PHASE7B GUARD PASS expected form supernatural=False
+PHASE7B GUARD PASS campaign camera releases input
+PHASE7B GUARD PASS Act 3 retains the axe
+PHASE7B GUARD PASS keyboard equips the carried axe
+PHASE7B GUARD PASS courtyard provides connected setup positions
+PHASE7B GUARD PASS fixture places the existing actor on the courtyard NavMesh
+PHASE7B GUARD PASS raw right mouse raises guard
+PHASE7B GUARD PASS ordinary player movement generates an active Hunt before contact
+PHASE7B GUARD PASS real Crane contact resolves into retreat
+PHASE7B GUARD PASS frontal guard prevents the real catch and spends its stamina, supernatural=False, stamina=100.0->85.0
+PHASE7B GUARD PASS raw release drops guard
+PHASE7B GUARD PASS Crane recovers from the guard stagger
+PHASE7B GUARD PASS player remains active before light
+PHASE7B GUARD PASS regeneration permits light
+PHASE7B GUARD PASS stage light on the existing courtyard NavMesh
+PHASE7B GUARD PASS Daniel starts on the same courtyard surface
+PHASE7B GUARD PASS approach reaches the target for light
+PHASE7B GUARD PASS real actor follows an active investigation or Hunt before light
+PHASE7B GUARD PASS raw light press arms the input
+PHASE7B GUARD PASS raw light connects with stamina/durability type=False, attack=True, distance=1.09 stamina=100.0->72.3 durability=50->49
+PHASE7B GUARD PASS ordinary movement escapes to a safe separation after the defensive hit
+PHASE7B GUARD PASS Daniel remains alive and separated after the defensive hit, supernatural=False
+PHASE7B GUARD PASS Crane recovers from light
+PHASE7B GUARD PASS expected form supernatural=True
+PHASE7B GUARD PASS campaign camera releases input
+PHASE7B GUARD PASS Act 3 retains the axe
+PHASE7B GUARD PASS keyboard equips the carried axe
+PHASE7B GUARD PASS courtyard provides connected setup positions
+PHASE7B GUARD PASS fixture places the existing actor on the courtyard NavMesh
+PHASE7B GUARD PASS raw right mouse raises guard
+PHASE7B GUARD PASS ordinary player movement generates an active Hunt before contact
+PHASE7B GUARD PASS real Crane contact resolves into retreat
+PHASE7B GUARD PASS frontal guard prevents the real catch and spends its stamina, supernatural=True, stamina=100.0->85.0
+PHASE7B GUARD PASS raw release drops guard
+PHASE7B GUARD PASS Crane recovers from the guard stagger
+PHASE7B GUARD PASS player remains active before light
+PHASE7B GUARD PASS regeneration permits light
+PHASE7B GUARD PASS stage light on the existing courtyard NavMesh
+PHASE7B GUARD PASS Daniel starts on the same courtyard surface
+PHASE7B GUARD PASS approach reaches the target for light
+PHASE7B GUARD PASS real actor follows an active investigation or Hunt before light
+PHASE7B GUARD PASS raw light press arms the input
+PHASE7B GUARD PASS raw light connects with stamina/durability type=True, attack=True, distance=1.03 stamina=100.0->72.0 durability=50->49
+PHASE7B GUARD PASS ordinary movement escapes to a safe separation after the defensive hit
+PHASE7B GUARD PASS Daniel remains alive and separated after the defensive hit, supernatural=True
+PHASE7B GUARD PASS Crane recovers from light
+PHASE7B GUARD FIXTURE PASSED

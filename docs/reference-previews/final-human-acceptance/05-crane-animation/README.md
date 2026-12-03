@@ -1,0 +1,9 @@
+# Crane animation
+
+[Open the local gallery](../index.html#05-crane-animation)
+
+- **Normal gait and stairs** — Watch foot plants, coat hem, shoulders, elbows, wrists, fingers and blending at changes in speed and direction. [Normal gait and stairs](../../phase7c-interaction-polish/final-visual-acceptance/characters/crane-normal-court.mp4) · [Normal gait and stairs](../../phase7c-interaction-polish/final-visual-acceptance/characters/crane-normal-stair.mp4)
+- **Supernatural gait and stairs** — Watch foot plants, coat hem, shoulders, elbows, wrists, fingers and blending at changes in speed and direction. [Supernatural gait and stairs](../../phase7c-interaction-polish/final-visual-acceptance/characters/crane-supernatural-court.mp4) · [Supernatural gait and stairs](../../phase7c-interaction-polish/final-visual-acceptance/characters/crane-supernatural-stair.mp4)
+- **Protective locomotion** — Watch foot plants, coat hem, shoulders, elbows, wrists, fingers and blending at changes in speed and direction. [Protective locomotion](../../phase7c-interaction-polish/final-visual-acceptance/characters/crane-protective.mp4)
+- **Attack, stagger and recovery** — Watch foot plants, coat hem, shoulders, elbows, wrists, fingers and blending at changes in speed and direction. [Attack, stagger and recovery](../../phase7c-interaction-polish/final-visual-acceptance/characters/crane-raw-block.mp4) · [Attack, stagger and recovery](../../phase7c-interaction-polish/final-visual-acceptance/characters/crane-raw-light.mp4) · [Heavy stagger, supernatural form](../02-axe-and-combat/heavy-supernatural.mp4)
+- **Coat and skin** — Check rear cloth and hand-to-coat contact through kneel, turn and departure. [Legacy pass](../../phase7c-interaction-polish/final-visual-acceptance/farewell/cove-contact-after.mp4) · [Coat and hand correction](../../phase7c-interaction-polish/contact-and-waterline/live-farewell.mp4)

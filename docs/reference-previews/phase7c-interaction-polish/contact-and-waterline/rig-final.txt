@@ -1,0 +1,35 @@
+CRANE CONTACT root=(-4.050, 0.190, -26.220) time=31.57 coatLowest=0.496 hand=(0.245, 1.072, -0.160) chest=(-0.038, 1.264, 0.027) left=(-0.280, 1.083, 0.232) handOccluder=none
+CRANE CONTACT root=(-4.050, 0.190, -26.220) time=32.07 coatLowest=0.572 hand=(0.155, 1.126, 0.162) chest=(-0.016, 1.286, 0.002) left=(-0.348, 1.222, 0.052) handOccluder=none
+CRANE CONTACT root=(-4.050, 0.190, -26.220) time=32.25 coatLowest=0.479 hand=(0.162, 1.132, 0.182) chest=(-0.013, 1.276, 0.001) left=(-0.388, 1.257, 0.014) handOccluder=none
+CRANE CONTACT root=(-4.050, 0.190, -26.220) time=32.41 coatLowest=0.463 hand=(0.174, 1.136, 0.201) chest=(-0.010, 1.263, -0.001) left=(-0.422, 1.288, -0.028) handOccluder=none
+CRANE CONTACT root=(-4.050, 0.190, -26.220) time=32.69 coatLowest=0.446 hand=(0.199, 1.132, 0.237) chest=(-0.008, 1.230, -0.009) left=(-0.468, 1.325, -0.121) handOccluder=none
+CRANE CONTACT root=(-4.050, 0.199, -26.220) time=32.97 coatLowest=0.607 hand=(0.212, 1.148, 0.272) chest=(-0.008, 1.199, -0.016) left=(-0.490, 1.324, -0.214) handOccluder=none
+CRANE CONTACT root=(-4.050, 0.206, -26.220) time=33.25 coatLowest=0.431 hand=(0.191, 1.171, 0.289) chest=(-0.005, 1.173, -0.018) left=(-0.483, 1.297, -0.297) handOccluder=none
+CRANE CONTACT root=(-4.050, 0.215, -26.220) time=33.52 coatLowest=0.617 hand=(0.131, 1.167, 0.289) chest=(-0.003, 1.144, -0.018) left=(-0.458, 1.244, -0.373) handOccluder=none
+CRANE CONTACT root=(-4.050, 0.230, -26.220) time=33.80 coatLowest=0.380 hand=(0.052, 1.137, 0.258) chest=(-0.002, 1.106, -0.018) left=(-0.419, 1.150, -0.440) handOccluder=none
+CRANE CONTACT root=(-4.050, 0.239, -26.220) time=34.07 coatLowest=0.320 hand=(-0.020, 1.079, 0.197) chest=(-0.003, 1.053, -0.017) left=(-0.368, 1.018, -0.479) handOccluder=none
+CRANE CONTACT root=(-4.050, 0.256, -26.220) time=34.35 coatLowest=0.324 hand=(-0.061, 0.991, 0.144) chest=(-0.009, 0.980, -0.016) left=(-0.295, 0.852, -0.479) handOccluder=none
+CRANE CONTACT root=(-4.050, 0.282, -26.220) time=34.64 coatLowest=0.182 hand=(-0.072, 0.868, 0.116) chest=(-0.016, 0.888, -0.010) left=(-0.229, 0.708, -0.428) handOccluder=none
+CRANE CONTACT root=(-4.050, 0.302, -26.220) time=34.91 coatLowest=0.151 hand=(-0.076, 0.741, 0.124) chest=(-0.019, 0.760, 0.000) left=(-0.171, 0.571, -0.315) handOccluder=none
+CRANE CONTACT root=(-4.052, 0.382, -26.218) time=35.19 coatLowest=unsampled hand=(-0.076, 0.609, 0.128) chest=(-0.021, 0.634, 0.003) left=(-0.135, 0.487, -0.187) handOccluder=none
+CRANE CONTACT root=(-4.310, 0.420, -25.913) time=35.46 coatLowest=0.052 hand=(-0.077, 0.567, 0.135) chest=(-0.022, 0.592, 0.010) left=(-0.123, 0.500, -0.158) handOccluder=none
+CRANE CONTACT root=(-5.090, 0.393, -25.297) time=35.75 coatLowest=unsampled hand=(-0.080, 0.606, 0.148) chest=(-0.025, 0.631, 0.023) left=(-0.162, 0.578, -0.162) handOccluder=none
+CRANE CONTACT root=(-5.927, 0.358, -25.663) time=36.02 coatLowest=unsampled hand=(-0.073, 0.557, 0.154) chest=(-0.025, 0.631, 0.023) left=(-0.162, 0.578, -0.162) handOccluder=none
+CRANE CONTACT root=(-6.727, 0.196, -27.103) time=36.31 coatLowest=unsampled hand=(-0.080, 0.606, 0.148) chest=(-0.025, 0.631, 0.023) left=(-0.162, 0.578, -0.162) handOccluder=none
+CRANE CONTACT root=(-7.133, 0.053, -28.083) time=36.58 coatLowest=unsampled hand=(-0.073, 0.557, 0.154) chest=(-0.025, 0.631, 0.023) left=(-0.162, 0.578, -0.162) handOccluder=none
+CRANE CONTACT root=(-7.200, -0.178, -28.250) time=36.86 coatLowest=unsampled hand=(-0.080, 0.606, 0.148) chest=(-0.025, 0.631, 0.023) left=(-0.162, 0.578, -0.162) handOccluder=none
+CRANE CONTACT root=(-7.200, -0.436, -28.250) time=37.13 coatLowest=unsampled hand=(-0.073, 0.557, 0.154) chest=(-0.025, 0.631, 0.023) left=(-0.162, 0.578, -0.162) handOccluder=none
+CRANE CONTACT root=(-7.200, -0.746, -28.250) time=37.41 coatLowest=unsampled hand=(-0.073, 0.557, 0.154) chest=(-0.025, 0.631, 0.023) left=(-0.162, 0.578, -0.162) handOccluder=none
+CRANE CONTACT root=(-7.200, -1.061, -28.250) time=37.69 coatLowest=unsampled hand=(-0.073, 0.557, 0.154) chest=(-0.025, 0.631, 0.023) left=(-0.162, 0.578, -0.162) handOccluder=none
+CRANE CONTACT root=(-7.200, -1.356, -28.250) time=37.96 coatLowest=unsampled hand=(-0.073, 0.557, 0.154) chest=(-0.025, 0.631, 0.023) left=(-0.162, 0.578, -0.162) handOccluder=Harrow Rock Island
+CRANE CONTACT root=(-7.200, -1.626, -28.250) time=38.24 coatLowest=unsampled hand=(-0.073, 0.557, 0.154) chest=(-0.025, 0.631, 0.023) left=(-0.162, 0.578, -0.162) handOccluder=Harrow Rock Island
+CRANE CONTACT root=(-7.200, -1.841, -28.250) time=38.53 coatLowest=unsampled hand=(-0.073, 0.557, 0.154) chest=(-0.025, 0.631, 0.023) left=(-0.162, 0.578, -0.162) handOccluder=Harrow Rock Island
+CRANE CONTACT root=(-7.200, -1.970, -28.250) time=38.80 coatLowest=unsampled hand=(-0.080, 0.606, 0.148) chest=(-0.025, 0.631, 0.023) left=(-0.162, 0.578, -0.162) handOccluder=Harrow Rock Island
+CRANE CONTACT root=(-7.200, -2.000, -28.250) time=39.08 coatLowest=unsampled hand=(-0.073, 0.557, 0.154) chest=(-0.025, 0.631, 0.023) left=(-0.162, 0.578, -0.162) handOccluder=Harrow Rock Island
+CRANE CONTACT root=(-6.939, -2.000, -28.350) time=39.36 coatLowest=unsampled hand=(-0.073, 0.557, 0.154) chest=(-0.025, 0.631, 0.023) left=(-0.162, 0.578, -0.162) handOccluder=Harrow Rock Island
+CRANE CONTACT root=(-5.456, -2.000, -28.916) time=39.64 coatLowest=unsampled hand=(-0.073, 0.557, 0.154) chest=(-0.025, 0.631, 0.023) left=(-0.162, 0.578, -0.162) handOccluder=Continuous Dock Deck
+CRANE CONTACT root=(-3.399, -2.000, -29.702) time=39.91 coatLowest=unsampled hand=(-0.080, 0.606, 0.148) chest=(-0.025, 0.631, 0.023) left=(-0.162, 0.578, -0.162) handOccluder=Continuous Dock Deck
+CRANE CONTACT root=(-1.344, -2.000, -30.487) time=40.19 coatLowest=unsampled hand=(-0.073, 0.557, 0.154) chest=(-0.025, 0.631, 0.023) left=(-0.162, 0.578, -0.162) handOccluder=Continuous Dock Deck
+CRANE CONTACT root=(-0.093, -2.000, -30.965) time=40.48 coatLowest=unsampled hand=(-0.080, 0.606, 0.148) chest=(-0.025, 0.631, 0.023) left=(-0.162, 0.578, -0.162) handOccluder=Dock East Edge Guard
+CRANE CONTACT root=(0.000, -2.000, -31.000) time=40.75 coatLowest=unsampled hand=(-0.073, 0.557, 0.154) chest=(-0.025, 0.631, 0.023) left=(-0.162, 0.578, -0.162) handOccluder=Dock East Edge Guard
+CRANE CONTACT root=(0.000, -2.000, -31.000) time=41.03 coatLowest=unsampled hand=(-0.080, 0.606, 0.148) chest=(-0.025, 0.631, 0.023) left=(-0.162, 0.578, -0.162) handOccluder=Dock East Edge Guard

@@ -1,0 +1,6 @@
+FINAL UI CAPTURE Act4-family-photo 1280x720 camera=Player Camera
+FINAL UI CAPTURE temporary-photo-journal 1280x720 camera=Player Camera
+FINAL UI CAPTURE temporary-photo-journal-restored 1280x720 camera=Player Camera
+MINIGAME EVIDENCE PASS Act 4 input chain and authored diary
+MINIGAME LIVE PASS diary after photo checkpoint
+MINIGAME FIXTURE FINISHED 0 failure(s)

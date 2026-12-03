@@ -1,0 +1,23 @@
+MINIGAME LIVE PASS starter fuel pickup
+FINAL UI CAPTURE after-axe-000 960x540 camera=Player Camera
+FINAL UI CAPTURE after-axe-001 960x540 camera=Player Camera
+FINAL UI CAPTURE after-axe-002 960x540 camera=Player Camera
+FINAL UI CAPTURE after-axe-003 960x540 camera=Player Camera
+FINAL UI CAPTURE after-axe-004 960x540 camera=Player Camera
+FINAL UI CAPTURE after-axe-005 960x540 camera=Player Camera
+FINAL UI CAPTURE after-axe-006 960x540 camera=Player Camera
+FINAL UI CAPTURE after-axe-007 960x540 camera=Player Camera
+FINAL UI CAPTURE after-axe-008 960x540 camera=Player Camera
+FINAL UI CAPTURE after-axe-009 960x540 camera=Player Camera
+FINAL UI CAPTURE after-axe-010 960x540 camera=Player Camera
+FINAL UI CAPTURE after-axe-011 960x540 camera=Player Camera
+FINAL UI CAPTURE after-axe-012 960x540 camera=Player Camera
+FINAL UI CAPTURE after-axe-013 960x540 camera=Player Camera
+FINAL UI CAPTURE after-axe-014 960x540 camera=Player Camera
+FINAL UI CAPTURE after-axe-015 960x540 camera=Player Camera
+FINAL UI CAPTURE after-axe-016 960x540 camera=Player Camera
+FINAL UI CAPTURE after-axe-017 960x540 camera=Player Camera
+FINAL UI CAPTURE after-axe-018 960x540 camera=Player Camera
+FINAL UI CAPTURE after-axe-019 960x540 camera=Player Camera
+FINAL UI CAPTURE after-axe-020 960x540 camera=Player Camera
+MINIGAME LIVE PASS axe pickup motion

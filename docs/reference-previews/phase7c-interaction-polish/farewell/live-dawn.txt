@@ -1,0 +1,14 @@
+PHASE7 INPUT PASS studio completes naturally
+PHASE7 INPUT PASS Continue restores the investigation or finale
+PHASE7 INPUT PASS Act 5 finishes loading
+PHASE7B SHORE APPROACH player=(0.00, 26.58, -2.60) trigger=Center: (0.00, 1.00, -27.00), Extents: (4.00, 1.00, 1.50)
+PHASE7 INPUT PASS normal approach enters the authorized shoreline trigger
+PHASE7 BEAT A5-B05 t=44.4s
+PHASE7 INPUT PASS the farewell plays through and the ferry becomes available
+PHASE7 INPUT PASS the morning departure presents the actual final ledger
+PHASE7 BEAT A5-B06 t=58.2s
+PHASE7 INPUT PASS ordinary input closes the final ledger
+PHASE7 INPUT PASS closing the final ledger commits the final beat
+PHASE7 INPUT PASS the credits offer a return to Main Menu
+PHASE7 INPUT PASS normal credits button returns to the real Main Menu
+PHASE7 CONTINUOUS SUMMARY 61.6s, sim=59.39s, acts=MainMenu, deaths=0, retries=0, beats=A5-B05,A5-B06

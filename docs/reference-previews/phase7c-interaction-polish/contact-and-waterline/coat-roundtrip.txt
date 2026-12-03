@@ -1,0 +1,3 @@
+COAT ROUNDTRIP Crane Boss LOD0: 760 changed weights of 9797 vertices, identical geometry and UVs
+COAT ROUNDTRIP Crane Boss LOD1: 361 changed weights of 5194 vertices, identical geometry and UVs
+COAT ROUNDTRIP identical bone hierarchy and bind positions

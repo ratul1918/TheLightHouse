@@ -1,0 +1,74 @@
+PHASE7 INPUT PASS studio completes naturally
+PHASE7 OBJECTIVE Inspect the wet footprints
+PHASE7 INPUT PASS normal Continue restores the Act 2 checkpoint
+PHASE7 ACT2 ENTRY at (0.00, 26.58, -2.60) fuel=14.4
+PHASE7 INPUT PASS night fuel naturally reaches the reserve threshold
+PHASE7 INPUT PASS cellar door opens
+PHASE7 CELLAR ARRIVAL at (-8.00, -4.27, 2.11) trigger=Center: (-8.00, -1.80, 2.00), Extents: (2.00, 1.50, 2.00)
+PHASE7 INPUT PASS player enters the shanty trigger
+PHASE7 WALK Wet footprints (Act 2) from (-8.00, -4.27, 2.11) toward (-8.12, -4.32, 3.40)
+PHASE7 BEAT A2-B03 t=32.1s
+PHASE7 OBJECTIVE Keep quiet. Find somewhere to hide.
+PHASE7 USED Wet footprints (Act 2) at (-8.13, -4.27, 3.48)
+PHASE7 INPUT PASS final footprint activates Crane
+PHASE7B TRACKS sim=30.44s player=(-8.13, -4.27, 3.48) sprint=False crouch=False crane=(-6.75, 0.15, 6.75) ai=Patrol remaining=1.06
+PHASE7B SPOT id=library-wardrobe pose=(1.80, 3.43, -1.25) direct=13.42 ray=False length=30.06 stance=(2.79, 3.36, 0.53)
+PHASE7B SPOT id=upper-locker pose=(-1.65, 6.63, -1.35) direct=13.57 ray=False length=38.95 stance=(-2.61, 5.24, -2.59)
+PHASE7B SPOT id=cellar-coal-bin pose=(-9.10, -4.27, 3.15) direct=1.03 ray=True length=0.22 stance=(-8.15, -4.32, 3.70)
+PHASE7B SPOT id=boat-shed-crate pose=(11.55, 0.69, -15.70) direct=27.92 ray=False length=-1.00 stance=none
+PHASE7B SPOT id=pantry-cupboard pose=(-11.62, 0.23, -1.90) direct=7.84 ray=False length=13.85 stance=(-10.80, 0.16, -3.33)
+PHASE7B SPOT id=Under table pose=(-10.12, 0.23, -6.80) direct=11.40 ray=False length=-1.00 stance=none
+PHASE7B SPOT id=Wardrobe pose=(-11.88, 0.23, -6.55) direct=11.62 ray=False length=11.29 stance=(-9.13, 0.16, -6.15)
+PHASE7B SPOT id=drain-alcove pose=(-6.75, -4.27, 4.50) direct=1.71 ray=True length=0.20 stance=(-8.16, -4.32, 3.68)
+PHASE7B SPOT id=lantern-cabinet pose=(1.80, 25.70, -1.80) direct=32.01 ray=False length=110.35 stance=(-0.19, 26.52, -2.95)
+PHASE7B SPOT id=keeper-wardrobe pose=(-11.80, 0.23, -8.15) direct=13.00 ray=False length=14.12 stance=(-10.13, 0.20, -8.36)
+PHASE7B SPOT id=generator-locker pose=(0.50, 0.23, -1.50) direct=10.93 ray=False length=18.55 stance=(-0.93, 0.16, -2.33)
+PHASE7B SPOT id=crane-bed pose=(-1.80, 5.75, 0.20) direct=12.30 ray=False length=42.16 stance=(-3.64, 5.97, 0.23)
+PHASE7B SPOT id=Crate pose=(12.00, 0.69, -13.05) direct=26.51 ray=False length=-1.00 stance=none
+PHASE7B HEARD-BUS source=Player origin=(-8.03, -4.27, 2.21) loudness=5.98 craneDistance=6.59 sim=31.27s player=(-8.03, -4.27, 2.21) sprint=False crouch=False crane=(-4.47, 0.13, 5.59) ai=Patrol remaining=Infinity
+PHASE7B HEARD-BUS source=Player origin=(-8.03, -3.46, 0.45) loudness=6.13 craneDistance=8.62 sim=31.91s player=(-8.03, -3.46, 0.45) sprint=False crouch=False crane=(-2.23, 0.12, 5.72) ai=Patrol remaining=Infinity
+PHASE7B HEARD-BUS source=Player origin=(-8.10, -1.75, -2.01) loudness=6.17 craneDistance=11.38 sim=32.53s player=(-8.10, -1.75, -2.01) sprint=False crouch=False crane=(-0.08, 0.12, 5.84) ai=Patrol remaining=Infinity
+PHASE7B HEARD-BUS source=Player origin=(-8.17, 0.00, -4.55) loudness=5.99 craneDistance=14.36 sim=33.16s player=(-8.17, 0.00, -4.55) sprint=False crouch=False crane=(2.08, 0.12, 5.51) ai=Patrol remaining=Infinity
+PHASE7B HEARD-BUS source=Player origin=(-6.95, 0.23, -5.58) loudness=6.11 craneDistance=14.79 sim=34.12s player=(-6.95, 0.23, -5.58) sprint=False crouch=False crane=(4.71, 0.08, 3.53) ai=Patrol remaining=Infinity
+PHASE7B HEARD-BUS source=Player origin=(-5.98, 0.23, -3.45) loudness=5.99 craneDistance=13.28 sim=34.77s player=(-5.98, 0.23, -3.45) sprint=False crouch=False crane=(6.21, 0.12, 1.83) ai=Patrol remaining=Infinity
+PHASE7B HEARD-BUS source=Player origin=(-3.61, 0.34, -2.83) loudness=5.74 craneDistance=10.90 sim=35.41s player=(-3.61, 0.34, -2.83) sprint=False crouch=False crane=(6.83, 0.18, 0.34) ai=Patrol remaining=Infinity
+PHASE7B HEARD-BUS source=Player origin=(-1.08, 0.23, -2.88) loudness=5.94 craneDistance=8.03 sim=36.04s player=(-1.08, 0.23, -2.88) sprint=False crouch=False crane=(6.23, 0.20, 0.45) ai=Investigate remaining=0.63
+PHASE7B HEARD-BUS source=Player origin=(1.38, 0.23, -2.93) loudness=5.82 craneDistance=5.89 sim=36.67s player=(1.38, 0.23, -2.93) sprint=False crouch=False crane=(6.23, 0.20, 0.40) ai=Search remaining=Infinity
+PHASE7B LOCKER ESCAPE READY sim=36.79s player=(1.44, 0.23, -2.93) sprint=False crouch=False crane=(6.49, 0.19, 0.48) ai=Search remaining=2.63 ray=True
+PHASE7B SPOT id=library-wardrobe pose=(1.80, 3.43, -1.25) direct=3.63 ray=True length=19.10 stance=(2.79, 3.36, 0.53)
+PHASE7B SPOT id=upper-locker pose=(-1.65, 6.63, -1.35) direct=7.28 ray=False length=27.99 stance=(-2.61, 5.24, -2.59)
+PHASE7B SPOT id=cellar-coal-bin pose=(-9.10, -4.27, 3.15) direct=12.98 ray=False length=19.32 stance=(-8.09, -4.31, 1.80)
+PHASE7B SPOT id=boat-shed-crate pose=(11.55, 0.69, -15.70) direct=16.29 ray=False length=-1.00 stance=none
+PHASE7B SPOT id=pantry-cupboard pose=(-11.62, 0.23, -1.90) direct=13.10 ray=False length=14.96 stance=(-10.80, 0.16, -3.33)
+PHASE7B SPOT id=Under table pose=(-10.12, 0.23, -6.80) direct=12.19 ray=False length=-1.00 stance=none
+PHASE7B SPOT id=Wardrobe pose=(-11.88, 0.23, -6.55) direct=13.80 ray=False length=12.25 stance=(-9.13, 0.16, -6.15)
+PHASE7B SPOT id=drain-alcove pose=(-6.75, -4.27, 4.50) direct=11.94 ray=False length=20.63 stance=(-7.58, -4.32, 3.07)
+PHASE7B SPOT id=lantern-cabinet pose=(1.80, 25.70, -1.80) direct=25.50 ray=False length=99.39 stance=(-0.19, 26.52, -2.95)
+PHASE7B SPOT id=keeper-wardrobe pose=(-11.80, 0.23, -8.15) direct=14.23 ray=False length=14.42 stance=(-10.13, 0.20, -8.36)
+PHASE7B SPOT id=generator-locker pose=(0.50, 0.23, -1.50) direct=1.71 ray=True length=0.12 stance=(1.33, 0.16, -2.93)
+PHASE7B SPOT id=crane-bed pose=(-1.80, 5.75, 0.20) direct=7.13 ray=False length=31.19 stance=(-3.64, 5.97, 0.23)
+PHASE7B SPOT id=Crate pose=(12.00, 0.69, -13.05) direct=14.63 ray=False length=-1.00 stance=none
+PHASE7B HEARD-BUS source=Player origin=(1.44, 0.23, -2.93) loudness=3.06 craneDistance=6.87 sim=37.12s player=(1.44, 0.23, -2.93) sprint=False crouch=False crane=(7.17, 0.17, 0.87) ai=Search remaining=2.55
+PHASE7B HEARD-BUS source=Player origin=(1.44, 0.25, -2.93) loudness=11.58 craneDistance=6.85 sim=37.79s player=(1.44, 0.25, -2.93) sprint=False crouch=False crane=(5.90, 0.09, 2.27) ai=Search remaining=0.70
+PHASE7 BEAT A2-B04 t=44.7s
+PHASE7 OBJECTIVE Stay quiet; watch the shallows through the windows
+PHASE7 INPUT PASS player noise starts the stalker encounter
+PHASE7B HIDING ROUTE id=generator-locker sim=37.92s player=(1.44, 1.02, -2.93) sprint=False crouch=False crane=(5.58, 0.08, 2.38) ai=Hunt remaining=Infinity ray=True
+PHASE7B HIDE id=generator-locker sim=38.05s player=(1.44, 1.28, -2.93) sprint=False crouch=False crane=(5.38, 0.08, 2.41) ai=Hunt remaining=Infinity
+PHASE7 USED generator-locker at (0.50, 0.23, -1.50)
+PHASE7 INPUT PASS player enters a normal hiding spot
+PHASE7B HEARD-BUS source=Player origin=(0.50, 0.23, -1.50) loudness=0.10 craneDistance=6.20 sim=40.07s player=(0.50, 0.23, -1.50) sprint=False crouch=False crane=(5.31, 0.08, 2.40) ai=Search remaining=Infinity
+PHASE7B HEARD-BUS source=Player origin=(0.50, 0.23, -1.50) loudness=0.10 craneDistance=6.20 sim=42.08s player=(0.50, 0.23, -1.50) sprint=False crouch=False crane=(5.31, 0.08, 2.40) ai=Patrol remaining=Infinity
+PHASE7 INPUT PASS Crane clears the locker before Daniel steps out
+PHASE7 INPUT PASS normal input leaves the generator locker
+PHASE7 WALK Tower Door from (1.44, 0.36, -2.93) toward (1.12, 0.16, -4.50)
+PHASE7B HEARD-BUS source=Player origin=(1.44, 0.23, -2.93) loudness=12.28 craneDistance=6.11 sim=43.19s player=(1.44, 0.23, -2.93) sprint=False crouch=False crane=(6.67, 0.20, 0.25) ai=Patrol remaining=Infinity
+PHASE7B HEARD-BUS source=Player origin=(1.18, 0.23, -4.18) loudness=11.36 craneDistance=6.10 sim=43.55s player=(1.18, 0.23, -4.18) sprint=True crouch=False crane=(5.76, 0.20, -0.16) ai=Hunt remaining=5.20
+PHASE7 USED Tower Door at (0.94, 0.23, -5.21)
+PHASE7B HEARD-BUS source=Player origin=(-0.35, 0.23, -5.25) loudness=11.80 craneDistance=4.95 sim=44.49s player=(-0.35, 0.23, -5.25) sprint=True crouch=False crane=(3.02, 0.16, -1.63) ai=Hunt remaining=2.05
+PHASE7B HEARD-BUS source=Player origin=(-0.29, 0.29, -6.51) loudness=15.24 craneDistance=3.27 sim=45.26s player=(-0.29, 0.29, -6.51) sprint=True crouch=False crane=(1.18, 0.16, -3.59) ai=Hunt remaining=2.26
+PHASE7B HEARD-BUS source=Player origin=(-0.21, 0.23, -10.24) loudness=14.72 craneDistance=5.04 sim=45.79s player=(-0.21, 0.23, -10.24) sprint=True crouch=False crane=(0.32, 0.20, -5.23) ai=Hunt remaining=1.42
+PHASE7B CAUGHT sim=47.46s player=(-0.20, 0.23, -11.63) sprint=False crouch=False crane=(-0.18, 0.17, -10.85) ai=Retreat remaining=0.00
+PHASE7 WALK keeper-wardrobe from (-0.20, 0.23, -11.63) toward (-10.13, 0.20, -8.36)
+InvalidOperationException: caught during ordinary player movement
+PHASE7 CONTINUOUS SUMMARY 54.9s, acts=Act2, deaths=1, beats=A2-B03,A2-B04

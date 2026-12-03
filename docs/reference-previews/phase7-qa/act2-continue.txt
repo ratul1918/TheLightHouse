@@ -1,0 +1,44 @@
+PHASE7 INPUT PASS studio completes naturally
+PHASE7 OBJECTIVE Find more fuel in the storeroom
+PHASE7 INPUT PASS normal Continue restores the Act 2 checkpoint
+PHASE7 ACT2 ENTRY at (0.00, 26.58, -2.60) fuel=29.6
+PHASE7 INPUT PASS night fuel naturally reaches the reserve threshold
+PHASE7 WALK Locked Cellar Door from (0.00, 26.58, -2.60) toward (-6.57, 0.16, -5.83)
+PHASE7 OPENED PATH DOOR lantern-balcony-door
+PHASE7 OPENED PATH DOOR keeper-tower-gate
+PHASE7 USED Locked Cellar Door at (-6.57, 0.23, -5.95)
+PHASE7 INPUT PASS cellar door opens
+PHASE7 BEAT A2-B02 t=33.9s
+PHASE7 OBJECTIVE Inspect the wet footprints
+PHASE7 CELLAR ARRIVAL at (-8.00, -4.27, 2.10) trigger=Center: (-8.00, -1.80, 2.00), Extents: (2.00, 1.50, 2.00)
+PHASE7 INPUT PASS player enters the shanty trigger
+PHASE7 WALK Wet footprints (Act 2) from (-8.00, -4.27, 2.10) toward (-8.12, -4.32, 3.40)
+PHASE7 BEAT A2-B03 t=35.1s
+PHASE7 OBJECTIVE Keep quiet. Find somewhere to hide.
+PHASE7 USED Wet footprints (Act 2) at (-8.13, -4.27, 3.49)
+PHASE7 INPUT PASS final footprint activates Crane
+PHASE7 USED Read storage tag at (-8.13, -4.27, 3.49)
+PHASE7 USED Test shackle at (-8.13, -4.27, 3.49)
+PHASE7 WALK Dial 1 from (-8.13, -4.27, 3.49) toward (-7.74, -4.32, 2.45)
+PHASE7 USED Dial 1 at (-7.71, -4.27, 2.37)
+PHASE7 USED Dial 2 at (-7.71, -4.27, 2.37)
+PHASE7 USED Dial 2 at (-7.71, -4.27, 2.37)
+PHASE7 USED Dial 2 at (-7.71, -4.27, 2.37)
+PHASE7 USED Dial 2 at (-7.71, -4.27, 2.37)
+PHASE7 USED Dial 2 at (-7.71, -4.27, 2.37)
+PHASE7 USED Dial 2 at (-7.71, -4.27, 2.37)
+PHASE7 USED Dial 2 at (-7.71, -4.27, 2.37)
+PHASE7 USED Dial 3 at (-7.71, -4.27, 2.37)
+PHASE7 USED Dial 3 at (-7.71, -4.27, 2.37)
+PHASE7 USED Dial 3 at (-7.71, -4.27, 2.37)
+PHASE7 USED Dial 3 at (-7.71, -4.27, 2.37)
+PHASE7 USED Dial 4 at (-7.71, -4.27, 2.37)
+PHASE7 USED Dial 4 at (-7.71, -4.27, 2.37)
+PHASE7 USED Dial 4 at (-7.71, -4.27, 2.37)
+PHASE7 USED Dial 4 at (-7.71, -4.27, 2.37)
+PHASE7 USED Dial 4 at (-7.71, -4.27, 2.37)
+PHASE7 USED Dial 4 at (-7.71, -4.27, 2.37)
+PHASE7 USED Test shackle at (-7.71, -4.27, 2.37)
+PHASE7 USED Reserve Fuel Can at (-7.71, -4.27, 2.37)
+InvalidOperationException: player noise starts the stalker encounter
+PHASE7 CONTINUOUS SUMMARY 84.7s, acts=Act2, deaths=0, beats=A2-B02,A2-B03

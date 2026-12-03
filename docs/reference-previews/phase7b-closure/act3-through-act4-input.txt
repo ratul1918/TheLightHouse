@@ -1,0 +1,66 @@
+PHASE7 INPUT PASS studio completes naturally
+PHASE7 OBJECTIVE Restore the light
+PHASE7 INPUT PASS normal Continue restores the real Act 3 checkpoint
+PHASE7 INPUT PASS Act 3 hands off normal input
+PHASE7 INPUT PASS the authored storm stops the generator
+PHASE7 WALK Crank Station from (0.00, 26.58, -2.60) toward (-0.65, 26.52, -2.65)
+PHASE7 USED Crank Station at (-0.79, 26.58, -2.66)
+PHASE7 INPUT PASS dynamo input advances the storm
+PHASE7B Act3 CRANK healthy=0.67 charge=0.397 stamina=0.901 holding=True sim=4.89s player=(-0.79, 26.58, -2.66) sprint=False crouch=False crane=(1.88, 0.12, 5.56) ai=Patrol remaining=Infinity
+PHASE7B Act3 CRANK healthy=3.00 charge=0.595 stamina=0.893 holding=True sim=7.23s player=(-0.79, 26.58, -2.66) sprint=False crouch=False crane=(6.61, 0.23, 0.10) ai=Patrol remaining=4.93
+PHASE7B Act3 CRANK healthy=5.01 charge=0.867 stamina=0.772 holding=True sim=9.24s player=(-0.79, 26.58, -2.66) sprint=False crouch=False crane=(2.05, 0.16, -1.28) ai=Patrol remaining=Infinity
+PHASE7B Act3 CRANK healthy=7.03 charge=0.992 stamina=0.825 holding=True sim=11.26s player=(-0.79, 26.58, -2.66) sprint=False crouch=False crane=(0.06, 0.16, 2.80) ai=Patrol remaining=2.35
+PHASE7 BEAT A3-B07 t=20.3s
+PHASE7B Act3 CRANK healthy=9.03 charge=0.998 stamina=0.998 holding=False sim=13.26s player=(-0.79, 26.58, -2.66) sprint=False crouch=False crane=(-1.78, 0.16, -0.78) ai=Climb remaining=Infinity
+PHASE7B Act3 CRANK healthy=11.05 charge=0.997 stamina=0.993 holding=False sim=15.28s player=(-0.79, 26.58, -2.66) sprint=False crouch=False crane=(-3.58, 0.74, -0.61) ai=Climb remaining=Infinity
+PHASE7 BEAT A3-B06 t=24.1s
+PHASE7B Act3 CRANK healthy=13.05 charge=0.993 stamina=1.000 holding=True sim=17.28s player=(-0.79, 26.58, -2.66) sprint=False crouch=False crane=(-3.28, 1.34, 1.95) ai=Climb remaining=Infinity
+PHASE7B Act3 CRANK healthy=15.07 charge=0.996 stamina=0.992 holding=True sim=19.29s player=(-0.79, 26.58, -2.66) sprint=False crouch=False crane=(-2.95, 1.45, 2.28) ai=Climb remaining=Infinity
+PHASE7B Act3 CRANK healthy=17.07 charge=0.996 stamina=1.000 holding=True sim=21.29s player=(-0.79, 26.58, -2.66) sprint=False crouch=False crane=(1.74, 2.67, 3.22) ai=Climb remaining=1.52
+PHASE7B Act3 CRANK healthy=19.07 charge=0.993 stamina=1.000 holding=True sim=23.29s player=(-0.79, 26.58, -2.66) sprint=False crouch=False crane=(3.53, 3.36, 0.27) ai=Investigate remaining=0.66
+PHASE7B Act3 CRANK healthy=21.07 charge=0.994 stamina=0.994 holding=True sim=25.29s player=(-0.79, 26.58, -2.66) sprint=False crouch=False crane=(1.54, 3.36, -0.32) ai=Search remaining=0.10
+PHASE7B Act3 CRANK healthy=23.07 charge=0.998 stamina=0.992 holding=False sim=27.29s player=(-0.79, 26.58, -2.66) sprint=False crouch=False crane=(1.44, 3.36, -0.32) ai=Search remaining=0.00
+PHASE7B Act3 CRANK healthy=25.07 charge=0.993 stamina=1.000 holding=True sim=29.29s player=(-0.79, 26.58, -2.66) sprint=False crouch=False crane=(1.44, 3.36, -0.32) ai=Search remaining=0.00
+PHASE7B Act3 CRANK healthy=27.08 charge=0.992 stamina=0.997 holding=True sim=31.31s player=(-0.79, 26.58, -2.66) sprint=False crouch=False crane=(1.44, 3.36, -0.32) ai=Search remaining=0.00
+PHASE7B Act3 CRANK healthy=29.08 charge=0.998 stamina=0.991 holding=False sim=33.31s player=(-0.79, 26.58, -2.66) sprint=False crouch=False crane=(3.57, 3.58, -1.78) ai=CheckHidingSpot remaining=Infinity
+PHASE7B Act3 CRANK healthy=31.08 charge=0.995 stamina=1.000 holding=True sim=35.31s player=(-0.79, 26.58, -2.66) sprint=False crouch=False crane=(-1.56, 4.93, -3.34) ai=CheckHidingSpot remaining=Infinity
+PHASE7B Act3 CRANK healthy=33.10 charge=0.992 stamina=1.000 holding=True sim=37.33s player=(-0.79, 26.58, -2.66) sprint=False crouch=False crane=(-3.45, 6.23, 1.32) ai=CheckHidingSpot remaining=Infinity
+PHASE7B Act3 CRANK healthy=35.10 charge=0.995 stamina=0.993 holding=True sim=39.33s player=(-0.79, 26.58, -2.66) sprint=False crouch=False crane=(-2.27, 6.56, 1.28) ai=Search remaining=Infinity
+PHASE7B Act3 CRANK healthy=37.10 charge=0.997 stamina=0.997 holding=True sim=41.33s player=(-0.79, 26.58, -2.66) sprint=False crouch=False crane=(-3.80, 6.27, 1.72) ai=Search remaining=3.42
+PHASE7B Act3 CRANK healthy=39.12 charge=0.993 stamina=1.000 holding=True sim=43.34s player=(-0.79, 26.58, -2.66) sprint=False crouch=False crane=(-0.74, 6.56, 2.43) ai=Search remaining=0.00
+PHASE7B Act3 CRANK healthy=41.12 charge=0.993 stamina=0.996 holding=True sim=45.34s player=(-0.79, 26.58, -2.66) sprint=False crouch=False crane=(-0.74, 6.56, 2.43) ai=Search remaining=0.00
+PHASE7B Act3 CRANK healthy=43.13 charge=0.998 stamina=0.989 holding=False sim=47.36s player=(-0.79, 26.58, -2.66) sprint=False crouch=False crane=(-2.36, 6.56, 2.75) ai=Patrol remaining=Infinity
+PHASE7B Act3 CRANK healthy=45.13 charge=0.993 stamina=1.000 holding=True sim=49.36s player=(-0.79, 26.58, -2.66) sprint=False crouch=False crane=(-3.18, 5.45, -1.84) ai=Patrol remaining=0.58
+PHASE7B Act3 CRANK healthy=47.15 charge=0.992 stamina=0.997 holding=True sim=51.38s player=(-0.79, 26.58, -2.66) sprint=False crouch=False crane=(-2.67, 6.52, 2.58) ai=Patrol remaining=Infinity
+PHASE7B Act3 CRANK healthy=49.15 charge=0.998 stamina=0.991 holding=False sim=53.38s player=(-0.79, 26.58, -2.66) sprint=False crouch=False crane=(1.64, 6.56, -1.45) ai=Patrol remaining=Infinity
+PHASE7B Act3 CRANK healthy=51.17 charge=0.994 stamina=1.000 holding=True sim=55.39s player=(-0.79, 26.58, -2.66) sprint=False crouch=False crane=(0.18, 6.56, 2.50) ai=Patrol remaining=0.86
+PHASE7B Act3 CRANK healthy=53.18 charge=0.992 stamina=1.000 holding=True sim=57.41s player=(-0.79, 26.58, -2.66) sprint=False crouch=False crane=(-1.23, 6.56, 3.24) ai=Patrol remaining=Infinity
+PHASE7B Act3 CRANK healthy=55.20 charge=0.997 stamina=0.991 holding=False sim=59.43s player=(-0.79, 26.58, -2.66) sprint=False crouch=False crane=(3.06, 8.20, 2.04) ai=Patrol remaining=Infinity
+PHASE7B Act3 CRANK healthy=57.22 charge=0.996 stamina=1.000 holding=True sim=61.44s player=(-0.79, 26.58, -2.66) sprint=False crouch=False crane=(2.32, 10.08, -2.89) ai=Patrol remaining=Infinity
+PHASE7B Act3 CRANK healthy=59.22 charge=0.992 stamina=1.000 holding=True sim=63.44s player=(-0.79, 26.58, -2.66) sprint=False crouch=False crane=(-2.73, 11.97, -2.47) ai=Patrol remaining=Infinity
+PHASE7B Act3 CRANK healthy=61.23 charge=0.995 stamina=0.992 holding=True sim=65.46s player=(-0.79, 26.58, -2.66) sprint=False crouch=False crane=(-3.11, 13.67, 2.03) ai=Patrol remaining=Infinity
+PHASE7B Act3 CRANK healthy=63.23 charge=0.997 stamina=0.997 holding=True sim=67.46s player=(-0.79, 26.58, -2.66) sprint=False crouch=False crane=(1.10, 15.29, 3.56) ai=Patrol remaining=Infinity
+PHASE7B Act3 CRANK healthy=65.25 charge=0.993 stamina=1.000 holding=True sim=69.48s player=(-0.79, 26.58, -2.66) sprint=False crouch=False crane=(3.59, 17.25, -0.99) ai=Patrol remaining=Infinity
+PHASE7B Act3 CRANK healthy=67.25 charge=0.993 stamina=0.996 holding=True sim=71.48s player=(-0.79, 26.58, -2.66) sprint=False crouch=False crane=(-0.83, 19.19, -3.62) ai=Patrol remaining=Infinity
+PHASE7B Act3 CRANK healthy=69.25 charge=0.998 stamina=0.989 holding=False sim=73.48s player=(-0.79, 26.58, -2.66) sprint=False crouch=False crane=(-3.64, 21.14, 0.69) ai=Patrol remaining=Infinity
+PHASE7B Act3 CRANK healthy=71.27 charge=0.994 stamina=1.000 holding=True sim=75.49s player=(-0.79, 26.58, -2.66) sprint=False crouch=False crane=(0.56, 23.09, 3.63) ai=Patrol remaining=Infinity
+PHASE7B Act3 CRANK healthy=73.27 charge=0.991 stamina=0.998 holding=True sim=77.49s player=(-0.79, 26.58, -2.66) sprint=False crouch=False crane=(3.92, 24.76, 0.39) ai=Patrol remaining=Infinity
+PHASE7B UPPER COVER START charge=0.99 sim=78.33s player=(-0.79, 26.58, -2.66) sprint=False crouch=False crane=(3.46, 25.48, -1.69) ai=Patrol remaining=Infinity
+PHASE7 WALK lantern-cabinet from (-0.79, 26.58, -2.66) toward (-0.19, 26.52, -2.95)
+PHASE7B HIDE id=lantern-cabinet sim=78.85s player=(-0.07, 26.58, -2.89) sprint=False crouch=False crane=(2.81, 25.87, -2.67) ai=Patrol remaining=Infinity
+PHASE7 USED lantern-cabinet at (1.80, 25.70, -1.80)
+PHASE7 INPUT PASS Daniel hides on the lantern level
+PHASE7 BEAT A3-B09 t=102.4s
+PHASE7 OBJECTIVE Act 3 complete — Crane's logbook is available
+PHASE7 INPUT PASS the healthy-beacon objective advances to Act 4
+PHASE7 INPUT PASS Act 4 hands off normal input
+PHASE7 WALK Marguerite page — keeper's room from (0.00, 26.58, -2.60) toward (-12.49, 0.16, -5.30)
+PHASE7 OPENED PATH DOOR lantern-balcony-door
+PHASE7 OPENED PATH DOOR keeper-tower-gate
+PHASE7 BEAT A4-B01 t=138.3s
+PHASE7 OBJECTIVE Find out what happened
+PHASE7 USED Marguerite page — keeper's room at (-12.59, 0.23, -5.29)
+PHASE7 INPUT PASS real document opens marguerite-wreck
+PHASE7 WALK Leash page — storeroom from (-12.59, 0.23, -5.29) toward (-10.35, 0.16, -5.70)
+InvalidOperationException: walk stalled approaching (-11.28, 0.16, -5.36), player (-12.59, 0.23, -5.29)
+PHASE7 CONTINUOUS SUMMARY 147.7s, sim=138.36s, acts=Act4, deaths=0, beats=A3-B07,A3-B06,A3-B09,A4-B01

@@ -1,0 +1,15 @@
+PHASE7C MOTION PASS Act 3 actors are present
+PHASE7C MOTION PASS Crane is on the Act 3 NavMesh
+PHASE7C MOTION PASS the existing rig switches to the requested Crane form
+PHASE7C MOTION PASS production Crane starts on the visible courtyard floor
+PHASE7C MOTION PASS an ordinary baked court route is available
+PHASE7C MOTION PASS the active production Crane rig traverses the baked NavMesh
+PHASE7C CRANE boss=False displacement=4.96m
+PHASE7C MOTION PASS the existing rig switches to the requested Crane form
+PHASE7C MOTION PASS production Crane starts on the visible courtyard floor
+PHASE7C MOTION PASS an ordinary baked court route is available
+PHASE7C MOTION PASS the active production Crane rig traverses the baked NavMesh
+PHASE7C CRANE boss=True displacement=5.00m
+PHASE7C MOTION PASS Drowned advances through its ordinary position owner
+PHASE7C MOTION PASS Drowned changes logical position at advance
+PHASE7C MOTION PASS Drowned visual preserves continuity as the logical root advances

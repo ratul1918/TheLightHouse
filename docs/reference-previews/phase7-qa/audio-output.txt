@@ -1,0 +1,9 @@
+AUDIO CAPTURE 01-morning-ferry activeSources=6 outputPeak=0.0992 samples=536576 filePeak=0.1521 unityRealVoiceLimit=32
+AUDIO CAPTURE 02-storm-and-generator activeSources=15 outputPeak=0.3287 samples=974848 filePeak=0.4332 unityRealVoiceLimit=32
+AUDIO PASS Daniel clears the foreground channel before tape replay
+AUDIO CAPTURE 03-investigation-tape activeSources=19 outputPeak=0.2721 samples=884736 filePeak=0.3044 unityRealVoiceLimit=32
+AUDIO PASS Marta's tape takes the foreground voice channel
+AUDIO PASS night mode and subtitles use existing saved settings
+AUDIO PASS pause takes priority in the audio mix
+AUDIO PASS resuming returns to the current weather mix
+AUDIO PRODUCTION FIXTURE PASSED

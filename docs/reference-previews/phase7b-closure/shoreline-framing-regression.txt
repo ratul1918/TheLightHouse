@@ -1,0 +1,6 @@
+Frame assertion with level peek before framing pitch
+InvalidOperationException: Daniel's gameplay camera frames the shoreline kneel ((0.50, -0.02, 1.15))
+
+Frame assertion with grounded kneel and limited camera framing
+CRANE ENCOUNTER PASS Daniel's gameplay camera frames the shoreline kneel ((0.50, 0.79, 1.30))
+CRANE ENCOUNTER FIXTURE PASSED

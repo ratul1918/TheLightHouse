@@ -1,0 +1,4 @@
+VISUAL DOCK ARRIVAL player=(-2.973, 0.260, -25.260) camera=(-2.973, 1.859, -25.260)
+PHASE7 BEAT A5-B05 t=46.8s
+PHASE7 BEAT A5-B06 t=60.4s
+PHASE7 CONTINUOUS SUMMARY 64.0s, sim=59.43s, acts=MainMenu, deaths=0, retries=0, beats=A5-B05,A5-B06

@@ -1,0 +1,11 @@
+HUMAN HANDS INPUT step=0 equipped=False blocked=False moving=0.00
+HUMAN HANDS INPUT step=1 equipped=False blocked=False moving=0.00
+HUMAN HANDS INPUT step=2 equipped=False blocked=False moving=4.00
+HUMAN HANDS INPUT step=3 equipped=False blocked=False moving=7.00
+HUMAN HANDS INPUT step=4 equipped=False blocked=False moving=0.00
+HUMAN HANDS INPUT step=5 equipped=False blocked=False moving=0.00
+HUMAN HANDS INPUT step=6 equipped=True blocked=False moving=4.00
+HUMAN HANDS INPUT step=7 equipped=True blocked=False moving=0.00
+HUMAN HANDS INPUT step=8 equipped=False blocked=False moving=0.00
+HUMAN HANDS INPUT step=9 equipped=False blocked=False moving=0.00
+HUMAN HANDS walk=4.00 sprint=7.00 drawn=True stowed=True frames=76

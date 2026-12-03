@@ -1,0 +1,17 @@
+MINIGAME LIVE PASS fuse and fuel
+MINIGAME LIVE PASS reserve lock
+MINIGAME LIVE PASS torch and axe grips
+MINIGAME LIVE PASS generator failure and restart
+MINIGAME LIVE PASS rhythm and accessible crank
+MINIGAME LIVE PASS finale dynamo
+MINIGAME LIVE PASS radio tuning
+MINIGAME LIVE PASS master audio routing
+MINIGAME THREAT PASS lower stair pursuit rises from 0.23 to 4.74 m without a catch. The separate lantern-deck contact catches at 0.79 m.
+MINIGAME LIVE PASS Crane pursuit, catch and Retry
+MINIGAME LIVE PASS Act 2 refuel under pursuit
+MINIGAME DROWNED PASS 14 live advances before or during beacon recovery
+MINIGAME LIVE PASS Drowned under weak beacon
+MINIGAME LIVE PASS photo framing
+MINIGAME EVIDENCE PASS Act 4 input chain and authored diary
+MINIGAME LIVE PASS investigation through credits
+MINIGAME FIXTURE FINISHED 0 failure(s)

@@ -1,0 +1,280 @@
+Unity 6000.6.6f1, disposable profiles, regenerated campaign scenes.
+
+Desktop release pass: voice and resource audio
+Level validation passed: Acts 1–5 retain gameplay anchors, shared layout/HUD, and canonical beat order.
+Desktop release pass: scene build
+All 25 interior route checks passed.
+Desktop release pass: interior routes
+Desktop release pass: gameplay props
+Desktop release pass: campaign
+Desktop release pass: movement and AI
+Desktop release pass: saves
+Desktop release pass: spatial audio
+Desktop release pass: controls and settings
+Desktop release validation passed all nine checks.
+
+Crane assertions: 72
+CRANE ENCOUNTER FIXTURE PASSED
+
+Gameplay and cinematic UI assertions: 35
+
+Menu and display assertions: FINAL UI PASS studio intro appears over the title
+FINAL UI PASS Escape skips the intro
+FINAL UI PASS title selection restores after skip
+FINAL UI PASS settings populate supported display choices
+FINAL UI PASS Apply starts the 15-second display confirmation
+FINAL UI PASS the display timer can run while focus changes
+FINAL UI PASS display preview automatically rolls back during pause
+FINAL UI PASS display rollback waits 15 real seconds
+FINAL UI PASS rollback restores the previous background policy
+FINAL UI PASS rollback restores the complete prior display selection
+FINAL UI PASS timed-out preview does not persist
+FINAL UI PASS Keep settings receives the top pointer hit (Text (Legacy))
+FINAL UI PASS Keep persists the selected display mode and size locally
+
+Physical mini-game fixtures:
+MINIGAME LIVE PASS fuse and fuel
+MINIGAME LIVE PASS reserve lock
+MINIGAME LIVE PASS torch and axe grips
+MINIGAME LIVE PASS generator failure and restart
+MINIGAME LIVE PASS rhythm and accessible crank
+MINIGAME LIVE PASS finale dynamo
+MINIGAME LIVE PASS radio tuning
+MINIGAME LIVE PASS master audio routing
+MINIGAME THREAT PASS Crane hears a held crank, follows the authored NavMesh and catches Daniel (started at 0.23 m, reached 2.92 m)
+MINIGAME LIVE PASS Crane pursuit, catch and Retry
+MINIGAME LIVE PASS Act 2 refuel under pursuit
+MINIGAME LIVE PASS Drowned under weak beacon
+MINIGAME LIVE PASS photo framing
+MINIGAME FINALE live Drowned advanced 0 times, peak pressure 1.00, peak at door 0
+MINIGAME LIVE PASS investigation through credits
+MINIGAME FIXTURE FINISHED 0 failure(s)
+
+Atmosphere first-run failure:
+InvalidOperationException: thunder travel delay precedes noise masking
+
+75 pointer/UI Play Mode assertions:
+UI INPUT PASS title intro releases the pointer
+UI INPUT PASS missing checkpoint disables Continue
+UI INPUT PASS ACCOUNT is the top pointer target
+UI INPUT PASS mouse opens Account
+UI INPUT PASS SIGN IN is the top pointer target
+UI INPUT PASS missing credentials show validation
+UI INPUT PASS REGISTER is the top pointer target
+UI INPUT PASS unavailable registration returns a usable status
+UI INPUT PASS SIGN OUT is the top pointer target
+UI INPUT PASS Sign Out returns the no-session state
+UI INPUT PASS PLAY OFFLINE is the top pointer target
+UI INPUT PASS offline choice returns to Main Menu
+UI INPUT PASS SETTINGS is the top pointer target
+UI INPUT PASS mouse opens shared Settings
+UI INPUT PASS Audio is the top pointer target
+UI INPUT PASS Controls is the top pointer target
+UI INPUT PASS RebindBtn is the top pointer target
+UI INPUT PASS rebinding detects a real binding conflict
+UI INPUT PASS RebindBtn is the top pointer target
+UI INPUT PASS an unused key can be rebound
+UI INPUT PASS ResetBtn is the top pointer target
+UI INPUT PASS Accessibility is the top pointer target
+UI INPUT PASS previews reduced flashing
+UI INPUT PASS CANCEL is the top pointer target
+UI INPUT PASS Cancel reverts the preview
+UI INPUT PASS SETTINGS is the top pointer target
+UI INPUT PASS Accessibility is the top pointer target
+UI INPUT PASS APPLY is the top pointer target
+UI INPUT PASS Apply keeps the preference
+UI INPUT PASS NEW GAME is the top pointer target
+UI INPUT PASS New Game enters Act 1
+UI INPUT PASS loading overlay clears after Act 1 transition
+UI INPUT PASS Act 1 has released its arrival locks
+UI INPUT PASS Escape pauses the campaign
+UI INPUT PASS HUD Options is the top pointer target
+UI INPUT PASS Pause retains the existing HUD options
+UI INPUT PASS Back is the top pointer target
+UI INPUT PASS Options is the top pointer target
+UI INPUT PASS paused mouse opens shared settings
+UI INPUT PASS CANCEL is the top pointer target
+UI INPUT PASS closing Settings retains pause
+UI INPUT PASS Journal is the top pointer target
+UI INPUT PASS paused mouse opens live inventory and evidence
+UI INPUT PASS Pocket torch is the top pointer target
+UI INPUT PASS inventory selection displays the real held item
+UI INPUT PASS Evidence is the top pointer target
+UI INPUT PASS Close is the top pointer target
+UI INPUT PASS Resume is the top pointer target
+UI INPUT PASS mouse Resume restores gameplay control
+UI INPUT PASS real mouse movement turns the camera after Resume
+UI INPUT PASS Save is the top pointer target
+UI INPUT PASS Retry asks for confirmation
+UI INPUT PASS Cancel is the top pointer target
+UI INPUT PASS cancelling Retry retains pause
+UI INPUT PASS Quit to MainMenu is the top pointer target
+UI INPUT PASS Confirm is the top pointer target
+UI INPUT PASS confirmed return opens Main Menu
+UI INPUT PASS committed checkpoint enables Continue
+UI INPUT PASS NEW GAME is the top pointer target
+UI INPUT PASS New Game warns before replacing a checkpoint
+UI INPUT PASS CANCEL is the top pointer target
+UI INPUT PASS LOAD GAME is the top pointer target
+UI INPUT PASS BACK is the top pointer target
+UI INPUT PASS CONTINUE is the top pointer target
+UI INPUT PASS Continue restores the actual checkpoint
+UI INPUT PASS Continue releases the overlay
+UI INPUT PASS existing health authority shows Death and Retry
+UI INPUT PASS RetryButton is the top pointer target
+UI INPUT PASS the death-screen Retry button reloads the committed checkpoint
+UI INPUT PASS Retry releases the overlay
+UI INPUT PASS staged Act 5 for the credits interface
+UI INPUT PASS Act 5 is ready
+UI INPUT PASS credits expose Main Menu after the fade
+UI INPUT PASS Return to Main Menu is the top pointer target
+UI INPUT PASS credits click returns to Main Menu
+UI INPUT FIXTURE PASSED
+
+Atmosphere retest after observing a new strike, 44 assertions:
+ENVIRONMENT PASS New Game opened Act 1
+ENVIRONMENT PASS New Game starts at 06:00
+ENVIRONMENT PASS opening ferry is dry
+ENVIRONMENT PASS ferry dock beat authorizes morning
+ENVIRONMENT PASS daylight blends from the current sky
+ENVIRONMENT PASS environment blend settled
+ENVIRONMENT PASS exploration time alone does not select a new phase
+ENVIRONMENT PASS Act 2 enters in late afternoon
+ENVIRONMENT PASS environment blend settled
+ENVIRONMENT PASS twilight begins dry
+ENVIRONMENT PASS environment blend settled
+ENVIRONMENT PASS footprint milestone authorizes drizzle
+ENVIRONMENT PASS live generator failure authorizes peak storm
+ENVIRONMENT PASS generator authority commits failure
+ENVIRONMENT PASS generator electric lights are off
+ENVIRONMENT PASS weather leaves beacon power with the lamp controller
+ENVIRONMENT PASS environment blend settled
+ENVIRONMENT PASS Act 3 reaches peak rain
+ENVIRONMENT PASS peak weather feeds the window material
+ENVIRONMENT PASS the lantern deck has authored rain glass
+ENVIRONMENT PASS the diesel art retains the original interaction collider
+ENVIRONMENT PASS exposed masonry uses the existing wetness drive
+ENVIRONMENT PASS outdoor storm emits local rain
+ENVIRONMENT PASS the storm produces a lightning flash
+ENVIRONMENT PASS thunder travel delay precedes noise masking
+ENVIRONMENT PASS reduced flashing lowers the same strike
+ENVIRONMENT PASS audible thunder still activates the gameplay noise mask
+ENVIRONMENT PASS low quality and accessibility reduce rain density
+ENVIRONMENT PASS sheltered generator room suppresses rain
+ENVIRONMENT PASS the new diesel roof shelters the restart stance
+ENVIRONMENT PASS generator checkpoint immediately restores the storm
+ENVIRONMENT PASS remote weather stays inside the locally authorized phase
+ENVIRONMENT PASS Act 4 loads the eased, foggy investigation night
+ENVIRONMENT PASS Act 5 starts dark before dawn
+ENVIRONMENT PASS the finale keeps its fourteen authored Drowned
+ENVIRONMENT PASS environment blend settled
+ENVIRONMENT PASS the countdown milestone still leaves the sun below the horizon
+ENVIRONMENT PASS the existing countdown commits first light and publishes the Drowned retreat
+ENVIRONMENT PASS environment blend settled
+ENVIRONMENT PASS authorized sunrise clears the storm
+ENVIRONMENT PASS window streaks clear at authorized sunrise
+ENVIRONMENT PASS the shoreline farewell authorizes boarding
+ENVIRONMENT PASS the morning ferry seats the player for departure
+ENVIRONMENT PASS first-light checkpoint restores sunrise immediately
+ENVIRONMENT FIXTURE PASSED
+
+Established staged defense, 34 assertions using staged swing calls:
+DEFENSIVE INPUT PASS using form normal
+DEFENSIVE INPUT PASS player is ready
+DEFENSIVE INPUT PASS Act 3 keeps the collected axe
+DEFENSIVE INPUT PASS 2 equips the carried axe
+DEFENSIVE INPUT PASS stage the same Crane actor in the courtyard
+DEFENSIVE INPUT PASS the equipped axe accepts input at the test stance
+DEFENSIVE INPUT PASS right mouse raises the block
+DEFENSIVE INPUT PASS the existing block absorbs a hit and spends stamina
+DEFENSIVE INPUT PASS releasing right mouse drops the block
+DEFENSIVE INPUT PASS solid cover intercepts the swing
+DEFENSIVE INPUT PASS the existing swing reaches the target and cues LightHit (durability=50->49, stamina=70.0->55.0, state=Retreat, cue=True)
+DEFENSIVE INPUT PASS Crane recovers and remains alive
+DEFENSIVE INPUT PASS the existing swing reaches the target and cues HeavyHit (durability=49->48, stamina=55.0->20.0, state=Retreat, cue=True)
+DEFENSIVE INPUT PASS Crane recovers and remains alive
+DEFENSIVE INPUT PASS the existing swing reaches the target and cues HeavyHit (durability=48->47, stamina=20.0->0.0, state=Retreat, cue=True)
+DEFENSIVE INPUT PASS Crane recovers and remains alive
+DEFENSIVE INPUT PASS 2 holsters the carried axe after fighting
+DEFENSIVE INPUT PASS using form supernatural
+DEFENSIVE INPUT PASS player is ready
+DEFENSIVE INPUT PASS Act 3 keeps the collected axe
+DEFENSIVE INPUT PASS 2 equips the carried axe
+DEFENSIVE INPUT PASS stage the same Crane actor in the courtyard
+DEFENSIVE INPUT PASS the equipped axe accepts input at the test stance
+DEFENSIVE INPUT PASS right mouse raises the block
+DEFENSIVE INPUT PASS the existing block absorbs a hit and spends stamina
+DEFENSIVE INPUT PASS releasing right mouse drops the block
+DEFENSIVE INPUT PASS solid cover intercepts the swing
+DEFENSIVE INPUT PASS the existing swing reaches the target and cues LightHit (durability=50->49, stamina=70.0->55.0, state=Retreat, cue=True)
+DEFENSIVE INPUT PASS Crane recovers and remains alive
+DEFENSIVE INPUT PASS the existing swing reaches the target and cues HeavyHit (durability=49->48, stamina=55.0->20.0, state=Retreat, cue=True)
+DEFENSIVE INPUT PASS Crane recovers and remains alive
+DEFENSIVE INPUT PASS the existing swing reaches the target and cues HeavyHit (durability=48->47, stamina=20.0->0.0, state=Retreat, cue=True)
+DEFENSIVE INPUT PASS Crane recovers and remains alive
+DEFENSIVE INPUT PASS 2 holsters the carried axe after fighting
+DEFENSIVE INPUT FIXTURE PASSED
+Desktop release pass: voice and resource audio
+Desktop release pass: scene build
+All 25 interior route checks passed.
+Desktop release pass: interior routes
+Desktop release pass: gameplay props
+Desktop release pass: campaign
+Desktop release pass: movement and AI
+Desktop release pass: saves
+Desktop release pass: spatial audio
+Desktop release pass: controls and settings
+Desktop release validation passed all nine checks.
+
+Backend Maven regression on the existing H2 test profile (offline dependency resolution)
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 13.11 s -- in com.thelighthouse.server.BackendThinSliceIntegrationTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.885 s -- in com.thelighthouse.server.CloudSaveIntegrationTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.036 s -- in com.thelighthouse.server.telemetry.TelemetryConcurrencyTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.008 s -- in com.thelighthouse.server.ws.WorldDirectorTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.361 s -- in com.thelighthouse.server.BackendFinalizationIntegrationTest
+[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+
+Final 13-scenario physical suite after the stair contact and raw mouse changes
+MINIGAME LIVE PASS fuse and fuel
+MINIGAME LIVE PASS reserve lock
+MINIGAME LIVE PASS torch and axe grips
+MINIGAME LIVE PASS generator failure and restart
+MINIGAME LIVE PASS rhythm and accessible crank
+MINIGAME LIVE PASS finale dynamo
+MINIGAME LIVE PASS radio tuning
+MINIGAME LIVE PASS master audio routing
+MINIGAME THREAT PASS lower stair pursuit rises from 0.23 to 3.02 m without a catch. The separate lantern-deck contact catches at 0.79 m.
+MINIGAME LIVE PASS Crane pursuit, catch and Retry
+MINIGAME LIVE PASS Act 2 refuel under pursuit
+MINIGAME LIVE PASS Drowned under weak beacon
+MINIGAME LIVE PASS photo framing
+MINIGAME FINALE live Drowned advanced 0 times, peak pressure 1.00, peak at door 0
+MINIGAME LIVE PASS investigation through credits
+MINIGAME FIXTURE FINISHED 0 failure(s)
+
+Final code scripted release rerun after input and camera corrections
+Desktop release pass: voice and resource audio
+Desktop release pass: scene build
+All 25 interior route checks passed.
+Desktop release pass: interior routes
+Desktop release pass: gameplay props
+Desktop release pass: campaign
+Desktop release pass: movement and AI
+Desktop release pass: saves
+Desktop release pass: spatial audio
+Desktop release pass: controls and settings
+Desktop release validation passed all nine checks.
+
+Final Crane fixture assertion count and shoreline evidence
+73
+CRANE ENCOUNTER PASS Daniel's gameplay camera frames the shoreline kneel ((0.50, 0.79, 1.30))
+CRANE ENCOUNTER FIXTURE PASSED
+
+Final gameplay UI and skip retest on the corrected source
+FINAL UI PASS cancelling restores the camera pose and field of view
+FINAL UI PASS the authorized shoreline trigger enters the farewell
+FINAL UI PASS Escape advances the shoreline to its end pose
+FINAL UI PASS shoreline skip releases the movement lock
+FINAL UI AND CINEMATIC FIXTURE PASSED
+Assertions: 35

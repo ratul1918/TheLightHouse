@@ -1,0 +1,8 @@
+Received archive: Lighthouse_Minigame_Collection-2.zip
+Archive SHA-256 33dcdd45f5269898a4d60abd459032eb21ef783122371482e684cbc41716b05b
+Supplied FBX SHA-256 e60a6892c0394ef065a2bc89452596b812e7660426443fba2fa53262966429df
+Working combined source FBX SHA-256 416eb35871f3c285c831ee59f6a9d38d39b74bddea47e84323f98fcde0b02420
+Lighthouse_Minigame_Collection.fbx
+Lighthouse_Minigame_Collection.fbm/Lighthouse_Minigame_Collection_basecolor.jpg
+MODEL tripo_node_1b69dd6f-e8fa-4b27-bdec-974b386cc2e6 150309 [1.0, 0.70867919921875, 0.2526550889015198] ['tripo_node_1b69dd6f-e8fa-4b27-bdec-974b386cc2e6_material']
+ACTIONS []

@@ -1,0 +1,3 @@
+Authenticated WebSockets simultaneously open at synchronized barrier: 10.
+Ten independent slot-2 writes, ten bounded scheduled STORM_STATE frames, ten graceful closes and logouts.
+PostgreSQL committed: 10 accounts, 10 independent saves, 10 runs, 10 correctly run-linked telemetry rows.

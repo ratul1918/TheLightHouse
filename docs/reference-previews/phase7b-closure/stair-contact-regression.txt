@@ -1,0 +1,8 @@
+Final focused climb/catch check. The fixture observes lower-floor movement before staging a separate positive contact on the lantern deck.
+MINIGAME THREAT PASS Crane hears a held crank, follows the authored NavMesh and catches Daniel (started at 0.23 m, reached 5.80 m)
+MINIGAME LIVE PASS Crane pursuit, catch and Retry
+MINIGAME FIXTURE FINISHED 0 failure(s)
+
+Actual-input reference catch from the uninterrupted, unstaged Continue traversal
+PHASE7B CAUGHT sim=76.35s player=(-0.79, 26.58, -2.66) sprint=False crouch=False crane=(-0.07, 26.52, -2.97) ai=Retreat remaining=0.00
+PHASE7 CONTINUOUS SUMMARY 78.6s, sim=76.35s, acts=Act3, deaths=1, beats=A3-B07,A3-B06

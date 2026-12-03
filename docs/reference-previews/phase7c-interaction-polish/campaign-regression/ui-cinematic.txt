@@ -1,0 +1,48 @@
+FINAL UI PASS studio intro appears over the title
+FINAL UI PASS Escape skips the intro
+FINAL UI PASS title selection restores after skip
+FINAL UI PASS settings populate supported display choices
+FINAL UI PASS Apply starts the 15-second display confirmation
+FINAL UI PASS the display timer can run while focus changes
+FINAL UI PASS display preview automatically rolls back during pause
+FINAL UI PASS display rollback waits 15 real seconds
+FINAL UI PASS rollback restores the previous background policy
+FINAL UI PASS rollback restores the complete prior display selection
+FINAL UI PASS timed-out preview does not persist
+FINAL UI PASS Keep settings receives the top pointer hit (Text (Legacy))
+FINAL UI PASS Keep persists the selected display mode and size locally
+FINAL UI PASS New Game uses the campaign loading overlay
+FINAL UI PASS actual arrival scene loads
+FINAL UI PASS loading dissolves over live Act 1 geometry
+FINAL UI PASS loading releases the ferry picture
+FINAL UI PASS ferry dialogue begins after the approach
+FINAL UI PASS Boatman speaks the canonical warning
+FINAL UI PASS warning wording matches the canon
+FINAL UI PASS arrival is still running before Skip
+FINAL UI PASS whole-arrival skip hands control back
+FINAL UI PASS the gameplay pause controller is ready
+FINAL UI PASS Escape opens Pause in gameplay
+FINAL UI PASS pause inventory opens
+FINAL UI PASS new game has the existing pocket torch item
+FINAL UI PASS Pocket torch receives the top pointer hit (Pocket torch)
+FINAL UI PASS inventory shows its production torch render
+FINAL UI PASS Equip receives the top pointer hit (Equip)
+FINAL UI PASS inventory equips the existing torch while paused
+FINAL UI PASS Equip receives the top pointer hit (Equip)
+FINAL UI PASS inventory holsters through the same torch controller
+FINAL UI PASS closing UI and resuming restores first-person input
+FINAL UI PASS authored physical control exists
+FINAL UI PASS authored physical control exists
+FINAL UI PASS Fire axe receives the top pointer hit (Fire axe)
+FINAL UI PASS Equip receives the top pointer hit (Equip)
+FINAL UI PASS inventory equips the existing axe authority
+FINAL UI PASS Equip receives the top pointer hit (Equip)
+FINAL UI PASS inventory holsters the same axe
+FINAL UI PASS the family photograph takes the authored inspection view
+FINAL UI PASS cancelling the photograph releases input and preserves another inspection
+FINAL UI PASS cancelling restores the camera pose and field of view
+FINAL UI PASS cinematic skip completes the photograph and releases input
+FINAL UI PASS the authorized shoreline trigger enters the farewell
+FINAL UI PASS Escape advances the shoreline to its end pose
+FINAL UI PASS shoreline skip releases the movement lock
+FINAL UI AND CINEMATIC FIXTURE PASSED

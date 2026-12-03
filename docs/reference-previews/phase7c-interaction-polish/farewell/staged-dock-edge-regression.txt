@@ -1,0 +1,195 @@
+CRANE ENCOUNTER PASS Act 1 has no active Crane
+CRANE ENCOUNTER PASS Act 2 uses normal Crane
+CRANE ENCOUNTER PASS the carried axe starts holstered against normal Crane
+CRANE ENCOUNTER PASS player can act against normal Crane
+CRANE ENCOUNTER PASS 2 equips the carried axe against normal Crane
+CRANE ENCOUNTER PASS 2 holsters the carried axe against normal Crane
+CRANE ENCOUNTER PASS the failed generator commits the normal-form checkpoint
+CRANE ENCOUNTER PASS Main Menu Continue loads Act3
+CRANE ENCOUNTER PASS Act3 releases its finished Continue transition
+CRANE ENCOUNTER PASS Main Menu Continue into Act3 does not replay the reveal
+CRANE ENCOUNTER PASS Continue from the generator failure restores normal Crane
+CRANE ENCOUNTER PASS Act 3 generator fails through its own authority
+CRANE ENCOUNTER PASS one AI and one agent start in normal form
+CRANE ENCOUNTER PASS generator failure commits the pre-reveal checkpoint
+CRANE ENCOUNTER PASS the shared production asset enables A3-B04
+CRANE ENCOUNTER PASS disabled configuration suppresses the darkness cue
+CRANE ENCOUNTER PASS authorized darkness cues one positional hum before the swap
+CRANE ENCOUNTER PASS authorized darkness swaps the production visual
+CRANE ENCOUNTER PASS reduced flashing suppresses the eye flare
+CRANE ENCOUNTER PASS darkness commits the post-reveal checkpoint
+CRANE ENCOUNTER PASS darkness checkpoint restores silently
+CRANE ENCOUNTER PASS only one animator is active and the agent is retained
+CRANE ENCOUNTER PASS alternate form selects the routed supernatural breath
+CRANE ENCOUNTER PASS preview camera comparison uses the courtyard floor
+CRANE ENCOUNTER PASS the supernatural rig plays the accepted heavy stagger
+CRANE ENCOUNTER PASS a repeated hit and an appearance swap preserve the existing stagger deadline
+CRANE ENCOUNTER PASS restoration clears reveal FX without replaying sound
+CRANE ENCOUNTER PASS normal recovery timer owns stagger release
+CRANE ENCOUNTER PASS normal form restores the routed human breath
+CRANE ENCOUNTER PASS normal Crane accepts the existing light stagger
+CRANE ENCOUNTER PASS normal Crane returns to live behavior after the light stagger
+CRANE ENCOUNTER PASS both visual captures share the courtyard comparison floor
+CRANE ENCOUNTER PASS full presentation preview starts
+CRANE ENCOUNTER PASS preview shows supernatural form in gameplay
+CRANE ENCOUNTER PASS ordinary preview allows the brief eye flare
+CRANE ENCOUNTER PASS live door probe starts at the closed, unlocked balcony
+CRANE ENCOUNTER PASS supernatural Crane opens the balcony door and walks through
+CRANE ENCOUNTER PASS disabled profile restores normal even with a stored darkness beat
+CRANE ENCOUNTER PASS Main Menu Continue loads Act3
+CRANE ENCOUNTER PASS Act3 releases its finished Continue transition
+CRANE ENCOUNTER PASS Main Menu Continue into Act3 does not replay the reveal
+CRANE ENCOUNTER PASS Continue restores supernatural Crane and the failed generator without mist
+CRANE ENCOUNTER PASS the carried axe starts holstered against supernatural Crane
+CRANE ENCOUNTER PASS player can act against supernatural Crane
+CRANE ENCOUNTER PASS 2 equips the carried axe against supernatural Crane
+CRANE ENCOUNTER PASS 2 holsters the carried axe against supernatural Crane
+CRANE ENCOUNTER PASS Act 4 loads the committed supernatural visual on the same actor
+CRANE ENCOUNTER PASS the photograph ends an active hostile pursuit
+CRANE ENCOUNTER PASS photo protection prevents a hostile catch in supernatural form
+CRANE ENCOUNTER PASS the photograph commits its protective checkpoint
+CRANE ENCOUNTER PASS Main Menu Continue loads Act4
+CRANE ENCOUNTER PASS Act4 releases its finished Continue transition
+CRANE ENCOUNTER PASS Main Menu Continue into Act4 does not replay the reveal
+CRANE ENCOUNTER PASS Continue restores the photograph's protection and the supernatural form
+CRANE ENCOUNTER PASS the finale restores the supernatural protector with all fourteen Drowned
+CRANE ENCOUNTER PASS protective intervention moves the same agent and publishes a Drowned lure
+CRANE ENCOUNTER PASS dawn releases the finale agent to the ending
+CRANE ENCOUNTER PASS the shoreline trigger requests the authored kneel on the same actor
+PHASE7C FAREWELL 33.46 camera=(0.000, 1.823, -27.000) actor=(-2.300, 0.190, -26.220) active=True
+PHASE7C FAREWELL 33.92 camera=(0.000, 1.823, -27.000) actor=(-2.300, 0.190, -26.220) active=True
+PHASE7C FAREWELL 34.12 camera=(0.000, 1.823, -27.000) actor=(-2.300, 0.190, -26.220) active=True
+PHASE7C FAREWELL 34.22 camera=(0.000, 1.823, -27.000) actor=(-2.300, 0.190, -26.220) active=True
+PHASE7C FAREWELL 34.31 camera=(0.000, 1.823, -27.000) actor=(-2.300, 0.190, -26.220) active=True
+PHASE7C FAREWELL 34.41 camera=(0.000, 1.823, -27.000) actor=(-2.300, 0.190, -26.220) active=True
+PHASE7C FAREWELL 34.50 camera=(0.000, 1.823, -27.000) actor=(-2.300, 0.190, -26.220) active=True
+PHASE7C FAREWELL 34.59 camera=(0.000, 1.823, -27.000) actor=(-2.300, 0.190, -26.220) active=True
+PHASE7C FAREWELL 34.69 camera=(0.000, 1.823, -27.000) actor=(-2.300, 0.190, -26.220) active=True
+PHASE7C FAREWELL 34.80 camera=(0.000, 1.823, -27.000) actor=(-2.300, 0.190, -26.220) active=True
+PHASE7C FAREWELL 34.89 camera=(0.000, 1.823, -27.000) actor=(-2.300, 0.190, -26.220) active=True
+PHASE7C FAREWELL 34.97 camera=(0.000, 1.823, -27.000) actor=(-2.300, 0.190, -26.220) active=True
+PHASE7C FAREWELL 35.05 camera=(0.000, 1.823, -27.000) actor=(-2.300, 0.190, -26.220) active=True
+PHASE7C FAREWELL 35.34 camera=(0.000, 1.823, -27.000) actor=(-2.300, 0.190, -26.220) active=True
+PHASE7C FAREWELL 35.41 camera=(0.000, 1.823, -27.000) actor=(-2.300, 0.190, -26.220) active=True
+PHASE7C FAREWELL 35.49 camera=(0.000, 1.823, -27.000) actor=(-2.300, 0.190, -26.220) active=True
+PHASE7C FAREWELL 35.57 camera=(0.000, 1.823, -27.000) actor=(-2.300, 0.190, -26.220) active=True
+PHASE7C FAREWELL 35.66 camera=(0.000, 1.823, -27.000) actor=(-2.300, 0.190, -26.220) active=True
+PHASE7C FAREWELL 35.76 camera=(0.000, 1.823, -27.000) actor=(-2.300, 0.190, -26.220) active=True
+PHASE7C FAREWELL 35.84 camera=(0.000, 1.823, -27.000) actor=(-2.300, 0.190, -26.220) active=True
+PHASE7C FAREWELL 35.92 camera=(0.000, 1.823, -27.000) actor=(-2.300, 0.190, -26.220) active=True
+PHASE7C FAREWELL 36.00 camera=(0.000, 1.823, -27.000) actor=(-2.300, 0.190, -26.220) active=True
+PHASE7C FAREWELL 36.08 camera=(0.000, 1.823, -27.000) actor=(-2.300, 0.190, -26.220) active=True
+PHASE7C FAREWELL 36.16 camera=(0.000, 1.823, -27.000) actor=(-2.300, 0.190, -26.220) active=True
+CRANE ENCOUNTER PASS the supernatural rig plays the kneeling clip
+CRANE ENCOUNTER PASS Daniel's gameplay camera frames the shoreline kneel ((0.50, 0.45, 2.55))
+PHASE7C FAREWELL 36.42 camera=(0.000, 1.823, -27.000) actor=(-2.300, 0.190, -26.220) active=True
+PHASE7C FAREWELL 37.42 camera=(0.000, 1.823, -27.000) actor=(-2.300, 0.190, -26.220) active=True
+PHASE7C FAREWELL 38.35 camera=(0.000, 1.823, -27.000) actor=(-2.010, 0.190, -26.220) active=True
+PHASE7C FAREWELL 38.47 camera=(0.000, 1.823, -27.000) actor=(-1.100, 0.176, -26.220) active=True
+PHASE7C FAREWELL 38.61 camera=(0.000, 1.823, -27.000) actor=(-1.100, 0.142, -26.220) active=True
+PHASE7C FAREWELL 38.71 camera=(0.000, 1.823, -27.000) actor=(-1.100, 0.071, -26.220) active=True
+PHASE7C FAREWELL 38.80 camera=(0.000, 1.823, -27.000) actor=(-1.100, 0.006, -26.220) active=True
+PHASE7C FAREWELL 38.88 camera=(0.000, 1.823, -27.000) actor=(-1.100, -0.059, -26.220) active=True
+PHASE7C FAREWELL 38.97 camera=(0.000, 1.823, -27.000) actor=(-1.100, -0.131, -26.220) active=True
+PHASE7C FAREWELL 39.10 camera=(0.000, 1.823, -27.000) actor=(-1.100, -0.211, -26.220) active=True
+PHASE7C FAREWELL 39.22 camera=(0.000, 1.823, -27.000) actor=(-1.100, -0.340, -26.220) active=True
+PHASE7C FAREWELL 39.32 camera=(0.000, 1.823, -27.000) actor=(-1.100, -0.468, -26.220) active=True
+PHASE7C FAREWELL 39.42 camera=(0.000, 1.823, -27.000) actor=(-1.100, -0.584, -26.220) active=True
+PHASE7C FAREWELL 39.52 camera=(0.000, 1.823, -27.000) actor=(-1.100, -0.700, -26.220) active=True
+PHASE7C FAREWELL 39.61 camera=(0.000, 1.823, -27.000) actor=(-1.100, -0.821, -26.220) active=True
+PHASE7C FAREWELL 39.70 camera=(0.000, 1.823, -27.000) actor=(-1.100, -0.930, -26.220) active=True
+PHASE7C FAREWELL 39.79 camera=(0.000, 1.823, -27.000) actor=(-1.100, -1.033, -26.220) active=True
+PHASE7C FAREWELL 39.88 camera=(0.000, 1.823, -27.000) actor=(-1.100, -1.136, -26.220) active=True
+PHASE7C FAREWELL 39.97 camera=(0.000, 1.823, -27.000) actor=(-1.100, -1.241, -26.220) active=True
+PHASE7C FAREWELL 40.06 camera=(0.000, 1.823, -27.000) actor=(-1.100, -1.343, -26.220) active=True
+PHASE7C FAREWELL 40.14 camera=(0.000, 1.823, -27.000) actor=(-1.100, -1.440, -26.220) active=True
+PHASE7C FAREWELL 40.24 camera=(0.000, 1.823, -27.000) actor=(-1.100, -1.526, -26.220) active=True
+PHASE7C FAREWELL 40.33 camera=(0.000, 1.823, -27.000) actor=(-1.100, -1.625, -26.220) active=True
+PHASE7C FAREWELL 40.40 camera=(0.000, 1.823, -27.000) actor=(-1.100, -1.705, -26.220) active=True
+PHASE7C FAREWELL 40.47 camera=(0.000, 1.823, -27.000) actor=(-1.100, -1.763, -26.220) active=True
+PHASE7C FAREWELL 40.54 camera=(0.000, 1.823, -27.000) actor=(-1.100, -1.812, -26.220) active=True
+PHASE7C FAREWELL 40.60 camera=(0.000, 1.823, -27.000) actor=(-1.100, -1.857, -26.220) active=True
+PHASE7C FAREWELL 40.67 camera=(0.000, 1.823, -27.000) actor=(-1.100, -1.896, -26.220) active=True
+PHASE7C FAREWELL 40.74 camera=(0.000, 1.823, -27.000) actor=(-1.100, -1.930, -26.220) active=True
+PHASE7C FAREWELL 40.81 camera=(0.000, 1.823, -27.000) actor=(-1.100, -1.958, -26.220) active=True
+PHASE7C FAREWELL 40.88 camera=(0.000, 1.823, -27.000) actor=(-1.100, -1.980, -26.220) active=True
+PHASE7C FAREWELL 40.96 camera=(0.000, 1.823, -27.000) actor=(-1.100, -1.994, -26.220) active=True
+PHASE7C FAREWELL 41.03 camera=(0.000, 1.823, -27.000) actor=(-1.100, -2.000, -26.220) active=True
+PHASE7C FAREWELL 41.10 camera=(0.000, 1.823, -27.000) actor=(-1.093, -2.000, -26.248) active=True
+PHASE7C FAREWELL 41.18 camera=(0.000, 1.823, -27.000) actor=(-1.072, -2.000, -26.341) active=True
+PHASE7C FAREWELL 41.25 camera=(0.000, 1.823, -27.000) actor=(-1.037, -2.000, -26.493) active=True
+PHASE7C FAREWELL 41.33 camera=(0.000, 1.823, -27.000) actor=(-0.988, -2.000, -26.707) active=True
+PHASE7C FAREWELL 41.41 camera=(0.000, 1.823, -27.000) actor=(-0.926, -2.000, -26.976) active=True
+PHASE7C FAREWELL 41.49 camera=(0.000, 1.823, -27.000) actor=(-0.854, -2.000, -27.288) active=True
+PHASE7C FAREWELL 41.57 camera=(0.000, 1.823, -27.000) actor=(-0.775, -2.000, -27.634) active=True
+PHASE7C FAREWELL 41.65 camera=(0.000, 1.823, -27.000) actor=(-0.689, -2.000, -28.008) active=True
+PHASE7C FAREWELL 41.75 camera=(0.000, 1.823, -27.000) actor=(-0.600, -2.000, -28.395) active=True
+PHASE7C FAREWELL 41.83 camera=(0.000, 1.823, -27.000) actor=(-0.496, -2.000, -28.845) active=True
+PHASE7C FAREWELL 41.93 camera=(0.000, 1.823, -27.000) actor=(-0.404, -2.000, -29.245) active=True
+PHASE7C FAREWELL 42.01 camera=(0.000, 1.823, -27.000) actor=(-0.299, -2.000, -29.701) active=True
+PHASE7C FAREWELL 42.09 camera=(0.000, 1.823, -27.000) actor=(-0.220, -2.000, -30.043) active=True
+PHASE7C FAREWELL 42.18 camera=(0.000, 1.823, -27.000) actor=(-0.150, -2.000, -30.350) active=True
+PHASE7C FAREWELL 42.25 camera=(0.000, 1.823, -27.000) actor=(-0.091, -2.000, -30.605) active=True
+PHASE7C FAREWELL 42.33 camera=(0.000, 1.823, -27.000) actor=(-0.046, -2.000, -30.802) active=True
+PHASE7C FAREWELL 42.41 camera=(0.000, 1.823, -27.000) actor=(-0.016, -2.000, -30.930) active=True
+CRANE ENCOUNTER PASS the same supernatural actor reaches the authored sinking position
+PHASE7C FAREWELL 42.63 camera=(0.000, 1.823, -27.000) actor=(-0.001, -2.000, -30.995) active=True
+PHASE7C FAREWELL 42.72 camera=(0.000, 1.823, -27.000) actor=(0.000, -2.000, -31.000) active=True
+PHASE7C FAREWELL 42.80 camera=(0.000, 1.823, -27.000) actor=(0.000, -2.000, -31.000) active=True
+PHASE7C FAREWELL 42.91 camera=(0.000, 1.823, -27.000) actor=(0.000, -2.000, -31.000) active=True
+PHASE7C FAREWELL 43.02 camera=(0.000, 1.823, -27.000) actor=(0.000, -2.000, -31.000) active=True
+PHASE7C FAREWELL 43.11 camera=(0.000, 1.823, -27.000) actor=(0.000, -2.000, -31.000) active=True
+PHASE7C FAREWELL 43.19 camera=(0.000, 1.823, -27.000) actor=(0.000, -2.000, -31.000) active=True
+PHASE7C FAREWELL 43.27 camera=(0.000, 1.823, -27.000) actor=(0.000, -2.000, -31.000) active=True
+PHASE7C FAREWELL 43.34 camera=(0.000, 1.823, -27.000) actor=(0.000, -2.000, -31.000) active=True
+PHASE7C FAREWELL 43.43 camera=(0.000, 1.823, -27.000) actor=(0.000, -2.000, -31.000) active=True
+PHASE7C FAREWELL 43.50 camera=(0.000, 1.823, -27.000) actor=(0.000, -2.000, -31.000) active=True
+PHASE7C FAREWELL 43.56 camera=(0.000, 1.823, -27.000) actor=(0.000, -2.000, -31.000) active=True
+PHASE7C FAREWELL 43.63 camera=(0.000, 1.823, -27.000) actor=(0.000, -2.000, -31.000) active=True
+PHASE7C FAREWELL 43.70 camera=(0.000, 1.823, -27.000) actor=(0.000, -2.000, -31.000) active=True
+PHASE7C FAREWELL 43.77 camera=(0.000, 1.823, -27.000) actor=(0.000, -2.000, -31.000) active=True
+PHASE7C FAREWELL 43.83 camera=(0.000, 1.823, -27.000) actor=(0.000, -2.000, -31.000) active=True
+PHASE7C FAREWELL 43.90 camera=(0.000, 1.823, -27.000) actor=(0.000, -2.000, -31.000) active=True
+PHASE7C FAREWELL 43.98 camera=(0.000, 1.823, -27.000) actor=(0.000, -2.000, -31.000) active=True
+PHASE7C FAREWELL 44.06 camera=(0.000, 1.823, -27.000) actor=(0.000, -2.000, -31.000) active=True
+PHASE7C FAREWELL 44.13 camera=(0.000, 1.823, -27.000) actor=(0.000, -2.000, -31.000) active=True
+PHASE7C FAREWELL 44.21 camera=(0.000, 1.823, -27.000) actor=(0.000, -2.000, -31.000) active=True
+PHASE7C FAREWELL 44.29 camera=(0.000, 1.823, -27.000) actor=(0.000, -2.000, -31.000) active=True
+PHASE7C FAREWELL 44.37 camera=(0.000, 1.823, -27.000) actor=(0.000, -2.000, -31.000) active=True
+PHASE7C FAREWELL 44.45 camera=(0.000, 1.823, -27.000) actor=(0.000, -2.000, -31.000) active=True
+PHASE7C FAREWELL 44.54 camera=(0.000, 1.823, -27.000) actor=(0.000, -2.000, -31.000) active=True
+PHASE7C FAREWELL 44.62 camera=(0.000, 1.823, -27.000) actor=(0.000, -2.000, -31.000) active=True
+PHASE7C FAREWELL 44.70 camera=(0.000, 1.823, -27.000) actor=(0.000, -2.000, -31.000) active=True
+PHASE7C FAREWELL 44.77 camera=(0.000, 1.823, -27.000) actor=(0.000, -2.000, -31.000) active=True
+PHASE7C FAREWELL 44.85 camera=(0.000, 1.823, -27.000) actor=(0.000, -2.000, -31.000) active=True
+PHASE7C FAREWELL 44.94 camera=(0.000, 1.823, -27.000) actor=(0.000, -2.000, -31.000) active=True
+PHASE7C FAREWELL 45.02 camera=(0.000, 1.823, -27.000) actor=(0.000, -2.000, -31.000) active=True
+PHASE7C FAREWELL 45.10 camera=(0.000, 1.823, -27.000) actor=(0.000, -2.000, -31.000) active=True
+PHASE7C FAREWELL 45.27 camera=(0.000, 1.823, -27.000) actor=(0.000, -2.000, -31.000) active=True
+PHASE7C FAREWELL 45.36 camera=(0.000, 1.823, -27.000) actor=(0.000, -2.000, -31.000) active=True
+PHASE7C FAREWELL 45.45 camera=(0.000, 1.823, -27.000) actor=(0.000, -2.000, -31.000) active=True
+PHASE7C FAREWELL 45.53 camera=(0.000, 1.823, -27.000) actor=(0.000, -2.000, -31.000) active=True
+PHASE7C FAREWELL 45.61 camera=(0.000, 1.823, -27.000) actor=(0.000, -2.000, -31.000) active=True
+PHASE7C FAREWELL 45.69 camera=(0.000, 1.823, -27.000) actor=(0.000, -2.000, -31.000) active=True
+PHASE7C FAREWELL 45.77 camera=(0.000, 1.823, -27.000) actor=(0.000, -2.000, -31.000) active=True
+PHASE7C FAREWELL 45.84 camera=(0.000, 1.823, -27.000) actor=(0.000, -2.000, -31.000) active=True
+PHASE7C FAREWELL 45.93 camera=(0.000, 1.823, -27.000) actor=(0.000, -2.000, -31.000) active=True
+PHASE7C FAREWELL 46.00 camera=(0.000, 1.823, -27.000) actor=(0.000, -2.000, -31.000) active=True
+PHASE7C FAREWELL 46.08 camera=(0.000, 1.823, -27.000) actor=(0.000, -2.000, -31.000) active=True
+PHASE7C FAREWELL 46.16 camera=(0.000, 1.823, -27.000) actor=(0.000, -2.000, -31.000) active=True
+PHASE7C FAREWELL 46.24 camera=(0.000, 1.823, -27.000) actor=(0.000, -2.000, -31.000) active=True
+PHASE7C FAREWELL 46.31 camera=(0.000, 1.823, -27.000) actor=(0.000, -2.000, -31.000) active=True
+PHASE7C FAREWELL 46.39 camera=(0.000, 1.823, -27.000) actor=(0.000, -2.000, -31.000) active=True
+CRANE ENCOUNTER PASS authored lullaby finishes and the actor is retired
+CRANE ENCOUNTER PASS all fourteen Drowned retire at dawn
+CRANE ENCOUNTER PASS dawn commits the escape checkpoint
+CRANE ENCOUNTER PASS Main Menu Continue loads Act5
+CRANE ENCOUNTER PASS Act5 releases its finished Continue transition
+CRANE ENCOUNTER PASS Main Menu Continue into Act5 does not replay the reveal
+CRANE ENCOUNTER PASS Continue after dawn restores the supernatural farewell and completed Drowned retreat
+CRANE ENCOUNTER PASS the completed ending commits its final checkpoint
+CRANE ENCOUNTER PASS Main Menu Continue loads Act5
+CRANE ENCOUNTER PASS Act5 releases its finished Continue transition
+CRANE ENCOUNTER PASS Main Menu Continue into Act5 does not replay the reveal
+CRANE ENCOUNTER PASS Continue from the completed ending keeps Crane retired
+CRANE ENCOUNTER FIXTURE PASSED

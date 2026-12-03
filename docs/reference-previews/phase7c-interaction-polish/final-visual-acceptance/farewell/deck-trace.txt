@@ -1,0 +1,53 @@
+PHASE7 INPUT PASS studio completes naturally
+PHASE7 INPUT PASS Continue restores the investigation or finale
+PHASE7 INPUT PASS Act 5 finishes loading
+VISUAL DOCK ARRIVAL player=(-2.927, 0.260, -25.291) camera=(-2.927, 1.876, -25.291)
+PHASE7 INPUT PASS normal approach enters the authorized shoreline trigger
+VISUAL DOCK MOTION time=31.77 root=(-2.300, 0.190, -26.220) camera=(-2.927, 1.876, -25.291) knee=(-2.535, 0.697, -26.028) foot=(-2.634, 0.291, -25.980) kneeOccluder=none footOccluder=none
+VISUAL DOCK MOTION time=32.18 root=(-2.300, 0.190, -26.220) camera=(-2.927, 1.880, -25.291) knee=(-2.502, 0.692, -26.252) foot=(-2.511, 0.276, -26.261) kneeOccluder=none footOccluder=none
+VISUAL DOCK MOTION time=32.33 root=(-2.300, 0.190, -26.220) camera=(-2.927, 1.880, -25.291) knee=(-2.511, 0.688, -26.242) foot=(-2.512, 0.272, -26.255) kneeOccluder=none footOccluder=none
+VISUAL DOCK MOTION time=32.61 root=(-2.300, 0.190, -26.220) camera=(-2.927, 1.880, -25.291) knee=(-2.540, 0.677, -26.230) foot=(-2.523, 0.262, -26.256) kneeOccluder=none footOccluder=none
+VISUAL DOCK MOTION time=32.89 root=(-2.300, 0.190, -26.220) camera=(-2.927, 1.880, -25.291) knee=(-2.569, 0.659, -26.228) foot=(-2.530, 0.246, -26.262) kneeOccluder=none footOccluder=none
+VISUAL DOCK MOTION time=33.18 root=(-2.300, 0.190, -26.220) camera=(-2.927, 1.880, -25.291) knee=(-2.594, 0.643, -26.219) foot=(-2.528, 0.234, -26.259) kneeOccluder=none footOccluder=none
+VISUAL DOCK MOTION time=33.45 root=(-2.300, 0.190, -26.220) camera=(-2.927, 1.880, -25.291) knee=(-2.618, 0.628, -26.212) foot=(-2.526, 0.226, -26.268) kneeOccluder=none footOccluder=none
+VISUAL DOCK MOTION time=33.72 root=(-2.300, 0.190, -26.220) camera=(-2.927, 1.880, -25.291) knee=(-2.637, 0.611, -26.204) foot=(-2.522, 0.220, -26.284) kneeOccluder=none footOccluder=none
+VISUAL DOCK MOTION time=34.00 root=(-2.300, 0.190, -26.220) camera=(-2.927, 1.880, -25.291) knee=(-2.657, 0.586, -26.197) foot=(-2.514, 0.212, -26.308) kneeOccluder=none footOccluder=none
+VISUAL DOCK MOTION time=34.28 root=(-2.300, 0.190, -26.220) camera=(-2.927, 1.880, -25.291) knee=(-2.673, 0.549, -26.186) foot=(-2.503, 0.199, -26.335) kneeOccluder=none footOccluder=none
+VISUAL DOCK MOTION time=34.56 root=(-2.300, 0.190, -26.220) camera=(-2.927, 1.880, -25.291) knee=(-2.671, 0.482, -26.175) foot=(-2.471, 0.178, -26.378) kneeOccluder=none footOccluder=none
+VISUAL DOCK MOTION time=34.83 root=(-2.300, 0.190, -26.220) camera=(-2.927, 1.880, -25.291) knee=(-2.635, 0.365, -26.172) foot=(-2.407, 0.150, -26.446) kneeOccluder=none footOccluder=Continuous Dock Deck
+VISUAL DOCK MOTION time=35.11 root=(-2.300, 0.190, -26.220) camera=(-2.927, 1.880, -25.291) knee=(-2.593, 0.217, -26.190) foot=(-2.359, 0.131, -26.523) kneeOccluder=none footOccluder=Continuous Dock Deck
+VISUAL DOCK MOTION time=35.39 root=(-2.299, 0.190, -26.220) camera=(-2.927, 1.880, -25.291) knee=(-2.540, 0.058, -26.248) foot=(-2.287, 0.127, -26.572) kneeOccluder=Continuous Dock Deck footOccluder=Continuous Dock Deck
+VISUAL DOCK MOTION time=35.67 root=(-2.104, 0.190, -26.220) camera=(-2.927, 1.880, -25.291) knee=(-2.342, 0.014, -26.295) foot=(-2.031, 0.128, -26.547) kneeOccluder=Continuous Dock Deck footOccluder=Continuous Dock Deck
+VISUAL DOCK MOTION time=35.94 root=(-1.727, 0.190, -26.220) camera=(-2.927, 1.880, -25.291) knee=(-1.940, 0.042, -26.312) foot=(-1.634, 0.151, -26.573) kneeOccluder=Continuous Dock Deck footOccluder=none
+VISUAL DOCK MOTION time=36.23 root=(-1.324, 0.190, -26.220) camera=(-2.927, 1.880, -25.291) knee=(-1.537, 0.042, -26.312) foot=(-1.231, 0.151, -26.573) kneeOccluder=Dock Mooring Pile footOccluder=Dock Mooring Pile
+VISUAL DOCK MOTION time=36.51 root=(-1.105, 0.190, -26.220) camera=(-2.927, 1.880, -25.291) knee=(-1.318, 0.042, -26.312) foot=(-1.013, 0.151, -26.573) kneeOccluder=Dock Mooring Pile footOccluder=Dock Mooring Pile
+VISUAL DOCK MOTION time=36.78 root=(-1.100, 0.149, -26.220) camera=(-2.927, 1.880, -25.291) knee=(-1.313, 0.001, -26.312) foot=(-1.007, 0.110, -26.573) kneeOccluder=Dock Mooring Pile footOccluder=Dock Mooring Pile
+VISUAL DOCK MOTION time=37.06 root=(-1.100, -0.006, -26.220) camera=(-2.927, 1.880, -25.291) knee=(-1.313, -0.154, -26.312) foot=(-1.007, -0.046, -26.573) kneeOccluder=Dock Mooring Pile footOccluder=Dock Mooring Pile
+VISUAL DOCK MOTION time=37.33 root=(-1.100, -0.234, -26.220) camera=(-2.927, 1.880, -25.291) knee=(-1.313, -0.382, -26.312) foot=(-1.007, -0.274, -26.573) kneeOccluder=Dock Mooring Pile footOccluder=Dock Mooring Pile
+VISUAL DOCK MOTION time=37.61 root=(-1.100, -0.536, -26.220) camera=(-2.927, 1.880, -25.291) knee=(-1.313, -0.684, -26.312) foot=(-1.007, -0.576, -26.573) kneeOccluder=Dock Mooring Pile footOccluder=Dock Mooring Pile
+VISUAL DOCK MOTION time=37.89 root=(-1.100, -0.870, -26.220) camera=(-2.927, 1.880, -25.291) knee=(-1.313, -1.017, -26.312) foot=(-1.007, -0.909, -26.573) kneeOccluder=Continuous Dock Deck footOccluder=Dock Mooring Pile
+VISUAL DOCK MOTION time=38.16 root=(-1.100, -1.187, -26.220) camera=(-2.927, 1.880, -25.291) knee=(-1.313, -1.335, -26.312) foot=(-1.007, -1.227, -26.573) kneeOccluder=Dock Mooring Pile footOccluder=Dock Mooring Pile
+VISUAL DOCK MOTION time=38.44 root=(-1.100, -1.495, -26.220) camera=(-2.927, 1.880, -25.291) knee=(-1.313, -1.643, -26.312) foot=(-1.007, -1.534, -26.573) kneeOccluder=Harrow Rock Island footOccluder=Continuous Dock Deck
+VISUAL DOCK MOTION time=38.72 root=(-1.100, -1.750, -26.220) camera=(-2.927, 1.880, -25.291) knee=(-1.313, -1.898, -26.312) foot=(-1.007, -1.789, -26.573) kneeOccluder=Dock Shore Transition footOccluder=Continuous Dock Deck
+VISUAL DOCK MOTION time=38.99 root=(-1.100, -1.927, -26.220) camera=(-2.927, 1.880, -25.291) knee=(-1.313, -2.075, -26.312) foot=(-1.007, -1.967, -26.573) kneeOccluder=Dock Shore Transition footOccluder=Continuous Dock Deck
+VISUAL DOCK MOTION time=39.28 root=(-1.100, -2.000, -26.220) camera=(-2.927, 1.880, -25.291) knee=(-1.313, -2.148, -26.312) foot=(-1.007, -2.039, -26.573) kneeOccluder=Dock Shore Transition footOccluder=Continuous Dock Deck
+VISUAL DOCK MOTION time=39.56 root=(-1.005, -2.000, -26.634) camera=(-2.927, 1.880, -25.291) knee=(-1.217, -2.148, -26.726) foot=(-0.912, -2.039, -26.987) kneeOccluder=Continuous Dock Deck footOccluder=Continuous Dock Deck
+VISUAL DOCK MOTION time=39.84 root=(-0.756, -2.000, -27.716) camera=(-2.927, 1.880, -25.291) knee=(-0.969, -2.148, -27.808) foot=(-0.663, -2.039, -28.069) kneeOccluder=Continuous Dock Deck footOccluder=Continuous Dock Deck
+VISUAL DOCK MOTION time=40.11 root=(-0.461, -2.000, -28.997) camera=(-2.927, 1.880, -25.291) knee=(-0.674, -2.148, -29.089) foot=(-0.368, -2.039, -29.350) kneeOccluder=Continuous Dock Deck footOccluder=Dock East Edge Guard
+VISUAL DOCK MOTION time=40.38 root=(-0.184, -2.000, -30.198) camera=(-2.927, 1.880, -25.291) knee=(-0.397, -2.148, -30.290) foot=(-0.092, -2.039, -30.552) kneeOccluder=Dock East Edge Guard footOccluder=Dock East Edge Guard
+VISUAL DOCK MOTION time=40.66 root=(-0.016, -2.000, -30.930) camera=(-2.927, 1.880, -25.291) knee=(-0.229, -2.148, -31.022) foot=(0.077, -2.039, -31.283) kneeOccluder=Dock East Edge Guard footOccluder=Dock East Edge Guard
+VISUAL DOCK MOTION time=40.94 root=(0.000, -2.000, -31.000) camera=(-2.927, 1.880, -25.291) knee=(-0.213, -2.148, -31.092) foot=(0.093, -2.039, -31.353) kneeOccluder=Dock East Edge Guard footOccluder=Dock East Edge Guard
+VISUAL DOCK MOTION time=41.23 root=(0.000, -2.000, -31.000) camera=(-2.927, 1.880, -25.291) knee=(-0.213, -2.148, -31.092) foot=(0.093, -2.039, -31.353) kneeOccluder=Dock East Edge Guard footOccluder=Dock East Edge Guard
+VISUAL DOCK MOTION time=41.51 root=(0.000, -2.000, -31.000) camera=(-2.927, 1.880, -25.291) knee=(-0.213, -2.148, -31.092) foot=(0.093, -2.039, -31.353) kneeOccluder=Dock East Edge Guard footOccluder=Dock East Edge Guard
+VISUAL DOCK MOTION time=41.78 root=(0.000, -2.000, -31.000) camera=(-2.927, 1.880, -25.291) knee=(-0.213, -2.148, -31.092) foot=(0.093, -2.039, -31.353) kneeOccluder=Dock East Edge Guard footOccluder=Dock East Edge Guard
+VISUAL DOCK MOTION time=42.06 root=(0.000, -2.000, -31.000) camera=(-2.927, 1.880, -25.291) knee=(-0.213, -2.148, -31.092) foot=(0.093, -2.039, -31.353) kneeOccluder=Dock East Edge Guard footOccluder=Dock East Edge Guard
+VISUAL DOCK MOTION time=42.33 root=(0.000, -2.000, -31.000) camera=(-2.927, 1.880, -25.291) knee=(-0.213, -2.148, -31.092) foot=(0.093, -2.039, -31.353) kneeOccluder=Dock East Edge Guard footOccluder=Dock East Edge Guard
+PHASE7 BEAT A5-B05 t=44.0s
+PHASE7 INPUT PASS the farewell plays through and the ferry becomes available
+PHASE7 INPUT PASS the morning departure presents the actual final ledger
+PHASE7 BEAT A5-B06 t=57.5s
+PHASE7 INPUT PASS ordinary input closes the final ledger
+PHASE7 INPUT PASS closing the final ledger commits the final beat
+PHASE7 INPUT PASS the credits offer a return to Main Menu
+PHASE7 INPUT PASS normal credits button returns to the real Main Menu
+PHASE7 CONTINUOUS SUMMARY 61.0s, sim=59.24s, acts=MainMenu, deaths=0, retries=0, beats=A5-B05,A5-B06

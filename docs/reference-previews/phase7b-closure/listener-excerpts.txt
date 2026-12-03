@@ -1,0 +1,22 @@
+Unity 6000.6.6f1, regenerated scenes, staged cases.
+
+crane.log: PHASE7B AUDIO CAPTURE 04-supernatural-reveal-staged samples=190464 peak=0.13119
+crane.log: PHASE7B AUDIO CAPTURE 06-crane-farewell-staged samples=1327104 peak=0.50708
+mini-games.log: PHASE7B AUDIO CAPTURE 05-live-crank-pursuit-staged samples=1497088 peak=0.21713
+mini-games.log: PHASE7B AUDIO CAPTURE 07-credits-staged samples=714752 peak=0.10664
+
+04-supernatural-reveal-staged.wav
+    I:         -30.2 LUFS
+    Peak:      -17.6 dBFS
+
+05-live-crank-pursuit-staged.wav
+    I:         -29.6 LUFS
+    Peak:      -13.2 dBFS
+
+06-crane-farewell-staged.wav
+    I:         -30.1 LUFS
+    Peak:       -5.8 dBFS
+
+07-credits-staged.wav
+    I:         -35.8 LUFS
+    Peak:      -19.4 dBFS

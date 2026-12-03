@@ -1,0 +1,6 @@
+PHASE7C MOTION PASS Act 3 actors are present
+PHASE7C MOTION PASS Crane is on the Act 3 NavMesh
+PHASE7C MOTION PASS Drowned advances through its ordinary position owner
+PHASE7C MOTION PASS Drowned changes logical position at advance
+PHASE7C MOTION PASS Drowned visual preserves continuity as the logical root advances
+PHASE7C DROWNED displacement=1.88m visualGap=0.00m
