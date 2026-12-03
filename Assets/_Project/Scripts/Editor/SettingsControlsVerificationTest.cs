@@ -1,10 +1,13 @@
+using System;
 using System.Collections.Generic;
+using System.Reflection;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.Audio;
 using UnityEngine.InputSystem;
 using UnityEngine.Rendering.Universal;
+using Object = UnityEngine.Object;
 
 namespace TheLightHouse.EditorTests
 {
@@ -127,6 +130,25 @@ namespace TheLightHouse.EditorTests
                 }
 
                 // Display Settings
+                const BindingFlags internalStatic = BindingFlags.NonPublic | BindingFlags.Static;
+                var displayOptions = typeof(GameSettingsManager).Assembly.GetType("TheLightHouse.DisplayOptions");
+                var recommendSize = (Func<Vector2Int, Vector2Int>)displayOptions.GetMethod("RecommendSize", internalStatic)
+                    .CreateDelegate(typeof(Func<Vector2Int, Vector2Int>));
+                var recommendQuality = (Func<bool, int, int, int>)typeof(GameSettingsManager)
+                    .GetMethod("RecommendQuality", internalStatic).CreateDelegate(typeof(Func<bool, int, int, int>));
+                Assert(recommendSize(new Vector2Int(3840, 2160)) == new Vector2Int(1920, 1080),
+                    "4K monitor defaults to Full HD output", "3840×2160 remains a manual choice");
+                Assert(recommendSize(new Vector2Int(2560, 1600)) == new Vector2Int(1920, 1200),
+                    "Retina-style desktop retains its 16:10 aspect ratio");
+                Assert(recommendSize(new Vector2Int(3440, 1440)) == new Vector2Int(2560, 1070),
+                    "Ultrawide desktop retains its aspect ratio within the output budget");
+                Assert(recommendSize(new Vector2Int(1366, 768)) == new Vector2Int(1366, 768),
+                    "Smaller desktop retains its supported resolution");
+                Assert(recommendQuality(true, 8192, 0) == 1 && recommendQuality(true, 16384, 0) == 2,
+                    "Apple Silicon Auto uses unified memory", "8 GB selects Medium and 16 GB selects High");
+                Assert(recommendQuality(false, 8192, 1024) == 0 &&
+                    recommendQuality(false, 8192, 2048) == 1 && recommendQuality(false, 16384, 8192) == 2,
+                    "PC Auto uses system and reported graphics memory");
                 settingsMgr.UpdateOptions(o =>
                 {
                     o.qualityPreset = 0;
@@ -153,6 +175,10 @@ namespace TheLightHouse.EditorTests
                     "Medium caps internal shading resolution", $"renderScale={macPipeline?.renderScale}");
                 Assert(lowPipeline && lowPipeline.supportsCameraDepthTexture && !lowPipeline.supportsCameraOpaqueTexture,
                     "Low retains depth without copying camera color", $"pipeline={lowPipeline?.name}");
+                settingsMgr.UpdateOptions(o => o.qualityPreset = 2);
+                var highPipeline = UnityEngine.Rendering.GraphicsSettings.currentRenderPipeline as UniversalRenderPipelineAsset;
+                Assert(highPipeline && highPipeline.name == "PC_RPAsset" && Mathf.Approximately(highPipeline.renderScale, 1f),
+                    "High uses full internal resolution on desktop", $"pipeline={highPipeline?.name}");
                 settingsMgr.UpdateOptions(o => o.qualityPreset = 3);
                 var ultraPipeline = UnityEngine.Rendering.GraphicsSettings.currentRenderPipeline as UniversalRenderPipelineAsset;
                 Assert(ultraPipeline && ultraPipeline.name == "URP_Ultra" && Mathf.Approximately(ultraPipeline.renderScale, 1f),

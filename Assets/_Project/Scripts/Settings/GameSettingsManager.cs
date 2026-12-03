@@ -9,6 +9,14 @@ namespace TheLightHouse
 {
     public sealed class GameSettingsManager : MonoBehaviour
     {
+        internal const int AutomaticQuality = -1;
+        const int MediumMemoryMb = 8 * 1024;
+        const int HighMemoryMb = 16 * 1024;
+        const int MediumGraphicsMemoryMb = 2 * 1024;
+        const int HighGraphicsMemoryMb = 6 * 1024;
+        static readonly string[] QualityNames = { "Low", "Mac", "PC", "Ultra" };
+        internal static readonly string[] QualityLabels = { "Low", "Medium", "High", "Ultra" };
+
         public static GameSettingsManager Instance { get; private set; }
 
         [SerializeField] private GameOptionsData currentOptions = new();
@@ -98,15 +106,7 @@ namespace TheLightHouse
             ApplyAudio(options, gameAudioMixer);
 
             // Display & Graphics
-            string preset = options.qualityPreset switch
-            {
-                0 => "Low",
-                1 => "Mac",
-                2 => "PC",
-                3 => "Ultra",
-                _ => null
-            };
-            int quality = Array.IndexOf(QualitySettings.names, preset);
+            int quality = Array.IndexOf(QualitySettings.names, QualityNames[ResolveQuality(options.qualityPreset)]);
             if (quality >= 0 && QualitySettings.GetQualityLevel() != quality)
                 QualitySettings.SetQualityLevel(quality, true);
 
@@ -165,21 +165,41 @@ namespace TheLightHouse
             }
         }
 
+        internal static int ResolveQuality(int preference)
+        {
+            if (preference >= 0 && preference < QualityNames.Length) return preference;
+
+            bool appleSilicon = SystemInfo.graphicsDeviceType == GraphicsDeviceType.Metal &&
+                SystemInfo.graphicsDeviceVendor.Contains("Apple", StringComparison.OrdinalIgnoreCase);
+            return RecommendQuality(appleSilicon, SystemInfo.systemMemorySize, SystemInfo.graphicsMemorySize);
+        }
+
+        internal static int RecommendQuality(bool appleSilicon, int memoryMb, int graphicsMemoryMb)
+        {
+            if (memoryMb >= HighMemoryMb && (appleSilicon || graphicsMemoryMb >= HighGraphicsMemoryMb))
+                return 2;
+            if (memoryMb >= MediumMemoryMb - 256 && (appleSilicon || graphicsMemoryMb >= MediumGraphicsMemoryMb))
+                return 1;
+            return 0;
+        }
+
+        internal static float RenderScaleCeiling(int quality) => quality switch
+        {
+            0 => .75f,
+            1 => .90f,
+            _ => 1f
+        };
+
         internal static void ApplyRenderScale(float requestedScale)
         {
             if (GraphicsSettings.currentRenderPipeline is not UniversalRenderPipelineAsset urp) return;
-            float maximumScale = QualitySettings.names[QualitySettings.GetQualityLevel()] switch
-            {
-                "Low" => .75f,
-                "Mac" => .90f,
-                _ => 1f
-            };
-            urp.renderScale = Mathf.Clamp(requestedScale, .7f, maximumScale);
+            int quality = Array.IndexOf(QualityNames, QualitySettings.names[QualitySettings.GetQualityLevel()]);
+            urp.renderScale = Mathf.Clamp(requestedScale, .7f, RenderScaleCeiling(quality));
         }
 
         public void ResetToDefaults()
         {
-            currentOptions = new GameOptionsData();
+            currentOptions = new GameOptionsData { qualityPreset = AutomaticQuality };
             var inputAsset = Resources.Load<UnityEngine.InputSystem.InputActionAsset>("InputSystem_Actions");
             if (inputAsset)
             {
@@ -202,6 +222,8 @@ namespace TheLightHouse
         {
             if (PlayerPrefs.HasKey("TheLightHouse_Settings"))
                 currentOptions = GameOptionsData.Parse(PlayerPrefs.GetString("TheLightHouse_Settings"));
+            else
+                currentOptions.qualityPreset = AutomaticQuality;
         }
     }
 }

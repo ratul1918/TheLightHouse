@@ -269,6 +269,19 @@ namespace TheLightHouse.Editor
             var resolution = ComponentNamed<Dropdown>("Resolution choices");
             Check(mode && mode.options.Count >= 3 && resolution && resolution.options.Count >= 2,
                 "settings populate supported display choices");
+            var quality = (Dropdown)typeof(SettingsMenuUI).GetField("qualityPresetDropdown", Private).GetValue(settings);
+            var graphics = Find<GameSettingsManager>();
+            Check(quality && graphics && quality.options.Count == 5 && quality.options[0].text.StartsWith("Auto (") &&
+                quality.options[3].text == "High" && quality.options[4].text == "Ultra",
+                "display settings offer Auto, High and Ultra");
+            int originalQuality = graphics.CurrentOptions.qualityPreset;
+            quality.value = 3;
+            Check(graphics.CurrentOptions.qualityPreset == 2 && QualitySettings.names[QualitySettings.GetQualityLevel()] == "PC",
+                "selecting High applies the High desktop pipeline");
+            quality.value = 0;
+            Check(graphics.CurrentOptions.qualityPreset == -1,
+                "selecting Auto restores hardware-based graphics");
+            quality.value = originalQuality + 1;
             const string key = "TheLightHouse_Display";
             string previous = PlayerPrefs.GetString(key, string.Empty);
             var prior = new DisplayProbe { width = Screen.width, height = Screen.height, mode = Screen.fullScreenMode };

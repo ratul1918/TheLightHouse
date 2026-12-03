@@ -20,7 +20,7 @@ namespace TheLightHouse
         public bool telemetryEnabled = true;
         public bool vSync = true;
         public int frameRateLimit = 60;
-        public int qualityPreset = 0; // Low, Medium, High, Ultra
+        public int qualityPreset = 0; // -1 is Auto. Values 0–3 select Low through Ultra.
         public int shadowQuality = 1;
         public int textureQuality = 0;
         public float fov = 65f;
@@ -999,7 +999,7 @@ namespace TheLightHouse
             var audioSettings = GameSettingsManager.Instance;
             if (audioSettings) audioSettings.RestoreAudioOptions(data.options);
             else GameSettingsManager.ApplyAudio(data.options);
-            GameSettingsManager.ApplyRenderScale(data.options.renderScale);
+            GameSettingsManager.ApplyRenderScale(audioSettings ? audioSettings.CurrentOptions.renderScale : data.options.renderScale);
         }
     }
 }

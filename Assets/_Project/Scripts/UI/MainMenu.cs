@@ -1,7 +1,5 @@
 using System;
 using UnityEngine;
-using UnityEngine.Rendering;
-using UnityEngine.Rendering.Universal;
 using UnityEngine.UI;
 using UnityEngine.EventSystems;
 
@@ -375,10 +373,7 @@ namespace TheLightHouse
         public void SetRenderScale(float value)
         {
             options.renderScale = Mathf.Clamp(value, 0.7f, 1f);
-            if (GraphicsSettings.currentRenderPipeline is UniversalRenderPipelineAsset pipeline)
-            {
-                pipeline.renderScale = options.renderScale;
-            }
+            GameSettingsManager.ApplyRenderScale(options.renderScale);
             GameSettingsManager.Instance?.UpdateOptions(o => o.renderScale = options.renderScale);
             flow?.ApplyOptions(options);
         }

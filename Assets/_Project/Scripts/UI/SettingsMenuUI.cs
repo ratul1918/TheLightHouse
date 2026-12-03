@@ -349,13 +349,17 @@ namespace TheLightHouse
         private void RefreshResolutions()
         {
             availableResolutions = DisplayOptions.Sizes(stagedDisplay.mode);
-            var labels = availableResolutions.ConvertAll(size => $"{size.x} × {size.y}");
+            var desktopSize = DisplayOptions.DesktopSize;
+            var labels = availableResolutions.ConvertAll(size => size == desktopSize
+                ? $"{size.x} × {size.y} (Desktop)"
+                : $"{size.x} × {size.y}");
             int index = availableResolutions.IndexOf(stagedDisplay.Size);
             resolutionDropdown.ClearOptions();
             resolutionDropdown.AddOptions(labels);
             if (index < 0 && availableResolutions.Count != 0)
             {
-                index = availableResolutions.Count - 1;
+                index = availableResolutions.IndexOf(DisplayOptions.RecommendSize(desktopSize));
+                if (index < 0) index = availableResolutions.Count - 1;
                 OnResolutionChanged(index);
             }
             resolutionDropdown.SetValueWithoutNotify(Mathf.Max(0, index));
@@ -463,7 +467,10 @@ namespace TheLightHouse
         {
             if (!qualityPresetDropdown) return;
             qualityPresetDropdown.ClearOptions();
-            qualityPresetDropdown.AddOptions(new List<string> { "LOW", "MEDIUM", "HIGH", "ULTRA" });
+            var recommended = GameSettingsManager.ResolveQuality(GameSettingsManager.AutomaticQuality);
+            var labels = new List<string> { $"Auto ({GameSettingsManager.QualityLabels[recommended]})" };
+            labels.AddRange(GameSettingsManager.QualityLabels);
+            qualityPresetDropdown.AddOptions(labels);
         }
 
         private void PopulateDifficulty()
@@ -480,7 +487,7 @@ namespace TheLightHouse
             if (vSyncToggle) vSyncToggle.onValueChanged.AddListener(val => GetSettings()?.UpdateOptions(o => o.vSync = val));
             if (targetFpsDropdown) targetFpsDropdown.onValueChanged.AddListener(OnFpsChanged);
             if (renderScaleSlider) renderScaleSlider.onValueChanged.AddListener(OnRenderScaleChanged);
-            if (qualityPresetDropdown) qualityPresetDropdown.onValueChanged.AddListener(val => GetSettings()?.UpdateOptions(o => o.qualityPreset = val));
+            if (qualityPresetDropdown) qualityPresetDropdown.onValueChanged.AddListener(OnQualityChanged);
             if (fovSlider) fovSlider.onValueChanged.AddListener(OnFovChanged);
             if (brightnessSlider) brightnessSlider.onValueChanged.AddListener(val => GetSettings()?.UpdateOptions(o => o.brightness = val));
 
@@ -523,8 +530,8 @@ namespace TheLightHouse
             if (vSyncToggle) vSyncToggle.SetIsOnWithoutNotify(o.vSync);
             if (targetFpsDropdown) targetFpsDropdown.SetValueWithoutNotify(o.frameRateLimit switch
                 { 30 => 0, 60 => 1, 120 => 2, _ => 3 });
-            if (renderScaleSlider) { renderScaleSlider.SetValueWithoutNotify(o.renderScale); if (renderScaleValueText) renderScaleValueText.text = $"{Mathf.RoundToInt(o.renderScale * 100)}%"; }
-            if (qualityPresetDropdown) qualityPresetDropdown.SetValueWithoutNotify(Mathf.Clamp(o.qualityPreset, 0, 3));
+            RefreshRenderScale(o);
+            if (qualityPresetDropdown) qualityPresetDropdown.SetValueWithoutNotify(Mathf.Clamp(o.qualityPreset + 1, 0, 4));
             if (fovSlider) { fovSlider.value = o.fov; if (fovValueText) fovValueText.text = $"{Mathf.RoundToInt(o.fov)}°"; }
             if (brightnessSlider) brightnessSlider.value = o.brightness;
 
@@ -572,8 +579,27 @@ namespace TheLightHouse
 
         private void OnRenderScaleChanged(float val)
         {
-            if (renderScaleValueText) renderScaleValueText.text = $"{Mathf.RoundToInt(val * 100)}%";
-            GetSettings()?.UpdateOptions(o => o.renderScale = val);
+            var settings = GetSettings();
+            if (!settings) return;
+            var quality = GameSettingsManager.ResolveQuality(settings.CurrentOptions.qualityPreset);
+            settings.UpdateOptions(o => o.renderScale = Mathf.Min(val, GameSettingsManager.RenderScaleCeiling(quality)));
+            RefreshRenderScale(settings.CurrentOptions);
+        }
+
+        private void OnQualityChanged(int index)
+        {
+            var settings = GetSettings();
+            if (!settings) return;
+            settings.UpdateOptions(o => o.qualityPreset = index - 1);
+            RefreshRenderScale(settings.CurrentOptions);
+        }
+
+        private void RefreshRenderScale(GameOptionsData options)
+        {
+            int quality = GameSettingsManager.ResolveQuality(options.qualityPreset);
+            float scale = Mathf.Clamp(options.renderScale, .7f, GameSettingsManager.RenderScaleCeiling(quality));
+            if (renderScaleSlider) renderScaleSlider.SetValueWithoutNotify(scale);
+            if (renderScaleValueText) renderScaleValueText.text = $"{Mathf.RoundToInt(scale * 100)}%";
         }
 
         private void OnFovChanged(float val)

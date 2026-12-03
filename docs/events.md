@@ -528,7 +528,9 @@ Skipping an arrival, farewell or departure advances presentation through its nor
 
 ### Graphics quality and visibility sampling
 
-The saved graphics values 0, 1 and 2 continue to select Low, Medium (Mac) and High (PC). Value 3 selects Ultra. The active quality asset caps internal render scale while the output resolution and overlay UI retain their existing settings. Lower-cost rendering features must not gate weather, lamp or enemy simulation.
+The saved graphics values 0, 1 and 2 continue to select Low, Medium (Mac) and High (PC). Value 3 selects Ultra. Value -1 selects Auto and resolves against the local platform, graphics device and memory each launch. Fresh settings and Reset Defaults select Auto. The active quality asset caps internal render scale while the output resolution and overlay UI retain their own settings. Checkpoint restore uses the local render-scale preference when a settings manager is present. Lower-cost rendering features must not gate weather, lamp or enemy simulation.
+
+With no valid confirmed mode, Windows and macOS desktop players choose a borderless display size that fits the current monitor. HD, Full HD and higher output sizes, including the desktop size, remain available in Display settings. Explicit startup screen arguments take precedence for profiling and QA. Manual display changes retain the confirmation and rollback flow.
 
 The Drowned manager samples the active camera's six frustum planes once for each observation, pulse or lure pass. Each figure applies the same angle, frustum and obstruction rules in the existing iteration order. Observation freezes presentation under the same conditions.
 

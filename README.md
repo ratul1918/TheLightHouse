@@ -41,7 +41,11 @@ The five-act campaign and local saves work offline. The **Account** menu connect
 | Esc | Pause and open settings |
 | F3 / F4 | Movement and network diagnostics / performance overlay |
 
-Settings include a 15-second confirmation for resolution and display mode. The game reverts the change if the preview expires.
+### Graphics and display
+
+Open **Settings → Display** to choose **Auto, Low, Medium, High, or Ultra**. New profiles use Auto to select a graphics preset based on the hardware and a starting resolution that fits the monitor. High and Ultra can use 100% render scale on Windows and macOS. Choose **1920 × 1080**, your desktop resolution, or another supported mode independently of the preset.
+
+Select **Keep settings** within 15 seconds to save a resolution or display mode change. The game restores the previous settings if the preview expires. Existing manual selections carry over. [Graphics presets and supported modes](docs/performance/QUALITY_PRESETS.md)
 
 ## Build desktop players
 
@@ -55,7 +59,7 @@ Install the Unity Hub build support for the target platform. With Play Mode stop
 
 Keep the full Windows output folder or macOS application bundle. **Rebuild Campaign Scenes** is a separate command for regenerating the authored scenes and navigation data. The repository excludes generated builds and Unity's `Library/` cache.
 
-Prior Windows DX11 and macOS builds were recorded. The current UI, backend integration, and floor fixes were validated in Unity, with target-device acceptance and sustained 60 FPS profiling still open. [Desktop build and acceptance guide](LIGHTHOUSE_CROSS_PLATFORM_60FPS_REQUIREMENTS.md)
+Phase 8 profiled a native arm64 Metal player on an 8 GB MacBook Air M3. At 720p, Low improved storm and finale frame times, and short capped Low and Medium tests averaged close to 60 FPS. Foreground endurance and current Windows DX11 runtime qualification remain open. The runtime display choices include HD and higher resolutions. [Phase 8 performance report](LIGHTHOUSE_PHASE8_PERFORMANCE_OPTIMIZATION_REPORT.md) · [Benchmarks and screenshots](docs/reference-previews/phase8-performance/README.md) · [Desktop build and acceptance guide](LIGHTHOUSE_CROSS_PLATFORM_60FPS_REQUIREMENTS.md)
 
 ## Run the optional backend
 
