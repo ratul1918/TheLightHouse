@@ -202,7 +202,7 @@ namespace TheLightHouse.Editor
             visual.transform.localScale = new Vector3(1f, StalkerHeight, 1f);
             UnityEngine.Object.DestroyImmediate(visual.GetComponent<Collider>());
 
-            return stalker.AddComponent<StalkerAI>();
+            return TriggeredSceneAudio.Add<StalkerAI>(stalker);
         }
 
         private static InteractionPrompt CreateCanvas(LampController lamp, StalkerAI stalker)

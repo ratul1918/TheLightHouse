@@ -148,10 +148,10 @@ namespace TheLightHouse
 
         private void Update()
         {
-            if (!IsPlaying || Time.time < nextRepeat) return;
+            if (!Accessible || !IsPlaying || Time.time < nextRepeat) return;
             nextRepeat = Time.time + repeatInterval;
             UpdatePlayback();
-            if (Accessible && player && (player.position - transform.position).sqrMagnitude <= subtitleDistance * subtitleDistance &&
+            if (player && (player.position - transform.position).sqrMagnitude <= subtitleDistance * subtitleDistance &&
                 (!SubtitleUI.Instance || !SubtitleUI.Instance.IsPending(greeting)))
                 GameEvents.RequestDialogue(greeting);
             GameEvents.RaiseNoiseEmitted(new(transform.position, radioNoise, gameObject));

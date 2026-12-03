@@ -20,3 +20,5 @@
 | GameSettingsManager and SubtitleUI | Volume sliders, saved Night listening, captions and speech timing | Reduced-range mode trims environmental beds and stronger pooled SFX. Dialogue keeps its existing queue, timing and fallback. |
 
 The runtime mixer is Assets/_Project/Resources/GameAudioMixer.mixer. It keeps Master, Voice, Radio, SFX, Ambience, Music and UI, with existing Body, Thomas Crane and The Drowned groups. The normal, hiding, reading, storm, finale and underwater snapshots remain available. Authored campaign snapshots add morning, daylight, sunset, night rain, stalking, severe storm, generator failure, pursuit, investigation, sunrise and pause. The [production cue index](../../tools/audio/production-cues.json) records each delivered clip path and content checksum.
+
+Campaign builders serialize Play On Awake off on clipless sources owned by triggered playback. Assigning a clip, enabling a loop, or using custom procedural audio remains an explicit authoring choice. Cue and mixer ownership follow the table above.

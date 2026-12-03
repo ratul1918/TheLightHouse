@@ -41,6 +41,9 @@ namespace TheLightHouse.Editor
             ValidateBeats(act,failures);ValidateBeatFiring(act,failures);
             if (act == 1) ValidateBeatFiring(act, failures, useKeeperGate: true);
             ValidateMaterials(act,failures);
+            foreach (var source in Object.FindObjectsByType<AudioSource>(FindObjectsInactive.Include))
+                if (TriggeredSceneAudio.HasUnexpectedCampaignStartup(source))
+                    failures.Add($"Act{act}: {source.name} has triggered audio set to autoplay without a clip.");
         }
 
         static void ValidateBeats(int act,List<string> failures)

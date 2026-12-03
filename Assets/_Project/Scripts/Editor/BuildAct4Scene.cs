@@ -51,7 +51,7 @@ namespace TheLightHouse.Editor
             var journalUi=canvas.gameObject.AddComponent<JournalUI>();Set(journalUi,"journal",journal);Set(journalUi,"panel",journalPanel);Set(journalUi,"listLabel",journalText);Set(journalUi,"inputActions",actions);Set(journalUi,"player",controller);Set(journalUi,"health",health);Set(journalUi,"settings",settings);journalPanel.SetActive(false);
             var grace=new GameObject("Reading Grace").AddComponent<ReadingGrace>();Set(grace,"settings",settings);Set(grace,"lamp",lamp);
             var vignette=Panel("Flashback Vignette",canvas,Vector2.zero,Vector2.one).GetComponent<Image>();vignette.color=new Color(.08f,0,0,0);vignette.raycastTarget=false;
-            var flashback=vignette.gameObject.AddComponent<GuiltFlashback>();Set(flashback,"vignette",vignette);
+            var flashback=TriggeredSceneAudio.Add<GuiltFlashback>(vignette.gameObject);Set(flashback,"vignette",vignette);
 
             var pages=new[]{
                 Page("marguerite-wreck","The Marguerite","The ship Marguerite did not strike the reef by accident. Harrow Rock's wreckers moved the warning lantern and deliberately drew her onto stone. Her passengers drowned within sight of shore.","marguerite",false),
@@ -75,7 +75,7 @@ namespace TheLightHouse.Editor
             var transmitter=Cube("Hidden signal transmitter",new(-20,.7f,4.5f),new(.8f,1.4f,.8f)).transform;
             var recorder=Cube("Marta reel-to-reel recorder",new(-19,.7f,3),new(1.2f,1,.8f));recorder.AddComponent<AudioSource>();recorder.AddComponent<RecordedTransmitter>();
             var ledgerObject=Cube("Harbor board ledger",new(-18.5f,.9f,1.5f),new(1.4f,.12f,1));var ledger=ledgerObject.AddComponent<Ledger>();Set(ledger,"reader",reader);Set(ledger,"entries","03 October 1911 — three weeks before Daniel's 24 October 1911 arrival — Daniel Hale. Selected because his guilt over abandoning six sailors makes him suitable.");
-            var oldRadio=GameObject.Find("Radio");var old=oldRadio.GetComponent<Radio>();if(old)old.enabled=false;oldRadio.AddComponent<AudioSource>();var tracker=oldRadio.AddComponent<RadioSignalTracker>();Set(tracker,"player",player.transform);Set(tracker,"transmitter",transmitter);Set(tracker,"inputActions",actions);Set(tracker,"settings",settings);
+            var oldRadio=GameObject.Find("Radio");var old=oldRadio.GetComponent<Radio>();if(old)old.enabled=false;oldRadio.AddComponent<AudioSource>().playOnAwake=false;var tracker=oldRadio.AddComponent<RadioSignalTracker>();Set(tracker,"player",player.transform);Set(tracker,"transmitter",transmitter);Set(tracker,"inputActions",actions);Set(tracker,"settings",settings);
             var needle=Slider("Signal Needle",canvas,new Vector2(.42f,.88f),new Vector2(.58f,.92f));Set(tracker,"needle",needle);needle.gameObject.SetActive(false);
 
             Cube("Crane room partition",new(-4,4.25f,5.5f),new(.25f,2.8f,7));

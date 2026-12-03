@@ -45,11 +45,11 @@ namespace TheLightHouse.Editor
    var rainObject=new GameObject("Storm rain placeholder");rainObject.transform.SetPositionAndRotation(new(0,9,0),Quaternion.Euler(90,0,0));
    var rain=rainObject.AddComponent<ParticleSystem>();rain.Stop();var main=rain.main;main.startSpeed=15;main.startLifetime=1;main.startSize=.025f;main.maxParticles=2000;var shape=rain.shape;shape.shapeType=ParticleSystemShapeType.Box;shape.scale=new(35,30,1);var emission=rain.emission;emission.rateOverTime=0;
    var wind=new GameObject("Storm Wind").AddComponent<WindZone>();wind.windMain=0;
-   var storm=new GameObject("Storm Controller").AddComponent<StormController>();Set(storm,"settings",settings);Set(storm,"rain",rain);Set(storm,"wind",wind);Set(storm,"skyLight",GameObject.Find("Dusk Sun").GetComponent<Light>());Set(storm,"accessibility",options);
+   var storm=TriggeredSceneAudio.Add<StormController>(new GameObject("Storm Controller"));Set(storm,"settings",settings);Set(storm,"rain",rain);Set(storm,"wind",wind);Set(storm,"skyLight",GameObject.Find("Dusk Sun").GetComponent<Light>());Set(storm,"accessibility",options);
    var mask=GameObject.Find("Noise Manager").AddComponent<NoiseMasking>();Set(mask,"settings",settings);Set(Object.FindAnyObjectByType<NoiseManager>(),"masking",mask);
    Cube("Generator room partition",new(2,1.5f,-7),new(.2f,3,4));
    var generatorObject=Cube("Flooded Generator",new(5,.75f,-7),new(2,1.5f,1));
-   generatorObject.AddComponent<NoiseEmitter>();var generator=generatorObject.AddComponent<Generator>();Set(generator,"settings",settings);
+   generatorObject.AddComponent<NoiseEmitter>();var generator=TriggeredSceneAudio.Add<Generator>(generatorObject);Set(generator,"settings",settings);
    var bulb=new GameObject("Generator electric light").AddComponent<Light>();bulb.transform.position=new(5,2.5f,-7);bulb.type=LightType.Point;bulb.range=7;
    Array(generator,"electricLights",new Object[]{bulb});
    var bridge=new GameObject("Storm Beats").AddComponent<StormBeats>();Set(bridge,"player",player.transform);

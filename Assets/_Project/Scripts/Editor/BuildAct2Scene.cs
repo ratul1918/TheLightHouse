@@ -123,8 +123,8 @@ namespace TheLightHouse.Editor
             }
             var drowned=new GameObject("Drowned Manager").AddComponent<DrownedManager>();SetArray(drowned,"figures",figures);Set(drowned,"view",player.GetComponentInChildren<Camera>());
             var frontDoor=GameObject.Find("Tower Door").GetComponent<Door>();Set(frontDoor,"blockDuringActTwo",true);
-            var knock=new GameObject("Front Door Knocking");knock.transform.position=new(0,1,-10);knock.AddComponent<NoiseEmitter>();knock.AddComponent<DoorKnocker>();
-            var lure=new GameObject("Singing From Shore");lure.transform.position=new(15,1,-2);lure.AddComponent<NoiseEmitter>();var singing=lure.AddComponent<SingingLure>();
+            var knock=new GameObject("Front Door Knocking");knock.transform.position=new(0,1,-10);knock.AddComponent<NoiseEmitter>();TriggeredSceneAudio.Add<DoorKnocker>(knock);
+            var lure=new GameObject("Singing From Shore");lure.transform.position=new(15,1,-2);lure.AddComponent<NoiseEmitter>();var singing=TriggeredSceneAudio.Add<SingingLure>(lure);
             Set(singing,"player",player.transform);Set(singing,"figures",drowned);
             var lureTargets=new Transform[3];
             Vector3[] targetPoints={new(8,1,-5),new(8,1,3),new(0,1,-9)};

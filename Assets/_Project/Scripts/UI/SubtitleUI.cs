@@ -15,6 +15,7 @@ namespace TheLightHouse
         [SerializeField] private Image background;
         [SerializeField, Min(0f)] private float horizontalPadding = 48f;
         [SerializeField, Min(0f)] private float verticalPadding = 18f;
+        [SerializeField, Range(.35f, .8f)] private float subtitleWidthFraction = .64f;
         [SerializeField, Min(0.1f)] private float fallbackDuration = 4f;
 
         private readonly Queue<DialogueLine> queue = new();
@@ -23,6 +24,7 @@ namespace TheLightHouse
         private AudioSource activeVoice;
         private bool skipActiveLine;
         private Coroutine autoHideCoroutine;
+        private bool layingOut;
 
         public bool Busy => queue.Count > 0 || playing || autoHideCoroutine != null;
 
@@ -192,24 +194,48 @@ namespace TheLightHouse
             label.text = string.IsNullOrEmpty(speaker) ? text : $"{speaker}: {text}";
             label.enabled = true;
 
-            RectTransform labelRect = label.rectTransform;
-            Vector2 size = new(
-                Mathf.Max(1f, label.preferredWidth) + horizontalPadding,
-                Mathf.Max(1f, label.preferredHeight) + verticalPadding
-            );
-            labelRect.sizeDelta = size;
-
-            if (background)
-            {
-                background.enabled = true;
-                background.rectTransform.sizeDelta = size;
-                background.raycastTarget = false;
-            }
+            LayoutSubtitle();
+            if (background) background.enabled = true;
 
             if (duration > 0f && gameObject.activeInHierarchy)
             {
                 autoHideCoroutine = StartCoroutine(AutoHideRoutine(duration));
             }
+        }
+
+        private void OnRectTransformDimensionsChange()
+        {
+            if (label && label.enabled && !string.IsNullOrEmpty(label.text)) LayoutSubtitle();
+        }
+
+        private void LayoutSubtitle()
+        {
+            RectTransform labelRect = label.rectTransform;
+            if (layingOut || labelRect.parent is not RectTransform area || area.rect.width <= 0f) return;
+
+            layingOut = true;
+            try
+            {
+                label.horizontalOverflow = HorizontalWrapMode.Wrap;
+                label.verticalOverflow = VerticalWrapMode.Overflow;
+                float maxWidth = Mathf.Max(1f, area.rect.width * subtitleWidthFraction - horizontalPadding);
+                float width = Mathf.Clamp(label.preferredWidth, 1f, maxWidth);
+                labelRect.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, width);
+                float height = Mathf.Max(1f, label.preferredHeight);
+                labelRect.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, height);
+
+                if (background && background.rectTransform.parent == labelRect.parent)
+                {
+                    var frame = background.rectTransform;
+                    frame.anchorMin = labelRect.anchorMin;
+                    frame.anchorMax = labelRect.anchorMax;
+                    frame.pivot = labelRect.pivot;
+                    frame.anchoredPosition = labelRect.anchoredPosition;
+                    frame.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, width + horizontalPadding);
+                    frame.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, height + verticalPadding);
+                }
+            }
+            finally { layingOut = false; }
         }
 
         private IEnumerator AutoHideRoutine(float delay)
