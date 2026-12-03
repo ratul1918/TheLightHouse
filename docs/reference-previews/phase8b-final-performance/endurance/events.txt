@@ -1,0 +1,19 @@
+Metal RecreateSurface[0x78e0c0a1c0]: surface size 1280x720
+NATIVE QA START Metal=Metal 1280x720 quality=Low cap=60
+Shader 'Hidden/Universal Render Pipeline/GaussianDepthOfField' is not supported or has been stripped from the build (in 'DepthOfFieldGaussianPostProcessPass'). PostProcessing render passes will not execute.
+Shader 'Hidden/Universal Render Pipeline/GaussianDepthOfField' is not supported or has been stripped from the build (in 'DepthOfFieldGaussianPostProcessPass'). PostProcessing render passes will not execute.
+Shader 'Hidden/Universal Render Pipeline/BokehDepthOfField' is not supported or has been stripped from the build (in 'DepthOfFieldBokehPostProcessPass'). PostProcessing render passes will not execute.
+Shader 'Hidden/Universal Render Pipeline/PaniniProjection' is not supported or has been stripped from the build (in 'PaniniProjectionPostProcessPass'). PostProcessing render passes will not execute.
+Shader 'Hidden/Universal Render Pipeline/LensFlareScreenSpace' is not supported or has been stripped from the build (in 'LensFlareScreenSpacePostProcessPass'). PostProcessing render passes will not execute.
+Shader 'Hidden/Universal Render Pipeline/LensFlareDataDriven' is not supported or has been stripped from the build (in 'LensFlareDataDrivenPostProcessPass'). PostProcessing render passes will not execute.
+PHASE7 INPUT PASS studio completes naturally
+NATIVE QA SCENE state=activated act=MainMenu realtime=4.825
+PHASE7 INPUT PASS checkpoint segment menu ready
+PHASE7 INPUT PASS earned checkpoint Continue available
+NATIVE QA REPLAY BEGIN segment=1 checkpoint=A3-B02 wall=0.0s
+Failed to create agent because there is no valid NavMesh
+NATIVE QA SCENE state=activated act=Act3 realtime=5.266
+PHASE7 INPUT PASS ordinary Continue restores Act3
+NATIVE QA NAV scene=Act3 actor=Stalker enabled=True onMesh=True
+InvalidOperationException: walk stalled approaching (3.60, 3.56, -1.68), player (2.90, 3.80, -2.32)
+PHASE7 CONTINUOUS SUMMARY 33.5s, sim=18.42s, acts=Act3, deaths=0, retries=0, beats=

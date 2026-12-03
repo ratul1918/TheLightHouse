@@ -1,0 +1,72 @@
+Metal RecreateSurface[0x7502d10d80]: surface size 1280x720
+NATIVE QA START Metal=Metal 1280x720 quality=Low cap=60
+Shader 'Hidden/Universal Render Pipeline/GaussianDepthOfField' is not supported or has been stripped from the build (in 'DepthOfFieldGaussianPostProcessPass'). PostProcessing render passes will not execute.
+Shader 'Hidden/Universal Render Pipeline/GaussianDepthOfField' is not supported or has been stripped from the build (in 'DepthOfFieldGaussianPostProcessPass'). PostProcessing render passes will not execute.
+Shader 'Hidden/Universal Render Pipeline/BokehDepthOfField' is not supported or has been stripped from the build (in 'DepthOfFieldBokehPostProcessPass'). PostProcessing render passes will not execute.
+Shader 'Hidden/Universal Render Pipeline/PaniniProjection' is not supported or has been stripped from the build (in 'PaniniProjectionPostProcessPass'). PostProcessing render passes will not execute.
+Shader 'Hidden/Universal Render Pipeline/LensFlareScreenSpace' is not supported or has been stripped from the build (in 'LensFlareScreenSpacePostProcessPass'). PostProcessing render passes will not execute.
+Shader 'Hidden/Universal Render Pipeline/LensFlareDataDriven' is not supported or has been stripped from the build (in 'LensFlareDataDrivenPostProcessPass'). PostProcessing render passes will not execute.
+PHASE7 INPUT PASS studio completes naturally
+Failed to create agent because there is no valid NavMesh
+NATIVE QA SCENE state=activated act=Act3 realtime=5.355
+PHASE7 INPUT PASS real Continue hands off Act 3 pursuit
+NATIVE QA NAV scene=Act3 actor=Stalker enabled=True onMesh=True
+PHASE7 USED Locked Cellar Door at (-6.37, 0.23, -6.47)
+PHASE7 INPUT PASS the real storage doorway clears
+PHASE7B PURSUIT MARK storage lower stairs sim=33.21s player=(-8.00, -4.27, 1.84) sprint=False crouch=False crane=(-3.18, 1.33, 1.85) ai=Hunt remaining=Infinity
+PHASE7 USED Keeper House Front Door Right at (-8.15, 0.23, -7.79)
+PHASE7 INPUT PASS keeper house door opens to the courtyard
+PHASE7 BEAT A3-B05 t=50.4s
+PHASE7 USED Flooded Generator at (2.96, 0.23, -8.26)
+PHASE7B PURSUIT MARK failed generator sim=49.64s player=(2.96, 0.23, -8.26) sprint=False crouch=False crane=(-0.61, 0.19, -10.53) ai=Search remaining=1.98
+PHASE7B PURSUIT MARK courtyard return from machinery sim=50.04s player=(2.58, 0.23, -8.41) sprint=False crouch=False crane=(-1.76, 0.17, -10.99) ai=Investigate remaining=2.02
+PHASE7 USED Tower Door at (-0.80, 0.28, -8.07)
+PHASE7B PURSUIT MARK corridor and generator locker sim=53.72s player=(1.92, 0.23, -2.32) sprint=False crouch=False crane=(1.23, 0.21, -9.39) ai=Climb remaining=Infinity ray=True
+PHASE7B PURSUIT MARK upper stairs and lantern sim=78.02s player=(-0.20, 26.58, -2.84) sprint=False crouch=False crane=(-3.98, 5.63, -1.23) ai=CheckHidingSpot remaining=Infinity
+PHASE7 BEAT A3-B03 t=79.4s
+PHASE7 BEAT A3-B04 t=79.4s
+PHASE7 BEAT A3-B08 t=79.4s
+PHASE7 USED Crank Station at (-0.20, 26.58, -2.84)
+PHASE7B PURSUIT MARK dynamo lure sim=79.82s player=(-0.20, 26.58, -2.84) sprint=False crouch=False crane=(-1.85, 6.56, 3.01) ai=Investigate remaining=0.73
+PHASE7 USED Crank Station at (-0.20, 26.58, -2.84)
+PHASE7B PURSUIT MARK dynamo lure sim=81.61s player=(-0.20, 26.58, -2.84) sprint=False crouch=False crane=(-2.91, 6.55, 2.98) ai=Search remaining=0.72
+PHASE7 USED Crank Station at (-0.20, 26.58, -2.84)
+PHASE7B PURSUIT MARK dynamo lure sim=83.37s player=(-0.20, 26.58, -2.84) sprint=False crouch=False crane=(-3.73, 6.19, 1.23) ai=Search remaining=0.00
+PHASE7 USED Crank Station at (-0.20, 26.58, -2.84)
+PHASE7B PURSUIT MARK dynamo lure sim=85.16s player=(-0.20, 26.58, -2.84) sprint=False crouch=False crane=(-3.73, 6.19, 1.23) ai=Search remaining=0.00
+PHASE7 USED Crank Station at (-0.20, 26.58, -2.84)
+PHASE7B PURSUIT MARK dynamo lure sim=86.94s player=(-0.20, 26.58, -2.84) sprint=False crouch=False crane=(-3.73, 6.19, 1.23) ai=Search remaining=0.00
+PHASE7 USED Crank Station at (-0.20, 26.58, -2.84)
+PHASE7B PURSUIT MARK dynamo lure sim=88.71s player=(-0.20, 26.58, -2.84) sprint=False crouch=False crane=(-2.91, 6.47, 2.32) ai=Patrol remaining=Infinity
+PHASE7 USED Crank Station at (-0.20, 26.58, -2.84)
+PHASE7B PURSUIT MARK dynamo lure sim=90.49s player=(-0.20, 26.58, -2.84) sprint=False crouch=False crane=(-1.19, 6.56, 3.39) ai=Patrol remaining=Infinity
+PHASE7 USED Crank Station at (-0.20, 26.58, -2.84)
+PHASE7B PURSUIT MARK dynamo lure sim=92.27s player=(-0.20, 26.58, -2.84) sprint=False crouch=False crane=(2.90, 8.10, 2.24) ai=Patrol remaining=Infinity
+PHASE7 BEAT A3-B07 t=93.4s
+PHASE7 USED Crank Station at (-0.20, 26.58, -2.84)
+PHASE7B PURSUIT MARK dynamo lure sim=94.04s player=(-0.20, 26.58, -2.84) sprint=False crouch=False crane=(3.09, 9.69, -2.09) ai=Patrol remaining=Infinity
+PHASE7 USED Crank Station at (-0.20, 26.58, -2.84)
+PHASE7B PURSUIT MARK dynamo lure sim=95.82s player=(-0.20, 26.58, -2.84) sprint=False crouch=False crane=(-1.14, 11.31, -3.54) ai=Patrol remaining=Infinity
+PHASE7 USED Crank Station at (-0.20, 26.58, -2.84)
+PHASE7B PURSUIT MARK dynamo lure sim=97.61s player=(-0.20, 26.58, -2.84) sprint=False crouch=False crane=(-3.66, 13.10, 0.54) ai=Patrol remaining=Infinity
+PHASE7 USED Crank Station at (-0.20, 26.58, -2.84)
+PHASE7B PURSUIT MARK dynamo lure sim=99.37s player=(-0.20, 26.58, -2.84) sprint=False crouch=False crane=(-0.35, 14.79, 3.69) ai=Patrol remaining=Infinity
+PHASE7 USED Crank Station at (-0.20, 26.58, -2.84)
+PHASE7B PURSUIT MARK dynamo lure sim=101.16s player=(-0.20, 26.58, -2.84) sprint=False crouch=False crane=(3.48, 16.44, 1.30) ai=Patrol remaining=Infinity
+PHASE7 USED Crank Station at (-0.20, 26.58, -2.84)
+PHASE7B PURSUIT MARK dynamo lure sim=102.93s player=(-0.20, 26.58, -2.84) sprint=False crouch=False crane=(2.12, 18.14, -3.06) ai=Patrol remaining=Infinity
+PHASE7 USED Crank Station at (-0.20, 26.58, -2.84)
+PHASE7B PURSUIT MARK dynamo lure sim=104.70s player=(-0.20, 26.58, -2.84) sprint=False crouch=False crane=(-2.57, 19.88, -2.64) ai=Patrol remaining=Infinity
+PHASE7 USED Crank Station at (-0.20, 26.58, -2.84)
+PHASE7B PURSUIT MARK dynamo lure sim=106.48s player=(-0.20, 26.58, -2.84) sprint=False crouch=False crane=(-3.24, 21.54, 1.77) ai=Patrol remaining=Infinity
+PHASE7 USED Crank Station at (-0.20, 26.58, -2.84)
+PHASE7B PURSUIT MARK dynamo lure sim=108.26s player=(-0.20, 26.58, -2.84) sprint=False crouch=False crane=(0.98, 23.25, 3.59) ai=Patrol remaining=Infinity
+PHASE7 USED Crank Station at (-0.20, 26.58, -2.84)
+PHASE7B PURSUIT MARK dynamo lure sim=110.04s player=(-0.20, 26.58, -2.84) sprint=False crouch=False crane=(3.92, 24.75, 0.40) ai=Patrol remaining=Infinity
+PHASE7 USED lantern-cabinet at (1.80, 25.70, -1.80)
+PHASE7 INPUT PASS ordinary input occupies the lantern cabinet
+PHASE7B PURSUIT CLEAR EXIT sim=133.12s player=(1.80, 25.70, -1.80) sprint=False crouch=False crane=(0.24, 15.00, 3.68) ai=Patrol remaining=Infinity exitGap=13.30 searchWhileHidden=False
+PHASE7 INPUT PASS ordinary input exits safe cover and restores movement
+PHASE7B PURSUIT CABINET EXIT sim=133.41s player=(-0.20, 26.58, -2.84) sprint=False crouch=False crane=(-0.57, 14.71, 3.66) ai=Patrol remaining=Infinity
+PHASE7B PURSUIT SUCCESS sim=142.06s player=(-3.10, 21.67, 1.98) sprint=False crouch=False crane=(-0.23, 6.85, 3.66) ai=Patrol remaining=Infinity separation=15.19
+PHASE7 CONTINUOUS SUMMARY 143.1s, sim=142.06s, acts=Act3, deaths=0, retries=0, beats=A3-B05,A3-B03,A3-B04,A3-B08,A3-B07

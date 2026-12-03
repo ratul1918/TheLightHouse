@@ -1,0 +1,2 @@
+preset,scene,load_ms,width,height,scale,lights,punctual_shadow_lights,animators,drowned_active,used_bytes,reserved_bytes,frames,fps,median_ms,p95_ms,p99_ms,one_percent_low_fps,worst_ms,stalls_over_50ms,cpu_ms,main_ms,render_ms,gpu_ms,draw_calls,batches,setpass,triangles,gc_bytes,gc_events,physics_bodies
+Low,MainMenu,41.54,1280,720,0.750,5,2,0,0,247573131,570195968,1827,456.64,1.941,4.002,6.123,85.82,57.778,1,4.073,3.821,1.239,1.564,166.192,,34.160,72718.991,,3,

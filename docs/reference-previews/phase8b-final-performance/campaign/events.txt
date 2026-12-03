@@ -1,0 +1,145 @@
+Metal RecreateSurface[0x7866c64480]: surface size 1280x720
+NATIVE QA START Metal=Metal 1280x720 quality=Low cap=60
+Shader 'Hidden/Universal Render Pipeline/GaussianDepthOfField' is not supported or has been stripped from the build (in 'DepthOfFieldGaussianPostProcessPass'). PostProcessing render passes will not execute.
+Shader 'Hidden/Universal Render Pipeline/GaussianDepthOfField' is not supported or has been stripped from the build (in 'DepthOfFieldGaussianPostProcessPass'). PostProcessing render passes will not execute.
+Shader 'Hidden/Universal Render Pipeline/BokehDepthOfField' is not supported or has been stripped from the build (in 'DepthOfFieldBokehPostProcessPass'). PostProcessing render passes will not execute.
+Shader 'Hidden/Universal Render Pipeline/PaniniProjection' is not supported or has been stripped from the build (in 'PaniniProjectionPostProcessPass'). PostProcessing render passes will not execute.
+Shader 'Hidden/Universal Render Pipeline/LensFlareScreenSpace' is not supported or has been stripped from the build (in 'LensFlareScreenSpacePostProcessPass'). PostProcessing render passes will not execute.
+Shader 'Hidden/Universal Render Pipeline/LensFlareDataDriven' is not supported or has been stripped from the build (in 'LensFlareDataDrivenPostProcessPass'). PostProcessing render passes will not execute.
+PHASE7 INPUT PASS studio completes naturally
+PHASE7 BEAT A1-B01 t=3.2s
+PHASE7 INPUT PASS normal New Game begins Act 1
+PHASE7 INPUT PASS ferry begins
+PHASE7 BEAT A1-B02 t=22.4s
+PHASE7 INPUT PASS dawn arrival hands off normal movement
+PHASE7 BEAT A1-B03 t=29.0s
+PHASE7 USED Tower Door at (0.08, 0.28, -8.61)
+PHASE7 INPUT PASS entrance commits the authored beat
+PHASE7 USED Keeper House Front Door at (-6.88, 0.23, -9.60)
+PHASE7 INPUT PASS cottage entrance opens
+PHASE7 BEAT A1-B04 t=32.9s
+PHASE7 USED Hot Meal at (-8.11, 0.23, -7.78)
+PHASE7 INPUT PASS hot meal inspected
+PHASE7 BEAT A1-B05 t=33.3s
+PHASE7 USED Radio at (-8.11, 0.23, -7.78)
+PHASE7 INPUT PASS Marta opens the lamp objective
+PHASE7 USED Keeper Room Tower Gate at (-6.42, 0.23, -4.42)
+PHASE7 INPUT PASS keeper tower gate opens
+PHASE7 USED Fuse box latch at (0.98, 26.58, -1.31)
+PHASE7 USED Spare cartridge holder at (0.97, 26.58, -0.18)
+PHASE7 USED Select fuse C at (0.97, 26.58, -0.18)
+PHASE7 USED Select fuse C at (0.97, 26.58, -0.18)
+PHASE7 USED Set switch A at (0.97, 26.58, -0.18)
+PHASE7 USED Set switch B at (0.97, 26.58, -0.18)
+PHASE7 USED Set switch C at (0.97, 26.58, -0.18)
+PHASE7 USED Boat Shed Door Left at (4.32, 0.23, -11.61)
+PHASE7 INPUT PASS boat shed entrance opens
+PHASE7 USED Fuel Can at (6.91, 0.69, -15.32)
+PHASE7 BEAT A1-B06 t=128.7s
+PHASE7 USED Lamp at (0.01, 26.58, -2.29)
+PHASE7 INPUT PASS first light commits
+PHASE7 INPUT PASS transition to Act 2
+PHASE7 BEAT A2-B01 t=200.7s
+PHASE7 INPUT PASS night fuel naturally reaches the reserve threshold
+PHASE7 USED Tower Door at (0.21, 0.23, -4.58)
+PHASE7 INPUT PASS the camera observes a Drowned before approaching Crane
+PHASE7 USED Locked Cellar Door at (-6.56, 0.23, -6.04)
+PHASE7 INPUT PASS cellar door opens
+PHASE7 BEAT A2-B02 t=237.2s
+PHASE7 INPUT PASS player enters the shanty trigger
+PHASE7 BEAT A2-B03 t=238.5s
+PHASE7 USED Wet footprints (Act 2) at (-8.14, -4.27, 3.59)
+PHASE7 INPUT PASS final footprint activates Crane
+PHASE7 USED Read storage tag at (-8.14, -4.27, 3.59)
+PHASE7 USED Test shackle at (-8.14, -4.27, 3.59)
+PHASE7 USED Dial 1 at (-7.67, -4.27, 2.28)
+PHASE7 USED Dial 2 at (-7.67, -4.27, 2.28)
+PHASE7 USED Dial 2 at (-7.67, -4.27, 2.28)
+PHASE7 USED Dial 2 at (-7.67, -4.27, 2.28)
+PHASE7 USED Dial 2 at (-7.67, -4.27, 2.28)
+PHASE7 USED Dial 2 at (-7.67, -4.27, 2.28)
+PHASE7 USED Dial 2 at (-7.67, -4.27, 2.28)
+PHASE7 USED Dial 2 at (-7.67, -4.27, 2.28)
+PHASE7 USED Dial 3 at (-7.67, -4.27, 2.28)
+PHASE7 USED Dial 3 at (-7.67, -4.27, 2.28)
+PHASE7 USED Dial 3 at (-7.67, -4.27, 2.28)
+PHASE7 USED Dial 3 at (-7.67, -4.27, 2.28)
+PHASE7 USED Dial 4 at (-7.67, -4.27, 2.28)
+PHASE7 USED Dial 4 at (-7.67, -4.27, 2.28)
+PHASE7 USED Dial 4 at (-7.67, -4.27, 2.28)
+PHASE7 USED Dial 4 at (-7.67, -4.27, 2.28)
+PHASE7 USED Dial 4 at (-7.67, -4.27, 2.28)
+PHASE7 USED Dial 4 at (-7.67, -4.27, 2.28)
+PHASE7 USED Test shackle at (-7.67, -4.27, 2.28)
+PHASE7 USED Reserve Fuel Can at (-7.67, -4.27, 2.28)
+PHASE7 BEAT A2-B04 t=251.5s
+PHASE7 BEAT A2-B05 t=251.6s
+PHASE7 INPUT PASS player noise starts the stalker encounter
+PHASE7 USED generator-locker at (0.50, 0.23, -1.50)
+PHASE7 INPUT PASS player enters a normal hiding spot
+PHASE7 BEAT A2-B06 t=264.0s
+PHASE7 INPUT PASS unobserved figures advance into the knock
+PHASE7 BEAT A2-B07 t=291.2s
+PHASE7 INPUT PASS post-knock hide advances the campaign
+Failed to create agent because there is no valid NavMesh
+PHASE7 BEAT A3-B01 t=291.3s
+PHASE7 INPUT PASS transition to Act 3
+PHASE7 INPUT PASS Act 3 hands off normal input
+PHASE7 BEAT A3-B02 t=297.2s
+PHASE7 INPUT PASS the authored storm stops the generator
+PHASE7 BEAT A3-B03 t=298.1s
+PHASE7 USED Crank Station at (-0.86, 26.58, -2.67)
+PHASE7 INPUT PASS dynamo input advances the storm
+PHASE7 BEAT A3-B06 t=309.1s
+PHASE7 BEAT A3-B04 t=314.7s
+PHASE7 INPUT PASS an advancing Drowned commits the real darkness cue
+PHASE7 BEAT A3-B07 t=323.1s
+PHASE7 USED lantern-cabinet at (1.80, 25.70, -1.80)
+PHASE7 INPUT PASS Daniel hides on the lantern level
+PHASE7 BEAT A3-B09 t=388.5s
+Failed to create agent because there is no valid NavMesh
+PHASE7 INPUT PASS the healthy-beacon objective advances to Act 4
+PHASE7 INPUT PASS Act 4 hands off normal input
+PHASE7 BEAT A4-B01 t=448.2s
+PHASE7 USED Marguerite page — keeper's room at (-12.49, 0.23, -5.30)
+PHASE7 INPUT PASS real document opens marguerite-wreck
+PHASE7 INPUT PASS closing the reader returns normal input
+PHASE7 BEAT A4-B02 t=450.7s
+PHASE7 USED Leash page — storeroom at (-10.36, 0.23, -5.70)
+PHASE7 INPUT PASS real document opens lighthouse-leash
+PHASE7 INPUT PASS closing the reader returns normal input
+PHASE7 USED Radio at (-7.92, 0.23, -6.69)
+PHASE7 INPUT PASS ordinary radio tuning locates the cellar signal
+PHASE7 USED Locked Cellar Door at (-6.58, 0.23, -5.85)
+PHASE7 INPUT PASS ordinary Interact opens Act 4 cellar door
+PHASE7 USED hidden shelf at (-8.00, -4.27, 4.00)
+PHASE7 INPUT PASS physical shelf reveals the playing recorder
+PHASE7 BEAT A4-B03 t=464.8s
+PHASE7 USED STOP control at (-8.86, -4.27, 8.15)
+PHASE7 INPUT PASS STOP discovers the recorded Marta
+PHASE7 BEAT A4-B04 t=465.4s
+PHASE7 USED Harbor board ledger at (-8.86, -4.27, 8.15)
+PHASE7 INPUT PASS closing the reader returns normal input
+PHASE7 INPUT PASS reading the ledger reveals Daniel's entry
+PHASE7 USED Boat Shed Door Left at (4.23, 0.23, -11.54)
+PHASE7 INPUT PASS the paired shed leaves open from the clear exterior stance
+PHASE7 USED Crane Room Key at (6.19, 0.68, -13.87)
+PHASE7 USED Crane's Room Door at (-3.94, 6.19, 1.11)
+PHASE7 INPUT PASS physical key turns and unlocks Crane's room
+PHASE7 USED Family Photo at (-1.66, 6.63, 1.83)
+PHASE7 BEAT A4-B05 t=524.4s
+PHASE7 INPUT PASS family photograph restores input after the reveal
+PHASE7 BEAT A4-B06 t=524.7s
+PHASE7 USED Crane's final entry at (-1.66, 6.63, 1.83)
+PHASE7 INPUT PASS real document opens crane-final-entry
+PHASE7 INPUT PASS closing the reader returns normal input
+Failed to create agent because there is no valid NavMesh
+PHASE7 INPUT PASS diary advances to Act 5
+PHASE7 INPUT PASS Act 5 finishes loading
+PHASE7 BEAT A5-B01 t=567.3s
+PHASE7 INPUT PASS walking into the courtyard owns the flood beat
+PHASE7 BEAT A5-B02 t=677.0s
+PHASE7 BEAT A5-B03 t=684.5s
+PHASE7B CAUGHT sim=711.57s player=(2.50, 26.58, -0.38) sprint=False crouch=False crane=(5.64, 0.61, -13.55) ai=Idle remaining=1.47
+InvalidOperationException: Act5 reaches its authored survival objective
+PHASE7 CONTINUOUS SUMMARY 718.6s, sim=711.57s, acts=Act5, deaths=1, retries=0, beats=A1-B01,A1-B02,A1-B03,A1-B04,A1-B05,A1-B06,A2-B01,A2-B02,A2-B03,A2-B04,A2-B05,A2-B06,A2-B07,A3-B01,A3-B02,A3-B03,A3-B06,A3-B04,A3-B07,A3-B09,A4-B01,A4-B02,A4-B03,A4-B04,A4-B05,A4-B06,A5-B01,A5-B02,A5-B03

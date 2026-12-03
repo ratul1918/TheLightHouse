@@ -1,0 +1,78 @@
+PHASE7B HIDE id=lantern-cabinet sim=359.91s player=(-0.02, 26.58, -2.88) sprint=False crouch=False crane=(2.77, 25.89, -2.71) ai=Patrol remaining=Infinity
+PHASE7B Act5 CRANK healthy=0.00 charge=0.000 stamina=1.000 holding=True sim=590.22s player=(-0.77, 26.58, -2.60) sprint=False crouch=False crane=(-7.00, 0.13, 7.00) ai=Idle remaining=0.00
+PHASE7B Act5 CRANK healthy=0.00 charge=0.045 stamina=0.896 holding=True sim=592.24s player=(-0.77, 26.58, -2.60) sprint=False crouch=False crane=(-7.00, 0.13, 7.00) ai=Idle remaining=0.00
+PHASE7B Act5 CRANK healthy=0.00 charge=0.268 stamina=0.775 holding=True sim=594.25s player=(-0.77, 26.58, -2.60) sprint=False crouch=False crane=(-7.00, 0.13, 7.00) ai=Idle remaining=0.00
+PHASE7B Act5 CRANK healthy=0.00 charge=0.498 stamina=0.655 holding=True sim=596.26s player=(-0.77, 26.58, -2.60) sprint=False crouch=False crane=(-7.00, 0.13, 7.00) ai=Idle remaining=0.00
+PHASE7B Act5 CRANK healthy=0.00 charge=0.730 stamina=0.534 holding=True sim=598.27s player=(-0.77, 26.58, -2.60) sprint=False crouch=False crane=(-7.00, 0.13, 7.00) ai=Idle remaining=0.00
+PHASE7B Act5 CRANK healthy=0.00 charge=0.960 stamina=0.414 holding=True sim=600.27s player=(-0.77, 26.58, -2.60) sprint=False crouch=False crane=(-7.00, 0.13, 7.00) ai=Idle remaining=0.00
+PHASE7B Act5 CRANK healthy=0.00 charge=0.925 stamina=0.658 holding=False sim=602.29s player=(-0.77, 26.58, -2.60) sprint=False crouch=False crane=(-7.00, 0.13, 7.00) ai=Idle remaining=0.00
+PHASE7B Act5 CRANK healthy=0.00 charge=0.976 stamina=0.532 holding=False sim=604.29s player=(-0.77, 26.58, -2.60) sprint=False crouch=False crane=(-7.00, 0.13, 7.00) ai=Idle remaining=0.00
+PHASE7B Act5 CRANK healthy=0.00 charge=1.000 stamina=0.653 holding=False sim=606.30s player=(-0.77, 26.58, -2.60) sprint=False crouch=False crane=(-7.00, 0.13, 7.00) ai=Idle remaining=0.00
+PHASE7B Act5 CRANK healthy=0.00 charge=0.990 stamina=0.828 holding=True sim=608.31s player=(-0.77, 26.58, -2.60) sprint=False crouch=False crane=(-7.00, 0.13, 7.00) ai=Idle remaining=0.00
+PHASE7B Act5 CRANK healthy=0.00 charge=0.997 stamina=0.971 holding=False sim=610.32s player=(-0.77, 26.58, -2.60) sprint=False crouch=False crane=(-7.00, 0.13, 7.00) ai=Idle remaining=0.00
+PHASE7B Act5 CRANK healthy=0.00 charge=0.991 stamina=1.000 holding=True sim=612.32s player=(-0.77, 26.58, -2.60) sprint=False crouch=False crane=(-7.00, 0.13, 7.00) ai=Idle remaining=0.00
+PHASE7B Act5 CRANK healthy=0.00 charge=0.991 stamina=0.996 holding=True sim=614.33s player=(-0.77, 26.58, -2.60) sprint=False crouch=False crane=(-7.00, 0.13, 7.00) ai=Idle remaining=0.00
+PHASE7B Act5 CRANK healthy=0.00 charge=0.996 stamina=0.998 holding=True sim=616.34s player=(-0.77, 26.58, -2.60) sprint=False crouch=False crane=(-7.00, 0.13, 7.00) ai=Idle remaining=0.00
+PHASE7B Act5 CRANK healthy=0.00 charge=0.991 stamina=0.891 holding=True sim=618.34s player=(-0.77, 26.58, -2.60) sprint=False crouch=False crane=(-7.00, 0.13, 7.00) ai=Idle remaining=0.00
+PHASE7B Act5 CRANK healthy=0.00 charge=0.991 stamina=0.995 holding=True sim=620.35s player=(-0.77, 26.58, -2.60) sprint=False crouch=False crane=(-7.00, 0.13, 7.00) ai=Idle remaining=0.00
+PHASE7B Act5 CRANK healthy=0.00 charge=0.996 stamina=0.998 holding=True sim=622.37s player=(-0.77, 26.58, -2.60) sprint=False crouch=False crane=(-7.00, 0.13, 7.00) ai=Idle remaining=0.00
+PHASE7B Act5 CRANK healthy=0.00 charge=0.989 stamina=1.000 holding=True sim=624.37s player=(-0.77, 26.58, -2.60) sprint=False crouch=False crane=(-7.00, 0.13, 7.00) ai=Idle remaining=0.00
+PHASE7B Act5 CRANK healthy=0.00 charge=0.989 stamina=0.997 holding=True sim=626.37s player=(-0.77, 26.58, -2.60) sprint=False crouch=False crane=(-7.00, 0.13, 7.00) ai=Idle remaining=0.00
+PHASE7B Act5 CRANK healthy=0.00 charge=0.998 stamina=0.991 holding=False sim=628.38s player=(-0.77, 26.58, -2.60) sprint=False crouch=False crane=(-7.00, 0.13, 7.00) ai=Idle remaining=0.00
+PHASE7B Act5 CRANK healthy=0.00 charge=0.993 stamina=1.000 holding=True sim=630.39s player=(-0.77, 26.58, -2.60) sprint=False crouch=False crane=(-7.00, 0.13, 7.00) ai=Idle remaining=0.00
+PHASE7B Act5 CRANK healthy=0.00 charge=0.986 stamina=0.818 holding=True sim=632.39s player=(-0.77, 26.58, -2.60) sprint=False crouch=False crane=(-7.00, 0.13, 7.00) ai=Idle remaining=0.00
+PHASE7B Act5 CRANK healthy=0.00 charge=0.998 stamina=0.938 holding=False sim=634.39s player=(-0.77, 26.58, -2.60) sprint=False crouch=False crane=(-7.00, 0.13, 7.00) ai=Idle remaining=0.00
+PHASE7B Act5 CRANK healthy=0.00 charge=0.992 stamina=1.000 holding=True sim=636.40s player=(-0.77, 26.58, -2.60) sprint=False crouch=False crane=(-7.00, 0.13, 7.00) ai=Idle remaining=0.00
+PHASE7B Act5 CRANK healthy=0.00 charge=0.987 stamina=1.000 holding=True sim=638.40s player=(-0.77, 26.58, -2.60) sprint=False crouch=False crane=(-7.00, 0.13, 7.00) ai=Idle remaining=0.00
+PHASE7B Act5 CRANK healthy=0.00 charge=0.959 stamina=1.000 holding=True sim=640.42s player=(-0.77, 26.58, -2.60) sprint=False crouch=False crane=(-7.00, 0.13, 7.00) ai=Idle remaining=0.00
+PHASE7B Act5 CRANK healthy=0.00 charge=0.868 stamina=1.000 holding=True sim=642.44s player=(-0.77, 26.58, -2.60) sprint=False crouch=False crane=(-7.00, 0.13, 7.00) ai=Idle remaining=0.00
+PHASE7B Act5 CRANK healthy=0.00 charge=0.778 stamina=1.000 holding=True sim=644.44s player=(-0.77, 26.58, -2.60) sprint=False crouch=False crane=(-7.00, 0.13, 7.00) ai=Idle remaining=0.00
+PHASE7B Act5 CRANK healthy=0.00 charge=0.688 stamina=1.000 holding=True sim=646.45s player=(-0.77, 26.58, -2.60) sprint=False crouch=False crane=(-7.00, 0.13, 7.00) ai=Idle remaining=0.00
+PHASE7B Act5 CRANK healthy=0.00 charge=0.604 stamina=0.974 holding=True sim=648.45s player=(-0.77, 26.58, -2.60) sprint=False crouch=False crane=(-7.00, 0.13, 7.00) ai=Idle remaining=0.00
+PHASE7B Act5 CRANK healthy=0.00 charge=0.625 stamina=0.934 holding=True sim=650.45s player=(-0.77, 26.58, -2.60) sprint=False crouch=False crane=(-7.00, 0.13, 7.00) ai=Idle remaining=0.00
+PHASE7B Act5 CRANK healthy=0.00 charge=0.715 stamina=0.920 holding=True sim=652.47s player=(-0.77, 26.58, -2.60) sprint=False crouch=False crane=(-7.00, 0.13, 7.00) ai=Idle remaining=0.00
+PHASE7B Act5 CRANK healthy=0.00 charge=0.945 stamina=0.800 holding=True sim=654.47s player=(-0.77, 26.58, -2.60) sprint=False crouch=False crane=(-7.00, 0.13, 7.00) ai=Idle remaining=0.00
+PHASE7B Act5 CRANK healthy=0.00 charge=1.000 stamina=0.679 holding=False sim=656.49s player=(-0.77, 26.58, -2.60) sprint=False crouch=False crane=(-7.00, 0.13, 7.00) ai=Idle remaining=0.00
+PHASE7B INPUT KEYS E sim=656.50
+PHASE7B INPUT KEYS release sim=656.50
+PHASE7B INPUT KEYS E sim=656.52
+PHASE7B INPUT KEYS release sim=656.52
+PHASE7B INPUT KEYS E sim=656.54
+PHASE7B INPUT KEYS release sim=656.54
+PHASE7B INPUT KEYS E sim=656.55
+PHASE7B INPUT KEYS release sim=656.55
+PHASE7B INPUT KEYS E sim=656.57
+PHASE7B INPUT KEYS release sim=656.57
+PHASE7B INPUT KEYS E sim=656.59
+PHASE7B INPUT KEYS release sim=656.59
+PHASE7B Act5 CRANK healthy=0.00 charge=1.000 stamina=0.478 holding=False sim=658.49s player=(-0.77, 26.58, -2.60) sprint=False crouch=False crane=(-7.00, 0.13, 7.00) ai=Idle remaining=0.00
+PHASE7B Act5 CRANK healthy=0.00 charge=1.000 stamina=0.357 holding=False sim=660.50s player=(-0.77, 26.58, -2.60) sprint=False crouch=False crane=(-7.00, 0.13, 7.00) ai=Idle remaining=0.00
+PHASE7B Act5 CRANK healthy=0.00 charge=1.000 stamina=0.237 holding=False sim=662.50s player=(-0.77, 26.58, -2.60) sprint=False crouch=False crane=(-7.00, 0.13, 7.00) ai=Idle remaining=0.00
+PHASE7B Act5 CRANK healthy=0.00 charge=1.000 stamina=0.116 holding=False sim=664.50s player=(-0.77, 26.58, -2.60) sprint=False crouch=False crane=(-7.00, 0.13, 7.00) ai=Idle remaining=0.00
+PHASE7B Act5 CRANK healthy=0.00 charge=1.000 stamina=0.005 holding=False sim=666.52s player=(-0.77, 26.58, -2.60) sprint=False crouch=False crane=(-7.00, 0.13, 7.00) ai=Idle remaining=0.00
+PHASE7B Act5 CRANK healthy=0.00 charge=0.998 stamina=0.325 holding=False sim=668.52s player=(-0.77, 26.58, -2.60) sprint=False crouch=False crane=(-7.00, 0.13, 7.00) ai=Idle remaining=0.00
+PHASE7B Act5 CRANK healthy=0.00 charge=1.000 stamina=0.418 holding=False sim=670.52s player=(-0.77, 26.58, -2.60) sprint=False crouch=False crane=(-7.78, 0.21, 6.32) ai=Idle remaining=Infinity
+PHASE7B Act5 CRANK healthy=0.00 charge=1.000 stamina=0.117 holding=False sim=672.54s player=(-0.77, 26.58, -2.60) sprint=False crouch=False crane=(-13.87, 0.24, 1.06) ai=Idle remaining=Infinity
+PHASE7B Act5 CRANK healthy=0.00 charge=1.000 stamina=0.000 holding=False sim=674.54s player=(-0.77, 26.58, -2.60) sprint=False crouch=False crane=(-15.90, 0.34, -5.88) ai=Idle remaining=Infinity
+PHASE7B Act5 CRANK healthy=0.00 charge=0.920 stamina=0.323 holding=False sim=676.55s player=(-0.20, 26.58, -2.13) sprint=False crouch=False crane=(-10.92, 0.19, -11.41) ai=Idle remaining=4.24
+PHASE7B Act5 CRANK healthy=0.00 charge=0.830 stamina=0.465 holding=False sim=678.57s player=(2.92, 27.63, 0.59) sprint=False crouch=False crane=(-5.83, 0.16, -12.98) ai=Idle remaining=Infinity
+PHASE7B INPUT KEYS E sim=679.80
+PHASE7B HIDE id=lantern-cabinet sim=679.82s player=(2.50, 26.95, -0.38) sprint=False crouch=False crane=(1.49, 0.64, -12.87) ai=Idle remaining=Infinity
+PHASE7B Act5 CRANK healthy=0.00 charge=0.739 stamina=0.788 holding=True sim=680.59s player=(1.80, 25.70, -1.80) sprint=False crouch=False crane=(3.27, 0.64, -13.74) ai=Idle remaining=3.89
+PHASE7B Act5 CRANK healthy=0.00 charge=0.648 stamina=1.000 holding=True sim=682.60s player=(1.80, 25.70, -1.80) sprint=False crouch=False crane=(5.45, 0.64, -13.75) ai=Idle remaining=1.72
+PHASE7B Act5 CRANK healthy=0.00 charge=0.558 stamina=1.000 holding=True sim=684.60s player=(1.80, 25.70, -1.80) sprint=False crouch=False crane=(5.64, 0.61, -13.55) ai=Idle remaining=1.47
+PHASE7B Act5 CRANK healthy=0.00 charge=0.468 stamina=1.000 holding=True sim=686.62s player=(1.80, 25.70, -1.80) sprint=False crouch=False crane=(5.64, 0.61, -13.55) ai=Idle remaining=1.47
+PHASE7B Act5 CRANK healthy=0.00 charge=0.378 stamina=1.000 holding=True sim=688.62s player=(1.80, 25.70, -1.80) sprint=False crouch=False crane=(5.64, 0.61, -13.55) ai=Idle remaining=1.47
+PHASE7B Act5 CRANK healthy=0.00 charge=0.287 stamina=1.000 holding=True sim=690.64s player=(1.80, 25.70, -1.80) sprint=False crouch=False crane=(5.64, 0.61, -13.55) ai=Idle remaining=1.47
+PHASE7B Act5 CRANK healthy=0.00 charge=0.197 stamina=1.000 holding=True sim=692.64s player=(1.80, 25.70, -1.80) sprint=False crouch=False crane=(5.64, 0.61, -13.55) ai=Idle remaining=1.47
+PHASE7B Act5 CRANK healthy=0.00 charge=0.106 stamina=1.000 holding=True sim=694.65s player=(1.80, 25.70, -1.80) sprint=False crouch=False crane=(5.64, 0.61, -13.55) ai=Idle remaining=1.47
+PHASE7B Act5 CRANK healthy=0.00 charge=0.015 stamina=1.000 holding=True sim=696.67s player=(1.80, 25.70, -1.80) sprint=False crouch=False crane=(5.64, 0.61, -13.55) ai=Idle remaining=1.47
+PHASE7B Act5 CRANK healthy=0.00 charge=0.000 stamina=1.000 holding=True sim=698.69s player=(1.80, 25.70, -1.80) sprint=False crouch=False crane=(5.64, 0.61, -13.55) ai=Idle remaining=1.47
+PHASE7B Act5 CRANK healthy=0.00 charge=0.000 stamina=1.000 holding=True sim=700.69s player=(1.80, 25.70, -1.80) sprint=False crouch=False crane=(5.64, 0.61, -13.55) ai=Idle remaining=1.47
+PHASE7B Act5 CRANK healthy=0.00 charge=0.000 stamina=1.000 holding=True sim=702.70s player=(1.80, 25.70, -1.80) sprint=False crouch=False crane=(5.64, 0.61, -13.55) ai=Idle remaining=1.47
+PHASE7B Act5 CRANK healthy=0.00 charge=0.000 stamina=1.000 holding=True sim=704.71s player=(1.80, 25.70, -1.80) sprint=False crouch=False crane=(5.64, 0.61, -13.55) ai=Idle remaining=1.47
+PHASE7B Act5 CRANK healthy=0.00 charge=0.000 stamina=1.000 holding=True sim=706.72s player=(1.80, 25.70, -1.80) sprint=False crouch=False crane=(5.64, 0.61, -13.55) ai=Idle remaining=1.47
+PHASE7B Act5 CRANK healthy=0.00 charge=0.000 stamina=1.000 holding=True sim=708.72s player=(2.50, 26.58, -0.38) sprint=False crouch=False crane=(5.64, 0.61, -13.55) ai=Idle remaining=1.47
+PHASE7B Act5 CRANK healthy=0.00 charge=0.000 stamina=1.000 holding=True sim=710.74s player=(2.50, 26.58, -0.38) sprint=False crouch=False crane=(5.64, 0.61, -13.55) ai=Idle remaining=1.47
+PHASE7B CAUGHT sim=711.57s player=(2.50, 26.58, -0.38) sprint=False crouch=False crane=(5.64, 0.61, -13.55) ai=Idle remaining=1.47
+PHASE7 CONTINUOUS SUMMARY 718.6s, sim=711.57s, acts=Act5, deaths=1, retries=0, beats=A1-B01,A1-B02,A1-B03,A1-B04,A1-B05,A1-B06,A2-B01,A2-B02,A2-B03,A2-B04,A2-B05,A2-B06,A2-B07,A3-B01,A3-B02,A3-B03,A3-B06,A3-B04,A3-B07,A3-B09,A4-B01,A4-B02,A4-B03,A4-B04,A4-B05,A4-B06,A5-B01,A5-B02,A5-B03

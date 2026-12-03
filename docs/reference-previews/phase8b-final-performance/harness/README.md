@@ -1,0 +1,11 @@
+# Disposable Phase 8B QA harness
+
+The input fixture is kept here outside Assets. For a disposable Unity project, copy `NativeCampaignQa.cs` into `Assets/_Project/Scripts/Core/`. Set the product name to end with ` Native Campaign QA` and use a unique bundle identifier. Enable Frame Timing Stats and build the native arm64 Metal player through `TheLightHouse.Editor.BuildFullGameScenes.BuildStandalonePlayer`. Copy the two launcher files into a separate absolute QA directory. Run `bash run-native.sh <qa-directory> <capture-directory> <app-bundle>`. Use a fresh profile for a campaign. The launcher sets the 720p screen flags and a capture destination. The driver sets Low and a 60 FPS cap.
+
+`NativeCampaignQa.initial.cs` is the first-run source and uses the same class name. Copy it as `NativeCampaignQa.cs` only when reproducing the initial attempt. The revised driver uses different crank input thresholds and a minimum hold time only in Act 5. The actual game timers and controller remain the production values. When using an earned save in the disposable profile, set `LIGHTHOUSE_PHASE7_CONNECTED_PURSUIT=1` for Act 3 or `LIGHTHOUSE_PHASE7_ACT4_CONTINUE=1` for the finale route. Use the optional `LIGHTHOUSE_PHASE8B_SCREENSHOTS=1` for visual checkpoint evidence. Leave it off for timing-only runs.
+
+The staged patch applies to a copy of the Phase 8 probe in the disposable project's runtime scripts. Pass `LIGHTHOUSE_PHASE8B_RUN_STAGED=1` to the launcher. Stage-specific options are described in the profiling runbook. The utility can stage and reposition a camera for comparative rendering. Keep those samples separate from the normal-input acceptance path.
+
+The [cold build probe patch](cold-staged-diagnostics.patch) includes the later audio counter lifetime change. The repeated Medium stages use that build. The [initial staged probe patch](staged-diagnostics.patch) records the earlier diagnostic.
+
+The captures contain frame intervals from the unscaled player loop, delayed submitted CPU/GPU timing values and near-frame Unity memory values. The launcher independently polls the macOS frontmost PID, lock and display sleep. A run can contain both valid gameplay and compromised timing intervals.

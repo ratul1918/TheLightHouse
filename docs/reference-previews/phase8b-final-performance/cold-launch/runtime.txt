@@ -1,0 +1,5 @@
+Using device Apple M3 (high power)
+Initializing Metal device caps: Apple M3
+Apple GPU Family: 9
+Metal RecreateSurface[0x780480a7c0]: surface size 1280x720
+PHASE8 PROBE COMPLETE device=Metal unity=6000.6.6f1

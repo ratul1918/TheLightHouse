@@ -1,0 +1,14 @@
+Memory | System Used Memory
+Memory | System Total Used Memory
+Memory | App Resident Memory
+Memory | App Committed Memory
+Memory | Total Used Memory
+Memory | Total Reserved Memory
+Memory | GC Used Memory
+Memory | GC Reserved Memory
+Memory | Profiler Used Memory
+Memory | Profiler Reserved Memory
+Memory | Audio Used Memory
+Memory | Audio Reserved Memory
+Memory | Video Used Memory
+Memory | Video Reserved Memory

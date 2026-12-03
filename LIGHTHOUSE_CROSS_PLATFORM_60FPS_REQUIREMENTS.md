@@ -22,9 +22,11 @@ Use `-batchmode -nographics -quit -projectPath <project> -buildTarget <target> -
 
 ## Graphics and controls
 
-The current menu offers Low/Mac, Medium and High. Saved selections now resolve by pipeline name, selecting Low, Mac and PC in that order. Low caps internal render scale at 0.75. The current menu includes resolution, fullscreen/windowed, VSync, render scale and 30, 60, 120 and uncapped modes. The shipped quality certification still needs shadow, weather, post-processing, texture and anti-aliasing review, plus coverage at higher desktop resolutions. Ultra remains a separate optional tuning target. Test keyboard and mouse on both platforms and trackpad look and interaction on macOS. DirectX 12 requires a separate Windows compatibility run before it becomes a production option.
+The menu offers Auto, Low, Medium, High and Ultra. Low caps internal render scale at 0.75. Resolution, display mode, VSync, render scale and 30, 60, 120 and uncapped modes are selectable. Test keyboard and mouse on both platforms and trackpad look and interaction on macOS. DirectX 12 requires a separate Windows compatibility run before it becomes a production option. [Graphics presets](docs/performance/QUALITY_PRESETS.md)
 
 ## Standalone acceptance and profiling
+
+Phase 8B passed a full native arm64 Metal campaign and connected pursuit on the reference M3. The 782.6-second campaign was foreground, awake and unlocked in all 250 macOS samples. At 720p Low, per-act P95 stayed at 17.49–17.82 ms and 1% lows stayed below 50 FPS. The developer kept the 20-minute foreground gate open. Windows runtime and human review retain separate acceptance gates. [Phase 8B report](LIGHTHOUSE_PHASE8B_FINAL_PERFORMANCE_ACCEPTANCE_REPORT.md)
 
 Phase 8 supplies the current reference-device traces. At 720p on the M3 Metal player, optimized Low logged uncapped P95 of 6.34 ms in the storm and 6.95 ms in the finale. Medium logged 20.68 and 20.98 ms. Eight short capped windows across both tiers averaged 59.52–59.80 FPS with VSync off. The 20-minute staged trace was affected by a locked macOS console. Release acceptance still requires a foreground endurance run, sustained normal gameplay on the native player, platform-specific evidence and human review. [Phase 8 report](LIGHTHOUSE_PHASE8_PERFORMANCE_OPTIMIZATION_REPORT.md) · [Profiling runbook](docs/performance/PROFILING_RUNBOOK.md)
 

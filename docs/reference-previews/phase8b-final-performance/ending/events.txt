@@ -1,0 +1,32 @@
+Metal RecreateSurface[0x7ca500e700]: surface size 1280x720
+NATIVE QA START Metal=Metal 1280x720 quality=Low cap=60
+Shader 'Hidden/Universal Render Pipeline/GaussianDepthOfField' is not supported or has been stripped from the build (in 'DepthOfFieldGaussianPostProcessPass'). PostProcessing render passes will not execute.
+Shader 'Hidden/Universal Render Pipeline/GaussianDepthOfField' is not supported or has been stripped from the build (in 'DepthOfFieldGaussianPostProcessPass'). PostProcessing render passes will not execute.
+Shader 'Hidden/Universal Render Pipeline/BokehDepthOfField' is not supported or has been stripped from the build (in 'DepthOfFieldBokehPostProcessPass'). PostProcessing render passes will not execute.
+Shader 'Hidden/Universal Render Pipeline/PaniniProjection' is not supported or has been stripped from the build (in 'PaniniProjectionPostProcessPass'). PostProcessing render passes will not execute.
+Shader 'Hidden/Universal Render Pipeline/LensFlareScreenSpace' is not supported or has been stripped from the build (in 'LensFlareScreenSpacePostProcessPass'). PostProcessing render passes will not execute.
+Shader 'Hidden/Universal Render Pipeline/LensFlareDataDriven' is not supported or has been stripped from the build (in 'LensFlareDataDrivenPostProcessPass'). PostProcessing render passes will not execute.
+PHASE7 INPUT PASS studio completes naturally
+Failed to create agent because there is no valid NavMesh
+NATIVE QA SCENE state=activated act=Act5 realtime=5.236
+PHASE7 INPUT PASS Continue restores the investigation or finale
+NATIVE QA NAV scene=Act5 actor=Stalker enabled=True onMesh=True
+NATIVE QA DROWNED authored=14 active=14
+PHASE7 INPUT PASS Act 5 finishes loading
+PHASE7 INPUT PASS walking into the courtyard owns the flood beat
+PHASE7 BEAT A5-B02 t=138.1s
+NATIVE QA FINALE activeDrowned=14 protectionBeat=A5-B02
+PHASE7 BEAT A5-B03 t=145.6s
+PHASE7 BEAT A5-B04 t=190.6s
+PHASE7 INPUT PASS normal approach enters the authorized shoreline trigger
+PHASE7 BEAT A5-B05 t=231.2s
+PHASE7 INPUT PASS the farewell plays through and the ferry becomes available
+PHASE7 USED Boat at (-5.05, -0.56, -27.56)
+PHASE7 INPUT PASS the morning departure presents the actual final ledger
+PHASE7 BEAT A5-B06 t=244.6s
+PHASE7 INPUT PASS ordinary input closes the final ledger
+PHASE7 INPUT PASS closing the final ledger commits the final beat
+PHASE7 INPUT PASS the credits offer a return to Main Menu
+NATIVE QA SCENE state=activated act=MainMenu realtime=250.125
+PHASE7 INPUT PASS normal credits button returns to the real Main Menu
+PHASE7 CONTINUOUS SUMMARY 247.9s, sim=246.66s, acts=MainMenu, deaths=0, retries=0, beats=A5-B02,A5-B03,A5-B04,A5-B05,A5-B06

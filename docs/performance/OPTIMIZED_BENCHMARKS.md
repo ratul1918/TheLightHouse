@@ -1,5 +1,9 @@
 # Phase 8 optimized benchmarks
 
+Phase 8B passed a 782.6-second native normal-input campaign at 1280 × 720 Low. MacOS sampled the player foreground, unlocked and awake throughout the recorded check. The per-act P95 range was 17.49–17.82 ms. The highest per-act 1% low was 48.58 FPS. The 20-minute foreground acceptance gate remains open. [Phase 8B acceptance report](../../LIGHTHOUSE_PHASE8B_FINAL_PERFORMANCE_ACCEPTANCE_REPORT.md) · [Native per-act timing](../reference-previews/phase8b-final-performance/full-retest/summary.csv)
+
+The Phase 8B matched Editor repeats improved Low frame time and throughput in both staged acts. The uncapped Medium variants isolated SSAO submission cost and left the timing benefit of downsampling inconclusive. The isolated cold native build took 21 minutes 36 seconds with 704 freshly compiled Lit fragment variants. Its comparable warm build took 52 seconds. [Matched Editor and Medium measurements](../../LIGHTHOUSE_PHASE8B_FINAL_PERFORMANCE_ACCEPTANCE_REPORT.md#matched-editor-rerun) · [Cold and warm build conditions](../../LIGHTHOUSE_PHASE8B_FINAL_PERFORMANCE_ACCEPTANCE_REPORT.md#cold-and-warm-metal-builds)
+
 The optimized capture is a separate run after the graphics, HUD and Drowned changes. Comparisons label Editor versus native arm64 Metal playback, actual output dimensions, scale, cap and workload. The first optimized Editor capture is retained even when it contains startup stalls. Later warm measurements carry a separate label.
 
 [Experiment evidence](../reference-previews/phase8-performance/README.md) · [Baseline](BASELINE_BENCHMARKS.md) · [Reproduction](PROFILING_RUNBOOK.md)

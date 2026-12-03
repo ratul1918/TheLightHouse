@@ -1,0 +1,4 @@
+elapsed_s,rss_kib,cpu_pct,foreground,locked,display_asleep
+8,175392,128.7,1,0,0
+13,141536,78.1,1,0,0
+17,132160,45.6,1,0,0

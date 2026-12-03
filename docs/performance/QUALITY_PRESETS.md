@@ -15,4 +15,6 @@ The first-launch borderless recommendation fits the display and preserves its as
 
 The temporary arm64 Metal player selected Medium at 1910 × 1200 on a 3420 × 2148 desktop with an 8 GB M3. It restored a saved High selection at 1920 × 1080 and 100% scale on restart. Unity’s desktop and menu regressions passed, including the PC hardware recommendation cases and display rollback. Windows native launch remains to be verified.
 
+For the frame-pacing qualification on the 8 GB M3 reference hardware, select Low at 1280 × 720 and cap the application at 60 with VSync off to match the measured configuration. Resolution and preset selection in Auto retain their monitor-aware defaults. [Phase 8B acceptance](../../LIGHTHOUSE_PHASE8B_FINAL_PERFORMANCE_ACCEPTANCE_REPORT.md)
+
 The configured 30/60/120/unlimited value is applied for uncapped-VSync-off operation. With desktop VSync enabled, Unity presents at the refresh rate determined by the sync interval. The existing display confirmation and rollback own display mode changes. The production path uses a fixed selected render scale.

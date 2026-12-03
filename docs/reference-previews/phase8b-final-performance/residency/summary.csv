@@ -1,0 +1,3 @@
+preset,scene,load_ms,width,height,scale,lights,punctual_shadow_lights,animators,drowned_active,used_bytes,reserved_bytes,frames,fps,median_ms,p95_ms,p99_ms,one_percent_low_fps,worst_ms,stalls_over_50ms,cpu_ms,main_ms,render_ms,gpu_ms,draw_calls,batches,setpass,triangles,gc_bytes,gc_events,physics_bodies
+Low,Act3,156.41,1280,720,0.750,55,7,11,8,377727483,584941568,2451,490.04,1.987,2.472,2.809,258.62,6.772,0,2.045,1.965,1.467,2.306,2067.045,,88.832,461952.936,,17,
+Low,Act5,138.03,1280,720,0.750,56,7,18,14,385788601,584941568,2505,500.97,1.926,2.601,3.119,274.80,4.910,0,1.996,1.970,1.350,2.240,1833.303,,80.831,414415.348,,17,

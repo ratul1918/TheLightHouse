@@ -1,0 +1,142 @@
+--- PhaseEightProbe.cs
++++ PhaseEightProbe.cs
+@@ -3,7 +3,9 @@
+ using System.Collections.Generic;
+ using System.Globalization;
+ using System.IO;
++using System.Reflection;
+ using Unity.Profiling;
++using Unity.Profiling.LowLevel.Unsafe;
+ using UnityEngine;
+ using UnityEngine.Profiling;
+ using UnityEngine.Rendering;
+@@ -28,7 +30,7 @@
+         static void StartProbe()
+         {
+             string destination = Environment.GetEnvironmentVariable("LIGHTHOUSE_PHASE8_PROBE");
+-            if (string.IsNullOrEmpty(destination) || !Application.productName.EndsWith(" Performance QA", StringComparison.Ordinal))
++            if (string.IsNullOrEmpty(destination) || !Application.productName.EndsWith(" Native Campaign QA", StringComparison.Ordinal))
+                 return;
+
+             var probe = new GameObject("Phase 8 disposable probe").AddComponent<PhaseEightProbe>();
+@@ -53,7 +55,18 @@
+             string[] requested = (Environment.GetEnvironmentVariable("LIGHTHOUSE_PHASE8_SCENES") ?? string.Join(",", SceneNames)).Split(',');
+             int repeats = int.TryParse(Environment.GetEnvironmentVariable("LIGHTHOUSE_PHASE8_REPEATS"), out int count)
+                 ? Mathf.Clamp(count, 1, 30) : 1;
++            var variants = (Environment.GetEnvironmentVariable("LIGHTHOUSE_PHASE8B_VARIANTS") ?? "default").Split(',');
++            var handles = new List<ProfilerRecorderHandle>();
++            ProfilerRecorderHandle.GetAvailable(handles);
++            using (var catalog = new StreamWriter(Path.Combine(output, "profiler-counters.txt")))
++            foreach(var handle in handles)
++            {
++                var info = ProfilerRecorderHandle.GetDescription(handle);
++                if (info.Category == ProfilerCategory.Audio || info.Category == ProfilerCategory.Memory)
++                    catalog.WriteLine($"{info.Category} | {info.Name}");
++            }
+             foreach (string preset in selected)
++            foreach (string variant in variants)
+             {
+                 int tier = Array.IndexOf(Presets, preset);
+                 if (tier < 0 || Array.IndexOf(QualitySettings.names, preset) < 0) continue;
+@@ -61,6 +74,7 @@
+                 foreach (string scene in requested)
+                 {
+                     string label = repeats == 1 ? scene : $"{scene}-round-{repeat + 1:D2}";
++                    if (variant != "default") label += "-" + variant;
+                     double loadStart = Time.realtimeSinceStartupAsDouble;
+                     yield return SceneManager.LoadSceneAsync(scene);
+                     double loadMs = (Time.realtimeSinceStartupAsDouble - loadStart) * 1000d;
+@@ -94,6 +108,7 @@
+                         player.transform.position += home - view.transform.position;
+                         view.transform.SetPositionAndRotation(home, Quaternion.LookRotation(target - home));
+                     }
++                    var restore = ApplyVariant(variant, view);
+                     yield return new WaitForSecondsRealtime(2f);
+                     WriteStage(label, preset, loadMs, view);
+                     yield return Sample(label, preset, view, player && scene != "Act1", home, target);
+@@ -102,6 +117,7 @@
+                         ScreenCapture.CaptureScreenshot(Path.Combine(output, $"{preset}-{label}.png"));
+                         yield return new WaitForSecondsRealtime(.5f);
+                     }
++                    restore?.Invoke();
+                 }
+             }
+             stages.Dispose();
+@@ -113,6 +129,51 @@
+ #endif
+         }
+
++        static Action ApplyVariant(string variant, Camera view)
++        {
++            var pipe = GraphicsSettings.currentRenderPipeline as UniversalRenderPipelineAsset;
++            switch (variant)
++            {
++                case "scale80":
++                    var scale = pipe.renderScale;
++                    pipe.renderScale = .8f;
++                    return () => pipe.renderScale = scale;
++                case "shadows24m":
++                    var distance = pipe.shadowDistance;
++                    pipe.shadowDistance = 24f;
++                    return () => pipe.shadowDistance = distance;
++                case "ssao-half":
++                case "no-ssao":
++                    var field = typeof(UniversalRenderPipelineAsset).GetField("m_RendererDataList", BindingFlags.Instance | BindingFlags.NonPublic);
++                    var data = ((ScriptableRendererData[])field.GetValue(pipe))[0];
++                    var ao = data.rendererFeatures.Find(feature => feature.GetType().Name == "ScreenSpaceAmbientOcclusion");
++                    if (!ao) return null;
++                    if (variant == "ssao-half")
++                    {
++                        var settings = ao.GetType().GetField("m_Settings", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(ao);
++                        var half = settings.GetType().GetField("Downsample", BindingFlags.Instance | BindingFlags.NonPublic);
++                        bool original = (bool)half.GetValue(settings);
++                        half.SetValue(settings, true);
++                        return () => half.SetValue(settings, original);
++                    }
++                    var active = ao.isActive;
++                    ao.SetActive(false);
++                    return () => ao.SetActive(active);
++                case "no-post":
++                    var camera = view.GetUniversalAdditionalCameraData();
++                    var post = camera.renderPostProcessing;
++                    camera.renderPostProcessing = false;
++                    return () => camera.renderPostProcessing = post;
++                case "no-water":
++                    var water = Array.FindAll(FindObjectsByType<Renderer>(),
++                        renderer => renderer.sharedMaterial && renderer.sharedMaterial.shader.name == "TheLightHouse/Harrow Sea");
++                    foreach (var renderer in water) renderer.forceRenderingOff = true;
++                    return () => { foreach (var renderer in water) if (renderer) renderer.forceRenderingOff = false; };
++                default:
++                    return null;
++            }
++        }
++
+         void WriteStage(string scene, string preset, double load, Camera view)
+         {
+             int lights = 0, shadows = 0;
+@@ -127,8 +188,25 @@
+             int figures = FindObjectsByType<DrownedFigure>().Length;
+             stages.WriteLine(FormattableString.Invariant($"{preset},{scene},{load:F2},{(view ? view.pixelWidth : Screen.width)},{(view ? view.pixelHeight : Screen.height)},{scale:F3},{lights},{shadows},{animators},{figures},{Profiler.GetTotalAllocatedMemoryLong()},{Profiler.GetTotalReservedMemoryLong()}"));
+             stages.Flush();
++            if (Environment.GetEnvironmentVariable("LIGHTHOUSE_PHASE8B_RESIDENCY") == "1")
++            {
++                using var audio = ProfilerRecorder.StartNew(ProfilerCategory.Memory, "Audio Used Memory", 1);
++                long texture = MeasureAssets<Texture>();
++                long mesh = MeasureAssets<Mesh>();
++                long clip = MeasureAssets<AudioClip>();
++                Debug.Log($"NATIVE QA RESIDENCY {preset}/{scene} textureObjectBytes={texture} meshObjectBytes={mesh} clipObjectBytes={clip} audioCounterAvailable={audio.Valid} audioCounterSamples={audio.Count}");
++            }
++
+         }
+
++        static long MeasureAssets<T>() where T : UnityEngine.Object
++        {
++            long bytes = 0;
++            foreach (var asset in Resources.FindObjectsOfTypeAll<T>())
++                bytes += Profiler.GetRuntimeMemorySizeLong(asset);
++            return bytes;
++        }
++
+         IEnumerator Sample(string scene, string preset, Camera view, bool travel, Vector3 origin, Vector3 focus)
+         {
+             var counters = new ProfilerRecorder[Counters.Length];

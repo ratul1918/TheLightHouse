@@ -21,14 +21,18 @@ Average FPS is 1000 divided by the mean elapsed frame interval in milliseconds. 
 
 The punctual-shadow column counts enabled authored light components with shadows selected. Whether a preset actually submits those maps depends on its pipeline. The actor column counts active Drowned GameObjects. It can include off-screen actors. Use submitted draw and SetPass counters to interpret GPU work, and use the authority regression for observation and movement.
 
+Enable `LIGHTHOUSE_VERIFY_FOREGROUND=1` for foreground measurements. The launcher holds a temporary macOS sleep assertion, requests activation of the supplied app bundle and samples the frontmost PID, console lock and display sleep into `desktop.csv`. A Unity `Application.isFocused` value alone is insufficient. Archive focus losses with the original timing data and repeat any compromised qualification session.
+
+The Phase 8B disposable native input fixture records foreground campaign and checkpoint paths separately from staged camera profiling. Keep timing-only passes free of screenshot capture. Summarize the archived frame CSV with `python3 tools/performance/summarize-campaign.py frames.csv summary.csv`. Its all-frame groups include transitions. The loading-overlay groups are labeled from one-second samples and can include adjacent frames. [Phase 8B harness and launch flags](../reference-previews/phase8b-final-performance/harness/README.md)
+
 For shader work, capture a cold attempt and a repeat with Unity’s project shader cache. Record the compiler count, cache hits, Metal pass, variant counts, elapsed build time and whether the built player launched. Compare cold only with cold, and warm only with equivalent warmed caches. A long-running compile with advancing variant progress is different from a fixed or failed compiler.
 
 For sustained validation, use six 50-second rounds per tier across Act 3 and Act 5 with the desktop unlocked and the game visible. This collects 20 minutes of timed native frames plus scene loading and settling. Check the console lock status in the host logs when reviewing frame-time changes. Compare early, middle and late stages within each tier. Run the normal-input campaign separately through the healthy-light objectives and ending. Windows timing and diagnostics require an actual Windows DX11 run.
 
 ```sh
-LIGHTHOUSE_PHASE8_PRESETS=Low,Mac LIGHTHOUSE_PHASE8_CAP=60 \
+LIGHTHOUSE_VERIFY_FOREGROUND=1 LIGHTHOUSE_PHASE8_PRESETS=Low,Mac LIGHTHOUSE_PHASE8_CAP=60 \
 LIGHTHOUSE_PHASE8_SECONDS=50 LIGHTHOUSE_PHASE8_REPEATS=6 \
 LIGHTHOUSE_PHASE8_SCENES=Act3,Act5 \
-  sh tools/performance/run-player.sh /absolute/path/to/TheLightHouse /absolute/sustained/capture \
+  sh tools/performance/run-player.sh "/absolute/path/to/TheLightHouse.app/Contents/MacOS/The LightHouse" /absolute/sustained/capture \
   -screen-width 1280 -screen-height 720
 ```

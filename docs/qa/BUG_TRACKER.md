@@ -15,12 +15,20 @@ P0 covers a crash, loss of progress or a campaign blocker. P1 covers major gamep
 
 ## Phase 8 performance
 
+Phase 8B adds native timing and foreground evidence for the remaining performance gates. [Phase 8B report](../../LIGHTHOUSE_PHASE8B_FINAL_PERFORMANCE_ACCEPTANCE_REPORT.md)
+
+| ID | Issue | Priority | Disposition |
+| --- | --- | --- | --- |
+| LH8B-001 | Unity can report Application focus while another macOS app is frontmost. | P1 | The QA launcher records AppKit frontmost PID, display sleep and console lock. The developer deferred uninterrupted foreground acceptance. |
+| LH8B-002 | Native startup and transition hitches persist. | P2 | The first trace captured 2.38 s in Main Menu and 3.06 s near Act 1 loading with imperfect foreground conditions. The foreground campaign captured 852 ms in Main Menu and 399 ms in Act 2. Delayed timing was main-thread dominated. Marker-level attribution remains open. |
+| LH8B-003 | The native player reports a NavMesh initialization failure during activation. | P2 | The Stalker was enabled and on the NavMesh by the next observed frame in Acts 3–5. The generic native message leaves the initial failing agent unidentified. |
+
 | ID | Issue | Priority | Disposition |
 | --- | --- | --- | --- |
 | LH8-001 | Checkpoint restore could apply a render scale above the active tier's ceiling. | P2 | Options and checkpoint restore now share one scale implementation. The release settings regression and native tier captures passed. |
 | LH8-002 | Low incurred a full-screen SSAO pass, an opaque color copy and punctual shadow maps. | P2 | Dedicated Low renderer and per-tier shadow settings. Weather, beacon logic and ocean depth remain in their existing paths. |
-| LH8-003 | Metal Lit ForwardLit compilation is slow on cold caches under memory pressure. | P1 | The final build retained 704 variants versus 1,408 in the first multi-tier trial. Both fully cached builds finished in under 18 seconds. Cold-cache duration remains open. |
-| LH8-004 | 720p Medium has long-frame tails and larger resolutions stress the M3. | P1 | Native Medium recorded 20.68 and 20.98 ms P95 in the uncapped 720p storm and finale. The longer series was affected by the locked macOS console. Foreground endurance remains open. |
+| LH8-003 | Metal Lit ForwardLit compilation is slow on cold caches under memory pressure. | P1 | Phase 8B reproduced the full cost in a disposable clone. The cold build succeeded in 21 min 36 s with 704 Lit fragment variants and zero cache hits. The warm Phase 8B build took 52 s. |
+| LH8-004 | 720p Medium has long-frame tails and larger resolutions stress the M3. | P1 | Native Medium recorded 20.68 and 20.98 ms P95 in the earlier uncapped 720p storm and finale. Phase 8B isolated an SSAO draw-submission cost. The foreground downsample repeats had mixed timing, so Medium keeps its authored settings. Sustained acceptance remains open. |
 | LH8-005 | First-use and scene-transition stalls remain in the Editor and higher native presets. | P2 | Preserve the measured outliers, including the 3.07-second High storm frame. Root cause and per-action cold-start cost remain open. |
 
 [Phase 8 results](../../LIGHTHOUSE_PHASE8_PERFORMANCE_OPTIMIZATION_REPORT.md) · [Benchmark traces](../reference-previews/phase8-performance/README.md)
