@@ -46,6 +46,12 @@ Press **M** to open the full Harrow Rock chart. Use **← / →** to browse disc
 
 <img src="docs/reference-previews/daniel-fpv/act2-production-torch.jpg" alt="Daniel Hale holding his pocket torch in the lantern room in first person" width="600">
 
+**Fire axe grip and length**
+
+The Act 2 lantern room comparison shows the original grip on the left and Daniel’s corrected two-handed grip on the right. The fire axe is now 60 cm long, down from 74 cm.
+
+![Unity screenshots of Daniel holding the fire axe before and after the grip and length changes](docs/reference-previews/daniel-fpv/act2-axe-grip-before-after.jpg)
+
 ## Play
 
 1. Clone the repository and open its root in **Unity 6000.6.6f1**. Let the initial import finish.
