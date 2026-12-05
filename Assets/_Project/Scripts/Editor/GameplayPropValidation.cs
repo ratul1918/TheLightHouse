@@ -45,7 +45,7 @@ namespace TheLightHouse.Editor
                 Debug.Log($"PROP {name} {vertices} Unity vertices / {triangles} triangles / {renderers.Length} renderers / {bounds.size:F3} xyz meters");
                 float intended = name switch
                 {
-                    "FireAxe" => .74f, "MaritimeRadio" => .212f, "FuelJerrycan" => .47f,
+                    "FireAxe" => .60f, "MaritimeRadio" => .212f, "FuelJerrycan" => .47f,
                     "FresnelBeacon" => 1.8f, "EmergencyDynamo" => .99f, _ => .50f
                 };
                 Check(Mathf.Abs(bounds.size.y - intended) < .05f, name + " imported meter scale");

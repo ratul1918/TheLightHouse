@@ -98,8 +98,8 @@ namespace TheLightHouse.Editor
             SetText(pickup, "itemId", CampaignAxeEquipment.ItemId);
             SetText(pickup, "prompt", "Take fire axe (2 to equip)");
             var collider = world.AddComponent<BoxCollider>();
-            collider.center = new Vector3(0, .37f, 0);
-            collider.size = new Vector3(.38f, .76f, .24f);
+            collider.center = new Vector3(0, .30f, 0);
+            collider.size = new Vector3(.38f, .62f, .24f);
             collider.isTrigger = true;
             PrefabUtility.SaveAsPrefabAsset(world, $"{Prefabs}/FireAxePickup.prefab");
             UnityEngine.Object.DestroyImmediate(world);

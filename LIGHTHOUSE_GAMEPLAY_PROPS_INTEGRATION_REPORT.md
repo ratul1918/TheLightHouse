@@ -10,7 +10,7 @@ The combined FBX is at [the existing Characters/Props path](Assets/_Project/Art/
 
 | FBX | Blender vertices | Triangles | Import dimensions, width × depth × height | Preparation |
 | --- | ---: | ---: | --- | --- |
-| [Fire axe](Assets/_Project/Art/Props/FireAxe/Models/FireAxe.fbx) | 903 | 1,750 | 0.360 × 0.241 × 0.741 m | Rigid original head and shaft, rope/steel markings, primary/support grips, blade reference |
+| [Fire axe](Assets/_Project/Art/Props/FireAxe/Models/FireAxe.fbx) | 903 | 1,750 | 0.360 × 0.241 × 0.601 m | Original iron head, shortened haft with rope wrap, primary and support grips centred on the wood, blade reference |
 | [Maritime radio](Assets/_Project/Art/Props/MaritimeRadio/Models/MaritimeRadio.fbx) | 1,607 | 2,833 | 0.450 × 0.305 × 0.212 m | Independently modeled tuning and volume knobs, power and band controls. Replacement shortwave scale and moving red pointer |
 | [Fuel jerrycan](Assets/_Project/Art/Props/FuelJerrycan/Models/FuelJerrycan.fbx) | 732 | 1,377 | 0.412 × 0.201 × 0.470 m | Cap, source neck, separate carry/support/pour anchors and legible stencil plates |
 | [Fresnel beacon](Assets/_Project/Art/Props/FresnelBeacon/Models/FresnelBeacon.fbx) | 5,457 | 9,393 | 1.165 × 1.020 × 1.800 m | Fixed base, rotor, shaft, opaque glass, lamp source locator and valve. Lens and original cage details partially share source islands |

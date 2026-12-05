@@ -136,6 +136,17 @@ def extract(source, name, keep, origin, scale, mat, ratio, seal):
     return obj
 
 
+def fit_axe_handle(point):
+    # Keep the iron head intact and take 14 cm out of the wooden haft below it.
+    z = point.z
+    point.z -= .14 * min(1, max(0, (z - .24) / .30))
+    # Taper the thick grip into the original head and preserve the butt's flare.
+    fit = min(1, max(0, (z - .028) / .055), max(0, (.53 - z) / .10))
+    center_x, center_y = -.137 + .262 * z, -.102 + .238 * z
+    point.x += (center_x - point.x) * .32 * fit
+    point.y += (center_y - point.y) * .21 * fit
+
+
 def build_prop(source, name, indices, roots, islands, points, mats):
     folder, desired, axis, budget = SPECS[name]
     low, high = bounds([points[i] for i in indices])
@@ -192,9 +203,16 @@ def build_prop(source, name, indices, roots, islands, points, mats):
                      .0035 * scale, height * scale, mats["needle"])
 
     if name == "WeatheredFireAxe":
-        anchor("MainGrip", (-.463, .045, .238))
-        anchor("SupportGrip", (-.417, .061, .389))
-        anchor("BladeQueryReference", (-.460, .081, .590))
+        for vertex in parts["Housing"].data.vertices:
+            fit_axe_handle(vertex.co)
+        parts["Housing"].data.update()
+        for label, height in (("MainGrip", .14), ("SupportGrip", .35)):
+            point = Vector((-.137 + .262 * height, -.102 + .238 * height, height))
+            fit_axe_handle(point)
+            grip = empty(label, prop, point)
+            grip.empty_display_size = .018
+        blade = anchor("BladeQueryReference", (-.460, .081, .590))
+        fit_axe_handle(blade.location)
     elif name == "VintageMaritimeRadio":
         facing = (1, .16, 0)
         label("FrequencyDial", (.053, -.075, .527), facing, (.193, .079), (0, 0, 512, 142))
@@ -249,7 +267,9 @@ def build_prop(source, name, indices, roots, islands, points, mats):
                              bake_anim=False, path_mode="STRIP", use_custom_props=False)
     triangles = sum(len(f.vertices) - 2 for o in selected if o.type == "MESH" for f in o.data.polygons)
     vertices = sum(len(o.data.vertices) for o in selected if o.type == "MESH")
-    print(f"PRODUCTION {folder} {vertices} verts {triangles} tris XYZ {tuple(round(v * scale, 3) for v in high-low)}", flush=True)
+    bpy.context.view_layer.update()
+    model_low, model_high = bounds([o.matrix_world @ v.co for o in selected if o.type == "MESH" for v in o.data.vertices])
+    print(f"PRODUCTION {folder} {vertices} verts {triangles} tris XYZ {tuple(round(v, 3) for v in model_high-model_low)}", flush=True)
     return prop
 
 
