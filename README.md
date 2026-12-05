@@ -81,6 +81,14 @@ Open **Settings → Display** to choose **Auto, Low, Medium, High, or Ultra**. N
 
 Select **Keep settings** within 15 seconds to save a resolution or display mode change. The game restores the previous settings if the preview expires. Existing manual selections carry over. [Graphics presets and supported modes](docs/performance/QUALITY_PRESETS.md)
 
+## Windows x64 download
+
+[Download The LightHouse for Windows x64 (111 MiB ZIP)](https://github.com/ratul1918/TheLightHouse/raw/refs/heads/main/downloads/TheLightHouse-Windows-x64.zip)
+
+Extract the full ZIP and run `TheLightHouse.exe`. Keep `TheLightHouse_Data`, `UnityPlayer.dll`, and the bundled runtime files beside it. This DirectX 11 build was made from commit `f39e9f057`. A launch test on native Windows is pending.
+
+SHA-256 `6f703f7ceecebf38efdbbd315a1af38dce17101a0e357ea272011388d52f953b`
+
 ## Build desktop players
 
 Install the Unity Hub build support for the target platform. With Play Mode stopped, use the relevant **TheLightHouse** menu command.
@@ -91,7 +99,7 @@ Install the Unity Hub build support for the target platform. With Play Mode stop
 | Build macOS Universal (Metal) | `Builds/macOS-universal/TheLightHouse.app` |
 | Build Windows x64 (DirectX 11) | `Builds/windows/TheLightHouse.exe` and its companion files |
 
-Keep the full Windows output folder or macOS application bundle. **Rebuild Campaign Scenes** is a separate command for regenerating the authored scenes and navigation data. The repository excludes generated builds and Unity's `Library/` cache.
+Keep the full Windows output folder or macOS application bundle. **Rebuild Campaign Scenes** is a separate command for regenerating the authored scenes and navigation data. The repository excludes local `Builds/` output and Unity's `Library/` cache. The Windows download is tracked with Git LFS.
 
 Phase 8B verified the full native arm64 Metal campaign and the connected Act 3 pursuit on an 8 GB MacBook Air M3 at 720p Low. The campaign reached the ledger, credits, and Main Menu in **13 minutes 3 seconds** with zero deaths or retries. Per-act P95 ranged from **17.49 to 17.82 ms**. The 1% lows stayed below 50 FPS. The 20-minute foreground test and Windows DX11 runtime qualification remain open. [Phase 8B acceptance report](LIGHTHOUSE_PHASE8B_FINAL_PERFORMANCE_ACCEPTANCE_REPORT.md) · [Native evidence](docs/reference-previews/phase8b-final-performance/README.md) · [Desktop build and acceptance guide](LIGHTHOUSE_CROSS_PLATFORM_60FPS_REQUIREMENTS.md)
 

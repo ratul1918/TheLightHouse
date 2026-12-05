@@ -8,3 +8,4 @@ Assets/_Project/Audio/Music/**/*.wav filter=lfs diff=lfs merge=lfs -text
 Assets/_Project/Audio/Music/**/*.ogg filter=lfs diff=lfs merge=lfs -text
 Assets/_Project/Audio/Music/**/*.mp3 filter=lfs diff=lfs merge=lfs -text
 Assets/_Project/Resources/GameAudioMixer.mixer whitespace=-blank-at-eol
+downloads/TheLightHouse-Windows-x64.zip filter=lfs diff=lfs merge=lfs -text
