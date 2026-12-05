@@ -39,6 +39,41 @@ namespace TheLightHouse
         }
 
         public bool Ready => fuse == 2 && switches == 7;
+        internal int NextRepairControl
+        {
+            get
+            {
+                if (Ready) return -1;
+                if (fuse == 0) return 3;
+                if (fuse == 1) return inventory && inventory.Contains(SpareId) ? 3 : 8;
+                if ((switches & 1) == 0) return 4;
+                return (switches & 2) == 0 ? 5 : 6;
+            }
+        }
+
+        internal Transform RepairGrip => NextRepairControl switch
+        {
+            8 when spare => spare.transform,
+            4 => visual ? visual.Anchor("SwitchAGrip") : transform,
+            5 => visual ? visual.Anchor("SwitchBGrip") : transform,
+            6 => visual ? visual.Anchor("SwitchCGrip") : transform,
+            _ => auxiliary ? auxiliary : transform
+        };
+
+        internal void OpenForRepair()
+        {
+            if (!open && !Ready) Operate(0);
+        }
+
+        internal InteractionProgress HeldProgress(float stepFraction)
+        {
+            var progress = RepairProgress;
+            if (Ready) return progress;
+            bool fittingSpare = fuse == 1 && NextRepairControl == 3;
+            float start = progress.Fraction + (fittingSpare ? .1f : 0f);
+            float weight = fuse == 1 ? .1f : .2f;
+            return new InteractionProgress(start + weight * Mathf.Clamp01(stepFraction), progress.Caption);
+        }
         InteractionProgress? IInteractionProgress.Progress => RepairProgress;
         internal InteractionProgress RepairProgress
         {
@@ -152,7 +187,9 @@ namespace TheLightHouse
             feedbackUntil = Time.unscaledTime + 2f;
         }
 
-        public void Operate(int control)
+        public void Operate(int control) => Operate(control, "Restore the lighthouse lamp");
+
+        internal void Operate(int control, string completionObjective)
         {
             if (control == 0)
             {
@@ -199,7 +236,7 @@ namespace TheLightHouse
                 switches ^= 1 << (control - 4);
             }
             feedbackControl = -1;
-            if (Ready) GameEvents.RaiseObjectiveChanged("Restore the lighthouse lamp");
+            if (Ready) GameEvents.RaiseObjectiveChanged(completionObjective);
             FindAnyObjectByType<SaveSystem>()?.WritePhysicalState(SaveKey, State.ToString(), SpareId);
             string cue = control == 3 && fuse == 1 ? "device.fuse.pull" :
                 control is 3 or 8 ? "device.fuse.seat" : Ready ? "device.fuse.live" : "device.fuse.switch";

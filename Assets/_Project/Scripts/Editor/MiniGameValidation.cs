@@ -255,15 +255,34 @@ namespace TheLightHouse.Editor
                 await Press(keyboard, Object.FindAnyObjectByType<Radio>());
                 Check(beats.Contains("A1-B05"), "the existing Marta exchange opens the lamp objective");
                 var lamp = Object.FindAnyObjectByType<LanternInteract>();
-                await Press(keyboard, lamp);
-                Check(currentObjective != null && currentObjective.Contains("fuse box"), "the lamp guides Daniel to the auxiliary circuit");
-                await Press(keyboard, Target("Fuse box latch"));
-                await Awaitable.WaitForSecondsAsync(.3f);
-                await Press(keyboard, Target("Spare cartridge holder"));
-                await Press(keyboard, Target("Select fuse C"));
-                await Press(keyboard, Target("Select fuse C"));
-                foreach (string letter in new[] { "A", "B", "C" }) await Press(keyboard, Target("Set switch " + letter));
-                await Press(keyboard, lamp);
+                var panel = Object.FindAnyObjectByType<FusePanel>();
+                await Press(keyboard, lamp, measureHold: async () =>
+                {
+                    await Awaitable.WaitForSecondsAsync(.25f);
+                    var fill = GameObject.Find("Progress fill").GetComponent<RectTransform>();
+                    Check(fill.anchorMax.x > 0f && fill.anchorMax.x < .2f, "holding repair fills the visible bar before the first cartridge step");
+                    var corners = new Vector3[4];
+                    fill.GetWorldCorners(corners);
+                    var canvas = fill.GetComponentInParent<Canvas>().rootCanvas;
+                    var camera = canvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : canvas.worldCamera;
+                    var bounds = new Rect(0, 0, Screen.width, Screen.height);
+                    Check(corners.All(point => bounds.Contains(RectTransformUtility.WorldToScreenPoint(camera, point))),
+                        "repair progress is inside the game viewport");
+                    float deadline = Time.time + 2f;
+                    while (panel.Describe(3)?.Contains("fit spare") != true && Time.time < deadline)
+                        await Awaitable.NextFrameAsync();
+                    Check(panel.Describe(3)?.Contains("fit spare") == true, "holding at the lamp opens the box and extracts the burned fuse");
+                });
+                await Awaitable.WaitForSecondsAsync(1f);
+                CheckTaskProgress(.2f, "Take the spare");
+                await Press(keyboard, lamp, measureHold: async () =>
+                {
+                    float deadline = Time.time + 6f;
+                    while (!panel.Ready && Time.time < deadline) await Awaitable.NextFrameAsync();
+                    Check(panel.Ready && !player.GetComponent<Inventory>().Contains(FusePanel.SpareId),
+                        "resuming the hold seats the spare and closes all three switches");
+                    CheckTaskProgress(1f, "Circuit restored");
+                });
                 Check(currentObjective == "Find fuel in the boat shed", "the repaired lamp names the physical fuel location");
                 await Press(keyboard, Object.FindObjectsByType<FuelCan>().Single(can => can.name == "Fuel Can"));
                 Check(player.GetComponent<Inventory>().Contains("FuelCan"), "the actual Act 1 fuel pickup supplies the can");
@@ -339,8 +358,8 @@ namespace TheLightHouse.Editor
             var inlet = Object.FindAnyObjectByType<LanternInteract>();
             Aim(inlet);
             await Awaitable.NextFrameAsync();
-            Check(inlet.Prompt == "Use the fuse box beside the lamp" && !inlet.RequiresHold,
-                "blocked lamp directs players to the fuse box without a hold");
+            Check(inlet.Prompt == "Repair the auxiliary circuit" && inlet.RequiresHold,
+                "blocked lamp offers a held repair");
             CheckTaskProgress(0, "Open the fuse box");
             if (FinalUiPlaybackCapture.Enabled) Capture("task-progress-lamp-hint");
             await Press(keyboard, Target("Fuse box latch"));

@@ -159,8 +159,12 @@ namespace TheLightHouse
                 if (!isInteracting || pressed)
                     GameEvents.RaiseViewmodelInteractionChanged(this, focusedInteractable, true);
                 isInteracting = true;
+                var service = focusedInteractable as LanternInteract;
+                int repairControl = service ? service.RepairControl : -1;
                 if (focusedInteractable is Door door) door.InteractFrom(transform.position);
                 else focusedInteractable.Interact();
+                if (repairControl >= 0 && service.ServicingCircuit && service.RepairControl != repairControl)
+                    GameEvents.RaiseViewmodelInteractionChanged(this, service, service.RepairControl >= 0);
                 UpdatePrompt();
             }
             else if (isInteracting && !interactAction.IsPressed())
@@ -195,6 +199,8 @@ namespace TheLightHouse
         private IInteractable FocusFrom(Ray ray)
         {
             IInteractable direct = RayFocus(ray);
+            if (direct is LanternInteract { ServicingCircuit: true } && ReferenceEquals(direct, focusedInteractable))
+                return direct;
             if (fuseAimRadius > 0f && (direct == null || direct is LanternInteract) &&
                 FindNearbyPhysicalControl(ray, fuseOnly: direct is LanternInteract) is { } control) return control;
             if (direct != null || pickupAimRadius <= 0f) return direct;
@@ -345,7 +351,7 @@ namespace TheLightHouse
                 {
                     string binding = interactAction?.GetBindingDisplayString(
                         InputBinding.DisplayStringOptions.DontIncludeInteractions, group: "Keyboard&Mouse");
-                    if (focusedInteractable is LanternInteract { PointsToFuseBox: true } or PhysicalControl { HasAction: false })
+                    if (focusedInteractable is PhysicalControl { HasAction: false } or LanternInteract { ServicingCircuit: true, RequiresHold: false })
                         binding = null;
                     else if (!string.IsNullOrEmpty(binding) && focusedInteractable.RequiresHold &&
                         focusedInteractable is not CrankStation)

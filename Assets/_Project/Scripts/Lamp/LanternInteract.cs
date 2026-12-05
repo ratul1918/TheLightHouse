@@ -12,6 +12,7 @@ namespace TheLightHouse
         [SerializeField] float pourRate = 26f;
         [SerializeField, Min(.1f)] float prepareSeconds = .55f;
         [SerializeField, Min(.05f)] float stowSeconds = .28f;
+        [SerializeField, Min(.2f)] float repairStepSeconds = .7f;
         [SerializeField] string fuelObjective = "Find fuel in the boat shed";
         [SerializeField] Transform serviceAnchor;
         [SerializeField] GameObject heldCanPrefab;
@@ -20,6 +21,8 @@ namespace TheLightHouse
 
         const string SaveKey = "fuel-pour";
         bool held, inspected, pouring, changed;
+        bool servicingCircuit;
+        float repairElapsed;
         float elapsed, remaining, stowTime;
         bool initialized;
         GameplayPropVisual can;
@@ -34,18 +37,26 @@ namespace TheLightHouse
 
         bool HasFuel => inventory && inventory.Contains(fuelItem);
         bool CanPour => lamp && !lamp.ChargeMode && HasFuel && lamp.CurrentFuel < lamp.FuelCapacity - .01f;
-        internal bool PointsToFuseBox => lamp && !lamp.ChargeMode && !lamp.CircuitReady && !CanPour && !pouring;
+        bool CanServiceCircuit => lamp && !lamp.ChargeMode && !lamp.CircuitReady && !CanPour && !pouring;
+        internal bool ServicingCircuit => servicingCircuit;
+        internal int RepairControl => (servicingCircuit || CanServiceCircuit) ? lamp.IgnitionCircuit.NextRepairControl : -1;
         public string Prompt => !lamp || lamp.ChargeMode ? "Inspect lamp" :
             pouring ? "Pouring fuel · release to stop" :
             CanPour ? "Pour fuel" :
-            PointsToFuseBox ? "Use the fuse box beside the lamp" :
+            servicingCircuit && lamp.CircuitReady ? "Auxiliary circuit restored" :
+            CanServiceCircuit ? "Repair the auxiliary circuit" :
             lamp.CurrentState is LampState.FuelLit or LampState.Failing ? "Tend lamp" : "Light lamp";
-        public bool RequiresHold => pouring || CanPour;
+        public bool RequiresHold => pouring || CanPour || CanServiceCircuit;
         InteractionProgress? IInteractionProgress.Progress
         {
             get
             {
-                if (PointsToFuseBox) return lamp.CircuitProgress;
+                if (servicingCircuit || CanServiceCircuit)
+                {
+                    if (lamp.CircuitReady && lamp.NeedsIgnitionFuel && !HasFuel)
+                        return new InteractionProgress(1f, "Circuit restored · " + fuelObjective);
+                    return lamp.IgnitionCircuit.HeldProgress(repairElapsed / repairStepSeconds);
+                }
                 if (pouring && elapsed < prepareSeconds)
                     return new InteractionProgress(elapsed / prepareSeconds, "Preparing fuel can");
                 if (!pouring && !CanPour) return null;
@@ -53,8 +64,9 @@ namespace TheLightHouse
                 return new InteractionProgress(level, $"Lamp fuel · {level:P0}");
             }
         }
-        DanielCue IDanielInteractionPose.ViewmodelCue => HasFuel ? DanielCue.FuelPour : DanielCue.SwitchToggle;
-        Transform IDanielInteractionPose.ViewmodelAnchor => serviceAnchor;
+        DanielCue IDanielInteractionPose.ViewmodelCue => RepairControl >= 0
+            ? lamp.IgnitionCircuit.Pose(RepairControl) : HasFuel ? DanielCue.FuelPour : DanielCue.SwitchToggle;
+        Transform IDanielInteractionPose.ViewmodelAnchor => RepairControl >= 0 ? lamp.IgnitionCircuit.RepairGrip : serviceAnchor;
 
         internal void RestorePour()
         {
@@ -69,6 +81,11 @@ namespace TheLightHouse
         {
             if (!lamp || !inventory) return;
             if (!initialized) RestorePour();
+            if (servicingCircuit || (!held && CanServiceCircuit))
+            {
+                ServiceCircuit();
+                return;
+            }
             if (!held)
             {
                 held = true;
@@ -118,6 +135,27 @@ namespace TheLightHouse
             else if (lamp.CurrentFuel >= lamp.FuelCapacity - .01f) Finish();
         }
 
+        void ServiceCircuit()
+        {
+            var panel = lamp.IgnitionCircuit;
+            if (!servicingCircuit)
+            {
+                weapons = inventory.GetComponent<CampaignAxeEquipment>();
+                if (weapons && !weapons.BeginHandling()) return;
+                inventory.GetComponent<FirstPersonController>()?.FpvHands?.HolsterForHands();
+                held = servicingCircuit = true;
+                GameEvents.RaiseObjectiveChanged("Repair the auxiliary circuit at the fuse box");
+            }
+            if (panel.Ready) return;
+            repairElapsed += Time.deltaTime;
+            if (repairElapsed >= repairStepSeconds * .5f) panel.OpenForRepair();
+            if (repairElapsed < repairStepSeconds) return;
+            repairElapsed = 0f;
+            bool needsFuel = lamp.NeedsIgnitionFuel && !HasFuel;
+            panel.Operate(panel.NextRepairControl, needsFuel ? fuelObjective : "Restore the lighthouse lamp");
+            if (panel.Ready && needsFuel) GameEvents.RaiseStorySignal("find-fuel");
+        }
+
         void IgniteOrReport()
         {
             if (!lamp.CircuitReady)
@@ -160,6 +198,8 @@ namespace TheLightHouse
         public void StopInteract()
         {
             EndPour();
+            servicingCircuit = false;
+            repairElapsed = 0f;
             held = false;
         }
 

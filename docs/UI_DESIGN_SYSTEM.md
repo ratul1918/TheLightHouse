@@ -24,7 +24,7 @@ Inventory inspection uses icons rendered from production geometry. Equip and Hol
 
 ### Physical task progress
 
-The focused interaction can show a bar and a one-line next step directly beneath its prompt. The auxiliary circuit reports the two cartridge steps and three live switch states from the fuse panel. Looking at a lamp blocked by the circuit points the player to the fuse box without a hold instruction. Fuel pouring reports can preparation and real lamp fuel level. The emergency dynamo reports actual beacon charge. The HUD reads values from the equipment and follows focus, including when the player looks away, is caught, or enters a menu.
+The focused interaction can show a bar and a one-line next step directly beneath its prompt. The auxiliary circuit reports the two cartridge steps and three live switch states from the fuse panel. The blocked lamp shows the bound hold key and a continuous repair bar. Releasing the key retains completed panel steps. The fuse box also supports operating each control individually. Fuel pouring reports can preparation and real lamp fuel level. The emergency dynamo reports actual beacon charge. The HUD reads values from the equipment and follows focus, including when the player looks away, is caught, or enters a menu.
 
 The beacon knife switch supplies action text. The interaction HUD supplies the actual input binding, including a rebound keyboard key. Tap actions use the bare key. Held actions such as pouring and turning the private-room key indicate the hold. The dynamo describes both tapping and assisted hold.
 
