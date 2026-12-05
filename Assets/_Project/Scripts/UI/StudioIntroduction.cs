@@ -75,8 +75,6 @@ namespace TheLightHouse
             label.rectTransform.offsetMin = label.rectTransform.offsetMax = Vector2.zero;
             label.font = font ?? Resources.Load<Font>("Interface/Inter") ?? Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             label.fontSize = size;
-            label.resizeTextForBestFit = true;
-            label.resizeTextMinSize = 13;
             label.alignment = TextAnchor.MiddleCenter;
             label.text = value;
             label.raycastTarget = false;

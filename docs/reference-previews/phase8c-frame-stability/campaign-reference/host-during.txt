@@ -1,0 +1,48 @@
+
+Elapsed seconds 2
+Note: No thermal warning level has been recorded
+Note: No performance warning level has been recorded
+Note: No CPU power status has been recorded
+vm.swapusage: total = 7168.00M  used = 6562.12M  free = 605.88M  (encrypted)
+The system has 8589934592 (524288 pages with a page size of 16384).
+System-wide memory free percentage: 41%
+
+Elapsed seconds 63
+Note: No thermal warning level has been recorded
+Note: No performance warning level has been recorded
+Note: No CPU power status has been recorded
+vm.swapusage: total = 7168.00M  used = 6058.12M  free = 1109.88M  (encrypted)
+The system has 8589934592 (524288 pages with a page size of 16384).
+System-wide memory free percentage: 54%
+
+Elapsed seconds 126
+Note: No thermal warning level has been recorded
+Note: No performance warning level has been recorded
+Note: No CPU power status has been recorded
+vm.swapusage: total = 7168.00M  used = 6042.12M  free = 1125.88M  (encrypted)
+The system has 8589934592 (524288 pages with a page size of 16384).
+System-wide memory free percentage: 52%
+
+Elapsed seconds 188
+Note: No thermal warning level has been recorded
+Note: No performance warning level has been recorded
+Note: No CPU power status has been recorded
+vm.swapusage: total = 7168.00M  used = 6026.12M  free = 1141.88M  (encrypted)
+The system has 8589934592 (524288 pages with a page size of 16384).
+System-wide memory free percentage: 52%
+
+Elapsed seconds 248
+Note: No thermal warning level has been recorded
+Note: No performance warning level has been recorded
+Note: No CPU power status has been recorded
+vm.swapusage: total = 7168.00M  used = 6026.12M  free = 1141.88M  (encrypted)
+The system has 8589934592 (524288 pages with a page size of 16384).
+System-wide memory free percentage: 45%
+
+Elapsed seconds 308
+Note: No thermal warning level has been recorded
+Note: No performance warning level has been recorded
+Note: No CPU power status has been recorded
+vm.swapusage: total = 7168.00M  used = 5914.12M  free = 1253.88M  (encrypted)
+The system has 8589934592 (524288 pages with a page size of 16384).
+System-wide memory free percentage: 41%

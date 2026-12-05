@@ -1,0 +1,20 @@
+NATIVE QA START Metal=Metal 1280x720 quality=Low cap=60
+Shader 'Hidden/Universal Render Pipeline/GaussianDepthOfField' is not supported or has been stripped from the build (in 'GaussianDepthOfField'). PostProcessing render passes will not execute.
+Shader 'Hidden/Universal Render Pipeline/GaussianDepthOfField' is not supported or has been stripped from the build (in 'GaussianDepthOfField'). PostProcessing render passes will not execute.
+Shader 'Hidden/Universal Render Pipeline/BokehDepthOfField' is not supported or has been stripped from the build (in 'BokehDepthOfField'). PostProcessing render passes will not execute.
+Shader 'Hidden/Universal Render Pipeline/PaniniProjection' is not supported or has been stripped from the build (in 'PaniniProjection'). PostProcessing render passes will not execute.
+Shader 'Hidden/Universal Render Pipeline/LensFlareScreenSpace' is not supported or has been stripped from the build (in 'LensFlareScreenSpace'). PostProcessing render passes will not execute.
+Shader 'Hidden/Universal Render Pipeline/LensFlareDataDriven' is not supported or has been stripped from the build (in 'LensFlareDataDriven'). PostProcessing render passes will not execute.
+NATIVE QA SCENE state=activated act=Act1 realtime=5.873
+PHASE7 BEAT A1-B01 t=3.2s
+PHASE7 BEAT A1-B02 t=21.0s
+PHASE7 BEAT A1-B03 t=27.6s
+PHASE7 BEAT A1-B04 t=31.6s
+PHASE7 BEAT A1-B05 t=32.0s
+PHASE7 BEAT A1-B06 t=125.6s
+NATIVE QA SCENE state=activated act=Act2 realtime=130.256
+PHASE7 BEAT A2-B01 t=197.6s
+PHASE7 BEAT A2-B02 t=233.4s
+PHASE7 BEAT A2-B03 t=235.6s
+PHASE7 BEAT A2-B04 t=249.4s
+PHASE7 BEAT A2-B05 t=249.5s

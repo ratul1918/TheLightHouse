@@ -56,6 +56,7 @@ namespace TheLightHouse
         float serverHearingMultiplier=1f;
         public void SetServerHearingMultiplier(float value)=>serverHearingMultiplier=Mathf.Clamp(value,.5f,2f);
         public void ClearServerHearingMultiplier()=>serverHearingMultiplier=1f;
+        [SerializeField] private bool bindNavigationOnAwake;
         private NavMeshAgent agent;
         [SerializeField] private StormSettings stormSettings;
         [SerializeField] private AudioClip stairFootsteps;
@@ -153,6 +154,8 @@ namespace TheLightHouse
         private void Awake()
         {
             agent = GetComponent<NavMeshAgent>();
+            // NavMeshSurface registers the scene bake in OnEnable at execution order -102.
+            if (bindNavigationOnAwake) agent.enabled = true;
             herding = GetComponent<CraneHerding>();
             if (actFourSettings && gameObject.scene.name == "Act4") stormComplete = true;
             baseSpeed = agent ? agent.speed : 3.5f;

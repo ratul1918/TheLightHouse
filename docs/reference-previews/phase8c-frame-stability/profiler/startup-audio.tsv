@@ -1,0 +1,23 @@
+frame	clip_bytes	audio_used_bytes	audio_reserved_bytes	thread	marker	ms
+0	0	0	0	Main Thread	memory	
+0	0	0	0	Audio Mixer Thread	MasterDSP	0.0023
+0	0	0	0	Audio Mixer Thread	MasterDSP	0.0018
+0	0	0	0	Audio Mixer Thread	MasterDSP	0.0021
+0	0	0	0	Audio Mixer Thread	MasterDSP	0.0011
+0	0	0	0	Audio Mixer Thread	MasterDSP	0.0018
+0	0	0	0	Audio Mixer Thread	MasterDSP	0.0020
+0	0	0	0	Audio Mixer Thread	MasterDSP	0.0022
+30	3196432	5918670	5918670	Main Thread	memory	
+30	3196432	5918670	5918670	Main Thread	AudioManager.Update	0.0130
+30	3196432	5918670	5918670	Audio Mixer Thread	MasterDSP	0.0010
+60	3196432	5918670	5918670	Main Thread	memory	
+60	3196432	5918670	5918670	Main Thread	AudioManager.Update	0.0233
+60	3196432	5918670	5918670	Audio Mixer Thread	MasterDSP	0.0019
+90	3207648	6091146	6091146	Main Thread	memory	
+90	3207648	6091146	6091146	Main Thread	AudioManager.Update	0.0283
+90	3207648	6091146	6091146	Audio Mixer Thread	MasterDSP	0.0013
+120	25831510	30160261	30160261	Main Thread	memory	
+120	25831510	30160261	30160261	Main Thread	AudioManager.Update	0.0294
+150	25831510	30160261	30160261	Main Thread	memory	
+150	25831510	30160261	30160261	Main Thread	AudioManager.Update	0.0590
+150	25831510	30160261	30160261	Audio Mixer Thread	MasterDSP	0.0021

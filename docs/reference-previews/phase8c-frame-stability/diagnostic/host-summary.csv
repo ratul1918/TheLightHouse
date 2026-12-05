@@ -1,0 +1,5 @@
+window,samples,first_s,last_s,median_rss_mib,peak_rss_mib,not_frontmost,locked_or_unknown,asleep_or_unknown
+all,81,3,257,207.1,418.1,0,0,0
+early,26,3,84,216.7,418.1,0,0,0
+middle,27,87,169,209.0,295.8,0,0,0
+late,28,172,257,187.4,244.8,0,0,0

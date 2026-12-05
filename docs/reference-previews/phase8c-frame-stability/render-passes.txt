@@ -1,0 +1,12 @@
+Low	Assets/_Project/Settings/URP_Low.asset	screen_space_flare=0	data_driven_flare=0
+Medium	Assets/_Project/Settings/URP_Mac.asset	screen_space_flare=0	data_driven_flare=0
+High	Assets/Settings/PC_RPAsset.asset	screen_space_flare=0	data_driven_flare=0
+Ultra	Assets/_Project/Settings/URP_Ultra.asset	screen_space_flare=0	data_driven_flare=0
+DefaultVolumeProfile	DepthOfField.mode=0	campaign_volume_overrides=[]
+DefaultVolumeProfile	PaniniProjection.distance=0	campaign_volume_overrides=[]
+DefaultVolumeProfile	ScreenSpaceLensFlare.intensity=0	campaign_volume_overrides=[]
+Volume_Dawn	FilmGrain, ColorAdjustments, Bloom, WhiteBalance, Vignette, Tonemapping
+Volume_Dusk	Bloom, FilmGrain, Tonemapping, WhiteBalance, Vignette, ColorAdjustments
+Volume_Finale	Vignette, ColorAdjustments, Bloom, WhiteBalance, Tonemapping, FilmGrain
+Volume_Night	FilmGrain, Vignette, Tonemapping, Bloom, ColorAdjustments, WhiteBalance
+Volume_Storm	FilmGrain, WhiteBalance, Bloom, Vignette, ColorAdjustments, Tonemapping

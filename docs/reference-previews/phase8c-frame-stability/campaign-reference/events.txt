@@ -1,0 +1,24 @@
+NATIVE QA START Metal=Metal 1280x720 quality=Low cap=60
+Shader 'Hidden/Universal Render Pipeline/GaussianDepthOfField' is not supported or has been stripped from the build (in 'DepthOfFieldGaussianPostProcessPass'). PostProcessing render passes will not execute.
+Shader 'Hidden/Universal Render Pipeline/GaussianDepthOfField' is not supported or has been stripped from the build (in 'DepthOfFieldGaussianPostProcessPass'). PostProcessing render passes will not execute.
+Shader 'Hidden/Universal Render Pipeline/BokehDepthOfField' is not supported or has been stripped from the build (in 'DepthOfFieldBokehPostProcessPass'). PostProcessing render passes will not execute.
+Shader 'Hidden/Universal Render Pipeline/PaniniProjection' is not supported or has been stripped from the build (in 'PaniniProjectionPostProcessPass'). PostProcessing render passes will not execute.
+Shader 'Hidden/Universal Render Pipeline/LensFlareScreenSpace' is not supported or has been stripped from the build (in 'LensFlareScreenSpacePostProcessPass'). PostProcessing render passes will not execute.
+Shader 'Hidden/Universal Render Pipeline/LensFlareDataDriven' is not supported or has been stripped from the build (in 'LensFlareDataDrivenPostProcessPass'). PostProcessing render passes will not execute.
+NATIVE QA SCENE state=activated act=Act1 realtime=5.381
+PHASE7 BEAT A1-B01 t=3.1s
+PHASE7 BEAT A1-B02 t=18.7s
+PHASE7 BEAT A1-B03 t=25.3s
+PHASE7 BEAT A1-B04 t=29.2s
+PHASE7 BEAT A1-B05 t=29.6s
+PHASE7 BEAT A1-B06 t=123.1s
+NATIVE QA SCENE state=activated act=Act2 realtime=127.422
+PHASE7 BEAT A2-B01 t=195.1s
+PHASE7 BEAT A2-B02 t=230.9s
+PHASE7 BEAT A2-B03 t=232.2s
+PHASE7 BEAT A2-B04 t=246.4s
+PHASE7 BEAT A2-B05 t=246.4s
+PHASE7 BEAT A2-B06 t=258.6s
+PHASE7B CAUGHT sim=274.01s player=(-0.35, 0.28, -7.99) sprint=False crouch=False crane=(-0.90, 0.24, -8.55) ai=Retreat remaining=0.00
+InvalidOperationException: post-knock hide advances the campaign
+PHASE7 CONTINUOUS SUMMARY 313.7s, sim=312.65s, acts=Act2, deaths=1, retries=0, beats=A1-B01,A1-B02,A1-B03,A1-B04,A1-B05,A1-B06,A2-B01,A2-B02,A2-B03,A2-B04,A2-B05,A2-B06

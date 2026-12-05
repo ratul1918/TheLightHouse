@@ -1,0 +1,3 @@
+start_scene,end_scene,first_visible_s,last_visible_s,frames,visible_intervals_ms,worst_visible_ms
+Act1,Act1,5.154,6.143,18,2887.826,1898.518
+Act2,Act2,128.146,129.144,60,1015.377,21.507

@@ -1,5 +1,13 @@
 # Game Event Contracts
 
+## Crane navigation at act entry
+
+Acts 3–5 start with Crane present. His serialized NavMeshAgent binds during actor initialization, after the scene surface has registered its baked data and before patrol or checkpoint restoration. Act 2 still activates Crane at the authored footprint beat. A restored farewell can retire the agent for the remainder of the scene.
+
+## Hiding feedback
+
+The act HUD shows the breath percentage and exit control while `PlayerHidden` is true. `BreathChanged` updates the displayed percentage. The indicator accepts no input.
+
 ## Voice System Additions
 
 - `DialogueRequested: Action<DialogueLine>` queues dialogue in the active scene. An optional audio source anchors speech to a world object. The runtime voice database resolves authored lines by text and speaker when a clip has not been supplied.

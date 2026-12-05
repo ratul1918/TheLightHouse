@@ -1,0 +1,26 @@
+NATIVE QA START Metal=Metal 1280x720 quality=Low cap=60
+Shader 'Hidden/Universal Render Pipeline/GaussianDepthOfField' is not supported or has been stripped from the build (in 'DepthOfFieldGaussianPostProcessPass'). PostProcessing render passes will not execute.
+Shader 'Hidden/Universal Render Pipeline/GaussianDepthOfField' is not supported or has been stripped from the build (in 'DepthOfFieldGaussianPostProcessPass'). PostProcessing render passes will not execute.
+Shader 'Hidden/Universal Render Pipeline/BokehDepthOfField' is not supported or has been stripped from the build (in 'DepthOfFieldBokehPostProcessPass'). PostProcessing render passes will not execute.
+Shader 'Hidden/Universal Render Pipeline/PaniniProjection' is not supported or has been stripped from the build (in 'PaniniProjectionPostProcessPass'). PostProcessing render passes will not execute.
+Shader 'Hidden/Universal Render Pipeline/LensFlareScreenSpace' is not supported or has been stripped from the build (in 'LensFlareScreenSpacePostProcessPass'). PostProcessing render passes will not execute.
+Shader 'Hidden/Universal Render Pipeline/LensFlareDataDriven' is not supported or has been stripped from the build (in 'LensFlareDataDrivenPostProcessPass'). PostProcessing render passes will not execute.
+NATIVE QA SCENE state=activated act=MainMenu realtime=4.814
+NATIVE QA REPLAY BEGIN segment=1 checkpoint=A3-B02 wall=0.0s
+NATIVE QA SCENE state=activated act=Act3 realtime=5.240
+NATIVE QA NAV scene=Act3 actor=Stalker enabled=True onMesh=True
+PHASE7 BEAT A3-B05 t=49.1s
+PHASE7 BEAT A3-B03 t=77.0s
+PHASE7 BEAT A3-B04 t=77.0s
+PHASE7 BEAT A3-B08 t=77.1s
+PHASE7 BEAT A3-B07 t=91.0s
+PHASE7B PURSUIT SUCCESS sim=135.54s player=(-3.10, 21.67, 1.99) sprint=False crouch=False crane=(0.76, 7.21, 3.65) ai=Patrol remaining=Infinity separation=15.06
+NATIVE QA REPLAY END segment=1 wall=136.3s
+NATIVE QA SCENE state=activated act=MainMenu realtime=141.124
+NATIVE QA REPLAY BEGIN segment=2 checkpoint=A5-B01 wall=136.4s
+NATIVE QA SCENE state=activated act=Act5 realtime=141.521
+NATIVE QA NAV scene=Act5 actor=Stalker enabled=True onMesh=True
+NATIVE QA DROWNED authored=14 active=14
+PHASE7B CAUGHT sim=59.95s player=(-0.71, 26.58, -2.58) sprint=False crouch=False crane=(-7.00, 0.13, 7.00) ai=Idle remaining=0.00
+InvalidOperationException: Act5 reaches its authored survival objective
+PHASE7 CONTINUOUS SUMMARY 199.3s, sim=59.95s, acts=Act5, deaths=1, retries=0, beats=

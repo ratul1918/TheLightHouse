@@ -1,0 +1,3 @@
+start_scene,end_scene,first_visible_s,last_visible_s,frames,visible_intervals_ms,worst_visible_ms
+MainMenu,Act3,2.835,3.627,34,814.961,169.148
+MainMenu,Act5,139.146,139.928,46,800.981,40.451

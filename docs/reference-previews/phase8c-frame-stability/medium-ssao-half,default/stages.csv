@@ -1,0 +1,5 @@
+preset,scene,load_ms,width,height,scale,lights,punctual_shadow_lights,animators,drowned_active,used_bytes,reserved_bytes
+Mac,Act3-ssao-half,162.95,1280,720,0.900,55,7,11,8,390703611,586973184
+Mac,Act5-ssao-half,1777.50,1280,720,0.900,56,7,18,14,398830028,588021760
+Mac,Act3,235.10,1280,720,0.900,55,7,11,8,393169299,588021760
+Mac,Act5,417.72,1280,720,0.900,56,7,18,14,395422156,588021760

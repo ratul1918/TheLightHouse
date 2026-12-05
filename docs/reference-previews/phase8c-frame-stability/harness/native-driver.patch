@@ -1,0 +1,143 @@
+--- NativeCampaignQa.cs
++++ NativeCampaignQa.cs
+@@ -47,16 +47,9 @@
+         }
+         static void HidingEntered(HidingEnteredEvent e) => Debug.Log($"PHASE7B HIDE id={e.Spot.Id} {Frame()}");
+         static void KnockingFinished() => Debug.Log($"PHASE7B KNOCK FINISHED {Frame()}");
+-        static void LogHidingRoutes()
+-        {
+-            foreach (var spot in Object.FindObjectsByType<HidingSpot>())
+-            {
+-                var choices = Stances(spot);
+-                var route = choices.FirstOrDefault();
+-                Debug.Log($"PHASE7B SPOT id={spot.Id} pose={spot.Pose.position:F2} direct={Vector3.Distance(spot.Pose.position,Player.transform.position):F2} ray={TryFocus(spot, out _)} length={(route.path == null ? -1 : route.cost):F2} stance={(route.path == null ? "none" : route.path.corners.Last().ToString("F2"))}");
+-            }
+-        }
+-        static FirstPersonController Player => Object.FindAnyObjectByType<FirstPersonController>();
++        static FirstPersonController currentPlayer;
++        static FirstPersonController Player => currentPlayer ? currentPlayer :
++            currentPlayer = Object.FindAnyObjectByType<FirstPersonController>();
+         static Camera View => Player.GetComponentInChildren<Camera>();
+         static Interactor Interactor => Player.GetComponent<Interactor>();
+ 
+@@ -165,6 +158,7 @@
+                     await ActTwo();
+                     return;
+                 }
++                Debug.Log($"NATIVE QA PROFILE path={Application.persistentDataPath} saveSystem={save != null} hasSave={save && save.HasSave}");
+                 Require(save != null && !save.HasSave, "fresh offline profile");
+                 var button = Object.FindObjectsByType<Button>().First(b => (b.name == "NEW GAME" || b.GetComponentInChildren<Text>()?.text == "NEW GAME"));
+                 await Click(button);
+@@ -268,7 +262,6 @@
+             await Until(() => Beats.Contains("A2-B03") || save.Data.flags.Contains("A2-B03"), "final footprint activates Crane");
+             Capture("continuous-act2-tracks");
+             Debug.Log($"PHASE7B TRACKS {Frame()}");
+-            LogHidingRoutes();
+             var pack = Player.GetComponent<Inventory>();
+             var cabinet = Object.FindAnyObjectByType<FuelStorageLock>();
+             if (!pack.Contains("FuelCan"))
+@@ -293,7 +286,6 @@
+                 .First();
+             await Walk(stage.path);
+             Debug.Log($"PHASE7B LOCKER ESCAPE READY {Frame()} ray={TryFocus(locker, out _)}");
+-            LogHidingRoutes();
+             var crane = Object.FindAnyObjectByType<StalkerAI>();
+             var deadline = Time.realtimeSinceStartup + 22f;
+             while (!Beats.Contains("A2-B04") && Time.realtimeSinceStartup < deadline)
+@@ -307,6 +299,14 @@
+             Debug.Log($"PHASE7B HIDING ROUTE id={locker.Id} {Frame()} ray={TryFocus(locker, out _)}");
+             await Interact(locker);
+             await Until(() => locker.Occupied, "player enters a normal hiding spot");
++            if (!string.IsNullOrEmpty(Environment.GetEnvironmentVariable("LIGHTHOUSE_8C_PROFILE")))
++            {
++                var bar = Object.FindAnyObjectByType<HideBreathBar>();
++                var label = bar.transform.Find("Hiding breath/Breath instructions").GetComponent<Text>();
++                Require(label.isActiveAndEnabled && label.text.Contains("Hold R: breath") &&
++                    label.text.Contains("E: exit") && !label.raycastTarget, "visible breath and exit prompt");
++                Debug.Log("PHASE8C BREATH HUD visible=" + label.text + " font=" + label.font.name);
++            }
+             Capture("act2-generator-locker");
+             if (!Beats.Contains("A2-B05") && !Object.FindObjectsByType<DrownedFigure>().Any(item => item.HasBeenSeen))
+             {
+@@ -459,6 +459,8 @@
+             int segment = 0;
+             do
+             {
++                Keys();
++                Beats.Clear();
+                 bool pursuit = segment % 2 == 0;
+                 string checkpoint = pursuit ? "A3-B02" : "A5-B01";
+                 string save = System.IO.Path.Combine(Application.persistentDataPath, "thelighthouse-save.json");
+@@ -586,6 +588,13 @@
+                         await Aim(point);
+                     }
+                 }
++                if (working && Time.time - heldAt > 1f && lamp.Charge < .65f && dynamo.Speed < .01f)
++                {
++                    Keys();
++                    working = false;
++                    await Awaitable.WaitForSecondsAsync(.15f);
++                    Debug.Log($"NATIVE QA CRANK REACQUIRE {act} focus={Interactor.IsFocusedOn(dynamo)} charge={lamp.Charge:F3}");
++                }
+                 float stamina = Player.Stamina.Normalized;
+                 if (!working && (stamina > .66f || lamp.Charge < .62f) && (!finale || lamp.Charge < .88f))
+                 {
+@@ -597,6 +606,21 @@
+                             Require(TryFocus(dynamo, out point), "finale approach recovers the actual dynamo interaction");
+                         }
+                         await Aim(point);
++                        await Awaitable.NextFrameAsync();
++                        if (!Interactor.IsFocusedOn(dynamo))
++                        {
++                            var grip = dynamo.RightGrip;
++                            if (grip) await Aim(grip.position);
++                            await Awaitable.NextFrameAsync();
++                            if (!Interactor.IsFocusedOn(dynamo))
++                            {
++                                var candidates = Stances(dynamo);
++                                var alternate = candidates.First(choice =>
++                                    Vector3.Distance(choice.path.corners.Last(), Player.transform.position) > .35f);
++                                await Walk(alternate.path);
++                                continue;
++                            }
++                        }
+                     }
+                     Keys(Key.E);
+                     working = true;
+@@ -732,8 +756,12 @@
+             if (!Committed("A5-B04"))
+             {
+                 var courtyard = Object.FindObjectsByType<RoomTrigger>().Single(room => room.RoomId == "courtyard");
+-                await WalkTo(courtyard.GetComponent<Collider>().bounds.center - Vector3.up);
+-                await Until(() => Committed("A5-B01"), "walking into the courtyard owns the flood beat");
++                if (!Committed("A5-B01"))
++                {
++                    await WalkTo(courtyard.GetComponent<Collider>().bounds.center - Vector3.up);
++                    await Until(() => Committed("A5-B01"), "walking into the courtyard owns the flood beat");
++                }
++                Debug.Log($"NATIVE QA FLOOD checkpoint={Committed("A5-B01")} activeDrowned={Object.FindObjectsByType<DrownedFigure>().Length}");
+                 var dynamo = Object.FindAnyObjectByType<CrankStation>();
+                 var lamp = Object.FindAnyObjectByType<LampController>();
+                 await DriveCrank("Act5", lamp, dynamo, () => Committed("A5-B04"), 185f);
+@@ -1131,7 +1159,7 @@
+             double prior = started;
+             double next = started;
+             long used = 0, reserved = 0;
+-            bool loading = false;
++            Transform overlay = null;
+             while (running())
+             {
+                 FrameTimingManager.CaptureFrameTimings();
+@@ -1145,8 +1173,11 @@
+                     next = now + 1;
+                     used = UnityEngine.Profiling.Profiler.GetTotalAllocatedMemoryLong();
+                     reserved = UnityEngine.Profiling.Profiler.GetTotalReservedMemoryLong();
+-                    loading = GameObject.Find("Loading overlay");
++
+                 }
++                if (!overlay && LoadingScreenUI.Instance)
++                    overlay = LoadingScreenUI.Instance.transform.Find("Loading overlay");
++                bool loading = overlay && overlay.gameObject.activeInHierarchy;
+                 var sample = FrameTimingManager.GetLatestTimings(1, timing) == 1 ? timing[0] : default;
+                 buffer.AppendLine(FormattableString.Invariant($"{SceneManager.GetActiveScene().name},{now-started:F3},{(now-prior)*1000:F3},{sample.cpuMainThreadFrameTime:F3},{sample.gpuFrameTime:F3},{Application.isFocused},{loading},{used},{reserved},{GC.CollectionCount(0)}"));
+                 prior = now;

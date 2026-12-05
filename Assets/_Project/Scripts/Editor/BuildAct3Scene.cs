@@ -27,6 +27,8 @@ namespace TheLightHouse.Editor
    var spawner=Object.FindAnyObjectByType<StalkerSpawner>();if(spawner)Object.DestroyImmediate(spawner);
    GameObject stalker=null;foreach(var root in scene.GetRootGameObjects())if(root.name=="Stalker")stalker=root;
    stalker.SetActive(true);var ai=stalker.GetComponent<StalkerAI>();Set(ai,"stormSettings",settings);var stairAudio=stalker.AddComponent<AudioSource>();stairAudio.spatialBlend=1;stairAudio.playOnAwake=false;
+   stalker.GetComponent<UnityEngine.AI.NavMeshAgent>().enabled = false;
+   Set(ai, "bindNavigationOnAwake", true);
    var actorModifier=stalker.AddComponent<Unity.AI.Navigation.NavMeshModifier>();actorModifier.ignoreFromBuild=true;
    var lamp=Object.FindAnyObjectByType<LampController>();Set(lamp,"stormSettings",settings);
    var beam=Cube("Rotating lamp beam placeholder",new(0,5.2f,6),new(.12f,.12f,2));Object.DestroyImmediate(beam.GetComponent<Collider>());Set(lamp,"beam",beam.transform);

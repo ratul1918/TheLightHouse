@@ -1,0 +1,103 @@
+--- a/Core/SaveSystem.cs
++++ b/Core/SaveSystem.cs
+@@ -460,7 +460,8 @@
+ 
+         bool WriteLocalSave()
+         {
+-            string json = JsonUtility.ToJson(data, true);
++            string json;
++            using (PhaseEightCOperation.Measure(0)) json = JsonUtility.ToJson(data, true);
+             string primaryPath = Path.Combine(Application.persistentDataPath, GetSlotFileName(currentSlot));
+             string tmpPath = primaryPath + ".tmp";
+             string bakPath = primaryPath + ".bak";
+@@ -510,7 +511,10 @@
+             SendCloudSave();
+         }
+ 
+-        CloudSavePayload SnapshotForCloud() => new()
++        CloudSavePayload SnapshotForCloud()
++        {
++            using var measure = PhaseEightCOperation.Measure(1);
++            return new CloudSavePayload()
+         {
+             act = data.act,
+             checkpoint = data.checkpointId,
+@@ -523,6 +527,8 @@
+             optionsJson = JsonUtility.ToJson(data.options),
+             version = cloud && data.cloudAccount == cloud.Username ? data.cloudRevision : 0
+         };
++
++        }
+ 
+         void PushCloud()
+         {
+--- a/Network/TelemetryReporter.cs
++++ b/Network/TelemetryReporter.cs
+@@ -100,27 +100,27 @@
+             if (value.IsHidden)
+             {
+                 hiddenStartedAt = Time.unscaledTime;
+-                Report("PLAYER_HID", JsonUtility.ToJson(new HiddenPayload { hiding = true, durationSeconds = 0f }));
++                Report("PLAYER_HID", PhaseEightCOperation.TelemetryJson(new HiddenPayload { hiding = true, durationSeconds = 0f }));
+                 return;
+             }
+ 
+             float duration = hiddenStartedAt < 0f ? 0f : Mathf.Max(0f, Time.unscaledTime - hiddenStartedAt);
+             hiddenStartedAt = -1f;
+-            Report("PLAYER_HID", JsonUtility.ToJson(new HiddenPayload { hiding = false, durationSeconds = duration }));
++            Report("PLAYER_HID", PhaseEightCOperation.TelemetryJson(new HiddenPayload { hiding = false, durationSeconds = duration }));
+         }
+ 
+         void NoiseBatch(float loudness, float durationSeconds) =>
+-            Report("NOISE_BATCH", JsonUtility.ToJson(new NoisePayload { loudness = loudness, durationSeconds = durationSeconds }));
++            Report("NOISE_BATCH", PhaseEightCOperation.TelemetryJson(new NoisePayload { loudness = loudness, durationSeconds = durationSeconds }));
+ 
+         void Beat(StoryBeatTriggeredEvent value)
+         {
+             if (value.Id.Length > 1 && value.Id[0] == 'A') act = "Act" + value.Id[1];
+-            Report("BEAT_REACHED", JsonUtility.ToJson(new BeatPayload { id = value.Id }));
++            Report("BEAT_REACHED", PhaseEightCOperation.TelemetryJson(new BeatPayload { id = value.Id }));
+         }
+ 
+         void Checkpoint(CheckpointReachedEvent value)
+         {
+-            Report("CHECKPOINT", JsonUtility.ToJson(new CheckpointPayload { act = act, checkpoint = value.Id }));
++            Report("CHECKPOINT", PhaseEightCOperation.TelemetryJson(new CheckpointPayload { act = act, checkpoint = value.Id }));
+         }
+ 
+         void ConnectionChanged(ServerConnectionChangedEvent value)
+@@ -131,10 +131,10 @@
+         public void SendTestTelemetry()
+         {
+             Report("DEATH", "{}", true);
+-            Report("PLAYER_HID", JsonUtility.ToJson(new HiddenPayload { hiding = false, durationSeconds = 1f }), true);
+-            Report("NOISE_BATCH", JsonUtility.ToJson(new NoisePayload { loudness = 4.5f, durationSeconds = .5f }), true);
+-            Report("BEAT_REACHED", JsonUtility.ToJson(new BeatPayload { id = "A1-TEST" }), true);
+-            Report("CHECKPOINT", JsonUtility.ToJson(new CheckpointPayload { act = "Act1", checkpoint = "TelemetryTest" }), true);
++            Report("PLAYER_HID", PhaseEightCOperation.TelemetryJson(new HiddenPayload { hiding = false, durationSeconds = 1f }), true);
++            Report("NOISE_BATCH", PhaseEightCOperation.TelemetryJson(new NoisePayload { loudness = 4.5f, durationSeconds = .5f }), true);
++            Report("BEAT_REACHED", PhaseEightCOperation.TelemetryJson(new BeatPayload { id = "A1-TEST" }), true);
++            Report("CHECKPOINT", PhaseEightCOperation.TelemetryJson(new CheckpointPayload { act = "Act1", checkpoint = "TelemetryTest" }), true);
+         }
+ 
+         void Report(string type, string payload, bool force = false)
+--- a/Network/NetworkClient.cs
++++ b/Network/NetworkClient.cs
+@@ -173,6 +173,7 @@
+                 stream.SetLength(0);
+                 dispatcher.Enqueue(() =>
+                 {
++                    using var dispatch = PhaseEightCOperation.Measure(2);
+                     if (token == connectionToken) HandleMessage(message);
+                 });
+             }
+@@ -191,7 +192,8 @@
+         {
+             try
+             {
+-                var envelope = JsonUtility.FromJson<SocketEnvelope>(json);
++                SocketEnvelope envelope;
++                using (PhaseEightCOperation.Measure(3)) envelope = JsonUtility.FromJson<SocketEnvelope>(json);
+                 if (envelope == null || envelope.seq <= receivedSequence || string.IsNullOrEmpty(envelope.type)) return;
+                 receivedSequence = envelope.seq;
+                 string payload = envelope.payload == null ? "{}" : JsonUtility.ToJson(envelope.payload);

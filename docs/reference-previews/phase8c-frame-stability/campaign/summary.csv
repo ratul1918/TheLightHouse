@@ -1,0 +1,7 @@
+segment,scope,frames,sample_seconds,fps,median_ms,p95_ms,p99_ms,one_percent_low_fps,main_mean_ms,gpu_mean_ms,worst_ms,over_33_3_ms,over_50_ms,over_100_ms,peak_allocated_mib,peak_reserved_mib,unfocused_frames
+MainMenu,inclusive,121,2.648,45.7,16.666,16.82,16.897,2.98,21.773,2.652,654.102,1,1,1,236.6,545.78,0
+session,inclusive,121,2.648,45.7,16.666,16.82,16.897,2.98,21.773,2.652,654.102,1,1,1,236.6,545.78,0
+MainMenu,loading_or_entry,1,0.654,1.53,654.102,654.102,654.102,1.53,,,654.102,1,1,1,231.48,543.78,0
+session,early,15,0.881,17.03,16.663,654.102,654.102,1.53,71.604,1.609,654.102,1,1,1,231.48,543.78,0
+session,middle,53,0.884,59.98,16.677,16.846,16.86,59.31,16.227,2.832,16.86,0,0,0,236.6,545.78,0
+session,late,53,0.883,60.0,16.663,16.82,16.897,59.18,16.036,2.709,16.897,0,0,0,236.6,545.78,0
