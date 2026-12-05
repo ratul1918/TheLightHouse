@@ -1,0 +1,101 @@
+SHOWCASE PASS Main Menu and studio ready
+SHOWCASE RECORD CHAPTER 00-main-menu 5.585
+SHOWCASE PASS button MINI-GAME SHOWCASE
+SHOWCASE PASS showcase selection
+SHOWCASE RECORD CHAPTER 01-selection 6.018
+SHOWCASE PASS button Demonstrate Fuse Circuit Repair
+SHOWCASE PASS open fuse
+SHOWCASE RECORD CHAPTER 02-fuse 6.786
+SHOWCASE PASS button Switch A
+SHOWCASE PASS fuse invalid switch shows owner feedback
+SHOWCASE RECORD CHAPTER 03-fuse-rejected 7.219
+SHOWCASE PASS button How it works
+SHOWCASE PASS optional technical explanation
+SHOWCASE RECORD CHAPTER 04-technical 7.652
+SHOWCASE PASS button How it works
+SHOWCASE PASS button Slot C
+SHOWCASE PASS button Collect the spare
+SHOWCASE PASS button Slot C
+SHOWCASE PASS button Switch A
+SHOWCASE PASS button Switch B
+SHOWCASE PASS button Switch C
+SHOWCASE PASS complete fuse
+SHOWCASE PASS FusePanel validates three switches and inserted spare
+SHOWCASE PASS owner consumed the spare
+SHOWCASE RECORD CHAPTER 05-result 9.220
+SHOWCASE PASS button Restart demonstration
+SHOWCASE PASS open fuse restart
+SHOWCASE PASS restart resets fuse circuit
+SHOWCASE RECORD CHAPTER 06-restart 9.886
+SHOWCASE PASS button Next mini-game
+SHOWCASE PASS open fuel
+SHOWCASE PASS hold Hold device control
+SHOWCASE PASS actual partial transfer into tank
+SHOWCASE PASS partial transfer preserves can
+SHOWCASE RECORD CHAPTER 07-fuel-partial 11.935
+SHOWCASE PASS hold Hold device control
+SHOWCASE PASS complete fuel
+SHOWCASE PASS owner filled the tank
+SHOWCASE PASS button Next mini-game
+SHOWCASE PASS open padlock
+SHOWCASE PASS button Test shackle
+SHOWCASE PASS wrong combination feedback
+SHOWCASE PASS button Read service tag
+SHOWCASE PASS authored combination clue
+SHOWCASE RECORD CHAPTER 08-padlock 16.502
+SHOWCASE PASS button Test shackle
+SHOWCASE PASS complete padlock
+SHOWCASE PASS authored shackle opens
+SHOWCASE PASS button Next mini-game
+SHOWCASE PASS open generator
+SHOWCASE RECORD CHAPTER 09-generator 20.652
+SHOWCASE PASS button Operate starter
+SHOWCASE PASS complete generator
+SHOWCASE PASS restart reports canonical failure
+SHOWCASE PASS button Next mini-game
+SHOWCASE PASS open dynamo
+SHOWCASE PASS hold Hold device control
+SHOWCASE PASS real crank spends stamina
+SHOWCASE RECORD CHAPTER 10-dynamo 22.719
+SHOWCASE PASS hold Hold device control
+SHOWCASE PASS complete dynamo
+SHOWCASE PASS button Next mini-game
+SHOWCASE PASS open radio
+SHOWCASE RECORD CHAPTER 11-radio 28.518
+SHOWCASE PASS button Tune right
+SHOWCASE PASS button Tune right
+SHOWCASE PASS button Tune right
+SHOWCASE PASS button Tune right
+SHOWCASE PASS button Tune right
+SHOWCASE PASS button Tune right
+SHOWCASE PASS button Tune right
+SHOWCASE PASS button Tune right
+SHOWCASE PASS complete radio
+SHOWCASE PASS dial reaches canonical target
+SHOWCASE PASS button Next mini-game
+SHOWCASE PASS open tape
+SHOWCASE PASS opening tape does not commit
+SHOWCASE PASS button Stop
+SHOWCASE PASS invalid tape stop feedback
+SHOWCASE PASS button Play
+SHOWCASE PASS authored tape transport plays
+SHOWCASE RECORD CHAPTER 12-tape 33.333
+SHOWCASE PASS button Stop
+SHOWCASE PASS complete tape
+SHOWCASE PASS owner stops and discovers tape
+SHOWCASE PASS button Next mini-game
+SHOWCASE PASS open key
+SHOWCASE PASS key demo begins locked
+SHOWCASE RECORD CHAPTER 13-key 34.279
+SHOWCASE PASS complete key keyboard
+SHOWCASE PASS production door owns the unlock
+SHOWCASE PASS button Previous mini-game
+SHOWCASE PASS open previous device
+SHOWCASE PASS Previous creates fresh tape state
+SHOWCASE PASS button Return to Main Menu
+SHOWCASE PASS return to cinematic menu
+SHOWCASE PASS in-memory campaign save unchanged
+SHOWCASE PASS local campaign save bytes unchanged
+SHOWCASE PASS no campaign story or checkpoint events
+SHOWCASE PASS active scene retained
+SHOWCASE ACCEPTED eight playable devices; reset, explanation, navigation and save isolation

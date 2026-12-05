@@ -38,6 +38,10 @@ namespace TheLightHouse
             if (auxiliary) auxiliary.gameObject.SetActive(fuse != 1 || auxiliaryTravel < .999f);
         }
 
+        internal bool IsOpen => open;
+        internal bool HasSpare => inventory && inventory.Contains(SpareId);
+        internal int Cartridge => fuse;
+        internal bool SwitchOn(int index) => (switches & (1 << index)) != 0;
         public bool Ready => fuse == 2 && switches == 7;
         internal int NextRepairControl
         {
@@ -109,7 +113,7 @@ namespace TheLightHouse
                 fuse = Mathf.Clamp(state >> 3, 0, 2);
                 switches = fuse == 2 ? state & 7 : 0;
             }
-            else if (save && save.HasCommittedStoryFlag("A1-B06"))
+            else if (!DeviceShowcase.Active && save && save.HasCommittedStoryFlag("A1-B06"))
             {
                 fuse = 2;
                 switches = 7;

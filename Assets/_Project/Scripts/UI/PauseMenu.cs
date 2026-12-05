@@ -51,7 +51,7 @@ namespace TheLightHouse
         {
             if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
             {
-                if (IslandChart.ConsumeCancel()) return;
+                if (DevicePopup.CancelActive() || IslandChart.ConsumeCancel()) return;
                 if (!paused && (FindAnyObjectByType<LogbookReaderUI>() is { IsOpen: true } ||
                     FindAnyObjectByType<FamilyPhoto>() is { OwnsCancelInput: true } ||
                     FindAnyObjectByType<Boatman>() is { IsPresenting: true } ||

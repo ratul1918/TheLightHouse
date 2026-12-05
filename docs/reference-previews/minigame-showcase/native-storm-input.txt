@@ -1,0 +1,19 @@
+NATIVE QA START Metal=Metal 1280x720 quality=Low cap=60
+PHASE7 INPUT PASS studio completes naturally
+PHASE7 INPUT PASS normal Continue restores the real Act 3 checkpoint
+PHASE7 INPUT PASS Act 3 hands off normal input
+PHASE7 INPUT PASS the authored storm stops the generator
+PHASE7 INPUT PASS normal Interact opens Dynamo
+PHASE7 BEAT A3-B03 t=3.0s
+PHASE7 INPUT PASS normal Cancel releases the crank panel
+PHASE7 INPUT PASS dynamo input advances the storm
+PHASE7 BEAT A3-B06 t=15.8s
+PHASE7 BEAT A3-B04 t=18.8s
+PHASE7 INPUT PASS an advancing Drowned commits the real darkness cue
+PHASE7 INPUT PASS normal Interact opens Dynamo
+PHASE7 BEAT A3-B07 t=27.6s
+PHASE7 INPUT PASS normal Cancel releases the crank panel
+PHASE7 INPUT PASS Daniel hides on the lantern level
+PHASE7 BEAT A3-B09 t=93.2s
+PHASE7 INPUT PASS the healthy-beacon objective advances to Act 4
+PHASE7 INPUT PASS Act 4 hands off normal input

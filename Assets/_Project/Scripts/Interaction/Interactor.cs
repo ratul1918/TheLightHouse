@@ -43,6 +43,14 @@ namespace TheLightHouse
         private DanielViewmodel viewmodel;
         private CampaignAxeEquipment crankEquipment;
 
+#if UNITY_EDITOR
+        public static bool PhysicalValidationMode
+        {
+            get => DevicePopup.PhysicalFixture;
+            set => DevicePopup.PhysicalFixture = value;
+        }
+#endif
+
         internal (Transform surface, Vector3 point) Contact => (contactSurface, localContact);
         internal float ReachDuration => reachSeconds;
         internal bool OwnsAxePickupHands => pendingReach is Pickup { IsFireAxe: true } || Time.time < handsFreeAt;
@@ -117,6 +125,12 @@ namespace TheLightHouse
             }
             if (focusedInteractable == null || interactAction == null)
             {
+                return;
+            }
+            if (pressed && player && DevicePopup.TryOpen(this, player, focusedInteractable, interactAction))
+            {
+                interactionPrompt?.Hide();
+                shownPrompt = null;
                 return;
             }
             if (pressed && focusedInteractable is PhysicalControl { HasAction: false })

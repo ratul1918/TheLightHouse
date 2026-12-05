@@ -25,8 +25,31 @@ namespace TheLightHouse
         private bool skipActiveLine;
         private Coroutine autoHideCoroutine;
         private bool layingOut;
+        private bool deviceSpace;
+        private Vector2 normalAnchorMin, normalAnchorMax;
 
         public bool Busy => queue.Count > 0 || playing || autoHideCoroutine != null;
+
+        internal void Bind(Text caption, Image plate)
+        {
+            label = caption;
+            background = plate;
+        }
+
+        internal void SetDeviceSpace(bool showPanel)
+        {
+            if (!label || deviceSpace == showPanel) return;
+            var rect = label.rectTransform;
+            if (showPanel)
+            {
+                normalAnchorMin = rect.anchorMin;
+                normalAnchorMax = rect.anchorMax;
+            }
+            deviceSpace = showPanel;
+            rect.anchorMin = new Vector2(showPanel ? .235f : normalAnchorMin.x, normalAnchorMin.y);
+            rect.anchorMax = new Vector2(showPanel ? .235f : normalAnchorMax.x, normalAnchorMax.y);
+            if (label.enabled && !string.IsNullOrEmpty(label.text)) LayoutSubtitle();
+        }
 
         private void Awake()
         {
@@ -218,7 +241,8 @@ namespace TheLightHouse
             {
                 label.horizontalOverflow = HorizontalWrapMode.Wrap;
                 label.verticalOverflow = VerticalWrapMode.Overflow;
-                float maxWidth = Mathf.Max(1f, area.rect.width * subtitleWidthFraction - horizontalPadding);
+                float widthFraction = deviceSpace ? Mathf.Min(subtitleWidthFraction, .44f) : subtitleWidthFraction;
+                float maxWidth = Mathf.Max(1f, area.rect.width * widthFraction - horizontalPadding);
                 float width = Mathf.Clamp(label.preferredWidth, 1f, maxWidth);
                 labelRect.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, width);
                 float height = Mathf.Max(1f, label.preferredHeight);

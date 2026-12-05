@@ -17,6 +17,8 @@ namespace TheLightHouse
         [SerializeField] Transform grip;
 
         IPhysicalControls Target => owner && owner.isActiveAndEnabled ? owner as IPhysicalControls : null;
+        internal MonoBehaviour DeviceOwner => Target != null ? owner : null;
+        internal int Index => control;
         internal bool IsFuseControl => Target is FusePanel;
         internal bool HasAction => Target is { } target && target.CanOperate(control);
         internal string InterfaceName => Target switch

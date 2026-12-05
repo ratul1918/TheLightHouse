@@ -12,6 +12,18 @@ The LightHouse is a first-person maritime horror game by **Team_depressed**. You
 | **Hidden radio room** | **Flooded courtyard** |
 | ![An illuminated radio desk in the stone cellar](docs/level-previews/hidden-radio-room.png) | ![The flooded courtyard under storm light](docs/reference-previews/final-environment/after/17-flooded-courtyard.jpg) |
 
+## Mini-game showcase
+
+Choose **Mini-game Showcase** from the Main Menu to play eight short demonstrations using the same device controls as the campaign. Each demonstration starts with its own resources and leaves campaign saves untouched. Use **How it works** to see how the game validates each action, or **Restart** to try it again.
+
+| Device selection | Fuse circuit repair |
+| --- | --- |
+| ![The eight playable devices on the Mini-game Showcase selection screen](docs/reference-previews/minigame-showcase/showcase/01-selection.jpg) | ![The auxiliary fuse box with its cartridge slots, switches and repair progress](docs/reference-previews/minigame-showcase/showcase/02-fuse.jpg) |
+| **Emergency dynamo during the campaign** | **How it works** |
+| ![Crank controls, charge and stamina in the lantern room during a storm](docs/reference-previews/minigame-showcase/campaign/campaign-active-dynamo.jpg) | ![The showcase technical explanation for the fuse circuit](docs/reference-previews/minigame-showcase/showcase/04-technical.jpg) |
+
+[Watch the showcase playthrough](docs/reference-previews/minigame-showcase/showcase-native-playthrough.mp4) · [Watch the campaign fuse repair](docs/reference-previews/minigame-showcase/campaign-fuse-repair.mp4) · [Academic demo runbook](docs/demo/MINIGAME_ACADEMIC_DEMO_RUNBOOK.md)
+
 ## Mini-map and navigation
 
 Press **M** to open the full Harrow Rock chart. Use **← / →** to browse discovered floors and **M** or **Escape** to close it. **Settings → Gameplay** controls mini-map visibility, size, and opacity. **Settings → Controls** lets you rebind the map key.
@@ -44,7 +56,7 @@ The five-act campaign and local saves work offline. The **Account** menu connect
 
 During the storm and finale, the Drowned approach from the east, west, and south in staggered steps. Keep them in sight to stop their advance. Manual saves copy the latest committed checkpoint and are unavailable during Crane’s pursuit or the active finale threat. Restoring a checkpoint gives Daniel a brief window before attacks can land.
 
-In Act 1, use the fuse box beside the lamp. Its progress bar shows the next repair step. The lamp and dynamo show fuel and beacon charge as you use them. Watch for the dynamo’s **Tap now** cue or hold Interact for assisted cranking. Daniel grips the pocket torch during the draw, and the beam lights when the draw finishes.
+In Act 1, use **Interact** at the fuse box beside the lamp to open the repair panel. The lamp and dynamo panels show fuel and beacon charge as you work. Watch for the dynamo’s **Tap now** cue, or hold **Interact** for assisted cranking. **Escape** closes the device panel. Daniel grips the pocket torch during the draw, and the beam lights when the draw finishes.
 
 | Default input | Action |
 | --- | --- |
@@ -105,5 +117,6 @@ The service uses authenticated REST for three cloud save slots, run history, and
 - [Master handoff](LIGHTHOUSE_MASTER_HANDOFF.md) and [repository rules](AGENTS.md)
 - [Game overview](docs/game-overview.md) and [event contracts](docs/events.md)
 - [Final UI and cinematic report](LIGHTHOUSE_FINAL_UI_CINEMATIC_POLISH_REPORT.md)
+- [Interactive mini-game showcase report](LIGHTHOUSE_INTERACTIVE_MINIGAMES_SHOWCASE_REPORT.md)
 - [Backend and networking report](LIGHTHOUSE_BACKEND_NETWORKING_MULTITHREADING_REPORT.md)
 - [Credits and asset attribution](CREDITS.md)

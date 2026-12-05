@@ -1,0 +1,7 @@
+scene,phase,frames,mean_fps,p95_ms,p99_ms,mean_cpu_main_ms,mean_gpu_ms,managed_bytes_mean
+MainMenu,panel closed,27,22.52,30.301,772.432,43.123,1.746,
+Act3,panel closed,1388,33.12,67.029,74.421,28.477,4.154,
+Act3,panel open,1661,30.44,71.642,82.593,29.582,3.861,
+Act4,panel closed,28,24.63,77.33,79.103,36.719,3.124,
+All,five closing frames,10,42.25,43.503,43.503,17.195,3.646,
+All,five opening frames,10,55.19,26.572,26.572,18.021,2.844,

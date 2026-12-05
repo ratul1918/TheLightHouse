@@ -1,0 +1,3 @@
+MINIGAME THREAT PASS active popup preserves live crank noise and pursuit through 5.65 m. Staged CatchSequence closes it.
+MINIGAME LIVE PASS popup catch
+MINIGAME FIXTURE FINISHED 0 failure(s)

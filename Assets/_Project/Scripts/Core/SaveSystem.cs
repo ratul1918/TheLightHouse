@@ -418,6 +418,7 @@ namespace TheLightHouse
 
         internal string ReadPhysicalState(string id)
         {
+            if (DeviceShowcase.Active) return null;
             string prefix = id == "fuel-pour" ? "physical/fuel-pour/" : $"physical/{SceneManager.GetActiveScene().name}/{id}/";
             foreach (string flag in flags)
                 if (flag?.StartsWith(prefix, StringComparison.Ordinal) == true) return flag.Substring(prefix.Length);
@@ -426,6 +427,7 @@ namespace TheLightHouse
 
         internal void WritePhysicalState(string id, string value, string inventoryItem = null, LampController lamp = null)
         {
+            if (DeviceShowcase.Active) return;
             string act = SceneManager.GetActiveScene().name;
             string prefix = id == "fuel-pour" ? "physical/fuel-pour/" : $"physical/{act}/{id}/";
             flags.RemoveWhere(flag => flag?.StartsWith(prefix, StringComparison.Ordinal) == true);

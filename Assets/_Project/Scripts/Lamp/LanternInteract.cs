@@ -38,6 +38,11 @@ namespace TheLightHouse
         bool HasFuel => inventory && inventory.Contains(fuelItem);
         bool CanPour => lamp && !lamp.ChargeMode && HasFuel && lamp.CurrentFuel < lamp.FuelCapacity - .01f;
         bool CanServiceCircuit => lamp && !lamp.ChargeMode && !lamp.CircuitReady && !CanPour && !pouring;
+        internal bool CanTransferFuel => CanPour;
+        internal FusePanel RepairPanel => CanServiceCircuit ? lamp.IgnitionCircuit : null;
+        internal LampController ReceivingLamp => lamp;
+        internal bool Pouring => pouring;
+        internal float FuelRemaining => HasFuel ? (initialized ? remaining : fuelAmount) : 0f;
         internal bool ServicingCircuit => servicingCircuit;
         internal int RepairControl => (servicingCircuit || CanServiceCircuit) ? lamp.IgnitionCircuit.NextRepairControl : -1;
         public string Prompt => !lamp || lamp.ChargeMode ? "Inspect lamp" :
@@ -151,9 +156,14 @@ namespace TheLightHouse
             if (repairElapsed >= repairStepSeconds * .5f) panel.OpenForRepair();
             if (repairElapsed < repairStepSeconds) return;
             repairElapsed = 0f;
+            OperateRepairControl(panel.NextRepairControl);
+        }
+
+        internal void OperateRepairControl(int control)
+        {
             bool needsFuel = lamp.NeedsIgnitionFuel && !HasFuel;
-            panel.Operate(panel.NextRepairControl, needsFuel ? fuelObjective : "Restore the lighthouse lamp");
-            if (panel.Ready && needsFuel) GameEvents.RaiseStorySignal("find-fuel");
+            lamp.IgnitionCircuit.Operate(control, needsFuel ? fuelObjective : "Restore the lighthouse lamp");
+            if (lamp.IgnitionCircuit.Ready && needsFuel) GameEvents.RaiseStorySignal("find-fuel");
         }
 
         void IgniteOrReport()
@@ -249,17 +259,22 @@ namespace TheLightHouse
             stowTime = 0;
             if (!heldCanPrefab) return;
             hands = FindAnyObjectByType<DanielViewmodel>();
-            if (!hands || !hands.IsReady) return;
-            can = Instantiate(heldCanPrefab).GetComponent<GameplayPropVisual>();
+            bool staged = DeviceShowcase.Active && serviceAnchor;
+            if ((!hands || !hands.IsReady) && !staged) return;
+            can = (staged ? Instantiate(heldCanPrefab, serviceAnchor) : Instantiate(heldCanPrefab))
+                .GetComponent<GameplayPropVisual>();
             if (!can) return;
             grip = can.Anchor("CarryGrip");
             support = can.Anchor("CarrySupportGrip");
             spout = can.Anchor("PourAnchor");
             capGrip = can.Anchor("FuelCap");
-            hands.AttachProp(can.transform, grip, false, upright);
-            var player = hands.GetComponentInParent<FirstPersonController>();
-            health = player ? player.GetComponent<PlayerHealthState>() : null;
-            hands.BeginEquipmentPose(support);
+            if (hands)
+            {
+                hands.AttachProp(can.transform, grip, false, upright);
+                var player = hands.GetComponentInParent<FirstPersonController>();
+                health = player ? player.GetComponent<PlayerHealthState>() : null;
+                hands.BeginEquipmentPose(support);
+            }
             if (!streamMaterial)
             {
                 var shader = Shader.Find("Universal Render Pipeline/Unlit");
@@ -286,12 +301,23 @@ namespace TheLightHouse
 
         void PoseCan()
         {
-            if (!can || !grip || !hands) return;
+            if (!can || !grip) return;
             float phase = Mathf.Clamp01(elapsed / prepareSeconds);
             float cap = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(.12f, .60f, phase));
             float tilt = Mathf.SmoothStep(0f, 1f,
                 Mathf.InverseLerp(.50f, 1f, phase));
             can.SetCap(cap);
+            if (!hands)
+            {
+                if (serviceAnchor && spout)
+                {
+                    can.transform.localRotation = Quaternion.Slerp(upright, tilted, tilt);
+                    Vector3 ready = serviceAnchor.TransformPoint(new Vector3(-.37f, .10f, .21f));
+                    Vector3 inlet = serviceAnchor.position + Vector3.up * .12f;
+                    can.transform.position += Vector3.Lerp(ready,inlet,tilt) - spout.position;
+                }
+                return;
+            }
             DanielViewmodel.AlignProp(can.transform, grip, Quaternion.Slerp(upright, tilted, tilt));
             float capContact = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0f, .20f, phase)) *
                 (1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(.56f, .85f, phase)));

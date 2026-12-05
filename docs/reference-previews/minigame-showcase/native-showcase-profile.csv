@@ -1,0 +1,5 @@
+scene,phase,frames,mean_fps,p95_ms,p99_ms,mean_cpu_main_ms,mean_gpu_ms,managed_bytes_mean
+Showcase,panel closed,52,27.44,65.476,855.594,18.942,2.122,51418.79
+Showcase,panel open,1556,51.68,34.948,71.196,1.458,1.945,7041.73
+All,five closing frames,4,16.14,101.617,101.617,1.761,1.63,32073
+All,five opening frames,5,42.85,48.85,48.85,8.343,2.571,154883.6

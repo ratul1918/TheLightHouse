@@ -330,8 +330,8 @@ namespace TheLightHouse
         public static void RaiseTorchEquippedChanged(bool equipped) => TorchEquippedChanged?.Invoke(equipped);
         public static void RaiseGameStateChanged(GameStateChangedEvent e) => GameStateChanged?.Invoke(e);
         public static void RaiseLampNotLitInTime() => LampNotLitInTime?.Invoke();
-        public static void RaiseStorySignal(string id) => StorySignal?.Invoke(id);
-        public static void RaiseObjectiveChanged(string text) => ObjectiveChanged?.Invoke(text);
+        public static void RaiseStorySignal(string id) { if (!DeviceShowcase.Active) StorySignal?.Invoke(id); }
+        public static void RaiseObjectiveChanged(string text) { if (!DeviceShowcase.Active) ObjectiveChanged?.Invoke(text); }
         public static void RequestDialogue(DialogueLine line) => DialogueRequested?.Invoke(line);
         public static void RaiseVoiceLineStarted(TheLightHouse.Voice.VoiceLine line) => VoiceLineStarted?.Invoke(line);
         public static void RaiseVoiceLineEnded(TheLightHouse.Voice.VoiceLine line) => VoiceLineEnded?.Invoke(line);
@@ -377,12 +377,12 @@ namespace TheLightHouse
 
         public static void RaiseNoiseEmitted(NoiseEmittedEvent eventData)
         {
-            NoiseEmitted?.Invoke(eventData);
+            if (!DeviceShowcase.Active) NoiseEmitted?.Invoke(eventData);
         }
 
         public static void RaiseLampStateChanged(LampStateChangedEvent eventData)
         {
-            LampStateChanged?.Invoke(eventData);
+            if (!DeviceShowcase.Active) LampStateChanged?.Invoke(eventData);
         }
 
         public static void RaiseFuelChanged(FuelChangedEvent eventData)

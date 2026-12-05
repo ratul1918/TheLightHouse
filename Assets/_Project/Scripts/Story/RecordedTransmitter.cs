@@ -19,10 +19,16 @@ namespace TheLightHouse
         private bool playing = true;
         private MaterialPropertyBlock indicator;
         public bool HasDiscovered => revealed;
+        internal bool IsPowered => powered;
+        internal float PlaybackFraction => IsPlaying && loopingGreeting && DeviceAccessible
+            ? Mathf.Clamp01((Time.time - nextRepeat + repeatInterval) / loopingGreeting.length) : 0f;
+        bool DeviceAccessible => Accessible && nextRepeat > 0f;
+        internal void StopDemoPlayback() { playing = false; UpdatePlayback(); }
         public bool IsPlaying => powered && playing;
         bool Accessible => !access || access.IsRevealed;
         private float nextRepeat;
         private DialogueLine greeting;
+        [SerializeField] private Transform demoListener;
         private Transform player;
 
         public Voice.VoiceLine MartaVoiceLine => martaVoiceLine;
@@ -150,7 +156,7 @@ namespace TheLightHouse
         private void Start()
         {
             var controller = FindAnyObjectByType<FirstPersonController>();
-            if (controller) player = controller.transform;
+            player = controller ? controller.transform : demoListener;
             UpdatePlayback();
         }
 

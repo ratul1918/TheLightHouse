@@ -17,6 +17,8 @@ namespace TheLightHouse
         Vector3 closedShackle;
         Quaternion closedLid;
 
+        internal int Digit(int wheel) => digits[wheel];
+        internal bool Denied => !unlocked && Time.time < deniedUntil;
         public bool Unlocked => unlocked;
         public bool CanOperate(int control) => !unlocked && control is >= 0 and <= 4;
 

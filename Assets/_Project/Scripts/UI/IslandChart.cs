@@ -113,6 +113,7 @@ namespace TheLightHouse
             }
             var options=Options;
             float opacity=available && (expanded||options.chartEnabled) ? (expanded?1:Mathf.Clamp(options.chartOpacity,.35f,1)):0;
+            if (DevicePopup.IsOpen) opacity = 0f;
             visibility.alpha=options.motionSicknessReduction||options.reducedCameraShake?opacity:
                 Mathf.MoveTowards(visibility.alpha,opacity,Time.unscaledDeltaTime*6);
             if(!available)return;

@@ -27,6 +27,11 @@ namespace TheLightHouse
         public string Prompt=>active?"Stop tuning":"Tune Marta's radio";
         public bool RequiresHold=>false;
         public float Frequency => frequency;
+        internal float Strength { get; private set; }
+        internal bool SignalLocated => reported;
+        internal bool PopupTuning { get; set; }
+        internal void StopPanelTuning() { PopupTuning = false; EndTuning(); }
+        internal void MoveDial(float direction) => Tune(0f, direction * (settings ? settings.tuningWheelStep : 0f));
         public bool IsTuning => active;
         [SerializeField] Transform tuningGrip;
         [SerializeField] float tuningReach = 3.3f;
@@ -64,19 +69,25 @@ namespace TheLightHouse
                 EndTuning();
                 return;
             }
-            if (Time.timeScale <= 0f || (playerController && playerController.InteractionBlocked)) return;
+            if (Time.timeScale <= 0f || (playerController && playerController.InteractionBlocked && !PopupTuning)) return;
             float axis=(tuneRight?.ReadValue<float>()??0f)-(tuneLeft?.ReadValue<float>()??0f);
             float wheel=scroll?.ReadValue<Vector2>().y??0f;
-            if ((Mathf.Abs(axis) > .01f || Mathf.Abs(wheel) > .01f) && Time.time >= nextDial)
+            float wheelDelta = Mathf.Abs(wheel) > .01f ? Mathf.Sign(wheel) * settings.tuningWheelStep : 0f;
+            Tune(axis, wheelDelta);
+        }
+
+        void Tune(float axis, float wheel)
+        {
+            if (!active || !settings || !player || !transmitter || Time.timeScale <= 0f) return;
+            if ((Mathf.Abs(axis) > .01f || Mathf.Abs(wheel) > .001f) && Time.time >= nextDial)
             {
                 nextDial = Time.time + dialInterval;
                 GameEvents.RaiseAudioCue(new("device.dial", transform.position, .26f));
             }
-            float wheelDelta = Mathf.Abs(wheel) > .01f ? Mathf.Sign(wheel) * settings.tuningWheelStep : 0f;
-            frequency = Mathf.Clamp01(frequency + axis * settings.tuningSpeed * Time.deltaTime + wheelDelta);
+            frequency = Mathf.Clamp01(frequency + axis * settings.tuningSpeed * Time.deltaTime + wheel);
             float tuning=Mathf.Clamp01(1f-Mathf.Abs(frequency-targetFrequency)/Mathf.Max(.001f,settings.tuningTolerance));
             float proximity=1f-Mathf.Clamp01(Vector3.Distance(player.position,transmitter.position)/settings.signalRange);
-            float strength=tuning*proximity;
+            float strength = Strength = tuning * proximity;
             if(needle)needle.value=strength;
             float pitch = Mathf.Lerp(minimumPitch, maximumPitch, strength);
             if (SpatialAudio.Instance && SpatialAudio.Instance.HasClip("device.static"))

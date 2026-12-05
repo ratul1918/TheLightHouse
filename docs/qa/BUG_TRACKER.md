@@ -131,3 +131,14 @@ The native navigation driver initially missed the keyway from the stair edge. Ap
 | Cellar storage | The first sack placement was hidden behind the existing cabinet. The final placement rests on the visible coal-bin lid and leaves the interaction and pose intact. [Unity still](../reference-previews/living-environment-props/after/06-storage.jpg) |
 | A1-B04, steam | The runtime emitter created opaque white squares using its fallback material. The authored kitchen emitters now use the existing transparent smoke material. The first-person clip shows the corrected bowl during the actual inspection. [Gameplay capture](../reference-previews/living-environment-props/after-meal.mp4) |
 | Native finale QA | A pause counted against the test driver's wall-clock deadline. The real Resume button restored input. Normal Continue from the earned A5-B03 save completed the finale on the same profile. A single-session completion remains open. [Finale Continue](../reference-previews/living-environment-props/finale-continue.txt) |
+
+## Academic device showcase
+
+| Location | Finding and disposition |
+|---|---|
+| Fuse demo | The new scene initializes the fuse owner in Start. Opening the cover after that initialization keeps the rendered cover and validated state in sync. The fixture rejected an early switch and completed the repair. |
+| Showcase Restart | Unity unloads temporary scenes asynchronously. Replay uses a new scene name while the old scene finishes unloading. Restart and Previous created fresh state through the real menu buttons. |
+| Pointer controls | The original physical shackle and popup button share a display name. The fixture scopes UI actions to the displayed panel. Wrong-code feedback and the authored combination both passed. |
+| Native padlock input fixture | The first run advanced to the next wheel before pointer release was processed. The driver now verifies the displayed digit before advancing. The corrected fresh run completed the entire campaign. [Native result](../reference-previews/minigame-showcase/native-campaign.txt) |
+| Popup captions | The side panel covered the right end of longer subtitles. Campaign captions use the visible left area during device use and restore their authored anchor when the panel closes. |
+| Crank interruption | A focused staged catch closed the popup through CatchSequence. Retry restored the checkpoint, the device reopened, and Escape released its new control lease. The separate existing AI scenario still verified natural contact. [Focused recovery](../reference-previews/minigame-showcase/popup-recovery.txt) |

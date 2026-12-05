@@ -556,3 +556,9 @@ Checkpoint restoration applies the same internal scale ceiling as the options me
 The desktop pipelines disable dithering variants for LOD cross-fades. Production LOD groups select geometry at their existing thresholds and use the None fade mode. Assets that introduce cross-fades require a matching pipeline and build audit before integration.
 
 The navigation chart observes ObjectiveChanged, ReadingStateChanged and ViewmodelInteractionChanged. Its markers describe the active task. Chart discovery travels with mission checkpoint flags and never triggers story signals.
+
+## Device panels and demonstrations
+
+The focused production device remains the owner of each mini-game. Interact opens a panel for grouped fuse, reserve lock and recorder controls and for the active fuel, restart, crank, tuning and key operations. The panel takes one player control lease and sends the original control indices, hold ticks and release edges to the existing owners. Use their published state and viewmodel cues. A close, catch, pause or scene change releases the lease. Cancelled holds stop without a release stroke. The lamp switch, conventional pickups, pages, hiding and doors remain contextual. Time and enemy authority continue while a panel is open.
+
+The Main Menu demonstration activates a disposable device and inventory in a separate staging scene. Persistence and campaign event routing are gated for the duration of staging. Demonstration sounds and hand or prop feedback remain local. Loading a new sample destroys the previous device and its partial state. The menu and the real campaign save remain available afterwards.

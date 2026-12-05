@@ -1,0 +1,33 @@
+PHASE7 INPUT PASS studio completes naturally
+PHASE7 BEAT A1-B01 t=2.7s
+PHASE7 INPUT PASS normal New Game begins Act 1
+PHASE7 INPUT PASS ferry begins
+PHASE7 BEAT A1-B02 t=20.8s
+PHASE7 INPUT PASS dawn arrival hands off normal movement
+PHASE7 BEAT A1-B03 t=27.5s
+PHASE7 INPUT PASS entrance commits the authored beat
+PHASE7 INPUT PASS cottage entrance opens
+PHASE7 BEAT A1-B04 t=31.7s
+PHASE7 INPUT PASS hot meal inspected
+PHASE7 BEAT A1-B05 t=33.0s
+PHASE7 INPUT PASS Marta opens the lamp objective
+PHASE7 INPUT PASS keeper tower gate opens
+PHASE7 INPUT PASS normal Interact opens Fuse
+PHASE7 INPUT PASS normal completion closes Fuse
+PHASE7 INPUT PASS boat shed entrance opens
+PHASE7 INPUT PASS normal Interact opens Fuel
+PHASE7 BEAT A1-B06 t=129.2s
+PHASE7 INPUT PASS normal completion closes Fuel
+PHASE7 INPUT PASS first light commits
+PHASE7 INPUT PASS transition to Act 2
+PHASE7 BEAT A2-B01 t=201.3s
+PHASE7 INPUT PASS night fuel naturally reaches the reserve threshold
+PHASE7 INPUT PASS the camera observes a Drowned before approaching Crane
+PHASE7 INPUT PASS cellar door opens
+PHASE7 BEAT A2-B02 t=239.1s
+PHASE7 INPUT PASS player enters the shanty trigger
+PHASE7 BEAT A2-B03 t=240.5s
+PHASE7 INPUT PASS final footprint activates Crane
+PHASE7 INPUT PASS normal Interact opens Padlock
+InvalidOperationException: reserve panel restores movement
+PHASE7 CONTINUOUS SUMMARY 266.4s, sim=260.23s, acts=Act2, deaths=0, retries=0, beats=A1-B01,A1-B02,A1-B03,A1-B04,A1-B05,A1-B06,A2-B01,A2-B02,A2-B03

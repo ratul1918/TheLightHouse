@@ -40,6 +40,8 @@ namespace TheLightHouse
         float feedbackUntil;
         string rhythmFeedback;
         public float Speed=>speed;
+        internal float Charge => lamp ? lamp.Charge : 0f;
+        internal float StaminaFraction => stamina ? stamina.Normalized : 1f;
         internal bool CanUse => lamp && (!emergencyOnly || lamp.ChargeMode);
         public float PresentationAngle { get; private set; }
         [SerializeField] Transform rightGrip, leftGrip;

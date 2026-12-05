@@ -11,6 +11,7 @@ namespace TheLightHouse
   bool dead,held,failureReported;
   void Awake(){SpatialAudio.Route(GetComponent<AudioSource>(),"SFX","World");GetComponent<AudioSource>().playOnAwake=false;}
   internal bool IsDead => dead;
+  internal bool RestartAttempted => failureReported;
   internal void RestoreDead()
   {
       dead = true;

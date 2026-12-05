@@ -86,6 +86,7 @@ namespace TheLightHouse
         {
             Cursor.lockState = CursorLockMode.None;
             Cursor.visible = true;
+            DeviceShowcase.InstallEntry(this, continueStatus);
             StudioIntroduction.ShowOnce();
             if (!EventSystem.current) return;
             var first = continueButton && continueButton.IsInteractable() ? continueButton :

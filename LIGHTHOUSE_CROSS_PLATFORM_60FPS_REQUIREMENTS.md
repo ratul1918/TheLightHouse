@@ -69,3 +69,7 @@ The M3 comparison at 1280×720 Low includes four pre-feature windows and two vis
 ## Keeper goods benchmark
 
 The living-space pass adds 19 imported renderers per act with 19,446 mesh triangles before culling, one shared opaque 2048² BC1 atlas, one chair box collider and no new lights or update loops. The native comparison uses the same Apple Silicon Metal input driver, fresh QA profiles, 1280 × 720 Low and the 60 FPS cap. The matched native camera probe averaged 59.51–59.67 FPS after dressing at the dining, cellar, storm and courtyard views. Its maximum measured P99 was 18.58 ms. Sustained 60 FPS and Windows DX11 acceptance remain open. [Integration and measurements](LIGHTHOUSE_LIVING_ENVIRONMENT_PROPS_INTEGRATION_REPORT.md) · [Native camera summary](docs/reference-previews/living-environment-props/native-camera-summary.csv)
+
+## Interactive device panels
+
+Device artwork is baked. Campaign panels use a single lightweight screen-space canvas and leave the existing storm, stamina and AI time rules active. The isolated demonstration reuses the menu camera. The focused native Act 3 replay averaged 30.44 FPS with the panel open and 33.12 FPS closed on the reference Mac. Sustained 60 FPS acceptance remains open. [Interactive device report](LIGHTHOUSE_INTERACTIVE_MINIGAMES_SHOWCASE_REPORT.md)

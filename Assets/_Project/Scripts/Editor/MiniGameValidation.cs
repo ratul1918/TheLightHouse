@@ -91,6 +91,7 @@ namespace TheLightHouse.Editor
             settings.editorInputBehaviorInPlayMode = InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
             var keyboard = InputSystem.AddDevice<Keyboard>();
             int failures = 0;
+            Interactor.PhysicalValidationMode = true;
             try
             {
                 await Awaitable.NextFrameAsync();
@@ -162,6 +163,8 @@ namespace TheLightHouse.Editor
                     };
                     selection = null;
                 }
+                if (string.Equals(selection, "popup catch", StringComparison.OrdinalIgnoreCase))
+                    cases = new (string, Func<Awaitable>)[] { ("popup catch", () => LiveCrankCatch(keyboard, usePopup: true)) };
                 if (string.Equals(selection, "sealed recorder", StringComparison.OrdinalIgnoreCase))
                     cases = new (string, Func<Awaitable>)[] { ("sealed recorder", VerifySealedRecorder) };
                 if (string.Equals(selection, "rebound beacon", StringComparison.OrdinalIgnoreCase))
@@ -208,6 +211,7 @@ namespace TheLightHouse.Editor
             }
             finally
             {
+                Interactor.PhysicalValidationMode = false;
                 InputSystem.RemoveDevice(keyboard);
                 settings.backgroundBehavior = previousBackground;
                 settings.editorInputBehaviorInPlayMode = previousInput;
@@ -1111,7 +1115,7 @@ namespace TheLightHouse.Editor
             Physics.SyncTransforms();
         }
 
-        static async Awaitable LiveCrankCatch(Keyboard keyboard)
+        static async Awaitable LiveCrankCatch(Keyboard keyboard, bool usePopup = false)
         {
             await Load("Act3");
             var player = Object.FindAnyObjectByType<FirstPersonController>();
@@ -1153,6 +1157,14 @@ namespace TheLightHouse.Editor
             GameEvents.PlayerSpotted += Spotted;
             try
             {
+                if (usePopup)
+                {
+                    Interactor.PhysicalValidationMode = false;
+                    await Press(keyboard, crank, .12f);
+                    await Awaitable.WaitForSecondsAsync(.25f);
+                    Check(GameObject.Find("Device popup") && player.InteractionBlocked,
+                        "ordinary Interact opens the campaign crank panel and claims input");
+                }
                 float stamina = player.Stamina.Current;
                 InputState.Change(keyboard, new KeyboardState(Key.E), InputUpdateType.Dynamic);
                 until = Time.time + 32f;
@@ -1168,17 +1180,37 @@ namespace TheLightHouse.Editor
                 Check(player.Stamina.Current < stamina, "cranking under live threat spends actual stamina");
                 Check(!health.IsCaught && highestPoint > startHeight + 1f,
                     $"the lower stair approach stays out of contact while Crane climbs from {startHeight:F2} to {highestPoint:F2} m");
-                Vector3 besidePlayer = player.transform.position + Vector3.right * 1.05f;
-                Check(NavMesh.SamplePosition(besidePlayer, out var approach, .25f, filter) &&
-                    agent.Warp(approach.position), "positive catch fixture stages Crane next to Daniel on the lantern deck");
+                if (usePopup)
+                {
+                    // The regular case verifies agent contact. This case isolates the modal's response
+                    // around the same CatchSequence and Retry path after live crank and navigation.
+                    GameEvents.RaiseCatchRequested();
+                }
+                else
+                {
+                    Vector3 besidePlayer = player.transform.position + Vector3.right * 1.05f;
+                    Check(NavMesh.SamplePosition(besidePlayer, out var approach, .25f, filter) &&
+                        agent.Warp(approach.position), "positive catch fixture stages Crane next to Daniel on the lantern deck");
+                }
                 until = Time.time + 6f;
                 while (!health.IsCaught && Time.time < until) await Awaitable.NextFrameAsync();
-                Check(health.IsCaught && caughtByCrane, "existing Crane AI catches Daniel during the held action");
-                Check(catchSeparation <= contactDistance,
-                    $"stair pursuit reaches physical contact before the catch ({catchSeparation:F2} m, limit {contactDistance:F2} m)");
+                Check(health.IsCaught && (usePopup || caughtByCrane),
+                    usePopup ? "the staged catch request enters the real CatchSequence" :
+                        "existing Crane AI catches Daniel during the held action");
+                if (!usePopup)
+                    Check(catchSeparation <= contactDistance,
+                        $"stair pursuit reaches physical contact before the catch ({catchSeparation:F2} m, limit {contactDistance:F2} m)");
                 Check(crank.Speed <= 1f, "crank stays within its configured speed bound");
-                Debug.Log($"MINIGAME THREAT PASS lower stair pursuit rises from {startHeight:F2} to {highestPoint:F2} m without a catch. " +
-                          $"The separate lantern-deck contact catches at {catchSeparation:F2} m.");
+                if (usePopup)
+                {
+                    await Awaitable.NextFrameAsync();
+                    Check(!GameObject.Find("Device popup"), "live catch closes the device panel");
+                }
+                if (usePopup)
+                    Debug.Log($"MINIGAME THREAT PASS active popup preserves live crank noise and pursuit through {highestPoint:F2} m. Staged CatchSequence closes it.");
+                else
+                    Debug.Log($"MINIGAME THREAT PASS lower stair pursuit rises from {startHeight:F2} to {highestPoint:F2} m without a catch. " +
+                              $"The separate lantern-deck contact catches at {catchSeparation:F2} m.");
                 InputState.Change(keyboard, new KeyboardState(), InputUpdateType.Dynamic);
                 var death = DeathScreenUI.EnsureInstance();
                 var retry = (Button)new SerializedObject(death).FindProperty("retryButton").objectReferenceValue;
@@ -1195,12 +1227,30 @@ namespace TheLightHouse.Editor
                 Check(storm && (bool)typeof(StormEndCondition).GetField("active", Private).GetValue(storm),
                     "Retry re-arms the storm objective from the generator checkpoint");
                 var retryCrank = Object.FindAnyObjectByType<CrankStation>();
-                await Press(keyboard, retryCrank, 4.0f);
+                if (usePopup)
+                {
+                    await Press(keyboard, retryCrank, .12f);
+                    await Awaitable.WaitForSecondsAsync(.25f);
+                    Check(GameObject.Find("Device popup"), "Retry can open a fresh crank panel");
+                    InputState.Change(keyboard, new KeyboardState(Key.E), InputUpdateType.Dynamic);
+                    await Awaitable.WaitForSecondsAsync(4.0f);
+                    keyboard.MakeCurrent();
+                    InputSystem.QueueStateEvent(keyboard, new KeyboardState(Key.Escape));
+                    float releaseAt = Time.realtimeSinceStartup + 1f;
+                    while (GameObject.Find("Device popup") && Time.realtimeSinceStartup < releaseAt)
+                        await Awaitable.NextFrameAsync();
+                    InputSystem.QueueStateEvent(keyboard, new KeyboardState());
+                    Check(!GameObject.Find("Device popup"), "normal Escape closes the post-Retry panel");
+                    Check(!restored.GetComponent<FirstPersonController>().InteractionBlocked,
+                        "the restored player relinquishes the popup control lease");
+                }
+                else await Press(keyboard, retryCrank, 4.0f);
                 Check((float)typeof(StormEndCondition).GetField("total", Private).GetValue(storm) > 0f,
                     "healthy-light time resumes from real crank input after Retry");
             }
             finally
             {
+                Interactor.PhysicalValidationMode = true;
                 GameEvents.NoiseHeard -= Heard;
                 GameEvents.PlayerSpotted -= Spotted;
             }
