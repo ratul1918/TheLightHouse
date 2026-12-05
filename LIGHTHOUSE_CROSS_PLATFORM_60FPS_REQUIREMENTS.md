@@ -59,3 +59,9 @@ Both P95 values exceed 16.67 ms. Compare against a matching standalone route bef
 - The Apple Silicon player built successfully and launched outside the Editor on an Apple M3 using Metal at 1280 × 720. The Universal build completed and contains arm64 and x86_64 slices in both the player executable and Burst plugin. The installed Unity 6000.6.6f1 copy had a non-executable Burst `llvm-lipo`. The successful rebuild used an isolated Editor copy with the executable bit restored on that signed tool.
 - The nine desktop batch checks passed. They include the 34-beat campaign, audio and voice catalogs, saves, controls, movement and AI. The backend passed all six tests.
 - The Windows x86-64 DirectX 11 player built successfully. The cold URP Lit ForwardLit fragment pass compiled all 640 variants, and a second build completed from the warm cache. The packaged executable, Unity runtime DLL, managed game assembly and Mono runtime were verified on disk. Windows launch and rendering acceptance still require a real Windows host. DX12, native full-campaign acceptance, distribution signing and sustained 60 FPS acceptance remain open.
+
+## Navigation chart verification
+
+The eight-sheet chart is integrated into the campaign HUD. The integration report records the isolated Mac QA configuration, rendered evidence, tested routes and outstanding acceptance. The existing desktop release gates still apply. [Mini-map integration](LIGHTHOUSE_MINIMAP_INTEGRATION_REPORT.md)
+
+The M3 comparison at 1280×720 Low includes four pre-feature windows and two visible-chart windows. The dock benchmark, total memory measurements and timing conditions are recorded alongside the per-window results. [Measurements](docs/reference-previews/minimap-production/native-before-after.csv)

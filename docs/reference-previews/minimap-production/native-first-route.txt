@@ -1,0 +1,38 @@
+CHART TRACK Act1 Dock feet=(-3.20, 0.23, -33.50) arrow=(0.46, 0.18) yaw=6 compass=354
+CHART PASS visible on playable dock
+CHART PASS expanded chart owns movement with time running
+CHART PASS Escape restores gameplay
+CHART PASS rebound map input
+CHART PASS pause owns gameplay after chart closed
+CHART PASS chart fits actual 1280x720
+CHART PASS chart fits actual 1920x1080
+CHART PASS chart fits actual 2560x1440
+CHART PASS chart fits actual 2560x1080
+CHART PASS preset PC
+CHART PASS preset Mac
+CHART PASS preset Low
+CHART PASS preset Ultra
+CHART PASS ordinary movement with mini-map off
+CHART PASS visibility False
+BENCH chart=False frameMs=16.759 cpu=16.759 gpu=7.172 timings=360 allocated=372091261
+CHART PASS visibility True
+BENCH chart=True frameMs=16.713 cpu=16.713 gpu=7.037 timings=360 allocated=372222333
+CHART PASS visibility False
+BENCH chart=False frameMs=16.802 cpu=16.802 gpu=6.120 timings=360 allocated=372222333
+CHART PASS visibility True
+BENCH chart=True frameMs=16.804 cpu=16.804 gpu=5.235 timings=360 allocated=372222333
+CHART TRACK Act1 Harrow Rock feet=(-2.72, 0.26, -25.68) arrow=(0.47, 0.30) yaw=1.995377 compass=358.0046
+CHART TRACK Act1 Courtyard feet=(-2.34, 0.23, -14.75) arrow=(0.47, 0.48) yaw=1.995378 compass=358.0046
+CHART TRACK Act1 Entry Hall feet=(-8.11, 0.23, -7.78) arrow=(0.27, 0.50) yaw=4.906866 compass=355.0931
+CHART TRACK Act1 Ground floor feet=(-7.36, 0.23, -6.51) arrow=(0.29, 0.50) yaw=30.4713 compass=329.5287
+CHART TRACK Act1 Keeper study feet=(0.06, 2.31, 3.65) arrow=(0.50, 0.62) yaw=99.21883 compass=261.0243
+CHART TRACK Act1 Tower Study Landing feet=(3.57, 3.43, 0.43) arrow=(0.75, 0.50) yaw=176.1978 compass=183.8546
+CHART TRACK Act1 Upper landing feet=(-3.31, 5.57, -1.57) arrow=(0.27, 0.50) yaw=330.2263 compass=29.81795
+CHART TRACK Act1 Upper Landing feet=(-2.23, 6.63, 2.81) arrow=(0.34, 0.53) yaw=57.26937 compass=302.7306
+CHART TRACK Act1 Lower spiral feet=(1.10, 10.59, -3.53) arrow=(0.58, 0.39) yaw=244.083 compass=116.0119
+CHART TRACK Act1 Upper spiral feet=(3.61, 17.25, -0.83) arrow=(0.75, 0.50) yaw=183.3525 compass=176.6475
+CHART TRACK Act1 Lantern room feet=(2.56, 23.94, 2.58) arrow=(0.68, 0.51) yaw=138.8412 compass=221.2824
+CHART TRACK Act1 Lantern Gallery feet=(1.48, 26.43, -3.55) arrow=(0.61, 0.39) yaw=244.0006 compass=116.0308
+CHART TRACK Act1 Lantern Room feet=(-0.02, 26.58, -2.22) arrow=(0.50, 0.50) yaw=356.3037 compass=3.668348
+CHART TRACK Act1 Boat Shed feet=(6.83, 0.69, -15.24) arrow=(0.75, 0.27) yaw=122.9769 compass=237.0231
+PHASE7 CONTINUOUS SUMMARY 441.5s, sim=336.54s, acts=Act2, deaths=0, retries=0, beats=A1-B01,A1-B02,A1-B03,A1-B04,A1-B05,A1-B06,A2-B01,A2-B02,A2-B03,A2-B04,A2-B05,A2-B06

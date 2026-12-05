@@ -103,6 +103,7 @@ namespace TheLightHouse
 
         private void Awake()
         {
+            SetupChartControls();
             SetupTabButtons();
             SetupDisplayChoices();
             PopulateTargetFps();
@@ -164,6 +165,33 @@ namespace TheLightHouse
                 }
             }
             if (rootPanel) rootPanel.SetActive(false);
+        }
+
+        Toggle chartToggle;
+        Slider chartSize, chartOpacity;
+        void SetupChartControls()
+        {
+            if (!gameplayTab || !cameraBobToggle || !sensitivitySlider) return;
+            chartToggle = Instantiate(cameraBobToggle, gameplayTab.transform);
+            chartToggle.name = "Mini-map";
+            ((RectTransform)chartToggle.transform).anchoredPosition = new Vector2(0,-90);
+            chartToggle.GetComponentInChildren<Text>().text = chartToggle.name;
+            chartToggle.onValueChanged.AddListener(v => GetSettings()?.UpdateOptions(o => o.chartEnabled=v));
+            Slider Make(string label,float x,float min,float max,bool steps)
+            {
+                var slider=Instantiate(sensitivitySlider,gameplayTab.transform);
+                slider.name=label;
+                var rect=(RectTransform)slider.transform;
+                rect.anchoredPosition=new Vector2(x,-156);
+                rect.localScale=Vector3.one*.78f;
+                slider.minValue=min; slider.maxValue=max; slider.wholeNumbers=steps;
+                slider.GetComponentInChildren<Text>().text=label;
+                return slider;
+            }
+            chartSize=Make("Chart size · Small / Medium / Large",-185,0,2,true);
+            chartOpacity=Make("Chart opacity",185,.35f,1,false);
+            chartSize.onValueChanged.AddListener(v=>GetSettings()?.UpdateOptions(o=>o.chartSize=(int)v));
+            chartOpacity.onValueChanged.AddListener(v=>GetSettings()?.UpdateOptions(o=>o.chartOpacity=v));
         }
 
         private void EnsureAudioSliders()
@@ -552,6 +580,9 @@ namespace TheLightHouse
             if (headBobIntensitySlider) headBobIntensitySlider.value = o.headBobIntensity;
             if (motionSicknessToggle) motionSicknessToggle.isOn = o.motionSicknessReduction;
             if (objectiveAssistanceToggle) objectiveAssistanceToggle.isOn = o.objectiveAssistance;
+            if(chartToggle) chartToggle.SetIsOnWithoutNotify(o.chartEnabled);
+            if(chartSize) chartSize.SetValueWithoutNotify(o.chartSize);
+            if(chartOpacity) chartOpacity.SetValueWithoutNotify(o.chartOpacity);
             if (difficultyDropdown) difficultyDropdown.value = Mathf.Clamp(o.difficulty, 0, 2);
 
             if (subtitlesToggle) subtitlesToggle.SetIsOnWithoutNotify(o.subtitlesEnabled);

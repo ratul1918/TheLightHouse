@@ -648,3 +648,9 @@ Phase B includes the production prop meshes, moving parts, shared textures, pref
 ## Next implementation task
 
 **Close desktop performance and release acceptance.** Carry the verified five-act route to native Windows DX11. On the reference M3, measure a 20-minute foreground route when the developer can leave the game visible and review the main-thread stalls logged in the passing native campaign. Keep native online and offline comparisons and the designated human review in the release checklist. [Desktop requirements](LIGHTHOUSE_CROSS_PLATFORM_60FPS_REQUIREMENTS.md) · [Phase 8B benchmark evidence](docs/reference-previews/phase8b-final-performance/README.md) · [Manual checklist](docs/qa/MANUAL_PLAYTEST_CHECKLIST.md)
+
+## Navigation chart verification
+
+The eight-sheet chart is integrated into the campaign HUD. The integration report records the isolated Mac QA configuration, rendered evidence, tested routes and outstanding acceptance. The existing desktop release gates still apply. [Mini-map integration](LIGHTHOUSE_MINIMAP_INTEGRATION_REPORT.md)
+
+The map-enabled New Game and its saved continuation reached A5-B06, the credits and Main Menu. The QA driver needed one relaunch at Crane’s room in Act 4. The original gameplay saves were isolated from these runs.

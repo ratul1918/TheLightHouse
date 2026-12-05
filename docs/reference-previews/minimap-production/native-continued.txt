@@ -1,0 +1,34 @@
+PHASE7 INPUT PASS studio completes naturally
+NATIVE QA SCENE state=activated act=Act4 realtime=5.658
+PHASE7 INPUT PASS Continue restores the investigation or finale
+PHASE7 INPUT PASS Act 4 hands off normal input
+PHASE7 BEAT A4-B04 t=4.1s
+PHASE7 INPUT PASS closing the reader returns normal input
+PHASE7 INPUT PASS reading the ledger reveals Daniel's entry
+PHASE7 INPUT PASS the paired shed leaves open from the clear exterior stance
+PHASE7 INPUT PASS physical key turns and unlocks Crane's room
+PHASE7 BEAT A4-B05 t=62.8s
+PHASE7 INPUT PASS family photograph restores input after the reveal
+PHASE7 BEAT A4-B06 t=63.2s
+PHASE7 INPUT PASS real document opens crane-final-entry
+PHASE7 INPUT PASS closing the reader returns normal input
+NATIVE QA SCENE state=activated act=Act5 realtime=78.422
+PHASE7 INPUT PASS diary advances to Act 5
+PHASE7 INPUT PASS Act 5 finishes loading
+PHASE7 BEAT A5-B01 t=103.2s
+PHASE7 INPUT PASS walking into the courtyard owns the flood beat
+PHASE7 BEAT A5-B02 t=212.9s
+NATIVE QA FINALE activeDrowned=14 protectionBeat=A5-B02
+PHASE7 BEAT A5-B03 t=220.4s
+PHASE7 BEAT A5-B04 t=265.4s
+PHASE7 INPUT PASS normal approach enters the authorized shoreline trigger
+PHASE7 BEAT A5-B05 t=305.9s
+PHASE7 INPUT PASS the farewell plays through and the ferry becomes available
+PHASE7 INPUT PASS the morning departure presents the actual final ledger
+PHASE7 BEAT A5-B06 t=319.4s
+PHASE7 INPUT PASS ordinary input closes the final ledger
+PHASE7 INPUT PASS closing the final ledger commits the final beat
+PHASE7 INPUT PASS the credits offer a return to Main Menu
+NATIVE QA SCENE state=activated act=MainMenu realtime=325.144
+PHASE7 INPUT PASS normal credits button returns to the real Main Menu
+PHASE7 CONTINUOUS SUMMARY 322.7s, sim=321.00s, acts=MainMenu, deaths=0, retries=0, beats=A4-B04,A4-B05,A4-B06,A5-B01,A5-B02,A5-B03,A5-B04,A5-B05,A5-B06

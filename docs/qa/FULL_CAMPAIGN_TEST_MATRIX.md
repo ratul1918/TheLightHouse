@@ -52,3 +52,9 @@ A fresh offline New Game took 892.4 seconds of wall time and 783.22 seconds of s
 The final visual pass repeated dawn Continue with the corrected deck support and cove entry. The player used normal input from the earned checkpoint and returned to Main Menu in 64.2 seconds with zero deaths and zero retries. Both ending beats committed. Separately, 77 Crane assertions, 46 raw guard and light-hit assertions and 13 physical scenarios passed in the focused retest. The earlier full campaign and connected pursuit remain the baseline for those runs. [Natural dawn input and contact trace](../reference-previews/phase7c-interaction-polish/final-visual-acceptance/farewell/cove-trace.txt) · [Focused results](../../LIGHTHOUSE_PHASE7C_INTERACTION_ANIMATION_POLISH_REPORT.md#automated-measurements-and-focused-regressions)
 
 The final human acceptance capture started a new disposable profile and completed all five acts using ordinary input. It returned from credits to Main Menu in 802.8 seconds with zero deaths or retries. It committed 32 beats. A3-B05 and A3-B08 remain in the canonical regression. [New Game trace](../reference-previews/final-human-acceptance/12-campaign/fresh-normal-input.txt) · [13 physical scenarios](../reference-previews/final-human-acceptance/12-campaign/physical-regression.txt)
+
+## Navigation chart verification
+
+The eight-sheet chart is integrated into the campaign HUD. The integration report records the isolated Mac QA configuration, rendered evidence, tested routes and outstanding acceptance. The existing desktop release gates still apply. [Mini-map integration](../../LIGHTHOUSE_MINIMAP_INTEGRATION_REPORT.md)
+
+The map-enabled New Game and its saved continuation reached A5-B06, the credits and Main Menu. The QA driver needed one relaunch at Crane’s room in Act 4. The original gameplay saves were isolated from these runs.

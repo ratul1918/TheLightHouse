@@ -6,6 +6,7 @@ namespace TheLightHouse
 {
     public sealed class LoadingScreenUI : MonoBehaviour
     {
+        internal bool IsVisible => panel && panel.activeInHierarchy;
         public static LoadingScreenUI Instance { get; private set; }
 
         [SerializeField] private GameObject panel;

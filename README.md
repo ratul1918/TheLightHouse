@@ -12,6 +12,18 @@ The LightHouse is a first-person maritime horror game by **Team_depressed**. You
 | **Hidden radio room** | **Flooded courtyard** |
 | ![An illuminated radio desk in the stone cellar](docs/level-previews/hidden-radio-room.png) | ![The flooded courtyard under storm light](docs/reference-previews/final-environment/after/17-flooded-courtyard.jpg) |
 
+## Mini-map and navigation
+
+Press **M** to open the full Harrow Rock chart. Use **← / →** to browse discovered floors and **M** or **Escape** to close it. **Settings → Gameplay** controls mini-map visibility, size, and opacity. **Settings → Controls** lets you rebind the map key.
+
+| Dock and active objective | Expanded island chart |
+| --- | --- |
+| ![The mini-map and tower objective seen from the ferry dock](docs/reference-previews/minimap-production/hud-1280x720.jpg) | ![The expanded Harrow Rock chart showing the dock, tower, and current objective](docs/reference-previews/minimap-production/expanded.jpg) |
+| **Upper landing** | **Lantern room** |
+| ![The upper landing with its floor chart in the top-right corner](docs/reference-previews/minimap-production/upper-landing.jpg) | ![The lantern room with its own floor chart](docs/reference-previews/minimap-production/lantern-room.jpg) |
+
+[Watch the mini-map switch floors during the tower ascent](docs/reference-previews/minimap-production/tower-ascent.mp4) · [Read the mini-map integration report](LIGHTHOUSE_MINIMAP_INTEGRATION_REPORT.md)
+
 ## Character screenshots
 
 | Thomas Crane | The Boatman | The Drowned |

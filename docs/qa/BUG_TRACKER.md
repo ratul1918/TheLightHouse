@@ -116,3 +116,9 @@ The normal approach pointed Daniel down the shore while Crane began the kneel be
 | --- | --- | --- | --- |
 | LHHA-001 | Act 4, inspect the photo from the authored view. The bedside light and foreground glass lower contrast over part of the father’s face. | P2 | Confirmed in the interim picture’s [inspection frame](../reference-previews/phase7c-interaction-polish/contact-and-waterline/temporary-photo-inspection.jpg). The matching [journal view](../reference-previews/phase7c-interaction-polish/contact-and-waterline/temporary-photo-journal.jpg) remains readable. A Unity camera offset shifted the glass, and a separate material probe reduced the wash. Neither resolved the complete view. [Diagnostic frames](../reference-previews/final-human-acceptance/04-evidence-and-photograph/README.md#inspection-lighting-diagnosis). Human acceptance is open. |
 | LHHA-002 | Act 5, approach the shoreline from the normal dock path. The mooring line can cross Crane’s lower silhouette during descent. | P3 | The [live recording](../reference-previews/phase7c-interaction-polish/contact-and-waterline/live-farewell.mp4) shows gradual sinking and retirement. View-dependent obstruction remains open for human review. |
+
+## Navigation chart verification
+
+The eight-sheet chart is integrated into the campaign HUD. The integration report records the isolated Mac QA configuration, rendered evidence, tested routes and outstanding acceptance. The existing desktop release gates still apply. [Mini-map integration](../../LIGHTHOUSE_MINIMAP_INTEGRATION_REPORT.md)
+
+The native navigation driver initially missed the keyway from the stair edge. Approaching from the known clear landing succeeded using ordinary movement and Interact. The room audit recorded four to six ceiling-probe or hiding-volume findings per act. [Room audit](../reference-previews/minimap-production/room-routes.md)

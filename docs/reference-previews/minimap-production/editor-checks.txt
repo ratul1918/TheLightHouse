@@ -1,0 +1,117 @@
+CHART EDIT PASS discovery changes the concealed cellar artwork inside chart bounds
+CHART EDIT PASS spiral sheets follow physical heights
+CHART EDIT PASS Act 1 gameplay HUD, input and objective authority
+CHART EDIT PASS Act 1 crane-room chart surveyed at real room
+CHART EDIT PASS Act 1 entry-hall chart surveyed at real room
+CHART EDIT PASS Act 1 dock chart surveyed at real room
+CHART EDIT PASS Act 1 cellar-stair chart surveyed at real room
+CHART EDIT PASS Act 1 courtyard chart surveyed at real room
+CHART EDIT PASS Act 1 gallery chart surveyed at real room
+CHART EDIT PASS Act 1 upper-landing chart surveyed at real room
+CHART EDIT PASS Act 1 lantern-room chart surveyed at real room
+CHART EDIT PASS Act 1 shoreline chart surveyed at real room
+CHART EDIT PASS Act 1 storeroom chart surveyed at real room
+CHART EDIT PASS Act 1 tower-landing chart surveyed at real room
+CHART EDIT PASS Act 1 bedroom-library chart surveyed at real room
+CHART EDIT PASS Act 1 arrival-hall chart surveyed at real room
+CHART EDIT PASS Act 1 boat-shed chart surveyed at real room
+CHART EDIT PASS Act 1 kitchen-pantry chart surveyed at real room
+CHART EDIT PASS Act 1 cellar chart surveyed at real room
+CHART EDIT PASS Act 1 generator-room chart surveyed at real room
+CHART EDIT PASS Act 1 keeper-room chart surveyed at real room
+CHART EDIT PASS Act 1 cliff-path chart surveyed at real room
+CHART EDIT PASS Act 1 vestibule chart surveyed at real room
+CHART EDIT PASS Act 2 gameplay HUD, input and objective authority
+CHART EDIT PASS Act 2 entry-hall chart surveyed at real room
+CHART EDIT PASS Act 2 lantern-room chart surveyed at real room
+CHART EDIT PASS Act 2 boat-shed chart surveyed at real room
+CHART EDIT PASS Act 2 vestibule chart surveyed at real room
+CHART EDIT PASS Act 2 gallery chart surveyed at real room
+CHART EDIT PASS Act 2 upper-landing chart surveyed at real room
+CHART EDIT PASS Act 2 bedroom-library chart surveyed at real room
+CHART EDIT PASS Act 2 courtyard chart surveyed at real room
+CHART EDIT PASS Act 2 arrival-hall chart surveyed at real room
+CHART EDIT PASS Act 2 storeroom chart surveyed at real room
+CHART EDIT PASS Act 2 crane-room chart surveyed at real room
+CHART EDIT PASS Act 2 cliff-path chart surveyed at real room
+CHART EDIT PASS Act 2 shoreline chart surveyed at real room
+CHART EDIT PASS Act 2 kitchen-pantry chart surveyed at real room
+CHART EDIT PASS Act 2 keeper-room chart surveyed at real room
+CHART EDIT PASS Act 2 generator-room chart surveyed at real room
+CHART EDIT PASS Act 2 tower-landing chart surveyed at real room
+CHART EDIT PASS Act 2 dock chart surveyed at real room
+CHART EDIT PASS Act 2 cellar chart surveyed at real room
+CHART EDIT PASS Act 2 cellar-stair chart surveyed at real room
+CHART EDIT PASS Act 3 gameplay HUD, input and objective authority
+CHART EDIT PASS Act 3 courtyard chart surveyed at real room
+CHART EDIT PASS Act 3 storeroom chart surveyed at real room
+CHART EDIT PASS Act 3 lantern-room chart surveyed at real room
+CHART EDIT PASS Act 3 upper-landing chart surveyed at real room
+CHART EDIT PASS Act 3 generator-room chart surveyed at real room
+CHART EDIT PASS Act 3 tower-landing chart surveyed at real room
+CHART EDIT PASS Act 3 crane-room chart surveyed at real room
+CHART EDIT PASS Act 3 kitchen-pantry chart surveyed at real room
+CHART EDIT PASS Act 3 arrival-hall chart surveyed at real room
+CHART EDIT PASS Act 3 gallery chart surveyed at real room
+CHART EDIT PASS Act 3 keeper-room chart surveyed at real room
+CHART EDIT PASS Act 3 cellar-stair chart surveyed at real room
+CHART EDIT PASS Act 3 dock chart surveyed at real room
+CHART EDIT PASS Act 3 entry-hall chart surveyed at real room
+CHART EDIT PASS Act 3 shoreline chart surveyed at real room
+CHART EDIT PASS Act 3 cellar chart surveyed at real room
+CHART EDIT PASS Act 3 boat-shed chart surveyed at real room
+CHART EDIT PASS Act 3 bedroom-library chart surveyed at real room
+CHART EDIT PASS Act 3 cliff-path chart surveyed at real room
+CHART EDIT PASS Act 3 vestibule chart surveyed at real room
+CHART EDIT PASS Act 4 gameplay HUD, input and objective authority
+CHART EDIT PASS Act 4 upper-landing chart surveyed at real room
+CHART EDIT PASS Act 4 cellar chart surveyed at real room
+CHART EDIT PASS Act 4 arrival-hall chart surveyed at real room
+CHART EDIT PASS Act 4 cliff-path chart surveyed at real room
+CHART EDIT PASS Act 4 storeroom chart surveyed at real room
+CHART EDIT PASS Act 4 tower-landing chart surveyed at real room
+CHART EDIT PASS Act 4 cellar-stair chart surveyed at real room
+CHART EDIT PASS Act 4 vestibule chart surveyed at real room
+CHART EDIT PASS Act 4 hidden-room chart surveyed at real room
+CHART EDIT PASS Act 4 bedroom-library chart surveyed at real room
+CHART EDIT PASS Act 4 generator-room chart surveyed at real room
+CHART EDIT PASS Act 4 gallery chart surveyed at real room
+CHART EDIT PASS Act 4 crane-room chart surveyed at real room
+CHART EDIT PASS Act 4 keeper-room chart surveyed at real room
+CHART EDIT PASS Act 4 shoreline chart surveyed at real room
+CHART EDIT PASS Act 4 entry-hall chart surveyed at real room
+CHART EDIT PASS Act 4 dock chart surveyed at real room
+CHART EDIT PASS Act 4 kitchen-pantry chart surveyed at real room
+CHART EDIT PASS Act 4 lantern-room chart surveyed at real room
+CHART EDIT PASS Act 4 boat-shed chart surveyed at real room
+CHART EDIT PASS Act 4 courtyard chart surveyed at real room
+CHART EDIT PASS Act 5 gameplay HUD, input and objective authority
+CHART EDIT PASS Act 5 bedroom-library chart surveyed at real room
+CHART EDIT PASS Act 5 vestibule chart surveyed at real room
+CHART EDIT PASS Act 5 generator-room chart surveyed at real room
+CHART EDIT PASS Act 5 cellar chart surveyed at real room
+CHART EDIT PASS Act 5 tower-landing chart surveyed at real room
+CHART EDIT PASS Act 5 cliff-path chart surveyed at real room
+CHART EDIT PASS Act 5 cellar-stair chart surveyed at real room
+CHART EDIT PASS Act 5 courtyard chart surveyed at real room
+CHART EDIT PASS Act 5 arrival-hall chart surveyed at real room
+CHART EDIT PASS Act 5 storeroom chart surveyed at real room
+CHART EDIT PASS Act 5 gallery chart surveyed at real room
+CHART EDIT PASS Act 5 entry-hall chart surveyed at real room
+CHART EDIT PASS Act 5 lantern-room chart surveyed at real room
+CHART EDIT PASS Act 5 keeper-room chart surveyed at real room
+CHART EDIT PASS Act 5 crane-room chart surveyed at real room
+CHART EDIT PASS Act 5 dock chart surveyed at real room
+CHART EDIT PASS Act 5 upper-landing chart surveyed at real room
+CHART EDIT PASS Act 5 hidden-room chart surveyed at real room
+CHART EDIT PASS Act 5 boat-shed chart surveyed at real room
+CHART EDIT PASS Act 5 shoreline chart surveyed at real room
+CHART EDIT PASS Act 5 kitchen-pantry chart surveyed at real room
+CHART EDIT PASS rebuilt Act 1 HUD retains a single chart owner
+Slots (1,2,3): True, True, True
+Corrupted Recovery: True
+Fallback Recovery: True
+Checkpoint & Restart: True, True
+Offline & Cloud Race: True, True
+CHART EDIT PASS existing save hardening suite
+CHART EDIT SUITES COMPLETE

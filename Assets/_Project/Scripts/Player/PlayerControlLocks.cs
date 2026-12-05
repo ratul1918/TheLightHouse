@@ -52,6 +52,8 @@ namespace TheLightHouse
             return true;
         }
 
+        internal bool AllowsOnly(Behaviour owner) => claims.Count == 0 || (claims.Count == 1 && claims.ContainsKey(owner));
+
         public void Clear()
         {
             claims.Clear();

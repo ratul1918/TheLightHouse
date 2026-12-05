@@ -132,6 +132,15 @@
                     "initialStateCheck": false
                 },
                 {
+                    "name": "Map",
+                    "type": "Button",
+                    "id": "16ae9016-dbc6-48d7-8712-7fb67892aa8e",
+                    "expectedControlType": "Button",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
+                },
+                {
                     "name": "Journal",
                     "type": "Button",
                     "id": "1543ad9a-2e4a-46a3-8f12-0404f6e00101",
@@ -615,6 +624,17 @@
                     "processors": "",
                     "groups": "Keyboard&Mouse",
                     "action": "StormAccessibility",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "a1f8ae5b-f358-4a9c-bdb3-af01815a01b6",
+                    "path": "<Keyboard>/m",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Keyboard&Mouse",
+                    "action": "Map",
                     "isComposite": false,
                     "isPartOfComposite": false
                 },

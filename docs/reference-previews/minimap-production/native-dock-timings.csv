@@ -1,0 +1,5 @@
+chart_visible,mean_wall_ms,mean_cpu_frame_ms,mean_gpu_ms,frame_samples,allocated_bytes_at_start
+False,16.759,16.759,7.172,360,372091261
+True,16.713,16.713,7.037,360,372222333
+False,16.802,16.802,6.120,360,372222333
+True,16.804,16.804,5.235,360,372222333

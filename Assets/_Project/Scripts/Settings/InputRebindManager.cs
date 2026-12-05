@@ -42,6 +42,7 @@ namespace TheLightHouse
             AddActionBinding(list, playerMap, "LeanLeft", "Lean Left", 0);
             AddActionBinding(list, playerMap, "LeanRight", "Lean Right", 0);
             AddActionBinding(list, playerMap, "Flashlight", "Lantern / Flashlight", 0);
+            AddActionBinding(list, playerMap, "Map", "Navigation chart", 0);
             AddActionBinding(list, playerMap, "Journal", "Nautical Journal", 0);
             AddActionBinding(list, playerMap, "HoldBreath", "Hold Breath", 0);
 

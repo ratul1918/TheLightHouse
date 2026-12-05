@@ -554,3 +554,5 @@ Low keeps scene depth for water and excludes the full-resolution SSAO pass and o
 Checkpoint restoration applies the same internal scale ceiling as the options menu. The desktop pipelines omit Unity Terrain-hole and URP lens-flare support because the current campaign uses mesh terrain and authored glow meshes or sprites.
 
 The desktop pipelines disable dithering variants for LOD cross-fades. Production LOD groups select geometry at their existing thresholds and use the None fade mode. Assets that introduce cross-fades require a matching pipeline and build audit before integration.
+
+The navigation chart observes ObjectiveChanged, ReadingStateChanged and ViewmodelInteractionChanged. Its markers describe the active task. Chart discovery travels with mission checkpoint flags and never triggers story signals.

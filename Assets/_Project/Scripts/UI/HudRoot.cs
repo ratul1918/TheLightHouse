@@ -75,6 +75,7 @@ namespace TheLightHouse
         {
             player=FindAnyObjectByType<FirstPersonController>()?.transform;
             stalker=FindAnyObjectByType<StalkerAI>();
+            if (player) gameObject.AddComponent<IslandChart>().Initialize(player.GetComponent<FirstPersonController>());
             ApplySettings();
             SetAlpha(checkpointToast,0);SetAlpha(pageToast,0);SetAlpha(roomToast,0);
             SetAlpha(noiseGroup,0);SetAlpha(staminaGroup,0);SetAlpha(lampGroup,0);SetAlpha(objectiveGroup,0);SetAlpha(inventoryGroup,0);

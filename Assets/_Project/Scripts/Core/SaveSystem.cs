@@ -44,6 +44,9 @@ namespace TheLightHouse
         public float headBobIntensity = 1f;
         public bool cameraBob = true;
         public bool motionSicknessReduction;
+        public bool chartEnabled = true;
+        public int chartSize = 1;
+        public float chartOpacity = .94f;
         public bool objectiveAssistance = true;
         public int difficulty = 1; // 0: Story, 1: Survival, 2: Nightmare
 
@@ -140,6 +143,13 @@ namespace TheLightHouse
         Quaternion entryRotation;
         internal string CommittedAct => data.mission?.act;
         public GameSaveData Data => data;
+        internal bool KnowsChartEntry(string key) => flags.Contains(key);
+        internal void DiscoverChartEntry(string key)
+        {
+            if (flags.Add(key) && data.mission != null && !data.mission.flags.Contains(key))
+                data.mission.flags.Add(key);
+        }
+        internal string ChartObjective => objective;
         internal bool HasCommittedStoryFlag(string beatId) => data.mission?.flags?.Contains(beatId) == true;
         public int CurrentSlot => currentSlot;
         public int HighestUnlockedAct => Mathf.Max(1, data.highestUnlockedAct);
