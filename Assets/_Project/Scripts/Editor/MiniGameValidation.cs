@@ -23,7 +23,7 @@ namespace TheLightHouse.Editor
         const string BatchExit = Session + ".BatchExit";
         const BindingFlags Private = BindingFlags.Instance | BindingFlags.NonPublic;
         static bool GripAudit => Environment.GetEnvironmentVariable("LIGHTHOUSE_MINIGAME_CHECK") is
-            "close-up alignment" or "dynamo alignment" or "diary alignment" or "pickup alignment";
+            "close-up alignment" or "dynamo alignment" or "diary alignment" or "pickup alignment" or "axe alignment";
 
         public static void Stage()
         {
@@ -138,6 +138,8 @@ namespace TheLightHouse.Editor
                         cases = cases.Where(test => test.name is "rhythm and accessible crank" or "finale dynamo").ToArray();
                     else if (selection == "diary alignment")
                         cases = cases.Where(test => test.name == "diary after photo checkpoint").ToArray();
+                    else if (selection == "axe alignment")
+                        cases = cases.Where(test => test.name == "torch and axe grips").ToArray();
                     else if (selection == "pickup alignment")
                         cases = new (string, Func<Awaitable>)[]
                         {
@@ -643,7 +645,7 @@ namespace TheLightHouse.Editor
             var axeGrip = visual ? visual.Anchor("MainGrip") : null;
             Check(axeGrip && Vector3.Distance(axeGrip.position, daniel.RightHandSocket.position) < .002f,
                 "the axe uses the same grip anchor alignment");
-            if (GripAudit) SampleGrip(visual.Anchor("SupportGrip").position, "axe support");
+            if (GripAudit) CheckAxeGrip(daniel, visual, "ready");
             Capture("Act2-axe-grip");
             var mouse = InputSystem.AddDevice<Mouse>();
             try
@@ -663,6 +665,7 @@ namespace TheLightHouse.Editor
                     await Awaitable.WaitForSecondsAsync(.22f);
                     Check(axe.IsBlocking, "right mouse button enters the existing axe block");
                     SampleGrip(axeGrip.position, "axe blocking palm", true);
+                    CheckAxeGrip(daniel, visual, "block");
                     Capture("Grip-Act2-axe-block");
                     InputSystem.QueueStateEvent(mouse, new MouseState());
                     await Awaitable.WaitForSecondsAsync(.15f);
@@ -673,6 +676,7 @@ namespace TheLightHouse.Editor
                     await Awaitable.WaitForSecondsAsync(.24f);
                     Check(player.Stamina.Current <= stamina - 30f, "input produces the existing heavy swing");
                     SampleGrip(axeGrip.position, "axe heavy swing palm", true);
+                    CheckAxeGrip(daniel, visual, "heavy swing");
                     Capture("Grip-Act2-axe-heavy");
                     await Awaitable.WaitForSecondsAsync(.95f);
                 }
@@ -1652,6 +1656,27 @@ namespace TheLightHouse.Editor
                 frame.x is > .06f and < .94f && frame.y is > .06f and < .94f && frame.z > camera.nearClipPlane,
                 $"{label} contact is visible and reaches the prop (gap {gap:F3}, sleeve {sleeveSpan:F3}, edge {sleeveEdge:F2}, viewport {frame:F2})");
             Debug.Log($"GRIP CONTACT PASS {label}: gap {gap:F3} m, sleeve {sleeveSpan:F3} m, viewport {frame:F2}");
+        }
+
+        static void CheckAxeGrip(DanielViewmodel rig, GameplayPropVisual visual, string pose)
+        {
+            Vector3 main = visual.Anchor("MainGrip").position;
+            Vector3 support = visual.Anchor("SupportGrip").position;
+            Vector3 haft = main - support;
+            var serialized = new SerializedObject(rig);
+            foreach (string side in new[] { "right", "left" })
+            {
+                var digits = serialized.FindProperty(side + "Digits");
+                var index = (Transform)digits.GetArrayElementAtIndex(3).objectReferenceValue;
+                var little = (Transform)digits.GetArrayElementAtIndex(12).objectReferenceValue;
+                bool right = side == "right";
+                Vector3 socket = (right ? rig.RightHandSocket : rig.LeftHandSocket).position;
+                float gap = Vector3.Distance(socket, right ? main : support);
+                float angle = Vector3.Angle(little.position - index.position, haft);
+                Check(gap <= .01f && angle <= 15f,
+                    $"the {side} hand wraps across the haft in {pose} (gap {gap:F3} m, angle {angle:F1}°)");
+                Debug.Log($"AXE GRIP PASS {pose}, {side}: {gap:F3} m from handle centre, {angle:F1}° across the haft");
+            }
         }
 
         static async Awaitable CheckAxePickupMotion(Keyboard keyboard, DanielViewmodel rig, Pickup pickup, SkinnedMeshRenderer skin)

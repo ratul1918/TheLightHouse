@@ -79,7 +79,7 @@ namespace TheLightHouse
                 var visual = axeModel.GetComponentInChildren<GameplayPropVisual>();
                 var grip = visual ? visual.Anchor("MainGrip") : null;
                 daniel.AttachProp(axeModel.transform, grip, false, Quaternion.Euler(6f,0f,-23f));
-                daniel.BindAxe(this, axeModel, visual ? visual.Anchor("SupportGrip") : null);
+                daniel.BindAxe(this, axeModel, grip, visual ? visual.Anchor("SupportGrip") : null);
             }
         }
 

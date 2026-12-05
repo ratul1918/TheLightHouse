@@ -489,6 +489,11 @@ contact, the current world mesh follows Daniel's left grip for the return
 motion while the existing pickup path commits inventory and checkpoint state.
 Equipment input waits for the reach and return to finish.
 
+The world pickup, inventory icon and equipped model share the shortened fire
+axe. Both authored grip anchors sit on the handle centreline. Daniel closes
+around that line during pickup, then uses the right hand as the fixed grip
+and the left as support when the axe is equipped.
+
 ## Physical mini-game transactions
 
 Small fuse, reserve lock and tape controls favor an exact ray hit. A near miss can select the closest visible control in the same interaction area. Read-only controls may show information without a key label or hand motion. The crank prompt distinguishes the available tap timing window from assisted hold.
