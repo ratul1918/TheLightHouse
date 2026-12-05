@@ -654,3 +654,9 @@ Phase B includes the production prop meshes, moving parts, shared textures, pref
 The eight-sheet chart is integrated into the campaign HUD. The integration report records the isolated Mac QA configuration, rendered evidence, tested routes and outstanding acceptance. The existing desktop release gates still apply. [Mini-map integration](LIGHTHOUSE_MINIMAP_INTEGRATION_REPORT.md)
 
 The map-enabled New Game and its saved continuation reached A5-B06, the credits and Main Menu. The QA driver needed one relaunch at Crane’s room in Act 4. The original gameplay saves were isolated from these runs.
+
+## Keeper goods and living spaces
+
+The five production acts now share the served meal, keeper’s bed and personal supplies, stove cookware, storage and maintenance dressing, shed crate and dock line. A1-B04 keeps its existing inspection authority. The full scene builder reapplies the dressing after the geometry pass. The editable Blender collection and the 36-model asset manifest record which alternatives were held back to protect evidence and functional pickups. [Integration and verification](LIGHTHOUSE_LIVING_ENVIRONMENT_PROPS_INTEGRATION_REPORT.md) · [Asset manifest](docs/art/LIVING_ENVIRONMENT_ASSET_MANIFEST.md)
+
+The isolated M3 run completed New Game through A5-B03, then used that earned checkpoint through the normal Continue menu to reach the credits and Main Menu. The two sessions recorded zero deaths and zero Retry actions. The full rebuild passed all nine release groups and the staged interaction run passed 13 scenarios. The optional connected pursuit retry caught Daniel on the approach to the lower route. The matched Metal camera probe measured 59.51–59.67 mean FPS after dressing. [Campaign and comparison evidence](LIGHTHOUSE_LIVING_ENVIRONMENT_PROPS_INTEGRATION_REPORT.md#fresh-normal-input-campaign-and-remaining-checks)

@@ -1,0 +1,16 @@
+PHASE7 INPUT PASS studio completes naturally
+PHASE7 INPUT PASS real Continue hands off Act 3 pursuit
+PHASE7B PURSUIT SAMPLE sim=0.47s player=(0.00, 26.58, -2.60) sprint=False crouch=False crane=(-7.00, 0.15, 7.00) ai=Patrol remaining=0.00
+PHASE7B PURSUIT SAMPLE sim=2.26s player=(0.08, 26.58, -2.87) sprint=False crouch=False crane=(-3.05, 0.14, 6.41) ai=Patrol remaining=Infinity
+PHASE7B PURSUIT SAMPLE sim=4.02s player=(3.84, 25.09, -0.47) sprint=False crouch=False crane=(2.93, 0.12, 5.09) ai=Patrol remaining=Infinity
+PHASE7B PURSUIT SAMPLE sim=5.79s player=(-0.73, 22.69, 3.61) sprint=False crouch=False crane=(6.86, 0.19, 0.66) ai=Patrol remaining=5.36
+PHASE7B PURSUIT SAMPLE sim=7.54s player=(-3.18, 20.28, -1.84) sprint=False crouch=False crane=(2.39, 0.16, -1.84) ai=Patrol remaining=Infinity
+PHASE7B PURSUIT SAMPLE sim=9.31s player=(2.77, 17.85, -2.34) sprint=False crouch=False crane=(2.41, 0.16, 2.39) ai=Patrol remaining=4.73
+PHASE7B PURSUIT SAMPLE sim=11.06s player=(1.34, 15.44, 3.41) sprint=False crouch=False crane=(-1.66, 0.16, 2.09) ai=Climb remaining=Infinity
+PHASE7B PURSUIT SAMPLE sim=12.82s player=(-3.67, 13.01, 0.12) sprint=False crouch=False crane=(-2.08, 0.16, -3.20) ai=Climb remaining=Infinity
+PHASE7B PURSUIT SAMPLE sim=14.57s player=(1.07, 10.60, -3.53) sprint=False crouch=False crane=(-3.60, 1.09, 0.90) ai=Climb remaining=Infinity
+PHASE7B PURSUIT SAMPLE sim=16.34s player=(-0.17, 6.93, 3.67) sprint=True crouch=False crane=(-2.29, 1.66, 2.91) ai=Hunt remaining=Infinity
+PHASE7B PURSUIT SAMPLE sim=18.11s player=(-0.01, 4.58, -3.68) sprint=False crouch=False crane=(2.30, 2.84, 2.83) ai=Hunt remaining=Infinity
+PHASE7B CAUGHT sim=19.29s player=(3.78, 3.43, -0.96) sprint=True crouch=False crane=(3.69, 3.36, -0.26) ai=Retreat remaining=0.00
+InvalidOperationException: caught during ordinary player movement
+PHASE7 CONTINUOUS SUMMARY 20.9s, sim=19.29s, acts=Act3, deaths=1, retries=0, beats=

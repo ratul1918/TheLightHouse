@@ -1,0 +1,8 @@
+variant,section,frames,mean_fps,p95_ms,p99_ms,one_percent_low_fps,draw_calls_mean,setpass_mean,triangles_mean,main_ms,gpu_ms,main_thread_gc_bytes_per_frame,unity_allocated_peak_mib,unfocused_frames,process_peak_mib
+before,meal approach and inspection,276,45.1,17.57,46.274,1.99,867.76,37.83,183298.21,21.39,5.17,,355.42,0,362.12
+before,cellar approach and tracks,2214,57.92,17.39,18.808,14.28,486.51,52.94,158885.28,16.06,4.83,,360.17,0,362.12
+before,whole run including loading,14259,56.47,17.523,19.251,8.81,601.86,69.26,175571.95,16.17,4.73,,367.54,0,362.12
+after,meal approach and inspection,302,59.2,17.616,22.637,33.81,1302.72,61.86,298929.6,15.87,5.04,,353.56,0,545.95
+after,cellar approach and tracks,1257,59.62,17.525,18.238,47.57,1191.66,73.65,272785.35,15.74,5.63,,343.35,0,545.95
+after,storm and Crane pressure,5432,59.43,17.497,18.247,36.86,391.48,61.87,202925.16,15.8,4.85,,372.98,0,545.95
+after,whole run including loading,45424,59.33,17.54,18.388,33.58,581.95,74.41,200568.55,15.74,5.07,,386.1,8813,545.95

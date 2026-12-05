@@ -53,6 +53,7 @@ namespace TheLightHouse.Editor
             GameplayPropScenePass.ApplyAll();
             MiniGameScenePass.ApplyAll();
             FinalEnvironmentPass.ApplyAll();
+            LivingEnvironmentPass.ApplyAll();
             BuildMenu();
 
             var scenes = System.Array.ConvertAll(CampaignScenes, path => new EditorBuildSettingsScene(path, true));

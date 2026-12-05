@@ -1,0 +1,19 @@
+PHASE7 INPUT PASS studio completes naturally
+NATIVE QA SCENE state=activated act=Act5 realtime=3.481
+PHASE7 INPUT PASS Continue restores the investigation or finale
+NATIVE QA DROWNED authored=14 active=14
+PHASE7 INPUT PASS Act 5 finishes loading
+NATIVE QA FLOOD checkpoint=True activeDrowned=14
+PHASE7 BEAT A5-B04 t=46.5s
+VISUAL DOCK ARRIVAL player=(-2.911, 0.260, -25.258) camera=(-2.911, 1.877, -25.258)
+PHASE7 INPUT PASS normal approach enters the authorized shoreline trigger
+PHASE7 BEAT A5-B05 t=87.0s
+PHASE7 INPUT PASS the farewell plays through and the ferry becomes available
+PHASE7 INPUT PASS the morning departure presents the actual final ledger
+PHASE7 BEAT A5-B06 t=100.7s
+PHASE7 INPUT PASS ordinary input closes the final ledger
+PHASE7 INPUT PASS closing the final ledger commits the final beat
+PHASE7 INPUT PASS the credits offer a return to Main Menu
+NATIVE QA SCENE state=activated act=MainMenu realtime=106.219
+PHASE7 INPUT PASS normal credits button returns to the real Main Menu
+PHASE7 CONTINUOUS SUMMARY 104.0s, sim=102.93s, acts=MainMenu, deaths=0, retries=0, beats=A5-B04,A5-B05,A5-B06

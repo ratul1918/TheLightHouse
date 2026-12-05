@@ -122,3 +122,12 @@ The normal approach pointed Daniel down the shore while Crane began the kneel be
 The eight-sheet chart is integrated into the campaign HUD. The integration report records the isolated Mac QA configuration, rendered evidence, tested routes and outstanding acceptance. The existing desktop release gates still apply. [Mini-map integration](../../LIGHTHOUSE_MINIMAP_INTEGRATION_REPORT.md)
 
 The native navigation driver initially missed the keyway from the stair edge. Approaching from the known clear landing succeeded using ordinary movement and Interact. The room audit recorded four to six ceiling-probe or hiding-volume findings per act. [Room audit](../reference-previews/minimap-production/room-routes.md)
+
+## Living environment
+
+| Location | Finding and disposition |
+|---|---|
+| A1-B04, cottage | The old bread and breadboard extended past the repaired tabletop. The new setting uses the actual tabletop bounds. The existing tap target contains the served bowl. [Meal comparison](../../LIGHTHOUSE_LIVING_ENVIRONMENT_PROPS_INTEGRATION_REPORT.md#rendered-evidence) |
+| Cellar storage | The first sack placement was hidden behind the existing cabinet. The final placement rests on the visible coal-bin lid and leaves the interaction and pose intact. [Unity still](../reference-previews/living-environment-props/after/06-storage.jpg) |
+| A1-B04, steam | The runtime emitter created opaque white squares using its fallback material. The authored kitchen emitters now use the existing transparent smoke material. The first-person clip shows the corrected bowl during the actual inspection. [Gameplay capture](../reference-previews/living-environment-props/after-meal.mp4) |
+| Native finale QA | A pause counted against the test driver's wall-clock deadline. The real Resume button restored input. Normal Continue from the earned A5-B03 save completed the finale on the same profile. A single-session completion remains open. [Finale Continue](../reference-previews/living-environment-props/finale-continue.txt) |

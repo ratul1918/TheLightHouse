@@ -4,6 +4,7 @@ namespace TheLightHouse
 {
     public sealed class SteamEmitter : MonoBehaviour
     {
+        [SerializeField] private Material steamMaterial;
         [SerializeField, Min(0.01f)] private float startLifetime = 1.6f;
         [SerializeField, Min(0.01f)] private float startSpeed = 0.35f;
         [SerializeField, Min(0.01f)] private float startSize = 0.12f;
@@ -58,7 +59,7 @@ namespace TheLightHouse
             if (renderer)
             {
                 renderer.renderMode = ParticleSystemRenderMode.Billboard;
-                var mat = Resources.Load<Material>("SteamMaterial");
+                var mat = steamMaterial ? steamMaterial : Resources.Load<Material>("SteamMaterial");
                 if (!mat)
                 {
                     var shader = Shader.Find("Universal Render Pipeline/Particles/Unlit");

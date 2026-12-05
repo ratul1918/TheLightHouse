@@ -121,3 +121,7 @@ shoreline, and A5-B06 transitions `Dawn` to `Ending`. Continue from A5-B04 resum
 shoreline farewell. A completed A5-B06 save restores Crane already retired.
 
 The cellar's authored lock releases at A2-B01 in Act 2 and at the existing Act Four Gate in Act 4. It remains locked during Act 1 and is available in Acts 3 and 5. The tower front door is held by the knocking sequence while it is active in Act 2.
+
+### Keeper's meal and living spaces
+
+The served vegetable stew, bread and mug share the dining table with the existing A1-B04 inspection target. Only the arrival meal steams. The kettle, furniture, provisions and tools occupy the same authored places across the five acts. Daniel inspects the meal with the ordinary tap interaction. Decorative belongings grant no inventory, map discovery, story signals or new objectives.

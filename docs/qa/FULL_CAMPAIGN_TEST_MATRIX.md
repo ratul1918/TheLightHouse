@@ -58,3 +58,16 @@ The final human acceptance capture started a new disposable profile and complete
 The eight-sheet chart is integrated into the campaign HUD. The integration report records the isolated Mac QA configuration, rendered evidence, tested routes and outstanding acceptance. The existing desktop release gates still apply. [Mini-map integration](../../LIGHTHOUSE_MINIMAP_INTEGRATION_REPORT.md)
 
 The map-enabled New Game and its saved continuation reached A5-B06, the credits and Main Menu. The QA driver needed one relaunch at Crane’s room in Act 4. The original gameplay saves were isolated from these runs.
+
+## Keeper living spaces
+
+| Check | Result |
+|---|---|
+| Five-act scene rebuild | The complete production builder regenerated the same 19 imported instances, transforms and mesh counts in each act. Only the chair adds a collider. The Act 1 tap target contains the bowl. |
+| Scripted campaign and movement | All nine desktop checks passed after regeneration, including 34/34 canonical beats, 29 objectives, six transition checks, the ending, save hardening, movement and AI, and 25/25 interior routes. |
+
+[Unity regression output](../reference-previews/living-environment-props/regeneration-and-release.txt) · [Living environment report](../../LIGHTHOUSE_LIVING_ENVIRONMENT_PROPS_INTEGRATION_REPORT.md)
+
+All 13 authored-layout physical scenarios and six focused grip scenarios passed. The focused fixture exercised block and heavy swing input, picked up the real axe, and checked the diary after the photograph checkpoint. [Physical results](../reference-previews/living-environment-props/physical-scenarios.txt) · [Grip results](../reference-previews/living-environment-props/axe-and-grip.txt)
+
+The integrated native New Game reached A5-B03 in 765.5 seconds, including the Act 1 meal and Act 4 family photograph. A pause exhausted the fixture’s wall-clock deadline. Normal Continue on the same earned checkpoint completed the final three beats, ferry ledger and return to Main Menu in 104.0 seconds. Across both sessions the route committed 32 of the 34 beats and recorded zero deaths and zero Retry actions. The separate connected Act 3 continuation was caught on the initial descent. [New Game trace](../reference-previews/living-environment-props/after-campaign.txt) · [Finale Continue trace](../reference-previews/living-environment-props/finale-continue.txt) · [Connected pursuit attempt](../reference-previews/living-environment-props/continue-pursuit.txt)

@@ -65,3 +65,7 @@ Both P95 values exceed 16.67 ms. Compare against a matching standalone route bef
 The eight-sheet chart is integrated into the campaign HUD. The integration report records the isolated Mac QA configuration, rendered evidence, tested routes and outstanding acceptance. The existing desktop release gates still apply. [Mini-map integration](LIGHTHOUSE_MINIMAP_INTEGRATION_REPORT.md)
 
 The M3 comparison at 1280×720 Low includes four pre-feature windows and two visible-chart windows. The dock benchmark, total memory measurements and timing conditions are recorded alongside the per-window results. [Measurements](docs/reference-previews/minimap-production/native-before-after.csv)
+
+## Keeper goods benchmark
+
+The living-space pass adds 19 imported renderers per act with 19,446 mesh triangles before culling, one shared opaque 2048² BC1 atlas, one chair box collider and no new lights or update loops. The native comparison uses the same Apple Silicon Metal input driver, fresh QA profiles, 1280 × 720 Low and the 60 FPS cap. The matched native camera probe averaged 59.51–59.67 FPS after dressing at the dining, cellar, storm and courtyard views. Its maximum measured P99 was 18.58 ms. Sustained 60 FPS and Windows DX11 acceptance remain open. [Integration and measurements](LIGHTHOUSE_LIVING_ENVIRONMENT_PROPS_INTEGRATION_REPORT.md) · [Native camera summary](docs/reference-previews/living-environment-props/native-camera-summary.csv)

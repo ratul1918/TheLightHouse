@@ -1,0 +1,18 @@
+LIVING PASS Act1 19 shared-material instances, one chair collider, 19446 imported triangles; steam=True
+LIVING PASS Act2 19 shared-material instances, one chair collider, 19446 imported triangles; steam=False
+LIVING PASS Act3 19 shared-material instances, one chair collider, 19446 imported triangles; steam=False
+LIVING PASS Act4 19 shared-material instances, one chair collider, 19446 imported triangles; steam=False
+LIVING PASS Act5 19 shared-material instances, one chair collider, 19446 imported triangles; steam=False
+LIVING PASS full campaign scene regeneration reproduces all authored prop transforms and meshes.
+Desktop release pass: voice and resource audio
+Desktop release pass: scene build
+All 25 interior route checks passed.
+Desktop release pass: interior routes
+<color=#44FF88>[Scripted Campaign Verification Complete]</color> Success: True, Beats Checked: 34/34, Objectives Checked: 29, Scripted transition checks: 6, Death & Retry probe: True, Ending & Epilogue: True
+Desktop release pass: gameplay props
+Desktop release pass: campaign
+Desktop release pass: movement and AI
+Desktop release pass: saves
+Desktop release pass: spatial audio
+Desktop release pass: controls and settings
+Desktop release validation passed all nine checks.
