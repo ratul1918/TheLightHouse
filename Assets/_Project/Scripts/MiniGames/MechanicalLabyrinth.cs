@@ -1,0 +1,117 @@
+using UnityEngine;
+using static TheLightHouse.ArcadeBoard;
+
+namespace TheLightHouse
+{
+    internal sealed class MechanicalLabyrinth : ArcadeChallenge
+    {
+        static readonly Vector2 Center = new(480,200);
+        static readonly Vector2[] Wells =
+        {
+            new(-120,50), new(-120,-55), new(-40,-55), new(-40,60), new(49,60),
+            new(49,-52), new(119,-52), new(119,42), new(-40,-115), new(49,117), new(119,-112)
+        };
+        static readonly (int A, int B)[] Grooves =
+        {
+            (0,1), (1,2), (2,3), (3,4), (4,5), (5,6), (6,7), (2,8), (4,9), (6,10)
+        };
+        const float RotationRate = 135, Threshold = .84f, RollingSpeed = 190;
+        float angle, distance, clock, settledUntil;
+        int chamber, next = -1, catches, lives = 3;
+        protected override string LiveStatus => $"{Score}/3 catches   ·   {lives} balls   ·   tilt {Mathf.RoundToInt(Mathf.DeltaAngle(0,angle))}°";
+        internal override int Score => PopCount(catches);
+
+        internal override void Update(float dt, Vector2 direction, Vector2Int step)
+        {
+            clock += dt;
+            angle = Mathf.Repeat(angle - direction.x * dt * RotationRate, 360);
+            var gravity = Polar(-90 - angle, 1);
+            if (next >= 0)
+            {
+                var slide = Wells[next] - Wells[chamber];
+                float weight = Vector2.Dot(gravity, slide.normalized);
+                distance = Mathf.Max(0, distance + weight * dt * RollingSpeed);
+                if (distance >= slide.magnitude)
+                {
+                    chamber = next;
+                    if (chamber == 1) catches |= 1;
+                    if (chamber == 3) catches |= 2;
+                    if (chamber == 6) catches |= 4;
+                    if (chamber == 7 && Score == 3) Win();
+                    if (chamber == 8 || chamber == 10)
+                    {
+                        if (--lives == 0) { Fail("The ball fell into the last drain."); return; }
+                        chamber = 0;
+                    }
+                    distance = 0;
+                    next = -1;
+                    settledUntil = clock + .26f;
+                }
+                else if (distance <= 0 && weight < 0) next = -1;
+            }
+            if (next < 0 && clock >= settledUntil)
+            {
+                float best = Threshold;
+                foreach (var (a,b) in Grooves)
+                {
+                    int candidate = a == chamber ? b : b == chamber ? a : -1;
+                    if (candidate < 0) continue;
+                    float weight = Vector2.Dot(gravity, (Wells[candidate] - Wells[chamber]).normalized);
+                    if (weight <= best) continue;
+                    best = weight;
+                    next = candidate;
+                }
+            }
+        }
+
+        internal override void Drag(Vector2 prior, Vector2 current)
+        {
+            Vector2 a = prior - Center, b = current - Center;
+            if (a.sqrMagnitude < 36 || b.sqrMagnitude < 36) return;
+            angle = Mathf.Repeat(angle + Vector2.SignedAngle(a,b), 360);
+        }
+
+        Vector2 World(Vector2 p)
+        {
+            float a = angle * Mathf.Deg2Rad;
+            return Center + new Vector2(p.x*Mathf.Cos(a)-p.y*Mathf.Sin(a),p.x*Mathf.Sin(a)+p.y*Mathf.Cos(a));
+        }
+
+        internal override void Draw(ArcadeBoard board)
+        {
+            board.Frame(new(.18f,.10f,.068f),new(.17f,.118f,.078f), 42);
+            board.Disc(Center, 182, Ink, 56);
+            board.Disc(Center, 173, Copper, 56);
+            board.Ring(Center, 178, 5, Brass, 56);
+            board.Ring(Center, 157, 1, Brass, 56);
+            for (int i = 0; i < 36; i++)
+                board.Line(Center + Polar(i * 10 + angle, 164),Center + Polar(i * 10 + angle, 172),i % 9 == 0 ? 4 : 1, Bone);
+            foreach (var (a,b) in Grooves)
+            {
+                Vector2 p = World(Wells[a]), q = World(Wells[b]);
+                board.Line(p,q,23,Brass);
+                board.Line(p,q,16,Ink);
+            }
+            for (int i = 0; i < Wells.Length; i++)
+            {
+                Vector2 p = World(Wells[i]);
+                Color rim = i switch
+                {
+                    1 => (catches & 1) != 0 ? Green : Brass,
+                    3 => (catches & 2) != 0 ? Green : Brass,
+                    6 => (catches & 4) != 0 ? Green : Brass,
+                    7 => Score == 3 ? Green : Bone,
+                    8 or 10 => Red,
+                    _ => Copper
+                };
+                board.Disc(p,13,rim,16);
+                board.Disc(p,9,Ink,16);
+            }
+            Vector2 ball = World(next < 0 ? Wells[chamber] : Vector2.MoveTowards(Wells[chamber],Wells[next],distance));
+            board.Disc(ball,8, Bone,16);
+            board.Disc(ball + new Vector2(-2,2), 3, Color.white,12);
+            board.Arrow(new(715,214),Vector2.down,25,Brass);
+            for (int i = 0; i < 3; i++) board.Disc(new(229,250-i*49),12,(catches & (1<<i)) != 0 ? Green : Copper,16);
+        }
+    }
+}

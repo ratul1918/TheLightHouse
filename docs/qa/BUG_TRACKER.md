@@ -142,3 +142,8 @@ The native navigation driver initially missed the keyway from the stair edge. Ap
 | Native padlock input fixture | The first run advanced to the next wheel before pointer release was processed. The driver now verifies the displayed digit before advancing. The corrected fresh run completed the entire campaign. [Native result](../reference-previews/minigame-showcase/native-campaign.txt) |
 | Popup captions | The side panel covered the right end of longer subtitles. Campaign captions use the visible left area during device use and restore their authored anchor when the panel closes. |
 | Crank interruption | A focused staged catch closed the popup through CatchSequence. Retry restored the checkpoint, the device reopened, and Escape released its new control lease. The separate existing AI scenario still verified natural contact. [Focused recovery](../reference-previews/minigame-showcase/popup-recovery.txt) |
+
+## Standalone mini-game follow-up
+
+- Track native 720p Low and Medium sustained frame pacing and Windows DX11 validation under the existing desktop gate.
+- Review first-time puzzle readability, device reach, subtitle and tape-segment timing, and sound mix with the human acceptance checklist.

@@ -1,0 +1,15 @@
+# Mini-game reward contract
+
+The local challenge authorizes the existing device operation. Results report the operation’s actual outcome. Showcase uses new instances of the same authorities and suppresses campaign persistence and story routing.
+
+| Game | Prerequisite and authority | Persistence and repeat policy |
+|---|---|---|
+| Circuit Runner | Open cover and collect its existing `AuxiliarySpareFuse` if needed. `FusePanel` consumes it through `Inventory.Consume` when slot C is fitted. The panel closes the three switches and the lantern service publishes its existing objective. | `beacon-circuit` checkpoint state and the existing inventory item ID. Already repaired circuits do not repeat. |
+| Fuel Flow | Can in inventory, lamp able to accept fuel. `LanternInteract` performs the timed physical transfer against `LampController` capacity. | `fuel-pour`, existing lamp fuel and `FuelCan` inventory persist through the current save. Partial pours are repeatable. |
+| Gear Factory | Generator must already be dead. `Generator.Interact` submits the existing failed-restart signal. | Uses `generator-restart` physical state or the older A3-B05 flag. Act 3 remains on emergency power. |
+| Power Rush | `CrankStation` must be available. A matched note submits one stroke. Interact or Assist submits the existing continuous hold. | Charge and fatigue follow existing checkpoint and live rules. Each run works from the current device state. |
+| Signal Escape | Act 4 `RadioSignalTracker` must be in reach. It tunes to its authored target and sends the existing cellar signal. The receiver may replay its existing opening voice line. | `signal-escape` physical state. Act 1’s opening call and Act 4’s recorder have independent gates. |
+| Mechanical Labyrinth | Actual service combination must match. `FuelStorageLock` owns the shackle. `ReserveFuel` separately controls when its existing pickup is available. | `reserve-lock`. The reserve fuel remains a physical pickup. |
+| Lost Memories | The hidden shelf must authorize recorder access. The evidence transaction runs through `RecordedTransmitter` after the original line and a confirmatory Stop. | A4-B03 restores access and exposes the existing recording transcript once in the journal. Family evidence still requires A4-B05. |
+
+An interrupted puzzle discards its board. The already-collected physical spare and the recorded lock digits retain their existing save behavior. Real fuel already transferred and real charge generated remain subject to the usual device rules. Local and cloud saves use the existing schema and revision handling. Telemetry IDs identify submissions and have no reward authority.

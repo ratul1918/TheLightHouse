@@ -77,3 +77,9 @@ The integrated native New Game reached A5-B03 in 765.5 seconds, including the Ac
 The showcase fixture operates the eight production owners with the actual UI pointer input and opens the key with its keyboard alternative. It checks replay, technical disclosure, navigation and return to Main Menu, then compares campaign memory, slot bytes and story and checkpoint events. [Showcase input results](../reference-previews/minigame-showcase/showcase-input.txt) · [Device test matrix](MINIGAME_SHOWCASE_TEST_MATRIX.md)
 
 The fresh native popup run reached the final credits and returned to Main Menu in 812.7 seconds with zero deaths and retries. It exercised the panels through normal movement and Interact, including leaving and reopening the live dynamo under Crane pressure. All fourteen Drowned were active in the finale. The scripted regression verified the 34 canonical beats, 29 objectives and six transitions. [Fresh native run](../reference-previews/minigame-showcase/native-campaign.txt) · [Scene rebuild and regression](../reference-previews/minigame-showcase/regeneration.txt)
+
+## Standalone boards
+
+The current native input adapter drives the shared Unity mini-game solver from each existing world device. The previous device-panel capture remains historical evidence. Use the [standalone test matrix](STANDALONE_MINIGAME_TEST_MATRIX.md) for the new checks and the [integration report](../../LIGHTHOUSE_STANDALONE_MINIGAMES_INTEGRATION_REPORT.md) for results.
+
+The new native input route reached first light in Act 1, then used an earned Act 2 Continue to finish the reserve and live storm, the recording and family revelation, and the fourteen-Drowned finale. Final ledger, credits and return to Main Menu passed with zero deaths and retries. The scripted regression covered the two optional Act 3 beats outside that route. [Native trace](../reference-previews/standalone-minigames/native-campaign-continue.txt)

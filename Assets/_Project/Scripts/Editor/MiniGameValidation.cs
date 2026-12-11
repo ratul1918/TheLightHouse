@@ -1165,8 +1165,8 @@ namespace TheLightHouse.Editor
                 {
                     Interactor.PhysicalValidationMode = false;
                     await Press(keyboard, crank, .12f);
-                    await Awaitable.WaitForSecondsAsync(.25f);
-                    Check(GameObject.Find("Device popup") && player.InteractionBlocked,
+                    await StartPowerRush(keyboard);
+                    Check(Interactor.EditorDeviceInterfaceOpen && player.InteractionBlocked,
                         "ordinary Interact opens the campaign crank panel and claims input");
                 }
                 float stamina = player.Stamina.Current;
@@ -1208,7 +1208,7 @@ namespace TheLightHouse.Editor
                 if (usePopup)
                 {
                     await Awaitable.NextFrameAsync();
-                    Check(!GameObject.Find("Device popup"), "live catch closes the device panel");
+                    Check(!Interactor.EditorDeviceInterfaceOpen, "live catch closes the device panel");
                 }
                 if (usePopup)
                     Debug.Log($"MINIGAME THREAT PASS active popup preserves live crank noise and pursuit through {highestPoint:F2} m. Staged CatchSequence closes it.");
@@ -1234,17 +1234,17 @@ namespace TheLightHouse.Editor
                 if (usePopup)
                 {
                     await Press(keyboard, retryCrank, .12f);
-                    await Awaitable.WaitForSecondsAsync(.25f);
-                    Check(GameObject.Find("Device popup"), "Retry can open a fresh crank panel");
+                    await StartPowerRush(keyboard);
+                    Check(Interactor.EditorDeviceInterfaceOpen, "Retry can open a fresh crank panel");
                     InputState.Change(keyboard, new KeyboardState(Key.E), InputUpdateType.Dynamic);
                     await Awaitable.WaitForSecondsAsync(4.0f);
                     keyboard.MakeCurrent();
                     InputSystem.QueueStateEvent(keyboard, new KeyboardState(Key.Escape));
                     float releaseAt = Time.realtimeSinceStartup + 1f;
-                    while (GameObject.Find("Device popup") && Time.realtimeSinceStartup < releaseAt)
+                    while (Interactor.EditorDeviceInterfaceOpen && Time.realtimeSinceStartup < releaseAt)
                         await Awaitable.NextFrameAsync();
                     InputSystem.QueueStateEvent(keyboard, new KeyboardState());
-                    Check(!GameObject.Find("Device popup"), "normal Escape closes the post-Retry panel");
+                    Check(!Interactor.EditorDeviceInterfaceOpen, "normal Escape closes the post-Retry panel");
                     Check(!restored.GetComponent<FirstPersonController>().InteractionBlocked,
                         "the restored player relinquishes the popup control lease");
                 }
@@ -1258,6 +1258,16 @@ namespace TheLightHouse.Editor
                 GameEvents.NoiseHeard -= Heard;
                 GameEvents.PlayerSpotted -= Spotted;
             }
+        }
+
+        static async Awaitable StartPowerRush(Keyboard keyboard)
+        {
+            await Awaitable.WaitForSecondsAsync(.55f);
+            keyboard.MakeCurrent();
+            InputSystem.QueueStateEvent(keyboard, new KeyboardState(Key.Enter));
+            await Awaitable.WaitForSecondsAsync(.12f);
+            InputSystem.QueueStateEvent(keyboard, new KeyboardState());
+            await Awaitable.NextFrameAsync();
         }
 
         static async Awaitable GeneratorRestart(Keyboard keyboard)

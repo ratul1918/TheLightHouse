@@ -10,6 +10,25 @@ namespace TheLightHouse
         readonly List<LogbookPage> pages = new();
         readonly HashSet<string> read = new();
         public IReadOnlyList<LogbookPage> Pages => pages;
+        internal bool HasMartaRecording
+        {
+            get
+            {
+                if (read.Contains("A4-B03")) return true;
+                var save = FindAnyObjectByType<SaveSystem>();
+                return save && save.HasCommittedStoryFlag("A4-B03");
+            }
+        }
+
+        internal string MartaRecording
+        {
+            get
+            {
+                var voice = Voice.VoiceDatabase.LoadRuntime();
+                return voice ? voice.GetLine(RecordedTransmitter.MartaRecordingVoiceId)?.Text : null;
+            }
+        }
+
         public bool HasFamilyPhotograph => HasRead("crane-photo-unlock");
         public bool HasRead(string id) => read.Contains(id);
         internal bool CanRead(LogbookPage page) =>
@@ -19,6 +38,7 @@ namespace TheLightHouse
         void OnDisable() => GameEvents.StoryBeatTriggered -= Beat;
         void Beat(StoryBeatTriggeredEvent e)
         {
+            if (e.Id == "A4-B03") read.Add(e.Id);
             if (e.Id == "A4-B05") UnlockFinalEntry();
         }
 

@@ -44,6 +44,8 @@ namespace TheLightHouse
         private CampaignAxeEquipment crankEquipment;
 
 #if UNITY_EDITOR
+        public static bool EditorDeviceInterfaceOpen => DevicePopup.IsOpen;
+
         public static bool PhysicalValidationMode
         {
             get => DevicePopup.PhysicalFixture;

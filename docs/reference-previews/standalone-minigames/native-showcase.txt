@@ -1,0 +1,130 @@
+MINIGAME PASS main menu
+MINIGAME PASS real authenticated WebSocket
+MINIGAME PASS MINI-GAME SHOWCASE button
+MINIGAME PASS Play Circuit Runner button
+MINIGAME PASS Circuit Runner opened
+MINIGAME PASS How it works button
+MINIGAME PASS technical panel
+MINIGAME PASS How it works button
+MINIGAME PASS Restart mini-game button
+MINIGAME PASS restart shows fresh spare
+MINIGAME PASS Fuse receives input
+MINIGAME PASS Context action button
+MINIGAME PASS Primary action button
+MINIGAME PASS Fuse starts: 45s   ·   0/3 nodes   ·   3 lives
+MINIGAME PASS pulse reaches terminal (5, 2)
+MINIGAME PASS pulse reaches terminal (9, 4)
+MINIGAME PASS pulse reaches terminal (3, 5)
+MINIGAME PASS pulse reaches terminal (12, 5)
+MINIGAME PASS Fuse result
+MINIGAME PASS Fuse real reward: Circuit repaired
+MINIGAME PASS Primary action button
+MINIGAME PASS Circuit Runner returned to showcase
+MINIGAME PASS connection closed during service interruption
+MINIGAME PASS Play Fuel Flow button
+MINIGAME PASS Fuel Flow opened
+MINIGAME PASS Fuel receives input
+MINIGAME PASS Primary action button
+MINIGAME PASS Fuel starts:
+MINIGAME PASS Primary action button
+MINIGAME PASS fuel leaks with open supply
+MINIGAME PASS Primary action button
+MINIGAME PASS Fuel result
+MINIGAME PASS Fuel real reward: 60.0 L transferred to the beacon tank.
+MINIGAME PASS offline result is queued
+MINIGAME PASS reconnected WebSocket drains queued results
+MINIGAME PASS Primary action button
+MINIGAME PASS Fuel Flow returned to showcase
+MINIGAME PASS Play Gear Factory button
+MINIGAME PASS Gear Factory opened
+MINIGAME PASS Generator receives input
+MINIGAME PASS Primary action button
+MINIGAME PASS Generator starts:
+MINIGAME PASS Primary action button
+MINIGAME PASS empty gear train stalls
+MINIGAME PASS Primary action button
+MINIGAME PASS Generator result
+MINIGAME PASS Generator real reward: Restart attempted. Generator flooded
+MINIGAME PASS Primary action button
+MINIGAME PASS Gear Factory returned to showcase
+MINIGAME PASS Play Power Rush button
+MINIGAME PASS Power Rush opened
+MINIGAME PASS Dynamo receives input
+MINIGAME PASS Primary action button
+MINIGAME PASS Dynamo starts: Timing line   ·   0 combo   ·   100% accuracy
+MINIGAME PASS next rhythm note
+MINIGAME PASS next rhythm note
+MINIGAME PASS timed directional input registered
+MINIGAME PASS Dynamo result
+MINIGAME PASS Dynamo real reward: 31.8% of beacon capacity generated during this run.
+MINIGAME PASS Primary action button
+MINIGAME PASS Power Rush returned to showcase
+MINIGAME PASS Play Signal Escape button
+MINIGAME PASS Signal Escape opened
+MINIGAME PASS Radio receives input
+MINIGAME PASS Primary action button
+MINIGAME PASS Radio starts: 0/3 fragments   ·   0/3 relays   ·   integrity 3
+MINIGAME PASS visible signal encounter 0
+MINIGAME PASS visible signal encounter 1
+MINIGAME PASS visible signal encounter 2
+MINIGAME PASS visible signal encounter 3
+MINIGAME PASS visible signal encounter 4
+MINIGAME PASS Radio result
+MINIGAME PASS Radio real reward: Transmission recovered. Follow the signal into the cellar.
+MINIGAME PASS Primary action button
+MINIGAME PASS Signal Escape returned to showcase
+MINIGAME PASS Play Mechanical Labyrinth button
+MINIGAME PASS Mechanical Labyrinth opened
+MINIGAME PASS Padlock receives input
+MINIGAME PASS Authorize labyrinth button
+MINIGAME PASS incorrect code cannot unlock
+MINIGAME PASS Reserve wheel 1 button
+MINIGAME PASS Reserve wheel 2 button
+MINIGAME PASS Reserve wheel 2 button
+MINIGAME PASS Reserve wheel 2 button
+MINIGAME PASS Reserve wheel 2 button
+MINIGAME PASS Reserve wheel 2 button
+MINIGAME PASS Reserve wheel 2 button
+MINIGAME PASS Reserve wheel 2 button
+MINIGAME PASS Reserve wheel 3 button
+MINIGAME PASS Reserve wheel 3 button
+MINIGAME PASS Reserve wheel 3 button
+MINIGAME PASS Reserve wheel 3 button
+MINIGAME PASS Reserve wheel 4 button
+MINIGAME PASS Reserve wheel 4 button
+MINIGAME PASS Reserve wheel 4 button
+MINIGAME PASS Reserve wheel 4 button
+MINIGAME PASS Reserve wheel 4 button
+MINIGAME PASS Reserve wheel 4 button
+MINIGAME PASS Authorize labyrinth button
+MINIGAME PASS Padlock starts: 0/3 catches   ·   3 balls   ·   tilt 0°
+MINIGAME PASS labyrinth chamber 1
+MINIGAME PASS labyrinth chamber 2
+MINIGAME PASS labyrinth chamber 3
+MINIGAME PASS labyrinth chamber 4
+MINIGAME PASS labyrinth chamber 5
+MINIGAME PASS labyrinth chamber 6
+MINIGAME PASS labyrinth chamber 7
+MINIGAME PASS Padlock result
+MINIGAME PASS Padlock real reward: Reserve unlocked. Supplies are available to collect
+MINIGAME PASS Primary action button
+MINIGAME PASS Mechanical Labyrinth returned to showcase
+MINIGAME PASS Play Lost Memories button
+MINIGAME PASS Lost Memories opened
+MINIGAME PASS Tape receives input
+MINIGAME PASS Primary action button
+MINIGAME PASS Tape starts:
+MINIGAME PASS Context action button
+MINIGAME PASS Primary action button
+MINIGAME PASS original recording playing
+MINIGAME PASS playback reaches Stop authorization
+MINIGAME PASS Primary action button
+MINIGAME PASS Tape result
+MINIGAME PASS Tape real reward: Recording recovered
+MINIGAME PASS Primary action button
+MINIGAME PASS Lost Memories returned to showcase
+MINIGAME PASS Showcase Back button
+MINIGAME PASS returns to Main Menu
+MINIGAME PASS save and local slot hashes unchanged
+MINIGAME PASS seven isolated reward transactions with zero campaign beats or checkpoints
+MINIGAME PASS server queue receipts arrive

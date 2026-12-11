@@ -40,6 +40,8 @@ namespace TheLightHouse
         float feedbackUntil;
         string rhythmFeedback;
         public float Speed=>speed;
+        internal float Cadence => beatSeconds;
+        internal float GeneratedChargeTotal { get; private set; }
         internal float Charge => lamp ? lamp.Charge : 0f;
         internal float StaminaFraction => stamina ? stamina.Normalized : 1f;
         internal bool CanUse => lamp && (!emergencyOnly || lamp.ChargeMode);
@@ -66,7 +68,7 @@ namespace TheLightHouse
             float turn = speed * stormSettings.handleDegreesPerSecond * Time.deltaTime + strokeAngle;
             PresentationAngle = Mathf.Repeat(PresentationAngle + turn, 360f);
             if (handle) handle.Rotate(Vector3.forward, turn);
-            if(isCranking)lamp.AddCharge(speed*stormSettings.chargeGain*Time.deltaTime);
+            if (isCranking) AddMeasuredCharge(speed * stormSettings.chargeGain * Time.deltaTime);
             if(speed>0&&Time.time>=nextNoiseTime)
             {
                 noiseEmitter.Emit(stormSettings.crankMaxNoise*stormSettings.crankNoiseCurve.Evaluate(speed));
@@ -198,10 +200,28 @@ namespace TheLightHouse
         public void ReleaseInteract()
         {
             if (!rhythmEnabled || !pressing || isCranking || !lamp || !lamp.ChargeMode || !stormSettings) return;
+            ApplyStroke(null);
+        }
+
+        internal void PlayRhythmStroke(bool perfect)
+        {
+            if (rhythmEnabled && CanUse && lamp.ChargeMode && stormSettings && Time.time > lastStroke)
+                ApplyStroke(perfect);
+        }
+
+        void AddMeasuredCharge(float amount)
+        {
+            float before = lamp.Charge;
+            lamp.AddCharge(amount);
+            GeneratedChargeTotal += Mathf.Max(0, lamp.Charge - before);
+        }
+
+        void ApplyStroke(bool? perfect)
+        {
             float interval = Time.time - lastStroke;
             lastStroke = Time.time;
             bool rushed = interval < beatSeconds * .60f;
-            bool steady = Mathf.Abs(interval - beatSeconds) <= TapTolerance();
+            bool steady = perfect ?? Mathf.Abs(interval - beatSeconds) <= TapTolerance();
             float efficiency = steady ? 1.17f : rushed ? .20f : .63f;
             if (stamina && (stamina.Current <= .01f || Time.time < recoveryUntil))
             {
@@ -211,7 +231,7 @@ namespace TheLightHouse
             else if (stamina)
                 stamina.Spend(stormSettings.staminaDrain * beatSeconds * (rushed ? 1.35f : .66f),
                     stormSettings.exhaustionRecovery);
-            lamp.AddCharge(stormSettings.chargeGain * beatSeconds * efficiency);
+            AddMeasuredCharge(stormSettings.chargeGain * beatSeconds * efficiency);
             strokeAnglePending += stormSettings.handleDegreesPerSecond * beatSeconds * efficiency;
             visualMomentum = Mathf.Clamp01(efficiency);
             if (Time.time >= nextNoiseTime)

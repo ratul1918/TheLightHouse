@@ -1,0 +1,14 @@
+2026-12-11T17:25:36.998+06:00  INFO 94492 --- [           main] c.t.s.BackendThinSliceIntegrationTest    : Starting BackendThinSliceIntegrationTest using Java 21.0.13.1
+2026-12-11T17:25:39.850+06:00  INFO 94492 --- [           main] org.flywaydb.core.FlywayExecutor         : Database: jdbc:h2:mem:lighthouse (H2 2.3)
+2026-12-11T17:25:47.755+06:00  INFO 94492 --- [           main] org.flywaydb.core.FlywayExecutor         : Database: jdbc:h2:mem:lighthouse (H2 2.3)
+Telemetry enter lighthouse-telemetry-1 id=117 time=2026-12-11T11:25:50.026978Z
+Telemetry enter lighthouse-telemetry-2 id=118 time=2026-12-11T11:25:50.027402Z
+Telemetry commit lighthouse-telemetry-1 id=117 time=2026-12-11T11:25:50.032828Z
+Telemetry commit lighthouse-telemetry-2 id=118 time=2026-12-11T11:25:50.032828Z
+Telemetry enter lighthouse-telemetry-1 id=117 time=2026-12-11T11:25:50.033102Z
+Telemetry commit lighthouse-telemetry-1 id=117 time=2026-12-11T11:25:50.033148Z
+Mini-game telemetry batch committed on lighthouse-telemetry-1, stored rows=1
+Mini-game telemetry batch committed on lighthouse-telemetry-2, stored rows=1
+Mini-game telemetry batch committed on lighthouse-telemetry-1, stored rows=0
+Mini-game telemetry batch committed on lighthouse-telemetry-2, stored rows=0
+MINI_GAME: two authenticated accounts committed one row each; reconnect reuse acknowledged

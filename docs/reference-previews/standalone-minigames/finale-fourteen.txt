@@ -1,0 +1,3 @@
+MINIGAME DROWNED PASS 14 live advances before or during beacon recovery
+MINIGAME LIVE PASS Drowned under weak beacon
+MINIGAME FIXTURE FINISHED 0 failure(s)

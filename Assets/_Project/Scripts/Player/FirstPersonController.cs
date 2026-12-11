@@ -95,6 +95,9 @@ namespace TheLightHouse
         public bool InvertY => invertY;
         public FirstPersonArms Arms => arms;
         public FlashlightController Flashlight => flashlight;
+        internal InputAction MiniGameMoveInput => moveAction;
+        internal bool AllowsDevicePose(Behaviour owner) =>
+            movementEnabled && !hidden && !lookLocked && Time.timeScale > 0 && controlLocks.AllowsOnly(owner);
         internal InputAction ChartInput => inputActions?.FindAction("Player/Map");
         internal bool CanReadChart(Behaviour owner) => movementEnabled && !hidden && !lookLocked && controlLocks.AllowsOnly(owner);
         internal InputAction FlashlightInput => inputActions?.FindActionMap(actionMapName)?.FindAction("Flashlight");

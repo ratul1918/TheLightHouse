@@ -1,0 +1,4 @@
+PHASE7 INPUT PASS authenticated WebSocket connected before pursuit
+PHASE7B CAUGHT sim=21.02s player=(3.43, 3.34, 1.34) sprint=False crouch=False crane=(3.13, 3.14, 1.96) ai=Retreat remaining=0.00
+InvalidOperationException: caught during ordinary player movement
+PHASE7 CONTINUOUS SUMMARY 25.2s, sim=21.02s, acts=Act3, deaths=1, retries=0, beats=

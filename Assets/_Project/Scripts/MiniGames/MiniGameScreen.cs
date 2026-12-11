@@ -1,0 +1,609 @@
+using System;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
+using UnityEngine.UI;
+using static TheLightHouse.DeviceSkin;
+
+namespace TheLightHouse
+{
+    [DefaultExecutionOrder(-31)]
+    internal sealed class MiniGameScreen : MonoBehaviour
+    {
+        static MiniGameScreen current;
+        internal static bool IsOpen => current;
+        internal static bool AllowsPose(FirstPersonController controller) =>
+            current && current.player == controller && controller.AllowsDevicePose(current);
+        const float ShowcaseChargeTarget = .82f;
+        const float MinimumReachSeconds = .32f;
+        internal DeviceSession Session { get; private set; }
+        MiniGameDefinition definition;
+        DeviceShowcase showcase;
+        Interactor interactor;
+        IInteractable pose;
+        FirstPersonController player;
+        CampaignAxeEquipment equipment;
+        MiniGameInput input;
+        MiniGameRewards reward;
+        ArcadeChallenge challenge;
+        ArcadeBoard board;
+        RectTransform canvas, frame, commandArea, notice, technical;
+        Image backdrop;
+        Text status, controls, resource;
+        Button primary, contextual, powerSwitch;
+        MiniGameHold assist;
+        GameObject priorSelection;
+        CursorLockMode priorLock;
+        bool priorCursor, torchDrawn, torchOn, active, paused, started, resultPublished, closing, opened;
+        float revealAt, attemptAt, playedSeconds, nextRefresh, clearPoseAt;
+        int attempt;
+        string sessionId;
+        bool resumeAfterTechnical;
+        AudioSource fragmentSource;
+        float fragmentEnd;
+        string fragmentText;
+
+        internal static bool TryOpen(DeviceSession session, Interactor source, FirstPersonController player,
+            IInteractable focus, InputAction interact)
+        {
+            var game = MiniGameDefinition.For(session.Kind);
+            if (game == null || current) return false;
+            if (session.Owner is FusePanel { Ready: true } or FuelStorageLock { Unlocked: true } or
+                Generator { RestartAttempted: true } or RadioSignalTracker { SignalLocated: true }) return false;
+            if (session.Owner is RecordedTransmitter { CanReconstruct: false }) return false;
+            var view = new GameObject(game.Title).AddComponent<MiniGameScreen>();
+            view.interactor = source;
+            view.player = player;
+            view.input = new(player.MiniGameMoveInput, interact);
+            view.Open(session, game, focus);
+            return true;
+        }
+
+        internal static MiniGameScreen OpenDemo(DeviceSession session, DeviceShowcase showcase)
+        {
+            if (current) return null;
+            var game = MiniGameDefinition.For(session.Kind);
+            var view = new GameObject(game.Title).AddComponent<MiniGameScreen>();
+            view.showcase = showcase;
+            view.input = new(null, null);
+            view.Open(session, game, null);
+            return view;
+        }
+
+        internal static bool CancelCampaign()
+        {
+            if (!current || current.showcase) return false;
+            current.Close();
+            return true;
+        }
+
+        void Open(DeviceSession session, MiniGameDefinition game, IInteractable focus)
+        {
+            current = this;
+            Session = session;
+            definition = game;
+            sessionId = Guid.NewGuid().ToString("D");
+            opened = true;
+            priorLock = Cursor.lockState;
+            priorCursor = Cursor.visible;
+            priorSelection = EventSystem.current ? EventSystem.current.currentSelectedGameObject : null;
+            if (player)
+            {
+                player.LockControls(this, lockLook: true);
+                if (session.Kind is DeviceKind.Dynamo or DeviceKind.Fuel && player.FpvHands is { } torch)
+                {
+                    torchDrawn = torch.IsEquipped;
+                    torchOn = torch.IsOn;
+                    torch.HolsterForHands();
+                }
+                if (session.Kind == DeviceKind.Dynamo && player.TryGetComponent<CampaignAxeEquipment>(out var axe) &&
+                    axe.BeginHandling()) equipment = axe;
+            }
+            Cursor.lockState = CursorLockMode.None;
+            Cursor.visible = true;
+            GameEvents.PlayerDeath += Close;
+            GameEvents.CatchRequested += Close;
+            if (session.Owner is RecordedTransmitter tape) tape.BeginReconstruction();
+            if (player && session.Owner is FusePanel { IsOpen: false }) session.Operate(0);
+            ShowPose(focus);
+            revealAt = Time.unscaledTime + (interactor ? Mathf.Max(MinimumReachSeconds, interactor.ReachDuration) : 0);
+            Build();
+            canvas.gameObject.SetActive(false);
+            Prepare();
+        }
+
+        void Build()
+        {
+            canvas = DeviceSkin.Canvas(transform, "Standalone mini-game", 80);
+            backdrop = Plate(Rect(canvas, "World scrim", Vector2.zero, Vector2.one), new(0,0,0,.91f), true);
+            frame = Panel(Rect(canvas, "Instrument case", new(.5f,.5f), new(.5f,.5f), new(-610,-320), new(610,320)));
+            Label(Rect(frame, "Challenge title",new(.033f,.908f),new(.70f,.997f)),definition.Title,32,Bone,title:true);
+            resource = Label(Rect(frame, "Device state",new(.582f,.859f),new(.968f,.919f)), "", 18,Brass,TextAnchor.MiddleRight);
+            Label(Rect(frame, "Objective",new(.035f,.858f),new(.64f,.918f)),definition.Objective,19,Bone);
+            Action(Rect(frame,"Close challenge",new(.86f,.929f),new(.969f,.983f)),showcase ? "Showcase" : "Exit  [Esc]",
+                () => { if (showcase) showcase.BackToLibrary(); else Close(); },16);
+            var visual = Rect(frame, "Gameplay board", new(.035f,.217f), new(.965f,.851f));
+            board = visual.gameObject.AddComponent<ArcadeBoard>();
+            var ratio = visual.gameObject.AddComponent<AspectRatioFitter>();
+            ratio.aspectMode = AspectRatioFitter.AspectMode.FitInParent;
+            ratio.aspectRatio = ArcadeBoard.Size.x / ArcadeBoard.Size.y;
+            // The holder keeps aspect fitting inside the instrument area at each output size.
+            var holder = Rect(frame,"Board aperture",new(.035f,.219f),new(.965f,.85f));
+            visual.SetParent(holder,false);
+            visual.SetAsLastSibling();
+            status = Label(Rect(frame,"Live feedback",new(.036f,.156f),new(.965f,.217f)), "", 20,Brass);
+            controls = Label(Rect(frame,"Challenge controls",new(.036f,.102f),new(.966f,.158f)), "", 16,Bone);
+            commandArea = Rect(frame,"Challenge actions",new(.035f,.037f),new(.965f,.102f));
+            primary = Action(Rect(commandArea,"Primary action",new(.817f,0),Vector2.one),"Start",Primary,19);
+            contextual = Action(Rect(commandArea,"Context action",new(.666f,0),new(.802f,1)),"",Context,17);
+            if (Session.Kind == DeviceKind.Tape)
+            {
+                powerSwitch = Action(Rect(commandArea,"Recorder power",new(.667f,0),new(.735f,1)),
+                    "Power", () => { if (!paused) reward.ToggleTapePower(); },15);
+                powerSwitch.gameObject.SetActive(false);
+            }
+            if (showcase) showcase.AttachArcadeNavigation(this, commandArea);
+        }
+
+        void Prepare()
+        {
+            ClearNotice();
+            reward?.Interrupt();
+            attempt++;
+            active = paused = started = resultPublished = false;
+            playedSeconds = 0;
+            Session.Phase = DevicePhase.Ready;
+            reward = new(Session, definition, ShowPose);
+            if (powerSwitch)
+            {
+                contextual.GetComponent<RectTransform>().anchorMin = new(.666f,0);
+                SetButton(powerSwitch,null);
+            }
+            challenge = definition.Create(Session.Owner is CrankStation crank ? crank.Cadence : .85f);
+            if (challenge is LostMemories memories) memories.Inspect = InspectFragment;
+            board.gameObject.SetActive(true);
+            board.Game = challenge;
+            board.AcceptInput = false;
+            board.SetVerticesDirty();
+            controls.text = challenge.PrimaryAction != null
+                ? definition.Controls + "  Space tests."
+                : definition.Controls;
+            if (challenge is PowerRush)
+                controls.text = $"Match the arrows  ·  Hold {input.InteractLabel} or Assist  ·  Esc leaves immediately";
+            SetButton(primary,"Start");
+            ContextLabel();
+            status.text = Session.Owner is FuelStorageLock storage ? storage.Describe(5) :
+                Session.Owner is FusePanel { HasSpare: false } ? "Open cover. Collect the spare cartridge to authorize the repair." :
+                showcase ? "Showcase · demonstration rewards" : "Ready";
+            RefreshResource();
+            if (canvas.gameObject.activeSelf) Focus(primary);
+        }
+
+        void Primary()
+        {
+            if (closing || paused) return;
+            if (!started) { StartChallenge(); return; }
+            if (reward.Status == MiniGameRewards.State.Committed) { LeaveResult(); return; }
+            if (Session.Phase == DevicePhase.Failure) { Prepare(); return; }
+            if (reward.Status == MiniGameRewards.State.Pouring) { reward.StopPour(); return; }
+            if (reward.Status == MiniGameRewards.State.Playback) { reward.StopTape(true); return; }
+            if (challenge is PowerRush) { reward.FinishPower(); return; }
+            challenge.Act(ChallengeAction.Test);
+            Focus(null);
+        }
+
+        void StartChallenge()
+        {
+            if (Session.Owner is FuelStorageLock { MatchesCombination: false })
+            {
+                status.text = "Align the wheels with the keeper’s service tag first.";
+                return;
+            }
+            if (Session.Owner is FusePanel { HasSpare: false, Cartridge: < 2 })
+            {
+                status.text = "Collect the spare cartridge from the opened cover first.";
+                return;
+            }
+            started = active = true;
+            Session.Phase = DevicePhase.Playing;
+            attemptAt = Time.unscaledTime;
+            fragmentText = null;
+            status.text = challenge.Status ?? "";
+            Publish("started");
+            board.AcceptInput = true;
+            SetButton(primary, challenge is PowerRush ? "Finish" : challenge.PrimaryAction);
+            ContextLabel();
+            Focus(null);
+        }
+
+        void Context()
+        {
+            if (closing || paused) return;
+            if (reward.Status == MiniGameRewards.State.Playback)
+            {
+                reward.PlayTape();
+                return;
+            }
+            if (!started && Session.Owner is FusePanel { HasSpare: false } fuse && fuse.CanOperate(8))
+            {
+                ShowPose(Session.PoseFor(8));
+                Session.Operate(8);
+                status.text = fuse.HasSpare ? "Replacement cartridge in inventory." : "The replacement cartridge is unavailable.";
+                ContextLabel();
+                return;
+            }
+            if (active && challenge is LostMemories) challenge.Act(ChallengeAction.Inspect);
+            Focus(null);
+        }
+
+        void ContextLabel()
+        {
+            string label = null;
+            if (!started && Session.Owner is FusePanel { HasSpare: false, Cartridge: < 2 }) label = "Collect spare";
+            if (active && challenge is PowerRush) label = "Hold Assist";
+            if (active && challenge is LostMemories) label = challenge.InspectAction;
+            SetButton(contextual,label);
+            if (active && challenge is PowerRush && !assist) assist = contextual.gameObject.AddComponent<MiniGameHold>();
+            if (!started && Session.Owner is FuelStorageLock { MatchesCombination: false }) BuildWheels();
+        }
+
+        void BuildWheels()
+        {
+            ClearNotice();
+            var storage = (FuelStorageLock)Session.Owner;
+            notice = Panel(Rect(frame,"Combination wheels",new(.20f,.276f),new(.80f,.78f)));
+            Label(Rect(notice,"Combination prompt",new(.05f,.76f),new(.95f,.95f)),storage.Describe(5),23,Bone,TextAnchor.MiddleCenter);
+            for (int i=0;i<4;i++)
+            {
+                int wheel = i;
+                float left = .10f + i*.205f;
+                Button toggle = null;
+                toggle = Action(Rect(notice,$"Reserve wheel {i+1}",new(left,.32f),new(left+.18f,.70f)),storage.Digit(i).ToString(), () =>
+                {
+                    ShowPose(Session.PoseFor(wheel));
+                    Session.Operate(wheel);
+                    SetButton(toggle,storage.Digit(wheel).ToString());
+                },34);
+            }
+            Action(Rect(notice,"Authorize labyrinth",new(.33f,.085f),new(.67f,.25f)), "Test combination", () =>
+            {
+                if (!storage.MatchesCombination)
+                {
+                    status.text = "The wheels do not match the service tag.";
+                    return;
+                }
+                ClearNotice();
+                StartChallenge();
+            },18);
+            primary.gameObject.SetActive(false);
+        }
+
+        void ClearNotice()
+        {
+            if (!notice) return;
+            var panel = notice.parent.gameObject;
+            panel.SetActive(false);
+            Destroy(panel);
+            notice = null;
+        }
+
+        static void SetButton(Button button, string text)
+        {
+            button.gameObject.SetActive(text != null);
+            if (text == null) return;
+            var label = button.GetComponentInChildren<Text>();
+            if (label.text != text) label.text = text;
+        }
+
+        static void Focus(Button button)
+        {
+            if (EventSystem.current) EventSystem.current.SetSelectedGameObject(button && button.gameObject.activeInHierarchy ? button.gameObject : null);
+        }
+
+        void Update()
+        {
+            if (closing || !opened) return;
+            if (!Session.Owner || !Session.Owner.isActiveAndEnabled || player && Time.timeScale <= 0)
+            { Close(); return; }
+            if (!canvas.gameObject.activeSelf)
+            {
+                if (Time.unscaledTime < revealAt) return;
+                if (Session.Owner is FusePanel { IsOpen: false }) Session.Operate(0);
+                canvas.gameObject.SetActive(true);
+                Focus(primary);
+            }
+            if (clearPoseAt > 0 && Time.unscaledTime >= clearPoseAt && reward.Status != MiniGameRewards.State.Pouring &&
+                !(assist && assist.Held) && !(active && challenge is PowerRush && input.HoldingInteract)) ClearPose();
+            input.Read();
+            if (!paused && active) RunChallenge();
+            if (Keyboard.current?.tabKey.wasPressedThisFrame == true) CycleControl(Keyboard.current.shiftKey.isPressed);
+            if (fragmentSource && fragmentSource.isPlaying && fragmentSource.time >= fragmentEnd) fragmentSource.Stop();
+            if (!paused) UpdateReward();
+            if (Time.unscaledTime >= nextRefresh)
+            {
+                nextRefresh = Time.unscaledTime + .10f;
+                RefreshResource();
+                if (reward.Status == MiniGameRewards.State.Playback)
+                {
+                    var tape = (RecordedTransmitter)Session.Owner;
+                    status.text = !tape.IsPowered ? "Transport off. Press Power to resume." :
+                        !reward.TapePlaying ? "Transport stopped. Press Play to hear the complete line." :
+                        reward.CanFinishTape ? "Recording played. Press Stop to confirm the evidence." : tape.ReconstructionText;
+                }
+            }
+        }
+
+        void CycleControl(bool backward)
+        {
+            if (!EventSystem.current) return;
+            var buttons = canvas.GetComponentsInChildren<Button>();
+            var selected = EventSystem.current.currentSelectedGameObject;
+            int prior = Array.FindIndex(buttons, button => button.gameObject == selected);
+            int direction = backward ? -1 : 1;
+            if (prior < 0 && backward) prior = buttons.Length;
+            for (int step = 1; step <= buttons.Length; step++)
+            {
+                int index = (prior + direction * step + buttons.Length + 2) % (buttons.Length + 1);
+                if (index == buttons.Length) { Focus(null); return; }
+                var next = buttons[index];
+                if (next && next.IsInteractable()) { Focus(next); return; }
+            }
+            Focus(null);
+        }
+
+        void RunChallenge()
+        {
+            float dt = Mathf.Min(Time.deltaTime, .1f);
+            playedSeconds += dt;
+            if (challenge is PowerRush power)
+            {
+                power.Assisted = input.HoldingInteract || assist && assist.Held;
+                power.Update(dt, input.Direction, input.Step);
+                reward.RunCrank(power, power.Assisted);
+                if (showcase && power.Charge >= ShowcaseChargeTarget)
+                    reward.FinishPower();
+            }
+            else
+            {
+                challenge.Update(dt, input.Direction, input.Step);
+                input.Commands(challenge);
+            }
+            board.SetVerticesDirty();
+            if (Time.unscaledTime >= nextRefresh)
+            {
+                string message = fragmentSource && fragmentSource.isPlaying ? fragmentText : challenge.Status;
+                if (!string.IsNullOrEmpty(message) && status.text != message) status.text = message;
+            }
+            if (challenge.Outcome == ChallengeOutcome.Failed && reward.Status == MiniGameRewards.State.Running)
+                ShowResult(false, challenge.Status);
+            else if (challenge.Outcome == ChallengeOutcome.Won)
+            {
+                active = board.AcceptInput = false;
+                if (fragmentSource) fragmentSource.Stop();
+                PlayCue("ui.click", .38f);
+                reward.Authorize();
+            }
+        }
+
+        void UpdateReward()
+        {
+            switch (reward.Status)
+            {
+                case MiniGameRewards.State.Pouring:
+                    board.AcceptInput = false;
+                    board.gameObject.SetActive(false);
+                    frame.GetComponent<Image>().color = new(.041f,.061f,.071f,.34f);
+                    frame.parent.GetComponent<Image>().color = new(.18f,.14f,.09f,.25f);
+                    backdrop.color = new(0,0,0,.23f);
+                    status.text = "Fuel route open. Fuel is pouring into the beacon tank.";
+                    SetButton(primary,"Stop pour");
+                    reward.RunPour();
+                    break;
+                case MiniGameRewards.State.Playback:
+                    SetButton(primary,"Stop");
+                    contextual.GetComponent<RectTransform>().anchorMin = new(.742f,0);
+                    SetButton(contextual,"Play");
+                    SetButton(powerSwitch,"Power");
+                    break;
+                case MiniGameRewards.State.Committed:
+                    if (!resultPublished) ShowResult(true, reward.Detail);
+                    break;
+                case MiniGameRewards.State.Rejected:
+                    if (!resultPublished) ShowResult(false, reward.Detail);
+                    break;
+            }
+        }
+
+        void ShowResult(bool success, string text)
+        {
+            if (resultPublished) return;
+            active = board.AcceptInput = false;
+            reward.StopCrank();
+            Session.Phase = success ? DevicePhase.Success : DevicePhase.Failure;
+            Publish(success ? "completed" : "failed");
+            if (success) Publish("reward_committed");
+            resultPublished = true;
+            PlayCue(success ? "device.fuse.live" : "device.fuse.fault", .32f);
+            frame.GetComponent<Image>().color = Midnight;
+            frame.parent.GetComponent<Image>().color = Brass;
+            backdrop.color = new(0,0,0,.91f);
+            ClearNotice();
+            notice = Panel(Rect(frame,"Challenge result",new(.235f,.326f),new(.765f,.744f)));
+            Label(Rect(notice,"Result heading",new(.05f,.66f),new(.95f,.91f)),
+                success ? "Challenge completed" : "Challenge failed",27,success ? Success : Error,TextAnchor.MiddleCenter,true);
+            Label(Rect(notice,"Device reward",new(.08f,.36f),new(.92f,.67f)),text,24,Bone,TextAnchor.MiddleCenter);
+            Label(Rect(notice,"Elapsed time",new(.08f,.09f),new(.92f,.34f)),
+                $"{(showcase ? "Demonstration result   ·   " : "")}Puzzle time {playedSeconds:0.0} s",18,Brass,TextAnchor.MiddleCenter);
+            status.text = "";
+            SetButton(contextual,null);
+            if (powerSwitch) SetButton(powerSwitch,null);
+            SetButton(primary, success ? "Continue" : "Retry");
+            Focus(primary);
+        }
+
+        void LeaveResult()
+        {
+            if (showcase) showcase.BackToLibrary();
+            else Close();
+        }
+
+        void RefreshResource()
+        {
+            string state = Session.Owner switch
+            {
+                CrankStation crank => $"Beacon {crank.Charge:P0}   ·   Stamina {crank.StaminaFraction:P0}",
+                LanternInteract fuel => $"Can {fuel.FuelRemaining:0.0} L   ·   Tank {fuel.ReceivingLamp.CurrentFuel:0.0} / {fuel.ReceivingLamp.FuelCapacity:0} L",
+                FusePanel fuse => fuse.Ready ? "Circuit live" : fuse.HasSpare ? "Spare cartridge ready" : "Auxiliary fault",
+                RecordedTransmitter tape => tape.IsPlaying ? "Transport playing" : "Transport stopped",
+                _ => showcase ? "Showcase" : DeviceCatalog.Locations[(int)Session.Kind]
+            };
+            if (resource.text != state) resource.text = state;
+        }
+
+        void PlayCue(string id, float gain)
+        {
+            Vector3 location = player ? player.transform.position : Session.Owner.transform.position;
+            GameEvents.RaiseAudioCue(new(id,location,gain));
+        }
+
+        void ShowPose(IInteractable target)
+        {
+            if (!interactor || target == null) return;
+            if (!ReferenceEquals(pose,target))
+            {
+                ClearPose();
+                pose = target;
+                GameEvents.RaiseViewmodelInteractionChanged(interactor,target,true);
+            }
+            clearPoseAt = Time.unscaledTime + Mathf.Max(MinimumReachSeconds, interactor.ReachDuration);
+        }
+
+        void ClearPose()
+        {
+            if (interactor && pose != null) GameEvents.RaiseViewmodelInteractionChanged(interactor,pose,false);
+            pose = null;
+            clearPoseAt = 0;
+        }
+
+        static readonly float[] SegmentStarts = { 0, 1.4f, 2.94f, 4.15f, 6.50f };
+
+        void InspectFragment(int index)
+        {
+            if (Session.Owner is not RecordedTransmitter tape || !tape.ReconstructionClip) return;
+            if (!fragmentSource)
+            {
+                fragmentSource = gameObject.AddComponent<AudioSource>();
+                fragmentSource.playOnAwake = false;
+                SpatialAudio.Route(fragmentSource,"Radio","World");
+            }
+            var clip = tape.ReconstructionClip;
+            float start = SegmentStarts[index] / SegmentStarts[4] * clip.length;
+            fragmentEnd = SegmentStarts[index+1] / SegmentStarts[4] * clip.length;
+            if (fragmentEnd <= start) return;
+            fragmentSource.Stop();
+            fragmentSource.clip = clip;
+            fragmentSource.time = start;
+            fragmentSource.Play();
+            fragmentText = $"Listening to fragment {index+1}. Match its waveform seam to the adjoining strip.";
+        }
+
+        internal void TogglePause()
+        {
+            if (!showcase || closing || resultPublished) return;
+            if (technical) { ToggleExplanation(); return; }
+            paused = !paused;
+            board.AcceptInput = active && !paused;
+            if (paused)
+            {
+                reward.StopCrank();
+                if (fragmentSource) fragmentSource.Pause();
+                if (reward.Status == MiniGameRewards.State.Playback) reward.StopTape(false);
+                Time.timeScale = 0;
+                status.text = "Paused";
+            }
+            else
+            {
+                Time.timeScale = 1;
+                if (fragmentSource) fragmentSource.UnPause();
+                status.text = started ? (challenge.Status ?? "Resumed") : "Ready";
+            }
+        }
+
+        internal void ToggleExplanation()
+        {
+            if (!showcase || closing) return;
+            if (technical)
+            {
+                var panel = technical.parent.gameObject;
+                panel.SetActive(false);
+                Destroy(panel);
+                technical = null;
+                if (resumeAfterTechnical && paused) TogglePause();
+                return;
+            }
+            resumeAfterTechnical = !paused && !resultPublished;
+            if (resumeAfterTechnical) TogglePause();
+            technical = Panel(Rect(frame,"Technical explanation",new(.19f,.34f),new(.81f,.72f)));
+            Label(Rect(technical,"Technical heading",new(.06f,.66f),new(.94f,.92f)),"How it works",29,Brass,title:true);
+            Label(Rect(technical,"Technical details",new(.06f,.14f),new(.94f,.64f)),definition.Implementation,23,Bone);
+        }
+
+        void Publish(string outcome)
+        {
+            GameEvents.RaiseMiniGameLifecycle(new MiniGameResult
+            {
+                sessionId = sessionId, gameId = definition.Id, mode = showcase ? "showcase" : "campaign",
+                outcome = outcome, attempt = attempt, score = challenge?.Score ?? 0,
+                durationSeconds = started ? Mathf.Max(0,Time.unscaledTime - attemptAt) : 0
+            });
+        }
+
+        void OnApplicationFocus(bool focus)
+        {
+            if (focus || closing || !opened) return;
+            if (showcase) { if (!paused) TogglePause(); }
+            else Close();
+        }
+
+        internal void Close()
+        {
+            if (closing) return;
+            Cleanup();
+            gameObject.SetActive(false);
+            Destroy(gameObject);
+        }
+
+        void OnDestroy() => Cleanup();
+
+        void Cleanup()
+        {
+            if (closing || !opened) return;
+            closing = true;
+            GameEvents.PlayerDeath -= Close;
+            GameEvents.CatchRequested -= Close;
+            if (paused && showcase) Time.timeScale = 1;
+            reward.Interrupt();
+            if (!resultPublished && started)
+            {
+                if (reward.Status == MiniGameRewards.State.Committed || reward.ChargeGenerated > .001f) Publish("reward_committed");
+                Publish("cancelled");
+            }
+            if (Session.Owner is RecordedTransmitter tape && tape) tape.ExitReconstruction();
+            if (fragmentSource) fragmentSource.Stop();
+            ClearPose();
+            input.Dispose();
+            if (equipment) equipment.EndHandling();
+            if (player)
+            {
+                player.UnlockControls(this);
+                if (torchDrawn && player.GetComponent<PlayerHealthState>() is not { IsCaught: true })
+                    player.FpvHands?.RestoreAfterPickup(torchOn);
+            }
+            bool caught = player && player.GetComponent<PlayerHealthState>() is { IsCaught: true };
+            Cursor.lockState = caught ? CursorLockMode.None : priorLock;
+            Cursor.visible = caught || priorCursor;
+            if (EventSystem.current) EventSystem.current.SetSelectedGameObject(priorSelection);
+            if (current == this) current = null;
+        }
+    }
+}

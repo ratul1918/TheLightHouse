@@ -1,0 +1,16 @@
+PHASE7 INPUT PASS authenticated WebSocket connected before pursuit
+PHASE7 INPUT PASS world Interact opens Generator
+MINIGAME PASS Generator receives input
+MINIGAME PASS Primary action button
+MINIGAME CAMPAIGN gear-factory started score=0 time=0.00
+MINIGAME PASS Generator starts:
+MINIGAME PASS Primary action button
+MINIGAME PASS empty gear train stalls
+MINIGAME PASS Primary action button
+PHASE7 BEAT A3-B05 t=9.7s
+MINIGAME CAMPAIGN gear-factory completed score=1 time=4.28
+MINIGAME CAMPAIGN gear-factory reward_committed score=1 time=4.28
+MINIGAME PASS Generator result
+MINIGAME PASS Generator real reward: Restart attempted. Generator flooded
+MINIGAME PASS Primary action button
+PHASE7 CONTINUOUS SUMMARY 9.9s, sim=5.91s, acts=Act3, deaths=0, retries=0, beats=A3-B05

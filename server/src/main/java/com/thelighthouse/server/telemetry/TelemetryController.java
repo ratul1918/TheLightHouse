@@ -16,8 +16,7 @@ public class TelemetryController {
     @PostMapping("/telemetry")
     @ResponseStatus(HttpStatus.ACCEPTED)
     public Map<String, String> submit(Authentication auth, @RequestBody Submission event) {
-        if (!TelemetryService.supports(event.type()) || event.payload() == null ||
-                !event.payload().isObject() || event.payload().toString().length() > 8192)
+        if (!TelemetryService.valid(event.type(), event.payload()))
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid telemetry event");
         if (!telemetry.enqueue(auth.getName(), event.type(), event.payload()))
             throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "Telemetry queue full");

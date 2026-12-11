@@ -35,6 +35,7 @@ namespace TheLightHouse
             if(stalkerStateText)stalkerStateText.enabled=debugVisible;
             if(!debugVisible)return;
             string status = $"\n{(auth && !string.IsNullOrEmpty(auth.Token) ? "Authenticated" : "Local profile")} · {NetworkRuntimeState.LastMessageType} · cloud {NetworkRuntimeState.CloudStatus} r{NetworkRuntimeState.CloudRevision}";
+            if (telemetry) status += $"\nMini-game receipts: server queued {telemetry.MiniGameAcknowledged} · rejected {telemetry.MiniGameRejected}";
             if (fuelText != null && lamp != null)
             {
                 fuelText.text = string.Format(

@@ -28,7 +28,7 @@ public class TelemetryService {
     private final java.util.concurrent.atomic.AtomicInteger active = new java.util.concurrent.atomic.AtomicInteger();
     private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(TelemetryService.class);
     private static final Set<String> TYPES = Set.of("NOISE_BATCH", "NOISE_EMITTED", "PLAYER_HID", "LAMP_STATE",
-        "BEAT_REACHED", "DEATH", "CHECKPOINT");
+        "BEAT_REACHED", "DEATH", "CHECKPOINT", MiniGamePayload.TYPE);
     private final Counter droppedCounter;
     private final io.micrometer.core.instrument.Timer writeTimer;
     private volatile boolean running = true;
@@ -64,7 +64,7 @@ public class TelemetryService {
     }
 
     public synchronized boolean enqueue(String username, String type, JsonNode payload, java.util.UUID runId) {
-        if (!running || !TYPES.contains(type) || payload == null || !payload.isObject() || payload.toString().length() > 8192)
+        if (!running || !valid(type, payload))
             return false;
         if (!queue.offer(new Pending(username, type, payload, runId))) {
             droppedCounter.increment();
@@ -76,6 +76,11 @@ public class TelemetryService {
 
     public static boolean supports(String type) { return type != null && TYPES.contains(type); }
 
+    public static boolean valid(String type, JsonNode payload) {
+        return supports(type) && payload != null && payload.isObject() && payload.toString().length() <= 8192 &&
+            (!MiniGamePayload.TYPE.equals(type) || MiniGamePayload.valid(payload));
+    }
+
     private void writeLoop() {
         while (running || !queue.isEmpty()) {
             List<Pending> batch = new ArrayList<>(batchSize);
@@ -85,7 +90,12 @@ public class TelemetryService {
                 batch.add(first);
                 queue.drainTo(batch, batchSize - 1);
                 active.incrementAndGet();
-                try { persisted.increment(writeTimer.record(() -> writer.persist(batch))); }
+                try {
+                    int count = writeTimer.record(() -> writer.persist(batch));
+                    persisted.increment(count);
+                    if (batch.stream().anyMatch(event -> MiniGamePayload.TYPE.equals(event.type())))
+                        log.debug("Mini-game telemetry batch committed on {}, stored rows={}", Thread.currentThread().getName(), count);
+                }
                 finally { active.decrementAndGet(); }
             } catch (InterruptedException interrupted) {
                 Thread.currentThread().interrupt();

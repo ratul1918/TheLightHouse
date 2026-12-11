@@ -25,11 +25,9 @@ namespace TheLightHouse
         Scene stage;
         SaveSystem saves;
         bool savesWereEnabled;
-        DevicePopup popup;
+        MiniGameScreen popup;
         DeviceShowcaseStation station;
-        RectTransform library, explanation, result;
-        Text explanationState;
-        DevicePhase explainedPhase;
+        RectTransform library;
         GameObject captions;
         int selection;
         bool closing;
@@ -68,7 +66,7 @@ namespace TheLightHouse
         void Update()
         {
             if (Keyboard.current?.escapeKey.wasPressedThisFrame != true) return;
-            if (stage.IsValid()) BackToLibrary();
+            if (stage.IsValid()) popup?.TogglePause();
             else ReturnToMenu();
         }
 
@@ -77,41 +75,31 @@ namespace TheLightHouse
             library = DeviceSkin.Canvas(transform, "Showcase selection", 85);
             Plate(Rect(library, "Selection scrim", Vector2.zero, Vector2.one), new Color(0,0,0,.66f), true);
             var body = Panel(Rect(library, "Showcase board", new(.5f,.5f), new(.5f,.5f), new(-599,-324), new(599,324)));
-            Label(Rect(body, "Showcase context", new(.027f,.91f), new(.74f,.966f)), "THE LIGHTHOUSE  /  HARROW ROCK", 18, Brass);
-            Label(Rect(body, "Showcase heading", new(.027f,.839f), new(.8f,.921f)), "Mini-game Showcase", 40, Bone, title:true);
+                        Label(Rect(body, "Showcase heading", new(.027f,.829f), new(.8f,.976f)), "Mini-game Showcase", 33, Bone, title:true);
             Label(Rect(body, "Save policy", new(.028f,.785f), new(.75f,.836f)),
-                "Playable device demonstrations · disposable resources", 18, Bone);
+                "Seven playable challenges · demonstration rewards", 18, Bone);
             Action(Rect(body, "Showcase Back", new(.825f,.893f), new(.97f,.957f)), "Main Menu", ReturnToMenu);
-            var cards = Rect(body, "Eight production devices", new(.026f,.037f), new(.974f,.763f));
-            string[] difficulty = {"Moderate","Introductory","Moderate","Introductory","Advanced","Moderate","Introductory","Introductory"};
-            string[] summaries = {
-                "Replace the scorched cartridge.",
-                "Pour from a finite supply.",
-                "Read the tag and align the wheels.",
-                "Attempt a restart after the flood.",
-                "Keep the beacon charged.",
-                "Find Marta's signal.",
-                "Operate the actual tape transport.",
-                "Seat and turn the room key."
-            };
+            var cards = Rect(body, "Playable challenges", new(.026f,.037f), new(.974f,.763f));
             Button first = null;
-            for (int i=0;i<DeviceCatalog.Titles.Length;i++)
+            var games = MiniGameDefinition.All;
+            for (int i = 0; i < games.Length; i++)
             {
                 int selected = i;
-                int column = i % 4;
-                int row = i / 4;
-                var card = Rect(cards, DeviceCatalog.Titles[i], new(column/4f,(1-row)/2f),
-                    new((column+1)/4f,(2-row)/2f), new(5,5), new(-5,-5));
+                var game = games[i];
+                int column = i % 4, row = i / 4;
+                float shift = row == 0 ? 0 : .125f;
+                var card = Rect(cards, game.Title, new(column/4f+shift,(1-row)/2f),
+                    new((column+1)/4f+shift,(2-row)/2f), new(5,5), new(-5,-5));
                 Plate(card, Slate, rounded:true);
-                var photo = Rect(card, "Production device", new(.022f,.48f), new(.978f,.971f)).gameObject.AddComponent<RawImage>();
-                photo.texture = Preview((DeviceKind)i);
-                photo.color = photo.texture ? Color.white : Midnight;
-                photo.raycastTarget = false;
-                Label(Rect(card, "Label", new(.046f,.336f), new(.956f,.473f)), DeviceCatalog.Titles[i], i == 7 ? 17 : 20, Bone, title:true);
-                Label(Rect(card, "Summary", new(.046f,.219f), new(.956f,.346f)), summaries[i], 15, Bone);
-                Label(Rect(card, "Difficulty", new(.046f,.044f), new(.5f,.208f)), difficulty[i], 14, Brass);
-                var play = Action(Rect(card, "Demonstrate " + DeviceCatalog.Titles[i], new(.5f,.052f), new(.957f,.208f)),
-                    "Demonstrate", () => StartDevice(selected), 16);
+                var preview = Rect(card, "Gameplay preview", new(.022f,.43f), new(.978f,.98f)).gameObject.AddComponent<ArcadeBoard>();
+                preview.Game = game.Create();
+                preview.raycastTarget = false;
+                Label(Rect(card, "Challenge", new(.047f,.292f), new(.957f,.433f)), game.Title, game.Device == DeviceKind.Padlock ? 15 : 19, Bone, title:true);
+                Label(Rect(card, "Challenge description", new(.047f,.184f), new(.957f,.292f)), game.Summary, 13, Bone);
+                Label(Rect(card, "Genre and difficulty", new(.047f,.03f), new(.73f,.174f)),
+                    $"{game.Genre} / {game.Difficulty}", 13, Bone);
+                var play = Action(Rect(card, "Play " + game.Title, new(.73f,.035f), new(.96f,.174f)),
+                    "Play", () => StartDevice(selected), 15);
                 if (!first) first = play;
             }
             if (first && EventSystem.current) EventSystem.current.SetSelectedGameObject(first.gameObject);
@@ -120,7 +108,8 @@ namespace TheLightHouse
         void StartDevice(int index)
         {
             if (closing) return;
-            var prefab = Resources.Load<DeviceShowcaseStation>($"DeviceShowcase/Stations/{(DeviceKind)index}");
+            var game = MiniGameDefinition.All[index];
+            var prefab = Resources.Load<DeviceShowcaseStation>($"DeviceShowcase/Stations/{game.Device}");
             if (!prefab || !view) return;
             TearDownStation();
             selection = index;
@@ -151,7 +140,7 @@ namespace TheLightHouse
             view.backgroundColor = Midnight;
             view.fieldOfView = 40f;
             AddCaptions();
-            popup = DevicePopup.OpenDemo(new((DeviceKind)selection, station.device), this, station.viewpoint, ShowResult);
+            popup = MiniGameScreen.OpenDemo(new(game.Device, station.device), this);
         }
 
         void AddCaptions()
@@ -159,7 +148,7 @@ namespace TheLightHouse
             if (SubtitleUI.Instance) return;
             var canvas = DeviceSkin.Canvas(transform, "Showcase captions", 90);
             captions = canvas.gameObject;
-            var area = Rect(canvas, "Recording caption", new(.035f,.08f), new(.54f,.16f));
+            var area = Rect(canvas, "Recording caption", new(.18f,.205f), new(.82f,.28f));
             var background = Plate(area, Midnight, rounded:true);
             var text = Label(Rect(area, "Caption", Vector2.zero, Vector2.one, new(12,6), new(-12,-6)), "", 22, Bone);
             canvas.gameObject.SetActive(false);
@@ -167,61 +156,23 @@ namespace TheLightHouse
             canvas.gameObject.SetActive(true);
         }
 
-        internal void AttachNavigation(RectTransform canvas, RectTransform device)
+        internal void AttachArcadeNavigation(MiniGameScreen screen, RectTransform area)
         {
-            var controls = Panel(Rect(canvas, "Demonstration actions", new(.028f,.74f), new(.028f,.74f), new(0,0), new(510,148)));
-            Label(Rect(controls, "Demo navigation title", new(.04f,.66f), new(.96f,.95f)), "SHOWCASE  /  " + DeviceCatalog.Titles[selection], 18, Brass);
-            Action(Rect(controls, "Showcase selection", new(.04f,.37f), new(.33f,.64f)), "Showcase", BackToLibrary, 16);
-            Action(Rect(controls, "Restart demonstration", new(.35f,.37f), new(.64f,.64f)), "Restart", () => StartDevice(selection), 16);
-            Action(Rect(controls, "Return to Main Menu", new(.66f,.37f), new(.96f,.64f)), "Main Menu", ReturnToMenu, 16);
-            Action(Rect(controls, "Previous mini-game", new(.04f,.065f), new(.33f,.33f)), "Previous", () => Navigate(-1), 16);
-            Action(Rect(controls, "Next mini-game", new(.35f,.065f), new(.64f,.33f)), "Next", () => Navigate(1), 16);
-            Action(Rect(controls, "How it works", new(.66f,.065f), new(.96f,.33f)),
-                "How it works", () => ToggleExplanation(canvas), 15);
+            Action(Rect(area,"Previous mini-game",new(0,0),new(.10f,1)),"Previous",() => Navigate(-1),15);
+            Action(Rect(area,"Next mini-game",new(.108f,0),new(.183f,1)),"Next",() => Navigate(1),15);
+            Action(Rect(area,"Pause mini-game",new(.191f,0),new(.29f,1)),"Pause / Play",screen.TogglePause,14);
+            Action(Rect(area,"Restart mini-game",new(.298f,0),new(.393f,1)),"Restart",() => StartDevice(selection),15);
+            Action(Rect(area,"How it works",new(.401f,0),new(.532f,1)),"How it works",screen.ToggleExplanation,15);
+            Action(Rect(area,"Main Menu",new(.54f,0),new(.65f,1)),"Main Menu",ReturnToMenu,15);
         }
 
-        void ToggleExplanation(RectTransform canvas)
+        void Navigate(int delta)
         {
-            if (explanation)
-            {
-                explanation.gameObject.SetActive(!explanation.gameObject.activeSelf);
-                return;
-            }
-            explanation = Panel(Rect(canvas,"Technical explanation",new(.028f,.42f),new(.028f,.42f),new(0,0),new(510,195)));
-            Label(Rect(explanation, "Technical heading", new(.045f,.75f), new(.958f,.97f)),
-                "HOW IT WORKS", 25, Brass, title:true);
-            Label(Rect(explanation, "Implementation explanation", new(.045f,.26f), new(.955f,.74f)),
-                DeviceCatalog.Notes[selection], 19, Bone);
-            explanationState = Label(Rect(explanation, "Current state", new(.045f,.05f), new(.955f,.24f)), "", 16, Brass);
-            explainedPhase = DevicePhase.Inactive;
-            if (popup) ExplainState(popup.Session.Phase);
+            int count = MiniGameDefinition.All.Length;
+            StartDevice((selection + delta + count) % count);
         }
 
-        internal void ExplainState(DevicePhase phase)
-        {
-            if (!explanationState || phase == explainedPhase) return;
-            explainedPhase = phase;
-            explanationState.text = $"Session state · {phase}   /   Local demonstration";
-        }
-
-        void ShowResult(DeviceSession session)
-        {
-            if (closing || !stage.IsValid()) return;
-            if (session.Phase != DevicePhase.Success) { BackToLibrary(); return; }
-            if (result) Destroy(result.gameObject);
-            var canvas = popup.GetComponentInChildren<Canvas>();
-            result = Panel(Rect(canvas.transform, "Showcase result", new(.028f,.18f), new(.028f,.18f),
-                Vector2.zero, new(510,151)));
-            Label(Rect(result, "Result status", new(.04f,.67f), new(.96f,.96f)), "COMPLETED", 27, Success, title:true);
-            Label(Rect(result, "Run details", new(.04f,.38f), new(.96f,.65f)),
-                $"{Time.unscaledTime-session.Started:0.0} s   ·   {session.Actions} actions   ·   {session.Incorrect} incorrect", 19, Bone);
-            Action(Rect(result, "Replay demonstration", new(.04f,.055f), new(.51f,.34f)), "Play again", () => StartDevice(selection), 18);
-            Action(Rect(result, "Advance demonstration", new(.53f,.055f), new(.96f,.34f)), "Next device", () => Navigate(1), 18);
-        }
-
-        void Navigate(int delta) => StartDevice((selection + delta + DeviceCatalog.Titles.Length) % DeviceCatalog.Titles.Length);
-
-        void BackToLibrary()
+        internal void BackToLibrary()
         {
             TearDownStation();
             if (library) library.gameObject.SetActive(true);
@@ -244,8 +195,7 @@ namespace TheLightHouse
             closing = true;
             if (popup)
             {
-                popup.Close(false, immediate:true);
-                popup.gameObject.SetActive(false);
+                popup.Close();
             }
             if (station)
             {

@@ -10,6 +10,7 @@ import java.util.concurrent.*;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicLong;
 import com.thelighthouse.server.telemetry.TelemetryService;
+import com.thelighthouse.server.telemetry.MiniGamePayload;
 import org.springframework.web.socket.TextMessage;
 import org.springframework.web.socket.WebSocketSession;
 
@@ -44,11 +45,26 @@ public final class GameSession {
         if (message.seq() > 0) lastClientSequence = message.seq();
         if (!inbound.offer(message)) metrics.droppedMessage(); else metrics.messageIn();
     }
-    public void tick(){if(!running.get())return;metrics.tick(() -> { SocketEnvelope message; while((message=inbound.poll())!=null){ if ("SESSION_CONTEXT".equals(message.type())) {
-            try { runId = java.util.UUID.fromString(message.payload().path("runId").asText()); }
-            catch (IllegalArgumentException ignored) { runId = null; }
-        } else telemetry.enqueue(username, message.type(), message.payload(), runId);
-        director.handle(this,message); } director.tick(this,1d); });}
+    public void tick() {
+        if (!running.get()) return;
+        metrics.tick(() -> {
+            SocketEnvelope message;
+            while ((message = inbound.poll()) != null) {
+                if ("SESSION_CONTEXT".equals(message.type())) {
+                    try { runId = java.util.UUID.fromString(message.payload().path("runId").asText()); }
+                    catch (IllegalArgumentException ignored) { runId = null; }
+                } else {
+                    boolean accepted = telemetry.enqueue(username, message.type(), message.payload(), runId);
+                    if (MiniGamePayload.TYPE.equals(message.type()))
+                        emit("MINI_GAME_RECEIPT", json.createObjectNode()
+                            .put("eventId", message.payload().path("eventId").textValue())
+                            .put("status", accepted ? "queued" : "queue_full"));
+                }
+                director.handle(this, message);
+            }
+            director.tick(this, 1d);
+        });
+    }
     double elapsedSeconds(){return Duration.between(started,Instant.now()).toMillis()/1000d;}
     void emit(String type,JsonNode payload){enqueue(type,payload);}
     private void enqueue(String type,JsonNode payload){SocketEnvelope next=new SocketEnvelope(type,sequence.incrementAndGet(),payload);if(!outbound.offer(next)){outbound.poll();metrics.droppedMessage();outbound.offer(next);}metrics.outboundDepth(outbound.size());}

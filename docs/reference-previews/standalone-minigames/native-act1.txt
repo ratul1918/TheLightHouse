@@ -1,0 +1,12 @@
+NATIVE QA START Metal=Metal 1280x720 quality=Low cap=60
+PHASE7 INPUT PASS world Interact opens Fuse
+MINIGAME CAMPAIGN circuit-runner started score=0 time=0.00
+MINIGAME CAMPAIGN circuit-runner completed score=3 time=3.82
+MINIGAME CAMPAIGN circuit-runner reward_committed score=3 time=3.82
+MINIGAME PASS Fuse real reward: Circuit repaired
+PHASE7 INPUT PASS world Interact opens Fuel
+MINIGAME CAMPAIGN fuel-flow started score=0 time=0.00
+PHASE7 BEAT A1-B06 t=128.7s
+MINIGAME CAMPAIGN fuel-flow completed score=6 time=5.93
+MINIGAME CAMPAIGN fuel-flow reward_committed score=6 time=5.93
+MINIGAME PASS Fuel real reward: 60.0 L transferred to the beacon tank.

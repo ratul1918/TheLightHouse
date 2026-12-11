@@ -1,0 +1,9 @@
+MINIGAME BINDING Act1 circuit-runner -> Production FuseBox
+MINIGAME BINDING Act1 fuel-flow -> Lamp
+MINIGAME BINDING Act2 mechanical-labyrinth -> Reserve storage padlock
+MINIGAME BINDING Act2 fuel-flow -> Lamp
+MINIGAME BINDING Act3 gear-factory -> Flooded Generator
+MINIGAME BINDING Act3 power-rush -> Crank Station
+MINIGAME BINDING Act4 signal-escape -> Radio
+MINIGAME BINDING Act4 lost-memories -> Marta reel-to-reel recorder
+MINIGAME BINDING Act5 power-rush -> Crank Station

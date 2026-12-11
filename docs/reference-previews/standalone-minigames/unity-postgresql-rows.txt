@@ -1,0 +1,24 @@
+         game         |     outcome      | count
+----------------------+------------------+-------
+ circuit-runner       | completed        |     1
+ circuit-runner       | reward_committed |     1
+ circuit-runner       | started          |     1
+ fuel-flow            | completed        |     1
+ fuel-flow            | reward_committed |     1
+ fuel-flow            | started          |     1
+ gear-factory         | completed        |     1
+ gear-factory         | reward_committed |     1
+ gear-factory         | started          |     1
+ lost-memories        | completed        |     1
+ lost-memories        | reward_committed |     1
+ lost-memories        | started          |     1
+ mechanical-labyrinth | completed        |     1
+ mechanical-labyrinth | reward_committed |     1
+ mechanical-labyrinth | started          |     1
+ power-rush           | completed        |     1
+ power-rush           | reward_committed |     1
+ power-rush           | started          |     1
+ signal-escape        | completed        |     1
+ signal-escape        | reward_committed |     1
+ signal-escape        | started          |     1
+(21 rows)

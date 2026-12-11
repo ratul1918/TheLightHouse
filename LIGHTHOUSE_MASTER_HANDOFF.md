@@ -666,3 +666,7 @@ The isolated M3 run completed New Game through A5-B03, then used that earned che
 The Main Menu opens eight playable device demonstrations from production assets. The campaign uses the same panels over its existing devices and retains the authored puzzle, save and story owners. Showcase replay disposes the demonstration scene and local resources. All eight devices passed Unity input tests. The fixtures verified that the local campaign save and story and checkpoint event counts stayed unchanged during demonstrations. [Implementation and results](LIGHTHOUSE_INTERACTIVE_MINIGAMES_SHOWCASE_REPORT.md) · [Academic runbook](docs/demo/MINIGAME_ACADEMIC_DEMO_RUNBOOK.md)
 
 The fresh native campaign then finished in 812.7 seconds with zero deaths and retries. The full rebuild and existing physical interaction regression passed. The native M3 samples are recorded with their workload and remaining frame-pacing limits. [Campaign and performance](LIGHTHOUSE_INTERACTIVE_MINIGAMES_SHOWCASE_REPORT.md#fresh-campaign)
+
+## Standalone mini-games
+
+Seven dedicated boards now run through the existing device owners and Main Menu Showcase. Campaign rewards use the original fuse, fuel, generator, crank, radio, reserve lock and tape authorities. The original target story beats and checkpoint model remain the campaign contract. See the [standalone integration report](LIGHTHOUSE_STANDALONE_MINIGAMES_INTEGRATION_REPORT.md) and [faculty runbook](docs/demo/MINIGAME_ACADEMIC_DEMO_RUNBOOK.md).

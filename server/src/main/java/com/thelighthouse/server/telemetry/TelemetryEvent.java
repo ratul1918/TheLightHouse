@@ -18,8 +18,10 @@ public class TelemetryEvent {
     @Column(name = "payload_json", nullable = false, columnDefinition = "TEXT") private String payloadJson;
     @Column(nullable = false) private Instant createdAt;
 
+    @Column(name = "event_id") private java.util.UUID eventId;
+
     protected TelemetryEvent() {}
-    public TelemetryEvent(Player player, Run run, String type, String payloadJson) {
-        this.player = player; this.run = run; this.type = type; this.payloadJson = payloadJson; this.createdAt = Instant.now();
+    public TelemetryEvent(Player player, Run run, String type, String payloadJson, java.util.UUID eventId) {
+        this.player = player; this.run = run; this.type = type; this.payloadJson = payloadJson; this.createdAt = Instant.now(); this.eventId = eventId;
     }
 }

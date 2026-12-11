@@ -1,0 +1,57 @@
+NATIVE QA START Metal=Metal 1280x720 quality=Low cap=60
+PHASE7 INPUT PASS normal Continue loads an earned checkpoint
+PHASE7 BEAT A2-B01 t=73.8s
+PHASE7 BEAT A2-B02 t=112.1s
+PHASE7 BEAT A2-B03 t=114.1s
+MINIGAME CAMPAIGN mechanical-labyrinth started score=0 time=0.00
+MINIGAME CAMPAIGN mechanical-labyrinth completed score=3 time=5.90
+MINIGAME CAMPAIGN mechanical-labyrinth reward_committed score=3 time=5.90
+PHASE7 BEAT A2-B04 t=132.2s
+PHASE7 BEAT A2-B05 t=132.3s
+PHASE7 BEAT A2-B06 t=142.6s
+PHASE7 BEAT A2-B07 t=169.6s
+PHASE7 BEAT A3-B01 t=169.9s
+PHASE7 BEAT A3-B02 t=176.5s
+MINIGAME CAMPAIGN power-rush started score=0 time=0.00
+PHASE7 BEAT A3-B03 t=178.1s
+MINIGAME CAMPAIGN power-rush reward_committed score=0 time=2.24
+MINIGAME CAMPAIGN power-rush cancelled score=0 time=2.24
+PHASE7 INPUT PASS Escape restores first-person control
+PHASE7 BEAT A3-B04 t=194.2s
+MINIGAME CAMPAIGN power-rush started score=0 time=0.00
+PHASE7 BEAT A3-B06 t=199.2s
+PHASE7 BEAT A3-B07 t=203.3s
+MINIGAME CAMPAIGN power-rush reward_committed score=0 time=59.75
+MINIGAME CAMPAIGN power-rush cancelled score=0 time=59.75
+PHASE7 INPUT PASS Escape restores first-person control
+PHASE7 BEAT A3-B09 t=268.8s
+PHASE7 BEAT A4-B01 t=331.3s
+PHASE7 BEAT A4-B02 t=334.1s
+MINIGAME CAMPAIGN signal-escape started score=0 time=0.00
+MINIGAME CAMPAIGN signal-escape completed score=6 time=18.87
+MINIGAME CAMPAIGN signal-escape reward_committed score=6 time=18.87
+MINIGAME CAMPAIGN lost-memories started score=0 time=0.00
+PHASE7 BEAT A4-B03 t=376.0s
+MINIGAME CAMPAIGN lost-memories completed score=4 time=8.75
+MINIGAME CAMPAIGN lost-memories reward_committed score=4 time=8.75
+PHASE7 BEAT A4-B04 t=376.6s
+PHASE7 BEAT A4-B05 t=437.2s
+PHASE7 BEAT A4-B06 t=437.6s
+PHASE7 BEAT A5-B01 t=480.7s
+MINIGAME CAMPAIGN power-rush started score=0 time=0.00
+PHASE7 BEAT A5-B02 t=591.6s
+NATIVE QA FINALE activeDrowned=14 protectionBeat=A5-B02
+PHASE7 BEAT A5-B03 t=599.2s
+PHASE7 BEAT A5-B04 t=644.2s
+MINIGAME CAMPAIGN power-rush reward_committed score=0 time=132.35
+MINIGAME CAMPAIGN power-rush cancelled score=0 time=132.35
+PHASE7 INPUT PASS Escape restores first-person control
+PHASE7 BEAT A5-B05 t=687.4s
+PHASE7 INPUT PASS the farewell plays through and the ferry becomes available
+PHASE7 INPUT PASS the morning departure presents the actual final ledger
+PHASE7 BEAT A5-B06 t=701.2s
+PHASE7 INPUT PASS ordinary input closes the final ledger
+PHASE7 INPUT PASS closing the final ledger commits the final beat
+PHASE7 INPUT PASS the credits offer a return to Main Menu
+PHASE7 INPUT PASS normal credits button returns to the real Main Menu
+PHASE7 CONTINUOUS SUMMARY 704.7s, sim=700.20s, acts=MainMenu, deaths=0, retries=0, beats=A2-B01,A2-B02,A2-B03,A2-B04,A2-B05,A2-B06,A2-B07,A3-B01,A3-B02,A3-B03,A3-B04,A3-B06,A3-B07,A3-B09,A4-B01,A4-B02,A4-B03,A4-B04,A4-B05,A4-B06,A5-B01,A5-B02,A5-B03,A5-B04,A5-B05,A5-B06

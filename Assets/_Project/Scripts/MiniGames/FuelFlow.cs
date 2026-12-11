@@ -1,0 +1,207 @@
+using System;
+using UnityEngine;
+using static TheLightHouse.ArcadeBoard;
+
+namespace TheLightHouse
+{
+    internal sealed class FuelFlow : ArcadeChallenge
+    {
+        const int Width = 5, Height = 4, Supply = 5, Tank = 14;
+        const float FlowStep = .19f;
+        static readonly int[] Parts = { 5, 3, 7 };
+        static readonly int[] Stock = { 4, 3, 1 };
+        static readonly int[] Blocked = { 1, 7, 8, 17 };
+        static readonly Color Amber = new Color32(252, 195, 85, 255);
+        readonly int[] type = new int[Width * Height], rotation = new int[Width * Height];
+        readonly int[] available = (int[])Stock.Clone();
+        readonly int[] visit = new int[Width * Height], depth = new int[Width * Height];
+        int selected, cursor = Supply, visitCount, leakCell = -1, leakDirection;
+        float flowClock;
+        bool testing, connected, rackFocused;
+        internal override int Score => connected ? visitCount : 0;
+        internal override string PrimaryAction => "Release fuel";
+
+        internal FuelFlow() => Array.Fill(type, -1);
+
+        static Vector2 Cell(int i) => new(130 + i % Width * 122, 66 + i / Width * 87);
+        static Vector2 Rack(int i) => new(825, 287 - i * 87);
+        bool Usable(int i) => i >= 0 && i < type.Length && Array.IndexOf(Blocked, i) < 0;
+        int Ports(int i) => type[i] < 0 ? 0 : ((Parts[type[i]] << rotation[i]) | (Parts[type[i]] >> (4 - rotation[i]))) & 15;
+
+        internal override void Update(float dt, Vector2 direction, Vector2Int step)
+        {
+            if (testing)
+            {
+                flowClock += dt;
+                if (flowClock >= (visitCount + 1) * FlowStep)
+                {
+                    testing = false;
+                    if (connected) Win();
+                    else Status = "Pressure lost. Seal the flashing outlet and test again.";
+                }
+                return;
+            }
+            if (step == Vector2Int.zero) return;
+            if (rackFocused)
+            {
+                if (step.x < 0) rackFocused = false;
+                else if (step.y != 0) selected = Mathf.Clamp(selected - step.y, 0, Parts.Length - 1);
+                return;
+            }
+            int column = cursor % Width + step.x;
+            if (column >= Width) { rackFocused = true; return; }
+            int row = Mathf.Clamp(cursor / Width + step.y, 0, Height - 1);
+            cursor = row * Width + Mathf.Max(0, column);
+        }
+
+        internal override void Act(ChallengeAction action)
+        {
+            if (testing) return;
+            switch (action)
+            {
+                case ChallengeAction.Test: Test(); return;
+                case ChallengeAction.Select when rackFocused: rackFocused = false; return;
+                case ChallengeAction.Select: Place(cursor); return;
+                case ChallengeAction.Rotate when Usable(cursor) && type[cursor] >= 0:
+                    rotation[cursor] = (rotation[cursor] + 1) % 4;
+                    break;
+                case ChallengeAction.Remove when Usable(cursor) && type[cursor] >= 0:
+                    available[type[cursor]]++;
+                    type[cursor] = -1;
+                    break;
+            }
+            HideFlow();
+        }
+
+        void HideFlow()
+        {
+            visitCount = 0;
+            leakCell = -1;
+            Status = $"Rack   ·   {available[0]} straight   ·   {available[1]} elbow   ·   {available[2]} junction";
+        }
+
+        void Place(int at)
+        {
+            if (!Usable(at)) { Status = "This section is blocked."; return; }
+            if (type[at] == selected) { Act(ChallengeAction.Rotate); return; }
+            if (available[selected] == 0) { Status = "No more pipes of this type. Remove or reuse a piece."; return; }
+            if (type[at] >= 0) available[type[at]]++;
+            type[at] = selected;
+            available[selected]--;
+            rotation[at] = 0;
+            HideFlow();
+        }
+
+        internal override void Point(Vector2 point, bool released)
+        {
+            if (testing) return;
+            for (int i = 0; i < Parts.Length; i++)
+                if (!released && (point - Rack(i)).sqrMagnitude < 40 * 40)
+                { selected = i; rackFocused = true; return; }
+            if (!released) return;
+            for (int i = 0; i < type.Length; i++)
+                if (Mathf.Abs(point.x - Cell(i).x) < 58 && Mathf.Abs(point.y - Cell(i).y) < 41)
+                {
+                    cursor = i;
+                    rackFocused = false;
+                    Place(i);
+                    return;
+                }
+        }
+
+        void Test()
+        {
+            Array.Fill(depth, -1);
+            visitCount = 0;
+            leakCell = -1;
+            leakDirection = 2;
+            flowClock = 0;
+            connected = false;
+            testing = true;
+            Status = "Pressure test running…";
+            if ((Ports(Supply) & 4) == 0) { leakCell = Supply; return; }
+            visit[visitCount++] = Supply;
+            depth[Supply] = 0;
+            for (int head = 0; head < visitCount; head++)
+            {
+                int cell = visit[head];
+                var p = new Vector2Int(cell % Width, cell / Width);
+                for (int side = 0; side < 4; side++)
+                {
+                    if ((Ports(cell) & (1 << side)) == 0) continue;
+                    if (cell == Supply && side == 2) continue;
+                    if (cell == Tank && side == 0) { connected = true; continue; }
+                    var n = p + Directions[side];
+                    int next = n.y * Width + n.x;
+                    int reverse = 1 << ((side + 2) % 4);
+                    if (n.x < 0 || n.x >= Width || !Usable(next) || (Ports(next) & reverse) == 0)
+                    {
+                        leakCell = cell;
+                        leakDirection = side;
+                        continue;
+                    }
+                    if (depth[next] >= 0) continue;
+                    depth[next] = depth[cell] + 1;
+                    visit[visitCount++] = next;
+                }
+            }
+            connected &= leakCell < 0;
+        }
+
+        internal override void Draw(ArcadeBoard board)
+        {
+            board.Frame(new(.21f,.12f,.07f), new(.15f,.105f,.074f), 29);
+            board.Fill(748, 31, 155, 338, new(.085f,.066f,.047f));
+            board.Line(new(30, Cell(Supply).y), Cell(Supply) - new Vector2(56, 0), 24, Copper);
+            board.Line(Cell(Tank) + new Vector2(52, 0), new(737, Cell(Tank).y), 24, Copper);
+            board.Disc(new(43, Cell(Supply).y), 17, Brass);
+            board.Disc(new(721, Cell(Tank).y), 17, connected ? Amber : Brass);
+            for (int i = 0; i < type.Length; i++)
+            {
+                var p = Cell(i);
+                bool blocked = !Usable(i);
+                Color rim = i == cursor && !rackFocused ? Bone : Copper;
+                board.Box(p, new(112, 80), rim, blocked ? new(.20f,.12f,.10f) : Ink);
+                if (blocked)
+                {
+                    board.Line(p + new Vector2(-17,-12), p + new Vector2(17,12), 4, Copper);
+                    board.Line(p + new Vector2(-17,12), p + new Vector2(17,-12), 4, Copper);
+                }
+                else DrawPipe(board, p, Ports(i), flowClock, visitCount > 0 ? depth[i] : -1, 61, 44);
+            }
+            for (int i = 0; i < Parts.Length; i++)
+            {
+                var p = Rack(i);
+                board.Box(p, new(100, 69), i == selected ? Bone : Copper, Ink);
+                DrawPipe(board, p, Parts[i], 0, -1, 26, 24);
+                for (int k = 0; k < available[i]; k++) board.Disc(p + new Vector2(-36 + 9 * k, -25), 2.7f, Amber, 10);
+            }
+            if (leakCell >= 0 && flowClock > (visitCount - 1) * FlowStep)
+            {
+                var d = (Vector2)Directions[leakDirection];
+                Vector2 p = Cell(leakCell) + Vector2.Scale(d, new(53, 36));
+                board.Ring(p, 14 + 5 * Mathf.Sin(flowClock * 13), 4, Red, 16);
+            }
+        }
+
+        static void DrawPipe(ArcadeBoard board, Vector2 p, int mask, float time, int depth, float width, float height)
+        {
+            if (mask == 0) return;
+            for (int j = 0; j < 4; j++)
+            {
+                if ((mask & (1 << j)) == 0) continue;
+                Vector2 end = p + Vector2.Scale(Directions[j], new(width, height));
+                board.Line(p, end, 20, Copper);
+                board.Line(p, end, 13, Brass);
+                board.Line(p, end, 7, Ink);
+                float travel = (time - depth * FlowStep) / FlowStep;
+                if (depth >= 0 && travel > 0)
+                {
+                    board.Line(p, Vector2.Lerp(p, end, travel), 5, Amber);
+                    board.Disc(Vector2.Lerp(p, end, Mathf.Repeat(travel, 1)), 4, Bone, 10);
+                }
+            }
+            board.Disc(p, 6, depth >= 0 && time > depth * FlowStep ? Amber : Brass, 12);
+        }
+    }
+}

@@ -370,7 +370,9 @@ namespace TheLightHouse
             var options = GameSettingsManager.Instance ? GameSettingsManager.Instance.CurrentOptions : null;
             bool accessible = options != null && (options.motionSicknessReduction || options.disableBobAndFov || !options.cameraBob);
             bool hasAxe = AxeEquipped;
-            bool canPresent = !reading && !player.IsHidden && !player.InteractionBlocked && !(health && health.IsCaught);
+            bool presentationAllowed = !player.InteractionBlocked ||
+                MiniGameScreen.AllowsPose(player) || DevicePopup.AllowsPose(player);
+            bool canPresent = !reading && !player.IsHidden && presentationAllowed && !(health && health.IsCaught);
             if (!canPresent) Cancel();
             if (canPresent && !held && hasAxe != axeWasEquipped && !collectedAxe)
                 Play(hasAxe ? DanielCue.AxeEquip : DanielCue.AxeUnequip, axePocketSeconds);

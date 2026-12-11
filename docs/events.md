@@ -567,3 +567,13 @@ The navigation chart observes ObjectiveChanged, ReadingStateChanged and Viewmode
 The focused production device remains the owner of each mini-game. Interact opens a panel for grouped fuse, reserve lock and recorder controls and for the active fuel, restart, crank, tuning and key operations. The panel takes one player control lease and sends the original control indices, hold ticks and release edges to the existing owners. Use their published state and viewmodel cues. A close, catch, pause or scene change releases the lease. Cancelled holds stop without a release stroke. The lamp switch, conventional pickups, pages, hiding and doors remain contextual. Time and enemy authority continue while a panel is open.
 
 The Main Menu demonstration activates a disposable device and inventory in a separate staging scene. Persistence and campaign event routing are gated for the duration of staging. Demonstration sounds and hand or prop feedback remain local. Loading a new sample destroys the previous device and its partial state. The menu and the real campaign save remain available afterwards.
+
+## Standalone mini-game sessions
+
+Circuit Runner, Fuel Flow, Gear Factory, Power Rush, Signal Escape, Mechanical Labyrinth and Lost Memories use the existing device bindings in each act. The challenge session holds the existing player-control lease and the world clock continues. Escape, a catch, focus loss and scene unload release input and stop any active physical operation. The conventional room key and the opening Act 1 radio remain physical interactions.
+
+The local challenge result authorizes a transaction on the owning device. Before that authorization, the puzzle may open a fuse cover, collect the physical spare, or set reserve wheels, but it cannot install a fuse, transfer fuel, unlock the reserve, issue a radio signal or register evidence. Power Rush is continuous. Each judged hit is eligible for one normal crank stroke and Interact retains the accessible hold. Lost Memories authorizes playback first. The original Stop transaction registers A4-B03 after the recovered line has played.
+
+Showcase uses the same boards with disposable device authorities. Its state is discarded on restart and navigation. Optional bounded telemetry publishes MINI_GAME lifecycle events outside campaign save and story state. A WebSocket receipt reports queue admission only.
+
+The evidence journal exposes Marta’s recovered recording once A4-B03 commits. Its entry reads the original voice line and derives availability from the existing story flag on Continue. Inspecting it publishes no story or inventory events.

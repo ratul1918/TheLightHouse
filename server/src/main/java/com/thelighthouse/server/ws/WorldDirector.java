@@ -72,6 +72,7 @@ final class WorldDirector {
             case "LAMP_STATE" -> text(payload, "state", 32) && number(payload, "charge", 0, 1);
             case "BEAT_REACHED" -> payload.path("id").asText().matches("A[1-5]-B[0-9]{2}");
             case "CHECKPOINT", "SESSION_CONTEXT" -> payload.path("act").asText().matches("Act[1-5]") && text(payload, "checkpoint", 128);
+            case com.thelighthouse.server.telemetry.MiniGamePayload.TYPE -> com.thelighthouse.server.telemetry.MiniGamePayload.valid(payload);
             case "DEATH", "PING" -> true;
             default -> false;
         };

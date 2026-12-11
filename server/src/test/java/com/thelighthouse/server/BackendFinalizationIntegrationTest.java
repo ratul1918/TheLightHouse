@@ -79,6 +79,51 @@ class BackendFinalizationIntegrationTest {
         }
     }
 
+    @Test void miniGameReceiptsAndDeduplicationAcrossAccountsAndSockets() throws Exception {
+        String a = account(), b = account();
+        String eventId = UUID.randomUUID().toString();
+        String sessionId = UUID.randomUUID().toString();
+        var payload = new java.util.HashMap<String, Object>(Map.of("eventId", eventId, "sessionId", sessionId,
+            "gameId", "circuit-runner", "mode", "showcase", "outcome", "completed", "attempt", 1,
+            "score", 3, "durationSeconds", 13.8));
+        String packet = json.writeValueAsString(Map.of("type", "MINI_GAME", "seq", 1, "payload", payload));
+        var client = HttpClient.newHttpClient();
+        var first = new SocketProbe();
+        var other = new SocketProbe();
+        var socketA = connect(client, a, first).get(8, TimeUnit.SECONDS);
+        var socketB = connect(client, b, other).get(8, TimeUnit.SECONDS);
+        try {
+            CompletableFuture.allOf(socketA.sendText(packet, true), socketB.sendText(packet, true)).get(5, TimeUnit.SECONDS);
+            assertThat(first.await("MINI_GAME_RECEIPT").path("payload").path("status").asText()).isEqualTo("queued");
+            assertThat(other.await("MINI_GAME_RECEIPT").path("payload").path("eventId").asText()).isEqualTo(eventId);
+            var retry = new SocketProbe();
+            var restored = connect(client, a, retry).get(8, TimeUnit.SECONDS);
+            try {
+                restored.sendText(packet, true).get(5, TimeUnit.SECONDS);
+                assertThat(retry.await("MINI_GAME_RECEIPT").path("payload").path("status").asText()).isEqualTo("queued");
+            } finally { restored.abort(); }
+            var event = Map.of("type", "MINI_GAME", "payload", payload);
+            assertThat(call("/telemetry", HttpMethod.POST, a, event).getStatusCode()).isEqualTo(HttpStatus.ACCEPTED);
+            payload.put("gameId", "unauthored");
+            assertThat(call("/telemetry", HttpMethod.POST, a, event).getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
+            var id = UUID.fromString(eventId);
+            long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(10);
+            int count;
+            do {
+                count = db.queryForObject("select count(*) from telemetry_events where event_id = ?", Integer.class, id);
+                if (count >= 2) break;
+                Thread.sleep(75);
+            } while (System.nanoTime() < deadline);
+            assertThat(count).isEqualTo(2);
+            assertThat(db.queryForObject("select count(distinct player_id) from telemetry_events where event_id = ?",
+                Integer.class, id)).isEqualTo(2);
+            System.out.println("MINI_GAME: two authenticated accounts committed one row each; reconnect reuse acknowledged");
+        } finally {
+            socketA.abort();
+            socketB.abort();
+        }
+    }
+
     @Test void registrationErrorsAndAdminIsolation() {
         String username = "test-" + UUID.randomUUID();
         var credentials = Map.of("username", username, "password", "integration-password");

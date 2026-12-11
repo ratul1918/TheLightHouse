@@ -1,0 +1,120 @@
+PHASE7 INPUT PASS authenticated WebSocket connected before pursuit
+PHASE7B PURSUIT MARK upper stairs and lantern sim=2.22s player=(-0.16, 26.58, -2.83) sprint=False crouch=False crane=(-5.76, 0.14, 6.81) ai=Patrol remaining=Infinity
+MINIGAME CAMPAIGN power-rush started score=0 time=0.00
+MINIGAME CAMPAIGN power-rush reward_committed score=0 time=1.62
+MINIGAME CAMPAIGN power-rush cancelled score=0 time=1.62
+PHASE7B PURSUIT MARK dynamo lure sim=4.76s player=(-0.16, 26.58, -2.83) sprint=False crouch=False crane=(2.87, 0.12, 5.11) ai=Patrol remaining=Infinity
+MINIGAME CAMPAIGN power-rush started score=0 time=0.00
+MINIGAME CAMPAIGN power-rush reward_committed score=0 time=1.60
+MINIGAME CAMPAIGN power-rush cancelled score=0 time=1.60
+PHASE7B PURSUIT MARK dynamo lure sim=7.22s player=(-0.16, 26.58, -2.83) sprint=False crouch=False crane=(6.55, 0.23, -0.02) ai=Investigate remaining=1.02
+MINIGAME CAMPAIGN power-rush started score=0 time=0.00
+MINIGAME CAMPAIGN power-rush reward_committed score=0 time=1.61
+MINIGAME CAMPAIGN power-rush cancelled score=0 time=1.61
+PHASE7B PURSUIT MARK dynamo lure sim=9.67s player=(-0.16, 26.58, -2.83) sprint=False crouch=False crane=(6.22, 0.21, 0.26) ai=Search remaining=3.10
+MINIGAME CAMPAIGN power-rush started score=0 time=0.00
+MINIGAME CAMPAIGN power-rush reward_committed score=0 time=1.62
+MINIGAME CAMPAIGN power-rush cancelled score=0 time=1.62
+PHASE7B PURSUIT MARK dynamo lure sim=12.16s player=(-0.16, 26.58, -2.83) sprint=False crouch=False crane=(2.67, 0.16, 2.19) ai=Patrol remaining=5.03
+MINIGAME CAMPAIGN power-rush started score=0 time=0.00
+MINIGAME CAMPAIGN power-rush reward_committed score=0 time=1.62
+MINIGAME CAMPAIGN power-rush cancelled score=0 time=1.62
+PHASE7B PURSUIT MARK dynamo lure sim=14.62s player=(-0.16, 26.58, -2.83) sprint=False crouch=False crane=(-1.73, 0.16, 0.56) ai=Climb remaining=Infinity
+MINIGAME CAMPAIGN power-rush started score=0 time=0.00
+MINIGAME CAMPAIGN power-rush reward_committed score=0 time=1.60
+MINIGAME CAMPAIGN power-rush cancelled score=0 time=1.60
+PHASE7B PURSUIT MARK dynamo lure sim=17.09s player=(-0.16, 26.58, -2.83) sprint=False crouch=False crane=(-3.62, 0.80, -0.36) ai=Climb remaining=Infinity
+MINIGAME CAMPAIGN power-rush started score=0 time=0.00
+MINIGAME CAMPAIGN power-rush reward_committed score=0 time=1.60
+MINIGAME CAMPAIGN power-rush cancelled score=0 time=1.60
+PHASE7B PURSUIT MARK dynamo lure sim=19.54s player=(-0.16, 26.58, -2.83) sprint=False crouch=False crane=(-3.27, 1.29, 1.69) ai=Climb remaining=Infinity
+MINIGAME CAMPAIGN power-rush started score=0 time=0.00
+MINIGAME CAMPAIGN power-rush reward_committed score=0 time=1.60
+MINIGAME CAMPAIGN power-rush cancelled score=0 time=1.60
+PHASE7B PURSUIT MARK dynamo lure sim=21.99s player=(-0.16, 26.58, -2.83) sprint=False crouch=False crane=(-1.27, 1.94, 3.48) ai=Climb remaining=Infinity
+MINIGAME CAMPAIGN power-rush started score=0 time=0.00
+MINIGAME CAMPAIGN power-rush reward_committed score=0 time=1.63
+MINIGAME CAMPAIGN power-rush cancelled score=0 time=1.63
+PHASE7B PURSUIT MARK dynamo lure sim=24.47s player=(-0.16, 26.58, -2.83) sprint=False crouch=False crane=(3.72, 3.36, 0.21) ai=Search remaining=2.29
+MINIGAME CAMPAIGN power-rush started score=0 time=0.00
+MINIGAME CAMPAIGN power-rush reward_committed score=0 time=1.60
+MINIGAME CAMPAIGN power-rush cancelled score=0 time=1.60
+PHASE7B PURSUIT MARK dynamo lure sim=26.97s player=(-0.16, 26.58, -2.83) sprint=False crouch=False crane=(3.88, 3.26, 1.49) ai=Search remaining=0.00
+MINIGAME CAMPAIGN power-rush started score=0 time=0.00
+MINIGAME CAMPAIGN power-rush reward_committed score=0 time=1.59
+MINIGAME CAMPAIGN power-rush cancelled score=0 time=1.59
+PHASE7B PURSUIT MARK dynamo lure sim=29.57s player=(-0.16, 26.58, -2.83) sprint=False crouch=False crane=(3.88, 3.26, 1.49) ai=Search remaining=0.00
+MINIGAME CAMPAIGN power-rush started score=0 time=0.00
+MINIGAME CAMPAIGN power-rush reward_committed score=0 time=1.63
+MINIGAME CAMPAIGN power-rush cancelled score=0 time=1.63
+PHASE7B PURSUIT MARK dynamo lure sim=32.17s player=(-0.16, 26.58, -2.83) sprint=False crouch=False crane=(3.88, 3.26, 1.49) ai=Search remaining=0.00
+MINIGAME CAMPAIGN power-rush started score=0 time=0.00
+MINIGAME CAMPAIGN power-rush reward_committed score=0 time=1.67
+MINIGAME CAMPAIGN power-rush cancelled score=0 time=1.67
+PHASE7B PURSUIT MARK dynamo lure sim=34.84s player=(-0.16, 26.58, -2.83) sprint=False crouch=False crane=(2.11, 3.36, 0.05) ai=Patrol remaining=Infinity
+MINIGAME CAMPAIGN power-rush started score=0 time=0.00
+MINIGAME CAMPAIGN power-rush reward_committed score=0 time=1.63
+MINIGAME CAMPAIGN power-rush cancelled score=0 time=1.63
+PHASE7B PURSUIT MARK dynamo lure sim=37.47s player=(-0.16, 26.58, -2.83) sprint=False crouch=False crane=(-0.56, 4.67, -3.63) ai=Patrol remaining=2.81
+MINIGAME CAMPAIGN power-rush started score=0 time=0.00
+MINIGAME CAMPAIGN power-rush reward_committed score=0 time=1.62
+MINIGAME CAMPAIGN power-rush cancelled score=0 time=1.62
+PHASE7B PURSUIT MARK dynamo lure sim=40.06s player=(-0.16, 26.58, -2.83) sprint=False crouch=False crane=(-3.35, 6.31, 1.65) ai=Patrol remaining=Infinity
+MINIGAME CAMPAIGN power-rush started score=0 time=0.00
+MINIGAME CAMPAIGN power-rush reward_committed score=0 time=1.63
+MINIGAME CAMPAIGN power-rush cancelled score=0 time=1.63
+PHASE7B PURSUIT MARK dynamo lure sim=42.64s player=(-0.16, 26.58, -2.83) sprint=False crouch=False crane=(-1.13, 6.59, 3.91) ai=Search remaining=3.05
+MINIGAME CAMPAIGN power-rush started score=0 time=0.00
+MINIGAME CAMPAIGN power-rush reward_committed score=0 time=1.86
+MINIGAME CAMPAIGN power-rush cancelled score=0 time=1.86
+PHASE7B PURSUIT MARK dynamo lure sim=45.27s player=(-0.16, 26.58, -2.83) sprint=False crouch=False crane=(-2.95, 6.56, 3.46) ai=Search remaining=1.59
+MINIGAME CAMPAIGN power-rush started score=0 time=0.00
+MINIGAME CAMPAIGN power-rush reward_committed score=0 time=1.55
+MINIGAME CAMPAIGN power-rush cancelled score=0 time=1.55
+PHASE7B PURSUIT MARK dynamo lure sim=47.84s player=(-0.16, 26.58, -2.83) sprint=False crouch=False crane=(-3.62, 6.36, 2.15) ai=Search remaining=0.00
+MINIGAME CAMPAIGN power-rush started score=0 time=0.00
+MINIGAME CAMPAIGN power-rush reward_committed score=0 time=1.64
+MINIGAME CAMPAIGN power-rush cancelled score=0 time=1.64
+PHASE7B PURSUIT MARK dynamo lure sim=50.42s player=(-0.16, 26.58, -2.83) sprint=False crouch=False crane=(-1.11, 6.56, 2.67) ai=CheckHidingSpot remaining=2.56
+MINIGAME CAMPAIGN power-rush started score=0 time=0.00
+MINIGAME CAMPAIGN power-rush reward_committed score=0 time=1.66
+MINIGAME CAMPAIGN power-rush cancelled score=0 time=1.66
+PHASE7B PURSUIT MARK dynamo lure sim=53.01s player=(-0.16, 26.58, -2.83) sprint=False crouch=False crane=(0.90, 6.56, 2.49) ai=Patrol remaining=2.95
+MINIGAME CAMPAIGN power-rush started score=0 time=0.00
+MINIGAME CAMPAIGN power-rush reward_committed score=0 time=1.58
+MINIGAME CAMPAIGN power-rush cancelled score=0 time=1.58
+PHASE7B PURSUIT MARK dynamo lure sim=55.70s player=(-0.16, 26.58, -2.83) sprint=False crouch=False crane=(0.58, 7.14, 3.76) ai=Patrol remaining=Infinity
+MINIGAME CAMPAIGN power-rush started score=0 time=0.00
+MINIGAME CAMPAIGN power-rush reward_committed score=0 time=1.66
+MINIGAME CAMPAIGN power-rush cancelled score=0 time=1.66
+PHASE7B PURSUIT MARK dynamo lure sim=58.31s player=(-0.16, 26.58, -2.83) sprint=False crouch=False crane=(3.59, 9.26, -1.01) ai=Patrol remaining=Infinity
+MINIGAME CAMPAIGN power-rush started score=0 time=0.00
+MINIGAME CAMPAIGN power-rush reward_committed score=0 time=1.64
+MINIGAME CAMPAIGN power-rush cancelled score=0 time=1.64
+PHASE7B PURSUIT MARK dynamo lure sim=61.05s player=(-0.16, 26.58, -2.83) sprint=False crouch=False crane=(-2.70, 11.97, -2.48) ai=Patrol remaining=Infinity
+MINIGAME CAMPAIGN power-rush started score=0 time=0.00
+MINIGAME CAMPAIGN power-rush reward_committed score=0 time=1.62
+MINIGAME CAMPAIGN power-rush cancelled score=0 time=1.62
+PHASE7B PURSUIT MARK dynamo lure sim=63.67s player=(-0.16, 26.58, -2.83) sprint=False crouch=False crane=(-2.08, 14.15, 3.04) ai=Patrol remaining=Infinity
+MINIGAME CAMPAIGN power-rush started score=0 time=0.00
+MINIGAME CAMPAIGN power-rush reward_committed score=0 time=1.61
+MINIGAME CAMPAIGN power-rush cancelled score=0 time=1.61
+PHASE7B PURSUIT MARK dynamo lure sim=66.23s player=(-0.16, 26.58, -2.83) sprint=False crouch=False crane=(3.55, 16.50, 1.12) ai=Patrol remaining=Infinity
+MINIGAME CAMPAIGN power-rush started score=0 time=0.00
+MINIGAME CAMPAIGN power-rush reward_committed score=0 time=1.67
+MINIGAME CAMPAIGN power-rush cancelled score=0 time=1.67
+PHASE7B PURSUIT MARK dynamo lure sim=68.82s player=(-0.16, 26.58, -2.83) sprint=False crouch=False crane=(-0.56, 19.09, -3.66) ai=Patrol remaining=Infinity
+MINIGAME CAMPAIGN power-rush started score=0 time=0.00
+MINIGAME CAMPAIGN power-rush reward_committed score=0 time=1.64
+MINIGAME CAMPAIGN power-rush cancelled score=0 time=1.64
+PHASE7B PURSUIT MARK dynamo lure sim=71.38s player=(-0.16, 26.58, -2.83) sprint=False crouch=False crane=(-3.36, 21.45, 1.55) ai=Patrol remaining=Infinity
+MINIGAME CAMPAIGN power-rush started score=0 time=0.00
+MINIGAME CAMPAIGN power-rush reward_committed score=0 time=1.63
+MINIGAME CAMPAIGN power-rush cancelled score=0 time=1.63
+PHASE7B PURSUIT MARK dynamo lure sim=74.07s player=(-0.16, 26.58, -2.83) sprint=False crouch=False crane=(1.90, 23.58, 3.18) ai=Patrol remaining=Infinity
+PHASE7B PURSUIT CLEAR EXIT sim=99.29s player=(1.80, 25.70, -1.80) sprint=False crouch=False crane=(0.14, 14.97, 3.69) ai=Patrol remaining=Infinity exitGap=13.32 searchWhileHidden=False
+PHASE7 INPUT PASS ordinary input exits safe cover and restores movement
+PHASE7B PURSUIT CABINET EXIT sim=99.55s player=(-0.16, 26.58, -2.83) sprint=False crouch=False crane=(-0.58, 14.70, 3.63) ai=Patrol remaining=Infinity
+PHASE7 BEAT A3-B09 t=104.2s
+InvalidOperationException: walk stalled approaching (2.80, 24.02, 2.30), player (2.62, 26.58, 0.27)
+PHASE7 CONTINUOUS SUMMARY 120.4s, sim=115.98s, acts=Act4, deaths=0, retries=0, beats=A3-B03,A3-B07,A3-B06,A3-B04,A3-B09

@@ -224,6 +224,7 @@ namespace TheLightHouse
             CatchRequested = null;
             CraneAnimationRequested = null;
             PlayerDeath = null;
+            MiniGameLifecycle = null;
             BreathChanged = null;
             PlayerRespawned = null;
             HidingEntered = null;
@@ -289,6 +290,8 @@ namespace TheLightHouse
         public static event Action CatchRequested;
         public static event Action<Transform, CraneAnimationCue> CraneAnimationRequested;
         public static event Action PlayerDeath;
+        internal static event Action<MiniGameResult> MiniGameLifecycle;
+        internal static void RaiseMiniGameLifecycle(MiniGameResult result) => MiniGameLifecycle?.Invoke(result);
         public static event Action<float> BreathChanged;
         public static void RaiseBreathChanged(float normalized) => BreathChanged?.Invoke(normalized);
         public static event Action PlayerRespawned;

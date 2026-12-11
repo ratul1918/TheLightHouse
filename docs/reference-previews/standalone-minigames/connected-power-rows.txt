@@ -1,0 +1,6 @@
+    game    |     outcome      | count
+------------+------------------+-------
+ power-rush | cancelled        |    28
+ power-rush | reward_committed |    28
+ power-rush | started          |    28
+(3 rows)

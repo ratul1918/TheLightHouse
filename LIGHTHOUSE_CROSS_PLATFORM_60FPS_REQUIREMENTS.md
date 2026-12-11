@@ -73,3 +73,7 @@ The living-space pass adds 19 imported renderers per act with 19,446 mesh triang
 ## Interactive device panels
 
 Device artwork is baked. Campaign panels use a single lightweight screen-space canvas and leave the existing storm, stamina and AI time rules active. The isolated demonstration reuses the menu camera. The focused native Act 3 replay averaged 30.44 FPS with the panel open and 33.12 FPS closed on the reference Mac. Sustained 60 FPS acceptance remains open. [Interactive device report](LIGHTHOUSE_INTERACTIVE_MINIGAMES_SHOWCASE_REPORT.md)
+
+## Standalone mini-game measurement
+
+Use the native QA player and the [input fixture](tools/minigame-showcase/qa/standalone/StandaloneMiniGameInputQa.cs) to sample all seven boards. The [campaign adapter](tools/minigame-showcase/qa/standalone/stage_campaign.py) tags board-open samples during the normal five-act route. Treat scripted or background samples as diagnostic. Reference-Mac endurance, native Windows DX11 and human pacing acceptance remain separate requirements.

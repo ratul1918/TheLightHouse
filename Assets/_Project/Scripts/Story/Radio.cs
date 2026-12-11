@@ -82,6 +82,12 @@ namespace TheLightHouse
             }
         }
 
+        internal void ReplayKnownTransmission()
+        {
+            if (greeting.clip && (!SubtitleUI.Instance || !SubtitleUI.Instance.IsPending(greeting)))
+                GameEvents.RequestDialogue(greeting);
+        }
+
         internal void RestoreGreeting() => available = greetingPlayed = true;
 
         public void StopInteract() => held = false;

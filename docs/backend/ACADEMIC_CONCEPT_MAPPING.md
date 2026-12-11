@@ -9,3 +9,9 @@
 | Local gameplay authority | SaveSystem, StoryDirector and StormController. Show the same playable campaign offline and the bounded weather layer during Act 3. |
 
 [Evidence and limitations](../../LIGHTHOUSE_BACKEND_NETWORKING_MULTITHREADING_REPORT.md)
+
+| Standalone mini-game demonstration | Implementation |
+| --- | --- |
+| Graphs and deterministic simulation | Circuit Runner uses BFS, Fuel Flow validates reciprocal connections, Gear Factory propagates rotation and Mechanical Labyrinth projects gravity onto linked grooves. |
+| State and event-driven gameplay | `MiniGameScreen`, `ArcadeChallenge`, `MiniGameRewards` and `GameEvents.MiniGameLifecycle`. |
+| Concurrent client submissions | Complete a Showcase run in two authenticated clients. Observe `MINI_GAME_RECEIPT` and the two `lighthouse-telemetry` workers. Confirm duplicate suppression in PostgreSQL. |

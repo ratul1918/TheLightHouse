@@ -19,7 +19,11 @@ namespace TheLightHouse
   }
   public string Prompt=>dead?"Try generator restart":"Inspect generator";
   public bool RequiresHold=>false;
-  void Start(){if(!dead&&SpatialAudio.Instance)SpatialAudio.Instance.Loop("device.generator.hum",this,transform.position,.4f);}
+  void Start(){
+      var save = FindAnyObjectByType<SaveSystem>();
+      failureReported = save && !DeviceShowcase.Active &&
+          (save.ReadPhysicalState("generator-restart") == "failed" || save.HasCommittedStoryFlag("A3-B05"));
+      if(!dead&&SpatialAudio.Instance)SpatialAudio.Instance.Loop("device.generator.hum",this,transform.position,.4f);}
   void OnEnable()=>GameEvents.StoryBeatTriggered+=Beat;
   void OnDisable()=>GameEvents.StoryBeatTriggered-=Beat;
   void Beat(StoryBeatTriggeredEvent e){if(e.Id=="A3-B01")StartCoroutine(Fail());}
@@ -39,6 +43,7 @@ namespace TheLightHouse
       failureReported = true;
       GameEvents.RequestDialogue(new("Daniel", "Flooded. It won't start. Back to the emergency crank."));
       GameEvents.RaiseStorySignal("generator-restart-fails");
+      FindAnyObjectByType<SaveSystem>()?.WritePhysicalState("generator-restart", "failed");
   }
   public void StopInteract()=>held=false;
  }

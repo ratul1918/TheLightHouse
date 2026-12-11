@@ -13,7 +13,7 @@ namespace TheLightHouse
         [Serializable] sealed class DirectorPayload
         {
             public float intensity, thunderIn, multiplier;
-            public string id, text;
+            public string id, text, eventId, status;
             public long sentAt;
         }
         [Serializable] sealed class SocketEnvelope{public string type;public long seq;public DirectorPayload payload;}

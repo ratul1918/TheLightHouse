@@ -32,7 +32,32 @@ namespace TheLightHouse
         internal bool PopupTuning { get; set; }
         internal void StopPanelTuning() { PopupTuning = false; EndTuning(); }
         internal void MoveDial(float direction) => Tune(0f, direction * (settings ? settings.tuningWheelStep : 0f));
+        const string RecoveredKey = "signal-escape";
         public bool IsTuning => active;
+
+        void Start()
+        {
+            var save = FindAnyObjectByType<SaveSystem>();
+            if (save && save.ReadPhysicalState(RecoveredKey) == "1")
+            {
+                reported = true;
+                frequency = targetFrequency;
+            }
+        }
+
+        internal bool RecoverSignal()
+        {
+            if (reported || !settings || !player || !transmitter ||
+                (player.position - transform.position).sqrMagnitude > tuningReach * tuningReach) return false;
+            if (!active) Interact();
+            StopInteract();
+            Tune(0, targetFrequency - frequency);
+            StopPanelTuning();
+            if (!reported) return false;
+            FindAnyObjectByType<SaveSystem>()?.WritePhysicalState(RecoveredKey, "1");
+            GetComponent<Radio>()?.ReplayKnownTransmission();
+            return true;
+        }
         [SerializeField] Transform tuningGrip;
         [SerializeField] float tuningReach = 3.3f;
         DanielCue IDanielInteractionPose.ViewmodelCue => DanielCue.RadioTune;

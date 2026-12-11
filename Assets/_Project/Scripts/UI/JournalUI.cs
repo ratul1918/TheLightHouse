@@ -141,12 +141,15 @@ namespace TheLightHouse
             bool evidence = tab != Tab.Items;
             if (evidence)
             {
-                ShowDetail("Collected evidence", journal && (journal.Pages.Count > 0 || journal.HasFamilyPhotograph)
-                    ? "Select a page to read it again." : "No pages collected.");
+                bool hasRecording = journal && journal.HasMartaRecording;
+                ShowDetail("Collected evidence", journal && (journal.Pages.Count > 0 || journal.HasFamilyPhotograph || hasRecording)
+                    ? "Select an entry to inspect it." : "No evidence collected.");
                 if (journal)
                 {
                     foreach (var page in journal.Pages)
                         Entry(page.title, () => ShowDetail(page.title, page.body));
+                    if (hasRecording)
+                        Entry("Marta’s recording", () => ShowDetail("Marta’s recording", journal.MartaRecording));
                     if (journal.HasFamilyPhotograph)
                         Entry("Family photograph", ShowFamilyPhotograph);
                 }

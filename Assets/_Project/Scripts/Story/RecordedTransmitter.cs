@@ -5,6 +5,7 @@ namespace TheLightHouse
     [RequireComponent(typeof(AudioSource))]
     public sealed class RecordedTransmitter : MonoBehaviour, IInteractable, IPhysicalControls
     {
+        internal const string MartaRecordingVoiceId = "A4_MARTA_REVEAL_001";
         [SerializeField] private Voice.VoiceLine martaVoiceLine;
         [SerializeField] private AudioClip loopingGreeting;
         [SerializeField, Min(0f)] private float subtitleDistance = 5f;
@@ -15,6 +16,68 @@ namespace TheLightHouse
         [SerializeField] HiddenCellarRoom access;
         [SerializeField] Renderer playbackIndicator;
         private bool revealed;
+        private bool reconstruction, wasPlaying, wasPowered;
+        internal bool CanReconstruct => Accessible && !revealed && loopingGreeting;
+        internal AudioClip ReconstructionClip => CanReconstruct ? loopingGreeting : null;
+        internal string ReconstructionText => greeting?.text;
+        internal bool ReconstructionPending => SubtitleUI.Instance && SubtitleUI.Instance.IsPending(greeting);
+
+        internal void BeginReconstruction()
+        {
+            reconstruction = true;
+            wasPlaying = playing;
+            wasPowered = powered;
+            powered = true;
+            playing = false;
+            if (SubtitleUI.Instance) SubtitleUI.Instance.Skip(greeting);
+            UpdatePlayback();
+        }
+
+        internal void ToggleReconstructionPower()
+        {
+            if (!reconstruction) return;
+            powered = !powered;
+            GameEvents.RaiseAudioCue(new("device.tape.button", transform.position, .52f));
+            UpdatePlayback();
+        }
+
+        internal bool PlayReconstruction(out float duration)
+        {
+            duration = 0;
+            if (!reconstruction || !CanReconstruct) return false;
+            powered = playing = true;
+            UpdatePlayback();
+            GameEvents.RaiseAudioCue(new("device.tape.button", transform.position, .46f, 1.03f));
+            GameEvents.RequestDialogue(greeting);
+            duration = loopingGreeting.length;
+            return true;
+        }
+
+        internal void EndReconstructionPlayback(bool confirm)
+        {
+            if (!reconstruction || !IsPlaying) return;
+            GameEvents.RaiseAudioCue(new("device.tape.button", transform.position, .54f, .91f));
+            if (confirm) StopTape();
+            else
+            {
+                playing = false;
+                if (SubtitleUI.Instance) SubtitleUI.Instance.Skip(greeting);
+                UpdatePlayback();
+            }
+        }
+
+        internal void ExitReconstruction()
+        {
+            if (!reconstruction) return;
+            EndReconstructionPlayback(false);
+            reconstruction = false;
+            if (!revealed)
+            {
+                playing = wasPlaying;
+                powered = wasPowered;
+                UpdatePlayback();
+            }
+        }
         private bool powered = true;
         private bool playing = true;
         private MaterialPropertyBlock indicator;
@@ -50,7 +113,7 @@ namespace TheLightHouse
                 source.priority = 18;
             }
             var library = Voice.VoiceDatabase.LoadRuntime();
-            if (!martaVoiceLine && library) martaVoiceLine = library.GetLine("A4_MARTA_REVEAL_001");
+            if (!martaVoiceLine && library) martaVoiceLine = library.GetLine(MartaRecordingVoiceId);
             if (martaVoiceLine && martaVoiceLine.Clip) loopingGreeting = martaVoiceLine.Clip;
             if (martaVoiceLine && martaVoiceLine.LineId == "A1_MARTA_001")
             {
@@ -162,7 +225,7 @@ namespace TheLightHouse
 
         private void Update()
         {
-            if (!Accessible || !IsPlaying || Time.time < nextRepeat) return;
+            if (reconstruction || !Accessible || !IsPlaying || Time.time < nextRepeat) return;
             nextRepeat = Time.time + repeatInterval;
             UpdatePlayback();
             if (player && (player.position - transform.position).sqrMagnitude <= subtitleDistance * subtitleDistance &&

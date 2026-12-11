@@ -26,6 +26,8 @@ namespace TheLightHouse
             public float durationSeconds;
         }
 
+        [Serializable] sealed class MiniGameReceipt { public string status; }
+
         [Serializable] sealed class BeatPayload { public string id; }
         [Serializable] sealed class CheckpointPayload { public string act; public string checkpoint; }
 
@@ -41,6 +43,8 @@ namespace TheLightHouse
         AuthClient auth;
         string owner;
 
+        internal int MiniGameAcknowledged { get; private set; }
+        internal int MiniGameRejected { get; private set; }
         public int EventsSent { get; private set; }
         public int QueuedEvents => pending.Count;
         public int DroppedEvents { get; private set; }
@@ -58,6 +62,8 @@ namespace TheLightHouse
         void OnEnable()
         {
             GameEvents.PlayerDeath += Death;
+            GameEvents.MiniGameLifecycle += MiniGame;
+            NetworkRuntimeState.DirectorMessage += Receipt;
             GameEvents.PlayerHidden += Hidden;
             GameEvents.StoryBeatTriggered += Beat;
             GameEvents.CheckpointReached += Checkpoint;
@@ -69,6 +75,8 @@ namespace TheLightHouse
         void OnDisable()
         {
             GameEvents.PlayerDeath -= Death;
+            GameEvents.MiniGameLifecycle -= MiniGame;
+            NetworkRuntimeState.DirectorMessage -= Receipt;
             GameEvents.PlayerHidden -= Hidden;
             GameEvents.StoryBeatTriggered -= Beat;
             GameEvents.CheckpointReached -= Checkpoint;
@@ -90,8 +98,19 @@ namespace TheLightHouse
             if (account == owner) return;
             owner = account;
             pending.Clear();
+            MiniGameAcknowledged = MiniGameRejected = 0;
             pendingBytes = 0;
         }
+
+        void Receipt(string type, string payload, long sequence)
+        {
+            if (type != "MINI_GAME_RECEIPT") return;
+            var receipt = JsonUtility.FromJson<MiniGameReceipt>(payload);
+            if (receipt?.status == "queued") MiniGameAcknowledged++;
+            else if (receipt?.status == "queue_full") MiniGameRejected++;
+        }
+
+        void MiniGame(MiniGameResult result) => Report("MINI_GAME", JsonUtility.ToJson(result));
 
         void Death() => Report("DEATH", "{}");
 

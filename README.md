@@ -12,17 +12,23 @@ The LightHouse is a first-person maritime horror game by **Team_depressed**. You
 | **Hidden radio room** | **Flooded courtyard** |
 | ![An illuminated radio desk in the stone cellar](docs/level-previews/hidden-radio-room.png) | ![The flooded courtyard under storm light](docs/reference-previews/final-environment/after/17-flooded-courtyard.jpg) |
 
-## Mini-game showcase
+## Seven standalone mini-games
 
-Choose **Mini-game Showcase** from the Main Menu to play eight short demonstrations using the same device controls as the campaign. Each demonstration starts with its own resources and leaves campaign saves untouched. Use **How it works** to see how the game validates each action, or **Restart** to try it again.
+Choose **Mini-game Showcase** from the Main Menu to play any of the seven challenges. Showcase runs use isolated resources and leave campaign saves untouched. **How it works** explains each game's rules and implementation. **Restart** resets the challenge.
 
-| Device selection | Fuse circuit repair |
-| --- | --- |
-| ![The eight playable devices on the Mini-game Showcase selection screen](docs/reference-previews/minigame-showcase/showcase/01-selection.jpg) | ![The auxiliary fuse box with its cartridge slots, switches and repair progress](docs/reference-previews/minigame-showcase/showcase/02-fuse.jpg) |
-| **Emergency dynamo during the campaign** | **How it works** |
-| ![Crank controls, charge and stamina in the lantern room during a storm](docs/reference-previews/minigame-showcase/campaign/campaign-active-dynamo.jpg) | ![The showcase technical explanation for the fuse circuit](docs/reference-previews/minigame-showcase/showcase/04-technical.jpg) |
+![The Mini-game Showcase selection screen with seven playable boards](docs/reference-previews/standalone-minigames/00-showcase.png)
 
-[Watch the showcase playthrough](docs/reference-previews/minigame-showcase/showcase-native-playthrough.mp4) · [Watch the campaign fuse repair](docs/reference-previews/minigame-showcase/campaign-fuse-repair.mp4) · [Academic demo runbook](docs/demo/MINIGAME_ACADEMIC_DEMO_RUNBOOK.md)
+| Game | What you do | Campaign result |
+| --- | --- | --- |
+| [Circuit Runner](docs/reference-previews/standalone-minigames/circuit-runner.mp4) | Dodge moving shorts and energize three nodes. | Repair the auxiliary circuit with the spare fuse. |
+| [Fuel Flow](docs/reference-previews/standalone-minigames/fuel-flow.mp4) | Place and rotate a limited set of pipes, then pressure-test the route. | Transfer fuel from the can into the lamp. |
+| [Gear Factory](docs/reference-previews/standalone-minigames/gear-factory.mp4) | Mesh gears to drive the output shaft. | Run the restart procedure on the flooded generator. |
+| [Power Rush](docs/reference-previews/standalone-minigames/power-rush.mp4) | Match four directional notes or hold assisted crank. | Generate beacon charge while stamina, noise, and threats stay active. |
+| [Signal Escape](docs/reference-previews/standalone-minigames/signal-escape.mp4) | Steer through radio interference and recover signal fragments. | Locate the authored cellar signal. |
+| [Mechanical Labyrinth](docs/reference-previews/standalone-minigames/mechanical-labyrinth.mp4) | Enter the service combination and roll the ball through three catches. | Unlock the reserve cabinet so its supplies can be collected. |
+| [Lost Memories](docs/reference-previews/standalone-minigames/lost-memories.mp4) | Splice the original recording, play it, and confirm with Stop. | Recover Marta’s recording and add it to the evidence journal. |
+
+[Gameplay evidence and validation](docs/reference-previews/standalone-minigames/README.md) · [Academic demo runbook](docs/demo/MINIGAME_ACADEMIC_DEMO_RUNBOOK.md)
 
 ## Mini-map and navigation
 
@@ -62,7 +68,7 @@ The five-act campaign and local saves work offline. The **Account** menu connect
 
 During the storm and finale, the Drowned approach from the east, west, and south in staggered steps. Keep them in sight to stop their advance. Manual saves copy the latest committed checkpoint and are unavailable during Crane’s pursuit or the active finale threat. Restoring a checkpoint gives Daniel a brief window before attacks can land.
 
-In Act 1, use **Interact** at the fuse box beside the lamp to open the repair panel. The lamp and dynamo panels show fuel and beacon charge as you work. Watch for the dynamo’s **Tap now** cue, or hold **Interact** for assisted cranking. **Escape** closes the device panel. Daniel grips the pocket torch during the draw, and the beam lights when the draw finishes.
+In Act 1, use **Interact** at the fuse box beside the lamp to open Circuit Runner. During Power Rush, press a direction as its note crosses the timing line or hold **Interact** for assisted cranking. **Escape** returns control to Daniel. The pocket torch lights when he finishes drawing it.
 
 | Default input | Action |
 | --- | --- |
@@ -85,7 +91,7 @@ Select **Keep settings** within 15 seconds to save a resolution or display mode 
 
 [Download The LightHouse for Windows x64 (111 MiB ZIP)](https://github.com/ratul1918/TheLightHouse/raw/refs/heads/main/downloads/TheLightHouse-Windows-x64.zip)
 
-Extract the full ZIP and run `TheLightHouse.exe`. Keep `TheLightHouse_Data`, `UnityPlayer.dll`, and the bundled runtime files beside it. This DirectX 11 build was made from commit `f39e9f057`. A launch test on native Windows is pending.
+Extract the full ZIP and run `TheLightHouse.exe`. Keep `TheLightHouse_Data`, `UnityPlayer.dll`, and the bundled runtime files beside it. This DirectX 11 build was made from commit `f39e9f057`. Build the current source in Unity to play the seven standalone mini-games. Native Windows runtime validation is pending.
 
 SHA-256 `6f703f7ceecebf38efdbbd315a1af38dce17101a0e357ea272011388d52f953b`
 
@@ -117,20 +123,20 @@ mvn -f server/pom.xml spring-boot:run
 
 With the editor open, use **Account** to register or sign in. The default development endpoints are `http://localhost:8080` and `ws://localhost:8080/ws`. Set `LIGHTHOUSE_API_URL` and `LIGHTHOUSE_WS_URL` before launch to use another backend. Release players require HTTPS and WSS. If Docker is unavailable, the runbook includes a native PostgreSQL setup. [Demo runbook](docs/backend/ACADEMIC_DEMO_RUNBOOK.md)
 
-The service uses authenticated REST for three cloud save slots, run history, and telemetry. Save conflicts present a choice between the local and cloud copies. A scheduled WebSocket director supplies bounded storm variation during Act 3. Unity owns story progression and switches back to authored weather if the connection drops. [API reference](docs/backend/API_REFERENCE.md) · [Backend architecture](docs/backend/BACKEND_ARCHITECTURE.md)
+The service uses authenticated REST for three cloud save slots, run history, and telemetry. A persistent WebSocket supplies bounded storm variation during Act 3 and carries mini-game lifecycle events. Two Java workers persist those events in PostgreSQL and suppress duplicate submissions per account. Unity owns story progression and rewards, and gameplay continues offline. [API reference](docs/backend/API_REFERENCE.md) · [Backend architecture](docs/backend/BACKEND_ARCHITECTURE.md)
 
 ## Verify changes
 
 - Run `mvn -f server/pom.xml test` on Java 21. The suite covers authentication, ownership, save conflicts, WebSockets, and bounded concurrent telemetry. The demo runbook explains how to repeat it against PostgreSQL.
 - Run `TheLightHouse.Editor.DesktopReleaseValidation.Run` as a Unity batch execute method in a disposable copy with a product name ending in `Release QA`. The suite checks scenes, campaign beats, navigation, movement, AI, saves, audio, and controls.
-- Run **TheLightHouse → QA → Physical Mini-games Play Mode** in a disposable profile to check the interactive puzzles. The focused `LIGHTHOUSE_MINIGAME_CHECK='task progress'` selection runs the fuse, fuel, and dynamo checks.
-- The gameplay follow-up passed all 13 physical interaction scenarios and nine desktop regression groups, including scripted coverage of all 34 canonical story beats.
+- Run `TheLightHouse.Editor.StandaloneMiniGameBindings.Validate` to check the seven campaign device bindings and Unity’s parsing of the server queue receipt. [Standalone mini-game test matrix](docs/qa/STANDALONE_MINIGAME_TEST_MATRIX.md)
+- Native Unity input completed all seven Showcase games with unchanged campaign saves. The native campaign reached the ledger, credits, and Main Menu using an earned Act 2 Continue. The scripted regression covered all 34 canonical beats. Sustained 60 FPS and human visual, audio, and pacing review remain open. [Integration report](LIGHTHOUSE_STANDALONE_MINIGAMES_INTEGRATION_REPORT.md)
 
 ## Project documentation
 
 - [Master handoff](LIGHTHOUSE_MASTER_HANDOFF.md) and [repository rules](AGENTS.md)
 - [Game overview](docs/game-overview.md) and [event contracts](docs/events.md)
 - [Final UI and cinematic report](LIGHTHOUSE_FINAL_UI_CINEMATIC_POLISH_REPORT.md)
-- [Interactive mini-game showcase report](LIGHTHOUSE_INTERACTIVE_MINIGAMES_SHOWCASE_REPORT.md)
+- [Standalone mini-game integration report](LIGHTHOUSE_STANDALONE_MINIGAMES_INTEGRATION_REPORT.md) and [reward contract](docs/minigames/MINIGAME_REWARD_CONTRACT.md)
 - [Backend and networking report](LIGHTHOUSE_BACKEND_NETWORKING_MULTITHREADING_REPORT.md)
 - [Credits and asset attribution](CREDITS.md)

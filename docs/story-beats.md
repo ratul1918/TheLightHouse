@@ -65,7 +65,7 @@ preserving the existing observation contract.
 |---|---|---|---|
 | A4-B01 | The *Marguerite* | Player reads the relevant logbook entry after A3-B04. | Wrecker history; lighthouse-leash clue. |
 | A4-B02 | Lighthouse as leash | Player completes the second logbook page or linked inspection. | Hidden-room mechanism. |
-| A4-B03 | Marta is a recording | Hidden cellar room opens and player operates its recorder. | Ledger interaction. |
+| A4-B03 | Marta is a recording | Hidden cellar room opens, the player reconstructs and plays the original line, then confirms it with Stop. | Ledger interaction and the recorded line in the evidence journal. |
 | A4-B04 | Daniel was chosen | Player reads his pre-written ledger entry. | Crane's locked room can be opened. |
 | A4-B05 | Father and son | After the ledger revelation, player inspects the photograph in Crane’s quarters. | Stalker reinterpretation; final diary interaction. |
 | A4-B06 | Crane's bargain | Player reads Crane's final entry. | Finale state and courtyard route. |
