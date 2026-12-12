@@ -88,3 +88,5 @@ The Drowned are the waterlogged passengers and sailors of the *Marguerite*, a ve
 | **The Listener** | Stealth Test | Blind, acute hearing reaction | Clicking throat sounds, ear twitching |
 | **The Grasped** | Brute Enemy | Grapple attack, breaks doors | Low guttural groans, heavy lumbering |
 | **The Shallows** | Environmental Threat | Advances when unobserved in darkness | Distant sea spray, sudden proximity chimes |
+
+The Shallows use the supplied 7de60347 Tripo mesh and matching base colour, rebound to the common 1.85 m skeleton. The two game meshes share a single skinned renderer. The Drowned appear in gameplay only. The door reach retargets the existing Humanoid Catch take without moving the gameplay root.

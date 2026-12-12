@@ -28,7 +28,7 @@ Implementation clarification: the low-fuel inspection and boat-shed fuel trip ar
 | A2-B07 | Hide success | After the committed knock sequence ends, remain hidden and uncaught through a fresh breathing interval. | Act 3 transition. |
 
 Act 2 test scene starts directly at Night, with the Act 1 chain already bypassed for testing.
-A2-B01 uses a serialized low-fuel threshold (30 units by default) and reveals the reserve can.
+A2-B01 uses a serialized low-fuel threshold (30 units by default) and unlocks the cellar. The reserve can becomes accessible once the storage lock opens.
 A2-B02 reveals the final print's non-blocking focus target. It is available only until A2-B03.
 Each required beat is gated by the previous entry in the ordered Act 2 chain. Early Act 2 signals are not buffered.
 Each Act 2 figure stays within its initial observation route until seen once. Once observed it can advance when out
@@ -125,3 +125,13 @@ The cellar's authored lock releases at A2-B01 in Act 2 and at the existing Act F
 ### Keeper's meal and living spaces
 
 The served vegetable stew, bread and mug share the dining table with the existing A1-B04 inspection target. Only the arrival meal steams. The kettle, furniture, provisions and tools occupy the same authored places across the five acts. Daniel inspects the meal with the ordinary tap interaction. Decorative belongings grant no inventory, map discovery, story signals or new objectives.
+
+### Arrival and cellar presentation
+
+At A1-B02 a second set of steps follows Daniel across the dock. After he stops, the last steps catch up. Opening the tower ends the pursuit sound and a creak answers from overhead. The HUD gives Daniel a reason for each early task while preserving objective IDs, map targets and the order of interactions.
+
+At A2-B02 wet prints appear in sequence with footsteps. The final focus is available immediately. Inspection completes the trail and silences it. Restoring a checkpoint shows the completed trail without replaying the sounds.
+
+### First light and fuel recovery
+
+Lighting the repaired lamp early keeps the flame and points Daniel back to his next required task. The first tank waits for the Act 1 story prerequisites before draining. Once Marta has answered, an already lit lamp counts toward first light. In Act 2 the low-fuel objective must run once even when the first update starts at zero. Direct Daniel through the storeroom door to the cellar, then preserve the footprint and pursuit objectives even when the lamp runs dry. The shanty waits for the low-fuel beat. Empty fuel alone never bypasses the investigation.

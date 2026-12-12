@@ -36,6 +36,7 @@ namespace TheLightHouse
                 if (!figure) continue;
                 ApplyApproaches(figure, stormSettings ? stormSettings.drownedApproaches : null);
                 ApplyApproaches(figure, finaleSettings ? finaleSettings.drownedApproaches : null);
+                figure.PlaceAtShore();
             }
         }
 
@@ -54,7 +55,16 @@ namespace TheLightHouse
         }
         void State(GameStateChangedEvent e){night=e.Current==GameState.Night||e.Current==GameState.Storm||e.Current==GameState.Finale;storm=e.Current==GameState.Storm||e.Current==GameState.Finale;finale=e.Current==GameState.Finale;if(storm)threat=true;}
         void Phase(FinalePhaseChangedEvent e){finaleStarted=e.Phase!=FinalePhase.Flood;if(e.Phase==FinalePhase.Hold)pressure=e.Progress;}
-        void Lure(DrownedLureEvent e){if(!finale||frozen)return;foreach(var figure in figures)if(figure&&Vector3.Distance(figure.transform.position,e.Position)<=e.Radius)figure.Divert(e.Position,finaleSettings?finaleSettings.lureStepDistance:2f);}
+        void Lure(DrownedLureEvent e)
+        {
+            if(!finale || frozen || dawnActive || !SampleView()) return;
+            foreach(var figure in figures)
+            {
+                if(!figure || !figure.isActiveAndEnabled || Vector3.Distance(figure.transform.position,e.Position)>e.Radius) continue;
+                CheckVisibility(figure);
+                figure.Divert(e.Position,finaleSettings?finaleSettings.lureStepDistance:2f);
+            }
+        }
         void Dawn(DawnReachedEvent e){dawnActive=true;frozen=true;foreach(var figure in figures)if(figure&&figure.gameObject.activeSelf)figure.ReturnToWater(finaleSettings?finaleSettings.returnDuration:6f,finaleSettings?finaleSettings.sinkDepth:2.5f);}
         internal void RestoreDawn()
         {
@@ -82,7 +92,7 @@ namespace TheLightHouse
         public void ClearServerPressure()=>readingSpeed=1f;
         void Pulse()
         {
-            if (!SampleView()) return;
+            if (frozen || dawnActive || !SampleView()) return;
             foreach (var figure in figures)
             {
                 if (!figure) continue;
@@ -177,7 +187,7 @@ namespace TheLightHouse
         float Distance(DrownedFigure figure) => figure ? (figure.transform.position - detailOrigin).sqrMagnitude : float.MaxValue;
         public void LureNearest(Vector3 position)
         {
-            if (!CanAdvance || !SampleView()) return;
+            if (frozen || dawnActive || !CanAdvance || !SampleView()) return;
             DrownedFigure nearest=null;float distance=float.MaxValue;
             foreach(var figure in figures){if(!figure)continue;CheckVisibility(figure);float value=(figure.transform.position-position).sqrMagnitude;if(CanAdvanceFigure(figure)&&!figure.Seen&&value<distance){nearest=figure;distance=value;}}
             if(nearest)nearest.Advance();

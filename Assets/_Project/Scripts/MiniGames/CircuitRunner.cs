@@ -26,6 +26,7 @@ namespace TheLightHouse
             new Vector2Int[] { new(10, 6), new(11, 6), new(12, 6), new(11, 6) }
         };
 
+        readonly bool[,,] powered = new bool[Layout.Length, Layout[0].Length, 2];
         Vector2Int position = Origin;
         Vector2 pulse = Coordinate(Origin);
         float time, moveAt, immunityUntil;
@@ -67,7 +68,12 @@ namespace TheLightHouse
             {
                 Vector2Int movement = step != Vector2Int.zero ? step : MiniGameInput.Cardinal(direction);
                 Vector2Int next = position + new Vector2Int(movement.x, -movement.y);
-                if (Walkable(next)) position = next;
+                if (Walkable(next))
+                {
+                    // Edges are drawn from their left or bottom endpoint.
+                    powered[Mathf.Max(position.y, next.y), Mathf.Min(position.x, next.x), movement.x == 0 ? 1 : 0] = true;
+                    position = next;
+                }
                 moveAt = time + MoveInterval;
             }
             int frame = Mathf.FloorToInt(time / HazardInterval);
@@ -110,6 +116,13 @@ namespace TheLightHouse
                     {
                         var end = Coordinate(cell + Directions[i]);
                         board.Line(p, end, 12, Ink);
+                        if (powered[y,x,i])
+                        {
+                            board.Line(p, end, 17, new(.1f,1,.61f,.14f));
+                            board.Line(p, end, 7, Green);
+                            board.Line(p, end, 2, Color.white);
+                            continue;
+                        }
                         board.Line(p, end, 7, Copper);
                         board.Line(p, end, 2, Brass);
                     }
@@ -120,6 +133,7 @@ namespace TheLightHouse
             for (int i = 0; i < Nodes.Length; i++)
             {
                 var p = Coordinate(Nodes[i]);
+                board.Glow(p, 39, (nodes & (1 << i)) != 0 ? Green : Brass);
                 board.Disc(p, 15, Ink);
                 board.Ring(p, 13, 4, (nodes & (1 << i)) != 0 ? Green : Brass, 16);
                 board.Disc(p, 5, Bone);
@@ -129,8 +143,13 @@ namespace TheLightHouse
             {
                 int index = Mathf.FloorToInt(beat) % track.Length;
                 board.Ring(Coordinate(track[(index + 1) % track.Length]), 11 + 4 * (beat % 1), 2, new(1,.45f,.3f,.51f), 12);
-                board.Disc(Coordinate(track[index]), 10, Red, 10);
+                var danger = Coordinate(track[index]);
+                board.Glow(danger, 32, Red);
+                board.Disc(danger, 12, Red, 4);
+                board.Disc(danger, 5, Ink, 4);
             }
+            board.Glow(pulse, 46, Green);
+            if (time < immunityUntil) board.Ring(pulse, 20, 2, Bone);
             board.Disc(pulse, 15 + 3 * Mathf.Sin(time * 10), new(.34f, .93f, .64f, .25f));
             board.Disc(pulse, 8, Green, 16);
             board.Disc(pulse, 3, Bone, 10);

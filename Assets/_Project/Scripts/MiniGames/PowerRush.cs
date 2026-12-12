@@ -11,7 +11,7 @@ namespace TheLightHouse
         static readonly Color[] LaneColors = { new(.45f,.80f,.85f), new(.62f,.85f,.68f), new(.77f,.68f,.98f), new(.94f,.70f,.44f) };
         readonly float cadence;
         float time, feedbackUntil, assistSeconds;
-        int noteIndex, combo, attempts, points;
+        int judgedLane, noteIndex, combo, attempts, points;
         string judgement;
         internal bool Assisted { get; set; }
         internal bool Stroke { get; private set; }
@@ -37,7 +37,7 @@ namespace TheLightHouse
             }
             if (offset > GoodWindow)
             {
-                do { noteIndex++; Judge("Miss", 0); }
+                do { Judge("Miss", 0); noteIndex++; }
                 while (time - NoteTime(noteIndex) > GoodWindow);
             }
             if (step != Vector2Int.zero)
@@ -61,6 +61,7 @@ namespace TheLightHouse
 
         void Judge(string text, int value)
         {
+            judgedLane = Lane(noteIndex);
             judgement = text;
             feedbackUntil = time + .65f;
             points += value;
@@ -81,6 +82,14 @@ namespace TheLightHouse
                 b.Box(new(x,199), new(86,337), new(.24f,.27f,.34f), new(.092f,.114f,.175f));
                 for (int n = 0; n < 7; n++) b.Line(new(x-39,48+n*47),new(x+39,48+n*47),1,new(.5f,.58f,.66f,.36f));
                 var p = new Vector2(x,100);
+                if (i == judgedLane && time < feedbackUntil)
+                {
+                    float fade = (feedbackUntil - time) / .65f;
+                    Color hit = judgement == "Perfect" ? Bone : judgement == "Good" ? Green : Red;
+                    hit.a = fade;
+                    b.Glow(p, 52, hit);
+                    b.Ring(p, 40 - fade * 14, 4, hit);
+                }
                 b.Ring(p, 25, 3, LaneColors[i], 16);
                 b.Arrow(p, Directions[i], 13, LaneColors[i]);
             }
@@ -91,6 +100,7 @@ namespace TheLightHouse
                 if (y < 40 || y > 350) continue;
                 int lane = Lane(note);
                 var p = new Vector2(LaneX(lane), y);
+                b.Glow(p, 38, LaneColors[lane]);
                 b.Disc(p, 21, new(.075f,.10f,.15f));
                 b.Disc(p, 17, LaneColors[lane], 12);
                 b.Arrow(p, Directions[lane], 10, Ink);
@@ -104,6 +114,7 @@ namespace TheLightHouse
                 float angle = 225 - i * 270f / 47;
                 b.Line(hub + Polar(angle,110), hub + Polar(angle, 119), i % 4 == 0 ? 4 : 2, i < Charge * 48 ? Green : Copper);
             }
+            b.Glow(hub, 104, new(.12f,.96f,.58f, Charge));
             b.Gear(hub, 63, Rotor, Color.Lerp(Copper, Brass, Charge));
             b.Disc(hub, 15, Ink);
             b.Disc(hub, 8, Charge > .35f ? Green : Red);

@@ -9,3 +9,7 @@
 `DeviceShowcase` creates an isolated station and sandbox inventory under the existing staging scene. It destroys those instances on replay or navigation. While staged, saving and campaign-facing device events remain suppressed. The same factory, boards, validation and result UI run in the campaign and Showcase.
 
 `GameEvents.MiniGameLifecycle` publishes up to one started and terminal event per attempt and an additional committed reward where applicable. `TelemetryReporter` uses the existing opted-in, authenticated, bounded send queue. Spring validates the payload at REST and WebSocket admission. Its fixed workers write to the existing telemetry table and deduplicate the event UUID within the authenticated account.
+
+### Device feedback
+
+The shared board uses shaded brass, recessed panels and soft indicator lights. Circuit Runner remembers traversed links for the current attempt, including after a short. Power Rush shows the judged lane and timing result at the strike line. These cues follow simulation time and never affect scoring, input, saves or device rewards.

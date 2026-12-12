@@ -81,6 +81,7 @@ namespace TheLightHouse
         private IEnumerator Start()
         {
             if (finaleMode) yield break;
+            if (!ArrivalRestored && !TryGetComponent<ArrivalEcho>(out _)) gameObject.AddComponent<ArrivalEcho>();
             if (ArrivalRestored) { Depart(); yield break; }
 
             IsPresenting = true;

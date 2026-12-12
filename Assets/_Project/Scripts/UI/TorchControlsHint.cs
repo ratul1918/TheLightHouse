@@ -26,7 +26,8 @@ namespace TheLightHouse
             rect.sizeDelta = hintSize; rect.anchoredPosition = margin;
             hint = label.GetComponent<Text>();
             hint.font = Resources.Load<Font>("Interface/Inter") ?? Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            hint.fontSize = 18;
+            hint.fontSize = 20;
+            hint.supportRichText = true;
             hint.alignment = TextAnchor.MiddleRight;
             hint.raycastTarget = false;
             hint.color = new Color32(0xD8,0xD4,0xC9,0xFF);
@@ -52,7 +53,7 @@ namespace TheLightHouse
         {
             if (!hint) return;
             string key = flashlight?.GetBindingDisplayString(group: "Keyboard&Mouse");
-            hint.text = string.IsNullOrEmpty(key) ? "Draw / pocket torch" : $"[{key}] Draw / pocket torch";
+            hint.text = string.IsNullOrEmpty(key) ? "Draw / pocket torch" : $"<color=#E7BE75>[ {key} ]</color>   Draw / pocket torch";
         }
         private void Reading(ReadingStateChangedEvent e) => _reading = e.IsReading;
         private void Update() => _canvas.SetActive(!_reading && Time.timeScale > 0f && Cursor.lockState == CursorLockMode.Locked);

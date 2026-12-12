@@ -75,9 +75,9 @@ namespace TheLightHouse
             library = DeviceSkin.Canvas(transform, "Showcase selection", 85);
             Plate(Rect(library, "Selection scrim", Vector2.zero, Vector2.one), new Color(0,0,0,.66f), true);
             var body = Panel(Rect(library, "Showcase board", new(.5f,.5f), new(.5f,.5f), new(-599,-324), new(599,324)));
-                        Label(Rect(body, "Showcase heading", new(.027f,.829f), new(.8f,.976f)), "Mini-game Showcase", 33, Bone, title:true);
+            Label(Rect(body, "Showcase heading", new(.027f,.829f), new(.8f,.976f)), "Mini-game Showcase", 33, Bone, title:true);
             Label(Rect(body, "Save policy", new(.028f,.785f), new(.75f,.836f)),
-                "Seven playable challenges · demonstration rewards", 18, Bone);
+                "Practice any device. Your campaign supplies and saves stay unchanged.", 17, Brass);
             Action(Rect(body, "Showcase Back", new(.825f,.893f), new(.97f,.957f)), "Main Menu", ReturnToMenu);
             var cards = Rect(body, "Playable challenges", new(.026f,.037f), new(.974f,.763f));
             Button first = null;
@@ -90,14 +90,15 @@ namespace TheLightHouse
                 float shift = row == 0 ? 0 : .125f;
                 var card = Rect(cards, game.Title, new(column/4f+shift,(1-row)/2f),
                     new((column+1)/4f+shift,(2-row)/2f), new(5,5), new(-5,-5));
-                Plate(card, Slate, rounded:true);
+                Plate(card, Slate);
+                Plate(Rect(card,"Inlay",new(0,.42f),new(1,.42f),default,new(0,2)),Brass);
                 var preview = Rect(card, "Gameplay preview", new(.022f,.43f), new(.978f,.98f)).gameObject.AddComponent<ArcadeBoard>();
                 preview.Game = game.Create();
                 preview.raycastTarget = false;
                 Label(Rect(card, "Challenge", new(.047f,.292f), new(.957f,.433f)), game.Title, game.Device == DeviceKind.Padlock ? 15 : 19, Bone, title:true);
                 Label(Rect(card, "Challenge description", new(.047f,.184f), new(.957f,.292f)), game.Summary, 13, Bone);
                 Label(Rect(card, "Genre and difficulty", new(.047f,.03f), new(.73f,.174f)),
-                    $"{game.Genre} / {game.Difficulty}", 13, Bone);
+                    $"{i+1:00}   /   {game.Difficulty.ToUpperInvariant()}", 13, Brass);
                 var play = Action(Rect(card, "Play " + game.Title, new(.73f,.035f), new(.96f,.174f)),
                     "Play", () => StartDevice(selected), 15);
                 if (!first) first = play;

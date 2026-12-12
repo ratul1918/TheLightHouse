@@ -87,7 +87,12 @@ namespace TheLightHouse.Editor
         private static AnimatorController ConfigureController(AnimationClip idle, AnimationClip walk, AnimationClip submerge)
         {
             var controller = AssetDatabase.LoadAssetAtPath<AnimatorController>(Controller);
-            if (controller) return controller;
+            var reach = Motion(Crane + "/Zombie Attack.fbx", "Catch");
+            if (controller)
+            {
+                BindReach(controller.layers[0].stateMachine, reach);
+                return controller;
+            }
             controller = AnimatorController.CreateAnimatorControllerAtPath(Controller);
             controller.AddParameter(new AnimatorControllerParameter { name = "GaitRate",
                 type = AnimatorControllerParameterType.Float, defaultFloat = 1f });
@@ -97,6 +102,7 @@ namespace TheLightHouse.Editor
             AddMotion("Zombie Walk", walk, 140);
             AddMotion("Retreat Walk", walk, 210);
             AddMotion("Submerge", submerge, 280);
+            BindReach(machine, reach);
             EditorUtility.SetDirty(machine);
             EditorUtility.SetDirty(controller);
             AssetDatabase.SaveAssets();
@@ -112,11 +118,20 @@ namespace TheLightHouse.Editor
             }
         }
 
+        static void BindReach(AnimatorStateMachine machine, AnimationClip clip)
+        {
+            var state=machine.states.Select(child=>child.state).FirstOrDefault(item=>item.name=="Door Reach");
+            if (!state) state=machine.AddState("Door Reach",new Vector3(220,350));
+            state.motion=clip;
+            EditorUtility.SetDirty(state);
+            EditorUtility.SetDirty(machine);
+        }
+
         private static Material ConfigureMaterial()
         {
             var folder = Art + "/Materials";
             if (!AssetDatabase.IsValidFolder(folder)) AssetDatabase.CreateFolder(Art, "Materials");
-            const string texturePath = Art + "/Textures/Shallows_Tripo_BaseColor.png";
+            const string texturePath = Art + "/Textures/Shallows_Tripo_BaseColor.jpg";
             var textureImporter = (TextureImporter)AssetImporter.GetAtPath(texturePath);
             textureImporter.maxTextureSize = 1024;
             textureImporter.sRGBTexture = true;

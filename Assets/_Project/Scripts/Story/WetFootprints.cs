@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 using UnityEngine.Rendering;
 
@@ -10,13 +11,21 @@ bool revealed;
 public string Prompt=>focus && focus.enabled ? prompt : null;
 public bool RequiresHold=>false;
 void OnEnable()=>GameEvents.StoryBeatTriggered+=Beat;
-void OnDisable()=>GameEvents.StoryBeatTriggered-=Beat;
+void OnDisable()
+{
+    GameEvents.StoryBeatTriggered -= Beat;
+    FinishTrail();
+}
 void Beat(StoryBeatTriggeredEvent beat)
 {
-    if (beat.Id == "A2-B02") RestoreFocus();
+    if (beat.Id != "A2-B02") return;
+    bool fresh = !revealed;
+    RestoreFocus();
+    if (fresh && prints.Length > 0) sequence = StartCoroutine(Walk());
 }
 internal void RestoreFocus()
 {
+    FinishTrail();
     if (focus) return;
     Reveal();
     var target = new GameObject("Final Footprint Focus");
@@ -32,11 +41,40 @@ internal bool OwnsFocus(Collider collider) => isActiveAndEnabled && focus == col
 public void Interact()
 {
     if (!focus || !focus.enabled) return;
+    FinishTrail();
     focus.enabled = false;
     GameEvents.RaiseStorySignal("footprints");
 }
 public void StopInteract(){}
-[SerializeField] int count=8;
+[SerializeField, Min(.05f)] float stepSeconds = .39f;
+[SerializeField, Range(0,1)] float stepGain = .46f;
+Renderer[] prints;
+Coroutine sequence;
+
+IEnumerator Walk()
+{
+    foreach (var print in prints) print.enabled = false;
+    var pause = new WaitForSeconds(stepSeconds);
+    for (int i = 0; i < prints.Length; i++)
+    {
+        prints[i].enabled = true;
+        float gain = stepGain * (GameSettingsManager.Instance?.CurrentOptions?.footstepsVolume ?? 1f);
+        GameEvents.RaiseAudioCue(new(i % 2 == 0 ? "footstep.water.walk.01" : "footstep.water.walk.02",
+            prints[i].transform.position, gain, .88f));
+        yield return pause;
+    }
+    sequence = null;
+}
+
+void FinishTrail()
+{
+    if (sequence == null) return;
+    StopCoroutine(sequence);
+    sequence = null;
+    foreach (var print in prints) if (print) print.enabled = true;
+}
+
+[SerializeField, Min(1)] int count=8;
 [SerializeField] float spacing=.45f;
 [SerializeField] float width=.12f;
 [SerializeField] float length=.28f;
@@ -60,6 +98,7 @@ public void Reveal()
 #endif
     }
 
+    prints = new Renderer[count];
     for (int i = 0; i < count; i++)
     {
         var foot = GameObject.CreatePrimitive(PrimitiveType.Quad);
@@ -68,7 +107,7 @@ public void Reveal()
         foot.transform.localPosition = FootPosition(i);
         foot.transform.localRotation = Quaternion.Euler(90f, (i % 2 == 0 ? 5f : -8f), 0f);
         foot.transform.localScale = new Vector3(width, length, 1f);
-        var r = foot.GetComponent<Renderer>();
+        var r = prints[i] = foot.GetComponent<Renderer>();
         if (r && footprintMaterial)
         {
             r.sharedMaterial = footprintMaterial;

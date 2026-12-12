@@ -24,6 +24,7 @@ namespace TheLightHouse
         private AudioSource activeVoice;
         private bool skipActiveLine;
         private Coroutine autoHideCoroutine;
+        Image subtitleRule;
         private bool layingOut;
         private bool deviceSpace;
         private Vector2 normalAnchorMin, normalAnchorMax;
@@ -218,7 +219,16 @@ namespace TheLightHouse
             label.enabled = true;
 
             LayoutSubtitle();
-            if (background) background.enabled = true;
+            if (background)
+            {
+                background.enabled = true;
+                if (!subtitleRule)
+                {
+                    subtitleRule = DeviceSkin.Plate(DeviceSkin.Rect(background.transform,"Dialogue rule",
+                        Vector2.zero,Vector2.up,Vector2.zero,new(3,0)),KeeperBanner.Gold);
+                }
+                subtitleRule.enabled = true;
+            }
 
             if (duration > 0f && gameObject.activeInHierarchy)
             {
@@ -285,6 +295,7 @@ namespace TheLightHouse
             if (background)
             {
                 background.enabled = false;
+                if (subtitleRule) subtitleRule.enabled = false;
             }
         }
     }

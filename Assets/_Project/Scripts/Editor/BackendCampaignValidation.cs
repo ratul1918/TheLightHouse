@@ -48,10 +48,13 @@ namespace TheLightHouse.Editor
                 var save = Find<SaveSystem>();
                 string username = "keeper-qa-" + Guid.NewGuid().ToString("N")[..12];
                 string password = Guid.NewGuid().ToString("N");
-                Click("ACCOUNT");
+                if (!GameObject.Find("Account Panel")) Click("ACCOUNT");
+                Click("Switch account mode");
                 SetAccountFields(username, password);
+                GameObject.Find("Confirm password field").GetComponent<InputField>().text=password;
                 Click("REGISTER");
                 await Until(() => auth.Username == username && auth.Token != null, "account registration through visible UI");
+                Click("ACCOUNT");
                 Capture("account-registered");
                 Click("SIGN OUT");
                 await Until(() => auth.Token == null, "local sign-out clears credentials");

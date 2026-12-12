@@ -30,6 +30,7 @@ namespace TheLightHouse
         private InputAction jumpAction, leanLeftAction, leanRightAction, debugAction;
         private PlayerStamina stamina;
         private HeadBob bob;
+        internal float VisualStride => bob ? bob.Stride : 0f;
         private CameraEffects effects;
         private FootstepSystem footsteps;
         private FootstepSurface surface;

@@ -1,9 +1,7 @@
 # Act 2 greybox playtest
 
-Run `TheLightHouse/Build Act 2 Scene`, select Navigation, and Bake its NavMeshSurface.
-AI Navigation is pinned to 2.0.16: 2.0.9 failed on Unity 6000.6.6f1 because it still called GetInstanceID.
-Rebuilding the scene replaces its scene contents; existing StoryBeat assets are reused.
-The current test scene starts directly at Night in the lantern room, with 65 fuel units.
+Open the saved Act2 scene for an isolated test or start a campaign from MainMenu.
+Act 2 opens in the lantern room with 65 units. Night gameplay begins immediately while the sky fades from late afternoon through sunset and twilight over about 54 game seconds.
 Crane stays disabled until the footprints beat. Act 1 still has the dusk/Boatman opening.
 
 ## Expected sequence
@@ -11,9 +9,9 @@ Crane stays disabled until the footprints beat. Act 1 still has the dusk/Boatman
 1. Walk down the staircase without jumping. The open upper-floor stairwell and controller grounding
    must allow both ascent and descent. The boat-shed path stays walkable.
 2. Wait until fuel reaches 30 units (about 70 seconds at 0.5 units/second).
-   A2-B01 sets **Find more fuel in the storeroom** and reveals the reserve can.
-3. Approach the storeroom beside the locked cellar. A2-B02 displays **(distant humming)** and reveals
-   the footprints pointing toward the cellar. Inspect the final trail with E to fire A2-B03.
+   A2-B01 sets **Find more fuel in the storeroom** and unlocks the cellar. Complete the storage lock to access the reserve can.
+3. Descend the cellar stairs through the storeroom. A2-B02 displays **(distant humming)** and reveals
+   the wet footprints. Inspect the last print with E to fire A2-B03.
 4. Crane appears behind the storeroom, away from the locked door. Make a noise to fire A2-B04.
    He reacts to sound, investigates its last position, searches, and may check a nearby hiding spot.
 5. Hide in the wardrobe, under the table or in the crate with E. Use the visible parts of the prop
@@ -61,3 +59,5 @@ Manual camera comfort, hiding-gap sightlines, subtitle pacing, hearing difficult
 The repaired staircase was traversed in Play Mode to (7, 3.04, 5.99) without jumping.
 A dedicated visibility check confirmed a figure visible through a window refused to advance,
 stayed still with healthy fuel after the player looked away, and advanced unobserved after fuel became low.
+
+Regression check for the first night. Stay at the lamp through sunset and twilight. The cellar door unlocks at the low threshold, the chart marks the entrance, and the sky reaches dry night even if Daniel waits for zero. Empty-tank interaction should repeat the active task. Follow the cellar trail to the final wet print. Rain starts on inspection. From the foot of the stairs, face uphill and verify that the stone cheeks and risers obscure the water and sky.

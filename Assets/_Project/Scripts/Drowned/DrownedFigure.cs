@@ -25,19 +25,26 @@ namespace TheLightHouse
         Plane[] standaloneFrustum;
         readonly RaycastHit[] sightHits = new RaycastHit[12];
         int step;
-        bool everSeen;
+        bool everSeen, diverted, returning;
         bool sidePressure;
         public bool Seen { get; private set; }
         public bool HasBeenSeen=>everSeen;
         public Vector3 ShorePosition => path != null && path.Length > 0 ? path[0] : transform.position;
-        private bool AtPathEnd => path != null && step >= path.Length - 1;
-        public bool AtDoor => !sidePressure && AtPathEnd;
+        private bool AtPathEnd => path is {Length: > 1} && step >= path.Length - 1;
+        public bool AtDoor => !sidePressure && AtPathEnd && !diverted && !returning;
 
         internal void ApplyApproach(Approach approach)
         {
             if (approach.figureId != figureId || approach.points is not { Length: > 1 }) return;
             path = approach.points;
             sidePressure = approach.sidePressure;
+        }
+
+        internal void PlaceAtShore()
+        {
+            if (path is not {Length: > 1} || returning) return;
+            step=0;
+            Seen=everSeen=diverted=false;
             transform.position = path[0];
             Vector3 direction = path[1] - path[0];
             direction.y = 0f;
@@ -105,9 +112,15 @@ namespace TheLightHouse
 
         public bool Advance()
         {
-            if(Seen||path==null||AtPathEnd)return false;
-            Vector3 from=transform.position;step++;transform.position=path[step];
-            if (presentation) presentation.Step(transform.position - from, false);
+            if(Seen || returning || !isActiveAndEnabled || path is not {Length: > 1}) return false;
+            bool rejoining=AtPathEnd && diverted;
+            if(AtPathEnd && !rejoining) return false;
+            Vector3 from=transform.position;
+            if(!rejoining) step++;
+            diverted=false;
+            transform.position=path[step];
+            if (presentation) presentation.Step(transform.position - from, false, AtDoor);
+            if (rejoining) return true;
             GameEvents.RaiseFigureAdvanced(new(figureId,from,transform.position,step));
             if(everSeen)GameEvents.RaiseStorySignal("figure-advanced");
             if(AtDoor)GameEvents.RaiseFigureAtDoor(this);
@@ -115,7 +128,8 @@ namespace TheLightHouse
         }
         public void StepBack()
         {
-            if (path == null || step <= 0) return;
+            if (returning || path == null || step <= 0) return;
+            diverted=false;
             Vector3 from = transform.position;
             transform.position = path[--step];
             if (presentation) presentation.Step(transform.position - from, true);
@@ -123,17 +137,20 @@ namespace TheLightHouse
 
         public void Divert(Vector3 target, float distance)
         {
-            if (Seen) return;
+            if (Seen || returning || !isActiveAndEnabled || distance<=0) return;
             Vector3 flat = target - transform.position;
             flat.y = 0;
             if (flat.sqrMagnitude <= .01f) return;
             Vector3 offset = flat.normalized * Mathf.Min(distance, flat.magnitude);
+            diverted=true;
             transform.position += offset;
             if (presentation) presentation.Step(offset, false);
         }
         public void ReturnToWater(float duration,float sinkDepth)
         {
-            StopAllCoroutines();StartCoroutine(ReturnRoutine(duration,sinkDepth));
+            if(returning) return;
+            returning=true;
+            StartCoroutine(ReturnRoutine(duration,sinkDepth));
         }
         IEnumerator ReturnRoutine(float duration,float sinkDepth)
         {

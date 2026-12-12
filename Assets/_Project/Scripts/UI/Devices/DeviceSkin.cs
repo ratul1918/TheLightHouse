@@ -5,13 +5,39 @@ namespace TheLightHouse
 {
     internal static class DeviceSkin
     {
-        internal static readonly Color Midnight = new Color32(11, 17, 23, 250);
-        internal static readonly Color Slate = new Color32(38, 52, 61, 255);
-        internal static readonly Color Bone = new Color32(216, 212, 201, 255);
-        internal static readonly Color Brass = new Color32(182, 154, 101, 255);
+        internal static readonly Color Midnight = new Color32(10, 24, 30, 252);
+        internal static readonly Color Slate = new Color32(27, 48, 55, 255);
+        internal static readonly Color Bone = new Color32(240, 234, 213, 255);
+        internal static readonly Color Brass = new Color32(224, 184, 115, 255);
         internal static readonly Color Error = new Color32(230, 140, 124, 255);
         internal static readonly Color Success = new Color32(157, 201, 169, 255);
         static Sprite edge;
+        static Texture2D grain;
+
+        static void BrushedMetal(RectTransform face)
+        {
+            if (!grain)
+            {
+                const int side = 128;
+                grain = new Texture2D(side,side,TextureFormat.RGBA32,true)
+                { name="Brushed steel", hideFlags=HideFlags.HideAndDontSave, wrapMode=TextureWrapMode.Repeat };
+                var samples = new Color32[side * side];
+                var random = new System.Random(1872);
+                for (int y=0;y<side;y++)
+                {
+                    int scratch = random.Next(9);
+                    for (int x=0;x<side;x++)
+                        samples[y*side+x] = new Color32(145,176,177,(byte)(scratch+random.Next(11)));
+                }
+                grain.SetPixels32(samples);
+                grain.Apply(true,true);
+            }
+            var surface = Rect(face,"Steel grain",Vector2.zero,Vector2.one,new(4,4),new(-4,-4)).gameObject.AddComponent<RawImage>();
+            surface.texture=grain;
+            surface.uvRect=new Rect(0,0,6,5);
+            surface.raycastTarget=false;
+            Plate(Rect(face,"Header inlay",new(0,1),Vector2.one,new(26,-7),new(-26,-5)),new Color32(173,140,83,155));
+        }
         static Font body, heading;
 
         internal static RectTransform Rect(Transform parent, string name, Vector2 min, Vector2 max,
@@ -66,6 +92,7 @@ namespace TheLightHouse
             Plate(area, Brass, true, true);
             var face = Rect(area, "Panel", Vector2.zero, Vector2.one, Vector2.one, -Vector2.one);
             Plate(face, Midnight, true, true);
+            BrushedMetal(face);
             return face;
         }
 
@@ -91,15 +118,19 @@ namespace TheLightHouse
         internal static Button Action(RectTransform area, string text, UnityEngine.Events.UnityAction invoke, int size = 19)
         {
             var button = area.gameObject.AddComponent<Button>();
-            button.targetGraphic = Plate(area, Color.white, true, true);
+            bool primary = area.name == "Primary action" || area.name.StartsWith("Play ", System.StringComparison.Ordinal);
+            button.targetGraphic = Plate(area, Color.white, true);
+            Plate(Rect(area,"Top bevel",Vector2.up,Vector2.one,new(0,-2)),new Color(1,1,1,.19f));
+            Plate(Rect(area,"Bottom bevel",Vector2.zero,Vector2.right,default,new(0,2)),new Color(0,0,0,.35f));
             button.colors = new ColorBlock
             {
-                normalColor = Slate, highlightedColor = new Color32(74, 77, 73, 255),
-                selectedColor = new Color32(101, 82, 52, 255), pressedColor = new Color32(131, 100, 58, 255),
+                normalColor = primary ? Brass : Slate, highlightedColor = primary ? Bone : new Color32(60,90,95,255),
+                selectedColor = primary ? new Color32(255,210,134,255) : new Color32(109,80,45,255),
+                pressedColor = primary ? new Color32(198,159,96,255) : new Color32(131,100,58,255),
                 disabledColor = new Color32(24, 32, 37, 255), colorMultiplier = 1, fadeDuration = .08f
             };
             Label(Rect(area, "Label", Vector2.zero, Vector2.one, new(8,2), new(-8,-2)),
-                text, size, Bone, TextAnchor.MiddleCenter);
+                text, size, primary ? Midnight : Bone, TextAnchor.MiddleCenter);
             if (invoke != null) button.onClick.AddListener(invoke);
             return button;
         }
@@ -113,7 +144,7 @@ namespace TheLightHouse
             var scaler = rect.gameObject.AddComponent<CanvasScaler>();
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
             scaler.referenceResolution = new(1280, 720);
-            scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
+            scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;
             scaler.matchWidthOrHeight = 1f;
             rect.gameObject.AddComponent<GraphicRaycaster>();
             return rect;

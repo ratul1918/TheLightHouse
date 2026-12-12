@@ -77,3 +77,9 @@ non-jumping grounded movement follows descending ramps without airborne chatter;
 it must not bridge unsupported gaps or snap a jumping player back down.
 The editor's third-person stair inspection uses the same dimensions and shared
 movement settings, with WASD and mouse orbit; it is a diagnostic mode only.
+
+## Footfall presentation
+
+Visual stride weight eases in and out with grounded movement. The camera rises between foot contacts and the carried equipment follows the stride with a small lateral shift. Reduced motion suppresses both effects. Contacts, movement speed, collision and noise retain their original simulation.
+
+Difficulty changes sprint drain and recovery only. Story uses 70% drain and 125% recovery. Survival keeps the baseline. Nightmare uses 135% drain and 80% recovery. Outfit selections tint the oilskin sleeves independently from exposed hands. These effects do not change movement cadence or input.

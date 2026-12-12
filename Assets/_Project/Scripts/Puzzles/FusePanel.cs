@@ -24,6 +24,8 @@ namespace TheLightHouse
         readonly string[] circuit = { "A Lantern", "B Rotation", "C Auxiliary" };
         static readonly int BaseColor = Shader.PropertyToID("_BaseColor");
         MaterialPropertyBlock tint;
+        [SerializeField,Min(.05f)] float coverSeconds = .29f;
+        [SerializeField,Min(.05f)] float cartridgeSeconds = .21f;
         float auxiliaryTravel;
         float doorTravel = 1f;
 
@@ -31,10 +33,10 @@ namespace TheLightHouse
         {
             if (!visual) return;
             float desired = fuse == 1 ? 1f : 0f;
-            auxiliaryTravel = Mathf.MoveTowards(auxiliaryTravel, desired, 5f * Time.deltaTime);
-            visual.SetFuse(2, auxiliaryTravel);
-            doorTravel = Mathf.MoveTowards(doorTravel, open ? 1f : 0f, 5f * Time.deltaTime);
-            visual.SetDoor(doorTravel);
+            auxiliaryTravel = Mathf.MoveTowards(auxiliaryTravel, desired, Time.deltaTime / cartridgeSeconds);
+            visual.SetFuse(2, Mathf.SmoothStep(0,1,auxiliaryTravel));
+            doorTravel = Mathf.MoveTowards(doorTravel, open ? 1f : 0f, Time.deltaTime / coverSeconds);
+            visual.SetDoor(Mathf.SmoothStep(0,1,doorTravel));
             if (auxiliary) auxiliary.gameObject.SetActive(fuse != 1 || auxiliaryTravel < .999f);
         }
 
@@ -129,8 +131,8 @@ namespace TheLightHouse
         {
             if (visual)
             {
-                visual.SetDoor(doorTravel);
-                visual.SetFuse(2, auxiliaryTravel);
+                visual.SetDoor(Mathf.SmoothStep(0,1,doorTravel));
+                visual.SetFuse(2, Mathf.SmoothStep(0,1,auxiliaryTravel));
                 for (int i = 0; i < 3; i++) visual.SetSwitch(i, (switches & (1 << i)) != 0);
                 visual.SetWarning(!Ready);
             }

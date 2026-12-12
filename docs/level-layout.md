@@ -132,7 +132,7 @@ The path from the dock uses the shore transition to reach the coastal road. It p
 
 The courtyard slab has a small visual clearance over the flush foundation and doorway supports. Its walkable collision stays at the original height. Island terrain stays below the slab across the courtyard footprint and blends back into the shoreline outside it.
 
-The lantern room uses flat iron shading for the deck and general metalwork. The ribbed sheet normal remains available for materials that intentionally depict corrugated metal.
+The lantern deck and general metalwork use the fine, non-ribbed Oxidised Iron Normal height texture for surface detail. The ribbed sheet normal remains available for materials that intentionally depict corrugated metal.
 
 The current tower uses the four decks documented under Interior joint repair. The library and study occupy the 3.35 m deck, Crane's quarters and watchroom occupy the 6.55 m deck, and the lantern room and gallery share the 26.50 m deck. The cottage upper-floor rows above describe the legacy modular layout. New trigger volumes follow the positions in the shipped four-deck scenes. Acts 4 and 5 enable the hidden-room trigger and retain the original cellar rack, recorder and ledger anchors.
 
@@ -165,3 +165,7 @@ out toward open water as it departs.
 The title screen uses the same low-angle close-up of the lighthouse in the
 Editor preview and in the running game. Its framing and dusk lighting stay
 consistent while the beacon, weather, and camera animate during play.
+
+### Cellar landing enclosure
+
+The dry stairwell meets the wider corridor at the lower landing. Stone return walls close both sides of the opening. Each tread has an opaque riser. The lining is visual only and uses the existing stair stone. The original movement ramp, collider clearance and navigation links stay unchanged in all five acts.

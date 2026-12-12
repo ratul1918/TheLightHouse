@@ -59,10 +59,12 @@ namespace TheLightHouse.Editor
 
                 var second = await Load("Act2");
                 SetExterior();
-                Check(Phase(second, CampaignEnvironmentPhase.LateAfternoon), "Act 2 enters in late afternoon");
-                Stage(second, "A2-B01");
-                await Settled(second);
+                Check(Phase(second, CampaignEnvironmentPhase.Sunset), "Act 2 begins fading towards sunset");
+                await Until(() => second.FictionalHour >= 18f, "sunset progresses without entering the cellar");
                 Capture("03-sunset");
+                await Settled(second);
+                Check(second.FictionalHour >= 21f, "night arrives independently of cellar clues");
+                Stage(second, "A2-B01");
                 Stage(second, "A2-B02");
                 Check(Value<float>(second, "RainIntensity") == 0f, "twilight begins dry");
                 Stage(second, "A2-B03");

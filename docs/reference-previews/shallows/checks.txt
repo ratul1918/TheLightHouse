@@ -1,0 +1,17 @@
+SHALLOWS AVATAR valid, 33 mapped bones
+SHALLOWS CLIP Horror Idle 4.000s loop=True
+SHALLOWS CLIP Horror Walk 4.033s loop=True
+SHALLOWS CLIP Shallows_Submerge 2.000s loop=False
+SHALLOWS CLIP Catch 2.633s loop=False
+SHALLOWS TEXTURE 1024x1024 DXT1, 11 mips
+SHALLOWS MESH LOD0=5554 vertices 4886 triangles, LOD1=3151 vertices 2218 triangles
+SHALLOWS PASS 14 unique authored shore spawns
+SHALLOWS PASS active humanoid visual on every figure
+SHALLOWS PASS direct gaze blocks advance
+SHALLOWS PASS unseen approach reaches door
+SHALLOWS PASS door reach plays
+SHALLOWS PASS diversion removes pressure
+SHALLOWS PASS can rejoin door
+SHALLOWS PASS repel cancels attack
+SHALLOWS PASS dawn rejects advances
+SHALLOWS PASS submerged after dawn

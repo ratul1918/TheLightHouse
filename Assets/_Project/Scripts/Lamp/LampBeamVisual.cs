@@ -20,11 +20,20 @@ namespace TheLightHouse
         float targetCharge=1f,displayedCharge=1f;
         MaterialPropertyBlock properties;
 
-        void OnEnable(){GameEvents.LampChargeChanged+=ChargeChanged;GameEvents.LampStateChanged+=StateChanged;}
-        void OnDisable(){GameEvents.LampChargeChanged-=ChargeChanged;GameEvents.LampStateChanged-=StateChanged;}
+        void OnEnable(){GameEvents.FuelChanged+=Fuel;GameEvents.LampChargeChanged+=ChargeChanged;GameEvents.LampStateChanged+=StateChanged;}
+        void OnDisable(){GameEvents.FuelChanged-=Fuel;GameEvents.LampChargeChanged-=ChargeChanged;GameEvents.LampStateChanged-=StateChanged;}
         void Awake(){properties=new MaterialPropertyBlock();if(!startLit){targetCharge=0f;displayedCharge=0f;}}
         void ChargeChanged(float value)=>targetCharge=Mathf.Clamp01(value);
-        void StateChanged(LampStateChangedEvent change)=>targetCharge=change.IsLit?Mathf.Clamp01(change.IntensityNormalized):0f;
+        bool burning;
+        void Fuel(FuelChangedEvent value)
+        {
+            if(burning && value.Capacity>0) targetCharge=Mathf.Clamp01(value.Current/value.Capacity);
+        }
+        void StateChanged(LampStateChangedEvent change)
+        {
+            burning=change.Current is LampState.FuelLit or LampState.Failing;
+            targetCharge=change.IsLit?Mathf.Clamp01(change.IntensityNormalized):0f;
+        }
         void Update()
         {
             displayedCharge=Mathf.MoveTowards(displayedCharge,targetCharge,responseSpeed*Time.deltaTime);

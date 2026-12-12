@@ -1,0 +1,29 @@
+Story beat: A1-B01
+QA OK Act1 loaded
+Story beat: A1-B02
+QA OK dock
+Story beat: A1-B03
+QA OK ignition
+QA OK early ignition holds
+Story beat: A1-B04
+Story beat: A1-B05
+Story beat: A1-B06
+QA OK early ignition credited
+QA OK Act2 loaded
+QA hour 18.25012 fuel 64.89984
+QA hour 19.35573 fuel 57.85465
+QA hour 21.5 fuel 35.75703
+QA OK dark without entering cellar
+Story beat: A2-B01
+QA OK natural fuel depletion
+QA OK cellar unlocked once
+FIRST NIGHT PASS
+Separate Act 2 empty tank regression
+Story beat: A2-B01
+Story beat: A2-B02
+Story beat: A2-B03
+Story beat: A2-B04
+Story beat: A2-B05
+Story beat: A2-B06
+Story beat: A2-B07
+PHASE1 ACT2 PLAY MODE PASS — footprint input, spawn, investigation, stagger and post-knock hiding.

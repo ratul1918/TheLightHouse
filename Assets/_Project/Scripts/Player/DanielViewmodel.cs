@@ -46,6 +46,9 @@ namespace TheLightHouse
         [SerializeField, Min(.01f)] private float axePocketSeconds = .28f;
         [SerializeField, Range(0f, 180f)] private float axeGripTurn = 110f;
         [SerializeField, Range(0f, 90f)] private float axeSupportRoll = 55f;
+        [SerializeField, Range(0f,.025f)] float strideShift = .009f;
+        [SerializeField, Range(0f,.06f)] float sprintLowering = .026f;
+        float runWeight;
         [SerializeField, Min(0f)] private float swayStrength = .0018f;
         [SerializeField, Min(0f)] private float poseResponse = 13f;
 
@@ -122,6 +125,7 @@ namespace TheLightHouse
                 enabled = false;
                 return;
             }
+            KeeperProfile.ApplySleeves(skin);
             poseCamera = GetComponentInParent<Camera>();
             view = poseCamera.transform;
             health = player.GetComponent<PlayerHealthState>();
@@ -419,13 +423,17 @@ namespace TheLightHouse
             lastCameraRotation = view.rotation;
             float blend = 1f - Mathf.Exp(-poseResponse * dt);
             var delta = new Vector2(Mathf.DeltaAngle(0f, angle.y), Mathf.DeltaAngle(0f, angle.x));
-            sway = Vector2.Lerp(sway, accessible ? Vector2.zero : Vector2.ClampMagnitude(delta, 8f), blend);
+            sway = Vector2.Lerp(sway, accessible ? Vector2.zero : Vector2.ClampMagnitude(delta / Mathf.Max(dt * 60f,.1f), 8f), blend);
             bool pickingUp = touching && cue == DanielCue.Pickup;
             reach = Mathf.Lerp(reach, touching && !pickingUp ? 1f : 0f, blend);
             float breath = accessible ? 0f : Mathf.Sin(Time.time * 2.5f) *
                 Mathf.Lerp(.001f,.003f,1f-player.Stamina.Normalized);
-            transform.localPosition = new Vector3(-sway.x*swayStrength,
-                breath-sway.y*swayStrength-(touching ? 0f : wall*.12f), touching ? 0f : -wall*.12f);
+            bool free = !accessible && !touching && !carry && !hasAxe && remaining <= 0f;
+            runWeight = free ? Mathf.Lerp(runWeight,player.IsSprinting && player.Grounded ? 1 : 0,blend) : 0;
+            float stride = free ? player.VisualStride * strideShift : 0f;
+            transform.localPosition = new Vector3(stride-sway.x*swayStrength,
+                breath-sway.y*swayStrength-runWeight*sprintLowering-(touching ? 0f : wall*.12f),
+                touching ? 0f : -wall*.12f);
             bool twoHandCrank = touching && cue == DanielCue.HandCrank && crankRightGrip;
             float extension = twoHandCrank ? dynamoForearmTravel : forearmTravel;
             float sleeveTurn = twoHandCrank ? dynamoSleeveReachDegrees : sleeveReachDegrees;

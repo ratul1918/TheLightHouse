@@ -117,9 +117,12 @@ namespace TheLightHouse
             canvas = DeviceSkin.Canvas(transform, "Standalone mini-game", 80);
             backdrop = Plate(Rect(canvas, "World scrim", Vector2.zero, Vector2.one), new(0,0,0,.91f), true);
             frame = Panel(Rect(canvas, "Instrument case", new(.5f,.5f), new(.5f,.5f), new(-610,-320), new(610,320)));
-            Label(Rect(frame, "Challenge title",new(.033f,.908f),new(.70f,.997f)),definition.Title,32,Bone,title:true);
-            resource = Label(Rect(frame, "Device state",new(.582f,.859f),new(.968f,.919f)), "", 18,Brass,TextAnchor.MiddleRight);
-            Label(Rect(frame, "Objective",new(.035f,.858f),new(.64f,.918f)),definition.Objective,19,Bone);
+            int number = Array.IndexOf(MiniGameDefinition.All,definition)+1;
+            Label(Rect(frame,"Station number",new(.035f,.914f),new(.085f,.99f)),number.ToString("00"),26,Brass,title:true);
+            Plate(Rect(frame,"Separator",new(.078f,.927f),new(.078f,.974f),default,new(2,0)),Brass);
+            Label(Rect(frame, "Challenge title",new(.093f,.908f),new(.71f,.99f)),definition.Title,30,Bone,title:true);
+            resource = Label(Rect(frame, "Device state",new(.66f,.859f),new(.968f,.919f)), "", 18,Brass,TextAnchor.MiddleRight);
+            Label(Rect(frame, "Objective",new(.035f,.858f),new(.64f,.918f)),definition.Objective,18,Bone);
             Action(Rect(frame,"Close challenge",new(.86f,.929f),new(.969f,.983f)),showcase ? "Showcase" : "Exit  [Esc]",
                 () => { if (showcase) showcase.BackToLibrary(); else Close(); },16);
             var visual = Rect(frame, "Gameplay board", new(.035f,.217f), new(.965f,.851f));
@@ -131,9 +134,18 @@ namespace TheLightHouse
             var holder = Rect(frame,"Board aperture",new(.035f,.219f),new(.965f,.85f));
             visual.SetParent(holder,false);
             visual.SetAsLastSibling();
-            status = Label(Rect(frame,"Live feedback",new(.036f,.156f),new(.965f,.217f)), "", 20,Brass);
-            controls = Label(Rect(frame,"Challenge controls",new(.036f,.102f),new(.966f,.158f)), "", 16,Bone);
-            commandArea = Rect(frame,"Challenge actions",new(.035f,.037f),new(.965f,.102f));
+            Plate(Rect(frame,"Readout",new(.035f,.157f),new(.965f,.208f)),new Color32(7,16,20,210));
+            Plate(Rect(frame,"Readout index",new(.035f,.157f),new(.035f,.208f),default,new(4,0)),Brass);
+            status = Label(Rect(frame,"Live feedback",new(.05f,.156f),new(.96f,.211f)), "", 17,Brass);
+            status.resizeTextForBestFit = true;
+            status.resizeTextMinSize = 13;
+            status.resizeTextMaxSize = 17;
+            controls = Label(Rect(frame,"Challenge controls",new(.036f,.093f),new(.966f,.155f)), "", 16,Bone);
+            controls.supportRichText = true;
+            controls.resizeTextForBestFit = true;
+            controls.resizeTextMinSize = 13;
+            controls.resizeTextMaxSize = 16;
+            commandArea = Rect(frame,"Challenge actions",new(.035f,.022f),new(.965f,.09f));
             primary = Action(Rect(commandArea,"Primary action",new(.817f,0),Vector2.one),"Start",Primary,19);
             contextual = Action(Rect(commandArea,"Context action",new(.666f,0),new(.802f,1)),"",Context,17);
             if (Session.Kind == DeviceKind.Tape)
@@ -165,16 +177,23 @@ namespace TheLightHouse
             board.Game = challenge;
             board.AcceptInput = false;
             board.SetVerticesDirty();
-            controls.text = challenge.PrimaryAction != null
-                ? definition.Controls + "  Space tests."
-                : definition.Controls;
-            if (challenge is PowerRush)
-                controls.text = $"Match the arrows  ·  Hold {input.InteractLabel} or Assist  ·  Esc leaves immediately";
+            controls.text = Session.Kind switch
+            {
+                DeviceKind.Fuse => "Use your Move keys to follow wires. Avoid red shorts. Green marks your route.",
+                DeviceKind.Fuel => "Drag a pipe or use Move + Enter   ·   [R] Rotate   ·   [X] Remove   ·   [Space] Test flow",
+                DeviceKind.Generator => "Drag a gear to a bearing or use Move + Enter   ·   [X] Remove   ·   [Space] Engage drive",
+                DeviceKind.Dynamo => $"Match the arrow at the gold line   ·   Hold [{input.InteractLabel}] or Assist to crank continuously",
+                DeviceKind.Radio => "Move up or down to change channels. Collect gold diamonds and pass through green gates.",
+                DeviceKind.Padlock => "Drag the dial or hold left or right. Let the ball settle at each junction. Avoid red wells.",
+                DeviceKind.Tape => "Drag strips to the upper row or use Move + Enter   ·   [I] Listen   ·   [Space] Join strips",
+                _ => definition.Controls
+            };
+            controls.text = controls.text.Replace("[","<color=#F3C981>[").Replace("]","]</color>");
             SetButton(primary,"Start");
             ContextLabel();
             status.text = Session.Owner is FuelStorageLock storage ? storage.Describe(5) :
                 Session.Owner is FusePanel { HasSpare: false } ? "Open cover. Collect the spare cartridge to authorize the repair." :
-                showcase ? "Showcase · demonstration rewards" : "Ready";
+                showcase ? "Practice run   /   Start when ready" : "Ready   /   Select Start to begin";
             RefreshResource();
             if (canvas.gameObject.activeSelf) Focus(primary);
         }
@@ -208,7 +227,7 @@ namespace TheLightHouse
             Session.Phase = DevicePhase.Playing;
             attemptAt = Time.unscaledTime;
             fragmentText = null;
-            status.text = challenge.Status ?? "";
+            status.text = challenge.Status ?? definition.Summary;
             Publish("started");
             board.AcceptInput = true;
             SetButton(primary, challenge is PowerRush ? "Finish" : challenge.PrimaryAction);

@@ -57,6 +57,7 @@ namespace TheLightHouse
             {
                 extinguishedTime+=Time.deltaTime;if(extinguishedTime>=settings.extinguishedGrace){extinguishedTime=0;if(player)GameEvents.RaisePlayerSpotted(new("drowned-at-door",player.transform.position));GameEvents.RaiseCatchRequested();}
             }
+            else extinguishedTime=0f;
             if(phase==FinalePhase.Hold)
             {
                 if (lamp && lamp.CurrentState is LampState.CrankPowered or LampState.FuelLit)

@@ -82,6 +82,8 @@ namespace TheLightHouse
             board.Frame(new(.18f,.10f,.068f),new(.17f,.118f,.078f), 42);
             board.Disc(Center, 182, Ink, 56);
             board.Disc(Center, 173, Copper, 56);
+            board.Glow(Center + Vector2.up * 33, 144, Brass);
+            board.Ring(Center, 151, 3, Ink, 64);
             board.Ring(Center, 178, 5, Brass, 56);
             board.Ring(Center, 157, 1, Brass, 56);
             for (int i = 0; i < 36; i++)
@@ -108,6 +110,8 @@ namespace TheLightHouse
                 board.Disc(p,9,Ink,16);
             }
             Vector2 ball = World(next < 0 ? Wells[chamber] : Vector2.MoveTowards(Wells[chamber],Wells[next],distance));
+            board.Glow(ball,27,Bone);
+            board.Disc(ball + Vector2.down * 3,10,Ink,16);
             board.Disc(ball,8, Bone,16);
             board.Disc(ball + new Vector2(-2,2), 3, Color.white,12);
             board.Arrow(new(715,214),Vector2.down,25,Brass);

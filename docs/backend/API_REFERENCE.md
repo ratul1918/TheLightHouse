@@ -26,3 +26,13 @@ Incoming WebSocket types include SESSION_CONTEXT, CHECKPOINT, BEAT_REACHED, LAMP
 ### Mini-game telemetry
 
 POST `/telemetry` accepts `MINI_GAME` with an object containing `eventId`, `sessionId`, `gameId`, `mode`, `outcome`, `attempt`, `score` and `durationSeconds`. IDs are UUIDs. Game IDs are `circuit-runner`, `fuel-flow`, `gear-factory`, `power-rush`, `signal-escape`, `mechanical-labyrinth` and `lost-memories`. Mode is `campaign` or `showcase`. Outcomes are `started`, `completed`, `failed`, `cancelled` and `reward_committed`. HTTP 202 records queue admission. WebSocket `MINI_GAME_RECEIPT` carries the submitted event ID and `queued` or `queue_full`. Persistence can be confirmed from the database after worker commit.
+
+## Keeper profile
+
+Authenticated `GET /profile` returns the current principal's preferences. The default is original clothing and Survival. Authenticated `PUT /profile` replaces all five fields and returns the stored values. Missing fields and out-of-range indices return 400. The server identifies the owner from the token.
+
+```json
+{"jacket":1,"sweater":4,"trousers":5,"boots":3,"difficulty":0}
+```
+
+Palette order is Original, Atlantic, Pine, Oxblood, Ochre, Slate. Difficulty order is Story, Survival, Nightmare. The WebSocket sends `PROFILE_SAVED` with payload `{"status":"saved"}` after commit. The ferry can depart upon a successful REST response even when the socket is disconnected.

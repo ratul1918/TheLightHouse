@@ -15,6 +15,7 @@ namespace TheLightHouse
         [SerializeField, Min(0f)] private float blendSeconds = .16f;
         [SerializeField, Range(0f, .1f)] private float scaleVariation = .035f;
 
+        private static readonly int Reach = Animator.StringToHash("Base Layer.Door Reach");
         private static readonly int Idle = Animator.StringToHash("Base Layer.Zombie Idle");
         private static readonly int Walk = Animator.StringToHash("Base Layer.Zombie Walk");
         private static readonly int Retreat = Animator.StringToHash("Base Layer.Retreat Walk");
@@ -23,6 +24,7 @@ namespace TheLightHouse
 
         private Mesh nearMesh;
         private Transform[] nearBones;
+        private bool reachPending;
         private bool ready;
         private bool playing;
         private bool dawn;
@@ -72,12 +74,18 @@ namespace TheLightHouse
             playing = authorized;
             animator.speed = playing ? 1f : 0f;
             if (!playing) SettleStride();
-            else if (remainingStride <= 0f) ChangePose(Idle);
+            else if (remainingStride <= 0f && pose!=Reach) FinishStep();
         }
 
-        internal void Step(Vector3 displacement, bool retreat)
+        internal void Step(Vector3 displacement, bool retreat, bool atDoor=false)
         {
-            if (!ready || !playing || dawn) return;
+            if (!ready || dawn) return;
+            reachPending=atDoor;
+            if(!playing)
+            {
+                if(!atDoor && pose==Reach) ChangePose(Idle);
+                return;
+            }
             float distance = Face(displacement);
             if (distance <= Mathf.Epsilon) return;
             Vector3 movement = transform.parent ? transform.parent.InverseTransformVector(displacement) : displacement;
@@ -92,6 +100,7 @@ namespace TheLightHouse
         {
             if (!ready) return;
             SettleStride();
+            reachPending=false;
             dawn = true;
             animator.speed = 1f;
             float distance = Face(displacement);
@@ -119,6 +128,7 @@ namespace TheLightHouse
         {
             if (!ready) return;
             playing = false;
+            reachPending=false;
             dawn = false;
             animator.speed = 0f;
             SettleStride();
@@ -126,18 +136,33 @@ namespace TheLightHouse
 
         private void Update()
         {
-            if (!playing || dawn || remainingStride <= 0f) return;
+            if (!playing || dawn) return;
+            if (pose==Reach && !animator.IsInTransition(0) && animator.GetCurrentAnimatorStateInfo(0).normalizedTime>=1f)
+                ChangePose(Idle);
+            if (remainingStride <= 0f) return;
             remainingStride -= Time.deltaTime;
             transform.localPosition = visualRest + strideOffset * Mathf.Clamp01(remainingStride / stepDuration);
-            if (remainingStride <= 0f) SettleStride();
+            if (remainingStride <= 0f) FinishStep();
+        }
+
+        private void FinishStep()
+        {
+            remainingStride=0;
+            transform.localPosition=visualRest;
+            if (reachPending && animator.HasState(0,Reach))
+            {
+                reachPending=false;
+                ChangePose(Reach);
+            }
+            else ChangePose(Idle);
         }
 
         private void SettleStride()
         {
             remainingStride = 0f;
             transform.localPosition = visualRest;
-            if (animator.isActiveAndEnabled) ChangePose(Idle);
-            else pose = 0;
+            if (!animator.isActiveAndEnabled) pose=0;
+            else if (pose!=Reach) ChangePose(Idle);
         }
 
         private float Face(Vector3 displacement)

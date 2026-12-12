@@ -4,13 +4,14 @@ using UnityEngine.UI;
 
 namespace TheLightHouse
 {
+    [RequireComponent(typeof(CanvasRenderer))]
     internal sealed class ArcadeBoard : MaskableGraphic, IPointerDownHandler, IPointerUpHandler, IDragHandler
     {
         internal static readonly Color Ink = new Color32(12, 22, 25, 255);
-        internal static readonly Color Brass = new Color32(190, 148, 85, 255);
+        internal static readonly Color Brass = new Color32(219, 168, 94, 255);
         internal static readonly Color Copper = new Color32(132, 86, 49, 255);
-        internal static readonly Color Green = new Color32(125, 224, 162, 255);
-        internal static readonly Color Red = new Color32(225, 105, 87, 255);
+        internal static readonly Color Green = new Color32(99, 255, 186, 255);
+        internal static readonly Color Red = new Color32(255, 89, 69, 255);
         internal static readonly Color Bone = new Color32(233, 217, 174, 255);
         internal static readonly Vector2 Size = new(960, 400);
 
@@ -35,11 +36,19 @@ namespace TheLightHouse
         internal void Frame(Color wood, Color lining, int spacing = 36)
         {
             Fill(0, 0, 960, 400, wood);
-            Fill(10, 10, 940, 380, Brass);
+            Panel(5, 5, 950, 390, Brass, Copper);
             Fill(12, 12, 936, 376, Copper);
-            Fill(18, 18, 924, 364, lining);
-            for (int x = 32; x < 930; x += spacing) Line(new(x, 22), new(x, 378), 1, new(1, 1, 1, .055f));
-            for (int y = 28; y < 375; y += spacing) Line(new(22, y), new(938, y), 1, new(1, 1, 1, .055f));
+            Fill(15, 15, 930, 370, Ink);
+            Panel(19, 19, 922, 362, Color.Lerp(lining, Color.black, .52f), lining);
+            Glow(new(480, 220), 430, new Color(.82f,.69f,.46f,.09f), .41f);
+            for (int x = 40; x <= 920; x += 10)
+            {
+                float length = x % 50 == 0 ? 9 : 4;
+                Fill(x, 20, 1, length, Copper);
+                Fill(x, 380-length, 1, length, Copper);
+            }
+            for (int x = 32; x < 930; x += spacing) Line(new(x, 22), new(x, 378), 1, new(1, 1, 1, .028f));
+            for (int y = 28; y < 375; y += spacing) Line(new(22, y), new(938, y), 1, new(1, 1, 1, .028f));
             foreach (float x in CornersX)
             {
                 Screw(new(x, 12)); Screw(new(x, 388));
@@ -65,6 +74,33 @@ namespace TheLightHouse
             vertices.AddVert(MeshPoint(d), tint, Vector2.zero);
             vertices.AddTriangle(start, start + 1, start + 2);
             vertices.AddTriangle(start, start + 2, start + 3);
+        }
+
+        internal void Panel(float x, float y, float width, float height, Color low, Color high)
+        {
+            int start = vertices.currentVertCount;
+            vertices.AddVert(MeshPoint(new(x,y)), low, Vector2.zero);
+            vertices.AddVert(MeshPoint(new(x,y+height)), high, Vector2.zero);
+            vertices.AddVert(MeshPoint(new(x+width,y+height)), high, Vector2.zero);
+            vertices.AddVert(MeshPoint(new(x+width,y)), low, Vector2.zero);
+            vertices.AddTriangle(start, start+1, start+2);
+            vertices.AddTriangle(start, start+2, start+3);
+        }
+
+        internal void Glow(Vector2 center, float radius, Color tint, float aspect = 1)
+        {
+            tint.a *= .69f;
+            Color edge = tint;
+            edge.a = 0;
+            int start = vertices.currentVertCount;
+            vertices.AddVert(MeshPoint(center), tint, Vector2.zero);
+            for (int i = 0; i < 24; i++)
+            {
+                var offset = Polar(i * 15, radius);
+                offset.y *= aspect;
+                vertices.AddVert(MeshPoint(center + offset), edge, Vector2.zero);
+                vertices.AddTriangle(start, start + 1 + (i + 1) % 24, start + 1 + i);
+            }
         }
 
         internal void Fill(float x, float y, float width, float height, Color tint) =>
@@ -97,23 +133,38 @@ namespace TheLightHouse
         internal void Box(Vector2 center, Vector2 size, Color rim, Color fill)
         {
             Vector2 p = center - size * .5f;
-            Fill(p.x, p.y, size.x, size.y, rim);
-            Fill(p.x + 2, p.y + 2, size.x - 4, size.y - 4, fill);
+            Panel(p.x, p.y, size.x, size.y, Color.Lerp(rim, Ink, .45f), rim);
+            if (rim == Bone) Fill(p.x, p.y + size.y - 5, size.x, 5, Bone);
+            Panel(p.x + 2, p.y + 2, size.x - 4, size.y - 4, fill, Color.Lerp(fill, rim, .11f));
         }
 
         internal void Gear(Vector2 center, float radius, float angle, Color tint)
         {
             int teeth = Mathf.Max(8, Mathf.RoundToInt(radius / 3));
+            Color shadow = Color.Lerp(tint, Ink, .68f);
+            Color highlight = Color.Lerp(tint, Bone, .65f);
+            Disc(center + Vector2.down * 4, radius, new Color(0,0,0,.48f), 40);
             for (int i = 0; i < teeth; i++)
             {
                 float phase = angle + 360f * i / teeth;
-                Line(center + Polar(phase, radius * .89f), center + Polar(phase, radius + 2), 7, tint);
+                var tip = center + Polar(phase, radius + 2);
+                Line(center + Polar(phase, radius * .78f), tip, 7, tint);
+                Line(tip - Polar(phase, 2), tip, 6, highlight);
             }
-            Disc(center, radius - 4, tint);
-            Ring(center, radius * .66f, 2, Ink);
-            for (int i = 0; i < 4; i++) Disc(center + Polar(angle + i * 90, radius * .46f), radius * .12f, Ink, 12);
-            Disc(center, 6, Ink, 12);
-            Line(center + new Vector2(-5, 0), center + new Vector2(5, 0), 1, Brass);
+            Disc(center, radius - 4, shadow, 40);
+            Disc(center + Vector2.up, radius - 6, tint, 40);
+            Disc(center, radius * .68f, Ink, 36);
+            Ring(center, radius * .72f, 2, highlight);
+            for (int i = 0; i < 6; i++)
+            {
+                Vector2 end = center + Polar(angle + i * 60, radius * .73f);
+                Line(center, end, radius * .18f, shadow);
+                Line(center + Vector2.up, end + Vector2.up, radius * .12f, tint);
+            }
+            Disc(center, radius * .33f, shadow);
+            Disc(center + Vector2.up, radius * .29f, highlight, 8);
+            Disc(center, 5, Ink, 12);
+            Line(center - Polar(angle, 4), center + Polar(angle, 4), 1.6f, Brass);
         }
 
         internal void Arrow(Vector2 at, Vector2 dir, float radius, Color tint)

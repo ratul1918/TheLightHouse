@@ -29,3 +29,21 @@ The focused interaction can show a bar and a one-line next step directly beneath
 The beacon knife switch supplies action text. The interaction HUD supplies the actual input binding, including a rebound keyboard key. Tap actions use the bare key. Held actions such as pouring and turning the private-room key indicate the hold. The dynamo describes both tapping and assisted hold.
 
 Gameplay subtitles wrap inside the center of the HUD. The background follows the measured text block with padding. The right-hand lamp meter has its own space during long lines.
+
+## Keeper HUD
+
+An upper-left compass marks the current objective. The objective appears on change and can be recalled with Tab during gameplay when the key is free. Movement alone does not restart the banner. Room names, pickups, checkpoints and journal notices identify their purpose in plain language. Focused objects use a separate binding keycap and a live progress track. Noise, lamp and exertion indicators use named scales. The torch hint stays clear of the lamp.
+
+Device screens use a dark textured metal case, brass rules, ivory text and a highlighted primary command. Live controls remain clickable and keyboard accessible. Instructions describe the next action and the actual bound input when applicable.
+
+Main menu focus uses the same brass edge as the objective banner. It follows keyboard selection and pointer hover without changing navigation. The studio introduction uses the act card rules.
+
+## Departure
+
+The account gate blocks underlying menu input. Customization presents a live Humanoid preview and independently labelled fabric swatches. Dragging the preview or using rotation controls turns the model. Back preserves campaign data. Story, Survival and Nightmare explain the stamina tradeoff before departure. The intro uses the same model and transitions into the ferry. The preview camera and full body are released before first-person play.
+
+The crossing displays the local or server save status beside Skip intro. Only a received PROFILE_SAVED event during departure may show a live sync confirmation. The camera returns to Daniel's face for this shot.
+
+## Harrow Rock account screen
+
+The studio card opens Sign In over the live lighthouse. The keeper's log uses Cinzel headings, Inter controls, a brass navigation mark and a mist-veiled portrait of Thomas Crane in his boss form on the right of both forms. Keep the beacon visible and the portrait outside the interactive controls. Create account opens its own register with a masked password confirmation. Switching modes retains the username and clears both secrets. Only the original username and password go to Spring. Guest access and back remain available, and signed-in players can sign out. Respect reduced motion for form transitions.

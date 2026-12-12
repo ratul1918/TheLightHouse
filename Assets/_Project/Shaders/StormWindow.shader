@@ -68,7 +68,15 @@ Shader "TheLightHouse/Storm Window"
                 half2 frameDistance = min(input.uv, 1.0 - input.uv);
                 half border = 1.0 - smoothstep(0.0, 0.13, min(frameDistance.x, frameDistance.y));
                 half haze = _Reflectivity * (0.20 + grazing * grazing * 0.65 + border * (0.31 + rain * 0.6));
-                return half4(_GlassTint.rgb * (0.47 + trails * 0.76), saturate(haze + trails));
+                float2 grid = input.uv * float2(36, 54);
+                float2 cell = floor(grid);
+                float key = dot(cell, float2(1, 41)) + seed;
+                float2 center = 0.2 + 0.6 * float2(Hash(key), Hash(key + 71));
+                float2 drop = (frac(grid) - center) * float2(1.0, .77);
+                float bead = (1 - smoothstep(.07, .15, length(drop))) * rain * (.12 + .68 * border);
+                bead *= 1 - saturate(fwidth(grid.x) + fwidth(grid.y));
+                return half4(_GlassTint.rgb * (0.47 + trails * 0.76 + bead * smoothstep(-.05,.05,drop.y)),
+                    saturate(haze + trails + bead));
             }
             ENDHLSL
         }

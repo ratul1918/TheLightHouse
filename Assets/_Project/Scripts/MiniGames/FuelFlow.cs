@@ -156,6 +156,8 @@ namespace TheLightHouse
             board.Line(Cell(Tank) + new Vector2(52, 0), new(737, Cell(Tank).y), 24, Copper);
             board.Disc(new(43, Cell(Supply).y), 17, Brass);
             board.Disc(new(721, Cell(Tank).y), 17, connected ? Amber : Brass);
+            board.Arrow(new(43, Cell(Supply).y), Vector2.right, 11, Ink);
+            board.Arrow(new(721, Cell(Tank).y), Vector2.right, 11, Ink);
             for (int i = 0; i < type.Length; i++)
             {
                 var p = Cell(i);
@@ -191,12 +193,14 @@ namespace TheLightHouse
             {
                 if ((mask & (1 << j)) == 0) continue;
                 Vector2 end = p + Vector2.Scale(Directions[j], new(width, height));
+                board.Line(p + Vector2.down * 3, end + Vector2.down * 3, 22, Color.black);
                 board.Line(p, end, 20, Copper);
                 board.Line(p, end, 13, Brass);
                 board.Line(p, end, 7, Ink);
                 float travel = (time - depth * FlowStep) / FlowStep;
                 if (depth >= 0 && travel > 0)
                 {
+                    board.Glow(p, 31, new(1,.56f,.12f,.61f));
                     board.Line(p, Vector2.Lerp(p, end, travel), 5, Amber);
                     board.Disc(Vector2.Lerp(p, end, Mathf.Repeat(travel, 1)), 4, Bone, 10);
                 }

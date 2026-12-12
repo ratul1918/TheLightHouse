@@ -167,7 +167,7 @@ namespace TheLightHouse
                 "Follow the signal"=>"cellar-door",
                 "Open Crane's room"=>"Crane's Room Door",
                 "Read the harbor ledger"=>"Harbor board ledger",
-                "Find more fuel in the storeroom"=>"Reserve Fuel Can",
+                "Find more fuel in the storeroom"=>"cellar-door",
                 "Inspect the wet footprints"=>"Wet footprints (Act 2)",
                 "Restore the light"=>"Crank Station",
                 "Find out what happened"=>"Logbook",

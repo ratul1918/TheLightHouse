@@ -75,3 +75,15 @@ The user interface reflects commercial horror standards: unobtrusive, tactile, l
 1. **No Cartoon or Stylized Proportions:** Human characters, tools, and architecture strictly follow realistic historical proportions.
 2. **Unified Texture Density:** All props adhere to a consistent texel density budget (1K max, 512 for small items).
 3. **No Unmotivated Bloom or Lens Flare:** Optical artifacts are limited to wet lens rain droplets and the blinding focus of the Fresnel beacon.
+
+### Harrow Rock skyline and glass
+
+Broken headlands fade into sea mist beyond the playable island. The angular silhouette stays fixed as clouds drift. Salt beads catch the light along the edges of wet windows, leaving the middle clear for watching the shallows.
+
+Before the storm, the lantern room shows the same dynamo housing as the later acts. Only the visual child replaces the greybox renderers. The original crank station owns all collision, prompts and availability.
+
+## Instrument finishes
+
+The lantern deck and machinery use the fine Oxidised Iron Normal height texture and lower metal reflectance on corroded surfaces. Fuse box movement eases at the hinge and cartridge stops. The radio dial and dynamo gauge settle toward the values reported by their devices, with no delay to interaction or reward state.
+
+Daniel's full-body preview uses a separate, Blender-processed derivative of the supplied T-pose and a Unity Humanoid idle. Preserve the original FBXs and atlas. Keep skin, shirt, wraps and belt separate from the four dye regions. Only the existing first-person arms render in gameplay.

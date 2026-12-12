@@ -1,0 +1,108 @@
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace TheLightHouse
+{
+    [RequireComponent(typeof(CanvasRenderer))]
+    internal sealed class KeeperBanner : MaskableGraphic
+    {
+        internal enum Style { Course, Notice, Instrument, Prompt, Title }
+        internal static readonly Color Gold = new Color32(231, 190, 117, 255);
+        internal static readonly Color Ivory = new Color32(249, 243, 224, 255);
+        static readonly Color Ink = new Color32(6, 16, 21, 233);
+        Style style;
+
+        internal static void Mount(Transform root, Style type)
+        {
+            if (root.TryGetComponent<Image>(out var old)) old.enabled = false;
+            var rect = DeviceSkin.Rect(root, "Brass inlay", Vector2.zero, Vector2.one);
+            rect.SetAsFirstSibling();
+            var plate = rect.gameObject.AddComponent<KeeperBanner>();
+            plate.style = type;
+            plate.SetAllDirty();
+            plate.raycastTarget = false;
+        }
+
+        internal static void Fit(TMP_Text label, Vector2 min, Vector2 max, int size, bool center = false)
+        {
+            var r = label.rectTransform;
+            r.anchorMin = min;
+            r.anchorMax = max;
+            r.offsetMin = r.offsetMax = Vector2.zero;
+            label.alignment = center ? TextAlignmentOptions.Center : TextAlignmentOptions.MidlineLeft;
+            label.color = Ivory;
+            label.enableAutoSizing = true;
+            label.fontSizeMin = Mathf.Min(16, size);
+            label.fontSizeMax = size;
+            label.raycastTarget = false;
+        }
+
+        internal static TMP_Text Caption(Transform root, TMP_Text source, string text, Vector2 min, Vector2 max)
+        {
+            var label = DeviceSkin.Rect(root, text, min, max).gameObject.AddComponent<TextMeshProUGUI>();
+            if (source && source.font) label.font = source.font;
+            Fit(label, min, max, 17);
+            label.text = text;
+            label.characterSpacing = 5;
+            label.color = Gold;
+            return label;
+        }
+
+        protected override void OnPopulateMesh(VertexHelper mesh)
+        {
+            mesh.Clear();
+            Rect r = rectTransform.rect;
+            float w = r.width, h = r.height;
+            if (w <= 0 || h <= 0) return;
+            void Quad(Vector2 a, Vector2 b, Vector2 c, Vector2 d, Color left, Color right)
+            {
+                int v = mesh.currentVertCount;
+                mesh.AddVert(r.min + a, left, Vector2.zero);
+                mesh.AddVert(r.min + b, left, Vector2.zero);
+                mesh.AddVert(r.min + c, right, Vector2.zero);
+                mesh.AddVert(r.min + d, right, Vector2.zero);
+                mesh.AddTriangle(v,v+1,v+2);
+                mesh.AddTriangle(v,v+2,v+3);
+            }
+            void Band(float x, float end, float y, float height, Color a, Color b) =>
+                Quad(new(x,y),new(x,y+height),new(end,y+height),new(end,y),a,b);
+            Color clear = new(Ink.r,Ink.g,Ink.b,0);
+            Color fade = new(Gold.r,Gold.g,Gold.b,0);
+            if (style is Style.Title or Style.Prompt)
+            {
+                float edge = style == Style.Title ? .44f : .17f;
+                var shade = Ink;
+                if (style == Style.Title) shade.a = .49f;
+                Band(0,w*edge,0,h,clear,shade);
+                Band(w*edge,w*(1-edge),0,h,shade,shade);
+                Band(w*(1-edge),w,0,h,shade,clear);
+                foreach (float y in new[]{0f,h-2})
+                {
+                    Band(w*.1f,w*.49f,y,1.6f,fade,Gold);
+                    Band(w*.51f,w*.9f,y,1.6f,Gold,fade);
+                    Quad(new(w*.5f-5,y),new(w*.5f,y+4),new(w*.5f+5,y),new(w*.5f,y-4),Gold,Gold);
+                }
+                return;
+            }
+
+            Band(0,w*.67f,0,h,Ink,Ink);
+            Band(w*.67f,w,0,h,Ink,clear);
+            Band(0,3,0,h,Gold,Gold);
+            Band(0,w*.92f,h-1.5f,1.5f,Gold,fade);
+            if (style != Style.Course) return;
+            Vector2 center = new(h*.52f,h*.5f);
+            for (int i = 0; i < 32; i++)
+            {
+                float angle = i * Mathf.PI / 16;
+                Vector2 unit = new(Mathf.Cos(angle), Mathf.Sin(angle));
+                Vector2 side = new(-unit.y, unit.x);
+                Vector2 tip = center + unit * (h*.30f);
+                Vector2 foot = center + unit * (h*(i%4==0 ? .22f : .26f));
+                Quad(foot-side,foot+side,tip+side,tip-side,Gold,Gold);
+                if (i % 8 != 0) continue;
+                Quad(center,center+side*5,center+unit*(h*.23f),center-side*5,Gold,Ivory);
+            }
+        }
+    }
+}

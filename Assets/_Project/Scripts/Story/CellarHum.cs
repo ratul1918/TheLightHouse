@@ -26,13 +26,11 @@ namespace TheLightHouse
 
         private void OnEnable()
         {
-            GameEvents.StorySignal += Signal;
             GameEvents.StoryBeatTriggered += Beat;
         }
 
         private void OnDisable()
         {
-            GameEvents.StorySignal -= Signal;
             GameEvents.StoryBeatTriggered -= Beat;
         }
 
@@ -45,11 +43,6 @@ namespace TheLightHouse
         {
             _searching = true;
             _played = played;
-        }
-
-        private void Signal(string id)
-        {
-            if (id == "find-fuel") _searching = true;
         }
 
         private void OnTriggerStay(Collider other)

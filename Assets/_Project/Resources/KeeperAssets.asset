@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c3d7aec807f5846d9bfb50a76d1aa455, type: 3}
+  m_Name: KeeperAssets
+  m_EditorClassIdentifier: Assembly-CSharp::TheLightHouse.KeeperAssets
+  model: {fileID: 919132149155446097, guid: 92393e140b4be44bfaf5cff6e7b5b5d0, type: 3}
+  idle: {fileID: -203655887218126122, guid: 3dbbac6e28c6a491aa1fc0d650410fda, type: 3}
+  materials:
+  - {fileID: 2100000, guid: fb763ded841b5426f8bdae6aec9f1438, type: 2}
+  - {fileID: 2100000, guid: f511944ec1c94413f83ebf1f9afd46d3, type: 2}
+  - {fileID: 2100000, guid: 9ae2f8af7508a4cff9af9c17cc2e2fd3, type: 2}
+  - {fileID: 2100000, guid: 068d88c076c594392af842bcaf4e5f6d, type: 2}
+  - {fileID: 2100000, guid: 846eb95beb21048fab7f7ee9d10fcc7b, type: 2}

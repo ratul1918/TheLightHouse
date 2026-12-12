@@ -44,6 +44,13 @@ public class SessionRegistry {
         removed.game().close();
     }
 
+    public void profileSaved(String username) {
+        sessions.forEach((id, active) -> {
+            if (active.identity().username().equals(username) && jwt.active(active.identity()))
+                active.game().emit("PROFILE_SAVED", json.createObjectNode().put("status","saved"));
+        });
+    }
+
     public void closeSession(String tokenId) {
         sessions.forEach((id, active) -> { if (active.identity().id().equals(tokenId)) remove(id); });
     }

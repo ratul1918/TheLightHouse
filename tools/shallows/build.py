@@ -290,14 +290,25 @@ def main():
     body.data.calc_loop_triangles()
     print("Original mesh",len(body.data.vertices),len(body.data.loop_triangles),
           "materials",len(body.data.materials),"UV sets",len(body.data.uv_layers),flush=True)
-    images = [image for image in bpy.data.images if image.packed_file]
-    pixels = images[0].packed_file.data
-    print("Albedo",tuple(images[0].size),hashlib.sha256(pixels).hexdigest(),flush=True)
-    assert all(image.packed_file.data == pixels for image in images)
-    (ART/"Textures/Shallows_Tripo_BaseColor.png").write_bytes(pixels)
-    for duplicate in images[1:]:
-        duplicate.user_remap(images[0])
-        bpy.data.images.remove(duplicate)
+    # Rebind the supplied relaxed pose to the shared game skeleton used by the submerge take.
+    matrix = body.matrix_world.copy()
+    body.parent = None
+    body.matrix_world = matrix
+    body.modifiers.clear()
+    body.vertex_groups.clear()
+    for armature in [o for o in bpy.context.scene.objects if o.type == 'ARMATURE']:
+        bpy.data.objects.remove(armature, do_unlink=True)
+    atlas = bpy.data.images.load(str(ART/"Textures/Shallows_Tripo_BaseColor.jpg"))
+    atlas.pack()
+    print("Albedo", tuple(atlas.size), hashlib.sha256(atlas.packed_file.data).hexdigest())
+    material = bpy.data.materials.new("Brine")
+    material.use_nodes = True
+    nodes = material.node_tree.nodes
+    texture = nodes.new('ShaderNodeTexImage')
+    texture.image = atlas
+    material.node_tree.links.new(texture.outputs[0],nodes.get('Principled BSDF').inputs['Base Color'])
+    body.data.materials.clear()
+    body.data.materials.append(material)
 
     body.data.transform(body.matrix_world)
     body.matrix_world = Matrix.Identity(4)

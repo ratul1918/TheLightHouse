@@ -108,7 +108,12 @@ namespace TheLightHouse
                 float left = Edge(fragment,i), right = Edge(fragment+1,i);
                 board.Fill(p.x-79+left,y,158+right-left,9.9f,paper);
             }
-            board.Fill(p.x-62,p.y-22,124,43,Tape);
+            board.Panel(p.x-62,p.y-22,124,43,Tape,Ink);
+            for (int i = 0; i < 7; i++)
+            {
+                board.Fill(p.x-58+i*18,p.y-33,7,4,Tape);
+                board.Fill(p.x-57+i*18,p.y-33,6,1,Bone);
+            }
             for (int i = 0; i < 33; i++)
             {
                 float x = p.x-60+i*3.75f;

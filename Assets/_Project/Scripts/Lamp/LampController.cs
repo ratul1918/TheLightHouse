@@ -27,6 +27,8 @@ namespace TheLightHouse
         [SerializeField] private float nightDrainRate = .7f;
         [SerializeField] private float reserveFuelThreshold = 30f;
         private bool nightActive;
+        private bool firstWatch;
+        private void Awake() => firstWatch=gameObject.scene.name=="Act1";
         private bool requestedReserve;
         [SerializeField] private StormSettings stormSettings;
         [SerializeField] private bool startInChargeMode;
@@ -123,7 +125,9 @@ namespace TheLightHouse
                 if(pulseTime>=stormSettings.pulseHold&&Time.time>=nextPulse){pulseTime=0;nextPulse=Time.time+stormSettings.pulseCooldown;GameEvents.RaiseLampPulse();GameEvents.RaiseStorySignal("lamp-pulse");}
                 return;
             }
-            if (!ignited || currentFuel <= 0f || drainRatePerSecond <= 0f)
+            if (enableNightDrain && nightActive && !requestedReserve && currentFuel<=reserveFuelThreshold)
+                RequestReserve();
+            if (!ignited || currentFuel<=0 || (firstWatch && !nightActive))
             {
                 RefreshState(false);
                 return;
@@ -133,12 +137,15 @@ namespace TheLightHouse
             float drain = enableNightDrain && nightActive ? nightDrainRate : drainRatePerSecond;
             currentFuel = Mathf.Max(0f, currentFuel - drain * Time.deltaTime);
             if (enableNightDrain && nightActive && !requestedReserve && currentFuel <= reserveFuelThreshold)
-            {
-                requestedReserve = true;
-                GameEvents.RaiseStorySignal("fuel-low");
-            }
+                RequestReserve();
             PublishFuelChanged(previousFuel);
             RefreshState(false);
+        }
+
+        void RequestReserve()
+        {
+            requestedReserve=true;
+            GameEvents.RaiseStorySignal("fuel-low");
         }
 
         public void AddFuel(float amount)

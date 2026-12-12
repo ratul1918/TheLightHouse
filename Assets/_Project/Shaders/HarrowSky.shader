@@ -12,6 +12,7 @@ Shader "TheLightHouse/Harrow Storm Sky"
         _SunDirection("Sun Direction", Vector) = (0.85, 0.16, 0.50, 0)
         _SunGlowColor("Solar Glow", Color) = (0, 0, 0, 0)
         _CloudCoverage("Cloud Coverage", Range(0, 1)) = 0.72
+        _HeadlandHeight("Headland Height", Range(0, 0.2)) = 0.115
         _CloudTravel("Cloud Travel", Float) = 0
         _WindSpeed("Wind Speed", Range(0.01, 0.5)) = 0.06
         _Exposure("Exposure Boost", Range(0.1, 3.0)) = 1.0
@@ -58,6 +59,7 @@ Shader "TheLightHouse/Harrow Storm Sky"
                 half4 _SunGlowColor;
                 float _CloudCoverage;
                 float _CloudTravel;
+                float _HeadlandHeight;
                 float _WindSpeed;
                 float _Exposure;
                 float _LightningIntensity;
@@ -147,6 +149,28 @@ Shader "TheLightHouse/Harrow Storm Sky"
                 finalColor = lerp(finalColor, _SkyHorizonColor.rgb, horizonFog * 0.95);
                 finalColor += _SunGlowColor.rgb * (sunHalo + sunDisc * 1.6) *
                     (1.0 - stormClouds * 0.88) * smoothstep(-0.045, 0.035, dir.y);
+
+                // Sample a circle so the headlands join across the skybox seam.
+                if (dir.y > -0.04 && dir.y < _HeadlandHeight)
+                {
+                    float2 coast = normalize(dir.xz) * 5.0;
+                    float ridge = valueNoise(coast) * 0.81 + valueNoise(coast * 4.0) * 0.19;
+                    float crags = valueNoise(coast * 19.0) * 0.09;
+                    float height = _HeadlandHeight * saturate((ridge - 0.41) * 1.6 + crags);
+                    float land = (1.0 - smoothstep(height - 0.002, height, dir.y))
+                        * smoothstep(0.0, 0.017, height) * smoothstep(-0.04, 0.01, dir.y);
+                    half3 slate = _SkyZenithColor.rgb * half3(0.40, 0.49, 0.59);
+                    finalColor = lerp(finalColor, slate, land * (0.47 + ridge * 0.36));
+                }
+
+                // The lantern deck looks beyond the finite ocean mesh.
+                if (dir.y < 0.0)
+                {
+                    float depth = saturate(-dir.y * 5.0);
+                    half3 sea = lerp(_SkyHorizonColor.rgb * half3(.32, .43, .55),
+                        _SkyZenithColor.rgb * half3(.09, .16, .24), sqrt(depth));
+                    finalColor = lerp(finalColor, sea, smoothstep(0.0, .006, -dir.y));
+                }
 
                 // Lightning flash burst
                 half3 lightningColor = half3(0.65, 0.78, 0.95) * _LightningIntensity;

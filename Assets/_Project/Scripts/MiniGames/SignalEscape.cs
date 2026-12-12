@@ -65,6 +65,13 @@ namespace TheLightHouse
         internal override void Draw(ArcadeBoard b)
         {
             b.Frame(new(.11f,.17f,.13f), new(.038f,.13f,.107f), 29);
+            for (int i = 0; i < 112; i++)
+            {
+                float phase = (i * 8 + distance * .38f) * .032f;
+                float height = 19 + Mathf.Sin(phase) * 9 + Mathf.Sin(phase * 3) * 4;
+                b.Fill(32 + i * 8, 33, 7, height, new(.13f,.52f,.39f,.47f));
+            }
+            b.Glow(new(PlayerX, pulse), 56, time < hurtUntil ? Red : Green);
             float scroll = distance % 60;
             for (int i = 0; i < 3; i++)
                 b.Line(new(25,LaneY(i)), new(936,LaneY(i)), 2, new(.23f,.52f,.39f));
@@ -85,6 +92,7 @@ namespace TheLightHouse
                         b.Box(p,new(34,68), Green, new(.06f,.22f,.17f));
                         b.Ring(p,10,2,Green,12); break;
                     case Kind.Fragment:
+                        b.Glow(p, 41, Brass);
                         b.Box(p,new(28,28),Brass, new(.17f,.24f,.12f));
                         b.Disc(p,7,Bone,4); break;
                     case Kind.Barrier:

@@ -7,6 +7,11 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: Brine
+    second: {fileID: 2100000, guid: 0a8e0b12a39d943d1ba595ae4207c30b, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: tripo_mat_c1a5ff61
     second: {fileID: 2100000, guid: 0a8e0b12a39d943d1ba595ae4207c30b, type: 2}
   materials:

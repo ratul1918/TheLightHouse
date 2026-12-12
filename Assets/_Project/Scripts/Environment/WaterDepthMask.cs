@@ -16,6 +16,12 @@ namespace TheLightHouse
 
         public Bounds ExclusionBounds => new(transform.TransformPoint(volumeCenter), volumeSize);
 
+        private void Awake()
+        {
+            if (Application.IsPlaying(gameObject) && !TryGetComponent<CellarStairLining>(out _))
+                gameObject.AddComponent<CellarStairLining>();
+        }
+
         private void OnEnable()
         {
             ApplyMask();

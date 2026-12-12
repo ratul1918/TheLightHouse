@@ -41,6 +41,8 @@ namespace TheLightHouse
             field.GetComponent<Image>().color = new Color32(10, 17, 23, 255);
             group = field.GetComponent<CanvasGroup>();
             group.alpha = 1f;
+            var trim = DeviceSkin.Rect(field.transform,"Studio trim",new(.23f,.405f),new(.77f,.575f));
+            KeeperBanner.Mount(trim,KeeperBanner.Style.Title);
             var mark = AddText(field.transform, "Team_depressed", .49f, 48,
                 Resources.Load<Font>("Interface/Cinzel"));
             mark.color = new Color32(221, 211, 188, 255);

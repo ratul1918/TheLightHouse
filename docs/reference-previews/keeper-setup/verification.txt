@@ -1,0 +1,60 @@
+KEEPER body=Center: (0.00, 0.88, -0.02), Extents: (0.73, 1.03, 0.25) avatar=True human=True slots=Boots,Trousers,Jacket,Skin,Sweater
+KEEPER sleeves=1525 hands=6595
+KEEPER BAKE PASS
+KEEPER PASS account gate
+KEEPER PASS offline guest menu
+KEEPER PASS registered and connected
+KEEPER demo account watch-1797100621
+KEEPER PASS signed out
+KEEPER PASS logged back in
+KEEPER PASS preview
+KEEPER idle movement 0.0224401
+KEEPER WS PROFILE_SAVED seq=11 confirmed=True
+KEEPER PASS departure
+KEEPER PASS profile receipt
+KEEPER PASS campaign
+KEEPER PASS first person sleeve, difficulty and studio cleanup
+KEEPER PASS server readback Atlantic / Ochre / Slate / Oxblood / Story
+2026-12-13T00:37:08.025+06:00  INFO 58483 --- [0.1-8080-exec-1] c.t.server.player.ProfileController      : Keeper profile committed player=6 difficulty=0 thread=http-nio-127.0.0.1-8080-exec-1
+2026-12-13T00:37:08.025+06:00  INFO 58483 --- [     virtual-77] c.thelighthouse.server.ws.GameSession    : PROFILE_SAVED sent seq=11 virtual=true threadId=77
+        username        | jacket | sweater | trousers | boots | difficulty |          updated_at
+------------------------+--------+---------+----------+-------+------------+-------------------------------
+ watch-1797100621       |      1 |       4 |        5 |     3 |          0 | 2026-12-13 00:37:08.021727+06
+[INFO] Tests run: 12, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+MINIGAME BINDING Act1 circuit-runner -> Production FuseBox
+MINIGAME BINDING Act1 fuel-flow -> Lamp
+MINIGAME BINDING Act2 mechanical-labyrinth -> Reserve storage padlock
+MINIGAME BINDING Act2 fuel-flow -> Lamp
+MINIGAME BINDING Act3 gear-factory -> Flooded Generator
+MINIGAME BINDING Act3 power-rush -> Crank Station
+MINIGAME BINDING Act4 signal-escape -> Radio
+MINIGAME BINDING Act4 lost-memories -> Marta reel-to-reel recorder
+MINIGAME BINDING Act5 power-rush -> Crank Station
+MINIGAME RECEIPT Unity preserves server queue admission status.
+After restarting PostgreSQL and Spring
+2026-12-13T00:37:46.620+06:00  INFO 70136 --- [           main] c.t.server.LighthouseServerApplication   : Started LighthouseServerApplication in 4.511 seconds (process running for 4.757)
+{"status":"UP"}
+ watch-1797100621       |      1 |       4 |        5 |     3 |          0 | 2026-12-13 00:37:08.021727+06
+
+Account screen refresh with the updated Drowned
+KEEPER PASS account gate
+KEEPER PASS registration confirmation and mode switch
+KEEPER PASS offline guest menu
+KEEPER PASS registered and connected
+KEEPER demo account watch-1797101580
+KEEPER PASS signed out
+KEEPER PASS logged back in
+KEEPER PASS preview
+KEEPER idle movement 0.03282427
+KEEPER WS PROFILE_SAVED seq=11 confirmed=True
+KEEPER PASS departure
+KEEPER PASS profile receipt
+KEEPER PASS campaign
+KEEPER PASS first person sleeve, difficulty and studio cleanup
+KEEPER PASS server readback Atlantic / Ochre / Slate / Oxblood / Story
+2026-12-13T00:53:10.110+06:00  INFO 72787 --- [0.1-8080-exec-5] c.t.server.player.ProfileController      : Keeper profile committed player=8 difficulty=0 thread=http-nio-127.0.0.1-8080-exec-5
+2026-12-13T00:53:10.117+06:00  INFO 72787 --- [     virtual-60] c.thelighthouse.server.ws.GameSession    : PROFILE_SAVED sent seq=11 virtual=true threadId=60
+ watch-1797101580       |      1 |       4 |        5 |     3 |          0 | 2026-12-13 00:53:10.093326+06

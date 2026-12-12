@@ -29,6 +29,8 @@ namespace TheLightHouse
         static readonly int Flash = Shader.PropertyToID("_LightningIntensity");
         static readonly int SeaState = Shader.PropertyToID("_CampaignSeaState");
 
+        static CampaignAtmospherePreset? departingSky;
+        static ActFlowController departingCampaign;
         Material originalSky, sky;
         WetLookController wetLook;
         AtmospherePreset previewFrom, previewTarget, previewDisplayed;
@@ -41,7 +43,7 @@ namespace TheLightHouse
         int act;
         int lastQuality = -1;
         float elapsed, duration, cloudTravel;
-        bool fading, customSky;
+        bool fading, customSky, dryNight;
 
         public float FictionalHour => Mathf.Repeat(displayed.hour, 24f);
         internal CampaignEnvironmentPhase Phase => phase;
@@ -89,7 +91,22 @@ namespace TheLightHouse
                         light.shadows != LightShadows.None && light.name is not ("Dock Lantern Light" or "Secret Room Overhead Light"))
                         pointShadows.Add((light, light.shadows));
 
-            SetPhase(EntryPhase, immediate: true);
+            // Only carry the last visible sky across a live campaign scene change.
+            if (act == 2 && departingCampaign && departingCampaign == ActFlowController.Instance &&
+                departingSky is { } previous)
+            {
+                displayed = previous;
+                ApplyCampaign(0f, immediate: true);
+            }
+            else SetPhase(EntryPhase, immediate: true);
+            departingSky = null;
+            departingCampaign = null;
+            if (act == 2)
+            {
+                SetPhase(CampaignEnvironmentPhase.Sunset, immediate: false);
+                // Dialogue can keep Daniel in Act 1 for part or all of sunset.
+                duration *= 1f - Mathf.InverseLerp(settings.Campaign(EntryPhase).hour, target.hour, displayed.hour);
+            }
         }
 
         void OnEnable()
@@ -107,6 +124,11 @@ namespace TheLightHouse
 
         void OnDestroy()
         {
+            if (act == 1 && phase == CampaignEnvironmentPhase.Sunset && ActFlowController.Instance)
+            {
+                departingSky = displayed;
+                departingCampaign = ActFlowController.Instance;
+            }
             if (act != 0)
             {
                 Shader.SetGlobalFloat(SeaState, 0f);
@@ -134,8 +156,7 @@ namespace TheLightHouse
                 1 when flags.Contains("A1-B04") => CampaignEnvironmentPhase.Daylight,
                 1 when flags.Contains("A1-B02") => CampaignEnvironmentPhase.Morning,
                 2 when flags.Contains("A2-B03") => CampaignEnvironmentPhase.NightDrizzle,
-                2 when flags.Contains("A2-B02") => CampaignEnvironmentPhase.Twilight,
-                2 when flags.Contains("A2-B01") => CampaignEnvironmentPhase.Sunset,
+                2 when flags.Contains("A2-B01") || flags.Contains("A2-B02") => CampaignEnvironmentPhase.Twilight,
                 3 when flags.Contains("A3-B09") => CampaignEnvironmentPhase.Investigation,
                 3 when generatorDead || flags.Contains("A3-B02") => CampaignEnvironmentPhase.MidnightStorm,
                 4 when flags.Contains("A4-B06") => CampaignEnvironmentPhase.Predawn,
@@ -143,18 +164,26 @@ namespace TheLightHouse
                 5 when flags.Contains("A5-B03") => CampaignEnvironmentPhase.DawnWatch,
                 _ => EntryPhase
             };
+            if (act == 2 && restored == EntryPhase) return;
             SetPhase(restored, immediate: true);
+            if (act == 2 && restored == CampaignEnvironmentPhase.Twilight)
+                StartDryNight(immediate:true);
         }
 
         void Beat(StoryBeatTriggeredEvent beat)
         {
+            if(act==2 && beat.Id=="A2-B02")
+            {
+                StartDryNight(immediate:false);
+                return;
+            }
             CampaignEnvironmentPhase next = (act, beat.Id) switch
             {
                 (1, "A1-B02") => CampaignEnvironmentPhase.Morning,
                 (1, "A1-B04") => CampaignEnvironmentPhase.Daylight,
                 (1, "A1-B05") => CampaignEnvironmentPhase.LateAfternoon,
-                (2, "A2-B01") => CampaignEnvironmentPhase.Sunset,
-                (2, "A2-B02") => CampaignEnvironmentPhase.Twilight,
+                (1, "A1-B06") => CampaignEnvironmentPhase.Sunset,
+                (2, "A2-B01") when phase==CampaignEnvironmentPhase.Sunset => CampaignEnvironmentPhase.Twilight,
                 (2, "A2-B03") => CampaignEnvironmentPhase.NightDrizzle,
                 (3, "A3-B02") => CampaignEnvironmentPhase.MidnightStorm,
                 (3, "A3-B09") => CampaignEnvironmentPhase.Investigation,
@@ -166,8 +195,21 @@ namespace TheLightHouse
             if (next != phase) SetPhase(next, immediate: false);
         }
 
+        void StartDryNight(bool immediate)
+        {
+            if(dryNight || phase==CampaignEnvironmentPhase.NightDrizzle) return;
+            dryNight=true;
+            phase=CampaignEnvironmentPhase.Twilight;
+            from=displayed;
+            target=settings.Campaign(CampaignEnvironmentPhase.NightDrizzle);
+            target.rain=target.wetness=0;
+            BeginTransition(target.volume,target.light.postProcessWeight,target.transitionSeconds);
+            if(immediate) FinishTransition();
+        }
+
         void SetPhase(CampaignEnvironmentPhase next, bool immediate)
         {
+            dryNight=false;
             phase = next;
             from = displayed;
             target = settings.Campaign(next);
@@ -238,6 +280,11 @@ namespace TheLightHouse
             {
                 elapsed += Time.deltaTime;
                 SetProgress(Mathf.Clamp01(elapsed / Mathf.Max(.01f, duration)));
+            }
+            if(act==2 && !fading)
+            {
+                if(phase==CampaignEnvironmentPhase.Sunset) SetPhase(CampaignEnvironmentPhase.Twilight, immediate:false);
+                else if(!dryNight && phase==CampaignEnvironmentPhase.Twilight) StartDryNight(immediate:false);
             }
             if (act != 0) ApplyCampaign(Time.deltaTime, immediate: false);
             else if (!fading) ApplyLight(previewDisplayed, stormController ? stormController.FlashIntensity : 0f);

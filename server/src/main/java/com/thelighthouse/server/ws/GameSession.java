@@ -67,8 +67,11 @@ public final class GameSession {
     }
     double elapsedSeconds(){return Duration.between(started,Instant.now()).toMillis()/1000d;}
     void emit(String type,JsonNode payload){enqueue(type,payload);}
-    private void enqueue(String type,JsonNode payload){SocketEnvelope next=new SocketEnvelope(type,sequence.incrementAndGet(),payload);if(!outbound.offer(next)){outbound.poll();metrics.droppedMessage();outbound.offer(next);}metrics.outboundDepth(outbound.size());}
+    private synchronized void enqueue(String type,JsonNode payload){SocketEnvelope next=new SocketEnvelope(type,sequence.incrementAndGet(),payload);if(!outbound.offer(next)){outbound.poll();metrics.droppedMessage();outbound.offer(next);}metrics.outboundDepth(outbound.size());}
     public void senderLoop(Runnable disconnected){try{while(running.get()&&socket.isOpen()){SocketEnvelope message=outbound.poll(250,TimeUnit.MILLISECONDS);if(message==null)continue;socket.sendMessage(new TextMessage(json.writeValueAsString(message)));metrics.messageOut();
+        if ("PROFILE_SAVED".equals(message.type()))
+            log.info("PROFILE_SAVED sent seq={} virtual={} threadId={}", message.seq(),
+                Thread.currentThread().isVirtual(), Thread.currentThread().threadId());
         if (traceStorm && "STORM_STATE".equals(message.type()))
             log.info("Director storm sequence {}, intensity {}", message.seq(), message.payload().path("intensity").asDouble());}}catch(InterruptedException ignored){Thread.currentThread().interrupt();}catch(IOException ignored){}finally{running.set(false);disconnected.run();}}
     public void close(){running.set(false);try{if(socket.isOpen())socket.close();}catch(IOException ignored){}}

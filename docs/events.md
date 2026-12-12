@@ -394,8 +394,8 @@ The scene atmosphere controller owns directional light, ambient light, sky, fog,
 
 | Scene | Presentation milestones |
 |---|---|
-| Act 1 | Dawn during the ferry, morning at A1-B02, daylight at A1-B04, late afternoon at A1-B05. |
-| Act 2 | Late afternoon on entry, sunset at A2-B01, twilight at A2-B02, drizzle and night at A2-B03. |
+| Act 1 | Dawn during the ferry, morning at A1-B02, daylight at A1-B04, late afternoon at A1-B05 and sunset begins at first light. |
+| Act 2 | The live sky carries across the Act 1 loading screen. First light authorizes a gradual sunset, twilight and dry night even while Daniel stays upstairs. Low fuel accelerates twilight. The cellar shanty brings dry night and inspecting the last print starts drizzle. No later beat returns the sky to daylight. |
 | Act 3 | Storm front on entry, peak storm after the generator fails at A3-B02, eased weather at A3-B09. |
 | Act 4 | Quiet, foggy night until A4-B06, then predawn. |
 | Act 5 | Predawn on entry, dim predawn during the authorized countdown, sunrise only after A5-B04. |
@@ -577,3 +577,19 @@ The local challenge result authorizes a transaction on the owning device. Before
 Showcase uses the same boards with disposable device authorities. Its state is discarded on restart and navigation. Optional bounded telemetry publishes MINI_GAME lifecycle events outside campaign save and story state. A WebSocket receipt reports queue admission only.
 
 The evidence journal exposes Marta’s recovered recording once A4-B03 commits. Its entry reads the original voice line and derives availability from the existing story flag on Continue. Inspecting it publishes no story or inventory events.
+
+Arrival echoes and the cellar trail consume existing story beats and use AudioCueRequested for spatial playback. They never emit gameplay noise, advance AI or publish objectives. Only the player's own movement counts toward the dock echo.
+
+HUD banners present the existing objective, room, page, checkpoint and item events. Recalling an objective only changes HUD visibility. Action prompts and meters stay presentation-only.
+
+## Keeper setup
+
+Startup shows the studio card once, then the account gate until login, registration or explicit guest entry. Logout clears the live account. New Game opens the outfit editor followed by difficulty and the departure cinematic. Existing save confirmation still precedes any replacement. Only departure commits the draft and calls StartNew. Continue and chapter selection stay on their existing routes.
+
+Authenticated GET and PUT /profile use the JWT principal only. Jacket, sweater, trousers and boots are palette indices 0–5. Difficulty is 0–2. A missing row returns defaults. A committed write emits PROFILE_SAVED with status saved on the account's existing authenticated WebSocket. The REST response is authoritative. Clients cache non-secret preferences per account or guest and never silently substitute guest access for an authentication failure.
+
+### Shallows spawn and door pressure
+
+Before the first observation, each figure uses the first point and horizontal heading of its final configured route, including scene-only routes. A diversion removes door pressure until an unseen advance returns the figure to its last point. Returning from a diversion cannot repeat the initial door story trigger. Side routes never attack. Dawn, global freeze and disabled figures reject lures. A door approach ends in a single reach towards the tower. Looking at the figure or powering the beacon pauses its presentation. Retreat cancels the reach. Finale failure requires uninterrupted door pressure for the configured grace period, outside checkpoint protection.
+
+During Act 2, find-fuel repeats the active investigation objective. The Act 1 lamp retains early ignition until its ordered prerequisites commit. Act 2 checks fuel-low before the empty-tank return, including after checkpoint restore. FuelChanged updates beam strength and the gauge between LampStateChanged transitions. Extinction repeats the active cellar guidance when appropriate. A healthy refuel and the storm charge system retain their existing ownership.

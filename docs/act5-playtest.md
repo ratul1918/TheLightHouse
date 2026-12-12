@@ -31,3 +31,5 @@ courtyard, ordered A5-B01–A5-B06 publication, Finale→Dawn→Ending state tra
 hostile StalkerAI and JSON checkpoint creation. Phase durations and return/sink coroutines were accelerated or
 signalled during checks; a complete player-controlled run, visual fades, menu controls, audio and a standalone
 player build remain manual verification work.
+
+At the door, divert one of two attackers with Crane. Confirm that the door count drops and the unlit grace interval restarts only once both are back. Check that east side-pressure routes never count towards failure and that the dawn retreat prevents further lures.

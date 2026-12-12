@@ -2,6 +2,24 @@
 
 The LightHouse is a first-person maritime horror game by **Team_depressed**. You play Daniel Hale, a former sailor sent to replace a keeper who has stopped answering the radio. Keep the beacon lit, investigate Harrow Rock, and listen before you move. Crane follows noise, and the figures in the shallows advance when the light fails.
 
+## Keeper setup and the first night
+
+[Start in Unity](#play) · [Faculty demo](docs/reference-previews/keeper-setup/README.md) · [Backend setup](#run-the-optional-backend)
+
+| Sign in or play offline | Customize Daniel Hale |
+| --- | --- |
+| ![Keeper’s Log with Thomas Crane in the fog](docs/reference-previews/keeper-setup/02-account.jpg) | ![Daniel’s outfit preview and colour controls](docs/reference-previews/keeper-setup/05-outfit.jpg) |
+
+Inspect the warm meal and operate the radio before lighting the beacon. If you light it early, the flame holds while you finish those tasks. Once the first watch begins, daylight fades over roughly 54 seconds of game time, even if you stay upstairs.
+
+| Sunset | Twilight | Night |
+| --- | --- | --- |
+| ![Sunset at the tower](docs/reference-previews/first-night/sunset.jpg) | ![The tower at twilight](docs/reference-previews/first-night/twilight.jpg) | ![The tower after dark](docs/reference-previews/first-night/night.jpg) |
+
+At **30 fuel units**, follow the chart marker through the storeroom and down the [cellar stairs](docs/reference-previews/first-night/cellar.jpg). Open the storage lock for reserve fuel. If the lamp goes out, you can still follow the wet footprints and press **E** to inspect the last print.
+
+[First-night Play Mode results](docs/reference-previews/first-night/play-mode.txt) · [Act 2 test route](docs/act2-playtest.md)
+
 ## Screenshots
 
 | Harrow Rock in daylight | The Boatman’s warning |
@@ -46,7 +64,7 @@ Press **M** to open the full Harrow Rock chart. Use **← / →** to browse disc
 
 | Thomas Crane | The Boatman | The Drowned |
 | --- | --- | --- |
-| ![Thomas Crane in his keeper’s coat and cap](docs/reference-previews/thomas-crane/idle.png) | ![The Boatman holding an oil lantern](docs/reference-previews/boatman/lantern-hold.png) | ![A Drowned figure in tattered clothes](docs/reference-previews/shallows/studio-idle.png) |
+| ![Thomas Crane in his keeper’s coat and cap](docs/reference-previews/thomas-crane/idle.png) | ![The Boatman holding an oil lantern](docs/reference-previews/boatman/lantern-hold.png) | ![A Drowned figure in tattered clothes](docs/reference-previews/shallows/door-reach.jpg) |
 
 **Daniel Hale · first-person view**
 
@@ -62,11 +80,16 @@ The Act 2 lantern room comparison shows the original grip on the left and Daniel
 
 1. Clone the repository and open its root in **Unity 6000.6.6f1**. Let the initial import finish.
 2. Select **TheLightHouse → Play Game (MainMenu)** in the Unity editor.
-3. Choose **New Game** for the ferry arrival or **Continue** to resume a checkpoint.
+3. After the studio introduction, sign in at **Keeper’s Log**, choose **Create account** to register and confirm your password, or use **Offline guest**.
+4. Choose **New Game** to dress Daniel, select Story, Survival or Nightmare and board the ferry. **Continue** resumes a checkpoint.
+
+Drag Daniel to rotate him, select **Close-up** to inspect the fabrics, and pick a colour for each item. The jacket tint carries into first-person sleeves. Difficulty changes sprint drain and recovery. **Board the ferry** saves the choices to the signed-in profile or locally for guests.
+
+[Setup screenshots and faculty walkthrough](docs/reference-previews/keeper-setup/README.md)
 
 The five-act campaign and local saves work offline. The **Account** menu connects to the optional backend for cloud checkpoints, run history, and live storm variation.
 
-During the storm and finale, the Drowned approach from the east, west, and south in staggered steps. Keep them in sight to stop their advance. Manual saves copy the latest committed checkpoint and are unavailable during Crane’s pursuit or the active finale threat. Restoring a checkpoint gives Daniel a brief window before attacks can land.
+During the storm and finale, [the Drowned](docs/reference-previews/shallows/updated.md) approach from the east, west, and south in staggered steps. Keep them in sight to stop their advance. A Drowned reaching the door makes a grab. When Crane draws one away, it stops counting toward the breach until it returns. Manual saves copy the latest committed checkpoint and are unavailable during Crane’s pursuit or the active finale threat. Restoring a checkpoint gives Daniel a brief window before attacks can land.
 
 In Act 1, use **Interact** at the fuse box beside the lamp to open Circuit Runner. During Power Rush, press a direction as its note crosses the timing line or hold **Interact** for assisted cranking. **Escape** returns control to Daniel. The pocket torch lights when he finishes drawing it.
 
@@ -91,7 +114,7 @@ Select **Keep settings** within 15 seconds to save a resolution or display mode 
 
 [Download The LightHouse for Windows x64 (111 MiB ZIP)](https://github.com/ratul1918/TheLightHouse/raw/refs/heads/main/downloads/TheLightHouse-Windows-x64.zip)
 
-Extract the full ZIP and run `TheLightHouse.exe`. Keep `TheLightHouse_Data`, `UnityPlayer.dll`, and the bundled runtime files beside it. This DirectX 11 build was made from commit `f39e9f057`. Build the current source in Unity to play the seven standalone mini-games. Native Windows runtime validation is pending.
+Extract the full ZIP and run `TheLightHouse.exe`. Keep `TheLightHouse_Data`, `UnityPlayer.dll`, and the bundled runtime files beside it. This DirectX 11 build was made from commit `f39e9f057`. Open the current source in Unity for keeper setup, the seven standalone mini-games and the first-night fixes. Native Windows runtime validation is pending.
 
 SHA-256 `6f703f7ceecebf38efdbbd315a1af38dce17101a0e357ea272011388d52f953b`
 
@@ -111,6 +134,8 @@ Phase 8B verified the full native arm64 Metal campaign and the connected Act 3 p
 
 ## Run the optional backend
 
+For the local macOS faculty demonstration with Java 21, Maven and Homebrew PostgreSQL 16, run `./scripts/keeper-demo.sh` from the project root. In another terminal, run `./scripts/keeper-demo.sh records` after boarding. This uses a dedicated loopback database on port 55438. Stop Spring with Ctrl+C and then run `./scripts/keeper-demo.sh stop`. Use one backend at a time on port 8080.
+
 The server uses **Java 21**, **Maven 3.9+**, **Spring Boot 3.4.5**, and **PostgreSQL 16**. Copy `.env.example` to `.env`, choose a local database password, and set `JWT_SECRET` to the output of `openssl rand -hex 32`. Export the settings before launching Maven.
 
 ```sh
@@ -123,7 +148,7 @@ mvn -f server/pom.xml spring-boot:run
 
 With the editor open, use **Account** to register or sign in. The default development endpoints are `http://localhost:8080` and `ws://localhost:8080/ws`. Set `LIGHTHOUSE_API_URL` and `LIGHTHOUSE_WS_URL` before launch to use another backend. Release players require HTTPS and WSS. If Docker is unavailable, the runbook includes a native PostgreSQL setup. [Demo runbook](docs/backend/ACADEMIC_DEMO_RUNBOOK.md)
 
-The service uses authenticated REST for three cloud save slots, run history, and telemetry. A persistent WebSocket supplies bounded storm variation during Act 3 and carries mini-game lifecycle events. Two Java workers persist those events in PostgreSQL and suppress duplicate submissions per account. Unity owns story progression and rewards, and gameplay continues offline. [API reference](docs/backend/API_REFERENCE.md) · [Backend architecture](docs/backend/BACKEND_ARCHITECTURE.md)
+The service uses authenticated REST for profile preferences, three cloud save slots, run history, and telemetry. A persistent WebSocket supplies bounded storm variation during Act 3 and carries mini-game lifecycle events. Two Java workers persist those events in PostgreSQL and suppress duplicate submissions per account. Unity owns story progression and rewards, and gameplay continues offline. [API reference](docs/backend/API_REFERENCE.md) · [Backend architecture](docs/backend/BACKEND_ARCHITECTURE.md)
 
 ## Verify changes
 

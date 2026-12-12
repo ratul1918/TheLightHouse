@@ -1036,6 +1036,7 @@ namespace TheLightHouse
             var controller=FindAnyObjectByType<FirstPersonController>();controller?.ApplyOptions(data.options.sensitivity,data.options.disableBobAndFov);
             var accessibility=FindAnyObjectByType<AccessibilityOptions>();accessibility?.SetReduced(data.options.reducedStorm);
             var audioSettings = GameSettingsManager.Instance;
+            if (audioSettings) audioSettings.CurrentOptions.difficulty = Mathf.Clamp(data.options.difficulty,0,2);
             if (audioSettings) audioSettings.RestoreAudioOptions(data.options);
             else GameSettingsManager.ApplyAudio(data.options);
             GameSettingsManager.ApplyRenderScale(audioSettings ? audioSettings.CurrentOptions.renderScale : data.options.renderScale);

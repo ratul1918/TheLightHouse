@@ -20,7 +20,7 @@ namespace TheLightHouse.Editor
             SetupPbrMaterial("LighthouseStone", "PBR_LighthouseStone", 4f, 4f, 0.05f, 0.45f);
             SetupPbrMaterial("CoastalRock", "PBR_CoastalRock", 6f, 6f, 0.1f, 0.35f);
             SetupPbrMaterial("WeatheredPlanks", "PBR_WeatheredPlanks", 3f, 3f, 0.0f, 0.4f);
-            SetupPbrMaterial("RustedIron", "PBR_RustedIron", 2f, 2f, 0.65f, 0.35f, useNormal: false);
+            SetupPbrMaterial("RustedIron", "PBR_RustedIron", 2f, 2f, 0.36f, 0.29f);
             SetupPbrMaterial("WeatheredPlaster", "PBR_WeatheredPlaster", 3f, 3f, 0.0f, 0.25f);
 
             SetupModelMaterials();
@@ -36,6 +36,7 @@ namespace TheLightHouse.Editor
             string texDir = $"{PbrTexRoot}/{folderName}";
             string diffPath = $"{texDir}/{folderName}_diff.jpg";
             string norPath = $"{texDir}/{folderName}_nor.jpg";
+            if (folderName == "RustedIron") norPath = "Assets/_Project/Materials/Reference/Oxidised Iron Normal.png";
             string aoPath = $"{texDir}/{folderName}_ao.jpg";
 
             // Configure Normal Map texture importer
@@ -77,6 +78,11 @@ namespace TheLightHouse.Editor
             if (useNormal && norTex)
             {
                 mat.SetTexture("_BumpMap", norTex);
+                if (folderName == "RustedIron")
+                {
+                    mat.SetFloat("_BumpScale", .72f);
+                    mat.SetColor("_BaseColor", new Color(.62f,.66f,.69f));
+                }
                 mat.SetTextureScale("_BumpMap", new Vector2(tileX, tileY));
                 mat.EnableKeyword("_NORMALMAP");
             }

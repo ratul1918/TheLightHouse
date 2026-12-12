@@ -120,8 +120,32 @@ namespace TheLightHouse
         InteractionProgress? IInteractionProgress.Progress => lamp && lamp.ChargeMode
             ? new InteractionProgress(lamp.Charge, $"Beacon charge · {lamp.Charge:P0}") : null;
 
+        private void FitIdleDynamo()
+        {
+            var housing = transform.Find("Crank Gearbox Housing");
+            if (!housing || !housing.TryGetComponent<Renderer>(out var box) || !box.enabled ||
+                GetComponentInChildren<GameplayPropVisual>(true)) return;
+
+            // Clone only the visual. The staged station also contains a separate interaction owner and lights.
+            var station = Resources.Load<GameObject>("DeviceShowcase/Stations/Dynamo");
+            var artwork = station ? station.GetComponentInChildren<GameplayPropVisual>(true) : null;
+            if (!artwork || !artwork.Anchor("CrankShaft")) return;
+            var position = transform.position;
+            position.y = LighthouseLayoutSettings.LanternDeckHeight + .02f;
+            var model = Instantiate(artwork, position, transform.rotation * artwork.transform.localRotation);
+            model.transform.localScale = Vector3.one;
+            model.transform.SetParent(transform, true);
+            foreach (var part in GetComponentsInChildren<Renderer>(true))
+                if (part.name is "Crank Handle" or "Crank Gearbox Housing" or "Fresnel Spur Gear"
+                    or "Iron Crank Crankshaft" or "Turned Wooden Crank Knob")
+                    part.enabled = false;
+        }
+
         private void Awake()
         {
+            if (!rightGrip && gameObject.scene.name is "Act1" or "Act2")
+                FitIdleDynamo();
+
             if (rightGrip && rightGrip.GetComponentInParent<GameplayPropVisual>() is { } visual)
             {
                 crankVisual = visual;

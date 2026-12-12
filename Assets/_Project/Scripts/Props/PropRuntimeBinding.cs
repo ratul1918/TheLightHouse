@@ -12,6 +12,9 @@ namespace TheLightHouse
         [SerializeField] GameStateMachine campaign;
         [SerializeField] Light chamberLight;
         [SerializeField] float pulseDuration = .35f;
+        [SerializeField, Min(1f)] float instrumentResponse = 17f;
+        float indicatedCharge, tuning;
+        bool initialized;
         float pulseUntil;
         float chamberIntensity;
 
@@ -24,6 +27,7 @@ namespace TheLightHouse
         void OnDisable()
         {
             GameEvents.LampPulse -= Pulse;
+            initialized = false;
             if (chamberLight) chamberLight.intensity = chamberIntensity;
         }
 
@@ -32,12 +36,19 @@ namespace TheLightHouse
         void LateUpdate()
         {
             if (!visual) return;
+            float response = initialized ? 1f - Mathf.Exp(-instrumentResponse * Time.deltaTime) : 1f;
+            initialized = true;
             if (radio)
             {
-                visual.SetFrequency(radio.Frequency);
+                tuning = Mathf.Lerp(tuning, radio.Frequency, response);
+                visual.SetFrequency(tuning);
                 visual.SetRadioPower(radio.IsTuning);
             }
-            if (crank) visual.SetCrank(crank.PresentationAngle, lamp ? lamp.Charge : 0f);
+            if (crank)
+            {
+                indicatedCharge = Mathf.Lerp(indicatedCharge, lamp ? lamp.Charge : 0f, response);
+                visual.SetCrank(crank.PresentationAngle, indicatedCharge);
+            }
             else if (lamp)
             {
                 bool day = campaign && (campaign.Current == GameState.Dawn || campaign.Current == GameState.Ending);

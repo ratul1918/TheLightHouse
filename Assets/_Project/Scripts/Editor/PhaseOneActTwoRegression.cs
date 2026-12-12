@@ -78,13 +78,23 @@ namespace TheLightHouse.Editor
             Require(!stalker.gameObject.activeSelf && trail.Prompt == null, "Clue and Crane must start gated.");
             GameEvents.RaiseStorySignal("footprints");
             GameEvents.RaiseStorySignal("hide-success");
-            GameEvents.RaiseStorySignal("fuel-low");
+            GameEvents.RaiseStorySignal("find-fuel");
+            var lamp = Object.FindAnyObjectByType<LampController>();
+            SetField(lamp, "currentFuel", 0f);
+            await Until(() => fired.Contains("A2-B01"), "An empty tank did not open the reserve route.");
+            await Awaitable.NextFrameAsync();
+            Require(fired.FindAll(id => id == "A2-B01").Count == 1 && !fired.Contains("A2-B02"),
+                "Empty fuel should unlock the cellar once and leave the shanty for the player.");
 
             PlacePlayer(player, new Vector3(hum.transform.position.x, trail.transform.position.y, hum.transform.position.z));
             await Until(() => fired.Contains("A2-B02"), "The cellar trigger did not commit A2-B02.");
             var focus = trail.transform.Find("Final Footprint Focus").GetComponent<BoxCollider>();
             Require(focus.isTrigger && focus.gameObject.layer == LayerMask.NameToLayer("Triggers"), "Focus target must use the non-blocking interaction layer.");
 
+            var prints = trail.GetComponentsInChildren<MeshRenderer>();
+            Require(prints.Length > 1 && prints[0].enabled && !prints[prints.Length - 1].enabled,
+                "The trail must start walking while the final focus is already available.");
+            await Until(() => prints[1].enabled, "The next wet print never appeared.");
             var target = focus.bounds.center;
             PlacePlayer(player, new Vector3(target.x, trail.transform.position.y, target.z - .65f));
             await Awaitable.NextFrameAsync();
@@ -106,6 +116,7 @@ namespace TheLightHouse.Editor
             await Until(() => fired.Contains("A2-B03"), "Interact input did not reach the final footprint through the scene raycast.");
             InputSystem.QueueStateEvent(keyboard, new KeyboardState());
             await Awaitable.NextFrameAsync();
+            Require(Array.TrueForAll(prints, print => print.enabled), "Inspection must complete the trail.");
             Require(!focus.enabled && stalker.isActiveAndEnabled && stalker.GetComponent<NavMeshAgent>().isOnNavMesh,
                 "Inspection must retire the focus collider and activate Crane on the NavMesh.");
             InputSystem.QueueStateEvent(keyboard, new KeyboardState(Key.E));

@@ -30,6 +30,12 @@ namespace TheLightHouse
         [SerializeField] private Text telemetryNote;
         [SerializeField] private Text continueStatus;
         private bool authenticating;
+        GameObject menuColumn;
+        bool setupOpen;
+        int accountRequest;
+        Text accountName;
+        string profileNotice;
+
         private AuthClient session;
         private string checkedCloudToken;
         private CloudSavePayload cloudCheckpoint;
@@ -87,7 +93,20 @@ namespace TheLightHouse
             Cursor.lockState = CursorLockMode.None;
             Cursor.visible = true;
             DeviceShowcase.InstallEntry(this, continueStatus);
+            var column = transform.Find("Left Horizontal Gradient Panel");
+            if (column)
+                foreach (Transform child in column)
+                    if (child.TryGetComponent<Button>(out _)) child.gameObject.AddComponent<MenuFocus>();
+            menuColumn = column ? column.gameObject : null;
+            ConfigureGate();
             StudioIntroduction.ShowOnce();
+            if (!KeeperProfile.Ready)
+            {
+                ShowLogin();
+                if (session && !string.IsNullOrEmpty(session.Token)) StartCoroutine(LoadProfile(session,++accountRequest));
+                return;
+            }
+            RefreshAccount();
             if (!EventSystem.current) return;
             var first = continueButton && continueButton.IsInteractable() ? continueButton :
                 Array.Find(GetComponentsInChildren<Button>(), button => button.IsInteractable());
@@ -134,6 +153,23 @@ namespace TheLightHouse
         }
 
         private void ExecuteStartNew()
+        {
+            if (setupOpen) return;
+            if (!KeeperProfile.Ready) { ShowLogin(); return; }
+            setupOpen=true;
+            if(menuColumn) menuColumn.SetActive(false);
+            DepartureScreen.Show(this);
+        }
+
+        internal void ReturnFromSetup()
+        {
+            setupOpen=false;
+            if (menuColumn) menuColumn.SetActive(true);
+            if (session && !KeeperProfile.Guest && string.IsNullOrEmpty(session.Token)) SignOut();
+            else FocusMenu();
+        }
+
+        internal void BeginCampaign()
         {
             root?.SetActive(false);
             if (ActFlowController.Instance) flow = ActFlowController.Instance;
@@ -252,42 +288,97 @@ namespace TheLightHouse
             if (creditsPanel) creditsPanel.SetActive(false);
         }
 
+        KeeperAccount gate;
+        internal bool AccountBusy => authenticating;
+
+        void ConfigureGate()
+        {
+            if(!loginPanel) return;
+            gate=loginPanel.AddComponent<KeeperAccount>();
+            gate.Build(this,usernameInput,passwordInput,connectionStatus);
+            if(menuColumn)
+            {
+                accountName=DeviceSkin.Label(DeviceSkin.Rect(menuColumn.transform,"Keeper identity",new(0,.5f),new(0,.5f),
+                    new(85,-384),new(680,-337)),"",18,DeviceSkin.Brass);
+                accountName.supportRichText=false;
+            }
+        }
+
+        void RefreshAccount()
+        {
+            if(accountName) accountName.text=KeeperProfile.Guest?"Offline guest":
+                $"{KeeperProfile.Account}   /   {profileNotice ?? "Signed in"}";
+        }
+
+        void FocusMenu()
+        {
+            if(!EventSystem.current || !menuColumn) return;
+            var button=continueButton && continueButton.IsInteractable()?continueButton:menuColumn.transform.Find("NEW GAME")?.GetComponent<Button>();
+            if(button) EventSystem.current.SetSelectedGameObject(button.gameObject);
+        }
+
         public void PlayOffline()
         {
-            SignOut();
+            accountRequest++;
+            session?.SignOut();
+            authenticating=false;
+            KeeperProfile.Enter(null,null);
             CloseLogin();
         }
 
         public void SignOut()
         {
-            FindAnyObjectByType<AuthClient>()?.SignOut();
-            authenticating = false;
+            accountRequest++;
+            session?.SignOut();
+            KeeperProfile.Reset();
+            authenticating=false;
+            if(gate) gate.ClearSecrets();
             CheckContinueState();
-            if (connectionStatus) connectionStatus.text = "Signed out. Local play is available.";
-            if (passwordInput) passwordInput.text = string.Empty;
+            ShowLogin();
+            if(connectionStatus) connectionStatus.text="Signed out. Sign in or continue as a guest.";
         }
 
         public void CloseLogin()
         {
-            if (passwordInput) passwordInput.text = string.Empty;
-            if (loginPanel) loginPanel.SetActive(false);
+            if(authenticating || !KeeperProfile.Ready) return;
+            if(gate) gate.ClearSecrets();
+            if(loginPanel) loginPanel.SetActive(false);
+            if(menuColumn) menuColumn.SetActive(true);
+            RefreshAccount();
+            FocusMenu();
+        }
+
+        System.Collections.IEnumerator LoadProfile(AuthClient auth, int request)
+        {
+            authenticating=true;
+            connectionStatus.text="Loading your profile…";
+            KeeperProfile profile=null;
+            yield return KeeperProfileClient.Exchange(auth,null,result=>profile=result);
+            if(!this || accountRequest!=request) yield break;
+            authenticating=false;
+            if(!auth || string.IsNullOrEmpty(auth.Token))
+            {
+                KeeperProfile.Reset();
+                ShowLogin();
+                connectionStatus.text="Session expired. Please sign in again.";
+                yield break;
+            }
+            KeeperProfile.Enter(auth.Username,profile);
+            profileNotice=profile==null?"Cached preferences":"Profile loaded";
+            CloseLogin();
         }
 
         public void SetPasswordVisible(bool visible)
         {
-            if (!passwordInput) return;
-            passwordInput.contentType = visible ? InputField.ContentType.Standard : InputField.ContentType.Password;
-            passwordInput.ForceLabelUpdate();
+            if(gate) gate.Reveal(visible);
         }
 
         public void ShowLogin()
         {
-            if (loginPanel) loginPanel.SetActive(true);
-            var auth = FindAnyObjectByType<AuthClient>();
-            if (connectionStatus && !authenticating)
-                connectionStatus.text = auth && !string.IsNullOrEmpty(auth.Token)
-                    ? $"Signed in as {auth.Username} · cloud sync available" : "Local play available";
-            if (EventSystem.current && usernameInput) EventSystem.current.SetSelectedGameObject(usernameInput.gameObject);
+            if(!loginPanel || !gate) return;
+            if(menuColumn) menuColumn.SetActive(false);
+            loginPanel.SetActive(true);
+            gate.Present(false,KeeperProfile.Ready && session && !string.IsNullOrEmpty(session.Token));
         }
 
         public void Login()
@@ -302,7 +393,8 @@ namespace TheLightHouse
 
         private void Authenticate(bool register)
         {
-            if (authenticating) return;
+            if (authenticating || !gate || gate.Creating!=register) return;
+            connectionStatus.color=DeviceSkin.Error;
             var auth = FindAnyObjectByType<AuthClient>();
             if (!auth || !networkConfig || !networkConfig.Enabled)
             {
@@ -316,20 +408,33 @@ namespace TheLightHouse
                 if (connectionStatus) connectionStatus.text = "Enter a username and password.";
                 return;
             }
-            if (username.Length > 64 || password.Length is < 8 or > 128)
+            if (username.Length > 64 || string.IsNullOrWhiteSpace(password) || password.Length is < 8 or > 128 || System.Text.Encoding.UTF8.GetByteCount(password)>72)
             {
-                if (connectionStatus) connectionStatus.text = "Use a username of up to 64 characters and a password of 8–128 characters.";
+                if (connectionStatus) connectionStatus.text = "Use at least 8 non-blank password characters and at most 72 UTF-8 bytes.";
                 return;
             }
+            if(register && !gate.Matches)
+            {
+                connectionStatus.text="The passwords do not match. Enter them again.";
+                return;
+            }
+            connectionStatus.color=DeviceSkin.Brass;
             authenticating = true;
             if (connectionStatus) connectionStatus.text = register ? "Creating account…" : "Signing in…";
+            int request=++accountRequest;
             Action<AuthClient.SignInResult> completed = result =>
             {
-                if (!this) return;
+                if (!this || request!=accountRequest) return;
                 authenticating = false;
                 CheckContinueState();
-                if (passwordInput) passwordInput.text = string.Empty;
+                gate.ClearSecrets();
+                if (result == AuthClient.SignInResult.Success)
+                {
+                    StartCoroutine(LoadProfile(auth,request));
+                    return;
+                }
                 if (!connectionStatus) return;
+                connectionStatus.color=DeviceSkin.Error;
                 connectionStatus.text = result switch
                 {
                     AuthClient.SignInResult.Success => $"Signed in as {auth.Username} · cloud sync available",
