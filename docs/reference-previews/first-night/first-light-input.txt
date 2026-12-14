@@ -1,0 +1,170 @@
+New Game, Escape during transfer, then resume in the same session
+PHASE7B INPUT CLICK NEW GAME sim=4.21
+PHASE7 BEAT A1-B01 t=13.1s
+PHASE7 INPUT PASS normal New Game begins Act 1
+PHASE7 BEAT A1-B02 t=28.7s
+PHASE7 OBJECTIVE Reach the tower
+PHASE7 BEAT A1-B03 t=35.3s
+PHASE7 OBJECTIVE Inspect the meal
+PHASE7 USED Tower Door at (0.07, 0.28, -8.64)
+PHASE7 USED Keeper House Front Door at (-7.14, 0.23, -10.24)
+PHASE7 BEAT A1-B04 t=39.2s
+PHASE7 OBJECTIVE Operate the radio
+PHASE7 USED Hot Meal at (-8.12, 0.23, -7.79)
+PHASE7 BEAT A1-B05 t=40.4s
+PHASE7 OBJECTIVE Light the lamp
+PHASE7 USED Radio at (-8.12, 0.23, -7.79)
+PHASE7 USED Keeper Room Tower Gate at (-6.42, 0.23, -4.38)
+PHASE7 INPUT PASS world Interact opens Fuse
+MINIGAME CAMPAIGN circuit-runner started score=0 time=0.00
+PHASE7 OBJECTIVE Find fuel in the boat shed
+MINIGAME CAMPAIGN circuit-runner completed score=3 time=3.82
+MINIGAME CAMPAIGN circuit-runner reward_committed score=3 time=3.82
+MINIGAME PASS Fuse real reward: Circuit repaired
+PHASE7 USED Lamp at (-0.01, 26.58, -2.28)
+PHASE7 USED Boat Shed Door Left at (4.40, 0.23, -11.70)
+PHASE7 OBJECTIVE Light the lamp
+PHASE7 USED Fuel Can at (6.88, 0.69, -15.25)
+PHASE7 INPUT PASS world Interact opens Fuel
+MINIGAME CAMPAIGN fuel-flow started score=0 time=0.00
+MINIGAME PASS partial
+MINIGAME CAMPAIGN fuel-flow reward_committed score=6 time=3.78
+MINIGAME CAMPAIGN fuel-flow cancelled score=6 time=3.78
+PHASE7 OBJECTIVE Restore the lighthouse lamp
+MINIGAME PASS cancelled
+PHASE7 USED Lamp at (0.02, 26.58, -2.27)
+AFTER FLOW 12.79943 Unlit Pour fuel can=52.20057 blocked=False popup=False
+PHASE7 INPUT PASS world Interact opens Fuel
+MINIGAME CAMPAIGN fuel-flow started score=0 time=0.00
+MINIGAME CAMPAIGN fuel-flow completed score=6 time=5.53
+MINIGAME CAMPAIGN fuel-flow reward_committed score=6 time=5.53
+MINIGAME PASS Fuel real reward: 52.2 L transferred to the beacon tank. Next at the lamp: Light lamp.
+PHASE7 OBJECTIVE Light the lamp
+PHASE7 USED Lamp at (0.02, 26.58, -2.27)
+VERIFIED handoff 65 L, prompt=Light lamp, no can, no popup, input restored
+PHASE7 BEAT A1-B06 t=144.8s
+PHASE7 OBJECTIVE Act 1 complete — keep the lamp fed
+PHASE7 USED Lamp at (0.02, 26.58, -2.27)
+PHASE7 INPUT PASS first light commits
+PHASE7 OBJECTIVE Keep the lamp fed
+PHASE7 INPUT PASS transition to Act 2
+PHASE7 BEAT A2-B01 t=217.4s
+PHASE7 OBJECTIVE Find more fuel in the storeroom
+PHASE7 INPUT PASS low fuel
+PHASE7 CONTINUOUS SUMMARY 217.4s, sim=215.79s, acts=Act2, deaths=0, retries=0, beats=A1-B01,A1-B02,A1-B03,A1-B04,A1-B05,A1-B06,A2-B01
+
+Continue from the interrupted transfer
+PHASE7B INPUT CLICK CONTINUE sim=3.83
+PHASE7 OBJECTIVE Find fuel in the boat shed
+PHASE7 OBJECTIVE Light the lamp
+PHASE7 INPUT PASS restore Act1
+RESTORED 12.79943 Unlit Pour fuel can=52.20057 circuit=True
+PHASE7 USED Keeper Room Tower Gate at (-6.42, 0.23, -4.38)
+PHASE7 INPUT PASS world Interact opens Fuel
+MINIGAME CAMPAIGN fuel-flow started score=0 time=0.00
+MINIGAME CAMPAIGN fuel-flow completed score=6 time=5.51
+MINIGAME CAMPAIGN fuel-flow reward_committed score=6 time=5.51
+MINIGAME PASS Fuel real reward: 52.2 L transferred to the beacon tank. Next at the lamp: Light lamp.
+PHASE7 OBJECTIVE Light the lamp
+PHASE7 USED Lamp at (-0.01, 26.58, -2.28)
+AFTER FLOW 65.00001 Unlit Light lamp can=0 blocked=False popup=False
+VERIFIED handoff 65.00001 L, prompt=Light lamp, no can, no popup, input restored
+PHASE7 BEAT A1-B06 t=41.6s
+PHASE7 OBJECTIVE Act 1 complete — keep the lamp fed
+PHASE7 USED Lamp at (-0.01, 26.58, -2.28)
+PHASE7 INPUT PASS first light commits
+PHASE7 OBJECTIVE Keep the lamp fed
+PHASE7 INPUT PASS transition to Act 2
+VERIFIED Act 2 entry has one A1-B06, lit, tank=65.00001
+PHASE7 BEAT A2-B01 t=58.1s
+PHASE7 OBJECTIVE Find more fuel in the storeroom
+PHASE7 INPUT PASS low fuel
+PHASE7 CONTINUOUS SUMMARY 58.1s, sim=111.91s, acts=Act2, deaths=0, retries=0, beats=A1-B06,A2-B01
+
+Continue from a fueled A1-B03 and ignite twice before the meal
+PHASE7B INPUT CLICK CONTINUE sim=4.56
+PHASE7 OBJECTIVE Inspect the meal
+PHASE7 OBJECTIVE Inspect the meal
+PHASE7 INPUT PASS restore Act1
+RESTORED 64.99998 Unlit Light lamp can=0 circuit=True
+PHASE7 USED Keeper Room Tower Gate at (-6.42, 0.23, -4.39)
+PHASE7 OBJECTIVE Inspect the meal
+PHASE7 USED Lamp at (0.02, 26.58, -2.28)
+PHASE7 OBJECTIVE Inspect the meal
+PHASE7 USED Lamp at (0.02, 26.58, -2.28)
+VERIFIED early ignition and repeat input with meal pending
+PHASE7 CONTINUOUS SUMMARY 32.7s, sim=31.94s, acts=Act1, deaths=0, retries=0, beats=
+
+Continue the early flame, inspect the meal and operate the radio
+PHASE7B INPUT CLICK CONTINUE sim=4.40
+PHASE7 OBJECTIVE Inspect the meal
+PHASE7 OBJECTIVE Inspect the meal
+PHASE7 INPUT PASS restore Act1
+RESTORED 64.99998 FuelLit Lamp lit · check next task can=0 circuit=True
+PHASE7 USED Keeper House Front Door at (-8.10, 0.19, -7.75)
+PHASE7 BEAT A1-B04 t=7.3s
+PHASE7 OBJECTIVE Operate the radio
+PHASE7 USED Hot Meal at (-8.10, 0.19, -7.75)
+PHASE7 BEAT A1-B05 t=7.7s
+PHASE7 OBJECTIVE Light the lamp
+PHASE7 BEAT A1-B06 t=7.7s
+PHASE7 OBJECTIVE Act 1 complete — keep the lamp fed
+PHASE7 USED Radio at (-8.10, 0.19, -7.75)
+PHASE7 INPUT PASS first light commits
+PHASE7 OBJECTIVE Keep the lamp fed
+PHASE7 INPUT PASS transition to Act 2
+VERIFIED Act 2 entry has one A1-B06, lit, tank=64.99998
+PHASE7 BEAT A2-B01 t=37.4s
+PHASE7 OBJECTIVE Find more fuel in the storeroom
+PHASE7 INPUT PASS low fuel
+PHASE7 CONTINUOUS SUMMARY 37.4s, sim=92.04s, acts=Act2, deaths=0, retries=0, beats=A1-B04,A1-B05,A1-B06,A2-B01
+
+New Game with an uninterrupted pour
+PHASE7B INPUT CLICK NEW GAME sim=4.12
+PHASE7 BEAT A1-B01 t=13.1s
+PHASE7 INPUT PASS normal New Game begins Act 1
+PHASE7 BEAT A1-B02 t=28.7s
+PHASE7 OBJECTIVE Reach the tower
+PHASE7 BEAT A1-B03 t=35.3s
+PHASE7 OBJECTIVE Inspect the meal
+PHASE7 USED Tower Door at (0.08, 0.28, -8.61)
+PHASE7 USED Keeper House Front Door at (-7.12, 0.23, -10.24)
+PHASE7 BEAT A1-B04 t=39.3s
+PHASE7 OBJECTIVE Operate the radio
+PHASE7 USED Hot Meal at (-8.12, 0.23, -7.80)
+PHASE7 BEAT A1-B05 t=40.4s
+PHASE7 OBJECTIVE Light the lamp
+PHASE7 USED Radio at (-8.12, 0.23, -7.80)
+PHASE7 USED Keeper Room Tower Gate at (-6.42, 0.23, -4.39)
+PHASE7 INPUT PASS world Interact opens Fuse
+MINIGAME CAMPAIGN circuit-runner started score=0 time=0.00
+PHASE7 OBJECTIVE Find fuel in the boat shed
+MINIGAME CAMPAIGN circuit-runner completed score=3 time=3.82
+MINIGAME CAMPAIGN circuit-runner reward_committed score=3 time=3.82
+MINIGAME PASS Fuse real reward: Circuit repaired
+PHASE7 USED Lamp at (-0.01, 26.58, -2.28)
+PHASE7 USED Boat Shed Door Left at (4.40, 0.23, -11.70)
+PHASE7 OBJECTIVE Light the lamp
+PHASE7 USED Fuel Can at (6.88, 0.69, -15.25)
+PHASE7 INPUT PASS world Interact opens Fuel
+MINIGAME CAMPAIGN fuel-flow started score=0 time=0.00
+MINIGAME CAMPAIGN fuel-flow completed score=6 time=5.82
+MINIGAME CAMPAIGN fuel-flow reward_committed score=6 time=5.82
+MINIGAME PASS Fuel real reward: 60.0 L transferred to the beacon tank. Close this panel and choose “Light lamp”.
+PHASE7 OBJECTIVE Light the lamp
+PHASE7 USED Lamp at (0.02, 26.58, -2.27)
+AFTER FLOW 64.99998 Unlit Light lamp can=0 blocked=False popup=False
+PROMPT E <size=68%><color=#E7BE75><cspace=2>LAMP SERVICE</cspace></color></size>
+Light lamp alpha=1
+VERIFIED handoff 64.99998 L, prompt=Light lamp, no can, no popup, input restored
+PHASE7 BEAT A1-B06 t=140.0s
+PHASE7 OBJECTIVE Act 1 complete — keep the lamp fed
+PHASE7 USED Lamp at (0.02, 26.58, -2.27)
+PHASE7 INPUT PASS first light commits
+PHASE7 OBJECTIVE Keep the lamp fed
+PHASE7 INPUT PASS transition to Act 2
+VERIFIED Act 2 entry has one A1-B06, lit, tank=64.99998
+PHASE7 BEAT A2-B01 t=156.7s
+PHASE7 OBJECTIVE Find more fuel in the storeroom
+PHASE7 INPUT PASS low fuel
+PHASE7 CONTINUOUS SUMMARY 156.7s, sim=211.06s, acts=Act2, deaths=0, retries=0, beats=A1-B01,A1-B02,A1-B03,A1-B04,A1-B05,A1-B06,A2-B01

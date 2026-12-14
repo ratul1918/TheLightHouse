@@ -135,3 +135,7 @@ At A2-B02 wet prints appear in sequence with footsteps. The final focus is avail
 ### First light and fuel recovery
 
 Lighting the repaired lamp early keeps the flame and points Daniel back to his next required task. The first tank waits for the Act 1 story prerequisites before draining. Once Marta has answered, an already lit lamp counts toward first light. In Act 2 the low-fuel objective must run once even when the first update starts at zero. Direct Daniel through the storeroom door to the cellar, then preserve the footprint and pursuit objectives even when the lamp runs dry. The shanty waits for the low-fuel beat. Empty fuel alone never bypasses the investigation.
+
+In Act 1, pouring and igniting are separate actions. With enough fuel and the auxiliary circuit ready, press Interact on the lamp or power switch after dismissing Fuel Flow. An early lit lamp reminds Daniel of the outstanding meal or radio interaction on use and on Continue. Once those ordered beats commit, the existing First Light event advances the campaign once.
+
+Act 4 opens with guidance to the Marguerite page, then the leash page in the storeroom. The two-page cellar lock and the ordered investigation are separate gates. A shelf opened after reading optional pages cannot award A4-B03 before the two canonical clues. Once the room key has turned, guide Daniel to the photograph. These reminders are not additional beats.

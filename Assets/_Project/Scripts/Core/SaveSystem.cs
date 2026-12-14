@@ -362,13 +362,33 @@ namespace TheLightHouse
             flags = new(flags)
         };
 
-        public void SaveActEntry(string destination)
+        internal void RecordFirstIgnition(LampController lamp)
+        {
+            var mission = data.mission;
+            // First Light may already have saved the next act synchronously.
+            if (pendingActEntry != null || mission?.act != lamp.gameObject.scene.name || !lamp.Ignited) return;
+            mission.hasLamp = true;
+            mission.fuel = lamp.CurrentFuel;
+            mission.ignited = true;
+            Save(captureDoors: false);
+        }
+
+        public void SaveActEntry(string destination, StoryBeatTriggeredEvent? completedBeat = null)
         {
             CaptureDoors();
             if (Application.isPlaying && IsAct(destination))
             {
                 ClearActFlags(destination);
+                // ActFlow may receive the event before our Beat listener.
+                if (completedBeat is { } beat) flags.Add(beat.Id);
                 data.mission = Snapshot(destination, "start");
+                if (completedBeat?.Id == "A1-B06" && FindAnyObjectByType<LampController>() is
+                    { FirstWatch: true, CurrentState: LampState.FuelLit } lamp)
+                {
+                    data.mission.hasLamp = true;
+                    data.mission.fuel = lamp.CurrentFuel;
+                    data.mission.ignited = true;
+                }
             }
             pendingActEntry = destination;
             data.act = destination;
@@ -437,6 +457,9 @@ namespace TheLightHouse
             mission.flags.RemoveAll(flag => flag?.StartsWith(prefix, StringComparison.Ordinal) == true);
             mission.flags.Add(prefix + value);
             if (id == FusePanel.SaveKey) mission.objective = objective;
+            // Gear Factory can finish between the generator and darkness checkpoints.
+            if (id == "generator-restart" && flags.Contains("A3-B05") && !mission.flags.Contains("A3-B05"))
+                mission.flags.Add("A3-B05");
             if (!string.IsNullOrEmpty(inventoryItem))
             {
                 mission.items.Remove(inventoryItem);
@@ -936,6 +959,18 @@ namespace TheLightHouse
                         pickup.RestoreTaken();
                 }
             FindAnyObjectByType<AtmosphereController>()?.RestoreCommitted(flags, mission.generatorDead);
+            // The finale reuses the investigation props, including on its entry snapshot.
+            if (act == "Act5")
+            {
+                if (flags.Contains("A4-B03")) FindAnyObjectByType<RecordedTransmitter>()?.RestoreStopped();
+                if (flags.Contains("A4-B04")) FindAnyObjectByType<Ledger>()?.RestoreRead();
+                FindAnyObjectByType<KeyItem>()?.Restore(false, items);
+                if (flags.Contains("A4-B05"))
+                {
+                    FindAnyObjectByType<FamilyPhoto>()?.Restore(false, true);
+                    FindAnyObjectByType<LogbookJournal>()?.UnlockFinalEntry();
+                }
+            }
             if (mission.id == "start") return;
             FindAnyObjectByType<StoryDirector>()?.RestoreCommitted(flags);
             if (mission.generatorDead) FindAnyObjectByType<Generator>()?.RestoreDead();
@@ -1019,6 +1054,7 @@ namespace TheLightHouse
             FindAnyObjectByType<FuelStorageLock>()?.Restore();
             FindAnyObjectByType<LanternInteract>()?.RestorePour();
             var journal=FindAnyObjectByType<LogbookJournal>();journal?.Restore(pages);
+            if (act == "Act4") FindAnyObjectByType<ReadingGrace>()?.Restore(pages);
             var health = FindAnyObjectByType<PlayerHealthState>();
             if (data.mission == null && health && data.act == SceneManager.GetActiveScene().name && data.checkpoint != Vector3.zero)
             {

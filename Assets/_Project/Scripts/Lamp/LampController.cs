@@ -42,6 +42,9 @@ namespace TheLightHouse
         private bool finale;
         private bool restored;
         internal bool Ignited => ignited;
+        internal bool FirstWatch => firstWatch;
+        internal bool AwaitingIgnition => firstWatch && !ignited && !storm && CircuitReady &&
+            currentFuel > 0f && !NeedsIgnitionFuel;
         internal void Restore(float fuel, float savedCharge, bool lit, bool chargeMode, bool reserveRequested)
         {
             restored = true;
@@ -72,7 +75,12 @@ namespace TheLightHouse
         public bool TryIgnite()
         {
             if(storm || !CircuitReady)return false;
-            if (NeedsIgnitionFuel) return false;
+            if (NeedsIgnitionFuel || currentFuel <= 0f) return false;
+            if (firstWatch && ignited)
+            {
+                GameEvents.RaiseStorySignal("lamp-service");
+                return true;
+            }
             if (!ignited)
             {
                 ignitionPresentationStarted = Time.time;
@@ -80,6 +88,7 @@ namespace TheLightHouse
             }
             ignited=true;
             RefreshState(false);
+            if (firstWatch) FindAnyObjectByType<SaveSystem>()?.RecordFirstIgnition(this);
             return true;
         }
 
@@ -93,6 +102,7 @@ namespace TheLightHouse
             {
                 GameEvents.RaiseLampChargeChanged(charge);
                 RefreshState(true);
+                if (AwaitingIgnition) GameEvents.RaiseStorySignal("lamp-service");
                 return;
             }
             if(startInChargeMode&&stormSettings&&!finale){storm=true;charge=stormSettings.initialCharge;GameEvents.RaiseLampChargeChanged(charge);}

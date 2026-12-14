@@ -293,7 +293,10 @@ namespace TheLightHouse.Editor
                 await Press(keyboard, Object.FindObjectsByType<FuelCan>().Single(can => can.name == "Fuel Can"));
                 Check(player.GetComponent<Inventory>().Contains("FuelCan"), "the actual Act 1 fuel pickup supplies the can");
                 await Press(keyboard, lamp, 3.4f);
-                Check(beats.Contains("A1-B06"), "actual fuel and switch input commit first light");
+                Check(!beats.Contains("A1-B06") && lamp.Prompt == "Light lamp" && !lamp.RequiresHold,
+                    "the completed pour leaves a distinct ignition action");
+                await Press(keyboard, lamp);
+                Check(beats.FindAll(id => id == "A1-B06").Count == 1, "actual fuel and switch input commit first light once");
                 if (FinalUiPlaybackCapture.Enabled)
                 {
                     var lens = Object.FindObjectsByType<GameplayPropVisual>()
@@ -453,9 +456,13 @@ namespace TheLightHouse.Editor
             inventory = Object.FindAnyObjectByType<Inventory>();
             Check(Mathf.Abs(lamp.CurrentFuel - before - partial) < 1f && inventory.Contains("FuelCan"),
                 "fuel and remainder restored together");
-            await Press(keyboard, Object.FindAnyObjectByType<LanternInteract>(), 3.4f);
-            Check(!inventory.Contains("FuelCan") && lamp.CurrentFuel <= lamp.FuelCapacity &&
-                lamp.CurrentFuel > before + 45f && lamp.CurrentState == LampState.FuelLit, "resumed pour consumed exactly one can and lit the lamp");
+            inlet = Object.FindAnyObjectByType<LanternInteract>();
+            await Press(keyboard, inlet, 3.4f);
+            Check(!inventory.Contains("FuelCan") && Mathf.Abs(lamp.CurrentFuel - before - 60f) < .01f &&
+                lamp.CurrentState == LampState.Unlit && inlet.Prompt == "Light lamp",
+                "resumed pour consumed exactly one can and left ignition available");
+            await Press(keyboard, inlet);
+            Check(lamp.CurrentState == LampState.FuelLit, "the next input ignites the repaired lamp");
         }
 
         static async Awaitable Storage(Keyboard keyboard)
@@ -758,8 +765,10 @@ namespace TheLightHouse.Editor
                 await Awaitable.NextFrameAsync();
                 await Awaitable.NextFrameAsync();
                 var prompt = GameObject.Find("Styled Prompt")?.GetComponent<TMPro.TMP_Text>();
-                Check(prompt && prompt.text.Contains("[G]") && !prompt.text.Contains("[E]"),
-                    $"beacon shows only the rebound key (displayed {prompt?.text})");
+                var binding = prompt ? prompt.GetComponentInParent<InteractionPrompt>().transform
+                    .Find("Binding/Key")?.GetComponent<TMPro.TMP_Text>() : null;
+                Check(binding && binding.text == "G" && !prompt.text.Contains("[E]"),
+                    $"beacon shows only the rebound key (displayed {binding?.text})");
                 bool previousState = target.IsClosed;
                 Check(action.enabled, "the live interact action remains enabled after the rebind");
                 InputSystem.QueueStateEvent(keyboard, new KeyboardState(Key.G));

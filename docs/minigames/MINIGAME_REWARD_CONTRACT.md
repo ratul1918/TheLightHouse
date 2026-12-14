@@ -13,3 +13,9 @@ The local challenge authorizes the existing device operation. Results report the
 | Lost Memories | The hidden shelf must authorize recorder access. The evidence transaction runs through `RecordedTransmitter` after the original line and a confirmatory Stop. | A4-B03 restores access and exposes the existing recording transcript once in the journal. Family evidence still requires A4-B05. |
 
 An interrupted puzzle discards its board. The already-collected physical spare and the recorded lock digits retain their existing save behavior. Real fuel already transferred and real charge generated remain subject to the usual device rules. Local and cloud saves use the existing schema and revision handling. Telemetry IDs identify submissions and have no reward authority.
+
+In Act 1, the transfer receipt shows the measured delivery and next physical action. Close Fuel Flow and interact again to light a fueled, repaired lamp. Stop or Escape keeps the actual fuel delivered so far. First Light can only commit through a lit lamp and the ordered meal and radio beats.
+
+An earned Gear Factory restart stays flooded on Continue and retains its committed restart beat. Closing a device refreshes objective visibility without issuing the reward again. Lost Memories cannot authorize the ledger from unrelated pages. Signal Escape does not skip the required logbook clues. Journal pages already in a checkpoint cannot grant reading charge again.
+
+The Signal Escape receipt reflects the current investigation step, even if the radio was tuned out of order. During reconstruction the player can interrupt playback. The tape must finish, including queued dialogue, before Stop confirms evidence.

@@ -24,7 +24,7 @@ namespace TheLightHouse
         float frequency, nextDial;
         [SerializeField, Min(.01f)] float dialInterval = .13f;
         bool active,held,reported;
-        public string Prompt=>active?"Stop tuning":"Tune Marta's radio";
+        public string Prompt=>!isActiveAndEnabled ? null : active?"Stop tuning":"Tune Marta's radio";
         public bool RequiresHold=>false;
         public float Frequency => frequency;
         internal float Strength { get; private set; }
@@ -35,8 +35,21 @@ namespace TheLightHouse
         const string RecoveredKey = "signal-escape";
         public bool IsTuning => active;
 
+        StoryDirector investigation;
+        internal string RecoveryHint
+        {
+            get
+            {
+                if (!investigation) return "Follow the signal into the cellar.";
+                if (!investigation.HasCompleted("A4-B01")) return "Read the Marguerite page.";
+                if (!investigation.HasCompleted("A4-B02")) return "Read the lighthouse page in the storeroom.";
+                return investigation.HasCompleted("A4-B03") ? "The recording is already in your journal." :
+                    "Follow the signal into the cellar.";
+            }
+        }
         void Start()
         {
+            if (gameObject.scene.name == "Act4") investigation = FindAnyObjectByType<StoryDirector>();
             var save = FindAnyObjectByType<SaveSystem>();
             if (save && save.ReadPhysicalState(RecoveredKey) == "1")
             {
@@ -47,7 +60,7 @@ namespace TheLightHouse
 
         internal bool RecoverSignal()
         {
-            if (reported || !settings || !player || !transmitter ||
+            if (!isActiveAndEnabled || reported || !settings || !player || !transmitter ||
                 (player.position - transform.position).sqrMagnitude > tuningReach * tuningReach) return false;
             if (!active) Interact();
             StopInteract();
@@ -65,6 +78,12 @@ namespace TheLightHouse
 
         void Awake()
         {
+            if (gameObject.scene.name == "Act5")
+            {
+                if (needle) needle.gameObject.SetActive(false);
+                enabled = false;
+                return;
+            }
             source=GetComponent<AudioSource>();frequency=startingFrequency;
             if (player) playerController = player.GetComponentInParent<FirstPersonController>();
             var playerMap=inputActions?.FindActionMap("Player");tuneLeft=playerMap?.FindAction("TuneLeft");tuneRight=playerMap?.FindAction("TuneRight");
@@ -118,9 +137,15 @@ namespace TheLightHouse
             if (SpatialAudio.Instance && SpatialAudio.Instance.HasClip("device.static"))
                 SpatialAudio.Instance.Loop("device.static", this, transform.position, maximumVolume * (1f - strength), pitch);
             else { source.volume = maximumVolume * (1f - strength); source.pitch = pitch; }
-            if(!reported&&tuning>.9f){reported=true;GameEvents.RaiseStorySignal("signal-tuned");GameEvents.RaiseObjectiveChanged("Follow the signal into the cellar");}
+            if (!reported && tuning > .9f)
+            {
+                reported = true;
+                GameEvents.RaiseStorySignal("signal-tuned");
+                if (!investigation || investigation.HasCompleted("A4-B02") && !investigation.HasCompleted("A4-B03"))
+                    GameEvents.RaiseObjectiveChanged("Follow the signal into the cellar");
+            }
         }
-        public void Interact(){if(held)return;held=true;active=!active;if(needle)needle.gameObject.SetActive(active);GameEvents.RaiseAudioCue(new("device.radio",transform.position,.55f));if(active&&staticLoop&&(!SpatialAudio.Instance||!SpatialAudio.Instance.HasClip("device.static")))source.Play();else source.Stop();if(!active&&SpatialAudio.Instance)SpatialAudio.Instance.Loop("device.static",this,transform.position,0f);}
+        public void Interact(){if(!isActiveAndEnabled||held)return;held=true;active=!active;if(needle)needle.gameObject.SetActive(active);GameEvents.RaiseAudioCue(new("device.radio",transform.position,.55f));if(active&&staticLoop&&(!SpatialAudio.Instance||!SpatialAudio.Instance.HasClip("device.static")))source.Play();else source.Stop();if(!active&&SpatialAudio.Instance)SpatialAudio.Instance.Loop("device.static",this,transform.position,0f);}
         public void StopInteract()=>held=false;
     }
 }

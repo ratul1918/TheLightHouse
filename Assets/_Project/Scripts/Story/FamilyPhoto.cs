@@ -131,7 +131,6 @@ namespace TheLightHouse
             RestoreView();
             recognition = revelation = null;
             GameEvents.RaiseStorySignal("father-son");
-            GameEvents.RaiseObjectiveChanged("Read Crane's final entry");
         }
     }
 }

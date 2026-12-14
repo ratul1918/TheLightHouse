@@ -215,6 +215,7 @@ namespace TheLightHouse
         private IInteractable FocusFrom(Ray ray)
         {
             IInteractable direct = RayFocus(ray);
+            if (direct is LanternInteract { ReceivingLamp: { AwaitingIgnition: true } }) return direct;
             if (direct is LanternInteract { ServicingCircuit: true } && ReferenceEquals(direct, focusedInteractable))
                 return direct;
             if (fuseAimRadius > 0f && (direct == null || direct is LanternInteract) &&
@@ -348,6 +349,8 @@ namespace TheLightHouse
         private void UpdatePrompt()
         {
             string label = OwnsAxePickupHands ? null : focusedInteractable?.Prompt;
+            if (label != null && focusedInteractable is Generator { RestartAttempted: true })
+                label = "Generator flooded · use the emergency crank";
             string category = focusedInteractable switch
             {
                 PhysicalControl control => control.InterfaceName,

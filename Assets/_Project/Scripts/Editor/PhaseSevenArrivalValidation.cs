@@ -140,7 +140,13 @@ namespace TheLightHouse.Editor
             var fuel = Object.FindObjectsByType<FuelCan>().Single(can => can.name == "Fuel Can");
             await Interact(fuel);
             Require(Player.GetComponent<Inventory>().Contains("FuelCan"), "fuel comes from the boat shed");
-            await Interact(Object.FindAnyObjectByType<LanternInteract>(), 3.4f);
+            var lampService = Object.FindAnyObjectByType<LanternInteract>();
+            await Interact(lampService, 3.4f);
+            await Until(() => !Player.InteractionBlocked,
+                "fuel service returns control");
+            Require(!Player.GetComponent<Inventory>().Contains("FuelCan") && lampService.Prompt == "Light lamp" &&
+                !lampService.RequiresHold && !Beats.Contains("A1-B06"), "fuel transfer leaves a usable ignition prompt");
+            await Interact(lampService);
             await Until(() => Beats.Contains("A1-B06"), "first light commits");
             Capture("continuous-first-light");
             await Until(() => SceneManager.GetActiveScene().name == "Act2", "transition to Act 2", 40);

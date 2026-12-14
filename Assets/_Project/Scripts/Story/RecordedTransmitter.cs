@@ -88,7 +88,8 @@ namespace TheLightHouse
         bool DeviceAccessible => Accessible && nextRepeat > 0f;
         internal void StopDemoPlayback() { playing = false; UpdatePlayback(); }
         public bool IsPlaying => powered && playing;
-        bool Accessible => !access || access.IsRevealed;
+        StoryDirector investigation;
+        bool Accessible => (!access || access.IsRevealed) && (!investigation || investigation.HasCompleted("A4-B02"));
         private float nextRepeat;
         private DialogueLine greeting;
         [SerializeField] private Transform demoListener;
@@ -100,6 +101,7 @@ namespace TheLightHouse
 
         private void Awake()
         {
+            if (gameObject.scene.name == "Act4") investigation = FindAnyObjectByType<StoryDirector>();
             var bank = transform.Find("Recorder switch bank");
             FaceControlsTowardEntrance(bank);
             var source = GetComponent<AudioSource>();
@@ -245,7 +247,6 @@ namespace TheLightHouse
             revealed = true;
             GameEvents.RequestDialogue(new("Daniel", "The exact same line. It was recorded."));
             GameEvents.RaiseStorySignal("marta-recording");
-            GameEvents.RaiseObjectiveChanged("Read the harbor ledger");
         }
 
         public void StopInteract() { }

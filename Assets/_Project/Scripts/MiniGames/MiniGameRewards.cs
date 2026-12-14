@@ -10,7 +10,7 @@ namespace TheLightHouse
         readonly Action<IInteractable> pose;
         readonly MiniGameDefinition definition;
         readonly float beginningChargeTotal;
-        float beginningFuel, transferred, audibleAt;
+        float transferred, audibleAt;
         bool playing, crankHeld;
         internal State Status { get; private set; }
         internal string Detail { get; private set; }
@@ -48,7 +48,6 @@ namespace TheLightHouse
                     break;
                 case LanternInteract fuel when fuel.CanTransferFuel:
                     Status = State.Pouring;
-                    beginningFuel = fuel.FuelRemaining;
                     transferred = 0;
                     pose(fuel);
                     break;
@@ -61,7 +60,7 @@ namespace TheLightHouse
                     break;
                 case RadioSignalTracker radio when radio.RecoverSignal():
                     pose(radio);
-                    Commit("Transmission recovered. Follow the signal into the cellar.");
+                    Commit("Transmission recovered. " + radio.RecoveryHint);
                     break;
                 case FuelStorageLock storage when storage.MatchesCombination:
                     pose(session.PoseFor(4));
@@ -80,8 +79,9 @@ namespace TheLightHouse
         internal void RunPour()
         {
             if (Status != State.Pouring || session.Owner is not LanternInteract fuel) return;
+            float before = fuel.ReceivingLamp.CurrentFuel;
             if (fuel.CanTransferFuel || fuel.Pouring) fuel.Interact();
-            transferred = Mathf.Max(0, beginningFuel - fuel.FuelRemaining);
+            transferred += Mathf.Max(0f, fuel.ReceivingLamp.CurrentFuel - before);
             if (!fuel.CanTransferFuel && !fuel.Pouring) StopPour();
         }
 
@@ -89,8 +89,9 @@ namespace TheLightHouse
         {
             if (Status != State.Pouring || session.Owner is not LanternInteract fuel) return;
             if (fuel) fuel.StopInteract();
-            if (transferred > .001f) Commit($"{transferred:0.0} L transferred to the beacon tank.");
-            else Reject("No fuel reached the tank.");
+            if (transferred <= .001f) { Reject("No fuel reached the tank."); return; }
+            string next = fuel && fuel.ReceivingLamp.FirstWatch ? $" Close this panel and choose “{fuel.Prompt}”." : "";
+            Commit($"{transferred:0.0} L transferred to the beacon tank.{next}");
         }
 
         internal void RunCrank(PowerRush game, bool assist)

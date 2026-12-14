@@ -6,6 +6,7 @@ public sealed class StoryDirector : MonoBehaviour {
 [SerializeField] StoryBeat[] optionalBeats;
 readonly System.Collections.Generic.HashSet<string> completed=new();
 readonly System.Collections.Generic.HashSet<string> pending = new();
+internal bool HasCompleted(string id) => completed.Contains(id);
 int next;
 float dawnElapsed;
 internal void RestoreCommitted(System.Collections.Generic.HashSet<string> ids)
@@ -25,6 +26,12 @@ void OnDisable(){GameEvents.StorySignal-=Signal;GameEvents.DoorStateChanged-=Doo
 void Dawn(float elapsed){dawnElapsed=elapsed;Signal("first-light");}
 void Signal(string id)
 {
+    if (id == "lamp-service")
+    {
+        if (next > 0 && next < beats.Length && beats[0].id == "A1-B01")
+            GameEvents.RaiseObjectiveChanged(beats[next - 1].objective);
+        return;
+    }
     bool actTwo = beats != null && beats.Length > 0 && beats[0] && beats[0].id == "A2-B01";
     if (actTwo && id == "find-fuel" && next > 0 && next < beats.Length)
         GameEvents.RaiseObjectiveChanged(beats[next-1].objective);

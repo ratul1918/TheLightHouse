@@ -43,7 +43,7 @@ namespace TheLightHouse
                 Debug.LogError($"Campaign destination '{next}' is unavailable.", this);
                 return;
             }
-            saves.SaveActEntry(next);
+            saves.SaveActEntry(next, e);
             if (transitioning) queuedAct = next;
             else BeginTransition(next, waitForDialogue: true);
         }

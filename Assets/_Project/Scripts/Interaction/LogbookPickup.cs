@@ -14,6 +14,7 @@ namespace TheLightHouse
         [SerializeField] LogbookJournal journal;
         [SerializeField, Min(0f)] float surfaceClearance = .012f;
         [SerializeField] Color finalEntryPaper = new(.67f, .57f, .39f);
+        internal string PageId => page ? page.id : null;
         bool held;
         public string Prompt => page && journal ? journal.CanRead(page) ? "Read logbook page" : "The entry is sealed" : null;
         public bool RequiresHold=>false;

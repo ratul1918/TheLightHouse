@@ -10,7 +10,11 @@ namespace TheLightHouse
         internal string SaveKey => "fuel-pickup-" + gameObject.name;
         public override bool CanReach => base.CanReach && Owner && !Owner.Contains(ItemId);
 
-        protected override void PersistPickup(SaveSystem save) => save.WritePhysicalState(SaveKey, "1", ItemId);
+        protected override void PersistPickup(SaveSystem save)
+        {
+            save.WritePhysicalState(SaveKey, "1", ItemId);
+            if (gameObject.scene.name == "Act1") GameEvents.RaiseStorySignal("lamp-service");
+        }
 
         public override string Prompt =>
             Owner && Owner.Contains(ItemId)

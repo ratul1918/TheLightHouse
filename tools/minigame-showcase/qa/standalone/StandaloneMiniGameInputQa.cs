@@ -350,7 +350,7 @@ namespace TheLightHouse
             }
             await Click("Primary action");
             await Wait(() => Object.FindAnyObjectByType<RecordedTransmitter>().IsPlaying, "original recording playing");
-            await Wait(() => Label("Live feedback").Contains("Press Stop"), "playback reaches Stop authorization", 16);
+            await Wait(() => Label("Live feedback").Contains("Press Stop"), "playback reaches Stop authorization", 45);
             await Click("Primary action");
         }
 

@@ -623,6 +623,9 @@ namespace TheLightHouse
             Cursor.visible = caught || priorCursor;
             if (EventSystem.current) EventSystem.current.SetSelectedGameObject(priorSelection);
             if (current == this) current = null;
+            if (!showcase && reward.Status == MiniGameRewards.State.Committed &&
+                Session.Owner is LanternInteract fuel && fuel && fuel.isActiveAndEnabled && player && !caught)
+                fuel.RemindAfterTransfer();
         }
     }
 }

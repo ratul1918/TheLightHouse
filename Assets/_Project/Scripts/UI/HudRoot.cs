@@ -362,6 +362,17 @@ namespace TheLightHouse
                 objectiveText.text = value?.Trim() switch
                 {
                     "Reach the tower" => "Find Crane. Reach the tower.",
+                    "Read the Marguerite page" => "Read the Marguerite page by the keeper’s window.",
+                    "Find out what happened" => "Read the lighthouse page in the storeroom.",
+                    "Follow the signal" => FindAnyObjectByType<RadioSignalTracker>() is { SignalLocated: false }
+                        ? "Tune the receiver in the keeper’s house." : "Search the cellar for the false shelf.",
+                    "Follow the signal into the cellar" => "Search the cellar for the false shelf.",
+                    "Find the source of Marta's voice" => "Reconstruct the tape. Listen, then press Stop.",
+                    "Find the key to Crane's room" => "Find Crane’s room key in the boat shed.",
+                    "Hide and stay quiet" => "Stay in cover. Hold your breath when Crane is near.",
+                    "Crane is drawing them away" => "Crane is drawing them away. Keep cranking until dawn.",
+                    "Restore the light" => "Use the emergency crank. Keep the beam bright.",
+                    "Do not open the front door" => "Stay hidden through the knocking. Keep the door shut.",
                     "Inspect the meal" => "Still steaming. Inspect the meal.",
                     "Operate the radio" => "Call the harbor on the radio.",
                     "Light the lamp" => "Light the lamp before dark.",
@@ -384,12 +395,20 @@ namespace TheLightHouse
             ShowGroup(objectiveGroup);
             RestartFade(ref objectiveRoutine, objectiveGroup, objectiveVisibleSeconds);
         }
+        bool objectiveCovered;
         void UpdateObjectiveVisibility()
         {
+            if (controller && controller.InteractionBlocked)
+            {
+                objectiveCovered = true;
+                return;
+            }
+            if (!controller || Cursor.lockState != CursorLockMode.Locked) return;
+            bool returning = objectiveCovered;
+            objectiveCovered = false;
             if (!objectiveGroup || !objectiveText || string.IsNullOrEmpty(objectiveText.text) ||
-                Keyboard.current?.tabKey.wasPressedThisFrame != true || !controller || controller.InteractionBlocked ||
-                Cursor.lockState != CursorLockMode.Locked) return;
-            var map = controller.ChartInput?.actionMap;
+                (!returning && Keyboard.current?.tabKey.wasPressedThisFrame != true)) return;
+            var map = returning ? null : controller.ChartInput?.actionMap;
             if (map != null)
                 foreach (var action in map.actions)
                     if (action.enabled && action.GetBindingIndexForControl(Keyboard.current.tabKey) >= 0) return;

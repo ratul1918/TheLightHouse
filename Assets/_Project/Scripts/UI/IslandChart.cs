@@ -162,18 +162,25 @@ namespace TheLightHouse
             {
                 "Reach the tower"=>"Tower Door", "Inspect the meal"=>"Hot Meal", "Operate the radio"=>"Radio",
                 "Repair the auxiliary circuit at the fuse box"=>"Lamp", "Find fuel in the boat shed"=>"Fuel Can",
-                "Light the lamp" or "Restore the lighthouse lamp" or "Keep the lamp fed"=>"Lamp",
-                "Keep the lamp alive with the crank" or "Hold the light" or "Hold the light until dawn" or "Hold until first light" or "Keep the light alive"=>"Crank Station",
-                "Follow the signal"=>"cellar-door",
+                "Light the lamp" or "Restore the lighthouse lamp" or "Keep the lamp fed" or "Keep the light alive"=>"Lamp",
+                "Keep the lamp alive with the crank" or "Hold the light" or "Hold the light until dawn" or "Hold until first light" or "Crane is drawing them away"=>"Crank Station",
+                "Do not open the front door" or "Hide and stay quiet" or "Keep quiet. Find somewhere to hide."=>"cover",
+                "Read the Marguerite page"=>"marguerite-wreck",
+                "Follow the signal"=>FindAnyObjectByType<RadioSignalTracker>() is { SignalLocated: false } ? "receiver" : "shelf",
+                "Follow the signal into the cellar"=>"shelf",
+                "Find the source of Marta's voice"=>"recorder",
+                "Inspect the family photograph"=>"photograph",
+                "Reach the courtyard and hold the light"=>"Courtyard Trigger",
+                "Crank, hide, and watch the windows"=>"Crank Station",
                 "Open Crane's room"=>"Crane's Room Door",
                 "Read the harbor ledger"=>"Harbor board ledger",
                 "Find more fuel in the storeroom"=>"cellar-door",
                 "Inspect the wet footprints"=>"Wet footprints (Act 2)",
                 "Restore the light"=>"Crank Station",
-                "Find out what happened"=>"Logbook",
+                "Find out what happened"=>"lighthouse-leash",
                 "Restore the lighthouse beacon" or "Restore the beacon"=>"Lamp",
                 "Read Crane's final entry"=>"Crane's final entry", "Find the key to Crane's room"=>"Crane Room Key",
-                "Get to the dock" or "Board the morning boat"=>"Dock Trigger",
+                "Get to the dock"=>"Dock Trigger", "Board the morning boat"=>"boat",
                 _=>null
             };
             target=null;
@@ -182,6 +189,13 @@ namespace TheLightHouse
                 // Several decorative objects also have the name Lamp.
                 target=name switch
                 {
+                    "marguerite-wreck" or "lighthouse-leash"=>System.Array.Find(FindObjectsByType<LogbookPickup>(), page=>page.PageId==name)?.transform,
+                    "cover"=>System.Array.Find(FindObjectsByType<HidingSpot>(),spot=>spot.Id=="generator-locker")?.transform,
+                    "shelf"=>FindAnyObjectByType<HiddenCellarRoom>()?.transform,
+                    "boat"=>FindAnyObjectByType<BoatEnding>()?.transform,
+                    "receiver"=>FindAnyObjectByType<RadioSignalTracker>()?.transform,
+                    "recorder"=>FindAnyObjectByType<RecordedTransmitter>()?.transform,
+                    "photograph"=>FindAnyObjectByType<FamilyPhoto>()?.transform,
                     "Lamp"=>FindAnyObjectByType<LanternInteract>()?.transform,
                     "Crank Station"=>FindAnyObjectByType<CrankStation>()?.transform,
                     "Harbor board ledger"=>FindAnyObjectByType<Ledger>()?.transform,

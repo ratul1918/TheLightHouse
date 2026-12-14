@@ -158,6 +158,56 @@ replace(
                 }
                 string replay = Environment.GetEnvironmentVariable("LIGHTHOUSE_PHASE8B_REPLAY");""",
 )
+replace(
+    '        static async Awaitable Click(Button button)',
+    '''        static async Awaitable MenuClick(string name)
+        {
+            await Until(() => GameObject.Find(name)?.GetComponent<Button>() is { } target && target.IsInteractable(), name, 25);
+            await Awaitable.WaitForSecondsAsync(.55f);
+            await Click(GameObject.Find(name).GetComponent<Button>());
+            await Awaitable.WaitForSecondsAsync(.45f);
+        }
+
+        static async Awaitable Click(Button button)''',
+)
+replace(
+    '                var save = Object.FindAnyObjectByType<SaveSystem>();',
+    '''                if (!KeeperProfile.Ready) await MenuClick("PLAY OFFLINE");
+                var save = Object.FindAnyObjectByType<SaveSystem>();''',
+)
+section(
+    '                var button = Object.FindObjectsByType<Button>().First(b => (b.name == "NEW GAME"',
+    '                await Until(() => SceneManager.GetActiveScene().name == "Act1"',
+    '''                await MenuClick("NEW GAME");
+                await MenuClick("Primary action");
+                await MenuClick("Choose Story");
+                await MenuClick("Primary action");
+                if (GameObject.Find("Skip intro")) await MenuClick("Skip intro");
+''',
+)
+replace(
+    '            await Interact(Object.FindAnyObjectByType<LanternInteract>(), 3.4f);',
+    '''            var lamp = Object.FindAnyObjectByType<LampController>();
+            float expected = Mathf.Min(lamp.FuelCapacity, lamp.CurrentFuel + inlet.FuelRemaining);
+            await Interact(inlet);
+            await Until(() => !MiniGameScreen.IsOpen && !Player.InteractionBlocked, "Fuel Flow releases input");
+            Require(Mathf.Abs(lamp.CurrentFuel - expected) < .01f && lamp.CurrentState == LampState.Unlit &&
+                !Player.GetComponent<Inventory>().Contains("FuelCan") && !inlet.Pouring && !inlet.RequiresHold &&
+                inlet.Prompt == "Light lamp" && !Beats.Contains("A1-B06"), "transfer leaves a distinct ignition action");
+            await Interact(inlet);''',
+)
+
+replace(
+    '        static readonly HashSet<string> Beats = new();',
+    '        static readonly List<string> Beats = new();',
+)
+replace(
+    '            Capture("continuous-act2-entry");',
+    '''            var actTwoEntry = Object.FindAnyObjectByType<SaveSystem>().Data.mission;
+            Require(Beats.Count(id => id == "A1-B06") == 1 && actTwoEntry.flags.Count(id => id == "A1-B06") == 1 &&
+                actTwoEntry.ignited && Mathf.Abs(actTwoEntry.fuel - expected) < .01f, "single First Light and measured entry fuel");
+            Capture("continuous-act2-entry");''',
+)
 # Measure modal samples on the real campaign route, using the same frame probe.
 source = source.replace('gc_bytes"', 'gc_bytes,mini_game_open"')
 source = source.replace('currentAllocated-previousAllocated}"', 'currentAllocated-previousAllocated},{MiniGameScreen.IsOpen}"')

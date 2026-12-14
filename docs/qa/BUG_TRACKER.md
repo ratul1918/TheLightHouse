@@ -4,6 +4,12 @@ P0 covers a crash, loss of progress or a campaign blocker. P1 covers major gamep
 
 | ID | Act and system | Severity | Status |
 | --- | --- | --- | --- |
+| LH-ST01 | Act 1 physical handoff | P0 | Regression passed twice on connected New Game. Separate ignition and A1-B06 survived device interruption. |
+| LH-ST02 | Act 3 flooded restart | P1 | Fixed. Run 20 restored both the physical failure and earned A3-B05. Runs 18 and 19 passed the connected pursuit. |
+| LH-ST03 | Act 4 clue order and reading charge | P1 | Recorder now requires both ordered clues. Restored pages seed one-time charge. Normal order and recovery passed. Exhaustive out-of-order reads remain open. |
+| LH-ST04 | Act 5 entry overwritten by Act 4 | P1 | Reproduced in run 5. Run 8 retained the courtyard prompt after the scene loaded. |
+| LH-ST05 | Guidance after device closure | P2 | Added objective redisplay, typed chart targets and contextual hints. Input recovery passed. Visual checks at target resolution remain open. |
+| LH-ST06 | Campaign and hardware sign-off | P1 | See [campaign stabilization evidence](../../LIGHTHOUSE_FULL_CAMPAIGN_STABILIZATION_REPORT.md) for coverage and outstanding platform checks. |
 | LH7-001 | Act 4, hidden recorder and AI noise | P2 | Verified with a failing before test and passing regression. |
 | LH7-002 | Acts 1–5, interaction prompts and rebinding | P2 | Verified with a failing before test and passing regression. |
 | LH7-003 | Act 4, subtitle and HUD layout | P2 | Verified on regenerated scenes during the real outage. |

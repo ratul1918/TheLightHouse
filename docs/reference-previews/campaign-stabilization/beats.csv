@@ -1,0 +1,35 @@
+beat,conditional,observed_runs,objective,observed_text
+A1-B01,False,3 6,,
+A1-B02,False,3 6,Reach the tower,True
+A1-B03,False,3 6,Inspect the meal,True
+A1-B04,False,3 6,Operate the radio,True
+A1-B05,False,3 6,Light the lamp,True
+A1-B06,False,3 6,Act 1 complete — keep the lamp fed,True
+A2-B01,False,3 6,Find more fuel in the storeroom,True
+A2-B02,False,3 6,Inspect the wet footprints,True
+A2-B03,False,3 6 7 16 23,Keep quiet. Find somewhere to hide.,True
+A2-B04,False,3 7 16 23,Stay quiet; watch the shallows through the windows,True
+A2-B05,False,3 7 16,Keep the light alive,True
+A2-B06,False,3 7 16,Do not open the front door,True
+A2-B07,False,3 7 16,You escaped notice. Keep the lamp fed.,True
+A3-B01,False,3 7 16,The storm is coming,True
+A3-B02,False,3 7 16,Keep the lamp alive with the crank,True
+A3-B03,False,4 7 13 18 19,"Crank, hide, and watch the windows",True
+A3-B04,False,4 7 13 18 19,Restore the light,True
+A3-B05,True,15 17 18 19,,
+A3-B06,True,4 7 13 18 19,,
+A3-B07,True,4 7 18 19,,
+A3-B08,True,13 18 19,,
+A3-B09,False,4 7,Act 3 complete — Crane's logbook is available,True
+A4-B01,False,4 5 7,Find out what happened,True
+A4-B02,False,4 5 7,Follow the signal,True
+A4-B03,False,5 7,Read the harbor ledger,True
+A4-B04,False,5 7 8,Find the key to Crane's room,True
+A4-B05,False,5 8,Read Crane's final entry,True
+A4-B06,False,5 8,Hold the light until dawn,True
+A5-B01,False,5 8,Hold the light,True
+A5-B02,False,5 8,Crane is drawing them away,True
+A5-B03,False,5 8,Hold until first light,True
+A5-B04,False,5 8,Get to the dock,True
+A5-B05,False,5 8,Board the morning boat,True
+A5-B06,False,5 8,The LightHouse,True

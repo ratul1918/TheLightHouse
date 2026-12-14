@@ -36,7 +36,8 @@ namespace TheLightHouse
         Quaternion tilted = Quaternion.Euler(-8f, -18f, 79f);
 
         bool HasFuel => inventory && inventory.Contains(fuelItem);
-        bool CanPour => lamp && !lamp.ChargeMode && HasFuel && lamp.CurrentFuel < lamp.FuelCapacity - .01f;
+        bool CanPour => lamp && !lamp.ChargeMode && HasFuel && lamp.CurrentFuel < lamp.FuelCapacity - .01f &&
+            (pouring || !lamp.FirstWatch || (!lamp.Ignited && !lamp.AwaitingIgnition));
         bool CanServiceCircuit => lamp && !lamp.ChargeMode && !lamp.CircuitReady && !CanPour && !pouring;
         internal bool CanTransferFuel => CanPour;
         internal FusePanel RepairPanel => CanServiceCircuit ? lamp.IgnitionCircuit : null;
@@ -47,6 +48,8 @@ namespace TheLightHouse
         internal int RepairControl => (servicingCircuit || CanServiceCircuit) ? lamp.IgnitionCircuit.NextRepairControl : -1;
         public string Prompt => !lamp || lamp.ChargeMode ? "Inspect lamp" :
             pouring ? "Pouring fuel · release to stop" :
+            lamp.AwaitingIgnition ? "Light lamp" :
+            lamp.FirstWatch && lamp.Ignited ? "Lamp lit · check next task" :
             CanPour ? "Pour fuel" :
             servicingCircuit && lamp.CircuitReady ? "Auxiliary circuit restored" :
             CanServiceCircuit ? "Repair the auxiliary circuit" :
@@ -70,7 +73,7 @@ namespace TheLightHouse
             }
         }
         DanielCue IDanielInteractionPose.ViewmodelCue => RepairControl >= 0
-            ? lamp.IgnitionCircuit.Pose(RepairControl) : HasFuel ? DanielCue.FuelPour : DanielCue.SwitchToggle;
+            ? lamp.IgnitionCircuit.Pose(RepairControl) : CanPour ? DanielCue.FuelPour : DanielCue.SwitchToggle;
         Transform IDanielInteractionPose.ViewmodelAnchor => RepairControl >= 0 ? lamp.IgnitionCircuit.RepairGrip : serviceAnchor;
 
         internal void RestorePour()
@@ -80,6 +83,7 @@ namespace TheLightHouse
                 ? Mathf.Clamp(amount, 0, fuelAmount) : fuelAmount;
             if (remaining <= .001f && HasFuel) remaining = fuelAmount;
             initialized = true;
+            if (lamp && lamp.FirstWatch && HasFuel) GameEvents.RaiseStorySignal("lamp-service");
         }
 
         public void Interact()
@@ -104,10 +108,10 @@ namespace TheLightHouse
                     inspected = true;
                     GameEvents.RequestDialogue(new("Daniel", "Warm."));
                 }
-                if (HasFuel && lamp.CurrentFuel < lamp.FuelCapacity - .01f)
+                if (CanPour)
                 {
                     weapons = FindAnyObjectByType<CampaignAxeEquipment>();
-                    if (weapons && !weapons.BeginHandling()) return;
+                    if (weapons && !weapons.BeginHandling()) { held = false; weapons = null; return; }
                     if (remaining <= .001f) remaining = fuelAmount;
                     pouring = true;
                     elapsed = 0;
@@ -182,7 +186,7 @@ namespace TheLightHouse
         void Finish()
         {
             EndPour();
-            IgniteOrReport();
+            if (!lamp.FirstWatch) IgniteOrReport();
         }
 
         void EndPour()
@@ -203,6 +207,14 @@ namespace TheLightHouse
             changed = false;
             if (stream) stream.enabled = false;
             if (can && (health && health.IsCaught || Time.timeScale <= 0f)) HideCan();
+        }
+
+        internal void RemindAfterTransfer()
+        {
+            if (!lamp || !lamp.FirstWatch) return;
+            if (lamp.Ignited || lamp.AwaitingIgnition) GameEvents.RaiseStorySignal("lamp-service");
+            else GameEvents.RaiseObjectiveChanged(!lamp.CircuitReady ? "Repair the auxiliary circuit at the fuse box" :
+                HasFuel ? "Restore the lighthouse lamp" : fuelObjective);
         }
 
         public void StopInteract()

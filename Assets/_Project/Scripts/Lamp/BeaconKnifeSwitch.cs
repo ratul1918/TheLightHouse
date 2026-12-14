@@ -30,7 +30,8 @@ namespace TheLightHouse
         private float currentAngle;
         private float sparkTimer;
 
-        public string Prompt => prompt == LegacyPrompt ? SwitchAction : prompt;
+        public string Prompt => lampController && lampController.AwaitingIgnition ? "Light lamp" :
+            prompt == LegacyPrompt ? SwitchAction : prompt;
         public bool RequiresHold => requiresHold;
         public bool IsClosed => isClosed;
 
@@ -43,6 +44,14 @@ namespace TheLightHouse
             {
                 switchLever.localRotation = Quaternion.Euler(currentAngle, 0f, 0f);
             }
+        }
+
+        private void OnEnable() => GameEvents.LampStateChanged += SyncFirstWatch;
+        private void OnDisable() => GameEvents.LampStateChanged -= SyncFirstWatch;
+
+        private void SyncFirstWatch(LampStateChangedEvent state)
+        {
+            if (lampController && lampController.FirstWatch) isClosed = state.IsLit;
         }
 
         private void Update()
@@ -69,7 +78,7 @@ namespace TheLightHouse
 
         public void Interact()
         {
-            isClosed = !isClosed;
+            isClosed = (lampController && lampController.AwaitingIgnition) || !isClosed;
 
             // Trigger mechanical clunk audio
             if (audioSource != null)

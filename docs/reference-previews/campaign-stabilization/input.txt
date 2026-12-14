@@ -1,0 +1,1491 @@
+Run 3
+NATIVE QA START Metal=Metal 640x480 quality=Low cap=60
+PHASE7 INPUT PASS studio finishes
+PHASE7 INPUT PASS PLAY OFFLINE
+PHASE7 INPUT PASS offline menu
+PHASE7 INPUT PASS ACCOUNT
+PHASE7 INPUT PASS Switch account mode
+PHASE7 INPUT PASS REGISTER
+PHASE7 INPUT PASS registered and connected
+PHASE7 INPUT PASS ACCOUNT
+PHASE7 INPUT PASS SIGN OUT
+PHASE7 INPUT PASS logout
+PHASE7 INPUT PASS SIGN IN
+PHASE7 INPUT PASS sign in with socket
+PHASE7 INPUT PASS NEW GAME
+PHASE7 INPUT PASS PROCEED
+PHASE7 INPUT PASS Jacket Atlantic
+PHASE7 INPUT PASS Sweater Ochre
+PHASE7 INPUT PASS Trousers Slate
+PHASE7 INPUT PASS Boots Oxblood
+PHASE7 INPUT PASS Turn right
+PHASE7 INPUT PASS Zoom
+PHASE7 INPUT PASS Zoom
+PHASE7 INPUT PASS Primary action
+PHASE7 INPUT PASS Choose Story
+PHASE7 INPUT PASS Primary action
+PHASE7 INPUT PASS Skip intro
+LINK Act1 socket=True
+NATIVE QA SCENE state=activated act=Act1 realtime=28.517
+PHASE7 BEAT A1-B01 t=28.3s
+PHASE7 INPUT PASS normal New Game begins Act 1
+PHASE7 INPUT PASS ferry begins
+EARNED A1-B01 Act1 start socket=True items=
+PHASE7 BEAT A1-B02 t=48.1s
+PHASE7 OBJECTIVE Reach the tower
+PHASE7 INPUT PASS dawn arrival hands off normal movement
+EARNED A1-B02 Act1 A1-B02 socket=True items=torch
+PHASE7 BEAT A1-B03 t=54.7s
+PHASE7 OBJECTIVE Inspect the meal
+EARNED A1-B03 Act1 A1-B03 socket=True items=torch
+PHASE7 USED Tower Door at (0.07, 0.28, -8.65)
+PHASE7 INPUT PASS entrance commits the authored beat
+PHASE7 USED Keeper House Front Door at (-6.84, 0.23, -9.60)
+PHASE7 INPUT PASS cottage entrance opens
+PHASE7 BEAT A1-B04 t=58.6s
+PHASE7 OBJECTIVE Operate the radio
+EARNED A1-B04 Act1 A1-B03 socket=True items=torch
+PHASE7 USED Hot Meal at (-8.11, 0.23, -7.78)
+PHASE7 INPUT PASS hot meal inspected
+PHASE7 BEAT A1-B05 t=59.8s
+PHASE7 OBJECTIVE Light the lamp
+EARNED A1-B05 Act1 A1-B05 socket=True items=torch
+PHASE7 USED Radio at (-8.11, 0.23, -7.78)
+PHASE7 INPUT PASS Marta opens the lamp objective
+PHASE7 USED Keeper Room Tower Gate at (-6.42, 0.23, -4.43)
+PHASE7 INPUT PASS keeper tower gate opens
+PHASE7 INPUT PASS world Interact opens Fuse
+MINIGAME CAMPAIGN circuit-runner started score=0 time=0.00
+PHASE7 OBJECTIVE Find fuel in the boat shed
+MINIGAME CAMPAIGN circuit-runner completed score=3 time=3.82
+MINIGAME CAMPAIGN circuit-runner reward_committed score=3 time=3.82
+MINIGAME PASS Fuse real reward: Circuit repaired
+PHASE7 USED Lamp at (-0.01, 26.58, -2.29)
+PHASE7 USED Boat Shed Door Left at (4.39, 0.23, -11.69)
+PHASE7 INPUT PASS boat shed entrance opens
+PHASE7 OBJECTIVE Light the lamp
+PHASE7 USED Fuel Can at (6.91, 0.69, -15.26)
+PHASE7 INPUT PASS world Interact opens Fuel
+MINIGAME CAMPAIGN fuel-flow started score=0 time=0.00
+MINIGAME CAMPAIGN fuel-flow completed score=6 time=5.60
+MINIGAME CAMPAIGN fuel-flow reward_committed score=6 time=5.60
+MINIGAME PASS Fuel real reward: 60.0 L transferred to the beacon tank. Close this panel and choose “Light lamp”.
+PHASE7 OBJECTIVE Light the lamp
+PHASE7 USED Lamp at (0.02, 26.58, -2.26)
+VERIFIED handoff 65.00001 L, prompt=Light lamp, no can, no popup, input restored
+PHASE7 BEAT A1-B06 t=158.4s
+PHASE7 OBJECTIVE Act 1 complete — keep the lamp fed
+EARNED A1-B06 Act2 start socket=True items=torch
+PHASE7 USED Lamp at (0.02, 26.58, -2.26)
+PHASE7 INPUT PASS first light commits
+LINK Act2 socket=True
+NATIVE QA SCENE state=activated act=Act2 realtime=163.031
+PHASE7 OBJECTIVE Keep the lamp fed
+PHASE7 INPUT PASS transition to Act 2
+VERIFIED Act 2 entry has one A1-B06, lit, tank=65.00001
+PHASE7 BEAT A2-B01 t=232.8s
+PHASE7 OBJECTIVE Find more fuel in the storeroom
+PHASE7 INPUT PASS low fuel
+PHASE7 INPUT PASS night fuel naturally reaches the reserve threshold
+EARNED A2-B01 Act2 A2-B01 socket=True items=torch
+PHASE7 USED Tower Door at (0.21, 0.23, -4.58)
+PHASE7 INPUT PASS the camera observes a Drowned before approaching Crane
+PHASE7 USED Locked Cellar Door at (-6.56, 0.23, -6.02)
+PHASE7 INPUT PASS cellar door opens
+PHASE7 BEAT A2-B02 t=268.7s
+PHASE7 OBJECTIVE Inspect the wet footprints
+EARNED A2-B02 Act2 A2-B02 socket=True items=torch
+PHASE7 INPUT PASS player enters the shanty trigger
+PHASE7 BEAT A2-B03 t=270.0s
+PHASE7 OBJECTIVE Keep quiet. Find somewhere to hide.
+EARNED A2-B03 Act2 A2-B02 socket=True items=torch
+PHASE7 USED Wet footprints (Act 2) at (-8.14, -4.27, 3.59)
+PHASE7 INPUT PASS final footprint activates Crane
+PHASE7 INPUT PASS world Interact opens Padlock
+MINIGAME PASS incorrect code cannot unlock
+MINIGAME CAMPAIGN mechanical-labyrinth started score=0 time=0.00
+MINIGAME CAMPAIGN mechanical-labyrinth completed score=3 time=5.20
+MINIGAME CAMPAIGN mechanical-labyrinth reward_committed score=3 time=5.20
+MINIGAME PASS Padlock real reward: Reserve unlocked. Supplies are available to collect
+PHASE7 USED Read storage tag at (-8.14, -4.27, 3.59)
+PHASE7 USED Reserve Fuel Can at (-8.14, -4.27, 3.59)
+PHASE7 BEAT A2-B04 t=288.8s
+PHASE7 OBJECTIVE Stay quiet; watch the shallows through the windows
+EARNED A2-B04 Act2 A2-B02 socket=True items=torch,FuelCan
+PHASE7 BEAT A2-B05 t=288.8s
+PHASE7 OBJECTIVE Keep the light alive
+EARNED A2-B05 Act2 A2-B02 socket=True items=torch,FuelCan
+PHASE7 INPUT PASS player noise starts the stalker encounter
+PHASE7 USED generator-locker at (0.50, 0.23, -1.50)
+PHASE7 INPUT PASS player enters a normal hiding spot
+PHASE7 OBJECTIVE Keep the light alive
+PHASE7 BEAT A2-B06 t=299.0s
+PHASE7 OBJECTIVE Do not open the front door
+PHASE7 INPUT PASS unobserved figures advance into the knock
+EARNED A2-B06 Act2 A2-B02 socket=True items=torch,FuelCan
+PHASE7 OBJECTIVE Hide and stay quiet
+PHASE7 BEAT A2-B07 t=326.4s
+PHASE7 OBJECTIVE You escaped notice. Keep the lamp fed.
+PHASE7 INPUT PASS post-knock hide advances the campaign
+EARNED A2-B07 Act3 start socket=True items=torch,FuelCan
+LINK Act3 socket=True
+NATIVE QA SCENE state=activated act=Act3 realtime=329.389
+PHASE7 BEAT A3-B01 t=329.2s
+PHASE7 OBJECTIVE The storm is coming
+PHASE7 INPUT PASS transition to Act 3
+EARNED A3-B01 Act3 start socket=True items=torch,FuelCan
+PHASE7 INPUT PASS Act 3 hands off normal input
+PHASE7 BEAT A3-B02 t=335.1s
+PHASE7 OBJECTIVE Keep the lamp alive with the crank
+PHASE7 INPUT PASS the authored storm stops the generator
+EARNED A3-B02 Act3 A3-B02 socket=True items=torch,FuelCan
+PHASE7B CAUGHT sim=352.82s player=(1.18, 4.29, -3.46) sprint=False crouch=False crane=(1.83, 4.09, -3.22) ai=Retreat remaining=0.00
+PHASE7 INPUT PASS death screen shows normal checkpoint Retry
+PHASE7 OBJECTIVE Keep the lamp alive with the crank
+LINK Act3 socket=True
+NATIVE QA SCENE state=activated act=Act3 realtime=357.840
+PHASE7 INPUT PASS normal Retry returns to the saved Act 3 checkpoint
+PHASE7 INPUT PASS Act 3 hands off normal input
+PHASE7 INPUT PASS the authored storm stops the generator
+PHASE7B CAUGHT sim=377.37s player=(3.60, 3.43, -0.06) sprint=False crouch=False crane=(3.68, 3.36, 0.64) ai=Retreat remaining=0.00
+PHASE7 INPUT PASS death screen shows normal checkpoint Retry
+PHASE7 OBJECTIVE Keep the lamp alive with the crank
+LINK Act3 socket=True
+NATIVE QA SCENE state=activated act=Act3 realtime=382.402
+PHASE7 INPUT PASS normal Retry returns to the saved Act 3 checkpoint
+PHASE7 INPUT PASS Act 3 hands off normal input
+PHASE7 INPUT PASS the authored storm stops the generator
+PHASE7B CAUGHT sim=401.35s player=(3.13, 3.73, -2.10) sprint=False crouch=False crane=(3.64, 3.52, -1.53) ai=Retreat remaining=0.00
+InvalidOperationException: caught during ordinary player movement
+PHASE7 CONTINUOUS SUMMARY 403.8s, sim=401.35s, acts=Act3, deaths=3, retries=2, beats=A1-B01,A1-B02,A1-B03,A1-B04,A1-B05,A1-B06,A2-B01,A2-B02,A2-B03,A2-B04,A2-B05,A2-B06,A2-B07,A3-B01,A3-B02
+Run 4
+NATIVE QA START Metal=Metal 640x480 quality=Low cap=60
+PHASE7 INPUT PASS studio finishes
+PHASE7 INPUT PASS SIGN IN
+PHASE7 INPUT PASS sign in with socket
+PHASE7 INPUT PASS CONTINUE
+PHASE7 OBJECTIVE Keep the lamp alive with the crank
+LINK Act3 socket=True
+NATIVE QA SCENE state=activated act=Act3 realtime=6.408
+PHASE7 INPUT PASS continue
+RESUME Act3 A3-B02
+PHASE7 INPUT PASS Act 3 hands off normal input
+PHASE7 INPUT PASS the authored storm stops the generator
+PHASE7 INPUT PASS world Interact opens Dynamo
+PHASE7 INPUT PASS Power Rush instructions appear
+MINIGAME CAMPAIGN power-rush started score=0 time=0.00
+PHASE7 BEAT A3-B03 t=8.0s
+PHASE7 OBJECTIVE Crank, hide, and watch the windows
+EARNED A3-B03 Act3 A3-B02 socket=True items=torch,FuelCan
+MINIGAME CAMPAIGN power-rush reward_committed score=0 time=2.23
+MINIGAME CAMPAIGN power-rush cancelled score=0 time=2.23
+PHASE7 INPUT PASS Escape restores first-person control
+PHASE7 USED Crank Station at (-0.85, 26.58, -2.67)
+PHASE7 INPUT PASS dynamo input advances the storm
+PHASE7 BEAT A3-B06 t=20.4s
+EARNED A3-B06 Act3 A3-B02 socket=True items=torch,FuelCan
+PHASE7 BEAT A3-B04 t=23.5s
+PHASE7 OBJECTIVE Restore the light
+PHASE7 INPUT PASS an advancing Drowned commits the real darkness cue
+EARNED A3-B04 Act3 A3-B04 socket=True items=torch,FuelCan
+PHASE7 INPUT PASS Power Rush instructions appear
+MINIGAME CAMPAIGN power-rush started score=0 time=0.00
+PHASE7B Act3 CRANK healthy=17.31 charge=0.333 stamina=1.000 holding=True sim=21.54s player=(-0.85, 26.58, -2.67) sprint=False crouch=False crane=(-2.44, 1.61, 2.76) ai=Climb remaining=Infinity
+PHASE7B Act3 CRANK healthy=17.81 charge=0.390 stamina=0.897 holding=True sim=23.54s player=(-0.85, 26.58, -2.67) sprint=False crouch=False crane=(2.57, 2.93, 2.64) ai=Search remaining=0.48
+PHASE7B Act3 CRANK healthy=19.82 charge=0.653 stamina=0.776 holding=True sim=25.56s player=(-0.85, 26.58, -2.67) sprint=False crouch=False crane=(2.94, 3.02, 2.46) ai=Search remaining=0.38
+PHASE7B Act3 CRANK healthy=21.84 charge=0.926 stamina=0.655 holding=True sim=27.58s player=(-0.85, 26.58, -2.67) sprint=False crouch=False crane=(2.94, 3.02, 2.46) ai=Search remaining=0.38
+PHASE7B Act3 CRANK healthy=23.84 charge=0.998 stamina=0.814 holding=False sim=29.58s player=(-0.85, 26.58, -2.67) sprint=False crouch=False crane=(2.94, 3.02, 2.46) ai=Search remaining=0.38
+PHASE7 BEAT A3-B07 t=32.5s
+EARNED A3-B07 Act3 A3-B04 socket=True items=torch,FuelCan
+PHASE7B Act3 CRANK healthy=25.84 charge=0.992 stamina=0.998 holding=True sim=31.58s player=(-0.85, 26.58, -2.67) sprint=False crouch=False crane=(2.94, 3.02, 2.46) ai=CheckHidingSpot remaining=Infinity
+PHASE7B Act3 CRANK healthy=27.86 charge=0.994 stamina=1.000 holding=True sim=33.59s player=(-0.85, 26.58, -2.67) sprint=False crouch=False crane=(2.24, 3.36, -0.24) ai=Search remaining=3.15
+PHASE7B Act3 CRANK healthy=29.86 charge=0.991 stamina=0.998 holding=True sim=35.59s player=(-0.85, 26.58, -2.67) sprint=False crouch=False crane=(3.52, 3.35, 1.14) ai=Search remaining=3.69
+PHASE7B Act3 CRANK healthy=31.87 charge=0.995 stamina=0.993 holding=True sim=37.61s player=(-0.85, 26.58, -2.67) sprint=False crouch=False crane=(3.04, 3.74, -2.26) ai=Search remaining=0.00
+PHASE7B Act3 CRANK healthy=33.87 charge=0.996 stamina=0.993 holding=True sim=39.61s player=(-0.85, 26.58, -2.67) sprint=False crouch=False crane=(3.04, 3.74, -2.26) ai=Search remaining=0.00
+PHASE7B Act3 CRANK healthy=35.89 charge=0.996 stamina=0.997 holding=True sim=41.63s player=(-0.85, 26.58, -2.67) sprint=False crouch=False crane=(2.44, 3.91, -2.76) ai=Patrol remaining=Infinity
+PHASE7B Act3 CRANK healthy=37.91 charge=0.993 stamina=1.000 holding=True sim=43.64s player=(-0.85, 26.58, -2.67) sprint=False crouch=False crane=(-2.39, 5.17, -2.83) ai=Patrol remaining=0.72
+PHASE7B Act3 CRANK healthy=39.92 charge=0.991 stamina=1.000 holding=True sim=45.66s player=(-0.85, 26.58, -2.67) sprint=False crouch=False crane=(-2.51, 6.55, 2.68) ai=Patrol remaining=Infinity
+PHASE7B Act3 CRANK healthy=41.94 charge=0.995 stamina=0.993 holding=True sim=47.68s player=(-0.85, 26.58, -2.67) sprint=False crouch=False crane=(-0.14, 6.56, 1.60) ai=Search remaining=3.27
+PHASE7B Act3 CRANK healthy=43.94 charge=0.995 stamina=1.000 holding=True sim=49.68s player=(-0.85, 26.58, -2.67) sprint=False crouch=False crane=(-2.67, 6.56, 3.68) ai=Search remaining=0.00
+PHASE7B Act3 CRANK healthy=45.94 charge=0.992 stamina=1.000 holding=True sim=51.68s player=(-0.85, 26.58, -2.67) sprint=False crouch=False crane=(-2.67, 6.56, 3.68) ai=Search remaining=0.00
+PHASE7B Act3 CRANK healthy=47.96 charge=0.993 stamina=0.996 holding=True sim=53.69s player=(-0.85, 26.58, -2.67) sprint=False crouch=False crane=(-2.67, 6.56, 3.68) ai=Search remaining=0.00
+PHASE7B Act3 CRANK healthy=49.96 charge=0.997 stamina=0.990 holding=True sim=55.69s player=(-0.85, 26.58, -2.67) sprint=False crouch=False crane=(0.61, 6.56, 2.49) ai=Patrol remaining=2.66
+PHASE7B Act3 CRANK healthy=51.97 charge=0.994 stamina=1.000 holding=True sim=57.71s player=(-0.85, 26.58, -2.67) sprint=False crouch=False crane=(-1.19, 6.56, 3.55) ai=Patrol remaining=Infinity
+PHASE7B Act3 CRANK healthy=53.97 charge=0.991 stamina=1.000 holding=True sim=59.71s player=(-0.85, 26.58, -2.67) sprint=False crouch=False crane=(3.39, 8.40, 1.53) ai=Patrol remaining=Infinity
+PHASE7B Act3 CRANK healthy=55.97 charge=0.994 stamina=0.994 holding=True sim=61.71s player=(-0.85, 26.58, -2.67) sprint=False crouch=False crane=(1.80, 10.29, -3.23) ai=Patrol remaining=Infinity
+PHASE7B Act3 CRANK healthy=57.97 charge=0.995 stamina=0.993 holding=True sim=63.71s player=(-0.85, 26.58, -2.67) sprint=False crouch=False crane=(-3.13, 12.19, -2.00) ai=Patrol remaining=Infinity
+PHASE7B Act3 CRANK healthy=59.99 charge=0.992 stamina=1.000 holding=True sim=65.73s player=(-0.85, 26.58, -2.67) sprint=False crouch=False crane=(-2.64, 13.90, 2.54) ai=Patrol remaining=Infinity
+PHASE7B Act3 CRANK healthy=61.99 charge=0.992 stamina=1.000 holding=True sim=67.73s player=(-0.85, 26.58, -2.67) sprint=False crouch=False crane=(1.96, 15.64, 3.14) ai=Patrol remaining=Infinity
+PHASE7B Act3 CRANK healthy=64.01 charge=0.991 stamina=0.999 holding=True sim=69.74s player=(-0.85, 26.58, -2.67) sprint=False crouch=False crane=(3.26, 17.53, -1.80) ai=Patrol remaining=Infinity
+PHASE7B Act3 CRANK healthy=66.01 charge=0.994 stamina=0.994 holding=True sim=71.74s player=(-0.85, 26.58, -2.67) sprint=False crouch=False crane=(-1.51, 19.43, -3.39) ai=Patrol remaining=Infinity
+PHASE7B Act3 CRANK healthy=68.02 charge=0.995 stamina=1.000 holding=True sim=73.76s player=(-0.85, 26.58, -2.67) sprint=False crouch=False crane=(-3.47, 21.37, 1.32) ai=Patrol remaining=Infinity
+PHASE7B Act3 CRANK healthy=70.04 charge=0.991 stamina=1.000 holding=True sim=75.78s player=(-0.85, 26.58, -2.67) sprint=False crouch=False crane=(1.20, 23.32, 3.52) ai=Patrol remaining=Infinity
+PHASE7B Act3 CRANK healthy=72.04 charge=0.992 stamina=0.996 holding=True sim=77.78s player=(-0.85, 26.58, -2.67) sprint=False crouch=False crane=(3.89, 25.04, -0.47) ai=Patrol remaining=Infinity
+MINIGAME CAMPAIGN power-rush reward_committed score=0 time=56.82
+MINIGAME CAMPAIGN power-rush cancelled score=0 time=56.82
+PHASE7 INPUT PASS Escape restores first-person control
+PHASE7 USED lantern-cabinet at (1.80, 25.70, -1.80)
+PHASE7 INPUT PASS Daniel hides on the lantern level
+PHASE7 BEAT A3-B09 t=98.3s
+PHASE7 OBJECTIVE Act 3 complete — Crane's logbook is available
+EARNED A3-B09 Act4 start socket=True items=torch,FuelCan
+LINK Act4 socket=True
+NATIVE QA SCENE state=activated act=Act4 realtime=108.114
+PHASE7 OBJECTIVE Read the Marguerite page
+PHASE7 INPUT PASS the healthy-beacon objective advances to Act 4
+PHASE7 INPUT PASS Act 4 hands off normal input
+PHASE7 BEAT A4-B01 t=164.1s
+PHASE7 OBJECTIVE Find out what happened
+PHASE7 USED Marguerite page — keeper's room at (-12.46, 0.23, -5.30)
+PHASE7 INPUT PASS real document opens marguerite-wreck
+EARNED A4-B01 Act4 start socket=True items=torch,FuelCan
+PHASE7 INPUT PASS closing the reader returns normal input
+PHASE7 BEAT A4-B02 t=166.5s
+PHASE7 OBJECTIVE Follow the signal
+PHASE7 OBJECTIVE Follow the signal
+PHASE7 USED Leash page — storeroom at (-10.37, 0.23, -5.69)
+PHASE7 INPUT PASS real document opens lighthouse-leash
+EARNED A4-B02 Act4 start socket=True items=torch,FuelCan
+PHASE7 INPUT PASS closing the reader returns normal input
+PHASE7 INPUT PASS world Interact opens Radio
+MINIGAME CAMPAIGN signal-escape started score=0 time=0.00
+PHASE7 OBJECTIVE Follow the signal into the cellar
+MINIGAME CAMPAIGN signal-escape completed score=6 time=18.88
+MINIGAME CAMPAIGN signal-escape reward_committed score=6 time=18.88
+MINIGAME PASS Radio real reward: Transmission recovered. Follow the signal into the cellar.
+PHASE7 USED Radio at (-7.91, 0.23, -6.70)
+PHASE7 USED Locked Cellar Door at (-6.60, 0.23, -5.87)
+PHASE7 INPUT PASS ordinary Interact opens Act 4 cellar door
+PHASE7 OBJECTIVE Find the source of Marta's voice
+PHASE7 USED hidden shelf at (-8.00, -4.27, 3.99)
+PHASE7 INPUT PASS physical shelf reveals the playing recorder
+PHASE7 INPUT PASS world Interact opens Tape
+MINIGAME CAMPAIGN lost-memories started score=0 time=0.00
+InvalidOperationException: MINIGAME FAILED playback reaches Stop authorization
+PHASE7 CONTINUOUS SUMMARY 216.3s, sim=213.47s, acts=Act4, deaths=0, retries=0, beats=A3-B03,A3-B06,A3-B04,A3-B07,A3-B09,A4-B01,A4-B02
+MINIGAME CAMPAIGN lost-memories cancelled score=4 time=17.22
+Run 5
+NATIVE QA START Metal=Metal 640x480 quality=Low cap=60
+PHASE7 INPUT PASS studio finishes
+PHASE7 INPUT PASS SIGN IN
+PHASE7 INPUT PASS sign in with socket
+PHASE7 INPUT PASS CONTINUE
+LINK Act4 socket=True
+NATIVE QA SCENE state=activated act=Act4 realtime=5.935
+PHASE7 OBJECTIVE Read the Marguerite page
+PHASE7 INPUT PASS continue
+RESUME Act4 start
+PHASE7 INPUT PASS Act 4 hands off normal input
+PHASE7 BEAT A4-B01 t=62.2s
+PHASE7 OBJECTIVE Find out what happened
+PHASE7 USED Marguerite page — keeper's room at (-12.46, 0.23, -5.30)
+PHASE7 INPUT PASS real document opens marguerite-wreck
+EARNED A4-B01 Act4 start socket=True items=torch,FuelCan
+PHASE7 INPUT PASS closing the reader returns normal input
+PHASE7 BEAT A4-B02 t=64.6s
+PHASE7 OBJECTIVE Follow the signal
+PHASE7 OBJECTIVE Follow the signal
+PHASE7 USED Leash page — storeroom at (-10.37, 0.23, -5.69)
+PHASE7 INPUT PASS real document opens lighthouse-leash
+EARNED A4-B02 Act4 start socket=True items=torch,FuelCan
+PHASE7 INPUT PASS closing the reader returns normal input
+PHASE7 USED Locked Cellar Door at (-6.62, 0.23, -5.80)
+PHASE7 INPUT PASS ordinary Interact opens Act 4 cellar door
+PHASE7 OBJECTIVE Find the source of Marta's voice
+PHASE7 USED hidden shelf at (-8.00, -4.27, 3.99)
+PHASE7 INPUT PASS physical shelf reveals the playing recorder
+PHASE7 INPUT PASS world Interact opens Tape
+MINIGAME CAMPAIGN lost-memories started score=0 time=0.00
+MINIGAME PASS playback reaches Stop authorization
+PHASE7 BEAT A4-B03 t=87.4s
+PHASE7 OBJECTIVE Read the harbor ledger
+PHASE7 OBJECTIVE Read the harbor ledger
+MINIGAME CAMPAIGN lost-memories completed score=4 time=10.38
+MINIGAME CAMPAIGN lost-memories reward_committed score=4 time=10.38
+EARNED A4-B03 Act4 A4-B03 socket=True items=torch,FuelCan,marguerite-wreck,lighthouse-leash
+MINIGAME PASS Tape real reward: Recording recovered
+PHASE7 USED STOP control at (-8.87, -4.27, 8.16)
+PHASE7 INPUT PASS STOP discovers the recorded Marta
+PHASE7 BEAT A4-B04 t=88.1s
+PHASE7 OBJECTIVE Find the key to Crane's room
+PHASE7 OBJECTIVE Find the key to Crane's room
+PHASE7 USED Harbor board ledger at (-8.87, -4.27, 8.16)
+EARNED A4-B04 Act4 A4-B03 socket=True items=torch,FuelCan,marguerite-wreck,lighthouse-leash
+PHASE7 INPUT PASS closing the reader returns normal input
+PHASE7 INPUT PASS reading the ledger reveals Daniel's entry
+PHASE7 USED Boat Shed Door Left at (4.23, 0.23, -11.54)
+PHASE7 INPUT PASS the paired shed leaves open from the clear exterior stance
+PHASE7 OBJECTIVE Open Crane's room
+PHASE7 USED Crane Room Key at (6.19, 0.68, -13.87)
+PHASE7 INPUT PASS world Interact opens the physical key
+PHASE7 OBJECTIVE Inspect the family photograph
+PHASE7 INPUT PASS physical key turn restores input
+PHASE7 USED Crane's Room Door at (-3.92, 6.17, 1.01)
+PHASE7 INPUT PASS physical key turns and unlocks Crane's room
+PHASE7 USED Family Photo at (-1.66, 6.63, 1.83)
+PHASE7 BEAT A4-B05 t=147.3s
+PHASE7 OBJECTIVE Read Crane's final entry
+PHASE7 OBJECTIVE Read Crane's final entry
+PHASE7 INPUT PASS family photograph restores input after the reveal
+EARNED A4-B05 Act4 A4-B05 socket=True items=torch,FuelCan,marguerite-wreck,lighthouse-leash,HarborBoardLedger,CraneRoomKey
+PHASE7 BEAT A4-B06 t=147.6s
+PHASE7 OBJECTIVE Hold the light until dawn
+PHASE7 OBJECTIVE Hold the light until dawn
+PHASE7 USED Crane's final entry at (-1.66, 6.63, 1.83)
+PHASE7 INPUT PASS real document opens crane-final-entry
+EARNED A4-B06 Act5 start socket=True items=torch,FuelCan,marguerite-wreck,lighthouse-leash,HarborBoardLedger,CraneRoomKey,crane-final-entry
+PHASE7 INPUT PASS closing the reader returns normal input
+LINK Act5 socket=True
+NATIVE QA SCENE state=activated act=Act5 realtime=164.290
+PHASE7 OBJECTIVE Reach the courtyard and hold the light
+PHASE7 OBJECTIVE Read the Marguerite page
+PHASE7 INPUT PASS diary advances to Act 5
+PHASE7 INPUT PASS Act 5 finishes loading
+PHASE7 BEAT A5-B01 t=191.0s
+PHASE7 OBJECTIVE Hold the light
+EARNED A5-B01 Act5 A5-B01 socket=True items=torch,FuelCan,marguerite-wreck,lighthouse-leash,HarborBoardLedger,CraneRoomKey,crane-final-entry
+PHASE7 INPUT PASS walking into the courtyard owns the flood beat
+NATIVE QA FLOOD checkpoint=True activeDrowned=14
+PHASE7 INPUT PASS Power Rush instructions appear
+MINIGAME CAMPAIGN power-rush started score=0 time=0.00
+PHASE7B Act5 CRANK charge=0.000 stamina=1.000 holding=True sim=219.81s player=(-0.77, 26.58, -2.60) sprint=False crouch=False crane=(-7.00, 0.13, 7.00) ai=Idle remaining=0.00
+PHASE7B Act5 CRANK charge=0.046 stamina=0.896 holding=True sim=221.83s player=(-0.77, 26.58, -2.60) sprint=False crouch=False crane=(-7.00, 0.13, 7.00) ai=Idle remaining=0.00
+PHASE7B Act5 CRANK charge=0.267 stamina=0.776 holding=True sim=223.83s player=(-0.77, 26.58, -2.60) sprint=False crouch=False crane=(-7.00, 0.13, 7.00) ai=Idle remaining=0.00
+PHASE7B Act5 CRANK charge=0.499 stamina=0.655 holding=True sim=225.85s player=(-0.77, 26.58, -2.60) sprint=False crouch=False crane=(-7.00, 0.13, 7.00) ai=Idle remaining=0.00
+PHASE7B Act5 CRANK charge=0.731 stamina=0.534 holding=True sim=227.86s player=(-0.77, 26.58, -2.60) sprint=False crouch=False crane=(-7.00, 0.13, 7.00) ai=Idle remaining=0.00
+PHASE7B Act5 CRANK charge=0.961 stamina=0.414 holding=True sim=229.86s player=(-0.77, 26.58, -2.60) sprint=False crouch=False crane=(-7.00, 0.13, 7.00) ai=Idle remaining=0.00
+PHASE7B Act5 CRANK charge=0.921 stamina=0.725 holding=False sim=231.88s player=(-0.77, 26.58, -2.60) sprint=False crouch=False crane=(-7.00, 0.13, 7.00) ai=Idle remaining=0.00
+PHASE7B Act5 CRANK charge=0.891 stamina=0.726 holding=True sim=233.90s player=(-0.77, 26.58, -2.60) sprint=False crouch=False crane=(-7.00, 0.13, 7.00) ai=Idle remaining=0.00
+PHASE7B Act5 CRANK charge=0.960 stamina=0.825 holding=False sim=235.90s player=(-0.77, 26.58, -2.60) sprint=False crouch=False crane=(-7.00, 0.13, 7.00) ai=Idle remaining=0.00
+PHASE7B Act5 CRANK charge=0.870 stamina=1.000 holding=True sim=237.90s player=(-0.77, 26.58, -2.60) sprint=False crouch=False crane=(-7.00, 0.13, 7.00) ai=Idle remaining=0.00
+PHASE7B Act5 CRANK charge=0.996 stamina=0.883 holding=True sim=239.91s player=(-0.77, 26.58, -2.60) sprint=False crouch=False crane=(-7.00, 0.13, 7.00) ai=Idle remaining=0.00
+PHASE7B Act5 CRANK charge=0.909 stamina=1.000 holding=False sim=241.91s player=(-0.77, 26.58, -2.60) sprint=False crouch=False crane=(-7.00, 0.13, 7.00) ai=Idle remaining=0.00
+PHASE7B Act5 CRANK charge=0.907 stamina=0.936 holding=True sim=243.91s player=(-0.77, 26.58, -2.60) sprint=False crouch=False crane=(-7.00, 0.13, 7.00) ai=Idle remaining=0.00
+PHASE7B Act5 CRANK charge=0.947 stamina=1.000 holding=False sim=245.93s player=(-0.77, 26.58, -2.60) sprint=False crouch=False crane=(-7.00, 0.13, 7.00) ai=Idle remaining=0.00
+PHASE7B Act5 CRANK charge=0.868 stamina=0.956 holding=True sim=247.95s player=(-0.77, 26.58, -2.60) sprint=False crouch=False crane=(-7.00, 0.13, 7.00) ai=Idle remaining=0.00
+PHASE7B Act5 CRANK charge=0.985 stamina=0.900 holding=False sim=249.95s player=(-0.77, 26.58, -2.60) sprint=False crouch=False crane=(-7.00, 0.13, 7.00) ai=Idle remaining=0.00
+PHASE7B Act5 CRANK charge=0.894 stamina=1.000 holding=False sim=251.96s player=(-0.77, 26.58, -2.60) sprint=False crouch=False crane=(-7.00, 0.13, 7.00) ai=Idle remaining=0.00
+PHASE7B Act5 CRANK charge=0.937 stamina=0.916 holding=True sim=253.96s player=(-0.77, 26.58, -2.60) sprint=False crouch=False crane=(-7.00, 0.13, 7.00) ai=Idle remaining=0.00
+PHASE7B Act5 CRANK charge=0.933 stamina=1.000 holding=False sim=255.98s player=(-0.77, 26.58, -2.60) sprint=False crouch=False crane=(-7.00, 0.13, 7.00) ai=Idle remaining=0.00
+PHASE7B Act5 CRANK charge=0.877 stamina=0.967 holding=True sim=258.00s player=(-0.77, 26.58, -2.60) sprint=False crouch=False crane=(-7.00, 0.13, 7.00) ai=Idle remaining=0.00
+PHASE7B Act5 CRANK charge=0.972 stamina=0.992 holding=False sim=260.00s player=(-0.77, 26.58, -2.60) sprint=False crouch=False crane=(-7.00, 0.13, 7.00) ai=Idle remaining=0.00
+PHASE7B Act5 CRANK charge=0.881 stamina=0.833 holding=False sim=262.01s player=(-0.77, 26.58, -2.60) sprint=False crouch=False crane=(-7.00, 0.13, 7.00) ai=Idle remaining=0.00
+PHASE7B Act5 CRANK charge=0.967 stamina=0.796 holding=True sim=264.01s player=(-0.77, 26.58, -2.60) sprint=False crouch=False crane=(-7.00, 0.13, 7.00) ai=Idle remaining=0.00
+PHASE7B Act5 CRANK charge=0.920 stamina=1.000 holding=False sim=266.01s player=(-0.77, 26.58, -2.60) sprint=False crouch=False crane=(-7.00, 0.13, 7.00) ai=Idle remaining=0.00
+PHASE7B Act5 CRANK charge=0.892 stamina=0.950 holding=True sim=268.01s player=(-0.77, 26.58, -2.60) sprint=False crouch=False crane=(-7.00, 0.13, 7.00) ai=Idle remaining=0.00
+PHASE7B Act5 CRANK charge=0.959 stamina=1.000 holding=False sim=270.01s player=(-0.77, 26.58, -2.60) sprint=False crouch=False crane=(-7.00, 0.13, 7.00) ai=Idle remaining=0.00
+PHASE7B Act5 CRANK charge=0.869 stamina=1.000 holding=True sim=272.01s player=(-0.77, 26.58, -2.60) sprint=False crouch=False crane=(-7.00, 0.13, 7.00) ai=Idle remaining=0.00
+PHASE7B Act5 CRANK charge=0.998 stamina=0.882 holding=False sim=274.03s player=(-0.77, 26.58, -2.60) sprint=False crouch=False crane=(-7.00, 0.13, 7.00) ai=Idle remaining=0.00
+PHASE7B Act5 CRANK charge=0.908 stamina=1.000 holding=False sim=276.03s player=(-0.77, 26.58, -2.60) sprint=False crouch=False crane=(-7.00, 0.13, 7.00) ai=Idle remaining=0.00
+PHASE7B Act5 CRANK charge=0.908 stamina=0.755 holding=True sim=278.03s player=(-0.77, 26.58, -2.60) sprint=False crouch=False crane=(-7.00, 0.13, 7.00) ai=Idle remaining=0.00
+PHASE7B Act5 CRANK charge=0.946 stamina=0.926 holding=False sim=280.05s player=(-0.77, 26.58, -2.60) sprint=False crouch=False crane=(-7.00, 0.13, 7.00) ai=Idle remaining=0.00
+PHASE7B Act5 CRANK charge=0.868 stamina=0.986 holding=True sim=282.05s player=(-0.77, 26.58, -2.60) sprint=False crouch=False crane=(-7.00, 0.13, 7.00) ai=Idle remaining=0.00
+PHASE7B Act5 CRANK charge=0.985 stamina=0.933 holding=False sim=284.05s player=(-0.77, 26.58, -2.60) sprint=False crouch=False crane=(-7.00, 0.13, 7.00) ai=Idle remaining=0.00
+PHASE7B Act5 CRANK charge=0.894 stamina=1.000 holding=False sim=286.06s player=(-0.77, 26.58, -2.60) sprint=False crouch=False crane=(-7.00, 0.13, 7.00) ai=Idle remaining=0.00
+PHASE7B Act5 CRANK charge=0.937 stamina=0.916 holding=True sim=288.06s player=(-0.77, 26.58, -2.60) sprint=False crouch=False crane=(-7.00, 0.13, 7.00) ai=Idle remaining=0.00
+PHASE7B Act5 CRANK charge=0.933 stamina=1.000 holding=False sim=290.06s player=(-0.77, 26.58, -2.60) sprint=False crouch=False crane=(-7.00, 0.13, 7.00) ai=Idle remaining=0.00
+PHASE7B Act5 CRANK charge=0.876 stamina=0.788 holding=True sim=292.08s player=(-0.77, 26.58, -2.60) sprint=False crouch=False crane=(-7.00, 0.13, 7.00) ai=Idle remaining=0.00
+PHASE7B Act5 CRANK charge=0.973 stamina=0.809 holding=False sim=294.08s player=(-0.77, 26.58, -2.60) sprint=False crouch=False crane=(-7.00, 0.13, 7.00) ai=Idle remaining=0.00
+PHASE7B Act5 CRANK charge=0.882 stamina=1.000 holding=False sim=296.10s player=(-0.77, 26.58, -2.60) sprint=False crouch=False crane=(-7.00, 0.13, 7.00) ai=Idle remaining=0.00
+PHASE7B Act5 CRANK charge=0.965 stamina=0.900 holding=True sim=298.10s player=(-0.77, 26.58, -2.60) sprint=False crouch=False crane=(-7.00, 0.13, 7.00) ai=Idle remaining=0.00
+PHASE7 BEAT A5-B02 t=301.2s
+NATIVE QA FINALE activeDrowned=14 protectionBeat=A5-B02
+PHASE7 OBJECTIVE Crane is drawing them away
+EARNED A5-B02 Act5 A5-B01 socket=True items=torch,FuelCan,marguerite-wreck,lighthouse-leash,HarborBoardLedger,CraneRoomKey,crane-final-entry
+PHASE7B Act5 CRANK charge=0.920 stamina=1.000 holding=False sim=300.10s player=(-0.77, 26.58, -2.60) sprint=False crouch=False crane=(-7.80, 0.21, 6.31) ai=Idle remaining=Infinity
+PHASE7B Act5 CRANK charge=0.892 stamina=0.950 holding=True sim=302.11s player=(-0.77, 26.58, -2.60) sprint=False crouch=False crane=(-13.89, 0.24, 1.05) ai=Idle remaining=Infinity
+PHASE7B Act5 CRANK charge=0.958 stamina=1.000 holding=False sim=304.13s player=(-0.77, 26.58, -2.60) sprint=False crouch=False crane=(-15.89, 0.34, -5.96) ai=Idle remaining=Infinity
+PHASE7B Act5 CRANK charge=0.867 stamina=1.000 holding=True sim=306.15s player=(-0.77, 26.58, -2.60) sprint=False crouch=False crane=(-10.84, 0.19, -11.44) ai=Idle remaining=4.14
+PHASE7 BEAT A5-B03 t=308.7s
+PHASE7 OBJECTIVE Hold until first light
+EARNED A5-B03 Act5 A5-B03 socket=True items=torch,FuelCan,marguerite-wreck,lighthouse-leash,HarborBoardLedger,CraneRoomKey,crane-final-entry
+PHASE7B Act5 CRANK charge=0.997 stamina=0.702 holding=False sim=308.15s player=(-0.77, 26.58, -2.60) sprint=False crouch=False crane=(-5.77, 0.16, -12.98) ai=Idle remaining=Infinity
+PHASE7B Act5 CRANK charge=0.907 stamina=1.000 holding=False sim=310.15s player=(-0.77, 26.58, -2.60) sprint=False crouch=False crane=(3.28, 0.64, -13.74) ai=Idle remaining=3.89
+PHASE7B Act5 CRANK charge=0.911 stamina=0.933 holding=True sim=312.16s player=(-0.77, 26.58, -2.60) sprint=False crouch=False crane=(5.45, 0.64, -13.73) ai=Idle remaining=1.71
+PHASE7B Act5 CRANK charge=0.944 stamina=1.000 holding=False sim=314.18s player=(-0.77, 26.58, -2.60) sprint=False crouch=False crane=(5.64, 0.61, -13.55) ai=Idle remaining=1.47
+PHASE7B Act5 CRANK charge=0.870 stamina=0.983 holding=True sim=316.18s player=(-0.77, 26.58, -2.60) sprint=False crouch=False crane=(5.64, 0.61, -13.55) ai=Idle remaining=1.47
+PHASE7B Act5 CRANK charge=0.984 stamina=0.943 holding=False sim=318.18s player=(-0.77, 26.58, -2.60) sprint=False crouch=False crane=(5.64, 0.61, -13.55) ai=Idle remaining=1.47
+PHASE7B Act5 CRANK charge=0.893 stamina=1.000 holding=False sim=320.20s player=(-0.77, 26.58, -2.60) sprint=False crouch=False crane=(5.64, 0.61, -13.55) ai=Idle remaining=1.47
+PHASE7B Act5 CRANK charge=0.937 stamina=0.735 holding=True sim=322.20s player=(-0.77, 26.58, -2.60) sprint=False crouch=False crane=(5.64, 0.61, -13.55) ai=Idle remaining=1.47
+PHASE7B Act5 CRANK charge=0.932 stamina=0.989 holding=False sim=324.21s player=(-0.77, 26.58, -2.60) sprint=False crouch=False crane=(5.64, 0.61, -13.55) ai=Idle remaining=1.47
+PHASE7B Act5 CRANK charge=0.877 stamina=0.967 holding=True sim=326.21s player=(-0.77, 26.58, -2.60) sprint=False crouch=False crane=(5.64, 0.61, -13.55) ai=Idle remaining=1.47
+PHASE7B Act5 CRANK charge=0.970 stamina=1.000 holding=False sim=328.23s player=(-0.77, 26.58, -2.60) sprint=False crouch=False crane=(5.64, 0.61, -13.55) ai=Idle remaining=1.47
+PHASE7B Act5 CRANK charge=0.879 stamina=1.000 holding=True sim=330.25s player=(-0.77, 26.58, -2.60) sprint=False crouch=False crane=(5.64, 0.61, -13.55) ai=Idle remaining=1.47
+PHASE7B Act5 CRANK charge=0.971 stamina=0.897 holding=True sim=332.25s player=(-0.77, 26.58, -2.60) sprint=False crouch=False crane=(5.64, 0.61, -13.55) ai=Idle remaining=1.47
+PHASE7B Act5 CRANK charge=0.917 stamina=1.000 holding=False sim=334.26s player=(-0.77, 26.58, -2.60) sprint=False crouch=False crane=(5.64, 0.61, -13.55) ai=Idle remaining=1.47
+PHASE7B Act5 CRANK charge=0.896 stamina=0.946 holding=True sim=336.28s player=(-0.77, 26.58, -2.60) sprint=False crouch=False crane=(5.64, 0.61, -13.55) ai=Idle remaining=1.47
+PHASE7B Act5 CRANK charge=0.956 stamina=0.886 holding=False sim=338.28s player=(-0.77, 26.58, -2.60) sprint=False crouch=False crane=(5.64, 0.61, -13.55) ai=Idle remaining=1.47
+PHASE7B Act5 CRANK charge=0.867 stamina=0.999 holding=True sim=340.28s player=(-0.77, 26.58, -2.60) sprint=False crouch=False crane=(5.64, 0.61, -13.55) ai=Idle remaining=1.47
+PHASE7B Act5 CRANK charge=0.995 stamina=0.889 holding=False sim=342.30s player=(-0.77, 26.58, -2.60) sprint=False crouch=False crane=(5.64, 0.61, -13.55) ai=Idle remaining=1.47
+PHASE7B Act5 CRANK charge=0.905 stamina=1.000 holding=False sim=344.30s player=(-0.77, 26.58, -2.60) sprint=False crouch=False crane=(5.64, 0.61, -13.55) ai=Idle remaining=1.47
+PHASE7B Act5 CRANK charge=0.915 stamina=0.930 holding=True sim=346.31s player=(-0.77, 26.58, -2.60) sprint=False crouch=False crane=(5.64, 0.61, -13.55) ai=Idle remaining=1.47
+PHASE7B Act5 CRANK charge=0.943 stamina=1.000 holding=False sim=348.31s player=(-0.77, 26.58, -2.60) sprint=False crouch=False crane=(5.64, 0.61, -13.55) ai=Idle remaining=1.47
+PHASE7B Act5 CRANK charge=0.871 stamina=0.981 holding=True sim=350.31s player=(-0.77, 26.58, -2.60) sprint=False crouch=False crane=(5.64, 0.61, -13.55) ai=Idle remaining=1.47
+PHASE7 BEAT A5-B04 t=353.7s
+PHASE7 OBJECTIVE Get to the dock
+PHASE7 OBJECTIVE Get to the dock
+MINIGAME CAMPAIGN power-rush reward_committed score=0 time=132.29
+MINIGAME CAMPAIGN power-rush cancelled score=0 time=132.29
+EARNED A5-B04 Act5 A5-B04 socket=True items=torch,FuelCan,marguerite-wreck,lighthouse-leash,HarborBoardLedger,CraneRoomKey,crane-final-entry
+PHASE7 INPUT PASS Escape restores first-person control
+PHASE7 INPUT PASS normal approach enters the authorized shoreline trigger
+PHASE7 BEAT A5-B05 t=394.5s
+PHASE7 OBJECTIVE Board the morning boat
+PHASE7 INPUT PASS the farewell plays through and the ferry becomes available
+EARNED A5-B05 Act5 A5-B04 socket=True items=torch,FuelCan,marguerite-wreck,lighthouse-leash,HarborBoardLedger,CraneRoomKey,crane-final-entry
+PHASE7 USED Boat at (-5.05, -0.56, -27.56)
+PHASE7 INPUT PASS the morning departure presents the actual final ledger
+PHASE7 BEAT A5-B06 t=410.4s
+PHASE7 OBJECTIVE The LightHouse
+EARNED A5-B06 Act5 A5-B06 socket=True items=torch,FuelCan,marguerite-wreck,lighthouse-leash,HarborBoardLedger,CraneRoomKey,crane-final-entry
+PHASE7 INPUT PASS ordinary input closes the final ledger
+PHASE7 INPUT PASS closing the final ledger commits the final beat
+PHASE7 INPUT PASS the credits offer a return to Main Menu
+LINK MainMenu socket=True
+NATIVE QA SCENE state=activated act=MainMenu realtime=413.941
+PHASE7 INPUT PASS normal credits button returns to the real Main Menu
+PHASE7 CONTINUOUS SUMMARY 413.7s, sim=411.92s, acts=MainMenu, deaths=0, retries=0, beats=A4-B01,A4-B02,A4-B03,A4-B04,A4-B05,A4-B06,A5-B01,A5-B02,A5-B03,A5-B04,A5-B05,A5-B06
+Run 6
+NATIVE QA START Metal=Metal 640x480 quality=Low cap=60
+PHASE7 INPUT PASS studio finishes
+PHASE7 INPUT PASS PLAY OFFLINE
+PHASE7 INPUT PASS offline menu
+PHASE7 INPUT PASS ACCOUNT
+PHASE7 INPUT PASS Switch account mode
+PHASE7 INPUT PASS REGISTER
+PHASE7 INPUT PASS registered and connected
+PHASE7 INPUT PASS ACCOUNT
+PHASE7 INPUT PASS SIGN OUT
+PHASE7 INPUT PASS logout
+PHASE7 INPUT PASS SIGN IN
+PHASE7 INPUT PASS sign in with socket
+PHASE7 INPUT PASS NEW GAME
+PHASE7 INPUT PASS PROCEED
+PHASE7 INPUT PASS Jacket Atlantic
+PHASE7 INPUT PASS Sweater Ochre
+PHASE7 INPUT PASS Trousers Slate
+PHASE7 INPUT PASS Boots Oxblood
+PHASE7 INPUT PASS Turn right
+PHASE7 INPUT PASS Zoom
+PHASE7 INPUT PASS Zoom
+PHASE7 INPUT PASS Primary action
+PHASE7 INPUT PASS Choose Story
+PHASE7 INPUT PASS Primary action
+PHASE7 INPUT PASS Skip intro
+LINK Act1 socket=True
+NATIVE QA SCENE state=activated act=Act1 realtime=28.650
+PHASE7 BEAT A1-B01 t=28.4s
+STATE Intro > Dusk
+PHASE7 INPUT PASS normal New Game begins Act 1
+PHASE7 INPUT PASS ferry begins
+EARNED A1-B01 Act1 start socket=True items=
+PHASE7 BEAT A1-B02 t=48.2s
+PHASE7 OBJECTIVE Reach the tower
+PHASE7 INPUT PASS dawn arrival hands off normal movement
+EARNED A1-B02 Act1 A1-B02 socket=True items=torch
+PHASE7 BEAT A1-B03 t=54.8s
+PHASE7 OBJECTIVE Inspect the meal
+EARNED A1-B03 Act1 A1-B03 socket=True items=torch
+PHASE7 USED Tower Door at (0.07, 0.28, -8.65)
+PHASE7 INPUT PASS entrance commits the authored beat
+PHASE7 USED Keeper House Front Door at (-6.84, 0.23, -9.60)
+PHASE7 INPUT PASS cottage entrance opens
+PHASE7 BEAT A1-B04 t=58.7s
+PHASE7 OBJECTIVE Operate the radio
+EARNED A1-B04 Act1 A1-B03 socket=True items=torch
+PHASE7 USED Hot Meal at (-8.11, 0.23, -7.78)
+PHASE7 INPUT PASS hot meal inspected
+PHASE7 BEAT A1-B05 t=59.9s
+PHASE7 OBJECTIVE Light the lamp
+EARNED A1-B05 Act1 A1-B05 socket=True items=torch
+PHASE7 USED Radio at (-8.11, 0.23, -7.78)
+PHASE7 INPUT PASS Marta opens the lamp objective
+PHASE7 USED Keeper Room Tower Gate at (-6.42, 0.23, -4.43)
+PHASE7 INPUT PASS keeper tower gate opens
+PHASE7 INPUT PASS world Interact opens Fuse
+PHASE7 INPUT PASS instructions displayed
+MINIGAME CAMPAIGN circuit-runner started score=0 time=0.00
+MINIGAME CAMPAIGN circuit-runner cancelled score=0 time=0.40
+PHASE7 INPUT PASS cancel Fuse restores input
+PHASE7 INPUT PASS world Interact opens Fuse
+MINIGAME CAMPAIGN circuit-runner started score=0 time=0.00
+PHASE7 OBJECTIVE Find fuel in the boat shed
+MINIGAME CAMPAIGN circuit-runner completed score=3 time=3.82
+MINIGAME CAMPAIGN circuit-runner reward_committed score=3 time=3.82
+MINIGAME PASS Fuse real reward: Circuit repaired
+PHASE7 USED Lamp at (-0.01, 26.58, -2.29)
+PHASE7 USED Boat Shed Door Left at (4.39, 0.23, -11.69)
+PHASE7 INPUT PASS boat shed entrance opens
+PHASE7 OBJECTIVE Light the lamp
+PHASE7 USED Fuel Can at (6.91, 0.69, -15.26)
+PHASE7 INPUT PASS world Interact opens Fuel
+PHASE7 INPUT PASS instructions displayed
+MINIGAME CAMPAIGN fuel-flow started score=0 time=0.00
+MINIGAME CAMPAIGN fuel-flow cancelled score=0 time=0.40
+PHASE7 INPUT PASS cancel Fuel restores input
+PHASE7 INPUT PASS world Interact opens Fuel
+MINIGAME CAMPAIGN fuel-flow started score=0 time=0.00
+MINIGAME CAMPAIGN fuel-flow completed score=6 time=5.62
+MINIGAME CAMPAIGN fuel-flow reward_committed score=6 time=5.62
+MINIGAME PASS Fuel real reward: 60.0 L transferred to the beacon tank. Close this panel and choose “Light lamp”.
+PHASE7 OBJECTIVE Light the lamp
+PHASE7 USED Lamp at (0.02, 26.58, -2.26)
+VERIFIED handoff 65.00002 L, prompt=Light lamp, no can, no popup, input restored
+PHASE7 BEAT A1-B06 t=161.9s
+STATE Dusk > Night
+PHASE7 OBJECTIVE Act 1 complete — keep the lamp fed
+EARNED A1-B06 Act2 start socket=True items=torch
+PHASE7 USED Lamp at (0.02, 26.58, -2.26)
+PHASE7 INPUT PASS first light commits
+LINK Act2 socket=True
+NATIVE QA SCENE state=activated act=Act2 realtime=164.651
+STATE Intro > Night
+PHASE7 OBJECTIVE Keep the lamp fed
+PHASE7 INPUT PASS transition to Act 2
+VERIFIED Act 2 entry has one A1-B06, lit, tank=65.00002
+PHASE7 BEAT A2-B01 t=234.4s
+PHASE7 OBJECTIVE Find more fuel in the storeroom
+PHASE7 INPUT PASS low fuel
+PHASE7 INPUT PASS night fuel naturally reaches the reserve threshold
+EARNED A2-B01 Act2 A2-B01 socket=True items=torch
+PHASE7 USED Tower Door at (0.21, 0.23, -4.58)
+PHASE7 INPUT PASS the camera observes a Drowned before approaching Crane
+PHASE7 USED Locked Cellar Door at (-6.56, 0.23, -6.02)
+PHASE7 INPUT PASS cellar door opens
+PHASE7 BEAT A2-B02 t=270.3s
+PHASE7 OBJECTIVE Inspect the wet footprints
+EARNED A2-B02 Act2 A2-B02 socket=True items=torch
+PHASE7 INPUT PASS player enters the shanty trigger
+PHASE7 BEAT A2-B03 t=271.6s
+PHASE7 OBJECTIVE Keep quiet. Find somewhere to hide.
+EARNED A2-B03 Act2 A2-B02 socket=True items=torch
+PHASE7 USED Wet footprints (Act 2) at (-8.14, -4.27, 3.58)
+PHASE7 INPUT PASS final footprint activates Crane
+PHASE7 INPUT PASS world Interact opens Padlock
+InvalidOperationException: instructions displayed
+PHASE7 CONTINUOUS SUMMARY 277.2s, sim=275.34s, acts=Act2, deaths=0, retries=0, beats=A1-B01,A1-B02,A1-B03,A1-B04,A1-B05,A1-B06,A2-B01,A2-B02,A2-B03
+Run 7
+NATIVE QA START Metal=Metal 640x480 quality=Low cap=60
+PHASE7 INPUT PASS studio finishes
+PHASE7 INPUT PASS SIGN IN
+PHASE7 INPUT PASS sign in with socket
+PHASE7 INPUT PASS CONTINUE
+PHASE7 OBJECTIVE Inspect the wet footprints
+LINK Act2 socket=True
+NATIVE QA SCENE state=activated act=Act2 realtime=5.794
+STATE Intro > Night
+PHASE7 INPUT PASS continue
+RESUME Act2 A2-B02
+PHASE7 INPUT PASS night fuel naturally reaches the reserve threshold
+PHASE7 OBJECTIVE Inspect the wet footprints
+PHASE7 INPUT PASS the camera observes a Drowned before approaching Crane
+PHASE7 INPUT PASS cellar door opens
+PHASE7 INPUT PASS player enters the shanty trigger
+PHASE7 BEAT A2-B03 t=38.8s
+PHASE7 OBJECTIVE Keep quiet. Find somewhere to hide.
+EARNED A2-B03 Act2 A2-B02 socket=True items=torch
+PHASE7 USED Wet footprints (Act 2) at (-8.14, -4.27, 3.63)
+PHASE7 INPUT PASS final footprint activates Crane
+PHASE7 INPUT PASS world Interact opens Padlock
+PHASE7 INPUT PASS instructions displayed
+PHASE7 INPUT PASS cancel Padlock restores input
+PHASE7 INPUT PASS world Interact opens Padlock
+MINIGAME PASS incorrect code cannot unlock
+MINIGAME CAMPAIGN mechanical-labyrinth started score=0 time=0.00
+MINIGAME CAMPAIGN mechanical-labyrinth completed score=3 time=5.20
+MINIGAME CAMPAIGN mechanical-labyrinth reward_committed score=3 time=5.20
+MINIGAME PASS Padlock real reward: Reserve unlocked. Supplies are available to collect
+PHASE7 USED Read storage tag at (-8.14, -4.27, 3.63)
+PHASE7 USED Reserve Fuel Can at (-8.14, -4.27, 3.63)
+PHASE7 BEAT A2-B04 t=62.3s
+PHASE7 OBJECTIVE Stay quiet; watch the shallows through the windows
+EARNED A2-B04 Act2 A2-B02 socket=True items=torch,FuelCan
+PHASE7 BEAT A2-B05 t=62.3s
+PHASE7 OBJECTIVE Keep the light alive
+EARNED A2-B05 Act2 A2-B02 socket=True items=torch,FuelCan
+PHASE7 INPUT PASS player noise starts the stalker encounter
+PHASE7 USED generator-locker at (0.50, 0.23, -1.50)
+PHASE7 INPUT PASS player enters a normal hiding spot
+PHASE7 BEAT A2-B06 t=71.6s
+PHASE7 OBJECTIVE Do not open the front door
+PHASE7 INPUT PASS unobserved figures advance into the knock
+EARNED A2-B06 Act2 A2-B02 socket=True items=torch,FuelCan
+PHASE7 OBJECTIVE Hide and stay quiet
+PHASE7 BEAT A2-B07 t=99.0s
+PHASE7 OBJECTIVE You escaped notice. Keep the lamp fed.
+PHASE7 INPUT PASS post-knock hide advances the campaign
+EARNED A2-B07 Act3 start socket=True items=torch,FuelCan
+LINK Act3 socket=True
+NATIVE QA SCENE state=activated act=Act3 realtime=99.916
+STATE Intro > Storm
+PHASE7 BEAT A3-B01 t=99.7s
+PHASE7 OBJECTIVE The storm is coming
+PHASE7 INPUT PASS transition to Act 3
+EARNED A3-B01 Act3 start socket=True items=torch,FuelCan
+PHASE7 INPUT PASS Act 3 hands off normal input
+PHASE7 BEAT A3-B02 t=105.6s
+PHASE7 OBJECTIVE Keep the lamp alive with the crank
+PHASE7 INPUT PASS the authored storm stops the generator
+EARNED A3-B02 Act3 A3-B02 socket=True items=torch,FuelCan
+PHASE7 INPUT PASS world Interact opens Dynamo
+PHASE7 INPUT PASS Power Rush instructions appear
+MINIGAME CAMPAIGN power-rush started score=0 time=0.00
+PHASE7 BEAT A3-B03 t=107.0s
+PHASE7 OBJECTIVE Crank, hide, and watch the windows
+EARNED A3-B03 Act3 A3-B02 socket=True items=torch,FuelCan
+MINIGAME CAMPAIGN power-rush reward_committed score=0 time=2.25
+MINIGAME CAMPAIGN power-rush cancelled score=0 time=2.25
+PHASE7 INPUT PASS Escape restores first-person control
+PHASE7 USED Crank Station at (-0.85, 26.58, -2.67)
+PHASE7 INPUT PASS dynamo input advances the storm
+PHASE7 BEAT A3-B06 t=117.5s
+EARNED A3-B06 Act3 A3-B02 socket=True items=torch,FuelCan
+PHASE7 BEAT A3-B04 t=123.1s
+PHASE7 OBJECTIVE Restore the light
+PHASE7 INPUT PASS an advancing Drowned commits the real darkness cue
+EARNED A3-B04 Act3 A3-B04 socket=True items=torch,FuelCan
+PHASE7 INPUT PASS Power Rush instructions appear
+MINIGAME CAMPAIGN power-rush started score=0 time=0.00
+PHASE7B Act3 CRANK healthy=17.42 charge=0.334 stamina=1.000 holding=True sim=122.53s player=(-0.85, 26.58, -2.67) sprint=False crouch=False crane=(2.59, 2.94, 2.62) ai=Search remaining=0.04
+PHASE7B Act3 CRANK healthy=17.95 charge=0.393 stamina=0.896 holding=True sim=124.55s player=(-0.85, 26.58, -2.67) sprint=False crouch=False crane=(2.59, 2.94, 2.62) ai=Search remaining=0.04
+PHASE7B Act3 CRANK healthy=19.95 charge=0.655 stamina=0.776 holding=True sim=126.55s player=(-0.85, 26.58, -2.67) sprint=False crouch=False crane=(2.59, 2.94, 2.62) ai=Search remaining=0.04
+PHASE7B Act3 CRANK healthy=21.97 charge=0.927 stamina=0.655 holding=True sim=128.57s player=(-0.85, 26.58, -2.67) sprint=False crouch=False crane=(2.59, 2.94, 2.62) ai=Search remaining=0.04
+PHASE7B Act3 CRANK healthy=23.97 charge=0.997 stamina=0.821 holding=True sim=130.57s player=(-0.85, 26.58, -2.67) sprint=False crouch=False crane=(2.85, 3.01, 2.43) ai=Patrol remaining=Infinity
+PHASE7 BEAT A3-B07 t=132.1s
+EARNED A3-B07 Act3 A3-B04 socket=True items=torch,FuelCan
+PHASE7B Act3 CRANK healthy=25.97 charge=0.996 stamina=0.995 holding=True sim=132.57s player=(-0.85, 26.58, -2.67) sprint=False crouch=False crane=(2.72, 3.83, -2.55) ai=Patrol remaining=Infinity
+PHASE7B Act3 CRANK healthy=27.97 charge=0.991 stamina=1.000 holding=True sim=134.57s player=(-0.85, 26.58, -2.67) sprint=False crouch=False crane=(-2.19, 5.11, -2.99) ai=Patrol remaining=0.98
+PHASE7B Act3 CRANK healthy=29.97 charge=0.995 stamina=0.993 holding=True sim=136.57s player=(-0.85, 26.58, -2.67) sprint=False crouch=False crane=(-2.81, 6.50, 2.45) ai=Patrol remaining=Infinity
+PHASE7B Act3 CRANK healthy=31.97 charge=0.996 stamina=0.997 holding=True sim=138.57s player=(-0.85, 26.58, -2.67) sprint=False crouch=False crane=(-2.10, 6.56, 1.61) ai=Search remaining=2.18
+PHASE7B Act3 CRANK healthy=33.97 charge=0.993 stamina=1.000 holding=True sim=140.57s player=(-0.85, 26.58, -2.67) sprint=False crouch=False crane=(-2.38, 6.56, 1.19) ai=Search remaining=0.04
+PHASE7B Act3 CRANK healthy=35.98 charge=0.991 stamina=0.999 holding=True sim=142.58s player=(-0.85, 26.58, -2.67) sprint=False crouch=False crane=(-2.40, 6.56, 1.15) ai=Search remaining=0.00
+PHASE7B Act3 CRANK healthy=38.00 charge=0.993 stamina=0.996 holding=True sim=144.60s player=(-0.85, 26.58, -2.67) sprint=False crouch=False crane=(-2.40, 6.56, 1.15) ai=Search remaining=0.00
+PHASE7B Act3 CRANK healthy=40.02 charge=0.997 stamina=0.990 holding=False sim=146.62s player=(-0.85, 26.58, -2.67) sprint=False crouch=False crane=(-0.70, 6.56, -1.17) ai=Patrol remaining=4.58
+PHASE7B Act3 CRANK healthy=42.03 charge=0.994 stamina=1.000 holding=True sim=148.63s player=(-0.85, 26.58, -2.67) sprint=False crouch=False crane=(0.81, 6.56, 2.50) ai=Patrol remaining=2.85
+PHASE7B Act3 CRANK healthy=44.05 charge=0.990 stamina=1.000 holding=True sim=150.65s player=(-0.85, 26.58, -2.67) sprint=False crouch=False crane=(-0.66, 6.72, 4.05) ai=Patrol remaining=Infinity
+PHASE7B Act3 CRANK healthy=46.07 charge=0.996 stamina=0.991 holding=True sim=152.67s player=(-0.85, 26.58, -2.67) sprint=False crouch=False crane=(3.56, 8.56, 1.09) ai=Patrol remaining=Infinity
+PHASE7B Act3 CRANK healthy=48.08 charge=0.994 stamina=1.000 holding=True sim=154.68s player=(-0.85, 26.58, -2.67) sprint=False crouch=False crane=(1.30, 10.48, -3.45) ai=Patrol remaining=Infinity
+PHASE7B Act3 CRANK healthy=50.08 charge=0.990 stamina=1.000 holding=True sim=156.68s player=(-0.85, 26.58, -2.67) sprint=False crouch=False crane=(-3.34, 12.36, -1.56) ai=Patrol remaining=Infinity
+PHASE7B Act3 CRANK healthy=52.10 charge=0.995 stamina=0.993 holding=True sim=158.70s player=(-0.85, 26.58, -2.67) sprint=False crouch=False crane=(-2.05, 14.16, 3.05) ai=Patrol remaining=Infinity
+PHASE7B Act3 CRANK healthy=54.10 charge=0.995 stamina=1.000 holding=True sim=160.70s player=(-0.85, 26.58, -2.67) sprint=False crouch=False crane=(2.88, 16.07, 2.26) ai=Patrol remaining=Infinity
+PHASE7B Act3 CRANK healthy=56.12 charge=0.991 stamina=1.000 holding=True sim=162.72s player=(-0.85, 26.58, -2.67) sprint=False crouch=False crane=(2.45, 17.98, -2.75) ai=Patrol remaining=Infinity
+PHASE7B Act3 CRANK healthy=58.12 charge=0.990 stamina=0.999 holding=True sim=164.72s player=(-0.85, 26.58, -2.67) sprint=False crouch=False crane=(-2.56, 19.88, -2.65) ai=Patrol remaining=Infinity
+PHASE7B Act3 CRANK healthy=60.13 charge=0.991 stamina=0.998 holding=True sim=166.73s player=(-0.85, 26.58, -2.67) sprint=False crouch=False crane=(-2.85, 21.78, 2.38) ai=Patrol remaining=Infinity
+PHASE7B Act3 CRANK healthy=62.13 charge=0.995 stamina=0.993 holding=True sim=168.73s player=(-0.85, 26.58, -2.67) sprint=False crouch=False crane=(1.73, 23.52, 3.26) ai=Patrol remaining=Infinity
+PHASE7B Act3 CRANK healthy=64.13 charge=0.995 stamina=1.000 holding=True sim=170.73s player=(-0.85, 26.58, -2.67) sprint=False crouch=False crane=(3.84, 25.15, -0.76) ai=Patrol remaining=Infinity
+MINIGAME CAMPAIGN power-rush reward_committed score=0 time=48.58
+MINIGAME CAMPAIGN power-rush cancelled score=0 time=48.58
+PHASE7 INPUT PASS Escape restores first-person control
+PHASE7 USED lantern-cabinet at (1.80, 25.70, -1.80)
+PHASE7 INPUT PASS Daniel hides on the lantern level
+PHASE7 BEAT A3-B09 t=199.3s
+PHASE7 OBJECTIVE Act 3 complete — Crane's logbook is available
+EARNED A3-B09 Act4 start socket=True items=torch,FuelCan
+LINK Act4 socket=True
+NATIVE QA SCENE state=activated act=Act4 realtime=206.373
+STATE Intro > Storm
+PHASE7 OBJECTIVE Read the Marguerite page
+PHASE7 INPUT PASS the healthy-beacon objective advances to Act 4
+PHASE7 INPUT PASS Act 4 hands off normal input
+PHASE7 BEAT A4-B01 t=262.6s
+PHASE7 OBJECTIVE Find out what happened
+PHASE7 USED Marguerite page — keeper's room at (-12.46, 0.23, -5.30)
+PHASE7 INPUT PASS real document opens marguerite-wreck
+EARNED A4-B01 Act4 start socket=True items=torch,FuelCan
+PHASE7 INPUT PASS closing the reader returns normal input
+PHASE7 BEAT A4-B02 t=265.0s
+PHASE7 OBJECTIVE Follow the signal
+PHASE7 USED Leash page — storeroom at (-10.37, 0.23, -5.69)
+PHASE7 INPUT PASS real document opens lighthouse-leash
+EARNED A4-B02 Act4 start socket=True items=torch,FuelCan
+PHASE7 INPUT PASS closing the reader returns normal input
+PHASE7 INPUT PASS world Interact opens Radio
+PHASE7 INPUT PASS instructions displayed
+MINIGAME CAMPAIGN signal-escape started score=0 time=0.00
+MINIGAME CAMPAIGN signal-escape cancelled score=0 time=0.40
+PHASE7 INPUT PASS cancel Radio restores input
+PHASE7 INPUT PASS world Interact opens Radio
+MINIGAME CAMPAIGN signal-escape started score=0 time=0.00
+PHASE7 OBJECTIVE Follow the signal into the cellar
+MINIGAME CAMPAIGN signal-escape completed score=6 time=18.88
+MINIGAME CAMPAIGN signal-escape reward_committed score=6 time=18.88
+MINIGAME PASS Radio real reward: Transmission recovered. Follow the signal into the cellar.
+PHASE7 USED Radio at (-7.91, 0.23, -6.70)
+PHASE7 USED Locked Cellar Door at (-6.60, 0.23, -5.87)
+PHASE7 INPUT PASS ordinary Interact opens Act 4 cellar door
+PHASE7 OBJECTIVE Find the source of Marta's voice
+PHASE7 USED hidden shelf at (-8.00, -4.27, 3.99)
+PHASE7 INPUT PASS physical shelf reveals the playing recorder
+PHASE7 INPUT PASS world Interact opens Tape
+PHASE7 INPUT PASS instructions displayed
+MINIGAME CAMPAIGN lost-memories started score=0 time=0.00
+MINIGAME CAMPAIGN lost-memories cancelled score=0 time=0.40
+PHASE7 INPUT PASS cancel Tape restores input
+PHASE7 INPUT PASS world Interact opens Tape
+MINIGAME CAMPAIGN lost-memories started score=0 time=0.00
+MINIGAME PASS playback reaches Stop authorization
+PHASE7 BEAT A4-B03 t=311.6s
+PHASE7 OBJECTIVE Read the harbor ledger
+MINIGAME CAMPAIGN lost-memories completed score=4 time=10.40
+MINIGAME CAMPAIGN lost-memories reward_committed score=4 time=10.40
+EARNED A4-B03 Act4 A4-B03 socket=True items=torch,FuelCan,marguerite-wreck,lighthouse-leash
+MINIGAME PASS Tape real reward: Recording recovered
+PHASE7 USED STOP control at (-8.87, -4.27, 8.16)
+PHASE7 INPUT PASS STOP discovers the recorded Marta
+PHASE7 BEAT A4-B04 t=312.3s
+PHASE7 OBJECTIVE Find the key to Crane's room
+PHASE7 USED Harbor board ledger at (-8.87, -4.27, 8.16)
+EARNED A4-B04 Act4 A4-B03 socket=True items=torch,FuelCan,marguerite-wreck,lighthouse-leash
+PHASE7 INPUT PASS closing the reader returns normal input
+PHASE7 INPUT PASS reading the ledger reveals Daniel's entry
+PHASE7 USED Boat Shed Door Left at (4.23, 0.23, -11.54)
+PHASE7 INPUT PASS the paired shed leaves open from the clear exterior stance
+PHASE7 OBJECTIVE Open Crane's room
+PHASE7 USED Crane Room Key at (6.20, 0.68, -13.87)
+PHASE7 INPUT PASS world Interact opens the physical key
+PHASE7 OBJECTIVE Inspect the family photograph
+PHASE7 INPUT PASS physical key turn restores input
+PHASE7 USED Crane's Room Door at (-3.92, 6.18, 1.03)
+PHASE7 INPUT PASS physical key turns and unlocks Crane's room
+PHASE7B CAUGHT sim=361.34s player=(-1.66, 6.63, 1.82) sprint=False crouch=False crane=(-1.24, 6.56, 2.48) ai=Retreat remaining=0.00
+PHASE7 USED Family Photo at (-1.66, 6.63, 1.82)
+PHASE7 INPUT PASS Act 4 exposes the actual Retry action
+PHASE7 OBJECTIVE Read the harbor ledger
+LINK Act4 socket=True
+NATIVE QA SCENE state=activated act=Act4 realtime=390.642
+STATE Intro > Storm
+PHASE7 INPUT PASS Act 4 normal Retry restores the active checkpoint
+PHASE7 INPUT PASS Act 4 hands off normal input
+PHASE7 INPUT PASS reading the ledger reveals Daniel's entry
+PHASE7 USED Boat Shed Door Left at (4.23, 0.23, -11.54)
+PHASE7 INPUT PASS the paired shed leaves open from the clear exterior stance
+InvalidOperationException: no usable approach for Crane Room Key from (4.23, 0.23, -11.54)
+PHASE7 CONTINUOUS SUMMARY 407.5s, sim=404.12s, acts=Act4, deaths=1, retries=1, beats=A2-B03,A2-B04,A2-B05,A2-B06,A2-B07,A3-B01,A3-B02,A3-B03,A3-B06,A3-B04,A3-B07,A3-B09,A4-B01,A4-B02,A4-B03,A4-B04
+Storm samples 99 Director storm sequence 217, intensity 0.3016 Director storm sequence 443, intensity 0.9563
+Run 8
+NATIVE QA START Metal=Metal 640x480 quality=Low cap=60
+PHASE7 INPUT PASS studio finishes
+PHASE7 INPUT PASS SIGN IN
+PHASE7 INPUT PASS sign in with socket
+PHASE7 INPUT PASS CONTINUE
+PHASE7 OBJECTIVE Read the harbor ledger
+LINK Act4 socket=True
+NATIVE QA SCENE state=activated act=Act4 realtime=6.219
+STATE Intro > Storm
+PHASE7 INPUT PASS continue
+RESUME Act4 A4-B03
+PHASE7 INPUT PASS Act 4 hands off normal input
+PHASE7 BEAT A4-B04 t=6.6s
+PHASE7 OBJECTIVE Find the key to Crane's room
+PHASE7 USED Harbor board ledger at (-8.00, -4.31, 9.35)
+EARNED A4-B04 Act4 A4-B03 socket=True items=torch,FuelCan,marguerite-wreck,lighthouse-leash
+PHASE7 INPUT PASS closing the reader returns normal input
+PHASE7 INPUT PASS reading the ledger reveals Daniel's entry
+PHASE7 USED Boat Shed Door Left at (4.23, 0.23, -11.54)
+PHASE7 INPUT PASS the paired shed leaves open from the clear exterior stance
+PHASE7 OBJECTIVE Open Crane's room
+PHASE7 USED Crane Room Key at (6.19, 0.68, -13.87)
+PHASE7 INPUT PASS world Interact opens the physical key
+PHASE7 OBJECTIVE Inspect the family photograph
+PHASE7 INPUT PASS physical key turn restores input
+PHASE7 USED Crane's Room Door at (-3.92, 6.18, 1.03)
+PHASE7 INPUT PASS physical key turns and unlocks Crane's room
+PHASE7 USED Family Photo at (-1.66, 6.63, 1.82)
+PHASE7 BEAT A4-B05 t=66.1s
+PHASE7 OBJECTIVE Read Crane's final entry
+PHASE7 INPUT PASS family photograph restores input after the reveal
+EARNED A4-B05 Act4 A4-B05 socket=True items=torch,FuelCan,marguerite-wreck,lighthouse-leash,HarborBoardLedger,CraneRoomKey
+PHASE7 BEAT A4-B06 t=66.4s
+STATE Storm > Finale
+PHASE7 OBJECTIVE Hold the light until dawn
+PHASE7 USED Crane's final entry at (-1.66, 6.63, 1.82)
+PHASE7 INPUT PASS real document opens crane-final-entry
+EARNED A4-B06 Act5 start socket=True items=torch,FuelCan,marguerite-wreck,lighthouse-leash,HarborBoardLedger,CraneRoomKey,crane-final-entry
+PHASE7 INPUT PASS closing the reader returns normal input
+LINK Act5 socket=True
+NATIVE QA SCENE state=activated act=Act5 realtime=83.216
+STATE Intro > Finale
+PHASE7 OBJECTIVE Reach the courtyard and hold the light
+PHASE7 INPUT PASS diary advances to Act 5
+PHASE7 INPUT PASS Act 5 finishes loading
+PHASE7 BEAT A5-B01 t=109.6s
+HOLD Hold 0 sim=107.42
+PHASE7 OBJECTIVE Hold the light
+EARNED A5-B01 Act5 A5-B01 socket=True items=torch,FuelCan,marguerite-wreck,lighthouse-leash,HarborBoardLedger,CraneRoomKey,crane-final-entry
+PHASE7 INPUT PASS walking into the courtyard owns the flood beat
+NATIVE QA FLOOD checkpoint=True activeDrowned=14
+PHASE7 INPUT PASS Power Rush instructions appear
+MINIGAME CAMPAIGN power-rush started score=0 time=0.00
+PHASE7B Act5 CRANK healthy=0.00 charge=0.000 stamina=1.000 holding=True sim=137.88s player=(-0.77, 26.58, -2.60) sprint=False crouch=False crane=(-7.00, 0.13, 7.00) ai=Idle remaining=0.00
+PHASE7B Act5 CRANK healthy=0.00 charge=0.046 stamina=0.896 holding=True sim=139.90s player=(-0.77, 26.58, -2.60) sprint=False crouch=False crane=(-7.00, 0.13, 7.00) ai=Idle remaining=0.00
+PHASE7B Act5 CRANK healthy=0.00 charge=0.267 stamina=0.776 holding=True sim=141.90s player=(-0.77, 26.58, -2.60) sprint=False crouch=False crane=(-7.00, 0.13, 7.00) ai=Idle remaining=0.00
+PHASE7B Act5 CRANK healthy=1.28 charge=0.499 stamina=0.655 holding=True sim=143.92s player=(-0.77, 26.58, -2.60) sprint=False crouch=False crane=(-7.00, 0.13, 7.00) ai=Idle remaining=0.00
+PHASE7B Act5 CRANK healthy=3.30 charge=0.731 stamina=0.534 holding=True sim=145.93s player=(-0.77, 26.58, -2.60) sprint=False crouch=False crane=(-7.00, 0.13, 7.00) ai=Idle remaining=0.00
+PHASE7B Act5 CRANK healthy=5.30 charge=0.961 stamina=0.414 holding=True sim=147.93s player=(-0.77, 26.58, -2.60) sprint=False crouch=False crane=(-7.00, 0.13, 7.00) ai=Idle remaining=0.00
+PHASE7B Act5 CRANK healthy=7.32 charge=0.921 stamina=0.725 holding=False sim=149.95s player=(-0.77, 26.58, -2.60) sprint=False crouch=False crane=(-7.00, 0.13, 7.00) ai=Idle remaining=0.00
+HOLD Hold 0.1002224 sim=150.1499
+PHASE7B Act5 CRANK healthy=9.32 charge=0.890 stamina=0.724 holding=True sim=151.95s player=(-0.77, 26.58, -2.60) sprint=False crouch=False crane=(-7.00, 0.13, 7.00) ai=Idle remaining=0.00
+PHASE7B Act5 CRANK healthy=11.32 charge=0.961 stamina=0.818 holding=False sim=153.95s player=(-0.77, 26.58, -2.60) sprint=False crouch=False crane=(-7.00, 0.13, 7.00) ai=Idle remaining=0.00
+PHASE7B Act5 CRANK healthy=13.33 charge=0.870 stamina=1.000 holding=True sim=155.97s player=(-0.77, 26.58, -2.60) sprint=False crouch=False crane=(-7.00, 0.13, 7.00) ai=Idle remaining=0.00
+HOLD Hold 0.2002225 sim=157.6499
+PHASE7B Act5 CRANK healthy=15.33 charge=0.995 stamina=0.884 holding=True sim=157.97s player=(-0.77, 26.58, -2.60) sprint=False crouch=False crane=(-7.00, 0.13, 7.00) ai=Idle remaining=0.00
+PHASE7B Act5 CRANK healthy=17.35 charge=0.909 stamina=1.000 holding=False sim=159.98s player=(-0.77, 26.58, -2.60) sprint=False crouch=False crane=(-7.00, 0.13, 7.00) ai=Idle remaining=0.00
+PHASE7B Act5 CRANK healthy=19.35 charge=0.907 stamina=0.936 holding=True sim=161.98s player=(-0.77, 26.58, -2.60) sprint=False crouch=False crane=(-7.00, 0.13, 7.00) ai=Idle remaining=0.00
+PHASE7B Act5 CRANK healthy=21.35 charge=0.948 stamina=1.000 holding=False sim=163.98s player=(-0.77, 26.58, -2.60) sprint=False crouch=False crane=(-7.00, 0.13, 7.00) ai=Idle remaining=0.00
+HOLD Hold 0.300223 sim=165.1499
+PHASE7B Act5 CRANK healthy=23.37 charge=0.868 stamina=0.957 holding=True sim=166.00s player=(-0.77, 26.58, -2.60) sprint=False crouch=False crane=(-7.00, 0.13, 7.00) ai=Idle remaining=0.00
+PHASE7B Act5 CRANK healthy=25.37 charge=0.985 stamina=0.900 holding=False sim=168.00s player=(-0.77, 26.58, -2.60) sprint=False crouch=False crane=(-7.00, 0.13, 7.00) ai=Idle remaining=0.00
+PHASE7B Act5 CRANK healthy=27.37 charge=0.895 stamina=1.000 holding=False sim=170.00s player=(-0.77, 26.58, -2.60) sprint=False crouch=False crane=(-7.00, 0.13, 7.00) ai=Idle remaining=0.00
+PHASE7B Act5 CRANK healthy=29.38 charge=0.935 stamina=0.917 holding=True sim=172.02s player=(-0.77, 26.58, -2.60) sprint=False crouch=False crane=(-7.00, 0.13, 7.00) ai=Idle remaining=0.00
+HOLD Hold 0.4002226 sim=172.6499
+PHASE7B Act5 CRANK healthy=31.38 charge=0.934 stamina=1.000 holding=False sim=174.02s player=(-0.77, 26.58, -2.60) sprint=False crouch=False crane=(-7.00, 0.13, 7.00) ai=Idle remaining=0.00
+PHASE7B Act5 CRANK healthy=33.38 charge=0.875 stamina=0.970 holding=True sim=176.02s player=(-0.77, 26.58, -2.60) sprint=False crouch=False crane=(-7.00, 0.13, 7.00) ai=Idle remaining=0.00
+PHASE7B Act5 CRANK healthy=35.40 charge=0.973 stamina=0.982 holding=False sim=178.03s player=(-0.77, 26.58, -2.60) sprint=False crouch=False crane=(-7.00, 0.13, 7.00) ai=Idle remaining=0.00
+PHASE7B Act5 CRANK healthy=37.40 charge=0.883 stamina=0.820 holding=False sim=180.03s player=(-0.77, 26.58, -2.60) sprint=False crouch=False crane=(-7.00, 0.13, 7.00) ai=Idle remaining=0.00
+HOLD Hold 0.5000002 sim=180.1332
+PHASE7B Act5 CRANK healthy=39.40 charge=0.961 stamina=0.792 holding=True sim=182.03s player=(-0.77, 26.58, -2.60) sprint=False crouch=False crane=(-7.00, 0.13, 7.00) ai=Idle remaining=0.00
+PHASE7B Act5 CRANK healthy=41.42 charge=0.921 stamina=1.000 holding=False sim=184.05s player=(-0.77, 26.58, -2.60) sprint=False crouch=False crane=(-7.00, 0.13, 7.00) ai=Idle remaining=0.00
+PHASE7B Act5 CRANK healthy=43.42 charge=0.890 stamina=0.952 holding=True sim=186.05s player=(-0.77, 26.58, -2.60) sprint=False crouch=False crane=(-7.00, 0.13, 7.00) ai=Idle remaining=0.00
+HOLD Hold 0.6000007 sim=187.6332
+PHASE7B Act5 CRANK healthy=45.43 charge=0.960 stamina=1.000 holding=False sim=188.07s player=(-0.77, 26.58, -2.60) sprint=False crouch=False crane=(-7.00, 0.13, 7.00) ai=Idle remaining=0.00
+PHASE7B Act5 CRANK healthy=47.45 charge=0.869 stamina=1.000 holding=True sim=190.08s player=(-0.77, 26.58, -2.60) sprint=False crouch=False crane=(-7.00, 0.13, 7.00) ai=Idle remaining=0.00
+PHASE7B Act5 CRANK healthy=49.47 charge=0.998 stamina=0.882 holding=False sim=192.10s player=(-0.77, 26.58, -2.60) sprint=False crouch=False crane=(-7.00, 0.13, 7.00) ai=Idle remaining=0.00
+PHASE7B Act5 CRANK healthy=51.48 charge=0.908 stamina=1.000 holding=False sim=194.12s player=(-0.77, 26.58, -2.60) sprint=False crouch=False crane=(-7.00, 0.13, 7.00) ai=Idle remaining=0.00
+HOLD Hold 0.7000013 sim=195.1332
+PHASE7B Act5 CRANK healthy=53.50 charge=0.911 stamina=0.753 holding=True sim=196.13s player=(-0.77, 26.58, -2.60) sprint=False crouch=False crane=(-7.00, 0.13, 7.00) ai=Idle remaining=0.00
+PHASE7B Act5 CRANK healthy=55.52 charge=0.945 stamina=0.933 holding=False sim=198.15s player=(-0.77, 26.58, -2.60) sprint=False crouch=False crane=(-7.00, 0.13, 7.00) ai=Idle remaining=0.00
+PHASE7B Act5 CRANK healthy=57.53 charge=0.869 stamina=0.983 holding=True sim=200.17s player=(-0.77, 26.58, -2.60) sprint=False crouch=False crane=(-7.00, 0.13, 7.00) ai=Idle remaining=0.00
+PHASE7B Act5 CRANK healthy=59.55 charge=0.981 stamina=0.946 holding=False sim=202.18s player=(-0.77, 26.58, -2.60) sprint=False crouch=False crane=(-7.00, 0.13, 7.00) ai=Idle remaining=0.00
+HOLD Hold 0.8000011 sim=202.6332
+PHASE7B Act5 CRANK healthy=61.57 charge=0.891 stamina=1.000 holding=False sim=204.20s player=(-0.77, 26.58, -2.60) sprint=False crouch=False crane=(-7.00, 0.13, 7.00) ai=Idle remaining=0.00
+PHASE7B Act5 CRANK healthy=63.58 charge=0.945 stamina=0.911 holding=True sim=206.22s player=(-0.77, 26.58, -2.60) sprint=False crouch=False crane=(-7.00, 0.13, 7.00) ai=Idle remaining=0.00
+PHASE7B Act5 CRANK healthy=65.60 charge=0.929 stamina=1.000 holding=False sim=208.23s player=(-0.77, 26.58, -2.60) sprint=False crouch=False crane=(-7.00, 0.13, 7.00) ai=Idle remaining=0.00
+HOLD Hold 0.9000009 sim=210.1332
+PHASE7B Act5 CRANK healthy=67.60 charge=0.879 stamina=0.783 holding=True sim=210.23s player=(-0.77, 26.58, -2.60) sprint=False crouch=False crane=(-7.00, 0.13, 7.00) ai=Idle remaining=0.00
+PHASE7B Act5 CRANK healthy=69.60 charge=0.969 stamina=0.822 holding=False sim=212.23s player=(-0.77, 26.58, -2.60) sprint=False crouch=False crane=(-7.00, 0.13, 7.00) ai=Idle remaining=0.00
+PHASE7B Act5 CRANK healthy=71.62 charge=0.878 stamina=1.000 holding=True sim=214.25s player=(-0.77, 26.58, -2.60) sprint=False crouch=False crane=(-7.00, 0.13, 7.00) ai=Idle remaining=0.00
+PHASE7B Act5 CRANK healthy=73.62 charge=0.974 stamina=0.895 holding=True sim=216.25s player=(-0.77, 26.58, -2.60) sprint=False crouch=False crane=(-7.00, 0.13, 7.00) ai=Idle remaining=0.00
+HOLD Hold 1 sim=217.6499
+PHASE7 BEAT A5-B02 t=219.8s
+NATIVE QA FINALE activeDrowned=14 protectionBeat=A5-B02
+PHASE7 OBJECTIVE Crane is drawing them away
+EARNED A5-B02 Act5 A5-B01 socket=True items=torch,FuelCan,marguerite-wreck,lighthouse-leash,HarborBoardLedger,CraneRoomKey,crane-final-entry
+PHASE7B Act5 CRANK healthy=0.00 charge=0.916 stamina=1.000 holding=False sim=218.25s player=(-0.77, 26.58, -2.60) sprint=False crouch=False crane=(-7.98, 0.20, 6.15) ai=Idle remaining=Infinity
+PHASE7B Act5 CRANK healthy=0.00 charge=0.897 stamina=0.945 holding=True sim=220.27s player=(-0.77, 26.58, -2.60) sprint=False crouch=False crane=(-14.07, 0.25, 0.89) ai=Idle remaining=Infinity
+PHASE7B Act5 CRANK healthy=0.00 charge=0.955 stamina=1.000 holding=False sim=222.27s player=(-0.77, 26.58, -2.60) sprint=False crouch=False crane=(-15.87, 0.33, -6.15) ai=Idle remaining=Infinity
+PHASE7B Act5 CRANK healthy=0.00 charge=0.867 stamina=0.998 holding=True sim=224.27s player=(-0.77, 26.58, -2.60) sprint=False crouch=False crane=(-10.74, 0.19, -11.49) ai=Idle remaining=4.04
+PHASE7 BEAT A5-B03 t=227.3s
+PHASE7 OBJECTIVE Hold until first light
+EARNED A5-B03 Act5 A5-B03 socket=True items=torch,FuelCan,marguerite-wreck,lighthouse-leash,HarborBoardLedger,CraneRoomKey,crane-final-entry
+PHASE7B Act5 CRANK healthy=0.00 charge=0.995 stamina=0.712 holding=False sim=226.28s player=(-0.77, 26.58, -2.60) sprint=False crouch=False crane=(-5.63, 0.16, -12.98) ai=Idle remaining=Infinity
+PHASE7B Act5 CRANK healthy=0.00 charge=0.905 stamina=1.000 holding=False sim=228.28s player=(-0.77, 26.58, -2.60) sprint=False crouch=False crane=(3.33, 0.64, -13.74) ai=Idle remaining=3.84
+PHASE7B Act5 CRANK healthy=0.00 charge=0.916 stamina=0.929 holding=True sim=230.30s player=(-0.77, 26.58, -2.60) sprint=False crouch=False crane=(5.47, 0.64, -13.69) ai=Idle remaining=1.68
+PHASE7B Act5 CRANK healthy=0.00 charge=0.941 stamina=1.000 holding=False sim=232.32s player=(-0.77, 26.58, -2.60) sprint=False crouch=False crane=(5.64, 0.61, -13.55) ai=Idle remaining=1.47
+PHASE7B Act5 CRANK healthy=0.00 charge=0.872 stamina=0.979 holding=True sim=234.32s player=(-0.77, 26.58, -2.60) sprint=False crouch=False crane=(5.64, 0.61, -13.55) ai=Idle remaining=1.47
+PHASE7B Act5 CRANK healthy=0.00 charge=0.978 stamina=0.964 holding=False sim=236.33s player=(-0.77, 26.58, -2.60) sprint=False crouch=False crane=(5.64, 0.61, -13.55) ai=Idle remaining=1.47
+PHASE7B Act5 CRANK healthy=0.00 charge=0.888 stamina=1.000 holding=False sim=238.33s player=(-0.77, 26.58, -2.60) sprint=False crouch=False crane=(5.64, 0.61, -13.55) ai=Idle remaining=1.47
+PHASE7B Act5 CRANK healthy=0.00 charge=0.951 stamina=0.728 holding=True sim=240.33s player=(-0.77, 26.58, -2.60) sprint=False crouch=False crane=(5.64, 0.61, -13.55) ai=Idle remaining=1.47
+PHASE7B Act5 CRANK healthy=0.00 charge=0.926 stamina=1.000 holding=False sim=242.35s player=(-0.77, 26.58, -2.60) sprint=False crouch=False crane=(5.64, 0.61, -13.55) ai=Idle remaining=1.47
+PHASE7B Act5 CRANK healthy=0.00 charge=0.883 stamina=0.959 holding=True sim=244.35s player=(-0.77, 26.58, -2.60) sprint=False crouch=False crane=(5.64, 0.61, -13.55) ai=Idle remaining=1.47
+PHASE7B Act5 CRANK healthy=0.00 charge=0.964 stamina=1.000 holding=False sim=246.37s player=(-0.77, 26.58, -2.60) sprint=False crouch=False crane=(5.64, 0.61, -13.55) ai=Idle remaining=1.47
+PHASE7B Act5 CRANK healthy=0.00 charge=0.874 stamina=1.000 holding=True sim=248.37s player=(-0.77, 26.58, -2.60) sprint=False crouch=False crane=(5.64, 0.61, -13.55) ai=Idle remaining=1.47
+PHASE7B Act5 CRANK healthy=0.00 charge=0.984 stamina=0.890 holding=True sim=250.37s player=(-0.77, 26.58, -2.60) sprint=False crouch=False crane=(5.64, 0.61, -13.55) ai=Idle remaining=1.47
+PHASE7B Act5 CRANK healthy=0.00 charge=0.913 stamina=1.000 holding=False sim=252.37s player=(-0.77, 26.58, -2.60) sprint=False crouch=False crane=(5.64, 0.61, -13.55) ai=Idle remaining=1.47
+PHASE7B Act5 CRANK healthy=0.00 charge=0.902 stamina=0.940 holding=True sim=254.38s player=(-0.77, 26.58, -2.60) sprint=False crouch=False crane=(5.64, 0.61, -13.55) ai=Idle remaining=1.47
+PHASE7B Act5 CRANK healthy=0.00 charge=0.951 stamina=0.906 holding=False sim=256.38s player=(-0.77, 26.58, -2.60) sprint=False crouch=False crane=(5.64, 0.61, -13.55) ai=Idle remaining=1.47
+PHASE7B Act5 CRANK healthy=0.00 charge=0.867 stamina=0.993 holding=True sim=258.38s player=(-0.77, 26.58, -2.60) sprint=False crouch=False crane=(5.64, 0.61, -13.55) ai=Idle remaining=1.47
+PHASE7B Act5 CRANK healthy=0.00 charge=0.991 stamina=0.909 holding=False sim=260.40s player=(-0.77, 26.58, -2.60) sprint=False crouch=False crane=(5.64, 0.61, -13.55) ai=Idle remaining=1.47
+PHASE7B Act5 CRANK healthy=0.00 charge=0.901 stamina=1.000 holding=False sim=262.40s player=(-0.77, 26.58, -2.60) sprint=False crouch=False crane=(5.64, 0.61, -13.55) ai=Idle remaining=1.47
+PHASE7B Act5 CRANK healthy=0.00 charge=0.922 stamina=0.925 holding=True sim=264.40s player=(-0.77, 26.58, -2.60) sprint=False crouch=False crane=(5.64, 0.61, -13.55) ai=Idle remaining=1.47
+PHASE7B Act5 CRANK healthy=0.00 charge=0.939 stamina=1.000 holding=False sim=266.40s player=(-0.77, 26.58, -2.60) sprint=False crouch=False crane=(5.64, 0.61, -13.55) ai=Idle remaining=1.47
+PHASE7B Act5 CRANK healthy=0.00 charge=0.873 stamina=0.975 holding=True sim=268.42s player=(-0.77, 26.58, -2.60) sprint=False crouch=False crane=(5.64, 0.61, -13.55) ai=Idle remaining=1.47
+PHASE7 BEAT A5-B04 t=272.3s
+STATE Finale > Dawn
+PHASE7 OBJECTIVE Get to the dock
+PHASE7 OBJECTIVE Get to the dock
+EARNED A5-B04 Act5 A5-B04 socket=True items=torch,FuelCan,marguerite-wreck,lighthouse-leash,HarborBoardLedger,CraneRoomKey,crane-final-entry
+MINIGAME CAMPAIGN power-rush completed score=0 time=132.48
+MINIGAME CAMPAIGN power-rush reward_committed score=0 time=132.48
+PHASE7 INPUT PASS physical charge earns Power Rush result
+PHASE7 INPUT PASS Finish returns movement
+PHASE7 INPUT PASS normal approach enters the authorized shoreline trigger
+PHASE7 BEAT A5-B05 t=313.1s
+PHASE7 OBJECTIVE Board the morning boat
+PHASE7 INPUT PASS the farewell plays through and the ferry becomes available
+EARNED A5-B05 Act5 A5-B04 socket=True items=torch,FuelCan,marguerite-wreck,lighthouse-leash,HarborBoardLedger,CraneRoomKey,crane-final-entry
+PHASE7 USED Boat at (-5.05, -0.56, -27.57)
+PHASE7 INPUT PASS the morning departure presents the actual final ledger
+PHASE7 BEAT A5-B06 t=329.0s
+STATE Dawn > Ending
+PHASE7 OBJECTIVE The LightHouse
+EARNED A5-B06 Act5 A5-B06 socket=True items=torch,FuelCan,marguerite-wreck,lighthouse-leash,HarborBoardLedger,CraneRoomKey,crane-final-entry
+PHASE7 INPUT PASS ordinary input closes the final ledger
+PHASE7 INPUT PASS closing the final ledger commits the final beat
+PHASE7 INPUT PASS the credits offer a return to Main Menu
+LINK MainMenu socket=True
+NATIVE QA SCENE state=activated act=MainMenu realtime=332.900
+PHASE7 INPUT PASS normal credits button returns to the real Main Menu
+PHASE7 CONTINUOUS SUMMARY 332.3s, sim=330.07s, acts=MainMenu, deaths=0, retries=0, beats=A4-B04,A4-B05,A4-B06,A5-B01,A5-B02,A5-B03,A5-B04,A5-B05,A5-B06
+Run 12
+NATIVE QA START Metal=Metal 640x480 quality=Low cap=60
+PHASE7 INPUT PASS studio finishes
+PHASE7 INPUT PASS PLAY OFFLINE
+MINIGAME PASS technical panel
+MINIGAME PASS restart shows fresh spare
+MINIGAME CAMPAIGN circuit-runner started score=0 time=0.00
+MINIGAME CAMPAIGN circuit-runner completed score=3 time=3.82
+MINIGAME CAMPAIGN circuit-runner reward_committed score=3 time=3.82
+MINIGAME PASS Fuse real reward: Circuit repaired
+MINIGAME CAMPAIGN fuel-flow started score=0 time=0.00
+MINIGAME CAMPAIGN fuel-flow completed score=6 time=5.63
+MINIGAME CAMPAIGN fuel-flow reward_committed score=6 time=5.63
+MINIGAME PASS Fuel real reward: 60.0 L transferred to the beacon tank.
+MINIGAME CAMPAIGN gear-factory started score=0 time=0.00
+MINIGAME PASS empty gear train stalls
+MINIGAME CAMPAIGN gear-factory completed score=1 time=3.90
+MINIGAME CAMPAIGN gear-factory reward_committed score=1 time=3.90
+MINIGAME PASS Generator real reward: Restart attempted. Generator flooded
+MINIGAME CAMPAIGN power-rush started score=0 time=0.00
+MINIGAME CAMPAIGN power-rush completed score=4 time=2.35
+MINIGAME CAMPAIGN power-rush reward_committed score=4 time=2.35
+MINIGAME PASS timed directional input registered
+MINIGAME PASS Dynamo real reward: 31.8% of beacon capacity generated during this run.
+MINIGAME CAMPAIGN signal-escape started score=0 time=0.00
+MINIGAME CAMPAIGN signal-escape completed score=6 time=18.88
+MINIGAME CAMPAIGN signal-escape reward_committed score=6 time=18.88
+MINIGAME PASS Radio real reward: Transmission recovered. Follow the signal into the cellar.
+MINIGAME PASS incorrect code cannot unlock
+MINIGAME CAMPAIGN mechanical-labyrinth started score=0 time=0.00
+MINIGAME CAMPAIGN mechanical-labyrinth completed score=3 time=5.20
+MINIGAME CAMPAIGN mechanical-labyrinth reward_committed score=3 time=5.20
+MINIGAME PASS Padlock real reward: Reserve unlocked. Supplies are available to collect
+MINIGAME CAMPAIGN lost-memories started score=0 time=0.00
+MINIGAME PASS playback reaches Stop authorization
+MINIGAME CAMPAIGN lost-memories completed score=4 time=8.42
+MINIGAME CAMPAIGN lost-memories reward_committed score=4 time=8.42
+MINIGAME PASS Tape real reward: Recording recovered
+MINIGAME PASS save and local slot hashes unchanged
+MINIGAME PASS seven isolated reward transactions with zero campaign beats or checkpoints
+PHASE7 CONTINUOUS SUMMARY 65.1s, sim=64.04s, acts=MainMenu, deaths=0, retries=0, beats=
+Run 13
+NATIVE QA START Metal=Metal 640x480 quality=Low cap=60
+PHASE7 INPUT PASS studio finishes
+PHASE7 INPUT PASS PLAY OFFLINE
+PHASE7 INPUT PASS offline Continue available
+PHASE7 INPUT PASS CONTINUE
+PHASE7 OBJECTIVE Keep the lamp alive with the crank
+LINK Act3 socket=False
+NATIVE QA SCENE state=activated act=Act3 realtime=5.636
+STATE Intro > Storm
+PHASE7 INPUT PASS continue
+RESUME Act3 A3-B02
+PHASE7 INPUT PASS world Interact opens Dynamo
+PHASE7 INPUT PASS Power Rush instructions appear
+MINIGAME CAMPAIGN power-rush started score=0 time=0.00
+PHASE7 BEAT A3-B03 t=7.9s
+PHASE7 OBJECTIVE Crank, hide, and watch the windows
+EARNED A3-B03 Act3 A3-B02 socket=False items=torch,FuelCan
+MINIGAME CAMPAIGN power-rush reward_committed score=0 time=1.53
+MINIGAME CAMPAIGN power-rush cancelled score=0 time=1.53
+PHASE7 INPUT PASS Escape restores first-person control
+PHASE7 USED Crank Station at (-0.85, 26.58, -2.67)
+PHASE7 BEAT A3-B04 t=19.7s
+PHASE7 OBJECTIVE Restore the light
+EARNED A3-B04 Act3 A3-B04 socket=False items=torch,FuelCan
+PHASE7 BEAT A3-B06 t=19.8s
+EARNED A3-B06 Act3 A3-B04 socket=False items=torch,FuelCan
+PHASE7 BEAT A3-B08 t=35.4s
+PHASE7 INPUT PASS courtyard advance or catch
+VERIFIED courtyard condition
+PHASE7 CONTINUOUS SUMMARY 35.4s, sim=34.54s, acts=Act3, deaths=0, retries=0, beats=A3-B03,A3-B04,A3-B06,A3-B08
+EARNED A3-B08 Act3 A3-B04 socket=False items=torch,FuelCan
+Run 14
+NATIVE QA START Metal=Metal 640x480 quality=Low cap=60
+PHASE7 INPUT PASS studio finishes
+PHASE7 INPUT PASS PLAY OFFLINE
+PHASE7 INPUT PASS offline menu
+PHASE7 INPUT PASS ACCOUNT
+PHASE7 INPUT PASS Switch account mode
+PHASE7 INPUT PASS REGISTER
+PHASE7 INPUT PASS registered and connected
+PHASE7 INPUT PASS ACCOUNT
+PHASE7 INPUT PASS SIGN OUT
+PHASE7 INPUT PASS logout
+PHASE7 INPUT PASS SIGN IN
+PHASE7 INPUT PASS sign in with socket
+PHASE7 INPUT PASS CONTINUE
+PHASE7 OBJECTIVE Keep the lamp alive with the crank
+LINK Act3 socket=True
+NATIVE QA SCENE state=activated act=Act3 realtime=13.487
+STATE Intro > Storm
+PHASE7 INPUT PASS continue
+RESUME Act3 A3-B02
+PHASE7B CAUGHT sim=18.55s player=(3.89, 3.43, 0.52) sprint=True crouch=False crane=(3.49, 3.34, 1.19) ai=Retreat remaining=0.00
+InvalidOperationException: caught during ordinary player movement
+PHASE7 CONTINUOUS SUMMARY 32.5s, sim=18.55s, acts=Act3, deaths=1, retries=0, beats=
+Storm samples 19 Director storm sequence 6, intensity 0.9411 Director storm sequence 45, intensity 0.5966
+Run 15
+NATIVE QA START Metal=Metal 640x480 quality=Low cap=60
+PHASE7 INPUT PASS studio finishes
+PHASE7 INPUT PASS SIGN IN
+PHASE7 INPUT PASS sign in with socket
+PHASE7 INPUT PASS CONTINUE
+PHASE7 OBJECTIVE Keep the lamp alive with the crank
+LINK Act3 socket=True
+NATIVE QA SCENE state=activated act=Act3 realtime=5.816
+STATE Intro > Storm
+PHASE7 INPUT PASS continue
+RESUME Act3 A3-B02
+PHASE7 USED Locked Cellar Door at (-6.50, 0.23, -5.70)
+PHASE7 INPUT PASS the real storage doorway clears
+PHASE7B PURSUIT MARK storage lower stairs sim=57.73s player=(-8.00, -4.27, 1.84) sprint=False crouch=False crane=(-3.46, 0.57, -1.32) ai=Climb remaining=Infinity
+PHASE7 USED Keeper House Front Door Right at (-8.15, 0.23, -7.79)
+PHASE7 INPUT PASS keeper house door opens to the courtyard
+PHASE7 INPUT PASS world Interact opens Generator
+MINIGAME CAMPAIGN gear-factory started score=0 time=0.00
+MINIGAME PASS empty gear train stalls
+PHASE7 BEAT A3-B05 t=82.6s
+MINIGAME CAMPAIGN gear-factory completed score=1 time=3.98
+MINIGAME CAMPAIGN gear-factory reward_committed score=1 time=3.98
+MINIGAME PASS Generator real reward: Restart attempted. Generator flooded
+EARNED A3-B05 Act3 A3-B02 socket=True items=torch,FuelCan
+PHASE7 USED Flooded Generator at (2.96, 0.23, -8.26)
+PHASE7B PURSUIT MARK failed generator sim=76.60s player=(2.96, 0.23, -8.26) sprint=False crouch=False crane=(-3.01, 5.38, -2.14) ai=Search remaining=0.00
+PHASE7B PURSUIT MARK courtyard return from machinery sim=77.00s player=(2.58, 0.23, -8.41) sprint=False crouch=False crane=(-3.07, 5.41, -2.04) ai=CheckHidingSpot remaining=Infinity
+PHASE7B PURSUIT MARK corridor and generator locker sim=79.79s player=(1.94, 0.23, -2.31) sprint=False crouch=False crane=(-1.05, 4.80, -3.58) ai=Hunt remaining=Infinity ray=True
+PHASE7B CAUGHT sim=83.49s player=(3.10, 3.15, 2.07) sprint=False crouch=False crane=(3.44, 3.28, 1.44) ai=Retreat remaining=0.00
+InvalidOperationException: caught during ordinary player movement
+PHASE7 CONTINUOUS SUMMARY 89.8s, sim=83.49s, acts=Act3, deaths=1, retries=0, beats=A3-B05
+Storm samples 84 Director storm sequence 5, intensity 0.8942 Director storm sequence 191, intensity 0.2151
+Run 16
+NATIVE QA START Metal=Metal 640x480 quality=Low cap=60
+PHASE7 INPUT PASS studio finishes
+PHASE7 INPUT PASS PLAY OFFLINE
+PHASE7 INPUT PASS offline Continue available
+PHASE7 INPUT PASS CONTINUE
+PHASE7 OBJECTIVE Inspect the wet footprints
+LINK Act2 socket=False
+NATIVE QA SCENE state=activated act=Act2 realtime=5.691
+STATE Intro > Night
+PHASE7 INPUT PASS continue
+RESUME Act2 A2-B02
+PHASE7 INPUT PASS night fuel naturally reaches the reserve threshold
+PHASE7 OBJECTIVE Inspect the wet footprints
+PHASE7 INPUT PASS the camera observes a Drowned before approaching Crane
+PHASE7 INPUT PASS cellar door opens
+PHASE7 INPUT PASS player enters the shanty trigger
+PHASE7 USED Fire Axe Pickup at (-8.00, -4.27, 2.11)
+PHASE7 BEAT A2-B03 t=39.9s
+PHASE7 OBJECTIVE Keep quiet. Find somewhere to hide.
+EARNED A2-B03 Act2 A2-B02 socket=False items=torch,FuelCan,FireAxe
+PHASE7 USED Wet footprints (Act 2) at (-8.14, -4.27, 3.63)
+PHASE7 INPUT PASS final footprint activates Crane
+PHASE7 BEAT A2-B04 t=46.6s
+PHASE7 OBJECTIVE Stay quiet; watch the shallows through the windows
+EARNED A2-B04 Act2 A2-B02 socket=False items=torch,FuelCan,FireAxe
+PHASE7 BEAT A2-B05 t=46.7s
+PHASE7 OBJECTIVE Keep the light alive
+EARNED A2-B05 Act2 A2-B02 socket=False items=torch,FuelCan,FireAxe
+PHASE7 INPUT PASS player noise starts the stalker encounter
+PHASE7 USED generator-locker at (0.50, 0.23, -1.50)
+PHASE7 INPUT PASS player enters a normal hiding spot
+PHASE7 BEAT A2-B06 t=56.0s
+PHASE7 OBJECTIVE Do not open the front door
+PHASE7 INPUT PASS unobserved figures advance into the knock
+EARNED A2-B06 Act2 A2-B02 socket=False items=torch,FuelCan,FireAxe
+PHASE7 OBJECTIVE Hide and stay quiet
+PHASE7 BEAT A2-B07 t=83.4s
+PHASE7 OBJECTIVE You escaped notice. Keep the lamp fed.
+PHASE7 INPUT PASS post-knock hide advances the campaign
+EARNED A2-B07 Act3 start socket=False items=torch,FuelCan,FireAxe
+LINK Act3 socket=False
+NATIVE QA SCENE state=activated act=Act3 realtime=84.256
+STATE Intro > Storm
+PHASE7 BEAT A3-B01 t=84.0s
+PHASE7 OBJECTIVE The storm is coming
+PHASE7 INPUT PASS transition to Act 3
+EARNED A3-B01 Act3 start socket=False items=torch,FuelCan,FireAxe
+PHASE7 BEAT A3-B02 t=90.1s
+PHASE7 OBJECTIVE Keep the lamp alive with the crank
+PHASE7 INPUT PASS Act 3 earned storm checkpoint
+EARNED A3-B02 Act3 A3-B02 socket=False items=torch,FuelCan,FireAxe
+PHASE7 CONTINUOUS SUMMARY 91.6s, sim=90.03s, acts=Act3, deaths=0, retries=0, beats=A2-B03,A2-B04,A2-B05,A2-B06,A2-B07,A3-B01,A3-B02
+Run 17
+NATIVE QA START Metal=Metal 640x480 quality=Low cap=60
+PHASE7 INPUT PASS studio finishes
+PHASE7 INPUT PASS PLAY OFFLINE
+PHASE7 INPUT PASS offline menu
+PHASE7 INPUT PASS ACCOUNT
+PHASE7 INPUT PASS Switch account mode
+PHASE7 INPUT PASS REGISTER
+PHASE7 INPUT PASS registered and connected
+PHASE7 INPUT PASS ACCOUNT
+PHASE7 INPUT PASS SIGN OUT
+PHASE7 INPUT PASS logout
+PHASE7 INPUT PASS SIGN IN
+PHASE7 INPUT PASS sign in with socket
+PHASE7 INPUT PASS CONTINUE
+PHASE7 OBJECTIVE Keep the lamp alive with the crank
+LINK Act3 socket=True
+NATIVE QA SCENE state=activated act=Act3 realtime=13.316
+STATE Intro > Storm
+PHASE7 INPUT PASS continue
+RESUME Act3 A3-B02
+PHASE7 USED Locked Cellar Door at (-6.36, 0.23, -6.50)
+PHASE7 INPUT PASS the real storage doorway clears
+PHASE7B PURSUIT MARK storage lower stairs sim=31.25s player=(-8.00, -4.27, 1.84) sprint=False crouch=False crane=(-4.08, 0.23, -2.28) ai=Search remaining=1.54
+PHASE7 USED Keeper House Front Door Right at (-8.15, 0.23, -7.78)
+PHASE7 INPUT PASS keeper house door opens to the courtyard
+PHASE7 INPUT PASS world Interact opens Generator
+MINIGAME CAMPAIGN gear-factory started score=0 time=0.00
+MINIGAME PASS empty gear train stalls
+PHASE7 BEAT A3-B05 t=63.7s
+MINIGAME CAMPAIGN gear-factory completed score=1 time=3.93
+MINIGAME CAMPAIGN gear-factory reward_committed score=1 time=3.93
+MINIGAME PASS Generator real reward: Restart attempted. Generator flooded
+EARNED A3-B05 Act3 A3-B02 socket=True items=torch,FuelCan,FireAxe
+PHASE7 USED Flooded Generator at (2.95, 0.23, -8.27)
+PHASE7B PURSUIT MARK failed generator sim=50.22s player=(2.95, 0.23, -8.27) sprint=False crouch=False crane=(-0.63, 0.19, -9.78) ai=Investigate remaining=0.67
+PHASE7B PURSUIT MARK courtyard return from machinery sim=50.62s player=(2.58, 0.23, -8.41) sprint=False crouch=False crane=(-0.05, 0.19, -10.02) ai=Search remaining=2.26
+PHASE7B CAUGHT sim=52.97s player=(-0.82, 0.28, -8.13) sprint=False crouch=False crane=(-0.56, 0.21, -8.85) ai=Retreat remaining=0.00
+PHASE7 USED Tower Door at (-0.82, 0.28, -8.13)
+InvalidOperationException: caught during ordinary player movement
+PHASE7 CONTINUOUS SUMMARY 67.1s, sim=53.26s, acts=Act3, deaths=1, retries=0, beats=A3-B05
+Storm samples 53 Director storm sequence 6, intensity 0.9457 Director storm sequence 123, intensity 0.1293
+Run 18
+NATIVE QA START Metal=Metal 640x480 quality=Low cap=60
+PHASE7 INPUT PASS studio finishes
+PHASE7 INPUT PASS PLAY OFFLINE
+PHASE7 INPUT PASS offline menu
+PHASE7 INPUT PASS ACCOUNT
+PHASE7 INPUT PASS Switch account mode
+PHASE7 INPUT PASS REGISTER
+PHASE7 INPUT PASS registered and connected
+PHASE7 INPUT PASS ACCOUNT
+PHASE7 INPUT PASS SIGN OUT
+PHASE7 INPUT PASS logout
+PHASE7 INPUT PASS SIGN IN
+PHASE7 INPUT PASS sign in with socket
+PHASE7 INPUT PASS CONTINUE
+PHASE7 OBJECTIVE Keep the lamp alive with the crank
+LINK Act3 socket=True
+NATIVE QA SCENE state=activated act=Act3 realtime=13.688
+STATE Intro > Storm
+PHASE7 INPUT PASS continue
+RESUME Act3 A3-B02
+PHASE7 USED Locked Cellar Door at (-6.36, 0.23, -6.50)
+PHASE7 INPUT PASS the real storage doorway clears
+PHASE7B PURSUIT MARK storage lower stairs sim=31.15s player=(-8.00, -4.27, 1.84) sprint=False crouch=False crane=(-2.69, 0.16, -3.45) ai=Investigate remaining=Infinity
+PHASE7 USED Keeper House Front Door Right at (-8.15, 0.23, -7.78)
+PHASE7 INPUT PASS keeper house door opens to the courtyard
+PHASE7 INPUT PASS world Interact opens Generator
+MINIGAME CAMPAIGN gear-factory started score=0 time=0.00
+MINIGAME PASS empty gear train stalls
+PHASE7 BEAT A3-B05 t=64.0s
+MINIGAME CAMPAIGN gear-factory completed score=1 time=3.88
+MINIGAME CAMPAIGN gear-factory reward_committed score=1 time=3.88
+MINIGAME PASS Generator real reward: Restart attempted. Generator flooded
+EARNED A3-B05 Act3 A3-B02 socket=True items=torch,FuelCan,FireAxe
+PHASE7 USED Flooded Generator at (2.96, 0.23, -8.26)
+PHASE7B PURSUIT MARK failed generator sim=50.08s player=(2.96, 0.23, -8.26) sprint=False crouch=False crane=(-0.65, 0.21, -9.08) ai=Investigate remaining=1.13
+PHASE7B PURSUIT MARK courtyard return from machinery sim=50.48s player=(2.58, 0.23, -8.41) sprint=False crouch=False crane=(-0.04, 0.19, -9.84) ai=Search remaining=1.98
+PHASE7B PURSUIT MARK corridor and generator locker sim=54.31s player=(1.89, 0.23, -2.34) sprint=False crouch=False crane=(0.63, 0.24, -8.99) ai=Retreat remaining=0.00 ray=True
+PHASE7B PURSUIT MARK upper stairs and lantern sim=77.65s player=(-0.19, 26.58, -2.83) sprint=False crouch=False crane=(3.97, 8.52, 1.34) ai=Search remaining=0.00
+PHASE7 INPUT PASS world Interact opens Dynamo
+PHASE7 INPUT PASS Power Rush instructions appear
+MINIGAME CAMPAIGN power-rush started score=0 time=0.00
+PHASE7 BEAT A3-B03 t=92.7s
+PHASE7 OBJECTIVE Crank, hide, and watch the windows
+PHASE7 BEAT A3-B04 t=92.7s
+PHASE7 OBJECTIVE Restore the light
+PHASE7 BEAT A3-B06 t=92.8s
+PHASE7 BEAT A3-B08 t=92.8s
+EARNED A3-B03 Act3 A3-B04 socket=True items=torch,FuelCan,FireAxe
+EARNED A3-B04 Act3 A3-B04 socket=True items=torch,FuelCan,FireAxe
+EARNED A3-B06 Act3 A3-B04 socket=True items=torch,FuelCan,FireAxe
+EARNED A3-B08 Act3 A3-B04 socket=True items=torch,FuelCan,FireAxe
+MINIGAME CAMPAIGN power-rush reward_committed score=0 time=1.65
+MINIGAME CAMPAIGN power-rush cancelled score=0 time=1.65
+PHASE7 INPUT PASS Escape restores first-person control
+PHASE7 USED Crank Station at (-0.19, 26.58, -2.83)
+PHASE7B PURSUIT MARK dynamo lure sim=80.11s player=(-0.19, 26.58, -2.83) sprint=False crouch=False crane=(3.69, 9.07, -0.45) ai=Patrol remaining=Infinity
+PHASE7 INPUT PASS world Interact opens Dynamo
+PHASE7 INPUT PASS Power Rush instructions appear
+MINIGAME CAMPAIGN power-rush started score=0 time=0.00
+MINIGAME CAMPAIGN power-rush reward_committed score=0 time=1.65
+MINIGAME CAMPAIGN power-rush cancelled score=0 time=1.65
+PHASE7 INPUT PASS Escape restores first-person control
+PHASE7 USED Crank Station at (-0.19, 26.58, -2.83)
+PHASE7B PURSUIT MARK dynamo lure sim=82.54s player=(-0.19, 26.58, -2.83) sprint=False crouch=False crane=(-1.09, 11.29, -3.56) ai=Patrol remaining=Infinity
+PHASE7 INPUT PASS world Interact opens Dynamo
+PHASE7 INPUT PASS Power Rush instructions appear
+MINIGAME CAMPAIGN power-rush started score=0 time=0.00
+MINIGAME CAMPAIGN power-rush reward_committed score=0 time=1.63
+MINIGAME CAMPAIGN power-rush cancelled score=0 time=1.63
+PHASE7 INPUT PASS Escape restores first-person control
+PHASE7 USED Crank Station at (-0.19, 26.58, -2.83)
+PHASE7B PURSUIT MARK dynamo lure sim=84.96s player=(-0.19, 26.58, -2.83) sprint=False crouch=False crane=(-3.10, 13.67, 2.05) ai=Patrol remaining=Infinity
+PHASE7 INPUT PASS world Interact opens Dynamo
+PHASE7 INPUT PASS Power Rush instructions appear
+MINIGAME CAMPAIGN power-rush started score=0 time=0.00
+MINIGAME CAMPAIGN power-rush reward_committed score=0 time=1.65
+MINIGAME CAMPAIGN power-rush cancelled score=0 time=1.65
+PHASE7 INPUT PASS Escape restores first-person control
+PHASE7 USED Crank Station at (-0.19, 26.58, -2.83)
+PHASE7B PURSUIT MARK dynamo lure sim=87.39s player=(-0.19, 26.58, -2.83) sprint=False crouch=False crane=(2.70, 15.98, 2.47) ai=Patrol remaining=Infinity
+PHASE7 INPUT PASS world Interact opens Dynamo
+PHASE7 INPUT PASS Power Rush instructions appear
+MINIGAME CAMPAIGN power-rush started score=0 time=0.00
+MINIGAME CAMPAIGN power-rush reward_committed score=0 time=1.65
+MINIGAME CAMPAIGN power-rush cancelled score=0 time=1.65
+PHASE7 INPUT PASS Escape restores first-person control
+PHASE7 USED Crank Station at (-0.19, 26.58, -2.83)
+PHASE7B PURSUIT MARK dynamo lure sim=89.82s player=(-0.19, 26.58, -2.83) sprint=False crouch=False crane=(2.14, 18.13, -3.05) ai=Patrol remaining=Infinity
+PHASE7 INPUT PASS world Interact opens Dynamo
+PHASE7 INPUT PASS Power Rush instructions appear
+MINIGAME CAMPAIGN power-rush started score=0 time=0.00
+MINIGAME CAMPAIGN power-rush reward_committed score=0 time=1.65
+MINIGAME CAMPAIGN power-rush cancelled score=0 time=1.65
+PHASE7 INPUT PASS Escape restores first-person control
+PHASE7 USED Crank Station at (-0.19, 26.58, -2.83)
+PHASE7B PURSUIT MARK dynamo lure sim=92.26s player=(-0.19, 26.58, -2.83) sprint=False crouch=False crane=(-3.47, 20.46, -1.25) ai=Patrol remaining=Infinity
+PHASE7 INPUT PASS world Interact opens Dynamo
+PHASE7 INPUT PASS Power Rush instructions appear
+MINIGAME CAMPAIGN power-rush started score=0 time=0.00
+MINIGAME CAMPAIGN power-rush reward_committed score=0 time=1.65
+MINIGAME CAMPAIGN power-rush cancelled score=0 time=1.65
+PHASE7 INPUT PASS Escape restores first-person control
+PHASE7 USED Crank Station at (-0.19, 26.58, -2.83)
+PHASE7B PURSUIT MARK dynamo lure sim=94.69s player=(-0.19, 26.58, -2.83) sprint=False crouch=False crane=(-0.84, 22.60, 3.64) ai=Patrol remaining=Infinity
+PHASE7 INPUT PASS world Interact opens Dynamo
+PHASE7 INPUT PASS Power Rush instructions appear
+MINIGAME CAMPAIGN power-rush started score=0 time=0.00
+MINIGAME CAMPAIGN power-rush reward_committed score=0 time=1.65
+MINIGAME CAMPAIGN power-rush cancelled score=0 time=1.65
+PHASE7 INPUT PASS Escape restores first-person control
+PHASE7 USED Crank Station at (-0.19, 26.58, -2.83)
+PHASE7B PURSUIT MARK dynamo lure sim=97.12s player=(-0.19, 26.58, -2.83) sprint=False crouch=False crane=(3.90, 24.72, 0.50) ai=Patrol remaining=Infinity
+PHASE7 USED lantern-cabinet at (1.80, 25.70, -1.80)
+PHASE7 INPUT PASS ordinary input occupies the lantern cabinet
+PHASE7 BEAT A3-B07 t=113.4s
+EARNED A3-B07 Act3 A3-B04 socket=True items=torch,FuelCan,FireAxe
+PHASE7B PURSUIT CLEAR EXIT sim=119.92s player=(1.80, 25.70, -1.80) sprint=False crouch=False crane=(0.20, 14.99, 3.68) ai=Patrol remaining=Infinity exitGap=13.30 searchWhileHidden=False
+PHASE7 INPUT PASS ordinary input exits safe cover and restores movement
+PHASE7B PURSUIT CABINET EXIT sim=120.21s player=(-0.19, 26.58, -2.83) sprint=False crouch=False crane=(-0.57, 14.71, 3.66) ai=Patrol remaining=Infinity
+PHASE7B PURSUIT SUCCESS sim=128.84s player=(-3.10, 21.67, 1.98) sprint=False crouch=False crane=(-0.22, 6.85, 3.66) ai=Patrol remaining=Infinity separation=15.19
+PHASE7 CONTINUOUS SUMMARY 143.1s, sim=128.84s, acts=Act3, deaths=0, retries=0, beats=A3-B05,A3-B03,A3-B04,A3-B06,A3-B08,A3-B07
+Storm samples 129 Director storm sequence 5, intensity 0.8998 Director storm sequence 318, intensity 0.1488
+Run 19
+NATIVE QA START Metal=Metal 640x480 quality=Low cap=60
+PHASE7 INPUT PASS studio finishes
+PHASE7 INPUT PASS PLAY OFFLINE
+PHASE7 INPUT PASS offline menu
+PHASE7 INPUT PASS ACCOUNT
+PHASE7 INPUT PASS Switch account mode
+PHASE7 INPUT PASS REGISTER
+PHASE7 INPUT PASS registered and connected
+PHASE7 INPUT PASS ACCOUNT
+PHASE7 INPUT PASS SIGN OUT
+PHASE7 INPUT PASS logout
+PHASE7 INPUT PASS SIGN IN
+PHASE7 INPUT PASS sign in with socket
+PHASE7 INPUT PASS CONTINUE
+PHASE7 OBJECTIVE Keep the lamp alive with the crank
+LINK Act3 socket=True
+NATIVE QA SCENE state=activated act=Act3 realtime=14.104
+STATE Intro > Storm
+PHASE7 INPUT PASS continue
+RESUME Act3 A3-B02
+PHASE7 USED Locked Cellar Door at (-6.36, 0.23, -6.50)
+PHASE7 INPUT PASS the real storage doorway clears
+PHASE7B PURSUIT MARK storage lower stairs sim=31.52s player=(-8.00, -4.27, 1.86) sprint=False crouch=False crane=(-8.91, 0.16, -5.68) ai=Search remaining=Infinity
+PHASE7 USED Keeper House Front Door Right at (-8.15, 0.23, -7.79)
+PHASE7 INPUT PASS keeper house door opens to the courtyard
+PHASE7 INPUT PASS world Interact opens Generator
+MINIGAME CAMPAIGN gear-factory started score=0 time=0.00
+MINIGAME PASS empty gear train stalls
+PHASE7 BEAT A3-B05 t=65.8s
+MINIGAME CAMPAIGN gear-factory completed score=1 time=3.88
+MINIGAME CAMPAIGN gear-factory reward_committed score=1 time=3.88
+MINIGAME PASS Generator real reward: Restart attempted. Generator flooded
+EARNED A3-B05 Act3 A3-B02 socket=True items=torch,FuelCan,FireAxe
+PHASE7 USED Flooded Generator at (2.95, 0.23, -8.26)
+PHASE7B PURSUIT MARK failed generator sim=51.65s player=(2.95, 0.23, -8.26) sprint=False crouch=False crane=(-1.22, 0.19, -11.38) ai=Investigate remaining=7.12
+PHASE7B PURSUIT MARK courtyard return from machinery sim=52.05s player=(2.58, 0.23, -8.41) sprint=False crouch=False crane=(-0.79, 0.20, -11.18) ai=Investigate remaining=6.66
+PHASE7 USED Tower Door at (-0.81, 0.28, -8.18)
+PHASE7B PURSUIT MARK corridor and generator locker sim=55.05s player=(1.93, 0.23, -2.31) sprint=False crouch=False crane=(1.64, 0.16, -9.77) ai=Climb remaining=Infinity ray=True
+PHASE7B PURSUIT MARK upper stairs and lantern sim=78.20s player=(-0.20, 26.58, -2.84) sprint=False crouch=False crane=(2.64, 7.98, 2.50) ai=Search remaining=0.00
+PHASE7 INPUT PASS world Interact opens Dynamo
+PHASE7 INPUT PASS Power Rush instructions appear
+MINIGAME CAMPAIGN power-rush started score=0 time=0.00
+PHASE7 BEAT A3-B03 t=93.5s
+PHASE7 OBJECTIVE Crank, hide, and watch the windows
+PHASE7 BEAT A3-B04 t=93.5s
+PHASE7 OBJECTIVE Restore the light
+PHASE7 BEAT A3-B06 t=93.5s
+PHASE7 BEAT A3-B08 t=93.5s
+EARNED A3-B03 Act3 A3-B04 socket=True items=torch,FuelCan,FireAxe
+EARNED A3-B04 Act3 A3-B04 socket=True items=torch,FuelCan,FireAxe
+EARNED A3-B06 Act3 A3-B04 socket=True items=torch,FuelCan,FireAxe
+EARNED A3-B08 Act3 A3-B04 socket=True items=torch,FuelCan,FireAxe
+MINIGAME CAMPAIGN power-rush reward_committed score=0 time=1.65
+MINIGAME CAMPAIGN power-rush cancelled score=0 time=1.65
+PHASE7 INPUT PASS Escape restores first-person control
+PHASE7 USED Crank Station at (-0.20, 26.58, -2.84)
+PHASE7B PURSUIT MARK dynamo lure sim=80.65s player=(-0.20, 26.58, -2.84) sprint=False crouch=False crane=(3.44, 8.44, 1.42) ai=Patrol remaining=Infinity
+PHASE7 INPUT PASS world Interact opens Dynamo
+PHASE7 INPUT PASS Power Rush instructions appear
+MINIGAME CAMPAIGN power-rush started score=0 time=0.00
+MINIGAME CAMPAIGN power-rush reward_committed score=0 time=1.65
+MINIGAME CAMPAIGN power-rush cancelled score=0 time=1.65
+PHASE7 INPUT PASS Escape restores first-person control
+PHASE7 USED Crank Station at (-0.20, 26.58, -2.84)
+PHASE7B PURSUIT MARK dynamo lure sim=83.08s player=(-0.20, 26.58, -2.84) sprint=False crouch=False crane=(0.37, 10.80, -3.67) ai=Patrol remaining=Infinity
+PHASE7 INPUT PASS world Interact opens Dynamo
+PHASE7 INPUT PASS Power Rush instructions appear
+MINIGAME CAMPAIGN power-rush started score=0 time=0.00
+MINIGAME CAMPAIGN power-rush reward_committed score=0 time=1.63
+MINIGAME CAMPAIGN power-rush cancelled score=0 time=1.63
+PHASE7 INPUT PASS Escape restores first-person control
+PHASE7 USED Crank Station at (-0.20, 26.58, -2.84)
+PHASE7B PURSUIT MARK dynamo lure sim=85.50s player=(-0.20, 26.58, -2.84) sprint=False crouch=False crane=(-3.66, 13.10, 0.55) ai=Patrol remaining=Infinity
+PHASE7 INPUT PASS world Interact opens Dynamo
+PHASE7 INPUT PASS Power Rush instructions appear
+MINIGAME CAMPAIGN power-rush started score=0 time=0.00
+MINIGAME CAMPAIGN power-rush reward_committed score=0 time=1.65
+MINIGAME CAMPAIGN power-rush cancelled score=0 time=1.65
+PHASE7 INPUT PASS Escape restores first-person control
+PHASE7 USED Crank Station at (-0.20, 26.58, -2.84)
+PHASE7B PURSUIT MARK dynamo lure sim=87.93s player=(-0.20, 26.58, -2.84) sprint=False crouch=False crane=(0.28, 15.01, 3.67) ai=Patrol remaining=Infinity
+PHASE7 INPUT PASS world Interact opens Dynamo
+PHASE7 INPUT PASS Power Rush instructions appear
+MINIGAME CAMPAIGN power-rush started score=0 time=0.00
+MINIGAME CAMPAIGN power-rush reward_committed score=0 time=1.65
+MINIGAME CAMPAIGN power-rush cancelled score=0 time=1.65
+PHASE7 INPUT PASS Escape restores first-person control
+PHASE7 USED Crank Station at (-0.20, 26.58, -2.84)
+PHASE7B PURSUIT MARK dynamo lure sim=90.37s player=(-0.20, 26.58, -2.84) sprint=False crouch=False crane=(3.64, 17.12, -0.59) ai=Patrol remaining=Infinity
+PHASE7 INPUT PASS world Interact opens Dynamo
+PHASE7 INPUT PASS Power Rush instructions appear
+MINIGAME CAMPAIGN power-rush started score=0 time=0.00
+MINIGAME CAMPAIGN power-rush reward_committed score=0 time=1.63
+MINIGAME CAMPAIGN power-rush cancelled score=0 time=1.63
+PHASE7 INPUT PASS Escape restores first-person control
+PHASE7 USED Crank Station at (-0.20, 26.58, -2.84)
+PHASE7B PURSUIT MARK dynamo lure sim=92.78s player=(-0.20, 26.58, -2.84) sprint=False crouch=False crane=(-1.26, 19.34, -3.49) ai=Patrol remaining=Infinity
+PHASE7 INPUT PASS world Interact opens Dynamo
+PHASE7 INPUT PASS Power Rush instructions appear
+MINIGAME CAMPAIGN power-rush started score=0 time=0.00
+MINIGAME CAMPAIGN power-rush reward_committed score=0 time=1.65
+MINIGAME CAMPAIGN power-rush cancelled score=0 time=1.65
+PHASE7 INPUT PASS Escape restores first-person control
+PHASE7 USED Crank Station at (-0.20, 26.58, -2.84)
+PHASE7B PURSUIT MARK dynamo lure sim=95.22s player=(-0.20, 26.58, -2.84) sprint=False crouch=False crane=(-2.99, 21.71, 2.23) ai=Patrol remaining=Infinity
+PHASE7 INPUT PASS world Interact opens Dynamo
+PHASE7 INPUT PASS Power Rush instructions appear
+MINIGAME CAMPAIGN power-rush started score=0 time=0.00
+MINIGAME CAMPAIGN power-rush reward_committed score=0 time=1.63
+MINIGAME CAMPAIGN power-rush cancelled score=0 time=1.63
+PHASE7 INPUT PASS Escape restores first-person control
+PHASE7 USED Crank Station at (-0.20, 26.58, -2.84)
+PHASE7B PURSUIT MARK dynamo lure sim=97.63s player=(-0.20, 26.58, -2.84) sprint=False crouch=False crane=(2.50, 23.84, 2.72) ai=Patrol remaining=Infinity
+PHASE7 INPUT PASS world Interact opens Dynamo
+PHASE7 INPUT PASS Power Rush instructions appear
+MINIGAME CAMPAIGN power-rush started score=0 time=0.00
+PHASE7 BEAT A3-B07 t=114.2s
+MINIGAME CAMPAIGN power-rush reward_committed score=0 time=1.65
+MINIGAME CAMPAIGN power-rush cancelled score=0 time=1.65
+EARNED A3-B07 Act3 A3-B04 socket=True items=torch,FuelCan,FireAxe
+PHASE7 INPUT PASS Escape restores first-person control
+PHASE7 USED Crank Station at (-0.20, 26.58, -2.84)
+PHASE7B PURSUIT MARK dynamo lure sim=100.07s player=(-0.20, 26.58, -2.84) sprint=False crouch=False crane=(2.93, 25.82, -2.57) ai=Patrol remaining=Infinity
+PHASE7 USED lantern-cabinet at (1.80, 25.70, -1.80)
+PHASE7 INPUT PASS ordinary input occupies the lantern cabinet
+PHASE7B PURSUIT CLEAR EXIT sim=119.53s player=(1.80, 25.70, -1.80) sprint=False crouch=False crane=(0.20, 14.99, 3.67) ai=Patrol remaining=Infinity exitGap=13.30 searchWhileHidden=False
+PHASE7 INPUT PASS ordinary input exits safe cover and restores movement
+PHASE7B PURSUIT CABINET EXIT sim=119.82s player=(-0.20, 26.58, -2.84) sprint=False crouch=False crane=(-0.57, 14.71, 3.67) ai=Patrol remaining=Infinity
+PHASE7B PURSUIT SUCCESS sim=128.45s player=(-3.10, 21.67, 1.98) sprint=False crouch=False crane=(-1.03, 6.59, 3.54) ai=Patrol remaining=Infinity separation=15.30
+PHASE7 CONTINUOUS SUMMARY 142.9s, sim=128.45s, acts=Act3, deaths=0, retries=0, beats=A3-B05,A3-B03,A3-B04,A3-B06,A3-B08,A3-B07
+Storm samples 129 Director storm sequence 3, intensity 0.8914 Director storm sequence 319, intensity 0.1664
+Run 20
+NATIVE QA START Metal=Metal 640x480 quality=Low cap=60
+PHASE7 INPUT PASS studio finishes
+PHASE7 INPUT PASS PLAY OFFLINE
+PHASE7 INPUT PASS offline Continue available
+PHASE7 INPUT PASS CONTINUE
+PHASE7 OBJECTIVE Keep the lamp alive with the crank
+LINK Act3 socket=False
+NATIVE QA SCENE state=activated act=Act3 realtime=5.607
+STATE Intro > Storm
+PHASE7 INPUT PASS continue
+RESUME Act3 A3-B02
+VERIFIED flooded restart preserved
+PHASE7 CONTINUOUS SUMMARY 6.6s, sim=5.74s, acts=Act3, deaths=0, retries=0, beats=
+Run 21
+NATIVE QA START Metal=Metal 640x480 quality=Low cap=60
+PHASE7 INPUT PASS studio finishes
+PHASE7 INPUT PASS PLAY OFFLINE
+PHASE7 INPUT PASS offline Continue available
+PHASE7 INPUT PASS CONTINUE
+PHASE7 OBJECTIVE Find fuel in the boat shed
+PHASE7 OBJECTIVE Light the lamp
+LINK Act1 socket=False
+NATIVE QA SCENE state=activated act=Act1 realtime=5.637
+STATE Intro > Dusk
+PHASE7 INPUT PASS continue
+RESUME Act1 A1-B05
+VERIFIED legacy carry 12.79943 + 52.20057
+PHASE7 CONTINUOUS SUMMARY 6.5s, sim=5.28s, acts=Act1, deaths=0, retries=0, beats=
+Run 22
+NATIVE QA START Metal=Metal 640x480 quality=Low cap=60
+PHASE7 INPUT PASS studio finishes
+PHASE7 INPUT PASS PLAY OFFLINE
+PHASE7 INPUT PASS offline Continue available
+PHASE7 INPUT PASS CONTINUE
+PHASE7 OBJECTIVE Hold the light
+HOLD Hold 0 sim=4.494545
+LINK Act5 socket=False
+NATIVE QA SCENE state=activated act=Act5 realtime=5.849
+STATE Intro > Finale
+PHASE7 INPUT PASS continue
+RESUME Act5 A5-B01
+PHASE7B CAUGHT sim=64.48s player=(0.00, 26.58, -2.60) sprint=False crouch=False crane=(-7.00, 0.13, 7.00) ai=Idle remaining=0.00
+PHASE7 INPUT PASS real catch
+PHASE7 INPUT PASS Retry ready
+PHASE7 OBJECTIVE Hold the light
+LINK Act5 socket=False
+NATIVE QA SCENE state=activated act=Act5 realtime=68.504
+STATE Intro > Finale
+PHASE7 INPUT PASS Retry after death
+VERIFIED Retry A5-B01
+PHASE7 CONTINUOUS SUMMARY 68.3s, sim=66.91s, acts=Act5, deaths=1, retries=0, beats=
+Run 23
+NATIVE QA START Metal=Metal 640x480 quality=Low cap=60
+PHASE7 INPUT PASS studio finishes
+PHASE7 INPUT PASS PLAY OFFLINE
+PHASE7 INPUT PASS offline Continue available
+PHASE7 INPUT PASS CONTINUE
+PHASE7 OBJECTIVE Inspect the wet footprints
+LINK Act2 socket=False
+NATIVE QA SCENE state=activated act=Act2 realtime=5.758
+STATE Intro > Night
+PHASE7 INPUT PASS continue
+RESUME Act2 A2-B02
+PHASE7 OBJECTIVE Inspect the wet footprints
+PHASE7 BEAT A2-B03 t=33.6s
+PHASE7 OBJECTIVE Keep quiet. Find somewhere to hide.
+EARNED A2-B03 Act2 A2-B02 socket=False items=torch,FuelCan,FireAxe
+PHASE7 USED Wet footprints (Act 2) at (-8.14, -4.27, 3.61)
+PHASE7 BEAT A2-B04 t=54.2s
+PHASE7 OBJECTIVE Stay quiet; watch the shallows through the windows
+EARNED A2-B04 Act2 A2-B02 socket=False items=torch,FuelCan,FireAxe
+PHASE7B CAUGHT sim=91.63s player=(-8.14, -4.27, 3.40) sprint=False crouch=False crane=(-8.11, -4.32, 2.63) ai=Retreat remaining=0.00
+PHASE7 INPUT PASS real catch
+PHASE7 INPUT PASS Retry ready
+PHASE7 OBJECTIVE Inspect the wet footprints
+LINK Act2 socket=False
+NATIVE QA SCENE state=activated act=Act2 realtime=95.280
+STATE Intro > Night
+PHASE7 INPUT PASS Retry after death
+VERIFIED Retry A2-B02
+PHASE7 CONTINUOUS SUMMARY 95.1s, sim=94.09s, acts=Act2, deaths=1, retries=0, beats=

@@ -1,5 +1,13 @@
 # The LightHouse master handoff
 
+## 14 December 2026 · Campaign stabilization
+
+Read the [campaign stabilization report](LIGHTHOUSE_FULL_CAMPAIGN_STABILIZATION_REPORT.md) and [current tracker](docs/qa/BUG_TRACKER.md) before the older status below. The local working tree preserves the separate Act 1 pour and ignition. Two connected campaigns reached Main Menu through credits using Continue. Across the test set Unity emitted all 34 beat IDs and 29 objective texts. All six game-state destinations were observed. Both connected pursuit repeats and finale defenses passed. All seven standalone rewards left campaign data unchanged.
+
+The next checks are an uninterrupted human playthrough, broader failure and save compatibility testing, and native frame-time profiling. Run 7 included two large storm stalls. Use the report for evidence boundaries. No scenes, Java services or save schemas were replaced. No release package, push or merge was made.
+
+### Earlier handoff
+
 > **Continuation prompt**
 >
 > You are continuing The LightHouse for Team_depressed. Read AGENTS.md and LIGHTHOUSE_MASTER_HANDOFF.md first. Inspect Git status and the checked-out code, scene-builder bindings and asset sources. Preserve the existing team changes, story contracts, save compatibility and Java backend. Continue the highest-priority unfinished task in this handoff after verifying it is still open. Read LIGHTHOUSE_PHASE7C_INTERACTION_ANIMATION_POLISH_REPORT.md for the latest interaction, animation and verification results. Continue from the existing project.

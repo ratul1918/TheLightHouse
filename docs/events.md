@@ -593,3 +593,21 @@ Authenticated GET and PUT /profile use the JWT principal only. Jacket, sweater, 
 Before the first observation, each figure uses the first point and horizontal heading of its final configured route, including scene-only routes. A diversion removes door pressure until an unseen advance returns the figure to its last point. Returning from a diversion cannot repeat the initial door story trigger. Side routes never attack. Dawn, global freeze and disabled figures reject lures. A door approach ends in a single reach towards the tower. Looking at the figure or powering the beacon pauses its presentation. Retreat cancels the reach. Finale failure requires uninterrupted door pressure for the configured grace period, outside checkpoint protection.
 
 During Act 2, find-fuel repeats the active investigation objective. The Act 1 lamp retains early ignition until its ordered prerequisites commit. Act 2 checks fuel-low before the empty-tank return, including after checkpoint restore. FuelChanged updates beam strength and the gauge between LampStateChanged transitions. Extinction repeats the active cellar guidance when appropriate. A healthy refuel and the storm charge system retain their existing ownership.
+
+### First Light interaction handoff
+
+In Act 1, Fuel Flow authorizes a metered transfer only. Closing the result restores the world interaction. A fresh Interact on the ready lamp or its power switch requests ignition. The result panel never fires a story beat. If fuel is below the ignition minimum the player may resume the pour. An interrupted pour keeps both the measured tank level and the can remainder. A new fuel can is consumed only when empty.
+
+LampStateChanged remains the source of First Light. An early flame is recorded in the current checkpoint and held through the meal and radio. The lamp-service signal requests a reminder of the current ordered objective without advancing it. Continuing an old fueled but unlit checkpoint offers ignition again when the saved circuit and tank permit it. Act 2 inherits the actual fuel at the First Light handoff.
+
+ActFlowController passes the received terminal StoryBeatTriggered event to the act-entry save. Its ID belongs in the new checkpoint even if SaveSystem's own listener runs later in the same multicast. A direct scene selection does not imply a completed story beat.
+
+### Campaign device and investigation recovery
+
+A modal interaction must return the current objective to the player after it closes, including after cancellation. Re-display the HUD locally, without republishing a beat, reward or telemetry event. The two logbook clues, receiver, shelf, tape, ledger, key, photograph, last entry and dock use their actual scene targets. Signal Escape can locate the transmitter early, but must not replace an outstanding page objective. The cellar can still open at the authored two-page threshold. Discovering Marta's evidence requires the ordered wreck and leash clues and a completed reconstruction. The room unlock points to the photograph.
+
+Checkpoint recovery seeds the one-time page reward set with saved page IDs. A physically committed flooded restart preserves the earned optional A3-B05 flag for the current Act 3 checkpoint. A failed puzzle or a cancelled attempt cannot earn that flag. An exhausted generator must identify the emergency crank as the next power source.
+
+The night watch uses the fuel lamp. Its knock prompt points to cover and the subsequent breathing interval. The storm and finale use the crank. Follow a decoded signal to the false shelf, then board the actual boat after the farewell. These chart markers do not change eligibility.
+
+Only the Act 4 investigation publishes its page, shelf and room prompts. Act 5 reuses island objects but must retain its courtyard and dawn objectives. A4-B03 through A4-B06 publish objective text once through the authored beats.

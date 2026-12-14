@@ -10,7 +10,7 @@ The LightHouse is a first-person maritime horror game by **Team_depressed**. You
 | --- | --- |
 | ![Keeper’s Log with Thomas Crane in the fog](docs/reference-previews/keeper-setup/02-account.jpg) | ![Daniel’s outfit preview and colour controls](docs/reference-previews/keeper-setup/05-outfit.jpg) |
 
-Inspect the warm meal and operate the radio before lighting the beacon. If you light it early, the flame holds while you finish those tasks. Once the first watch begins, daylight fades over roughly 54 seconds of game time, even if you stay upstairs.
+Inspect the warm meal and operate the radio. Repair the circuit, collect fuel from the boat shed and solve Fuel Flow at the lamp. After the pour, select **Continue**, aim at the lamp and press **E** when **Light lamp** appears. If you light it early, the flame holds while you finish the meal and radio tasks. Once the first watch begins, daylight fades over roughly 54 seconds of game time, even if you stay upstairs.
 
 | Sunset | Twilight | Night |
 | --- | --- | --- |
@@ -78,7 +78,27 @@ The Act 2 lantern room comparison shows the original grip on the left and Daniel
 
 ## Play
 
-1. Clone the repository and open its root in **Unity 6000.6.6f1**. Let the initial import finish.
+Install Git LFS before cloning so Unity gets the full game assets.
+
+```sh
+git lfs install
+git clone --branch main https://github.com/ratul1918/TheLightHouse.git
+cd TheLightHouse
+git lfs pull
+```
+
+If you already cloned an older branch such as `phase-1`, save your local work first. Run these commands from the project root with Unity closed.
+
+```sh
+git fetch origin
+git switch main
+git pull --ff-only origin main
+git lfs pull
+```
+
+[Campaign stabilization report and test evidence](LIGHTHOUSE_FULL_CAMPAIGN_STABILIZATION_REPORT.md)
+
+1. Open the project root in **Unity 6000.6.6f1**. Let the initial import finish.
 2. Select **TheLightHouse → Play Game (MainMenu)** in the Unity editor.
 3. After the studio introduction, sign in at **Keeper’s Log**, choose **Create account** to register and confirm your password, or use **Offline guest**.
 4. Choose **New Game** to dress Daniel, select Story, Survival or Nightmare and board the ferry. **Continue** resumes a checkpoint.
