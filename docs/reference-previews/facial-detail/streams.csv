@@ -1,0 +1,10 @@
+clip,width,height,fps,video_frames,video_seconds,audio_seconds,channels
+01-Boatman-after.mp4,1280,720,24/1,306,12.750000,12.750000,2
+01-Boatman-before.mp4,1280,720,24/1,306,12.750000,12.750000,2
+01-Boatman-compare.mp4,2560,720,24/1,306,12.750000,12.750000,2
+02-Crane-memory-after.mp4,1280,720,24/1,139,5.791667,5.791000,2
+02-Crane-memory-before.mp4,1280,720,24/1,139,5.791667,5.791000,2
+02-Crane-memory-compare.mp4,2560,720,24/1,139,5.791667,5.791000,2
+03-Crane-farewell-after.mp4,1280,720,24/1,345,14.375000,14.375000,2
+03-Crane-farewell-before.mp4,1280,720,24/1,345,14.375000,14.375000,2
+03-Crane-farewell-compare.mp4,2560,720,24/1,345,14.375000,14.375000,2

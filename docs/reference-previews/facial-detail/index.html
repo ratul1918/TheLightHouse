@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The LightHouse · Facial detail</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;max-width:1500px;background:#0b141a;color:#e7ece8;padding:3vw 4vw;font:16px/1.45 system-ui}
+h1{font:normal clamp(30px,4vw,58px) Georgia;margin:8px 0 18px}header,small{font:13px monospace;letter-spacing:.1em;color:#d6af79}nav,section,aside{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button{background:#10232c;color:inherit;cursor:pointer;border:1px solid #3a515b;padding:10px;font:inherit;border-radius:4px}button:hover,button[aria-pressed=true]{background:#e0b678;color:#131e23}
+video{display:block;width:100%;max-height:64vh;background:#03080d;aspect-ratio:32/9}
+#labels{display:flex;justify-content:space-around;margin:22px 0 8px;font:14px monospace;letter-spacing:.12em;color:#e0b678}
+aside{margin-top:16px}p{color:#c2d0d1}a{color:#e0b678}output{margin-right:auto}footer{padding-top:15px;border-top:1px solid #354549;color:#a5b7b9;font-size:14px}
+</style>
+<header>HARROW ROCK &nbsp; / &nbsp; UNITY PLAY MODE &nbsp; / &nbsp; 24 FPS · STEREO</header>
+<h1>The LightHouse · Facial detail</h1>
+<nav></nav><div id="labels"></div>
+<video controls playsinline preload="metadata"></video>
+<aside><button id="back">− Frame</button><button id="next">+ Frame</button><output></output><section></section><a id="direct">Open MP4</a></aside>
+<p id="note"></p><aside id="cues"></aside><p><a id="weights">Per-frame facial controls</a></p>
+<footer>Side-by-side playback uses the revised game mix once. Each individual take includes its own audio. Portrait views use a tighter inspection lens. The captured stereo mix has limited high frequencies. The effective sample rate was 8 kHz. Contains late-story spoilers.
+<p><a href="validation.txt">Unity test excerpts</a> · <a href="synchronization.csv">Voice sync</a> · <a href="streams.csv">Media checks</a></p></footer>
+<script>
+const shots=[
+['01-Boatman','01 · Boatman','Watch the tongue on “three” and the lip closure on “lamp”. The second line starts at 7.17 seconds.',[['“Three”',50],['Open vowel',67],['“Lamp”',190],['Blink',213]]],
+['02-Crane-memory','02 · Thomas in memory','Daniel speaks. Thomas looks toward the child and listens in the original shadowed lighting.',[['First look',7],['Eye contact',85]]],
+['03-Crane-farewell','03 · Thomas at the shore','Listen for the change from the closed-mouth hum into “Time for us to leave her”. The dock rail briefly passes in front of Thomas.',[['Hum',95],['“T”',175],['“I”',181],['“M”',191]]]
+];
+const $=s=>document.querySelector(s),v=$('video'),modes=['compare','before','after'];
+let shot=0,mode=0;
+function select(i,j,keep=false){
+ const t=keep?v.currentTime:0;v.pause();shot=i;mode=j;
+ $('#labels').innerHTML=['<span>BEFORE</span><span>AFTER</span>','BEFORE','AFTER'][mode];
+ $('#weights').href=shots[i][0]+'-controls.csv';
+ $('#cues').replaceChildren();
+ shots[i][3].forEach(([label,frame])=>add('#cues',label,()=>{v.pause();v.currentTime=(frame+.5)/24}));
+ $('#note').textContent=shots[i][2];v.style.aspectRatio=mode?'16/9':'32/9';
+ v.poster=mode?"":shots[i][0]+"-compare.jpg"; v.onloadedmetadata=()=>{v.currentTime=t};v.src=$('#direct').href=shots[i][0]+'-'+modes[j]+'.mp4';
+ for(const [el,id] of [['nav',i],['section',j]])[...$(el).children].forEach((b,k)=>b.setAttribute('aria-pressed',k===id));
+}
+function add(el,name,fn){let b=document.createElement('button');b.textContent=name;b.onclick=fn;$(el).append(b)}
+shots.forEach((s,i)=>add('nav',s[1],()=>select(i,mode)));
+['Compare','Before','After'].forEach((s,j)=>add('section',s,()=>select(shot,j,true)));
+function step(n){v.pause();if(Number.isFinite(v.duration))v.currentTime=Math.min(v.duration-1/48,Math.max(0,(Math.floor(24*v.currentTime+.001)+n+.5)/24))}
+$('#back').onclick=()=>step(-1);$('#next').onclick=()=>step(1);
+v.ontimeupdate=()=>$('output').textContent=v.currentTime.toFixed(3)+' s';select(0,0);
+</script></html>
