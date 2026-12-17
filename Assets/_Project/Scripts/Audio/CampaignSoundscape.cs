@@ -126,7 +126,7 @@ namespace TheLightHouse
             bool injured = health && (health.IsBleeding || health.NormalizedHealth < .45f);
             bool outOfAir = body.IsSprinting || Time.time < windedUntil || stamina < .24f;
             bool afraid = pressure > .45f || composure < .5f;
-            float stress = hidden ? .28f : outOfAir ? 1f : injured ? .86f : afraid ? .72f : body.Speed > .35f ? .4f : 0;
+            float stress = hidden ? .28f : outOfAir ? 1f : injured ? Mathf.Lerp(.42f,.92f,Mathf.InverseLerp(.45f,0,health.NormalizedHealth)) : afraid ? .72f : body.Speed > .35f ? .4f : 0;
             string sample = hidden ? "REACT_DAN_HOLD_BREATH" : outOfAir ? Exhaustion[breathIndex % Exhaustion.Length] :
                 injured ? "REACT_DAN_EXHAUST_03" : afraid ? "BreathTense" : stress > 0 ? "BreathWalk" : "BreathStill";
             float duration = audio.Vocal("movement.breath", sample, Vector3.zero, Mathf.Lerp(.085f, .66f, stress));
@@ -246,7 +246,8 @@ namespace TheLightHouse
             Loop("ambience.window.storm", glass.HasValue ? bed*rain*.72f : 0, glass.GetValueOrDefault());
             Loop("ambience.calm", dawn ? bed * morning * .54f : 0);
             Breathe(audio);
-            Loop("movement.heart", bedGain * Mathf.Max(hidden ? .6f : 0f, 1f - composure));
+            float injury = health && !health.IsCaught ? .48f * Mathf.InverseLerp(.30f, 0, health.NormalizedHealth) : 0;
+            Loop("movement.heart", bedGain * Mathf.Max(injury, Mathf.Max(hidden ? .6f : 0f, 1f - composure)));
             Vector3? window = !dawn && rooms.Indoors && lastFigure.HasValue && pressure > 0f &&
                 Time.time - lastFigureMovement < drownedVoiceInterval ? NearestWindow(audio.Listener) : null;
             Loop("drowned.window", window.HasValue ? bedGain * pressure : 0f, window.GetValueOrDefault());

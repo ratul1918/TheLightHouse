@@ -103,6 +103,8 @@ namespace TheLightHouse
 
         private void Awake()
         {
+            if (reducedFlashingToggle && reducedFlashingToggle.GetComponentInChildren<UnityEngine.UI.Text>(true) is { } reducedLabel)
+                reducedLabel.text = "Reduced flashing and no blood";
             SetupChartControls();
             SetupTabButtons();
             SetupDisplayChoices();

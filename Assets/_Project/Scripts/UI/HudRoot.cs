@@ -163,6 +163,12 @@ namespace TheLightHouse
             SetAlpha(checkpointToast,0);SetAlpha(pageToast,0);SetAlpha(roomToast,0);
             SetAlpha(noiseGroup,0);SetAlpha(staminaGroup,0);SetAlpha(lampGroup,0);SetAlpha(objectiveGroup,0);SetAlpha(inventoryGroup,0);
             StyleHud();
+            if (scalableRoot && controller && controller.TryGetComponent<PlayerHealthState>(out var health))
+            {
+                var gauge = DeviceSkin.Rect(scalableRoot,"Health",Vector2.zero,Vector2.zero);
+                Place(gauge.gameObject,Vector2.zero,Vector2.zero,new(305,42),new(245,63));
+                gauge.gameObject.AddComponent<SurvivalGauge>().Bind(health, objectiveText);
+            }
         }
 
         void Start()
