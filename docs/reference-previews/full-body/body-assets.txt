@@ -1,0 +1,69 @@
+source | avatar | skinned meshes | clips (seconds) | controller states
+ DanielHale_FPV/Models/DanielHale_FPV.fbx |  |  |  | 
+Boatman/Animations/Boatman.controller |  |  |  | Pointing, LookAround, SittingIdle, Talking, Walk, SittingTalking, LanternWalk, Waving, LanternHold, Idle
+Boatman/Animations/Boatman_Idle.fbx |  |  | Boatman_Idle 5.000s loop=True | 
+Boatman/Animations/Boatman_LanternHold.fbx |  |  | Boatman_LanternHold 5.000s loop=True | 
+Boatman/Animations/Boatman_LanternWalk.fbx |  |  | Boatman_LanternWalk 3.000s loop=True | 
+Boatman/Animations/Boatman_LookAround.fbx |  |  | Boatman_LookAround 5.000s loop=False | 
+Boatman/Animations/Boatman_Pointing.fbx |  |  | Boatman_Pointing 3.250s loop=False | 
+Boatman/Animations/Boatman_SittingIdle.fbx |  |  | Boatman_SittingIdle 5.000s loop=True | 
+Boatman/Animations/Boatman_SittingTalking.fbx |  |  | Boatman_SittingTalking 3.750s loop=True | 
+Boatman/Animations/Boatman_Talking.fbx |  |  | Boatman_Talking 3.750s loop=True | 
+Boatman/Animations/Boatman_Walk.fbx |  |  | Boatman_Walk 2.500s loop=True | 
+Boatman/Animations/Boatman_Waving.fbx |  |  | Boatman_Waving 3.000s loop=False | 
+Boatman/Models/Boatman_Base.fbx |  |  |  | 
+Boatman/Models/Boatman_Rigged.fbx | human valid=True | Boatman Skin 23 bones 21 shapes |  | 
+Boatman/Props/Boatman_Lantern.fbx |  |  |  | 
+Daniel_hale_unityrigged/Daniel_hale.fbx |  |  |  | 
+Daniel_hale_unityrigged/tripo_convert_5931cb70-5ee9-494f-948f-89bd7aea4997.fbx |  | tripo_node_5931cb70 67 bones 0 shapes |  | 
+DanielHale_FPV/Animations/DanielHale_FPV.controller |  |  |  | Locomotion, Jump, AxeLightAttack, FuseInsert, FuelPour, SwitchToggle, Pickup, Hide, KeyTurn, RadioTune, Flashlight, GeneratorRepair, AxeIdle, HoldBreath, AxeShove, DoorOpen, JournalInspect, Crouch, AxeUnequip, PadlockTurn, HandCrank, ButtonPress, TapeRecorderInteract, ItemInspect, Land, KeyInsert, AxeHeavyAttack, FuseRemove, AxeBlock, Reach, FlashlightUnequip, FlashlightEquip, AxeEquip
+DanielHale_FPV/Animations/FPV_AxeBlock.anim |  |  | FPV_AxeBlock 0.200s loop=False | 
+DanielHale_FPV/Animations/FPV_AxeEquip.anim |  |  | FPV_AxeEquip 0.320s loop=False | 
+DanielHale_FPV/Animations/FPV_AxeHeavyAttack.anim |  |  | FPV_AxeHeavyAttack 0.720s loop=False | 
+DanielHale_FPV/Animations/FPV_AxeIdle.anim |  |  | FPV_AxeIdle 1.220s loop=True | 
+DanielHale_FPV/Animations/FPV_AxeLightAttack.anim |  |  | FPV_AxeLightAttack 0.380s loop=False | 
+DanielHale_FPV/Animations/FPV_AxeShove.anim |  |  | FPV_AxeShove 0.320s loop=False | 
+DanielHale_FPV/Animations/FPV_AxeUnequip.anim |  |  | FPV_AxeUnequip 0.320s loop=False | 
+DanielHale_FPV/Animations/FPV_Crouch.anim |  |  | FPV_Crouch 0.900s loop=True | 
+DanielHale_FPV/Animations/FPV_DoorOpen.anim |  |  | FPV_DoorOpen 0.420s loop=False | 
+DanielHale_FPV/Animations/FPV_FlashlightEquip.anim |  |  | FPV_FlashlightEquip 0.450s loop=False | 
+DanielHale_FPV/Animations/FPV_FlashlightIdle.anim |  |  | FPV_FlashlightIdle 1.600s loop=True | 
+DanielHale_FPV/Animations/FPV_FlashlightUnequip.anim |  |  | FPV_FlashlightUnequip 0.450s loop=False | 
+DanielHale_FPV/Animations/FPV_FlashlightWalk.anim |  |  | FPV_FlashlightWalk 0.680s loop=True | 
+DanielHale_FPV/Animations/FPV_GeneratorRepair.anim |  |  | FPV_GeneratorRepair 0.420s loop=False | 
+DanielHale_FPV/Animations/FPV_HandCrank.anim |  |  | FPV_HandCrank 0.640s loop=True | 
+DanielHale_FPV/Animations/FPV_Hide.anim |  |  | FPV_Hide 0.360s loop=False | 
+DanielHale_FPV/Animations/FPV_Idle.anim |  |  | FPV_Idle 1.600s loop=True | 
+DanielHale_FPV/Animations/FPV_ItemInspect.anim |  |  | FPV_ItemInspect 0.420s loop=False | 
+DanielHale_FPV/Animations/FPV_Jump.anim |  |  | FPV_Jump 0.240s loop=False | 
+DanielHale_FPV/Animations/FPV_Land.anim |  |  | FPV_Land 0.250s loop=False | 
+DanielHale_FPV/Animations/FPV_Pickup.anim |  |  | FPV_Pickup 0.420s loop=False | 
+DanielHale_FPV/Animations/FPV_RadioTune.anim |  |  | FPV_RadioTune 0.420s loop=False | 
+DanielHale_FPV/Animations/FPV_Reach.anim |  |  | FPV_Reach 0.420s loop=False | 
+DanielHale_FPV/Animations/FPV_Sprint.anim |  |  | FPV_Sprint 0.480s loop=True | 
+DanielHale_FPV/Animations/FPV_SwitchToggle.anim |  |  | FPV_SwitchToggle 0.220s loop=False | 
+DanielHale_FPV/Animations/FPV_Walk.anim |  |  | FPV_Walk 0.620s loop=True | 
+DanielHale_FPV/Models/DanielHale_FPV_Rigged.fbx | generic valid=True | Daniel Arms 41 bones 0 shapes |  | 
+DanielKeeper/DanielKeeper.fbx | human valid=True | Daniel 67 bones 0 shapes |  | 
+Drowned_Shallows/Animations/Shallows.controller |  |  |  | Submerge, Retreat Walk, Zombie Walk, Zombie Idle, Door Reach
+Drowned_Shallows/Animations/Shallows_Submerge.fbx |  |  | Shallows_Submerge 2.000s loop=False | 
+Drowned_Shallows/Models/Drowned_Shallows.fbx |  | tripo_node_7de60347 67 bones 0 shapes |  | 
+Drowned_Shallows/Models/Shallows_Rigged.fbx | human valid=True | Shallows LOD0 34 bones 0 shapes, Shallows LOD1 34 bones 0 shapes |  | 
+Props/Combined/Models/Lighthouse_Minigame_Collection.fbx |  |  |  | 
+Props/Combined/Models/Lighthouse_Props_Collection.fbx |  |  |  | 
+ThomasCrane_Boss/Models/ThomasCrane_Boss 2.fbx |  |  |  | 
+ThomasCrane_Boss/Models/ThomasCrane_Boss.fbx |  |  |  | 
+ThomasCrane_Boss/Models/ThomasCrane_Boss_Rigged.fbx | human valid=True | Crane Boss LOD0 52 bones 20 shapes, Crane Boss LOD1 52 bones 20 shapes |  | 
+ThomasCrane_Stalker/Animations/Catwalk Idle To Walk Forward.fbx |  |  | Walk Start 1.333s loop=False | 
+ThomasCrane_Stalker/Animations/Looking Around.fbx |  |  | Search 6.467s loop=True | 
+ThomasCrane_Stalker/Animations/Running.fbx |  |  | Run 0.700s loop=True | 
+ThomasCrane_Stalker/Animations/ThomasCrane.controller |  |  |  | Locomotion, Heavy Hit, Catch, Farewell, Search, Walk Start Preview, Light Hit, Threat, Turn Preview, Collapse Preview
+ThomasCrane_Stalker/Animations/Zombie Attack.fbx |  |  | Catch 2.633s loop=False | 
+ThomasCrane_Stalker/Animations/Zombie Dying.fbx |  |  | Farewell Kneel 0.833s loop=False, Collapse 3.333s loop=False | 
+ThomasCrane_Stalker/Animations/Zombie Idle.fbx |  |  | Horror Idle 4.000s loop=True | 
+ThomasCrane_Stalker/Animations/Zombie Reaction Hit.fbx |  |  | Heavy Hit 2.167s loop=False | 
+ThomasCrane_Stalker/Animations/Zombie Reaction Hit-2.fbx |  |  | Light Hit 2.000s loop=False | 
+ThomasCrane_Stalker/Animations/Zombie Run.fbx |  |  | Horror Run 0.800s loop=True | 
+ThomasCrane_Stalker/Animations/Zombie Turn.fbx |  |  | Turn 3.000s loop=False | 
+ThomasCrane_Stalker/Animations/Zombie Walk.fbx |  |  | Horror Walk 4.033s loop=True | 
+ThomasCrane_Stalker/Models/Idle.fbx | human valid=True | tripo_node_6ac9dd3c 52 bones 20 shapes | Idle 4.000s loop=True | 

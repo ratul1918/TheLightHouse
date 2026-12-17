@@ -1,0 +1,377 @@
+Unity 6000.6.6f1 | Editor | Metal | isolated product and saves | selected log lines
+KeeperStride bake, included and source triangles
+BODY PART Boots 1784 / 1784
+BODY PART Trousers 2841 / 2841
+BODY PART Jacket 2079 / 7535
+BODY PART Skin 0 / 14038
+BODY PART Sweater 124 / 557
+
+before — Act 1 ferry then Act 5 courtyard
+EDITOR TIMING 1280x720 renders=360 manual=False quality=Mac frames=360 fps=60.00 median=16.67 p95=16.76 p99=16.82 low=59.43 max=16.83 gc=0 textures=59956056
+EDITOR TIMING 1920x1080 renders=360 manual=False quality=Mac frames=360 fps=59.98 median=16.66 p95=16.77 p99=16.87 low=57.72 max=18.63 gc=0 textures=72015120
+EDITOR TIMING 1280x720 renders=360 manual=False quality=Mac frames=360 fps=60.01 median=16.66 p95=16.78 p99=16.83 low=59.36 max=16.90 gc=0 textures=87398663
+EDITOR TIMING 1920x1080 renders=360 manual=False quality=Mac frames=360 fps=60.00 median=16.66 p95=16.77 p99=16.81 low=58.30 max=17.82 gc=0 textures=87398663
+before — camera takes and native AudioRenderer sample counts
+BODY ROUTE walk (-3.30, 0.24, -33.00) to (-2.56, 0.24, -23.77)
+TAKE finish walk frames=87 samples=159744 peak=0.10098 rate=44100 drift=-0.0027s
+BODY ROUTE run (-3.30, 0.24, -33.00) to (-1.52, 0.23, -18.19)
+TAKE finish run frames=84 samples=153600 peak=0.09980 rate=44100 drift=-0.0170s
+BODY ROUTE down (-3.30, 0.24, -31.00) to (-3.30, 0.24, -31.00)
+TAKE finish down frames=92 samples=168960 peak=0.12062 rate=44100 drift=-0.0020s
+BODY RESULT item hidden=False open=False collected=True
+TAKE finish item frames=66 samples=120832 peak=0.18014 rate=44100 drift=-0.0100s
+BODY RESULT door hidden=False open=True collected=False
+TAKE finish door frames=68 samples=124928 peak=0.32726 rate=44100 drift=-0.0005s
+BODY ROUTE stairs (-8.00, -0.20, -4.26) to (-8.00, -4.27, 4.50)
+TAKE finish stairs frames=84 samples=153600 peak=0.19216 rate=44100 drift=-0.0170s
+BODY RESULT hide hidden=True open=False collected=False
+TAKE finish hide frames=97 samples=178176 peak=0.06652 rate=44100 drift=-0.0014s
+SUBJECTIVE PASS New Game starts the ferry
+SUBJECTIVE PASS voyage clock started
+SUBJECTIVE PASS production character animator
+SUBJECTIVE PASS voice moves Boatman mouth peak 0.880
+TAKE finish opening frames=1224 samples=2248704 peak=0.43875 rate=44100 drift=-0.0090s
+SUBJECTIVE PASS Act2 one listener and camera owner
+SUBJECTIVE PASS footprints
+TAKE finish encounter frames=144 samples=264192 peak=0.32495 rate=44100 drift=-0.0093s
+SUBJECTIVE PASS Act3 one listener and camera owner
+SUBJECTIVE PASS generator failed
+TAKE finish change frames=213 samples=391168 peak=0.38902 rate=44100 drift=-0.0050s
+SUBJECTIVE PASS recorded supernatural form
+SUBJECTIVE PASS Act4 one listener and camera owner
+TAKE finish memory frames=530 samples=973824 peak=0.43730 rate=44100 drift=-0.0012s
+SUBJECTIVE PASS recorded protection
+SUBJECTIVE PASS Act5 one listener and camera owner
+TAKE finish protect frames=198 samples=363520 peak=0.40219 rate=44100 drift=-0.0069s
+SUBJECTIVE PASS intervention
+BODY GROUP 14 (13.00, 0.00, -1.75) (3.81, 0.00, -18.38) (5.00, 0.00, -18.75) (14.50, 0.00, -4.00) (12.75, 0.00, 4.00) (14.00, 0.00, -7.00) (4.00, 0.00, -12.50) (-6.31, 0.00, -15.69) (-4.50, 0.00, -11.25) (-2.19, 0.00, -11.75) (-15.50, 0.00, -20.25) (-13.00, 0.00, -18.50) (-3.90, 0.00, -16.45) (13.75, 0.00, 1.50)
+TAKE finish group frames=215 samples=394240 peak=0.35539 rate=44100 drift=-0.0187s
+SUBJECTIVE PASS dawn
+SUBJECTIVE PASS quiet before shore
+TAKE finish shore frames=345 samples=633856 peak=0.51087 rate=44100 drift=-0.0018s
+SUBJECTIVE PASS recorded farewell
+
+after — Act 1 ferry then Act 5 courtyard
+EDITOR TIMING 1280x720 renders=360 manual=False quality=Mac frames=360 fps=60.00 median=16.66 p95=16.78 p99=16.87 low=59.26 max=16.88 gc=0 textures=59956056
+EDITOR TIMING 1920x1080 renders=360 manual=False quality=Mac frames=360 fps=59.94 median=16.67 p95=16.77 p99=16.79 low=54.38 max=23.17 gc=0 textures=72015120
+EDITOR TIMING 1280x720 renders=360 manual=False quality=Mac frames=360 fps=60.00 median=16.67 p95=16.75 p99=16.86 low=59.03 max=17.17 gc=0 textures=87398663
+EDITOR TIMING 1920x1080 renders=360 manual=False quality=Mac frames=360 fps=60.00 median=16.68 p95=16.82 p99=16.88 low=59.03 max=17.07 gc=0 textures=87398663
+after — camera takes and native AudioRenderer sample counts
+BODY ROUTE walk (-3.30, 0.24, -33.00) to (-2.56, 0.24, -23.77)
+TAKE finish walk frames=87 samples=159744 peak=0.11092 rate=44100 drift=-0.0027s
+BODY ROUTE run (-3.30, 0.24, -33.00) to (-1.52, 0.23, -18.19)
+TAKE finish run frames=84 samples=153600 peak=0.10209 rate=44100 drift=-0.0170s
+BODY ROUTE down (-3.30, 0.24, -31.00) to (-3.30, 0.24, -31.00)
+TAKE finish down frames=92 samples=168960 peak=0.12060 rate=44100 drift=-0.0020s
+BODY RESULT door hidden=False open=True collected=False
+TAKE finish door frames=68 samples=124928 peak=0.30747 rate=44100 drift=-0.0005s
+BODY ROUTE stairs (-8.00, -0.20, -4.26) to (-8.00, -4.27, 4.50)
+TAKE finish stairs frames=84 samples=153600 peak=0.03731 rate=44100 drift=-0.0170s
+BODY RESULT item hidden=False open=False collected=True
+TAKE finish item frames=66 samples=120832 peak=0.15291 rate=44100 drift=-0.0100s
+BODY RESULT hide hidden=True open=False collected=False
+TAKE finish hide frames=97 samples=178176 peak=0.06580 rate=44100 drift=-0.0014s
+SUBJECTIVE PASS New Game starts the ferry
+SUBJECTIVE PASS voyage clock started
+SUBJECTIVE PASS production character animator
+SUBJECTIVE PASS voice moves Boatman mouth peak 0.880
+TAKE finish opening frames=1224 samples=2248704 peak=0.42534 rate=44100 drift=-0.0090s
+SUBJECTIVE PASS Act2 one listener and camera owner
+SUBJECTIVE PASS footprints
+TAKE finish encounter frames=144 samples=264192 peak=0.33576 rate=44100 drift=-0.0093s
+SUBJECTIVE PASS Act3 one listener and camera owner
+SUBJECTIVE PASS generator failed
+TAKE finish change frames=213 samples=391168 peak=0.37954 rate=44100 drift=-0.0050s
+SUBJECTIVE PASS recorded supernatural form
+SUBJECTIVE PASS Act4 one listener and camera owner
+TAKE finish memory frames=530 samples=973824 peak=0.43935 rate=44100 drift=-0.0012s
+SUBJECTIVE PASS recorded protection
+SUBJECTIVE PASS Act5 one listener and camera owner
+TAKE finish protect frames=198 samples=363520 peak=0.40219 rate=44100 drift=-0.0069s
+SUBJECTIVE PASS intervention
+BODY GROUP 14 (-13.00, 0.00, -18.50) (13.75, 0.00, 1.50) (-7.60, 0.00, -15.20) (12.75, 0.00, 4.00) (-3.90, 0.00, -16.45) (2.25, 0.00, -12.79) (-4.50, 0.00, -11.25) (15.13, 0.00, -4.25) (5.00, 0.00, -18.75) (-0.25, 0.00, -11.25) (-16.75, 0.00, -18.13) (14.13, 0.00, -1.81) (3.81, 0.00, -18.38) (14.00, 0.00, -7.00)
+TAKE finish group frames=215 samples=394240 peak=0.35424 rate=44100 drift=-0.0187s
+SUBJECTIVE PASS dawn
+SUBJECTIVE PASS quiet before shore
+TAKE finish shore frames=345 samples=633856 peak=0.52287 rate=44100 drift=-0.0018s
+SUBJECTIVE PASS recorded farewell
+
+After — skip
+SUBJECTIVE PASS New Game starts the ferry
+SUBJECTIVE PASS reduced motion passage
+SUBJECTIVE PASS reduced motion applied
+SUBJECTIVE PASS production character animator
+SUBJECTIVE PASS hold skips voyage
+SUBJECTIVE PASS dock checkpoint
+SUBJECTIVE PASS skip restores original spawn early
+SUBJECTIVE PASS customization and difficulty preserved
+SUBJECTIVE PASS unrecorded line queued
+SUBJECTIVE PASS missing voice completed
+SUBJECTIVE PASS Continue loads dock gameplay
+SUBJECTIVE PASS Continue bypasses voyage and lids
+
+After — passage
+SUBJECTIVE PASS New Game starts the ferry
+SUBJECTIVE PASS lids part
+SUBJECTIVE PASS hands
+SUBJECTIVE PASS pause freezes the voyage
+SUBJECTIVE PASS first line
+SUBJECTIVE PASS warning
+SUBJECTIVE PASS island reveal
+SUBJECTIVE PASS Daniel answers
+SUBJECTIVE PASS dock approach
+SUBJECTIVE PASS dock transfer
+SUBJECTIVE PASS controls returned
+SUBJECTIVE PASS original spawn
+SUBJECTIVE FIXTURE PASSED
+
+After — verify
+SUBJECTIVE PASS campaign 34 beats 6 transitions
+SUBJECTIVE PASS movement and AI
+[ExitDontLaunchBugReporter] Exiting without the bug reporter. Application will exit with return code 0
+
+After — crane
+CRANE ENCOUNTER PASS Act 1 has no active Crane
+CRANE ENCOUNTER PASS Act 2 uses normal Crane
+CRANE ENCOUNTER PASS the carried axe starts holstered against normal Crane
+CRANE ENCOUNTER PASS player can act against normal Crane
+CRANE ENCOUNTER PASS 2 equips the carried axe against normal Crane
+CRANE ENCOUNTER PASS 2 holsters the carried axe against normal Crane
+CRANE ENCOUNTER PASS the failed generator commits the normal-form checkpoint
+CRANE ENCOUNTER PASS Main Menu Continue loads Act3
+CRANE ENCOUNTER PASS Act3 releases its finished Continue transition
+CRANE ENCOUNTER PASS Main Menu Continue into Act3 does not replay the reveal
+CRANE ENCOUNTER PASS Continue from the generator failure restores normal Crane
+CRANE ENCOUNTER PASS Act 3 generator fails through its own authority
+CRANE ENCOUNTER PASS one AI and one agent start in normal form
+CRANE ENCOUNTER PASS generator failure commits the pre-reveal checkpoint
+CRANE ENCOUNTER PASS the shared production asset enables A3-B04
+CRANE ENCOUNTER PASS disabled configuration suppresses the darkness cue
+CRANE ENCOUNTER PASS authorized darkness cues one positional hum before the swap
+CRANE ENCOUNTER PASS authorized darkness swaps the production visual
+CRANE ENCOUNTER PASS reduced flashing suppresses the eye flare
+CRANE ENCOUNTER PASS darkness commits the post-reveal checkpoint
+CRANE ENCOUNTER PASS darkness checkpoint restores silently
+CRANE ENCOUNTER PASS only one animator is active and the agent is retained
+CRANE ENCOUNTER PASS alternate form selects the routed supernatural breath
+CRANE ENCOUNTER PASS preview camera comparison uses the courtyard floor
+CRANE ENCOUNTER PASS the supernatural rig plays the accepted heavy stagger
+CRANE ENCOUNTER PASS a repeated hit and an appearance swap preserve the existing stagger deadline
+CRANE ENCOUNTER PASS restoration clears reveal FX without replaying sound
+CRANE ENCOUNTER PASS normal recovery timer owns stagger release
+CRANE ENCOUNTER PASS normal form restores the routed human breath
+CRANE ENCOUNTER PASS normal Crane accepts the existing light stagger
+CRANE ENCOUNTER PASS normal Crane returns to live behavior after the light stagger
+CRANE ENCOUNTER PASS both visual captures share the courtyard comparison floor
+CRANE ENCOUNTER PASS full presentation preview starts
+CRANE ENCOUNTER PASS preview shows supernatural form in gameplay
+CRANE ENCOUNTER PASS ordinary preview allows the brief eye flare
+CRANE ENCOUNTER PASS live door probe starts at the closed, unlocked balcony
+CRANE ENCOUNTER PASS supernatural Crane opens the balcony door and walks through
+CRANE ENCOUNTER PASS disabled profile restores normal even with a stored darkness beat
+CRANE ENCOUNTER PASS Main Menu Continue loads Act3
+CRANE ENCOUNTER PASS Act3 releases its finished Continue transition
+CRANE ENCOUNTER PASS Main Menu Continue into Act3 does not replay the reveal
+CRANE ENCOUNTER PASS Continue restores supernatural Crane and the failed generator without mist
+CRANE ENCOUNTER PASS the carried axe starts holstered against supernatural Crane
+CRANE ENCOUNTER PASS player can act against supernatural Crane
+CRANE ENCOUNTER PASS 2 equips the carried axe against supernatural Crane
+CRANE ENCOUNTER PASS 2 holsters the carried axe against supernatural Crane
+CRANE ENCOUNTER PASS Act 4 loads the committed supernatural visual on the same actor
+CRANE ENCOUNTER PASS the photograph ends an active hostile pursuit
+CRANE ENCOUNTER PASS photo protection prevents a hostile catch in supernatural form
+CRANE ENCOUNTER PASS the photograph commits its protective checkpoint
+CRANE ENCOUNTER PASS Main Menu Continue loads Act4
+CRANE ENCOUNTER PASS Act4 releases its finished Continue transition
+CRANE ENCOUNTER PASS Main Menu Continue into Act4 does not replay the reveal
+CRANE ENCOUNTER PASS Continue restores the photograph's protection and the supernatural form
+CRANE ENCOUNTER PASS the finale restores the supernatural protector with all fourteen Drowned
+CRANE ENCOUNTER PASS protective intervention moves the same agent and publishes a Drowned lure
+CRANE ENCOUNTER PASS dawn releases the finale agent to the ending
+CRANE ENCOUNTER PASS the shoreline trigger requests the authored kneel on the same actor
+CRANE ENCOUNTER PASS the supernatural rig plays the kneeling clip
+CRANE ENCOUNTER PASS Daniel's gameplay camera frames the shoreline kneel ((0.50, 0.49, 4.20))
+CRANE ENCOUNTER PASS doorway releases Crane before the shoreline owns the kneel
+CRANE ENCOUNTER PASS the farewell root rests on the actual dock deck
+CRANE ENCOUNTER PASS Daniel's camera stays above the sea at the farewell
+CRANE ENCOUNTER PASS the same supernatural actor reaches the authored sinking position
+CRANE ENCOUNTER PASS authored lullaby finishes and the actor is retired
+CRANE ENCOUNTER PASS the farewell clears the local sea mask
+CRANE ENCOUNTER PASS all fourteen Drowned retire at dawn
+CRANE ENCOUNTER PASS dawn commits the escape checkpoint
+CRANE ENCOUNTER PASS Main Menu Continue loads Act5
+CRANE ENCOUNTER PASS Act5 releases its finished Continue transition
+CRANE ENCOUNTER PASS Main Menu Continue into Act5 does not replay the reveal
+CRANE ENCOUNTER PASS Continue after dawn restores the supernatural farewell and completed Drowned retreat
+CRANE ENCOUNTER PASS the completed ending commits its final checkpoint
+CRANE ENCOUNTER PASS Main Menu Continue loads Act5
+CRANE ENCOUNTER PASS Act5 releases its finished Continue transition
+CRANE ENCOUNTER PASS Main Menu Continue into Act5 does not replay the reveal
+CRANE ENCOUNTER PASS Continue from the completed ending keeps Crane retired
+CRANE ENCOUNTER FIXTURE PASSED
+
+After — interior
+All 25 interior route checks passed.
+[ExitDontLaunchBugReporter] Exiting without the bug reporter. Application will exit with return code 0
+
+After — regenerate
+SUBJECTIVE PASS Act 1 regenerated camera and story
+SUBJECTIVE PASS ferry
+SUBJECTIVE PASS Act 2 regenerated camera and story
+SUBJECTIVE PASS Act 3 regenerated camera and story
+SUBJECTIVE PASS Crane forms
+SUBJECTIVE PASS Act 4 regenerated camera and story
+SUBJECTIVE PASS Crane forms
+SUBJECTIVE PASS photograph and physical print
+SUBJECTIVE PASS Act 5 regenerated camera and story
+SUBJECTIVE PASS ferry
+SUBJECTIVE PASS Crane forms
+SUBJECTIVE PASS ending
+SUBJECTIVE PASS campaign 34 beats 6 transitions
+SUBJECTIVE PASS movement and AI
+[ExitDontLaunchBugReporter] Exiting without the bug reporter. Application will exit with return code 0
+
+After — postverify
+SUBJECTIVE PASS campaign 34 beats 6 transitions
+SUBJECTIVE PASS movement and AI
+[ExitDontLaunchBugReporter] Exiting without the bug reporter. Application will exit with return code 0
+
+After — pursuit
+PHASE7B PURSUIT MARK storage lower stairs sim=31.78s player=(-8.00, -4.27, 1.85) sprint=False crouch=False crane=(0.93, 0.18, -5.18) ai=Investigate remaining=5.05
+PHASE7B PURSUIT MARK failed generator sim=46.36s player=(2.96, 0.23, -8.26) sprint=False crouch=False crane=(-0.11, 0.19, -10.00) ai=Search remaining=1.28
+PHASE7B PURSUIT MARK courtyard return from machinery sim=46.76s player=(2.58, 0.23, -8.41) sprint=False crouch=False crane=(-0.54, 0.19, -10.39) ai=Search remaining=0.82
+PHASE7B PURSUIT MARK corridor and generator locker sim=49.54s player=(1.94, 0.23, -2.31) sprint=False crouch=False crane=(2.49, 0.16, -10.05) ai=Investigate remaining=2.49 ray=True
+PHASE7B PURSUIT MARK upper stairs and lantern sim=73.82s player=(-0.19, 26.58, -2.83) sprint=False crouch=False crane=(-4.04, 6.11, 1.02) ai=Search remaining=0.00
+PHASE7B PURSUIT MARK dynamo lure sim=75.62s player=(-0.19, 26.58, -2.83) sprint=False crouch=False crane=(-2.25, 6.56, 2.84) ai=CheckHidingSpot remaining=2.78
+PHASE7B PURSUIT MARK dynamo lure sim=77.40s player=(-0.19, 26.58, -2.83) sprint=False crouch=False crane=(-1.38, 6.56, 4.02) ai=Search remaining=1.53
+PHASE7B PURSUIT MARK dynamo lure sim=79.17s player=(-0.19, 26.58, -2.83) sprint=False crouch=False crane=(-1.92, 6.56, 2.84) ai=Search remaining=2.64
+PHASE7B PURSUIT MARK dynamo lure sim=80.95s player=(-0.19, 26.58, -2.83) sprint=False crouch=False crane=(0.52, 6.56, 2.70) ai=Search remaining=0.00
+PHASE7B PURSUIT MARK dynamo lure sim=82.73s player=(-0.19, 26.58, -2.83) sprint=False crouch=False crane=(0.52, 6.56, 2.70) ai=Search remaining=0.00
+PHASE7B PURSUIT MARK dynamo lure sim=84.50s player=(-0.19, 26.58, -2.83) sprint=False crouch=False crane=(0.46, 6.56, 2.65) ai=Patrol remaining=5.27
+PHASE7B PURSUIT MARK dynamo lure sim=86.28s player=(-0.19, 26.58, -2.83) sprint=False crouch=False crane=(1.81, 6.56, -1.65) ai=Patrol remaining=Infinity
+PHASE7B PURSUIT MARK dynamo lure sim=88.05s player=(-0.19, 26.58, -2.83) sprint=False crouch=False crane=(-0.02, 6.56, 2.29) ai=Patrol remaining=1.11
+PHASE7B PURSUIT MARK dynamo lure sim=89.83s player=(-0.19, 26.58, -2.83) sprint=False crouch=False crane=(-1.42, 6.56, 2.28) ai=Patrol remaining=Infinity
+PHASE7B PURSUIT MARK dynamo lure sim=91.62s player=(-0.19, 26.58, -2.83) sprint=False crouch=False crane=(2.31, 7.78, 2.94) ai=Patrol remaining=Infinity
+PHASE7B PURSUIT MARK dynamo lure sim=93.38s player=(-0.19, 26.58, -2.83) sprint=False crouch=False crane=(3.60, 9.23, -0.93) ai=Patrol remaining=Infinity
+PHASE7B PURSUIT MARK dynamo lure sim=95.17s player=(-0.19, 26.58, -2.83) sprint=False crouch=False crane=(-0.32, 11.03, -3.68) ai=Patrol remaining=Infinity
+PHASE7B PURSUIT MARK dynamo lure sim=96.93s player=(-0.19, 26.58, -2.83) sprint=False crouch=False crane=(-3.66, 12.69, -0.70) ai=Patrol remaining=Infinity
+PHASE7B PURSUIT MARK dynamo lure sim=98.70s player=(-0.19, 26.58, -2.83) sprint=False crouch=False crane=(-1.96, 14.20, 3.12) ai=Patrol remaining=Infinity
+PHASE7B PURSUIT MARK dynamo lure sim=100.48s player=(-0.19, 26.58, -2.83) sprint=False crouch=False crane=(2.51, 15.88, 2.69) ai=Patrol remaining=Infinity
+PHASE7B PURSUIT MARK dynamo lure sim=102.27s player=(-0.19, 26.58, -2.83) sprint=False crouch=False crane=(3.51, 17.33, -1.23) ai=Patrol remaining=Infinity
+PHASE7B PURSUIT MARK dynamo lure sim=104.03s player=(-0.19, 26.58, -2.83) sprint=False crouch=False crane=(-0.57, 19.09, -3.66) ai=Patrol remaining=Infinity
+PHASE7B PURSUIT MARK dynamo lure sim=105.80s player=(-0.19, 26.58, -2.83) sprint=False crouch=False crane=(-3.68, 20.78, -0.31) ai=Patrol remaining=Infinity
+PHASE7B PURSUIT MARK dynamo lure sim=107.58s player=(-0.19, 26.58, -2.83) sprint=False crouch=False crane=(-1.26, 22.46, 3.49) ai=Patrol remaining=Infinity
+PHASE7B PURSUIT MARK dynamo lure sim=109.37s player=(-0.19, 26.58, -2.83) sprint=False crouch=False crane=(2.99, 24.12, 2.13) ai=Patrol remaining=Infinity
+PHASE7B PURSUIT MARK dynamo lure sim=111.13s player=(-0.19, 26.58, -2.83) sprint=False crouch=False crane=(3.32, 25.59, -2.00) ai=Patrol remaining=Infinity
+PHASE7B HIDE id=lantern-cabinet sim=111.22s player=(-0.19, 26.58, -2.83) sprint=False crouch=False crane=(3.23, 25.66, -2.17) ai=Patrol remaining=Infinity
+PHASE7B PURSUIT CLEAR EXIT sim=133.02s player=(1.80, 25.70, -1.80) sprint=False crouch=False crane=(0.23, 15.00, 3.67) ai=Patrol remaining=Infinity exitGap=13.29 searchWhileHidden=False
+PHASE7B PURSUIT CABINET EXIT sim=133.30s player=(-0.19, 26.58, -2.83) sprint=False crouch=False crane=(-0.56, 14.71, 3.65) ai=Patrol remaining=Infinity
+PHASE7B PURSUIT SUCCESS sim=141.93s player=(-3.10, 21.67, 1.98) sprint=False crouch=False crane=(-1.03, 6.59, 3.54) ai=Patrol remaining=Infinity separation=15.30
+PHASE7 CONTINUOUS SUMMARY 143.0s, sim=141.93s, acts=Act3, deaths=0, retries=0, beats=A3-B05,A3-B03,A3-B04,A3-B06,A3-B08,A3-B07
+
+After — props
+GAMEPLAY PROP AXE PASS — pickup, equip, block, direct swing stamina and holster.
+InvalidOperationException: authored crank motion
+
+After — propsTime
+GAMEPLAY PROP AXE PASS — pickup, equip, block, direct swing stamina and holster.
+GAMEPLAY PROP crank hold=1.200s excursion=58.3 angle=58.4 speed=0.42
+GAMEPLAY PROP CRANK PASS — live grip motion, gauge and beacon blackout.
+
+After — mini
+MINIGAME LIVE PASS fuse and fuel
+MINIGAME LIVE PASS rhythm and accessible crank
+MINIGAME FIXTURE FINISHED 0 failure(s)
+
+After — grip
+GRIP CONTACT PASS dynamo left grip: gap 0.000 m, sleeve 0.464 m, viewport (0.40, 0.57, 0.79)
+GRIP CONTACT PASS dynamo right grip: gap 0.025 m, sleeve 0.546 m, viewport (0.34, 0.83, 0.63)
+GRIP CONTACT PASS dynamo left grip: gap 0.000 m, sleeve 0.464 m, viewport (0.40, 0.57, 0.79)
+GRIP CONTACT PASS dynamo right grip: gap 0.000 m, sleeve 0.554 m, viewport (0.56, 0.90, 0.64)
+GRIP CONTACT PASS dynamo left grip: gap 0.000 m, sleeve 0.464 m, viewport (0.40, 0.57, 0.79)
+GRIP CONTACT PASS dynamo right grip: gap 0.000 m, sleeve 0.452 m, viewport (0.76, 0.73, 0.64)
+GRIP CONTACT PASS dynamo left grip: gap 0.000 m, sleeve 0.464 m, viewport (0.40, 0.57, 0.79)
+GRIP CONTACT PASS dynamo right grip: gap 0.000 m, sleeve 0.301 m, viewport (0.80, 0.42, 0.64)
+GRIP CONTACT PASS dynamo left grip: gap 0.000 m, sleeve 0.464 m, viewport (0.40, 0.57, 0.79)
+GRIP CONTACT PASS dynamo right grip: gap 0.000 m, sleeve 0.198 m, viewport (0.67, 0.16, 0.64)
+GRIP CONTACT PASS dynamo left grip: gap 0.000 m, sleeve 0.464 m, viewport (0.40, 0.57, 0.79)
+GRIP CONTACT PASS dynamo right grip: gap 0.000 m, sleeve 0.257 m, viewport (0.44, 0.10, 0.64)
+GRIP CONTACT PASS dynamo left grip: gap 0.000 m, sleeve 0.464 m, viewport (0.40, 0.57, 0.79)
+GRIP CONTACT PASS dynamo right grip: gap 0.000 m, sleeve 0.385 m, viewport (0.24, 0.27, 0.64)
+GRIP CONTACT PASS dynamo left grip: gap 0.000 m, sleeve 0.464 m, viewport (0.40, 0.57, 0.79)
+GRIP CONTACT PASS dynamo right grip: gap 0.000 m, sleeve 0.505 m, viewport (0.20, 0.58, 0.64)
+MINIGAME LIVE PASS rhythm and accessible crank
+GRIP CONTACT PASS dynamo left grip: gap 0.000 m, sleeve 0.457 m, viewport (0.39, 0.57, 0.79)
+GRIP CONTACT PASS dynamo right grip: gap 0.015 m, sleeve 0.549 m, viewport (0.46, 0.92, 0.64)
+GRIP CONTACT PASS dynamo left grip: gap 0.000 m, sleeve 0.457 m, viewport (0.39, 0.57, 0.79)
+GRIP CONTACT PASS dynamo right grip: gap 0.000 m, sleeve 0.496 m, viewport (0.69, 0.85, 0.64)
+GRIP CONTACT PASS dynamo left grip: gap 0.000 m, sleeve 0.457 m, viewport (0.39, 0.57, 0.79)
+GRIP CONTACT PASS dynamo right grip: gap 0.000 m, sleeve 0.362 m, viewport (0.82, 0.56, 0.64)
+GRIP CONTACT PASS dynamo left grip: gap 0.000 m, sleeve 0.457 m, viewport (0.39, 0.57, 0.79)
+GRIP CONTACT PASS dynamo right grip: gap 0.000 m, sleeve 0.225 m, viewport (0.76, 0.24, 0.64)
+GRIP CONTACT PASS dynamo left grip: gap 0.000 m, sleeve 0.457 m, viewport (0.39, 0.57, 0.79)
+GRIP CONTACT PASS dynamo right grip: gap 0.000 m, sleeve 0.146 m, viewport (0.55, 0.07, 0.64)
+GRIP CONTACT PASS dynamo left grip: gap 0.000 m, sleeve 0.457 m, viewport (0.39, 0.57, 0.79)
+GRIP CONTACT PASS dynamo right grip: gap 0.000 m, sleeve 0.282 m, viewport (0.31, 0.15, 0.64)
+GRIP CONTACT PASS dynamo left grip: gap 0.000 m, sleeve 0.457 m, viewport (0.39, 0.57, 0.79)
+GRIP CONTACT PASS dynamo right grip: gap 0.000 m, sleeve 0.447 m, viewport (0.18, 0.42, 0.64)
+GRIP CONTACT PASS dynamo left grip: gap 0.000 m, sleeve 0.457 m, viewport (0.39, 0.57, 0.79)
+GRIP CONTACT PASS dynamo right grip: gap 0.011 m, sleeve 0.533 m, viewport (0.24, 0.75, 0.64)
+MINIGAME LIVE PASS finale dynamo
+MINIGAME FIXTURE FINISHED 0 failure(s)
+
+Full ffmpeg decode checks
+DECODED 01_Daniel_Walking-after.mp4
+DECODED 01_Daniel_Walking-before.mp4
+DECODED 01_Daniel_Walking-compare.mp4
+DECODED 02_Daniel_Running-after.mp4
+DECODED 02_Daniel_Running-before.mp4
+DECODED 02_Daniel_Running-compare.mp4
+DECODED 03_Daniel_Looking_Down-after.mp4
+DECODED 03_Daniel_Looking_Down-before.mp4
+DECODED 03_Daniel_Looking_Down-compare.mp4
+DECODED 04_Daniel_Stairs-after.mp4
+DECODED 04_Daniel_Stairs-before.mp4
+DECODED 04_Daniel_Stairs-compare.mp4
+DECODED 05_Daniel_Door_Interaction-after.mp4
+DECODED 05_Daniel_Door_Interaction-before.mp4
+DECODED 05_Daniel_Door_Interaction-compare.mp4
+DECODED 06_Daniel_Item_Interaction-after.mp4
+DECODED 06_Daniel_Item_Interaction-before.mp4
+DECODED 06_Daniel_Item_Interaction-compare.mp4
+DECODED 07_Daniel_Hiding-after.mp4
+DECODED 07_Daniel_Hiding-before.mp4
+DECODED 07_Daniel_Hiding-compare.mp4
+DECODED 08_Daniel_Photograph-after.mp4
+DECODED 08_Daniel_Photograph-before.mp4
+DECODED 08_Daniel_Photograph-compare.mp4
+DECODED 09_Boatman_Conversation-after.mp4
+DECODED 09_Boatman_Conversation-before.mp4
+DECODED 09_Boatman_Conversation-compare.mp4
+DECODED 10_Thomas_Normal_Movement-after.mp4
+DECODED 10_Thomas_Normal_Movement-before.mp4
+DECODED 10_Thomas_Normal_Movement-compare.mp4
+DECODED 11_Thomas_Supernatural_Movement-after.mp4
+DECODED 11_Thomas_Supernatural_Movement-before.mp4
+DECODED 11_Thomas_Supernatural_Movement-compare.mp4
+DECODED 12_Drowned_Group_Movement-after.mp4
+DECODED 12_Drowned_Group_Movement-before.mp4
+DECODED 12_Drowned_Group_Movement-compare.mp4
+DECODED 13_Father_Recognition-after.mp4
+DECODED 13_Father_Recognition-before.mp4
+DECODED 13_Father_Recognition-compare.mp4
+DECODED 14_Final_Farewell-after.mp4
+DECODED 14_Final_Farewell-before.mp4
+DECODED 14_Final_Farewell-compare.mp4
+DECODED 15_Kneeling_And_Sinking-after.mp4
+DECODED 15_Kneeling_And_Sinking-before.mp4
+DECODED 15_Kneeling_And_Sinking-compare.mp4
+Local Chrome metadata, seek, switch, rate and step smoke test
+45 files loaded
+2.4375
+[
+  2.4375,
+  '03_Daniel_Looking_Down-after.mp4',
+  4
+]
+2.846278

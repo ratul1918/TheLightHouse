@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Harrow Rock • Movement review</title>
+<style>
+:root {color-scheme:dark;--gold:#e0b882;--line:#344148;--mist:#a8babf}
+*{box-sizing:border-box}
+body{margin:auto;max-width:1740px;background:#0b1216;color:#f3f0e9;padding:clamp(12px,3vw,48px);font:15px/1.48 system-ui,sans-serif}
+header,aside,section,footer{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header,footer{justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:17px}
+small,output,nav span,#labels,b{font:12px/1.4 ui-monospace,monospace;letter-spacing:.08em;color:var(--gold)}
+h1,h2{font:normal clamp(28px,3vw,44px) Georgia,serif;margin:5px 0 0}
+h2{font-size:clamp(22px,2vw,33px);margin-bottom:14px}
+main{display:grid;grid-template-columns:245px minmax(0,1fr);gap:clamp(18px,2.5vw,44px);margin:24px 0}
+nav{display:grid;align-content:start;gap:2px}
+button,select{background:#172228;color:inherit;font:inherit;cursor:pointer;padding:8px 12px;border:1px solid transparent;border-radius:3px}
+nav button{background:transparent;display:flex;align-items:center;gap:12px;text-align:left;padding:9px 10px}
+nav span{color:var(--mist)}
+button:hover,select:hover{border-color:#698088}button[aria-pressed=true]{background:var(--gold);color:#171512}
+button[aria-pressed=true] span{color:inherit}
+a{color:var(--gold);text-underline-offset:4px}
+aside{justify-content:space-between}
+#labels{display:flex;justify-content:space-around;padding:10px 0 6px}
+video{display:block;background:#05090b;width:100%;max-height:64vh;aspect-ratio:32/9;object-fit:contain}
+section{margin:14px 0;gap:6px}output{margin-right:auto}p,footer{color:var(--mist)}#note{font-size:16px;color:#dde6e8}
+footer{border-top:1px solid var(--line);border-bottom:0;padding:14px 0}
+@media(max-width:890px){main{display:flex;flex-direction:column-reverse}nav{grid-template-columns:repeat(auto-fit,minmax(165px,1fr))}nav button{padding:7px;font-size:14px}}
+</style>
+<header><div><small>HARROW ROCK &nbsp; / &nbsp; ANIMATION REVIEW</small><h1>The LightHouse</h1></div><small>UNITY PLAY MODE &nbsp; • &nbsp; 24 FPS &nbsp; • &nbsp; 44.1 kHz STEREO</small></header>
+<main>
+<nav aria-label="Clips"></nav>
+<article>
+<aside><h2></h2><div id="modes"></div></aside>
+<div id="labels"></div>
+<video controls playsinline preload="metadata" aria-label="Gameplay capture"></video>
+<section>
+<button id="back" aria-label="Previous frame">− Frame</button><button id="next" aria-label="Next frame">+ Frame</button>
+<output></output>
+<select id="speed" aria-label="Playback speed"><option value=".25">¼ speed</option><option value=".5">½ speed</option><option value="1" selected>Normal speed</option></select>
+<button id="loop" aria-pressed="false">Loop</button><a id="file">Open MP4</a>
+</section>
+<p id="note"></p>
+<section id="marks"></section>
+<p>Compare plays the revised mix once. Each solo view includes its own recording. Switching views retains your place. Later clips reveal the ending.</p>
+</article>
+</main>
+<footer><span>15 comparisons &nbsp; / &nbsp; 1280 × 720 per view</span><a href="validation.txt">Editor checks</a><a href="streams.csv">Media</a><a href="synchronization.csv">Audio sync</a><a href="body-assets.txt">Rig inventory</a></footer>
+<script>
+const shots=[
+['01_Daniel_Walking','Walking','Watch the start, counter-swing and settle on the dock.',[['First step',.65],['Stop',2.8]]],
+['02_Daniel_Running','Running','Track the hands as Daniel accelerates and crosses the end of the pier.',[['Acceleration',.55],['Stride',1.6]]],
+['03_Daniel_Looking_Down','Looking down','Follow the jacket, bandages and boot position as the view tilts down.',[['Downward view',2.4]]],
+['04_Daniel_Stairs','Cellar stairs','Compare the feet on the descent and the transition to the level floor.',[['Descent',1.1],['Landing',2.2]]],
+['05_Daniel_Door_Interaction','Opening the door','The cottage door swings while Daniel reaches for the moving leaf.',[['Contact',.75],['Release',.96]]],
+['06_Daniel_Item_Interaction','Picking up fuel','Look for the reach and finger closure on the can in the boat shed.',[['Reach',.66],['Return',.91]]],
+['07_Daniel_Hiding','Hiding','Watch the hands fold in as Daniel enters the cellar coal bin and relax when he leaves.',[['Enter',.57],['Exit',2.72]]],
+['08_Daniel_Photograph','The photograph','Check where the fingers meet the frame and how the lift settles.',[['Lift',.9],['Hold',3]]],
+['09_Boatman_Conversation','The crossing','The complete introduction includes the first warning, quiet passage and dock handoff.',[['Conversation',8.35],['Warning',14.34],['Daniel answers',31.35],['Last line',35.5],['Dock',43]]],
+['10_Thomas_Normal_Movement','Thomas • human','The Act 2 footprint encounter uses a staged starting position and a retreating player camera.',[['Approach',2.1]]],
+['11_Thomas_Supernatural_Movement','Thomas • transformed','Watch the same actor before and after the Act 3 form change. The reveal cue is staged in view.',[['Reveal',4.6],['Recovery',6.7]]],
+['12_Drowned_Group_Movement','Drowned at dawn','Watch how individual figures turn and move away at dawn. The first seconds are dark.',[['Turn',.73],['Retreat',4.9],['Shore',7.3]]],
+['13_Father_Recognition','Recognition','Watch Thomas lower his shoulders as Daniel recognizes his father. The view then returns to the photograph.',[['Father',1.22],['Return',6.25]]],
+['14_Final_Farewell','Farewell','Listen for the change from humming to singing. Check Daniel’s reach and Thomas’s hand on his coat.',[['Hum',2.37],['Lullaby',7.23],['Descent',9.8]]],
+['15_Kneeling_And_Sinking','Kneeling and sinking','A continuous excerpt from the farewell. Follow Thomas from the kneel through the transition into the water.',[['Kneel',1],['Water',6.35]]]
+];
+const $=s=>document.querySelector(s),v=$('video'),modes=['compare','before','after'];
+let shot=0,mode=0;
+function button(parent,label,fn){const b=document.createElement('button');b.innerHTML=label;b.onclick=fn;$(parent).append(b)}
+function seek(t){v.pause();v.currentTime=Math.max(0,Math.min(t,v.duration-1/48))}
+function load(i,j,retain){
+ const t=retain?v.currentTime:0,wasPlaying=retain&&!v.paused;
+ v.pause();shot=i;mode=j;
+ const [id,title,description,marks]=shots[i],base=id+'-'+modes[j];
+ $('h2').textContent=id.slice(0,2)+'  /  '+title;
+ $('#note').textContent=description;
+ $('#marks').replaceChildren();
+ marks.forEach(([name,time])=>button('#marks',name,()=>seek(time)));
+ $('#labels').innerHTML=['<span>BEFORE</span><span>AFTER</span>','BEFORE','AFTER'][mode];
+ v.style.aspectRatio=mode?'16/9':'32/9';
+ v.onloadedmetadata=()=>{v.playbackRate=Number($('#speed').value);if(t) seek(t);if(wasPlaying)v.play()};
+ v.poster=base+'.jpg';v.src=$('#file').href=base+'.mp4';
+ for(const [selector,index] of [['nav',i],['#modes',j]])[...$(selector).children].forEach((el,k)=>el.setAttribute('aria-pressed',k===index));
+}
+shots.forEach(([id,title],i)=>button('nav','<span>'+id.slice(0,2)+'</span>'+title,()=>load(i,mode,false)));
+['Compare','Before','After'].forEach((name,j)=>button('#modes',name,()=>load(shot,j,true)));
+function step(n){if(Number.isFinite(v.duration))seek((Math.floor(24*v.currentTime+.001)+n+.5)/24)}
+$('#back').onclick=()=>step(-1);$('#next').onclick=()=>step(1);
+$('#speed').onchange=e=>v.playbackRate=Number(e.target.value);
+$('#loop').onclick=e=>e.target.setAttribute('aria-pressed',v.loop=!v.loop);
+v.ontimeupdate=()=>$('output').textContent=v.currentTime.toFixed(3)+' s';
+load(0,0,false);
+</script>
+</html>

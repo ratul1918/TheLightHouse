@@ -1,0 +1,42 @@
+PASS 01-Boatman exported 1 skin(s)
+PASS Boatman Skin complete portrait trace
+PASS Boatman Skin matches primary skin
+PASS Boatman Skin bounded controls
+PASS Boatman Skin closes both lids
+PASS Boatman Skin moves eye L on both axes
+PASS Boatman Skin moves eye R on both axes
+PASS Boatman Skin independent gaze
+PASS Boatman Skin closed mouth conceals interior
+PASS 02-Crane-memory exported 1 skin(s)
+PASS tripo_node_6ac9dd3c complete portrait trace
+PASS tripo_node_6ac9dd3c matches primary skin
+PASS tripo_node_6ac9dd3c bounded controls
+PASS tripo_node_6ac9dd3c closes both lids
+PASS tripo_node_6ac9dd3c moves eye L on both axes
+PASS tripo_node_6ac9dd3c moves eye R on both axes
+PASS tripo_node_6ac9dd3c independent gaze
+PASS tripo_node_6ac9dd3c closed mouth conceals interior
+PASS 03-Crane-farewell exported 2 skin(s)
+PASS Crane Boss LOD0 complete portrait trace
+PASS Crane Boss LOD0 matches primary skin
+PASS Crane Boss LOD0 bounded controls
+PASS Crane Boss LOD0 closes both lids
+PASS Crane Boss LOD0 moves eye L on both axes
+PASS Crane Boss LOD0 moves eye R on both axes
+PASS Crane Boss LOD0 independent gaze
+PASS Crane Boss LOD0 closed mouth conceals interior
+PASS Crane Boss LOD1 complete portrait trace
+PASS Crane Boss LOD1 matches primary skin
+PASS Crane Boss LOD1 bounded controls
+PASS Crane Boss LOD1 closes both lids
+PASS Crane Boss LOD1 moves eye L on both axes
+PASS Crane Boss LOD1 moves eye R on both axes
+PASS Crane Boss LOD1 independent gaze
+PASS Crane Boss LOD1 closed mouth conceals interior
+PASS Boatman dental and sibilant articulation
+PASS Boatman closes on lamp
+PASS Daniel voice does not drive Thomas
+PASS Crane waits through speech and hum
+PASS Crane T, vowel and M in Time
+PASS nine stereo clips within one frame
+PASS six cues in all three edits match within one frame
