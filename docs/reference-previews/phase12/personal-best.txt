@@ -1,0 +1,4 @@
+Initial personal record {'place': 2, 'username': 'QAb5ccfc291', 'elapsed': 2097, 'deaths': 0, 'retries': 0, 'mistakes': 0, 'score': 1}
+Improved weekly {'place': 1, 'username': 'QAb5ccfc291', 'elapsed': 1365, 'deaths': 0, 'retries': 0, 'mistakes': 0, 'score': 1}
+Profile [{'category': 'gear-factory', 'total': 2, 'best': 1365}]
+PASS improvement, rank change, pagination, weekly, legacy isolation, persisted profile

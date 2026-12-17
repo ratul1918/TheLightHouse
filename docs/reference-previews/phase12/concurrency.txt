@@ -1,0 +1,82 @@
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 8.878 s -- in com.thelighthouse.server.BackendThinSliceIntegrationTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.272 s -- in com.thelighthouse.server.CloudSaveIntegrationTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.218 s -- in com.thelighthouse.server.KeeperProfileTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.010 s -- in com.thelighthouse.server.telemetry.TelemetryConcurrencyTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.002 s -- in com.thelighthouse.server.ws.WorldDirectorTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 4.010 s -- in com.thelighthouse.server.BackendFinalizationIntegrationTest
+[INFO] Tests run: 15, Failures: 0, Errors: 0, Skipped: 0
+Telemetry enter lighthouse-telemetry-1 id=124 time=2026-12-17T20:46:48.771438Z
+Telemetry enter lighthouse-telemetry-2 id=125 time=2026-12-17T20:46:48.772268Z
+Telemetry commit lighthouse-telemetry-1 id=124 time=2026-12-17T20:46:48.776487Z
+Telemetry commit lighthouse-telemetry-2 id=125 time=2026-12-17T20:46:48.776502Z
+Telemetry enter lighthouse-telemetry-1 id=124 time=2026-12-17T20:46:48.776694Z
+Telemetry commit lighthouse-telemetry-1 id=124 time=2026-12-17T20:46:48.776796Z
+2026-12-18T02:48:01.804+06:00  INFO 24190 --- [coast-deadlines] c.t.server.ws.SessionRegistry            : Room committed revision 3 members 2
+2026-12-18T02:48:01.804+06:00  INFO 24190 --- [coast-deadlines] c.t.server.ws.SessionRegistry            : Room committed revision 3 members 2
+2026-12-18T02:48:04.093+06:00  INFO 24190 --- [  watch-samples] c.t.server.ws.SessionRegistry            : Watch sample committed revision 30
+2026-12-18T02:48:04.096+06:00  INFO 24190 --- [.1-18126-exec-9] c.t.server.ws.SessionRegistry            : Room committed revision 31 members 2
+2026-12-18T02:48:04.435+06:00  INFO 24190 --- [  watch-samples] c.t.server.ws.SessionRegistry            : Watch sample committed revision 32
+2026-12-18T02:48:04.643+06:00  INFO 24190 --- [.1-18126-exec-8] c.t.server.ws.SessionRegistry            : Room committed revision 33 members 2
+2026-12-18T02:48:04.687+06:00  INFO 24190 --- [1-18126-exec-10] c.t.server.ws.SessionRegistry            : Room committed revision 34 members 2
+2026-12-18T02:48:04.779+06:00  INFO 24190 --- [  watch-samples] c.t.server.ws.SessionRegistry            : Watch sample committed revision 35
+2026-12-18T02:48:04.804+06:00  INFO 24190 --- [      lh-send-3] c.thelighthouse.server.ws.GameSession    : Director storm sequence 36, intensity 0.807882577068132
+2026-12-18T02:48:04.804+06:00  INFO 24190 --- [      lh-send-4] c.thelighthouse.server.ws.GameSession    : Director storm sequence 13, intensity 0.6457490856805896
+2026-12-18T02:48:04.805+06:00  INFO 24190 --- [      lh-send-2] c.thelighthouse.server.ws.GameSession    : Director storm sequence 90, intensity 0.3292931256869837
+2026-12-18T02:48:04.820+06:00  INFO 24190 --- [.1-18126-exec-5] c.t.server.ws.SessionRegistry            : Room committed revision 36 members 2
+2026-12-18T02:48:05.072+06:00  INFO 24190 --- [.1-18126-exec-6] c.t.server.ws.SessionRegistry            : Room committed revision 4 members 2
+2026-12-18T02:48:05.074+06:00  INFO 24190 --- [.1-18126-exec-7] c.t.server.ws.SessionRegistry            : Room committed revision 4 members 2
+2026-12-18T02:48:05.074+06:00  INFO 24190 --- [.1-18126-exec-8] c.t.server.ws.SessionRegistry            : Room committed revision 4 members 2
+2026-12-18T02:48:05.077+06:00  INFO 24190 --- [.1-18126-exec-2] c.t.server.ws.SessionRegistry            : Room committed revision 4 members 2
+2026-12-18T02:48:05.080+06:00  INFO 24190 --- [.1-18126-exec-9] c.t.server.ws.SessionRegistry            : Room committed revision 5 members 2
+2026-12-18T02:48:05.080+06:00  INFO 24190 --- [.1-18126-exec-1] c.t.server.ws.SessionRegistry            : Room committed revision 5 members 2
+2026-12-18T02:48:05.081+06:00  INFO 24190 --- [.1-18126-exec-3] c.t.server.ws.SessionRegistry            : Room committed revision 5 members 2
+2026-12-18T02:48:05.083+06:00  INFO 24190 --- [.1-18126-exec-5] c.t.server.ws.SessionRegistry            : Room committed revision 5 members 2
+2026-12-18T02:48:05.122+06:00  INFO 24190 --- [.1-18126-exec-1] c.t.server.ws.SessionRegistry            : Board committed fuel-flow
+2026-12-18T02:48:05.122+06:00  INFO 24190 --- [.1-18126-exec-6] c.t.server.ws.SessionRegistry            : Board committed circuit-runner
+2026-12-18T02:48:05.122+06:00  INFO 24190 --- [1-18126-exec-10] c.t.server.ws.SessionRegistry            : Board committed power-rush
+2026-12-18T02:48:05.123+06:00  INFO 24190 --- [.1-18126-exec-4] c.t.server.ws.SessionRegistry            : Board committed gear-factory
+2026-12-18T02:48:05.126+06:00  INFO 24190 --- [.1-18126-exec-6] c.t.server.ws.SessionRegistry            : Room committed revision 6 members 2
+2026-12-18T02:48:05.126+06:00  INFO 24190 --- [1-18126-exec-10] c.t.server.ws.SessionRegistry            : Room committed revision 6 members 2
+2026-12-18T02:48:05.126+06:00  INFO 24190 --- [.1-18126-exec-4] c.t.server.ws.SessionRegistry            : Room committed revision 6 members 2
+2026-12-18T02:48:05.126+06:00  INFO 24190 --- [.1-18126-exec-1] c.t.server.ws.SessionRegistry            : Room committed revision 6 members 2
+2026-12-18T02:48:05.126+06:00  INFO 24190 --- [.1-18126-exec-7] c.t.server.ws.SessionRegistry            : Board committed circuit-runner
+2026-12-18T02:48:05.126+06:00  INFO 24190 --- [.1-18126-exec-7] c.t.server.ws.SessionRegistry            : Room committed revision 7 members 2
+2026-12-18T02:48:05.127+06:00  INFO 24190 --- [.1-18126-exec-2] c.t.server.ws.SessionRegistry            : Board committed gear-factory
+2026-12-18T02:48:05.127+06:00  INFO 24190 --- [.1-18126-exec-8] c.t.server.ws.SessionRegistry            : Board committed power-rush
+2026-12-18T02:48:05.127+06:00  INFO 24190 --- [.1-18126-exec-2] c.t.server.ws.SessionRegistry            : Room committed revision 7 members 2
+2026-12-18T02:48:05.127+06:00  INFO 24190 --- [.1-18126-exec-8] c.t.server.ws.SessionRegistry            : Room committed revision 7 members 2
+2026-12-18T02:48:05.127+06:00  INFO 24190 --- [.1-18126-exec-3] c.t.server.ws.SessionRegistry            : Board committed fuel-flow
+2026-12-18T02:48:05.127+06:00  INFO 24190 --- [.1-18126-exec-3] c.t.server.ws.SessionRegistry            : Room committed revision 7 members 2
+2026-12-18T02:48:05.161+06:00  INFO 24190 --- [  watch-samples] c.t.server.ws.SessionRegistry            : Watch sample committed revision 37
+2026-12-18T02:48:05.177+06:00  INFO 24190 --- [.1-18126-exec-8] c.t.server.ws.SessionRegistry            : Room committed revision 4 members 2
+2026-12-18T02:48:05.191+06:00  INFO 24190 --- [.1-18126-exec-6] c.t.server.ws.SessionRegistry            : Room committed revision 4 members 2
+2026-12-18T02:48:05.192+06:00  INFO 24190 --- [.1-18126-exec-5] c.t.server.ws.SessionRegistry            : Room committed revision 5 members 2
+2026-12-18T02:48:05.198+06:00  INFO 24190 --- [.1-18126-exec-4] c.t.server.ws.SessionRegistry            : Room committed revision 4 members 2
+2026-12-18T02:48:05.199+06:00  INFO 24190 --- [.1-18126-exec-3] c.t.server.ws.SessionRegistry            : Room committed revision 5 members 2
+2026-12-18T02:48:05.200+06:00  INFO 24190 --- [1-18126-exec-10] c.t.server.ws.SessionRegistry            : Room committed revision 4 members 2
+2026-12-18T02:48:05.202+06:00  INFO 24190 --- [.1-18126-exec-7] c.t.server.ws.SessionRegistry            : Board committed signal-escape
+2026-12-18T02:48:05.204+06:00  INFO 24190 --- [.1-18126-exec-7] c.t.server.ws.SessionRegistry            : Room committed revision 6 members 2
+2026-12-18T02:48:05.207+06:00  INFO 24190 --- [.1-18126-exec-8] c.t.server.ws.SessionRegistry            : Room committed revision 5 members 2
+2026-12-18T02:48:05.207+06:00  INFO 24190 --- [.1-18126-exec-1] c.t.server.ws.SessionRegistry            : Room committed revision 5 members 2
+2026-12-18T02:48:05.209+06:00  INFO 24190 --- [.1-18126-exec-2] c.t.server.ws.SessionRegistry            : Board committed mechanical-labyrinth
+2026-12-18T02:48:05.210+06:00  INFO 24190 --- [.1-18126-exec-2] c.t.server.ws.SessionRegistry            : Room committed revision 6 members 2
+2026-12-18T02:48:05.213+06:00  INFO 24190 --- [.1-18126-exec-9] c.t.server.ws.SessionRegistry            : Board committed signal-escape
+2026-12-18T02:48:05.213+06:00  INFO 24190 --- [.1-18126-exec-9] c.t.server.ws.SessionRegistry            : Room committed revision 7 members 2
+2026-12-18T02:48:05.213+06:00  INFO 24190 --- [.1-18126-exec-4] c.t.server.ws.SessionRegistry            : Board committed circuit-runner
+2026-12-18T02:48:05.213+06:00  INFO 24190 --- [.1-18126-exec-4] c.t.server.ws.SessionRegistry            : Board committed daily:2026-12-17
+2026-12-18T02:48:05.213+06:00  INFO 24190 --- [.1-18126-exec-4] c.t.server.ws.SessionRegistry            : Room committed revision 6 members 2
+2026-12-18T02:48:05.214+06:00  INFO 24190 --- [.1-18126-exec-6] c.t.server.ws.SessionRegistry            : Board committed lost-memories
+2026-12-18T02:48:05.215+06:00  INFO 24190 --- [.1-18126-exec-6] c.t.server.ws.SessionRegistry            : Room committed revision 6 members 2
+2026-12-18T02:48:05.217+06:00  INFO 24190 --- [.1-18126-exec-5] c.t.server.ws.SessionRegistry            : Board committed mechanical-labyrinth
+2026-12-18T02:48:05.218+06:00  INFO 24190 --- [.1-18126-exec-7] c.t.server.ws.SessionRegistry            : Board committed lost-memories
+2026-12-18T02:48:05.218+06:00  INFO 24190 --- [.1-18126-exec-2] c.t.server.ws.SessionRegistry            : Board committed circuit-runner
+2026-12-18T02:48:05.237+06:00  INFO 24190 --- [.1-18126-exec-9] c.t.server.ws.SessionRegistry            : Room committed revision 38 members 2
+2026-12-18T02:48:05.526+06:00  INFO 24190 --- [.1-18126-exec-2] c.t.server.ws.SessionRegistry            : Board committed daily:2026-12-17
+2026-12-18T02:48:05.526+06:00  INFO 24190 --- [.1-18126-exec-2] c.t.server.ws.SessionRegistry            : Room committed revision 7 members 2
+2026-12-18T02:48:05.526+06:00  INFO 24190 --- [.1-18126-exec-5] c.t.server.ws.SessionRegistry            : Room committed revision 7 members 2
+2026-12-18T02:48:05.526+06:00  INFO 24190 --- [.1-18126-exec-7] c.t.server.ws.SessionRegistry            : Room committed revision 7 members 2
+2026-12-18T02:48:05.540+06:00  INFO 24190 --- [  watch-samples] c.t.server.ws.SessionRegistry            : Watch sample committed revision 39
+2026-12-18T02:48:05.810+06:00  INFO 24190 --- [      lh-send-4] c.thelighthouse.server.ws.GameSession    : Director storm sequence 17, intensity 0.421867851210015
+2026-12-18T02:48:05.810+06:00  INFO 24190 --- [      lh-send-3] c.thelighthouse.server.ws.GameSession    : Director storm sequence 40, intensity 0.9702581358301628
+2026-12-18T02:48:05.810+06:00  INFO 24190 --- [      lh-send-2] c.thelighthouse.server.ws.GameSession    : Director storm sequence 96, intensity 0.5518214650050539
+2026-12-18T02:48:06.817+06:00  INFO 24190 --- [      lh-send-4] c.thelighthouse.server.ws.GameSession    : Director storm sequence 19, intensity 0.21354276848502846

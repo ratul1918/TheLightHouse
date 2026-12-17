@@ -1,0 +1,37 @@
+watch.log:SUBJECTIVE PASS sign in
+watch.log:SUBJECTIVE PASS room
+watch.log:SUBJECTIVE PASS join
+watch.log:SUBJECTIVE PASS approved
+watch.log:SUBJECTIVE PASS Act3 one listener and camera owner
+watch.log:SUBJECTIVE PASS controller ready
+watch.log:SUBJECTIVE PASS failed generator
+watch.log:Keeper moved metres 1.3
+watch.log:SUBJECTIVE PASS open gear factory
+watch.log:SUBJECTIVE PASS device hint
+watch.log:SUBJECTIVE PASS departure
+watch.log:QA PASS companion
+checks.log:Desktop release pass: voice and resource audio
+checks.log:Desktop release pass: scene build
+checks.log:Desktop release pass: interior routes
+checks.log:Desktop release pass: gameplay props
+checks.log:Desktop release pass: campaign
+checks.log:Desktop release pass: movement and AI
+checks.log:Desktop release pass: saves
+checks.log:Desktop release pass: spatial audio
+checks.log:Desktop release pass: controls and settings
+SUBJECTIVE PASS failed generator
+Keeper moved metres 1.3
+SUBJECTIVE PASS open gear factory
+SUBJECTIVE PASS device hint
+SUBJECTIVE PASS departure
+QA PASS companion
+Final rerun Desktop release pass: voice and resource audio
+Final rerun Desktop release pass: scene build
+Final rerun Desktop release pass: interior routes
+Final rerun Desktop release pass: gameplay props
+Final rerun Desktop release pass: campaign
+Final rerun Desktop release pass: movement and AI
+Final rerun Desktop release pass: saves
+Final rerun Desktop release pass: spatial audio
+Final rerun Desktop release pass: controls and settings
+Final rerun [ExitDontLaunchBugReporter] Exiting without the bug reporter. Application will exit with return code 0

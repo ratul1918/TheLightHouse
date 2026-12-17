@@ -1,0 +1,60 @@
+action  | revision |                   detail
+---------+----------+---------------------------------------------
+ join    |        1 |
+ approve |        2 |
+ radio   |       28 | Station, confirm my signal.
+ sos     |       31 | Generator failure
+ ack     |       33 | 28
+ respond |       35 |
+ radio   |       36 | Copy. Standing by to assist.
+ ack     |       38 | 36
+ assist  |       51 | Make sure the teeth engage the output gear.
+ ack     |       54 | 51
+ ack     |       55 | 51
+ resolve |       58 |
+ depart  |       82 |
+(13 rows)
+
+ act |    started    |   completed   | elapsed | retries
+-----+---------------+---------------+---------+---------
+   1 | 1797539871870 | 1797539877046 |    5176 |       1
+   2 | 1797539877046 | 1797539882182 |    5136 |       0
+   3 | 1797539882182 | 1797539967364 |   85182 |       0
+   4 | 1797539967364 | 1797539972515 |    5151 |       0
+   5 | 1797539972515 | 1797540042697 |   70182 |       0
+(5 rows)
+
+       category       | difficulty | assisted | edition | count
+----------------------+------------+----------+---------+-------
+ act1                 |          2 | f        | 2.1     |     1
+ act2                 |          2 | f        | 2.1     |     1
+ act3                 |          2 | f        | 2.1     |     1
+ act4                 |          2 | f        | 2.1     |     1
+ act5                 |          2 | f        | 2.1     |     1
+ circuit-runner       |          1 | f        | 2.1     |     2
+ circuit-runner       |          1 | t        | 2.1     |     2
+ daily:2026-12-17     |          1 | f        | 2.1     |     1
+ daily:2026-12-17     |          1 | t        | 2.1     |     1
+ fuel-flow            |          1 | f        | 2.1     |     1
+ fuel-flow            |          1 | t        | 2.1     |     1
+ gear-factory         |          1 | f        | 2.1     |     1
+ gear-factory         |          1 | t        | 2.1     |     1
+ lost-memories        |          1 | f        | 2.1     |     1
+ lost-memories        |          1 | t        | 2.1     |     1
+ mechanical-labyrinth |          1 | f        | 2.1     |     1
+ mechanical-labyrinth |          1 | t        | 2.1     |     1
+ power-rush           |          1 | f        | 2.1     |     1
+ power-rush           |          1 | t        | 2.1     |     5
+ signal-escape        |          1 | f        | 2.1     |     1
+ signal-escape        |          1 | t        | 2.1     |     1
+ story                |          2 | f        | 2.1     |     1
+ survival             |          2 | f        | 2.1     |     1
+(23 rows)
+
+   username   |    game    |  outcome  |    started    | elapsed
+--------------+------------+-----------+---------------+---------
+ Keeper7efd09 | power-rush | completed | 1797540300009 |    5061
+ Keeper4630b4 | power-rush | completed | 1797540300009 |    5847
+ Keeper285ee1 | power-rush | completed | 1797540382960 |    9420
+ Keepere8898f | power-rush | completed | 1797540382960 |   10318
+(4 rows)

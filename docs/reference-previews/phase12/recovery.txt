@@ -1,0 +1,28 @@
+2026-12-17T20:46:49.249Z socket 1 ROOM_V2 1 1
+2026-12-17T20:46:49.278Z socket 1 ROOM_V2 2 2
+2026-12-17T20:46:49.287Z socket 1 ROOM_V2 3 3
+2026-12-17T20:46:49.312Z approved, radio received
+2026-12-17T20:46:49.632Z PASS browser reload and login
+2026-12-17T20:46:49.682Z socket 2 STORM_STATE 1 undefined
+2026-12-17T20:46:50.695Z closed 2
+2026-12-17T20:46:50.965Z reconnecting
+2026-12-17T20:47:00.305Z live again
+2026-12-17T20:47:00.330Z socket 3 STORM_STATE 1 undefined 25
+2026-12-17T20:47:00.344Z socket 3 ROOM_V2 3 4 39
+2026-12-17T20:47:00.365Z rendered message 1 ms 60
+2026-12-17T20:47:00.695Z socket 3 ROOM_V2 4 5 8
+2026-12-17T20:47:00.719Z rendered message 2 ms 32
+2026-12-17T20:47:01.049Z socket 3 ROOM_V2 5 6 8
+2026-12-17T20:47:01.074Z rendered message 3 ms 33
+2026-12-17T20:47:01.404Z socket 3 ROOM_V2 8 7 8
+2026-12-17T20:47:01.428Z rendered message 4 ms 32
+2026-12-17T20:47:01.760Z socket 3 ROOM_V2 9 8 9
+2026-12-17T20:47:01.783Z rendered message 5 ms 32
+2026-12-17T20:47:02.112Z socket 3 ROOM_V2 10 9 8
+2026-12-17T20:47:02.134Z rendered message 6 ms 30
+2026-12-17T20:47:02.456Z PASS old and new messages visible
+2026-12-17T20:47:02.457Z QAc23b6db27 · 3.518 s · 2 points · 0 mistakes
+Keeper7efd09 · 5.061 s · 0 points · 0 mistakes
+Keeper4630b4 · 5.847 s · 0 points · 0 mistakes
+Keeper285ee1 · 9.420 s · 0 points · 0 mistakes
+Keepere8898f · 10.318 s · 0 points · 1 mistakes

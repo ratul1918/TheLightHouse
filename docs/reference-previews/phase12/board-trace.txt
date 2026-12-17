@@ -1,0 +1,14 @@
+2026-12-17T20:45:35.169Z QAc23b6db27 · 3.518 s · 2 points · 0 mistakes
+Keeper7efd09 · 5.061 s · 0 points · 0 mistakes
+Keeper4630b4 · 5.847 s · 0 points · 0 mistakes
+2026-12-17T20:46:33.037Z BOARD_V2 119 power-rush
+2026-12-17T20:46:33.415Z BOARD_V2 122 power-rush
+2026-12-17T20:46:33.417Z QAc23b6db27 · 3.518 s · 2 points · 0 mistakes
+Keeper7efd09 · 5.061 s · 0 points · 0 mistakes
+Keeper4630b4 · 5.847 s · 0 points · 0 mistakes
+Keeper285ee1 · 9.420 s · 0 points · 0 mistakes
+2026-12-17T20:46:34.107Z QAc23b6db27 · 3.518 s · 2 points · 0 mistakes
+Keeper7efd09 · 5.061 s · 0 points · 0 mistakes
+Keeper4630b4 · 5.847 s · 0 points · 0 mistakes
+Keeper285ee1 · 9.420 s · 0 points · 0 mistakes
+Keepere8898f · 10.318 s · 0 points · 1 mistakes
