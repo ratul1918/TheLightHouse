@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The LightHouse · From crossing to dawn</title>
+<style>
+:root{color-scheme:dark;--paper:#ebe9dc;--brass:#efc58b;--muted:#a3b4b6;--line:#304146;--sea:#111c20;--mint:#97cebf}
+*{box-sizing:border-box}
+body{background:#0b1317;color:var(--paper);font:15px/1.55 system-ui,sans-serif;margin:0}
+main{width:min(1710px,96%);margin:auto;padding:24px 0}header,.row,.keys,footer,.scale{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+header{padding-bottom:19px;border-bottom:1px solid var(--line)}h1,h2{margin:0;font:normal clamp(25px,3.5vw,43px) Georgia,serif;letter-spacing:-.02em}h2{font-size:clamp(24px,2.5vw,34px)}.cap,small,label,.time{font:12px/1.5 ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--brass)}
+.layout{display:grid;grid-template-columns:238px minmax(0,1fr);gap:30px;margin-top:22px}button,select{font:inherit;color:inherit;cursor:pointer;background:var(--sea);border:1px solid var(--line);padding:7px 13px;border-radius:6px}
+button:hover,select:hover{border-color:var(--brass)}button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--brass);outline-offset:3px}
+button[aria-pressed=true],#play{background:var(--brass);color:#191612;border-color:transparent}
+nav{display:flex;flex-direction:column;gap:3px}nav button{display:flex;background:none;border:1px solid transparent;text-align:left;gap:12px;padding:10px;font-size:14px;align-items:baseline}
+nav button span{color:var(--muted);font:12px monospace}nav button.active{background:#233236;color:var(--brass)}nav .active span{color:inherit}nav .cap{padding:14px 10px 5px}nav .cap:first-child{padding-top:1px}
+.mode{display:flex;gap:4px;font-size:14px}.row{margin-bottom:15px}
+#screen{background:black;display:flex;gap:2px;justify-content:center;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+#screen:fullscreen{align-items:center}
+figure{margin:0;position:relative;min-width:0;flex:1}video{width:100%;height:auto;display:block;aspect-ratio:16/9;background:#000;cursor:pointer}
+figcaption{position:absolute;top:10px;left:10px;color:white;background:#0b1317db;padding:4px 9px;font:12px monospace;pointer-events:none;border-radius:4px}
+.scale{flex-wrap:nowrap;padding:14px 0 9px}.scale input{width:100%;accent-color:var(--brass);cursor:pointer}.time{white-space:nowrap;letter-spacing:0;color:var(--paper)}.keys{justify-content:flex-start;font-size:14px;gap:6px}#play{font-weight:650;min-width:74px}
+p{color:var(--muted);margin:.7em 0}#note{color:var(--paper)}#markers{display:flex;gap:7px;flex-wrap:wrap;margin:12px 0}#markers button{font-size:13px;color:var(--mint);padding:5px 10px}
+#chart{border:1px solid var(--line);padding:16px;margin-top:16px;background:var(--sea);border-radius:8px}
+canvas{width:100%;display:block;max-height:360px;object-fit:contain}
+#status{color:var(--mint)}[hidden]{display:none!important}a{color:var(--mint);text-decoration-thickness:1px;text-underline-offset:4px}
+footer{border-top:1px solid var(--line);margin-top:25px;padding:14px 0;justify-content:flex-start;gap:22px;color:var(--muted);font-size:13px}
+#sources{margin-left:auto}#sources a{margin-left:12px}
+@media(max-width:950px){.layout{grid-template-columns:1fr;gap:15px}nav{flex-direction:row;overflow:auto;white-space:nowrap;padding-bottom:8px}nav .cap{display:none}.mode{font-size:13px} main{padding:14px 0}.keys{font-size:13px}button,select{padding:7px 9px}}
+@media(max-width:650px){#screen{flex-direction:column}figcaption{font-size:10px;top:4px;left:4px}#sources{margin:0}}
+</style>
+<main>
+<header><div><div class="cap">The LightHouse &nbsp; / &nbsp; Harrow Rock</div><h1>From crossing to dawn</h1></div>
+<div><small>Unity Play Mode &nbsp; · &nbsp; 24 fps</small><br>1280 × 720 per view &nbsp; / &nbsp; 44.1 kHz stereo</div></header>
+<div class="layout">
+<nav id="list" aria-label="Scenes"></nav>
+<article>
+<div class="row"><h2 id="title"></h2><div class="mode"><button data-mode="0">Before</button><button data-mode="2">Side by side</button><button data-mode="1">After</button></div></div>
+<div id="screen">
+<figure><video id="before" playsinline preload="auto"></video><figcaption>Before</figcaption></figure>
+<figure><video id="after" playsinline preload="auto"></video><figcaption>After</figcaption></figure>
+</div>
+<div class="scale"><span class="time" id="at">00:00.00</span><input id="seek" aria-label="Playhead" type="range" min="0" max="1" step="any" value="0"><span class="time" id="duration"></span></div>
+<div class="keys"><button id="play">Play</button><button id="back" aria-label="Back one frame">−1f</button><button id="step" aria-label="Forward one frame">+1f</button><select id="rate" aria-label="Speed"><option value=".25">¼×</option><option value=".5">½×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option></select>
+<button id="mute">Mute</button><button id="repeat" aria-pressed="false">Loop</button><button id="full">Full screen</button>
+<div id="sources"><a id="left">Before MP4</a><a id="right">After MP4</a></div></div>
+<div id="markers"></div>
+<p id="note"></p><p id="info" role="status"></p>
+<section id="chart" hidden>
+<div class="row"><div><small>Act 5 &nbsp;·&nbsp; Recorded positions</small><div id="status"></div></div><select aria-label="Trace one figure" id="actor"><option value="">All fourteen</option></select></div>
+<canvas width="1080" height="446" id="map" aria-label="Top-down playback of recorded Drowned positions with north at the top"></canvas>
+<p><span style="color:#efc58b">Gold</span> marks door pressure routes and <span style="color:#8adac7">green</span> marks side routes. The lines show its route over the entire take. Hollow circles mark retired figures. The background shows the surveyed island and cart-road fences. Positions were sampled six times per second.</p>
+</section>
+<p>The stills preview each scene. Playback starts at zero. Side by side plays the revised audio once. Each solo view has its own recording. A shorter take stops on its last frame. Select a moment above or use Space to play and the arrow keys to step.</p>
+</article></div>
+<footer><span>Ending spoilers included</span><a href="validation.txt">Editor checks</a><a href="routes.csv">Route results</a><a href="streams.csv">Media</a><a href="sync.csv">Audio alignment</a><a href="../../../LIGHTHOUSE_FINAL_CINEMATIC_AND_DROWNED_OVERHAUL_REPORT.md">Report</a></footer>
+</main>
+<script src="tracks.js"></script>
+<script src="player.js"></script>
+</html>

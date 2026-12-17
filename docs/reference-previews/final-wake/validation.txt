@@ -1,0 +1,743 @@
+The LightHouse | Unity Editor 6000.6.6f1 | Metal | Selected fixture output, not complete Editor logs
+
+[beforetide720]
+SUBJECTIVE PASS Act5 one listener and camera owner
+SUBJECTIVE PASS fourteen live figures
+TIDE dawn 33.583 frame=2015
+TIDE frame=2632 end=42.62 renders=2632 gc=1 quality=Mac
+SUBJECTIVE PASS dawn checkpoint and retirement of all fourteen
+TIDE rest Courtyard Drowned 0 (-16.000, -2.500, -14.000)
+TIDE rest Courtyard Drowned 1 (-10.500, -2.500, -23.000)
+TIDE rest Courtyard Drowned 2 (0.500, -2.500, -23.000)
+TIDE rest Courtyard Drowned 3 (11.000, -2.500, -20.500)
+TIDE rest Drowned 0 (17.000, -2.500, -5.000)
+TIDE rest Drowned 1 (17.500, -2.500, -2.000)
+TIDE rest Drowned 2 (16.750, -2.500, 1.000)
+TIDE rest Drowned 3 (15.000, -2.500, 4.250)
+TIDE rest Finale Drowned 10 (-4.500, -2.500, -25.000)
+TIDE rest Finale Drowned 11 (5.500, -2.500, -25.000)
+TIDE rest Finale Drowned 12 (16.000, -2.500, -22.750)
+TIDE rest Finale Drowned 13 (17.000, -2.500, -13.000)
+TIDE rest Finale Drowned 8 (-18.000, -2.500, -16.000)
+TIDE rest Finale Drowned 9 (-13.000, -2.500, -24.000)
+SUBJECTIVE PASS continuous camera renders
+TIDE timing 1280 advance n=2015 fps=60.00 median=16.67 p95=16.87 p99=16.92 low=55.92 max=22.42
+TIDE timing 1280 retreat n=617 fps=60.00 median=16.67 p95=16.88 p99=16.95 low=57.37 max=20.10
+TIDE timing 1280 complete n=2632 fps=60.00 median=16.67 p95=16.87 p99=16.92 low=56.17 max=22.42
+
+[beforetide1080]
+SUBJECTIVE PASS Act5 one listener and camera owner
+SUBJECTIVE PASS fourteen live figures
+TIDE dawn 33.563 frame=2014
+TIDE frame=2633 end=42.62 renders=2633 gc=1 quality=Mac
+SUBJECTIVE PASS dawn checkpoint and retirement of all fourteen
+TIDE rest Courtyard Drowned 0 (-16.000, -2.500, -14.000)
+TIDE rest Courtyard Drowned 1 (-10.500, -2.500, -23.000)
+TIDE rest Courtyard Drowned 2 (0.500, -2.500, -23.000)
+TIDE rest Courtyard Drowned 3 (11.000, -2.500, -20.500)
+TIDE rest Drowned 0 (17.000, -2.500, -5.000)
+TIDE rest Drowned 1 (17.500, -2.500, -2.000)
+TIDE rest Drowned 2 (16.750, -2.500, 1.000)
+TIDE rest Drowned 3 (15.000, -2.500, 4.250)
+TIDE rest Finale Drowned 10 (-4.500, -2.500, -25.000)
+TIDE rest Finale Drowned 11 (5.500, -2.500, -25.000)
+TIDE rest Finale Drowned 12 (16.000, -2.500, -22.750)
+TIDE rest Finale Drowned 13 (17.000, -2.500, -13.000)
+TIDE rest Finale Drowned 8 (-18.000, -2.500, -16.000)
+TIDE rest Finale Drowned 9 (-13.000, -2.500, -24.000)
+SUBJECTIVE PASS continuous camera renders
+TIDE timing 1920 advance n=2014 fps=60.01 median=16.68 p95=16.79 p99=16.87 low=54.84 max=28.16
+TIDE timing 1920 retreat n=619 fps=59.98 median=16.68 p95=16.80 p99=16.86 low=57.44 max=19.05
+TIDE timing 1920 complete n=2633 fps=60.00 median=16.68 p95=16.79 p99=16.87 low=55.34 max=28.16
+
+[beforeopening]
+SUBJECTIVE PASS New Game starts the ferry
+SUBJECTIVE PASS voyage clock started
+SUBJECTIVE PASS production character animator
+TAKE opening start A1_BOAT_001 frame=203
+TAKE opening start A1_BOAT_002 frame=346
+TAKE opening start A1_DAN_BOAT_001 frame=754
+TAKE opening start A1_BOAT_003 frame=854
+SUBJECTIVE PASS voice moves Boatman mouth peak 0.880
+TAKE finish opening frames=1224 samples=2248704 peak=0.42394 rate=44100 drift=-0.0090s
+
+[beforetakesStorm]
+SUBJECTIVE PASS Act2 one listener and camera owner
+SUBJECTIVE PASS footprints
+TAKE finish encounter frames=144 samples=264192 peak=0.32329 rate=44100 drift=-0.0093s
+SUBJECTIVE PASS Act3 one listener and camera owner
+SUBJECTIVE PASS generator failed
+TAKE finish change frames=213 samples=391168 peak=0.41948 rate=44100 drift=-0.0050s
+SUBJECTIVE PASS recorded supernatural form
+
+[beforetakesPhoto]
+SUBJECTIVE PASS Act4 one listener and camera owner
+TAKE memory start A4_DAN_PHOTO_REACT frame=43
+TAKE memory start A4_DAN_FATHER_REVEAL frame=198
+TAKE memory start A4_DAN_HERDING_REVEAL frame=386
+TAKE finish memory frames=530 samples=973824 peak=0.43619 rate=44100 drift=-0.0012s
+SUBJECTIVE PASS recorded protection
+
+[beforetakesReturn]
+SUBJECTIVE PASS Act5 one listener and camera owner
+TAKE finish protect frames=198 samples=363520 peak=0.38355 rate=44100 drift=-0.0069s
+SUBJECTIVE PASS intervention
+SUBJECTIVE PASS dawn
+SUBJECTIVE PASS quiet before shore
+TAKE shore start A5_DAN_SHORE_001 frame=0
+TAKE shore start CRANE_HUM_04 frame=57
+TAKE shore start A5_CRANE_LULLABY frame=174
+TAKE finish shore frames=345 samples=633856 peak=0.49277 rate=44100 drift=-0.0018s
+SUBJECTIVE PASS recorded farewell
+TAKE return start A5_BOAT_DEPARTURE frame=14
+TAKE finish return frames=593 samples=1089536 peak=0.16395 rate=44100 drift=-0.0023s
+SUBJECTIVE PASS recorded credits
+
+[beforetideNear]
+SUBJECTIVE PASS Act5 one listener and camera owner
+SUBJECTIVE PASS fourteen live figures
+TIDE frame=408 end=0.00 renders=408 gc=14 quality=Mac
+TAKE finish near frames=408 samples=749568 peak=0.19803 rate=44100 drift=-0.0030s
+
+[beforetideWide]
+SUBJECTIVE PASS Act5 one listener and camera owner
+SUBJECTIVE PASS fourteen live figures
+TIDE dawn 33.667 frame=808
+TIDE frame=1056 end=42.75 renders=1056 gc=27 quality=Mac
+SUBJECTIVE PASS dawn checkpoint and retirement of all fourteen
+TIDE rest Courtyard Drowned 0 (-16.000, -2.500, -14.000)
+TIDE rest Courtyard Drowned 1 (-10.500, -2.500, -23.000)
+TIDE rest Courtyard Drowned 2 (0.500, -2.500, -23.000)
+TIDE rest Courtyard Drowned 3 (11.000, -2.500, -20.500)
+TIDE rest Drowned 0 (17.000, -2.500, -5.000)
+TIDE rest Drowned 1 (17.500, -2.500, -2.000)
+TIDE rest Drowned 2 (16.750, -2.500, 1.000)
+TIDE rest Drowned 3 (15.000, -2.500, 4.250)
+TIDE rest Finale Drowned 10 (-4.500, -2.500, -25.000)
+TIDE rest Finale Drowned 11 (5.500, -2.500, -25.000)
+TIDE rest Finale Drowned 12 (16.000, -2.500, -22.750)
+TIDE rest Finale Drowned 13 (17.000, -2.500, -13.000)
+TIDE rest Finale Drowned 8 (-18.000, -2.500, -16.000)
+TIDE rest Finale Drowned 9 (-13.000, -2.500, -24.000)
+TAKE finish wide frames=1056 samples=1939456 peak=0.20189 rate=44100 drift=-0.0214s
+
+[beforetideWatch]
+SUBJECTIVE PASS Act5 one listener and camera owner
+SUBJECTIVE PASS fourteen live figures
+TIDE dawn 33.667 frame=808
+TIDE frame=1056 end=42.75 renders=1056 gc=32 quality=Mac
+SUBJECTIVE PASS dawn checkpoint and retirement of all fourteen
+TIDE rest Courtyard Drowned 0 (-16.000, -2.500, -14.000)
+TIDE rest Courtyard Drowned 1 (-10.500, -2.500, -23.000)
+TIDE rest Courtyard Drowned 2 (0.500, -2.500, -23.000)
+TIDE rest Courtyard Drowned 3 (11.000, -2.500, -20.500)
+TIDE rest Drowned 0 (17.000, -2.500, -5.000)
+TIDE rest Drowned 1 (17.500, -2.500, -2.000)
+TIDE rest Drowned 2 (16.750, -2.500, 1.000)
+TIDE rest Drowned 3 (15.000, -2.500, 4.250)
+TIDE rest Finale Drowned 10 (-4.500, -2.500, -25.000)
+TIDE rest Finale Drowned 11 (5.500, -2.500, -25.000)
+TIDE rest Finale Drowned 12 (16.000, -2.500, -22.750)
+TIDE rest Finale Drowned 13 (17.000, -2.500, -13.000)
+TIDE rest Finale Drowned 8 (-18.000, -2.500, -16.000)
+TIDE rest Finale Drowned 9 (-13.000, -2.500, -24.000)
+TAKE finish watch frames=1056 samples=1939456 peak=0.19315 rate=44100 drift=-0.0214s
+
+[beforetideReturn]
+SUBJECTIVE PASS Act5 one listener and camera owner
+SUBJECTIVE PASS fourteen live figures
+TIDE dawn 33.667 frame=808
+TIDE frame=1056 end=42.75 renders=1056 gc=35 quality=Mac
+SUBJECTIVE PASS dawn checkpoint and retirement of all fourteen
+TIDE rest Courtyard Drowned 0 (-16.000, -2.500, -14.000)
+TIDE rest Courtyard Drowned 1 (-10.500, -2.500, -23.000)
+TIDE rest Courtyard Drowned 2 (0.500, -2.500, -23.000)
+TIDE rest Courtyard Drowned 3 (11.000, -2.500, -20.500)
+TIDE rest Drowned 0 (17.000, -2.500, -5.000)
+TIDE rest Drowned 1 (17.500, -2.500, -2.000)
+TIDE rest Drowned 2 (16.750, -2.500, 1.000)
+TIDE rest Drowned 3 (15.000, -2.500, 4.250)
+TIDE rest Finale Drowned 10 (-4.500, -2.500, -25.000)
+TIDE rest Finale Drowned 11 (5.500, -2.500, -25.000)
+TIDE rest Finale Drowned 12 (16.000, -2.500, -22.750)
+TIDE rest Finale Drowned 13 (17.000, -2.500, -13.000)
+TIDE rest Finale Drowned 8 (-18.000, -2.500, -16.000)
+TIDE rest Finale Drowned 9 (-13.000, -2.500, -24.000)
+TAKE finish ebb frames=1056 samples=1939456 peak=0.19914 rate=44100 drift=-0.0214s
+
+[aftertide720]
+SUBJECTIVE PASS Act5 one listener and camera owner
+SUBJECTIVE PASS fourteen live figures
+TIDE dawn 33.572 frame=1999
+TIDE frame=3561 end=58.34 renders=3561 gc=2 quality=Mac
+SUBJECTIVE PASS dawn checkpoint and retirement of all fourteen
+TIDE rest Courtyard Drowned 0 (-27.000, -2.960, -27.000)
+TIDE rest Courtyard Drowned 1 (-20.294, -2.960, -31.784)
+TIDE rest Courtyard Drowned 2 (-12.950, -2.960, -37.999)
+TIDE rest Courtyard Drowned 3 (14.871, -2.960, -39.223)
+TIDE rest Drowned 0 (22.718, -2.960, -30.392)
+TIDE rest Drowned 1 (25.855, -2.960, -26.042)
+TIDE rest Drowned 2 (30.220, -2.960, -21.854)
+TIDE rest Drowned 3 (-31.763, -2.960, -24.128)
+TIDE rest Finale Drowned 10 (-8.982, -2.960, -39.695)
+TIDE rest Finale Drowned 11 (10.000, -2.960, -41.000)
+TIDE rest Finale Drowned 12 (19.734, -2.960, -33.771)
+TIDE rest Finale Drowned 13 (29.034, -2.960, -24.820)
+TIDE rest Finale Drowned 8 (-22.818, -2.960, -29.487)
+TIDE rest Finale Drowned 9 (-17.000, -2.960, -35.000)
+SUBJECTIVE PASS continuous camera renders
+TIDE timing 1280 advance n=1999 fps=59.54 median=16.68 p95=16.84 p99=19.11 low=30.61 max=75.96
+TIDE timing 1280 retreat n=1562 fps=60.00 median=16.66 p95=16.82 p99=16.93 low=55.00 max=21.65
+TIDE timing 1280 complete n=3561 fps=59.74 median=16.67 p95=16.83 p99=17.34 low=37.85 max=75.96
+
+[aftertide1080]
+SUBJECTIVE PASS Act5 one listener and camera owner
+SUBJECTIVE PASS fourteen live figures
+TIDE dawn 33.564 frame=2014
+TIDE frame=3550 end=58.32 renders=3550 gc=2 quality=Mac
+SUBJECTIVE PASS dawn checkpoint and retirement of all fourteen
+TIDE rest Courtyard Drowned 0 (-27.000, -2.960, -27.000)
+TIDE rest Courtyard Drowned 1 (-20.294, -2.960, -31.784)
+TIDE rest Courtyard Drowned 2 (-12.950, -2.960, -37.999)
+TIDE rest Courtyard Drowned 3 (14.871, -2.960, -39.223)
+TIDE rest Drowned 0 (22.718, -2.960, -30.392)
+TIDE rest Drowned 1 (25.855, -2.960, -26.042)
+TIDE rest Drowned 2 (30.220, -2.960, -21.854)
+TIDE rest Drowned 3 (-31.763, -2.960, -24.128)
+TIDE rest Finale Drowned 10 (-8.982, -2.960, -39.695)
+TIDE rest Finale Drowned 11 (10.000, -2.960, -41.000)
+TIDE rest Finale Drowned 12 (19.734, -2.960, -33.771)
+TIDE rest Finale Drowned 13 (29.034, -2.960, -24.820)
+TIDE rest Finale Drowned 8 (-22.818, -2.960, -29.487)
+TIDE rest Finale Drowned 9 (-17.000, -2.960, -35.000)
+SUBJECTIVE PASS continuous camera renders
+TIDE timing 1920 advance n=2014 fps=60.01 median=16.68 p95=16.77 p99=16.90 low=55.34 max=22.06
+TIDE timing 1920 retreat n=1536 fps=59.00 median=16.67 p95=16.86 p99=17.40 low=21.88 max=351.97
+TIDE timing 1920 complete n=3550 fps=59.57 median=16.68 p95=16.82 p99=17.14 low=32.86 max=351.97
+
+[afteropening]
+SUBJECTIVE PASS New Game starts the ferry
+SUBJECTIVE PASS voyage clock started
+SUBJECTIVE PASS production character animator
+TAKE opening start A1_BOAT_001 frame=203
+TAKE opening start A1_BOAT_002 frame=346
+TAKE opening start A1_DAN_BOAT_001 frame=754
+TAKE opening start A1_BOAT_003 frame=854
+SUBJECTIVE PASS voice moves Boatman mouth peak 0.880
+TAKE finish opening frames=1224 samples=2248704 peak=0.41952 rate=44100 drift=-0.0090s
+
+[aftertakesStorm]
+SUBJECTIVE PASS Act2 one listener and camera owner
+SUBJECTIVE PASS footprints
+TAKE finish encounter frames=144 samples=264192 peak=0.32376 rate=44100 drift=-0.0093s
+SUBJECTIVE PASS Act3 one listener and camera owner
+SUBJECTIVE PASS generator failed
+TAKE finish change frames=213 samples=391168 peak=0.39802 rate=44100 drift=-0.0050s
+SUBJECTIVE PASS recorded supernatural form
+
+[aftertakesPhoto]
+SUBJECTIVE PASS Act4 one listener and camera owner
+TAKE memory start A4_DAN_PHOTO_REACT frame=43
+TAKE memory start A4_DAN_FATHER_REVEAL frame=198
+TAKE memory start A4_DAN_HERDING_REVEAL frame=354
+TAKE finish memory frames=530 samples=973824 peak=0.43941 rate=44100 drift=-0.0012s
+SUBJECTIVE PASS recorded protection
+
+[aftertakesReturn]
+SUBJECTIVE PASS Act5 one listener and camera owner
+TAKE finish protect frames=198 samples=363520 peak=0.37813 rate=44100 drift=-0.0069s
+SUBJECTIVE PASS intervention
+SUBJECTIVE PASS dawn
+SUBJECTIVE PASS quiet before shore
+TAKE shore start A5_DAN_SHORE_001 frame=17
+TAKE shore start CRANE_HUM_04 frame=73
+TAKE shore start A5_CRANE_LULLABY frame=190
+TAKE finish shore frames=361 samples=662528 peak=0.49330 rate=44100 drift=-0.0184s
+SUBJECTIVE PASS recorded farewell
+TAKE return start A5_BOAT_DEPARTURE frame=14
+TAKE finish return frames=473 samples=868352 peak=0.17579 rate=44100 drift=-0.0178s
+SUBJECTIVE PASS recorded credits
+
+[aftertideNear]
+SUBJECTIVE PASS Act5 one listener and camera owner
+SUBJECTIVE PASS fourteen live figures
+TIDE frame=408 end=0.00 renders=408 gc=12 quality=Mac
+TAKE finish near frames=408 samples=749568 peak=0.15927 rate=44100 drift=-0.0030s
+
+[aftertideWide]
+SUBJECTIVE PASS Act5 one listener and camera owner
+SUBJECTIVE PASS fourteen live figures
+TIDE dawn 33.667 frame=808
+TIDE frame=1431 end=58.38 renders=1431 gc=38 quality=Mac
+SUBJECTIVE PASS dawn checkpoint and retirement of all fourteen
+TIDE rest Courtyard Drowned 0 (-27.000, -2.960, -27.000)
+TIDE rest Courtyard Drowned 1 (-20.294, -2.960, -31.784)
+TIDE rest Courtyard Drowned 2 (-12.950, -2.960, -37.999)
+TIDE rest Courtyard Drowned 3 (14.871, -2.960, -39.223)
+TIDE rest Drowned 0 (22.718, -2.960, -30.392)
+TIDE rest Drowned 1 (25.855, -2.960, -26.042)
+TIDE rest Drowned 2 (30.220, -2.960, -21.854)
+TIDE rest Drowned 3 (-31.763, -2.960, -24.128)
+TIDE rest Finale Drowned 10 (-8.982, -2.960, -39.695)
+TIDE rest Finale Drowned 11 (10.000, -2.960, -41.000)
+TIDE rest Finale Drowned 12 (19.734, -2.960, -33.771)
+TIDE rest Finale Drowned 13 (29.034, -2.960, -24.820)
+TIDE rest Finale Drowned 8 (-22.818, -2.960, -29.487)
+TIDE rest Finale Drowned 9 (-17.000, -2.960, -35.000)
+TAKE finish wide frames=1431 samples=2628608 peak=0.18412 rate=44100 drift=-0.0194s
+
+[aftertideWatch]
+SUBJECTIVE PASS Act5 one listener and camera owner
+SUBJECTIVE PASS fourteen live figures
+TIDE dawn 33.667 frame=808
+TIDE frame=1431 end=58.38 renders=1431 gc=42 quality=Mac
+SUBJECTIVE PASS dawn checkpoint and retirement of all fourteen
+TIDE rest Courtyard Drowned 0 (-27.000, -2.960, -27.000)
+TIDE rest Courtyard Drowned 1 (-20.294, -2.960, -31.784)
+TIDE rest Courtyard Drowned 2 (-12.950, -2.960, -37.999)
+TIDE rest Courtyard Drowned 3 (14.871, -2.960, -39.223)
+TIDE rest Drowned 0 (22.718, -2.960, -30.392)
+TIDE rest Drowned 1 (25.855, -2.960, -26.042)
+TIDE rest Drowned 2 (30.220, -2.960, -21.854)
+TIDE rest Drowned 3 (-31.763, -2.960, -24.128)
+TIDE rest Finale Drowned 10 (-8.982, -2.960, -39.695)
+TIDE rest Finale Drowned 11 (10.000, -2.960, -41.000)
+TIDE rest Finale Drowned 12 (19.734, -2.960, -33.771)
+TIDE rest Finale Drowned 13 (29.034, -2.960, -24.820)
+TIDE rest Finale Drowned 8 (-22.818, -2.960, -29.487)
+TIDE rest Finale Drowned 9 (-17.000, -2.960, -35.000)
+TAKE finish watch frames=1431 samples=2628608 peak=0.20304 rate=44100 drift=-0.0194s
+
+[aftertideReturn]
+SUBJECTIVE PASS Act5 one listener and camera owner
+SUBJECTIVE PASS fourteen live figures
+TIDE dawn 33.667 frame=808
+TIDE frame=1431 end=58.38 renders=1431 gc=49 quality=Mac
+SUBJECTIVE PASS dawn checkpoint and retirement of all fourteen
+TIDE rest Courtyard Drowned 0 (-27.000, -2.960, -27.000)
+TIDE rest Courtyard Drowned 1 (-20.294, -2.960, -31.784)
+TIDE rest Courtyard Drowned 2 (-12.950, -2.960, -37.999)
+TIDE rest Courtyard Drowned 3 (14.871, -2.960, -39.223)
+TIDE rest Drowned 0 (22.718, -2.960, -30.392)
+TIDE rest Drowned 1 (25.855, -2.960, -26.042)
+TIDE rest Drowned 2 (30.220, -2.960, -21.854)
+TIDE rest Drowned 3 (-31.763, -2.960, -24.128)
+TIDE rest Finale Drowned 10 (-8.982, -2.960, -39.695)
+TIDE rest Finale Drowned 11 (10.000, -2.960, -41.000)
+TIDE rest Finale Drowned 12 (19.734, -2.960, -33.771)
+TIDE rest Finale Drowned 13 (29.034, -2.960, -24.820)
+TIDE rest Finale Drowned 8 (-22.818, -2.960, -29.487)
+TIDE rest Finale Drowned 9 (-17.000, -2.960, -35.000)
+TAKE finish ebb frames=1431 samples=2628608 peak=0.18215 rate=44100 drift=-0.0194s
+
+[aftertideTrace1080]
+SUBJECTIVE PASS Act5 one listener and camera owner
+SUBJECTIVE PASS fourteen live figures
+TIDE dawn 33.576 frame=2008
+TIDE frame=3568 end=58.34 renders=3568 gc=2 quality=Mac
+SUBJECTIVE PASS dawn checkpoint and retirement of all fourteen
+TIDE rest Courtyard Drowned 0 (-27.000, -2.960, -27.000)
+TIDE rest Courtyard Drowned 1 (-20.294, -2.960, -31.784)
+TIDE rest Courtyard Drowned 2 (-12.950, -2.960, -37.999)
+TIDE rest Courtyard Drowned 3 (14.871, -2.960, -39.223)
+TIDE rest Drowned 0 (22.718, -2.960, -30.392)
+TIDE rest Drowned 1 (25.855, -2.960, -26.042)
+TIDE rest Drowned 2 (30.220, -2.960, -21.854)
+TIDE rest Drowned 3 (-31.763, -2.960, -24.128)
+TIDE rest Finale Drowned 10 (-8.982, -2.960, -39.695)
+TIDE rest Finale Drowned 11 (10.000, -2.960, -41.000)
+TIDE rest Finale Drowned 12 (19.734, -2.960, -33.771)
+TIDE rest Finale Drowned 13 (29.034, -2.960, -24.820)
+TIDE rest Finale Drowned 8 (-22.818, -2.960, -29.487)
+TIDE rest Finale Drowned 9 (-17.000, -2.960, -35.000)
+SUBJECTIVE PASS continuous camera renders
+TIDE timing 1920 advance n=2008 fps=59.83 median=16.67 p95=16.85 p99=17.52 low=40.95 max=63.32
+TIDE timing 1920 retreat n=1560 fps=59.98 median=16.68 p95=16.80 p99=17.91 low=47.50 max=24.47
+TIDE timing 1920 complete n=3568 fps=59.89 median=16.67 p95=16.83 p99=17.56 low=43.26 max=63.32
+
+[afterignition]
+TAKE finish ignition frames=125 samples=43008 peak=0.56681 rate=16000 drift=-2.5203s
+
+[aftercoast]
+COAST shallows-3 metres=22.03 depth=2.41 from=(-31.76, -2.96, -24.13) to=(-17.61, 0.10, -9.54) collisions=0
+COAST courtyard-0 metres=27.78 depth=2.41 from=(-27.00, -2.96, -27.00) to=(-10.16, 0.15, -10.88) collisions=0
+COAST finale-8 metres=25.50 depth=2.41 from=(-22.82, -2.96, -29.49) to=(-7.24, 0.15, -12.93) collisions=0
+COAST courtyard-1 metres=28.58 depth=2.41 from=(-20.29, -2.96, -31.78) to=(-5.60, 0.15, -11.80) collisions=0
+COAST finale-9 metres=28.03 depth=2.41 from=(-17.00, -2.96, -35.00) to=(-4.00, 0.15, -13.20) collisions=0
+COAST courtyard-2 metres=31.62 depth=2.41 from=(-12.95, -2.96, -38.00) to=(-3.36, 0.15, -11.33) collisions=0
+COAST finale-10 metres=25.43 depth=2.41 from=(-8.98, -2.96, -39.70) to=(-1.59, 0.07, -18.80) collisions=0
+COAST finale-11 metres=26.46 depth=2.41 from=(10.00, -2.96, -41.00) to=(2.73, 0.15, -17.00) collisions=0
+COAST courtyard-3 metres=28.69 depth=2.41 from=(14.87, -2.96, -39.22) to=(3.84, 0.15, -15.61) collisions=0
+COAST finale-12 metres=23.40 depth=2.41 from=(19.73, -2.96, -33.77) to=(5.16, 0.15, -17.79) collisions=0
+COAST shallows-0 metres=21.79 depth=2.41 from=(22.72, -2.96, -30.39) to=(6.37, 0.15, -18.33) collisions=0
+COAST shallows-1 metres=26.26 depth=2.41 from=(25.86, -2.96, -26.04) to=(13.89, 0.08, -7.94) collisions=0
+COAST finale-13 metres=32.84 depth=2.41 from=(29.03, -2.96, -24.82) to=(13.01, 0.08, -4.05) collisions=0
+COAST shallows-2 metres=35.30 depth=2.41 from=(30.22, -2.96, -21.85) to=(13.87, 0.26, 1.96) collisions=0
+COAST swept 14 separation=0.961 obstructions=0
+
+[afterverify]
+SUBJECTIVE PASS campaign 34 beats 6 transitions
+SUBJECTIVE PASS movement and AI
+
+[afterpassage]
+SUBJECTIVE PASS New Game starts the ferry
+SUBJECTIVE PASS lids part
+SUBJECTIVE PASS hands
+SUBJECTIVE PASS pause freezes the voyage
+SUBJECTIVE PASS first line
+SUBJECTIVE PASS warning
+SUBJECTIVE PASS island reveal
+SUBJECTIVE PASS Daniel answers
+SUBJECTIVE PASS dock approach
+SUBJECTIVE PASS dock transfer
+SUBJECTIVE PASS controls returned
+SUBJECTIVE PASS original spawn
+SUBJECTIVE FIXTURE PASSED
+
+[afterecho]
+ARRIVAL PASS — dock footsteps and idle dynamo.
+
+[afterskip]
+SUBJECTIVE PASS New Game starts the ferry
+SUBJECTIVE PASS reduced motion passage
+SUBJECTIVE PASS reduced motion applied
+SUBJECTIVE PASS production character animator
+SUBJECTIVE PASS hold skips voyage
+SUBJECTIVE PASS dock checkpoint
+SUBJECTIVE PASS skip restores original spawn early
+SUBJECTIVE PASS customization and difficulty preserved
+SUBJECTIVE PASS unrecorded line queued
+SUBJECTIVE PASS missing voice completed
+SUBJECTIVE PASS Continue loads dock gameplay
+SUBJECTIVE PASS Continue bypasses voyage and lids
+
+[afteract2]
+PHASE1 ACT2 PLAY MODE PASS — footprint input, spawn, investigation, stagger and post-knock hiding.
+
+[afterinterior]
+All 25 interior route checks passed.
+
+[aftercrane]
+CRANE ENCOUNTER PASS Act 1 has no active Crane
+CRANE ENCOUNTER PASS Act 2 uses normal Crane
+CRANE ENCOUNTER PASS the carried axe starts holstered against normal Crane
+CRANE ENCOUNTER PASS player can act against normal Crane
+CRANE ENCOUNTER PASS 2 equips the carried axe against normal Crane
+CRANE ENCOUNTER PASS 2 holsters the carried axe against normal Crane
+CRANE ENCOUNTER PASS the failed generator commits the normal-form checkpoint
+CRANE ENCOUNTER PASS Main Menu Continue loads Act3
+CRANE ENCOUNTER PASS Act3 releases its finished Continue transition
+CRANE ENCOUNTER PASS Main Menu Continue into Act3 does not replay the reveal
+CRANE ENCOUNTER PASS Continue from the generator failure restores normal Crane
+CRANE ENCOUNTER PASS Act 3 generator fails through its own authority
+CRANE ENCOUNTER PASS one AI and one agent start in normal form
+CRANE ENCOUNTER PASS generator failure commits the pre-reveal checkpoint
+CRANE ENCOUNTER PASS the shared production asset enables A3-B04
+CRANE ENCOUNTER PASS disabled configuration suppresses the darkness cue
+CRANE ENCOUNTER PASS authorized darkness cues one positional hum before the swap
+CRANE ENCOUNTER PASS authorized darkness swaps the production visual
+CRANE ENCOUNTER PASS reduced flashing suppresses the eye flare
+CRANE ENCOUNTER PASS darkness commits the post-reveal checkpoint
+CRANE ENCOUNTER PASS darkness checkpoint restores silently
+CRANE ENCOUNTER PASS only one animator is active and the agent is retained
+CRANE ENCOUNTER PASS alternate form selects the routed supernatural breath
+CRANE ENCOUNTER PASS preview camera comparison uses the courtyard floor
+CRANE ENCOUNTER PASS the supernatural rig plays the accepted heavy stagger
+CRANE ENCOUNTER PASS a repeated hit and an appearance swap preserve the existing stagger deadline
+CRANE ENCOUNTER PASS restoration clears reveal FX without replaying sound
+CRANE ENCOUNTER PASS normal recovery timer owns stagger release
+CRANE ENCOUNTER PASS normal form restores the routed human breath
+CRANE ENCOUNTER PASS normal Crane accepts the existing light stagger
+CRANE ENCOUNTER PASS normal Crane returns to live behavior after the light stagger
+CRANE ENCOUNTER PASS both visual captures share the courtyard comparison floor
+CRANE ENCOUNTER PASS full presentation preview starts
+CRANE ENCOUNTER PASS preview shows supernatural form in gameplay
+CRANE ENCOUNTER PASS ordinary preview allows the brief eye flare
+CRANE ENCOUNTER PASS live door probe starts at the closed, unlocked balcony
+CRANE ENCOUNTER PASS supernatural Crane opens the balcony door and walks through
+CRANE ENCOUNTER PASS disabled profile restores normal even with a stored darkness beat
+CRANE ENCOUNTER PASS Main Menu Continue loads Act3
+CRANE ENCOUNTER PASS Act3 releases its finished Continue transition
+CRANE ENCOUNTER PASS Main Menu Continue into Act3 does not replay the reveal
+CRANE ENCOUNTER PASS Continue restores supernatural Crane and the failed generator without mist
+CRANE ENCOUNTER PASS the carried axe starts holstered against supernatural Crane
+CRANE ENCOUNTER PASS player can act against supernatural Crane
+CRANE ENCOUNTER PASS 2 equips the carried axe against supernatural Crane
+CRANE ENCOUNTER PASS 2 holsters the carried axe against supernatural Crane
+CRANE ENCOUNTER PASS Act 4 loads the committed supernatural visual on the same actor
+CRANE ENCOUNTER PASS the photograph ends an active hostile pursuit
+CRANE ENCOUNTER PASS photo protection prevents a hostile catch in supernatural form
+CRANE ENCOUNTER PASS the photograph commits its protective checkpoint
+CRANE ENCOUNTER PASS Main Menu Continue loads Act4
+CRANE ENCOUNTER PASS Act4 releases its finished Continue transition
+CRANE ENCOUNTER PASS Main Menu Continue into Act4 does not replay the reveal
+CRANE ENCOUNTER PASS Continue restores the photograph's protection and the supernatural form
+CRANE ENCOUNTER PASS the finale restores the supernatural protector with all fourteen Drowned
+CRANE ENCOUNTER PASS protective intervention moves the same agent and publishes a Drowned lure
+CRANE ENCOUNTER PASS dawn releases the finale agent to the ending
+CRANE ENCOUNTER PASS the shoreline trigger requests the authored kneel on the same actor
+CRANE ENCOUNTER PASS the supernatural rig plays the kneeling clip
+CRANE ENCOUNTER PASS Daniel's gameplay camera frames the shoreline kneel ((0.50, 0.49, 4.40))
+CRANE ENCOUNTER PASS doorway releases Crane before the shoreline owns the kneel
+CRANE ENCOUNTER PASS the farewell root rests on the actual dock deck
+CRANE ENCOUNTER PASS Daniel's camera stays above the sea at the farewell
+CRANE ENCOUNTER PASS the same supernatural actor reaches the authored sinking position
+CRANE ENCOUNTER PASS authored lullaby finishes and the actor is retired
+CRANE ENCOUNTER PASS the farewell clears the local sea mask
+CRANE ENCOUNTER PASS all fourteen Drowned retire at dawn
+CRANE ENCOUNTER PASS dawn commits the escape checkpoint
+CRANE ENCOUNTER PASS Main Menu Continue loads Act5
+CRANE ENCOUNTER PASS Act5 releases its finished Continue transition
+CRANE ENCOUNTER PASS Main Menu Continue into Act5 does not replay the reveal
+CRANE ENCOUNTER PASS Continue after dawn restores the supernatural farewell and completed Drowned retreat
+CRANE ENCOUNTER PASS the completed ending commits its final checkpoint
+CRANE ENCOUNTER PASS Main Menu Continue loads Act5
+CRANE ENCOUNTER PASS Act5 releases its finished Continue transition
+CRANE ENCOUNTER PASS Main Menu Continue into Act5 does not replay the reveal
+CRANE ENCOUNTER PASS Continue from the completed ending keeps Crane retired
+CRANE ENCOUNTER FIXTURE PASSED
+
+[afterpressure]
+MINIGAME DROWNED PASS 14 live advances before or during beacon recovery
+MINIGAME LIVE PASS Drowned under weak beacon
+MINIGAME FIXTURE FINISHED 0 failure(s)
+
+[afterregenerate]
+SUBJECTIVE PASS Act 1 regenerated camera and story
+SUBJECTIVE PASS ferry
+SUBJECTIVE PASS Act 2 regenerated camera and story
+SUBJECTIVE PASS Act 3 regenerated camera and story
+SUBJECTIVE PASS Crane forms
+SUBJECTIVE PASS Act 4 regenerated camera and story
+SUBJECTIVE PASS Crane forms
+SUBJECTIVE PASS photograph and physical print
+SUBJECTIVE PASS Act 5 regenerated camera and story
+SUBJECTIVE PASS ferry
+SUBJECTIVE PASS Crane forms
+SUBJECTIVE PASS ending
+SUBJECTIVE PASS campaign 34 beats 6 transitions
+SUBJECTIVE PASS movement and AI
+
+[afterpostverify]
+SUBJECTIVE PASS campaign 34 beats 6 transitions
+SUBJECTIVE PASS movement and AI
+
+[afterpursuit]
+PHASE7B PURSUIT MARK storage lower stairs sim=33.80s player=(-8.00, -4.27, 1.84) sprint=False crouch=False crane=(-7.87, -0.01, -4.65) ai=Climb remaining=Infinity
+PHASE7B PURSUIT MARK failed generator sim=48.15s player=(2.96, 0.23, -8.26) sprint=False crouch=False crane=(3.78, 3.38, -0.96) ai=Investigate remaining=Infinity
+PHASE7B PURSUIT MARK courtyard return from machinery sim=48.55s player=(2.58, 0.23, -8.41) sprint=False crouch=False crane=(3.61, 3.36, 0.43) ai=Investigate remaining=Infinity
+PHASE7B PURSUIT MARK corridor and generator locker sim=51.67s player=(1.94, 0.23, -2.28) sprint=False crouch=False crane=(-2.00, 1.75, 3.09) ai=Hunt remaining=Infinity ray=True
+PHASE7B PURSUIT MARK upper stairs and lantern sim=76.45s player=(-0.26, 26.58, -2.81) sprint=False crouch=False crane=(-1.40, 6.56, 2.09) ai=Search remaining=1.35
+PHASE7B PURSUIT MARK dynamo lure sim=78.24s player=(-0.26, 26.58, -2.81) sprint=False crouch=False crane=(-0.42, 6.56, 1.17) ai=Search remaining=0.00
+PHASE7B PURSUIT MARK dynamo lure sim=80.01s player=(-0.26, 26.58, -2.81) sprint=False crouch=False crane=(-0.42, 6.56, 1.17) ai=Search remaining=0.00
+PHASE7B PURSUIT MARK dynamo lure sim=81.79s player=(-0.26, 26.58, -2.81) sprint=False crouch=False crane=(-0.44, 6.56, 0.99) ai=CheckHidingSpot remaining=2.36
+PHASE7B PURSUIT MARK dynamo lure sim=83.56s player=(-0.26, 26.58, -2.81) sprint=False crouch=False crane=(-1.32, 6.56, 0.70) ai=Patrol remaining=1.29
+PHASE7B PURSUIT MARK dynamo lure sim=85.34s player=(-0.26, 26.58, -2.81) sprint=False crouch=False crane=(0.17, 6.98, 3.89) ai=Patrol remaining=Infinity
+PHASE7B PURSUIT MARK dynamo lure sim=87.12s player=(-0.26, 26.58, -2.81) sprint=False crouch=False crane=(3.62, 8.62, 0.91) ai=Patrol remaining=Infinity
+PHASE7B PURSUIT MARK dynamo lure sim=88.91s player=(-0.26, 26.58, -2.81) sprint=False crouch=False crane=(1.86, 10.27, -3.21) ai=Patrol remaining=Infinity
+PHASE7B PURSUIT MARK dynamo lure sim=90.67s player=(-0.26, 26.58, -2.81) sprint=False crouch=False crane=(-2.80, 12.00, -2.41) ai=Patrol remaining=Infinity
+PHASE7B PURSUIT MARK dynamo lure sim=92.46s player=(-0.26, 26.58, -2.81) sprint=False crouch=False crane=(-3.25, 13.55, 1.75) ai=Patrol remaining=Infinity
+PHASE7B PURSUIT MARK dynamo lure sim=94.24s player=(-0.26, 26.58, -2.81) sprint=False crouch=False crane=(0.23, 15.00, 3.67) ai=Patrol remaining=Infinity
+PHASE7B PURSUIT MARK dynamo lure sim=96.02s player=(-0.26, 26.58, -2.81) sprint=False crouch=False crane=(3.68, 16.67, 0.66) ai=Patrol remaining=Infinity
+PHASE7B PURSUIT MARK dynamo lure sim=97.79s player=(-0.26, 26.58, -2.81) sprint=False crouch=False crane=(1.61, 18.32, -3.32) ai=Patrol remaining=Infinity
+PHASE7B PURSUIT MARK dynamo lure sim=99.56s player=(-0.26, 26.58, -2.81) sprint=False crouch=False crane=(-2.90, 20.05, -2.30) ai=Patrol remaining=Infinity
+PHASE7B PURSUIT MARK dynamo lure sim=101.32s player=(-0.26, 26.58, -2.81) sprint=False crouch=False crane=(-2.99, 21.71, 2.23) ai=Patrol remaining=Infinity
+PHASE7B PURSUIT MARK dynamo lure sim=103.11s player=(-0.26, 26.58, -2.81) sprint=False crouch=False crane=(0.90, 23.22, 3.61) ai=Patrol remaining=Infinity
+PHASE7B PURSUIT MARK dynamo lure sim=104.89s player=(-0.26, 26.58, -2.81) sprint=False crouch=False crane=(3.89, 24.72, 0.52) ai=Patrol remaining=Infinity
+PHASE7B PURSUIT CLEAR EXIT sim=127.46s player=(1.80, 25.70, -1.80) sprint=False crouch=False crane=(0.23, 15.00, 3.67) ai=Patrol remaining=Infinity exitGap=13.28 searchWhileHidden=False
+PHASE7B PURSUIT CABINET EXIT sim=127.75s player=(-0.26, 26.58, -2.81) sprint=False crouch=False crane=(-0.56, 14.71, 3.66) ai=Patrol remaining=Infinity
+PHASE7B PURSUIT SUCCESS sim=136.97s player=(-3.22, 21.59, 1.80) sprint=False crouch=False crane=(-1.53, 6.56, 3.36) ai=Patrol remaining=Infinity separation=15.21
+PHASE7 CONTINUOUS SUMMARY 138.4s, sim=136.97s, acts=Act3, deaths=0, retries=0, beats=A3-B05,A3-B03,A3-B04,A3-B06,A3-B08,A3-B07
+
+[afternewcoast]
+COAST shallows-3 metres=22.03 depth=2.41 from=(-31.76, -2.96, -24.13) to=(-17.61, 0.10, -9.54) collisions=0
+COAST courtyard-0 metres=27.78 depth=2.41 from=(-27.00, -2.96, -27.00) to=(-10.16, 0.15, -10.88) collisions=0
+COAST finale-8 metres=25.50 depth=2.41 from=(-22.82, -2.96, -29.49) to=(-7.24, 0.15, -12.93) collisions=0
+COAST courtyard-1 metres=28.58 depth=2.41 from=(-20.29, -2.96, -31.78) to=(-5.60, 0.15, -11.80) collisions=0
+COAST finale-9 metres=28.03 depth=2.41 from=(-17.00, -2.96, -35.00) to=(-4.00, 0.15, -13.20) collisions=0
+COAST courtyard-2 metres=31.62 depth=2.41 from=(-12.95, -2.96, -38.00) to=(-3.36, 0.15, -11.33) collisions=0
+COAST finale-10 metres=25.43 depth=2.41 from=(-8.98, -2.96, -39.70) to=(-1.59, 0.07, -18.80) collisions=0
+COAST finale-11 metres=26.46 depth=2.41 from=(10.00, -2.96, -41.00) to=(2.73, 0.15, -17.00) collisions=0
+COAST courtyard-3 metres=28.69 depth=2.41 from=(14.87, -2.96, -39.22) to=(3.84, 0.15, -15.61) collisions=0
+COAST finale-12 metres=23.40 depth=2.41 from=(19.73, -2.96, -33.77) to=(5.16, 0.15, -17.79) collisions=0
+COAST shallows-0 metres=21.79 depth=2.41 from=(22.72, -2.96, -30.39) to=(6.37, 0.15, -18.33) collisions=0
+COAST shallows-1 metres=26.26 depth=2.41 from=(25.86, -2.96, -26.04) to=(13.89, 0.08, -7.94) collisions=0
+COAST finale-13 metres=32.84 depth=2.41 from=(29.03, -2.96, -24.82) to=(13.01, 0.08, -4.05) collisions=0
+COAST shallows-2 metres=35.30 depth=2.41 from=(30.22, -2.96, -21.85) to=(13.87, 0.26, 1.96) collisions=0
+COAST swept 14 separation=0.961 obstructions=0
+
+[afterrevised]
+SUBJECTIVE PASS campaign 34 beats 6 transitions
+SUBJECTIVE PASS movement and AI
+
+[aftershallows]
+SHALLOWS PASS 14 unique authored shore spawns
+SHALLOWS PASS active humanoid visual on every figure
+SHALLOWS ROUTES side=Finale Drowned 13 door=Finale Drowned 10
+SHALLOWS PASS direct gaze blocks advance
+SHALLOWS PASS side route advances unseen
+SHALLOWS PASS side route advances unseen
+SHALLOWS PASS side route advances unseen
+SHALLOWS PASS side route advances unseen
+SHALLOWS PASS side route advances unseen
+SHALLOWS PASS side route ends without door pressure
+SHALLOWS PASS unseen approach reaches door
+SHALLOWS PASS door reach plays
+SHALLOWS PASS diversion removes pressure
+SHALLOWS PASS can rejoin door
+SHALLOWS PASS repel cancels attack
+SHALLOWS PASS dawn rejects advances
+SHALLOWS PASS submerged after dawn
+
+[afterpressurefinal]
+MINIGAME DROWNED PASS 14 live advances before or during beacon recovery
+MINIGAME LIVE PASS Drowned under weak beacon
+MINIGAME FIXTURE FINISHED 0 failure(s)
+
+[aftercranefinal]
+CRANE ENCOUNTER PASS Act 1 has no active Crane
+CRANE ENCOUNTER PASS Act 2 uses normal Crane
+CRANE ENCOUNTER PASS the carried axe starts holstered against normal Crane
+CRANE ENCOUNTER PASS player can act against normal Crane
+CRANE ENCOUNTER PASS 2 equips the carried axe against normal Crane
+CRANE ENCOUNTER PASS 2 holsters the carried axe against normal Crane
+CRANE ENCOUNTER PASS the failed generator commits the normal-form checkpoint
+CRANE ENCOUNTER PASS Main Menu Continue loads Act3
+CRANE ENCOUNTER PASS Act3 releases its finished Continue transition
+CRANE ENCOUNTER PASS Main Menu Continue into Act3 does not replay the reveal
+CRANE ENCOUNTER PASS Continue from the generator failure restores normal Crane
+CRANE ENCOUNTER PASS Act 3 generator fails through its own authority
+CRANE ENCOUNTER PASS one AI and one agent start in normal form
+CRANE ENCOUNTER PASS generator failure commits the pre-reveal checkpoint
+CRANE ENCOUNTER PASS the shared production asset enables A3-B04
+CRANE ENCOUNTER PASS disabled configuration suppresses the darkness cue
+CRANE ENCOUNTER PASS authorized darkness cues one positional hum before the swap
+CRANE ENCOUNTER PASS authorized darkness swaps the production visual
+CRANE ENCOUNTER PASS reduced flashing suppresses the eye flare
+CRANE ENCOUNTER PASS darkness commits the post-reveal checkpoint
+CRANE ENCOUNTER PASS darkness checkpoint restores silently
+CRANE ENCOUNTER PASS only one animator is active and the agent is retained
+CRANE ENCOUNTER PASS alternate form selects the routed supernatural breath
+CRANE ENCOUNTER PASS preview camera comparison uses the courtyard floor
+CRANE ENCOUNTER PASS the supernatural rig plays the accepted heavy stagger
+CRANE ENCOUNTER PASS a repeated hit and an appearance swap preserve the existing stagger deadline
+CRANE ENCOUNTER PASS restoration clears reveal FX without replaying sound
+CRANE ENCOUNTER PASS normal recovery timer owns stagger release
+CRANE ENCOUNTER PASS normal form restores the routed human breath
+CRANE ENCOUNTER PASS normal Crane accepts the existing light stagger
+CRANE ENCOUNTER PASS normal Crane returns to live behavior after the light stagger
+CRANE ENCOUNTER PASS both visual captures share the courtyard comparison floor
+CRANE ENCOUNTER PASS full presentation preview starts
+CRANE ENCOUNTER PASS preview shows supernatural form in gameplay
+CRANE ENCOUNTER PASS ordinary preview allows the brief eye flare
+CRANE ENCOUNTER PASS live door probe starts at the closed, unlocked balcony
+CRANE ENCOUNTER PASS supernatural Crane opens the balcony door and walks through
+CRANE ENCOUNTER PASS disabled profile restores normal even with a stored darkness beat
+CRANE ENCOUNTER PASS Main Menu Continue loads Act3
+CRANE ENCOUNTER PASS Act3 releases its finished Continue transition
+CRANE ENCOUNTER PASS Main Menu Continue into Act3 does not replay the reveal
+CRANE ENCOUNTER PASS Continue restores supernatural Crane and the failed generator without mist
+CRANE ENCOUNTER PASS the carried axe starts holstered against supernatural Crane
+CRANE ENCOUNTER PASS player can act against supernatural Crane
+CRANE ENCOUNTER PASS 2 equips the carried axe against supernatural Crane
+CRANE ENCOUNTER PASS 2 holsters the carried axe against supernatural Crane
+CRANE ENCOUNTER PASS Act 4 loads the committed supernatural visual on the same actor
+CRANE ENCOUNTER PASS the photograph ends an active hostile pursuit
+CRANE ENCOUNTER PASS photo protection prevents a hostile catch in supernatural form
+CRANE ENCOUNTER PASS the photograph commits its protective checkpoint
+CRANE ENCOUNTER PASS Main Menu Continue loads Act4
+CRANE ENCOUNTER PASS Act4 releases its finished Continue transition
+CRANE ENCOUNTER PASS Main Menu Continue into Act4 does not replay the reveal
+CRANE ENCOUNTER PASS Continue restores the photograph's protection and the supernatural form
+CRANE ENCOUNTER PASS the finale restores the supernatural protector with all fourteen Drowned
+CRANE ENCOUNTER PASS protective intervention moves the same agent and publishes a Drowned lure
+CRANE ENCOUNTER PASS dawn releases the finale agent to the ending
+CRANE ENCOUNTER PASS the shoreline trigger requests the authored kneel on the same actor
+CRANE ENCOUNTER PASS the supernatural rig plays the kneeling clip
+CRANE ENCOUNTER PASS Daniel's gameplay camera frames the shoreline kneel ((0.50, 0.49, 4.40))
+CRANE ENCOUNTER PASS doorway releases Crane before the shoreline owns the kneel
+CRANE ENCOUNTER PASS the farewell root rests on the actual dock deck
+CRANE ENCOUNTER PASS Daniel's camera stays above the sea at the farewell
+CRANE ENCOUNTER PASS the same supernatural actor reaches the authored sinking position
+CRANE ENCOUNTER PASS authored lullaby finishes and the actor is retired
+CRANE ENCOUNTER PASS the farewell clears the local sea mask
+CRANE ENCOUNTER PASS all fourteen Drowned retire at dawn
+CRANE ENCOUNTER PASS dawn commits the escape checkpoint
+CRANE ENCOUNTER PASS Main Menu Continue loads Act5
+CRANE ENCOUNTER PASS Act5 releases its finished Continue transition
+CRANE ENCOUNTER PASS Main Menu Continue into Act5 does not replay the reveal
+CRANE ENCOUNTER PASS Continue after dawn restores the supernatural farewell and completed Drowned retreat
+CRANE ENCOUNTER PASS the completed ending commits its final checkpoint
+CRANE ENCOUNTER PASS Main Menu Continue loads Act5
+CRANE ENCOUNTER PASS Act5 releases its finished Continue transition
+CRANE ENCOUNTER PASS Main Menu Continue into Act5 does not replay the reveal
+CRANE ENCOUNTER PASS Continue from the completed ending keeps Crane retired
+CRANE ENCOUNTER FIXTURE PASSED
+
+[afterignition]
+CAMPAIGN ACT 1 INPUT PASS ferry to first light and normal Act 2 transition
+MINIGAME LIVE PASS arrival through first light
+MINIGAME FIXTURE FINISHED 0 failure(s)
+
+[Facial trace checks with farewell offset of 16 frames]
+PASS 01-Boatman exported 1 skin(s)
+PASS Boatman Skin complete portrait trace
+PASS Boatman Skin matches primary skin
+PASS Boatman Skin bounded controls
+PASS Boatman Skin closes both lids
+PASS Boatman Skin moves eye L on both axes
+PASS Boatman Skin moves eye R on both axes
+PASS Boatman Skin independent gaze
+PASS Boatman Skin closed mouth conceals interior
+PASS 02-Crane-memory exported 1 skin(s)
+PASS tripo_node_6ac9dd3c complete portrait trace
+PASS tripo_node_6ac9dd3c matches primary skin
+PASS tripo_node_6ac9dd3c bounded controls
+PASS tripo_node_6ac9dd3c closes both lids
+PASS tripo_node_6ac9dd3c moves eye L on both axes
+PASS tripo_node_6ac9dd3c moves eye R on both axes
+PASS tripo_node_6ac9dd3c independent gaze
+PASS tripo_node_6ac9dd3c closed mouth conceals interior
+PASS 03-Crane-farewell exported 2 skin(s)
+PASS Crane Boss LOD0 complete portrait trace
+PASS Crane Boss LOD0 matches primary skin
+PASS Crane Boss LOD0 bounded controls
+PASS Crane Boss LOD0 closes both lids
+PASS Crane Boss LOD0 moves eye L on both axes
+PASS Crane Boss LOD0 moves eye R on both axes
+PASS Crane Boss LOD0 independent gaze
+PASS Crane Boss LOD0 closed mouth conceals interior
+PASS Crane Boss LOD1 complete portrait trace
+PASS Crane Boss LOD1 matches primary skin
+PASS Crane Boss LOD1 bounded controls
+PASS Crane Boss LOD1 closes both lids
+PASS Crane Boss LOD1 moves eye L on both axes
+PASS Crane Boss LOD1 moves eye R on both axes
+PASS Crane Boss LOD1 independent gaze
+PASS Crane Boss LOD1 closed mouth conceals interior
+PASS Boatman dental and sibilant articulation
+PASS Boatman closes on lamp
+PASS Daniel voice does not drive Thomas
+PASS Crane waits through speech and hum
+PASS Crane T, vowel and M in Time
+
+[Excluded runs with long wall clock gaps]
+
+[suspended/aftercranefinal]
+InvalidOperationException: the same supernatural actor reaches the authored sinking position
+
+[suspended/aftertide720]
+TIDE frame=3346 end=58.36 renders=3346 gc=2 quality=Mac
+TIDE timing 1280 advance n=1879 fps=0.36 median=16.67 p95=16.85 p99=33.87 low=0.00 max=1069023.62
+TIDE timing 1280 retreat n=1467 fps=0.29 median=16.68 p95=16.83 p99=16.98 low=0.00 max=1070010.04
+TIDE timing 1280 complete n=3346 fps=0.33 median=16.68 p95=16.84 p99=20.34 low=0.00 max=1070010.04
+
+[suspended/aftertide1080]
+TIDE frame=2963 end=58.30 renders=2963 gc=1 quality=Mac
+TIDE timing 1920 advance n=1678 fps=0.43 median=16.70 p95=27.99 p99=77.83 low=0.00 max=1053018.22
+TIDE timing 1920 retreat n=1285 fps=49.40 median=17.76 p95=33.12 p99=66.23 low=14.65 max=70.79
+TIDE timing 1920 complete n=2963 fps=0.75 median=16.76 p95=30.17 p99=69.02 low=0.01 max=1053018.22
+
+[Recurring Editor startup diagnostic]
+ArgumentOutOfRangeException: Index was out of range. Must be non-negative and less than the size of the collection.
+  at UnityEditor.Search.SearchDatabase+<EnumerateAll>d__78.MoveNext () [0x00089] in /Users/bokken/build/output/unity/unity/Modules/QuickSearch/Editor/Indexing/SearchDatabase.cs:351 
