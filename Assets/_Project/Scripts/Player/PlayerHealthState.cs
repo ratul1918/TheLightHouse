@@ -19,6 +19,9 @@ namespace TheLightHouse
 
         private FirstPersonController controller;
         private CharacterController capsule;
+        DrownedManager drowned;
+        [SerializeField, Min(0)] float collapseSeconds = .4f;
+        [SerializeField, Min(0)] float collapseDrop = .68f;
         private Vector3 exitPosition;
         private Quaternion exitRotation;
         private bool isBleeding;
@@ -39,6 +42,7 @@ namespace TheLightHouse
 
         private void Awake()
         {
+            drowned = FindAnyObjectByType<DrownedManager>();
             controller = GetComponent<FirstPersonController>();
             capsule = GetComponent<CharacterController>();
             CheckpointPosition = checkpoint ? checkpoint.position : transform.position;
@@ -59,53 +63,144 @@ namespace TheLightHouse
             GameEvents.GameStateChanged -= State;
         }
 
-        private void Update()
+        [Serializable]
+        sealed class Recovery
         {
-            if (IsCaught || IsHidden) return;
-
-            // Bleeding over time
-            if (isBleeding && currentHealth > 0f)
-            {
-                TakeDamage(bleedRate * Time.deltaTime, false);
-            }
-
-            // Limping movement penalty
-            if (controller)
-            {
-                controller.MoveSpeedMultiplier = (currentHealth <= lowHealthThreshold) ? limpSpeedMultiplier : 1.0f;
-            }
+            [Min(0)] public float delay = 15;
+            [Min(0)] public float rate = 2;
+            [Min(0)] public float limit = 70;
         }
 
-        public void TakeDamage(float damage, bool causeBleeding = false)
+        [SerializeField] Recovery story = new(), survival = new(), nightmare = new();
+        [SerializeField, Min(0)] float bleedSeconds = 4;
+        [SerializeField, Min(0)] float repeatHitGuard = .22f;
+        float safeTime, bleedRemaining, nextHit;
+        int dangerFrame = -2;
+        internal bool Recovering { get; private set; }
+        internal bool MealConsumed { get; private set; }
+        internal event Action<Vector3,float> Impact;
+        internal event Action<float> Restored;
+
+        internal void Danger()
         {
-            if (IsCaught || currentHealth <= 0f) return;
+            dangerFrame = Time.frameCount;
+            safeTime = 0;
+            Recovering = false;
+        }
 
-            currentHealth = Mathf.Max(0f, currentHealth - damage);
+        internal bool Suspended => IsCaught || Time.timeScale <= 0 ||
+            LoadingScreenUI.Instance && LoadingScreenUI.Instance.IsVisible ||
+            CinematicView.Current && CinematicView.Current.Busy;
+
+        void LateUpdate()
+        {
+            if (Suspended) { Recovering = false; return; }
+            if (controller) controller.MoveSpeedMultiplier = currentHealth <= lowHealthThreshold ? limpSpeedMultiplier : 1f;
+            float dt = Time.deltaTime;
+            if (isBleeding)
+            {
+                Danger();
+                float tick = Mathf.Min(dt, bleedRemaining);
+                bleedRemaining -= tick;
+                if (bleedRemaining <= 0) StopBleeding();
+                Lose(tick * bleedRate);
+                return;
+            }
+            if (drowned && drowned.isActiveAndEnabled && drowned.Advancing) Danger();
+            if (dangerFrame == Time.frameCount || IsRecoveringFromCheckpoint ||
+                !IsHidden && controller && (!controller.MovementEnabled || controller.InteractionBlocked))
+            {
+                Recovering = false;
+                return;
+            }
+            var difficulty = GameSettingsManager.Instance?.CurrentOptions?.difficulty ?? 1;
+            var profile = difficulty == 0 ? story : difficulty == 2 ? nightmare : survival;
+            float ceiling = Mathf.Min(maxHealth, profile.limit);
+            safeTime += dt;
+            float healing = Mathf.Min(dt, safeTime - profile.delay) * profile.rate;
+            Recovering = healing > 0 && currentHealth > 0 && currentHealth < ceiling;
+            if (Recovering) Heal(Mathf.Min(healing, ceiling - currentHealth));
+        }
+
+        public void TakeDamage(float damage, bool causeBleeding = false, Transform attacker = null)
+        {
+            if (Suspended || currentHealth <= 0 || !float.IsFinite(damage) || damage <= 0) return;
+            Danger();
+            if (attacker)
+            {
+                if (Time.time < nextHit || IsRecoveringFromCheckpoint) return;
+                nextHit = Time.time + repeatHitGuard;
+            }
+            if (MiniGameScreen.IsOpen) MiniGameScreen.CancelCampaign();
+            if (causeBleeding && bleedSeconds > 0)
+            {
+                bleedRemaining = bleedSeconds;
+                if (!isBleeding) { isBleeding = true; BleedingChanged?.Invoke(true); }
+            }
+            Vector3 direction = attacker ? transform.InverseTransformDirection(attacker.position - transform.position) : Vector3.zero;
+            direction.y = 0;
+            Impact?.Invoke(direction.normalized, Mathf.Min(currentHealth, damage));
+            if (attacker && controller)
+            {
+                GetComponent<CameraEffects>()?.Land(controller.Settings.minimumLandingSpeed, controller.Settings);
+                GameEvents.RequestDialogue(new("Daniel", "(sharp choked gasp)") { duration = 1.2f });
+            }
+            Lose(damage);
+        }
+
+        void Lose(float damage)
+        {
+            currentHealth = Mathf.Max(0, currentHealth - damage);
             HealthChanged?.Invoke(currentHealth, maxHealth);
-
-            if (causeBleeding && !isBleeding)
-            {
-                isBleeding = true;
-                BleedingChanged?.Invoke(true);
-            }
-
-            if (currentHealth <= 0f)
-            {
-                Die();
-            }
+            if (currentHealth <= 0) Die();
         }
 
         public void Heal(float amount)
         {
-            if (currentHealth <= 0f) return;
+            if (IsCaught || currentHealth <= 0 || amount <= 0 || !float.IsFinite(amount)) return;
             currentHealth = Mathf.Min(maxHealth, currentHealth + amount);
             HealthChanged?.Invoke(currentHealth, maxHealth);
         }
 
-        public void ApplyBandage(float healAmount = 25f)
+        internal void EatMeal(float amount)
         {
+            if (MealConsumed || Suspended || amount <= 0 || currentHealth >= maxHealth) return;
+            MealConsumed = true;
+            float before = currentHealth;
+            Heal(amount);
+            Restored?.Invoke(currentHealth - before);
+        }
+
+        internal void CaptureVitals(MissionCheckpoint mission)
+        {
+            if (IsCaught || currentHealth <= 0) return;
+            mission.hp = currentHealth;
+            mission.bleed = bleedRemaining;
+            mission.ateMeal = MealConsumed;
+        }
+
+        internal void RestoreVitals(MissionCheckpoint mission)
+        {
+            Danger();
+            nextHit = 0;
+            currentHealth = mission != null && mission.hp > 0 ? Mathf.Min(maxHealth, mission.hp) : maxHealth;
+            MealConsumed = mission?.ateMeal == true;
+            bleedRemaining = Mathf.Clamp(mission?.bleed ?? 0, 0, bleedSeconds);
+            isBleeding = bleedRemaining > 0;
+            HealthChanged?.Invoke(currentHealth, maxHealth);
+            BleedingChanged?.Invoke(isBleeding);
+        }
+
+        void StopBleeding()
+        {
+            bleedRemaining = 0;
             isBleeding = false;
             BleedingChanged?.Invoke(false);
+        }
+
+        public void ApplyBandage(float healAmount = 25f)
+        {
+            StopBleeding();
             Heal(healAmount);
         }
 
@@ -118,6 +213,23 @@ namespace TheLightHouse
                 controller.LockControls(this, lockLook: true);
             }
             GameEvents.RaisePlayerDeath();
+            StartCoroutine(Collapse());
+        }
+
+        System.Collections.IEnumerator Collapse()
+        {
+            var options = GameSettingsManager.Instance?.CurrentOptions;
+            var camera = controller ? controller.GetComponentInChildren<Camera>() : null;
+            if (camera && options?.reducedCameraShake != true && options?.motionSicknessReduction != true)
+            {
+                var start = camera.transform.localPosition;
+                for (float t = 0; t < collapseSeconds && IsCaught; t += Time.deltaTime)
+                {
+                    camera.transform.localPosition = start - Vector3.up * Mathf.SmoothStep(0,collapseDrop,t / collapseSeconds);
+                    yield return null;
+                }
+            }
+            if (!IsCaught) yield break;
             var deathUI = DeathScreenUI.EnsureInstance();
             if (deathUI) deathUI.ShowDeath();
             else Respawn();
@@ -180,10 +292,7 @@ namespace TheLightHouse
             if (capsule) capsule.enabled = true;
             IsCaught = false;
             BeginCheckpointRecovery();
-            currentHealth = maxHealth;
-            isBleeding = false;
-            HealthChanged?.Invoke(currentHealth, maxHealth);
-            BleedingChanged?.Invoke(false);
+            RestoreVitals(FindAnyObjectByType<SaveSystem>()?.Data.mission);
             if (controller)
             {
                 controller.MoveSpeedMultiplier = 1.0f;

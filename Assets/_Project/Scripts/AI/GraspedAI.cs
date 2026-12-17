@@ -51,6 +51,7 @@ namespace TheLightHouse
 
         private void Update()
         {
+            if (playerHealth && (state is GraspedState.Pursue or GraspedState.Grapple)) playerHealth.Danger();
             if (state == GraspedState.Staggered || state == GraspedState.Grapple) return;
 
             if (playerTransform)
@@ -99,7 +100,7 @@ namespace TheLightHouse
             // Time ran out: deliver crush damage
             if (playerHealth)
             {
-                playerHealth.TakeDamage(crushDamage, causeBleeding: true);
+                playerHealth.TakeDamage(crushDamage, causeBleeding: true, attacker: transform);
             }
 
             ReleaseGrapple(false);

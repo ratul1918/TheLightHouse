@@ -291,6 +291,7 @@ namespace TheLightHouse
 
         private void Update()
         {
+            if (player && (!PostRevealMode && currentState is StalkerState.Hunt or StalkerState.Climb or StalkerState.CheckHidingSpot)) player.Danger();
             if (currentState == StalkerState.Retreat)
             {
                 UpdatePresenceAudio(0f);

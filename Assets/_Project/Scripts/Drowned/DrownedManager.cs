@@ -32,6 +32,8 @@ namespace TheLightHouse
         [SerializeField,Min(.1f)] float dawnPace=1.67f;
         [SerializeField,Range(.04f,.3f)] float emergenceInterval=.18f;
 
+        internal bool Advancing => CanAdvance && !frozen && !dawnActive;
+
         void Start()
         {
             if (figures == null) return;

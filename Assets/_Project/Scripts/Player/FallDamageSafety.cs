@@ -8,7 +8,41 @@ namespace TheLightHouse
         Vector3 lastSafe;
         float groundedTime;
 
-        public void Initialize() => lastSafe = transform.position;
+        [SerializeField, Min(0)] float minimumImpact = 5f;
+        [SerializeField, Min(12)] float fatalDrop = 13f;
+        PlayerHealthState health;
+        float drop, previousY;
+        int sampleFrame;
+
+        public void Initialize()
+        {
+            lastSafe = transform.position;
+            health = GetComponent<PlayerHealthState>();
+        }
+
+        internal void TrackLanding(float startY, bool grounded, bool movingAllowed, float impact)
+        {
+            if (!health) health = GetComponent<PlayerHealthState>();
+            if (sampleFrame != Time.frameCount - 1 || Mathf.Abs(startY - previousY) > .1f) drop = 0;
+            sampleFrame = Time.frameCount;
+            previousY = transform.position.y;
+            if (!health || !movingAllowed || health.Suspended || health.IsRecoveringFromCheckpoint)
+            {
+                drop = 0;
+                return;
+            }
+            drop = Mathf.Max(0, drop + startY - previousY);
+            if (!grounded) return;
+            float distance = drop;
+            drop = 0;
+            if (distance < 2 || impact < minimumImpact) return;
+            float damage = distance >= fatalDrop ? health.MaxHealth :
+                distance < 4 ? Mathf.Lerp(5, 15, (distance - 2) / 2) :
+                distance < 7 ? Mathf.Lerp(15, 35, (distance - 4) / 3) :
+                distance < 12 ? Mathf.Lerp(35, 75, (distance - 7) / 5) :
+                Mathf.Lerp(75, health.MaxHealth, Mathf.InverseLerp(12, fatalDrop, distance));
+            health.TakeDamage(damage);
+        }
 
         public bool Tick(CharacterController controller, bool grounded, PlayerMovementSettings settings, float deltaTime)
         {
@@ -59,6 +93,8 @@ namespace TheLightHouse
             controller.enabled = false;
             transform.position = position;
             controller.enabled = true;
+            drop = 0;
+            if (health) health.Danger();
             groundedTime = 0f;
         }
     }

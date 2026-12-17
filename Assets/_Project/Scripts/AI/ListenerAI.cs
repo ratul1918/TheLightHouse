@@ -67,6 +67,7 @@ namespace TheLightHouse
 
         private void Update()
         {
+            if (playerHealth && (state is ListenerState.AggressiveCharge or ListenerState.Attack)) playerHealth.Danger();
             if (state == ListenerState.Staggered) return;
 
             switch (state)
@@ -139,7 +140,7 @@ namespace TheLightHouse
                 nextAttackTime = Time.time + attackCooldown;
                 if (playerHealth && Vector3.Distance(transform.position, playerTransform.position) <= attackRange + 0.5f)
                 {
-                    playerHealth.TakeDamage(attackDamage, causeBleeding: true);
+                    playerHealth.TakeDamage(attackDamage, causeBleeding: true, attacker: transform);
                 }
             }
 

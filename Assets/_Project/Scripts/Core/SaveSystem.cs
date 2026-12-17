@@ -116,11 +116,14 @@ namespace TheLightHouse
         public Vector3 position;
         public Quaternion rotation;
         public float fuel, charge;
+        public float hp, bleed;
+        public bool ateMeal;
 
         public bool IsValid(string expectedAct) =>
             schema == GameSaveData.MissionVersion && SaveSystem.IsAct(act) && act == expectedAct &&
             items != null && pages != null && flags != null &&
             (id == "start" || (SaveSystem.IsStableBeat(act, id) && flags.Contains(id))) &&
+            float.IsFinite(hp) && hp >= 0 && float.IsFinite(bleed) && bleed >= 0 &&
             float.IsFinite(fuel) && float.IsFinite(charge) &&
             (!hasSpawn || (float.IsFinite(position.sqrMagnitude) &&
                 float.IsFinite(Quaternion.Dot(rotation, rotation)) && Mathf.Abs(Quaternion.Dot(rotation, rotation) - 1f) < .01f));
@@ -379,6 +382,9 @@ namespace TheLightHouse
                 data.cloudLocalVersion = -1;
             }
             currentSlot = destination;
+            if (scenePlayer && data.mission?.act == scenePlayer.gameObject.scene.name &&
+                scenePlayer.TryGetComponent<PlayerHealthState>(out var health))
+                health.CaptureVitals(data.mission);
             if (Save()) return true;
             data = previousData;
             currentSlot = previousSlot;
@@ -407,15 +413,21 @@ namespace TheLightHouse
             _ => false
         };
 
-        MissionCheckpoint Snapshot(string act, string id) => new()
+        MissionCheckpoint Snapshot(string act, string id, bool fresh = false)
         {
-            schema = GameSaveData.MissionVersion,
-            act = act,
-            id = id,
-            items = new(items),
-            pages = new(pages),
-            flags = new(flags)
-        };
+            var snapshot = new MissionCheckpoint
+            {
+                schema = GameSaveData.MissionVersion,
+                act = act,
+                id = id,
+                items = new(items),
+                pages = new(pages),
+                flags = new(flags)
+            };
+            if (!fresh && scenePlayer && scenePlayer.TryGetComponent<PlayerHealthState>(out var health))
+                health.CaptureVitals(snapshot);
+            return snapshot;
+        }
 
         internal void RecordFirstIgnition(LampController lamp)
         {
@@ -900,7 +912,7 @@ namespace TheLightHouse
             try { if (File.Exists(fallbackPath)) File.Delete(fallbackPath); } catch {}
         }
         [Serializable] sealed class StringList { public List<string> values; public MissionCheckpoint mission; }
-        public void NewGame(){var currentOptions=GameSettingsManager.Instance?GameSettingsManager.Instance.CurrentOptions:data.options;pendingActEntry=null;data=new GameSaveData{options=currentOptions??new GameOptionsData()};items.Clear();pages.Clear();flags.Clear();if(Application.isPlaying)data.mission=Snapshot("Act1","start");Save(captureDoors: false);}
+        public void NewGame(){var currentOptions=GameSettingsManager.Instance?GameSettingsManager.Instance.CurrentOptions:data.options;pendingActEntry=null;data=new GameSaveData{options=currentOptions??new GameOptionsData()};items.Clear();pages.Clear();flags.Clear();if(Application.isPlaying)data.mission=Snapshot("Act1","start", fresh:true);Save(captureDoors: false);}
         public void SetOptions(GameOptionsData value){data.options=value??new GameOptionsData();Save();}
         public void SetAudioOptions(GameOptionsData source)
         {
@@ -1006,6 +1018,7 @@ namespace TheLightHouse
                 if (health)
                 {
                     health.SetCheckpoint(position);
+                    health.RestoreVitals(mission);
                     if (mission.id != "start") health.BeginCheckpointRecovery();
                 }
             }

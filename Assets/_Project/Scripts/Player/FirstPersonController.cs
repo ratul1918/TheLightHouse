@@ -399,6 +399,7 @@ namespace TheLightHouse
                 flags |= ControllerGrounding.Snap(characterController, settings);
             if ((flags & CollisionFlags.Above) != 0 && verticalVelocity > 0f) verticalVelocity = 0f;
             Grounded = verticalVelocity <= 0f && ((flags & CollisionFlags.Below) != 0 || ProbeGround(out groundHit));
+            safety.TrackLanding(previousPosition.y, Grounded, canMove, impactSpeed);
             if (Grounded) surface.Detect(groundHit, settings);
             if (Grounded && !wasGrounded && impactSpeed >= settings.minimumLandingSpeed)
             {

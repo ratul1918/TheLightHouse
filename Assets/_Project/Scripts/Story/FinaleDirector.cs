@@ -52,6 +52,7 @@ namespace TheLightHouse
         }
         void Update()
         {
+            if (player && (ThreatActive)) player.Danger();
             if(!active||!settings||phase is FinalePhase.Flood or FinalePhase.Escape||!player||player.IsCaught)return;
             crankApproachTime = Mathf.Max(0f, crankApproachTime - Time.deltaTime);
             if(!player.IsRecoveringFromCheckpoint&&crankApproachTime<=0f&&lamp&&lamp.CurrentState==TheLightHouse.LampState.Extinguished&&drowned&&drowned.FiguresAtDoor>=settings.figuresAtDoorForFailure)

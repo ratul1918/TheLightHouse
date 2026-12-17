@@ -8,6 +8,8 @@ namespace TheLightHouse
         float shake;
         public void Land(float speed, PlayerMovementSettings settings)
         {
+            var options = GameSettingsManager.Instance?.CurrentOptions;
+            if (options != null && (options.reducedCameraShake || options.motionSicknessReduction)) return;
             dip = settings.landingDip * Mathf.Clamp01(speed / settings.hardLandingSpeed);
             if (speed >= settings.hardLandingSpeed) shake = settings.hardLandingShake;
         }
