@@ -2763,58 +2763,6 @@ namespace TheLightHouse.Editor
             flashSpot.color = new Color(0.90f, 0.95f, 1.0f); // Cold piercing flashlight beam
             flashSpot.shadows = LightShadows.Soft;
 
-            // Atmospheric Drowned Figures in Churned Flood Waters
-            var drownedGroup = new GameObject("Drowned Figures in Flooded Water").transform;
-            drownedGroup.SetParent(courtyardMaster, false);
-
-            Vector3[] drownedPositions = new[]
-            {
-                new Vector3(3.2f, -0.15f, -11.2f),
-                new Vector3(4.8f, -0.15f, -16.5f),
-                new Vector3(1.5f, -0.15f, -15.8f)
-            };
-
-            var ragMat = EnsureMaterial("DrownedWaterloggedRags", "Universal Render Pipeline/Lit");
-            ragMat.SetColor("_BaseColor", new Color(0.18f, 0.22f, 0.22f));
-            ragMat.SetFloat("_Smoothness", 0.85f); // Wet dripping cloth
-
-            var paleSkinMat = EnsureMaterial("DrownedPaleSkin", "Universal Render Pipeline/Lit");
-            paleSkinMat.SetColor("_BaseColor", new Color(0.68f, 0.76f, 0.74f)); // Sickly pale maritime green-grey
-            paleSkinMat.SetFloat("_Smoothness", 0.70f);
-
-            for (int df = 0; df < drownedPositions.Length; df++)
-            {
-                Vector3 dfPos = drownedPositions[df];
-                var fig = new GameObject($"Atmospheric Drowned Figure {df + 1}").transform;
-                fig.SetParent(drownedGroup, false);
-                fig.position = dfPos;
-                fig.LookAt(new Vector3(-0.4f, 0.0f, -10.5f)); // Staring silently at the player
-
-                // Organic Humanoid Silhouette
-                // Lower submerged body / legs
-                CreatePrimitiveMesh("Submerged Legs", PrimitiveType.Cylinder, fig,
-                    new Vector3(0, 0.35f, 0), new Vector3(0.28f, 0.45f, 0.24f), Quaternion.identity, ragMat, false);
-                // Slender waterlogged torso
-                CreatePrimitiveMesh("Torso", PrimitiveType.Cylinder, fig,
-                    new Vector3(0, 0.95f, 0), new Vector3(0.36f, 0.42f, 0.26f), Quaternion.identity, ragMat, false);
-                // Chest rags & tattered shawl
-                CreatePrimitiveMesh("Chest Shawl", PrimitiveType.Cube, fig,
-                    new Vector3(0, 1.05f, 0.02f), new Vector3(0.42f, 0.38f, 0.28f), Quaternion.Euler(5f, 0, 0), ragMat, false);
-                // Head with wet dripping hair
-                CreatePrimitiveMesh("Head", PrimitiveType.Sphere, fig,
-                    new Vector3(0, 1.48f, 0.04f), new Vector3(0.22f, 0.26f, 0.22f), Quaternion.Euler(8f, 0, 0), paleSkinMat, false);
-                CreatePrimitiveMesh("Hair", PrimitiveType.Sphere, fig,
-                    new Vector3(0, 1.54f, 0.01f), new Vector3(0.24f, 0.18f, 0.24f), Quaternion.identity, ragMat, false);
-                // Pale dangling arms reaching into water
-                CreatePrimitiveMesh("Arm Left", PrimitiveType.Cylinder, fig,
-                    new Vector3(-0.26f, 0.88f, 0.08f), new Vector3(0.08f, 0.38f, 0.08f), Quaternion.Euler(22f, -10f, 12f), paleSkinMat, false);
-                CreatePrimitiveMesh("Arm Right", PrimitiveType.Cylinder, fig,
-                    new Vector3(0.26f, 0.88f, 0.08f), new Vector3(0.08f, 0.38f, 0.08f), Quaternion.Euler(22f, 10f, -12f), paleSkinMat, false);
-
-                // Swirling churned foam ring at waist where body breaches water (y = 0.51m in world space)
-                CreatePrimitiveMesh($"Water Foam Ring", PrimitiveType.Quad, fig,
-                    new Vector3(0, 0.65f, 0), new Vector3(1.35f, 1.35f, 1f), Quaternion.Euler(90f, 0, 0), matSeaFoam, false);
-            }
         }
 
         private static void SetupPlayerFlashlightAndAudio(Transform parent)
