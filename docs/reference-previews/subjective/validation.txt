@@ -1,0 +1,505 @@
+Unity 6000.6.6f1 | macOS Editor | Metal | December 16–17, 2026
+Selected output lines from the listed fixtures. Timings from capture passes are excluded from performance evaluation. See the report for failed attempts and limitations.
+
+[Editor campaign and movement checks]
+Story beat: A1-B01
+Story beat: A1-B02
+Story beat: A1-B03
+Story beat: A1-B04
+Story beat: A1-B05
+Story beat: A1-B06
+Story beat: A2-B01
+Story beat: A2-B02
+Story beat: A2-B03
+Story beat: A2-B04
+Story beat: A2-B05
+Story beat: A2-B06
+Story beat: A2-B07
+Story beat: A3-B01
+Story beat: A3-B02
+Story beat: A3-B05
+Story beat: A3-B03
+Story beat: A3-B06
+Story beat: A3-B07
+Story beat: A3-B04
+Story beat: A3-B08
+Story beat: A3-B09
+Story beat: A4-B01
+Story beat: A4-B02
+Story beat: A4-B03
+Story beat: A4-B04
+Story beat: A4-B05
+Story beat: A4-B06
+Story beat: A5-B01
+Story beat: A5-B02
+Story beat: A5-B03
+Story beat: A5-B04
+Story beat: A5-B05
+Story beat: A5-B06
+SUBJECTIVE PASS campaign 34 beats 6 transitions
+SUBJECTIVE PASS movement and AI
+
+[Opening at normal speed with sampled video]
+Story beat: A1-B01
+SUBJECTIVE PASS New Game starts the ferry
+SUBJECTIVE PASS production character animator
+SUBJECTIVE RIG RiggedModel human=True jaw=False
+SUBJECTIVE SKIN Boatman Skin shapes=1
+FINAL UI CAPTURE 01-open 1280x720 camera=Player Camera
+FINAL UI CAPTURE 02-hands 1280x720 camera=Player Camera
+FINAL UI CAPTURE 03-conversation 1280x720 camera=Player Camera
+FINAL UI CAPTURE 04-warning 1280x720 camera=Player Camera
+FINAL UI CAPTURE 05-island 1280x720 camera=Player Camera
+FINAL UI CAPTURE 06-answer 1280x720 camera=Player Camera
+FINAL UI CAPTURE 07-approach 1280x720 camera=Player Camera
+FINAL UI CAPTURE 08-closed 1280x720 camera=Player Camera
+Story beat: A1-B02
+SUBJECTIVE OBJECTIVE Reach the tower
+SUBJECTIVE PASS voyage complete
+FINAL UI CAPTURE 09-dock 1280x720 camera=Player Camera
+SUBJECTIVE FILM 577 frames 48.01s
+
+[Pause and resume check from the crossing fixture]
+Story beat: A1-B01
+SUBJECTIVE PASS New Game starts the ferry
+SUBJECTIVE PASS lids part
+FINAL UI CAPTURE 01-open 1280x720 camera=Player Camera
+SUBJECTIVE PASS hands
+FINAL UI CAPTURE 02-hands 1280x720 camera=Player Camera
+SUBJECTIVE PASS pause freezes the voyage
+SUBJECTIVE PASS first line
+FINAL UI CAPTURE 03-conversation 1280x720 camera=Player Camera
+SUBJECTIVE PASS warning
+FINAL UI CAPTURE 04-warning 1280x720 camera=Player Camera
+SUBJECTIVE PASS island reveal
+FINAL UI CAPTURE 05-island 1280x720 camera=Player Camera
+SUBJECTIVE PASS Daniel answers
+FINAL UI CAPTURE 06-answer 1280x720 camera=Player Camera
+SUBJECTIVE PASS dock approach
+FINAL UI CAPTURE 07-approach 1280x720 camera=Player Camera
+SUBJECTIVE PASS dock transfer
+FINAL UI CAPTURE 08-closed 1280x720 camera=Player Camera
+Story beat: A1-B02
+SUBJECTIVE OBJECTIVE Reach the tower
+SUBJECTIVE PASS controls returned
+SUBJECTIVE PASS original spawn
+FINAL UI CAPTURE 09-dock 1280x720 camera=Player Camera
+SUBJECTIVE FIXTURE PASSED
+
+[Reduced motion, held skip, fallback, Continue]
+Story beat: A1-B01
+SUBJECTIVE PASS New Game starts the ferry
+SUBJECTIVE PASS reduced motion passage
+SUBJECTIVE PASS reduced motion applied
+SUBJECTIVE PASS production character animator
+SUBJECTIVE RIG RiggedModel human=True jaw=False
+SUBJECTIVE SKIN Boatman Skin shapes=1
+SUBJECTIVE TIMING 640x480 105 frames meanFPS=60.20 median=16.65 p95=16.85 p99=16.92 max=16.95 textures=59954008
+Story beat: A1-B02
+SUBJECTIVE OBJECTIVE Reach the tower
+SUBJECTIVE PASS hold skips voyage
+SUBJECTIVE PASS dock checkpoint
+SUBJECTIVE PASS skip restores original spawn early
+SUBJECTIVE PASS customization and difficulty preserved
+SUBJECTIVE PASS unrecorded line queued
+SUBJECTIVE PASS missing voice completed
+SUBJECTIVE OBJECTIVE Reach the tower
+SUBJECTIVE PASS Continue loads dock gameplay
+SUBJECTIVE PASS Continue bypasses voyage and lids
+
+[Physical Act 1 progression with the camera assertion]
+Story beat: A1-B01
+Story beat: A1-B02
+Story beat: A1-B03
+Story beat: A1-B04
+Story beat: A1-B05
+Story beat: A1-B06
+FINAL UI CAPTURE first-light-hands 1280x720 camera=Player Camera
+CAMPAIGN ACT 1 INPUT PASS ferry to first light and normal Act 2 transition
+MINIGAME LIVE PASS arrival through first light
+MINIGAME FIXTURE FINISHED 0 failure(s)
+
+[Act 2 footprint regression]
+Story beat: A2-B01
+Story beat: A2-B02
+Story beat: A2-B03
+Story beat: A2-B04
+Story beat: A2-B05
+Story beat: A2-B06
+Story beat: A2-B07
+PHASE1 ACT2 PLAY MODE PASS — footprint input, spawn, investigation, stagger and post-knock hiding.
+
+[Crane encounter regression]
+Story beat: A1-B01
+CRANE ENCOUNTER PASS Act 1 has no active Crane
+CRANE ENCOUNTER PASS Act 2 uses normal Crane
+Story beat: A3-B01
+CRANE ENCOUNTER PASS the carried axe starts holstered against normal Crane
+CRANE ENCOUNTER PASS player can act against normal Crane
+CRANE ENCOUNTER PASS 2 equips the carried axe against normal Crane
+CRANE ENCOUNTER PASS 2 holsters the carried axe against normal Crane
+Story beat: A3-B02
+CRANE ENCOUNTER PASS the failed generator commits the normal-form checkpoint
+CRANE ENCOUNTER PASS Main Menu Continue loads Act3
+CRANE ENCOUNTER PASS Act3 releases its finished Continue transition
+CRANE ENCOUNTER PASS Main Menu Continue into Act3 does not replay the reveal
+CRANE ENCOUNTER PASS Continue from the generator failure restores normal Crane
+CRANE ENCOUNTER PASS Act 3 generator fails through its own authority
+CRANE ENCOUNTER PASS one AI and one agent start in normal form
+CRANE ENCOUNTER PASS generator failure commits the pre-reveal checkpoint
+CRANE ENCOUNTER PASS the shared production asset enables A3-B04
+CRANE ENCOUNTER PASS disabled configuration suppresses the darkness cue
+CRANE ENCOUNTER PASS authorized darkness cues one positional hum before the swap
+CRANE ENCOUNTER PASS authorized darkness swaps the production visual
+CRANE ENCOUNTER PASS reduced flashing suppresses the eye flare
+CRANE ENCOUNTER PASS darkness commits the post-reveal checkpoint
+CRANE ENCOUNTER PASS darkness checkpoint restores silently
+CRANE ENCOUNTER PASS only one animator is active and the agent is retained
+CRANE ENCOUNTER PASS alternate form selects the routed supernatural breath
+CRANE ENCOUNTER PASS preview camera comparison uses the courtyard floor
+CRANE ENCOUNTER PASS the supernatural rig plays the accepted heavy stagger
+CRANE ENCOUNTER PASS a repeated hit and an appearance swap preserve the existing stagger deadline
+CRANE ENCOUNTER PASS restoration clears reveal FX without replaying sound
+CRANE ENCOUNTER PASS normal recovery timer owns stagger release
+CRANE ENCOUNTER PASS normal form restores the routed human breath
+CRANE ENCOUNTER PASS normal Crane accepts the existing light stagger
+CRANE ENCOUNTER PASS normal Crane returns to live behavior after the light stagger
+CRANE ENCOUNTER PASS both visual captures share the courtyard comparison floor
+CRANE ENCOUNTER PASS full presentation preview starts
+CRANE ENCOUNTER PASS preview shows supernatural form in gameplay
+CRANE ENCOUNTER PASS ordinary preview allows the brief eye flare
+CRANE ENCOUNTER PASS live door probe starts at the closed, unlocked balcony
+CRANE ENCOUNTER PASS supernatural Crane opens the balcony door and walks through
+CRANE ENCOUNTER PASS disabled profile restores normal even with a stored darkness beat
+CRANE ENCOUNTER PASS Main Menu Continue loads Act3
+CRANE ENCOUNTER PASS Act3 releases its finished Continue transition
+CRANE ENCOUNTER PASS Main Menu Continue into Act3 does not replay the reveal
+CRANE ENCOUNTER PASS Continue restores supernatural Crane and the failed generator without mist
+CRANE ENCOUNTER PASS the carried axe starts holstered against supernatural Crane
+CRANE ENCOUNTER PASS player can act against supernatural Crane
+CRANE ENCOUNTER PASS 2 equips the carried axe against supernatural Crane
+CRANE ENCOUNTER PASS 2 holsters the carried axe against supernatural Crane
+CRANE ENCOUNTER PASS Act 4 loads the committed supernatural visual on the same actor
+CRANE ENCOUNTER PASS the photograph ends an active hostile pursuit
+CRANE ENCOUNTER PASS photo protection prevents a hostile catch in supernatural form
+CRANE ENCOUNTER PASS the photograph commits its protective checkpoint
+CRANE ENCOUNTER PASS Main Menu Continue loads Act4
+CRANE ENCOUNTER PASS Act4 releases its finished Continue transition
+CRANE ENCOUNTER PASS Main Menu Continue into Act4 does not replay the reveal
+CRANE ENCOUNTER PASS Continue restores the photograph's protection and the supernatural form
+CRANE ENCOUNTER PASS the finale restores the supernatural protector with all fourteen Drowned
+CRANE ENCOUNTER PASS protective intervention moves the same agent and publishes a Drowned lure
+CRANE ENCOUNTER PASS dawn releases the finale agent to the ending
+CRANE ENCOUNTER PASS the shoreline trigger requests the authored kneel on the same actor
+CRANE ENCOUNTER PASS the supernatural rig plays the kneeling clip
+CRANE ENCOUNTER PASS Daniel's gameplay camera frames the shoreline kneel ((0.50, 0.49, 4.20))
+CRANE ENCOUNTER PASS doorway releases Crane before the shoreline owns the kneel
+CRANE ENCOUNTER PASS the farewell root rests on the actual dock deck
+CRANE ENCOUNTER PASS Daniel's camera stays above the sea at the farewell
+CRANE ENCOUNTER PASS the same supernatural actor reaches the authored sinking position
+CRANE ENCOUNTER PASS authored lullaby finishes and the actor is retired
+CRANE ENCOUNTER PASS the farewell clears the local sea mask
+CRANE ENCOUNTER PASS all fourteen Drowned retire at dawn
+CRANE ENCOUNTER PASS dawn commits the escape checkpoint
+CRANE ENCOUNTER PASS Main Menu Continue loads Act5
+CRANE ENCOUNTER PASS Act5 releases its finished Continue transition
+CRANE ENCOUNTER PASS Main Menu Continue into Act5 does not replay the reveal
+CRANE ENCOUNTER PASS Continue after dawn restores the supernatural farewell and completed Drowned retreat
+CRANE ENCOUNTER PASS the completed ending commits its final checkpoint
+CRANE ENCOUNTER PASS Main Menu Continue loads Act5
+CRANE ENCOUNTER PASS Act5 releases its finished Continue transition
+CRANE ENCOUNTER PASS Main Menu Continue into Act5 does not replay the reveal
+CRANE ENCOUNTER PASS Continue from the completed ending keeps Crane retired
+CRANE ENCOUNTER FIXTURE PASSED
+
+[Stair pursuit, catch and Retry]
+Story beat: A1-B01
+Story beat: A3-B01
+Story beat: A3-B02
+Story beat: A3-B03
+Story beat: A3-B07
+Story beat: A3-B06
+MINIGAME THREAT PASS lower stair pursuit rises from 0.23 to 6.56 m without a catch. The separate lantern-deck contact catches at 0.79 m.
+Story beat: A3-B03
+MINIGAME LIVE PASS Crane pursuit, catch and Retry
+MINIGAME FIXTURE FINISHED 0 failure(s)
+
+[Adapted connected pursuit with physical device fixture]
+NATIVE QA START Metal=Metal 640x480 quality=Low cap=60
+PHASE7 INPUT PASS studio completes naturally
+PHASE7 INPUT PASS real Continue hands off Act 3 pursuit
+PHASE7 INPUT PASS the real storage doorway clears
+PHASE7B PURSUIT MARK storage lower stairs sim=33.23s player=(-8.00, -4.27, 1.84) sprint=False crouch=False crane=(-5.01, 0.16, -2.94) ai=Search remaining=2.12
+PHASE7 INPUT PASS keeper house door opens to the courtyard
+Story beat: A3-B05
+PHASE7 BEAT A3-B05 t=53.4s
+PHASE7B PURSUIT MARK failed generator sim=49.24s player=(2.96, 0.23, -8.26) sprint=False crouch=False crane=(0.77, 0.16, -10.28) ai=Search remaining=2.08
+PHASE7B PURSUIT MARK courtyard return from machinery sim=49.64s player=(2.58, 0.23, -8.41) sprint=False crouch=False crane=(2.15, 0.16, -10.22) ai=Investigate remaining=2.16
+PHASE7B PURSUIT MARK corridor and generator locker sim=55.16s player=(1.92, 0.23, -2.32) sprint=False crouch=False crane=(1.55, 0.18, -9.46) ai=Climb remaining=Infinity ray=True
+PHASE7B PURSUIT MARK upper stairs and lantern sim=81.07s player=(-0.18, 26.58, -2.83) sprint=False crouch=False crane=(-0.66, 6.56, 0.77) ai=CheckHidingSpot remaining=1.28
+Story beat: A3-B03
+PHASE7 BEAT A3-B03 t=86.8s
+Story beat: A3-B04
+PHASE7 BEAT A3-B04 t=86.8s
+Story beat: A3-B08
+PHASE7 BEAT A3-B08 t=86.9s
+Story beat: A3-B07
+PHASE7 BEAT A3-B07 t=100.9s
+PHASE7 INPUT PASS ordinary input occupies the lantern cabinet
+PHASE7B PURSUIT CLEAR EXIT sim=125.89s player=(1.80, 25.70, -1.80) sprint=False crouch=False crane=(0.20, 14.99, 3.68) ai=Patrol remaining=Infinity exitGap=13.30 searchWhileHidden=False
+PHASE7 INPUT PASS ordinary input exits safe cover and restores movement
+PHASE7B PURSUIT CABINET EXIT sim=126.17s player=(-0.18, 26.58, -2.83) sprint=False crouch=False crane=(-0.57, 14.71, 3.66) ai=Patrol remaining=Infinity
+PHASE7B PURSUIT SUCCESS sim=134.81s player=(-3.10, 21.67, 1.98) sprint=False crouch=False crane=(-0.26, 6.84, 3.67) ai=Patrol remaining=Infinity separation=15.20
+PHASE7 CONTINUOUS SUMMARY 139.9s, sim=134.81s, acts=Act3, deaths=0, retries=0, beats=A3-B05,A3-B03,A3-B04,A3-B08,A3-B07
+
+[Gameplay UI, photograph cancellation, skip, shoreline]
+FINAL UI PASS studio card completes naturally
+FINAL UI PASS New Game uses the campaign loading overlay
+Story beat: A1-B01
+FINAL UI PASS actual arrival scene loads
+FINAL UI PASS loading dissolves over live Act 1 geometry
+FINAL UI PASS loading releases the ferry picture
+FINAL UI PASS ferry dialogue begins after the approach
+FINAL UI PASS Boatman speaks the canonical warning
+FINAL UI PASS warning wording matches the canon
+FINAL UI PASS arrival is still running before Skip
+Story beat: A1-B02
+FINAL UI PASS whole-arrival skip hands control back
+FINAL UI PASS the gameplay pause controller is ready
+FINAL UI PASS Escape opens Pause in gameplay
+FINAL UI PASS pause inventory opens
+FINAL UI PASS new game has the existing pocket torch item
+FINAL UI PASS Pocket torch receives the top pointer hit (Pocket torch)
+FINAL UI PASS inventory shows its production torch render
+FINAL UI PASS Equip receives the top pointer hit (Equip)
+FINAL UI PASS inventory equips the existing torch while paused
+FINAL UI PASS Equip receives the top pointer hit (Equip)
+FINAL UI PASS inventory holsters through the same torch controller
+FINAL UI PASS closing UI and resuming restores first-person input
+FINAL UI PASS authored physical control exists
+FINAL UI PASS authored physical control exists
+FINAL UI PASS Fire axe receives the top pointer hit (Fire axe)
+FINAL UI PASS Equip receives the top pointer hit (Equip)
+FINAL UI PASS inventory equips the existing axe authority
+FINAL UI PASS Equip receives the top pointer hit (Equip)
+FINAL UI PASS inventory holsters the same axe
+Story beat: A3-B01
+FINAL UI PASS the family photograph takes the authored inspection view
+FINAL UI PASS cancelling the photograph releases input and preserves another inspection
+FINAL UI PASS cancelling restores the camera pose and field of view
+FINAL UI PASS cinematic skip completes the photograph and releases input
+FINAL UI PASS the authorized shoreline trigger enters the farewell
+FINAL UI PASS Holding Space advances the shoreline to its end pose
+FINAL UI PASS shoreline skip releases the movement lock
+FINAL UI AND CINEMATIC FIXTURE PASSED
+
+[Departure skip and ledger]
+FINAL UI PASS the authorized sunrise blend settles
+FINAL UI PASS the canonical farewell authorizes boarding
+FINAL UI PASS the morning ferry boards the real player
+FINAL UI PASS skipping the departure opens the final ledger
+FINAL UI PASS the original 3D ledger mesh accompanies the final ledger
+FINAL UI PASS closing the page returns the physical book
+FINAL UI ENDING FIXTURE PASSED
+
+[Player camera and actor inspection through Main Menu]
+SUBJECTIVE PASS Act2 one listener and camera owner
+Story beat: A2-B01
+Story beat: A2-B02
+Story beat: A2-B03
+SUBJECTIVE PASS footprint milestone activates Crane
+SUBJECTIVE PASS normal form for Act 2
+FINAL UI CAPTURE 10-presence 1280x720 camera=Player Camera
+Story beat: A3-B01
+SUBJECTIVE PASS Act3 one listener and camera owner
+Story beat: A3-B02
+SUBJECTIVE PASS live generator fails
+FINAL UI CAPTURE 11-blackout 1280x720 camera=Player Camera
+SUBJECTIVE PASS production character animator
+SUBJECTIVE RIG Idle human=True jaw=False
+SUBJECTIVE SKIN tripo_node_6ac9dd3c shapes=0
+FINAL UI CAPTURE 12-before-darkness 1280x720 camera=Player Camera
+SUBJECTIVE PASS live form change
+FINAL UI CAPTURE 13-mist 1280x720 camera=Player Camera
+SUBJECTIVE PASS production character animator
+SUBJECTIVE RIG ThomasCrane_Boss_Rigged human=True jaw=False
+SUBJECTIVE SKIN Crane Boss LOD0 shapes=0
+SUBJECTIVE SKIN Crane Boss LOD1 shapes=0
+FINAL UI CAPTURE 14-after-darkness 1280x720 camera=Player Camera
+SUBJECTIVE PASS one agent and active animator after reveal
+SUBJECTIVE PASS darkness checkpoint
+SUBJECTIVE PASS Act4 one listener and camera owner
+FINAL UI CAPTURE 15-family 1280x720 camera=Player Camera
+SUBJECTIVE PASS physical frame lifted
+SUBJECTIVE PASS memory borrows human visual
+SUBJECTIVE PASS one active animator and no premature protection
+FINAL UI CAPTURE 16-memory 1280x720 camera=Player Camera
+SUBJECTIVE PASS memory ends
+FINAL UI CAPTURE 17-return 1280x720 camera=Player Camera
+Story beat: A4-B05
+SUBJECTIVE PASS recognition commits protection
+SUBJECTIVE PASS normal gameplay and shared form restored
+SUBJECTIVE PASS frame restored
+SUBJECTIVE PASS Act5 one listener and camera owner
+Story beat: A5-B01
+Story beat: A5-B02
+SUBJECTIVE PASS Crane moves in the finale
+FINAL UI CAPTURE 18-protector 1280x720 camera=Player Camera
+Story beat: A5-B03
+SUBJECTIVE PASS intervention commits
+Story beat: A5-B04
+SUBJECTIVE PASS first light checkpoint
+SUBJECTIVE PASS shoreline trigger
+FINAL UI CAPTURE 19-farewell 1280x720 camera=Player Camera
+FINAL UI CAPTURE 20-sinking 1280x720 camera=Player Camera
+Story beat: A5-B05
+SUBJECTIVE PASS farewell unlocks ferry
+FINAL UI CAPTURE 21-silence 1280x720 camera=Player Camera
+SUBJECTIVE PASS player boards
+FINAL UI CAPTURE 22-departure 1280x720 camera=Player Camera
+SUBJECTIVE PASS final ledger
+FINAL UI CAPTURE 23-ledger 1280x720 camera=Player Camera
+Story beat: A5-B06
+SUBJECTIVE PASS ledger closes into ending
+SUBJECTIVE PASS credits appear
+FINAL UI CAPTURE 24-credits 1280x720 camera=Player Camera
+SUBJECTIVE PASS credits return to menu
+SUBJECTIVE REVIEW PASSED
+
+[First isolated regeneration]
+Full game scenes built and added to Build Settings. MainMenu is scene zero.
+SUBJECTIVE PASS Act 1 regenerated camera and story
+SUBJECTIVE PASS ferry
+SUBJECTIVE PASS Act 2 regenerated camera and story
+SUBJECTIVE PASS Act 3 regenerated camera and story
+SUBJECTIVE PASS Crane forms
+SUBJECTIVE PASS Act 4 regenerated camera and story
+SUBJECTIVE PASS Crane forms
+SUBJECTIVE PASS photograph
+SUBJECTIVE PASS Act 5 regenerated camera and story
+SUBJECTIVE PASS ferry
+SUBJECTIVE PASS Crane forms
+SUBJECTIVE PASS ending
+Story beat: A1-B01
+Story beat: A1-B02
+Story beat: A1-B03
+Story beat: A1-B04
+Story beat: A1-B05
+Story beat: A1-B06
+Story beat: A2-B01
+Story beat: A2-B02
+Story beat: A2-B03
+Story beat: A2-B04
+Story beat: A2-B05
+Story beat: A2-B06
+Story beat: A2-B07
+Story beat: A3-B01
+Story beat: A3-B02
+Story beat: A3-B05
+Story beat: A3-B03
+Story beat: A3-B06
+Story beat: A3-B07
+Story beat: A3-B04
+Story beat: A3-B08
+Story beat: A3-B09
+Story beat: A4-B01
+Story beat: A4-B02
+Story beat: A4-B03
+Story beat: A4-B04
+Story beat: A4-B05
+Story beat: A4-B06
+Story beat: A5-B01
+Story beat: A5-B02
+Story beat: A5-B03
+Story beat: A5-B04
+Story beat: A5-B05
+Story beat: A5-B06
+SUBJECTIVE PASS campaign 34 beats 6 transitions
+SUBJECTIVE PASS movement and AI
+
+[Regenerated skip and Continue]
+Story beat: A1-B01
+SUBJECTIVE PASS New Game starts the ferry
+SUBJECTIVE PASS reduced motion passage
+SUBJECTIVE PASS reduced motion applied
+SUBJECTIVE PASS production character animator
+SUBJECTIVE RIG RiggedModel human=True jaw=False
+SUBJECTIVE SKIN Boatman Skin shapes=1
+SUBJECTIVE TIMING 640x480 105 frames meanFPS=60.05 median=16.67 p95=16.75 p99=16.78 max=16.99 textures=91587224
+Story beat: A1-B02
+SUBJECTIVE OBJECTIVE Reach the tower
+SUBJECTIVE PASS hold skips voyage
+SUBJECTIVE PASS dock checkpoint
+SUBJECTIVE PASS skip restores original spawn early
+SUBJECTIVE PASS customization and difficulty preserved
+SUBJECTIVE PASS unrecorded line queued
+SUBJECTIVE PASS missing voice completed
+SUBJECTIVE OBJECTIVE Reach the tower
+SUBJECTIVE PASS Continue loads dock gameplay
+SUBJECTIVE PASS Continue bypasses voyage and lids
+
+[Regenerated memory with the legacy binding lookup]
+SUBJECTIVE PASS Act4 one listener and camera owner
+FINAL UI CAPTURE 15-family 1280x720 camera=Player Camera
+SUBJECTIVE PASS physical frame lifted
+SUBJECTIVE PASS memory borrows human visual
+SUBJECTIVE PASS one active animator and no premature protection
+FINAL UI CAPTURE 16-memory 1280x720 camera=Player Camera
+SUBJECTIVE PASS memory ends
+FINAL UI CAPTURE 17-return 1280x720 camera=Player Camera
+Story beat: A4-B05
+SUBJECTIVE PASS recognition commits protection
+SUBJECTIVE PASS normal gameplay and shared form restored
+SUBJECTIVE PASS frame restored
+SUBJECTIVE REVIEW PASSED
+
+[Final regeneration with explicit photo binding]
+Full game scenes built and added to Build Settings. MainMenu is scene zero.
+SUBJECTIVE PASS Act 1 regenerated camera and story
+SUBJECTIVE PASS ferry
+SUBJECTIVE PASS Act 2 regenerated camera and story
+SUBJECTIVE PASS Act 3 regenerated camera and story
+SUBJECTIVE PASS Crane forms
+SUBJECTIVE PASS Act 4 regenerated camera and story
+SUBJECTIVE PASS Crane forms
+SUBJECTIVE PASS photograph and physical print
+SUBJECTIVE PASS Act 5 regenerated camera and story
+SUBJECTIVE PASS ferry
+SUBJECTIVE PASS Crane forms
+SUBJECTIVE PASS ending
+Story beat: A1-B01
+Story beat: A1-B02
+Story beat: A1-B03
+Story beat: A1-B04
+Story beat: A1-B05
+Story beat: A1-B06
+Story beat: A2-B01
+Story beat: A2-B02
+Story beat: A2-B03
+Story beat: A2-B04
+Story beat: A2-B05
+Story beat: A2-B06
+Story beat: A2-B07
+Story beat: A3-B01
+Story beat: A3-B02
+Story beat: A3-B05
+Story beat: A3-B03
+Story beat: A3-B06
+Story beat: A3-B07
+Story beat: A3-B04
+Story beat: A3-B08
+Story beat: A3-B09
+Story beat: A4-B01
+Story beat: A4-B02
+Story beat: A4-B03
+Story beat: A4-B04
+Story beat: A4-B05
+Story beat: A4-B06
+Story beat: A5-B01
+Story beat: A5-B02
+Story beat: A5-B03
+Story beat: A5-B04
+Story beat: A5-B05
+Story beat: A5-B06
+SUBJECTIVE PASS campaign 34 beats 6 transitions
+SUBJECTIVE PASS movement and AI
