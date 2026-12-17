@@ -1,0 +1,563 @@
+BEFORE
+CINEMA_PASS=sound
+SUBJECTIVE PASS new crossing
+SUBJECTIVE PASS landed
+TAKE begin 01_Dock_Ambience fps=24 rate=44100
+EAR 01_Dock_Ambience location=(-3.20, 1.85, -33.50) room=dock
+MIX 01_Dock_Ambience requests=0 peakSampledSources=6
+TAKE finish 01_Dock_Ambience frames=432 samples=793600 peak=0.12129 rate=44100 drift=-0.0045s
+TAKE begin 07_Footsteps fps=24 rate=44100
+EAR 07_Footsteps frame=17 footstep.wood.walk.01
+EAR 07_Footsteps frame=24 footstep.wood.walk.02
+EAR 07_Footsteps location=(-2.93, 1.89, -30.97) room=dock
+EAR 07_Footsteps frame=26 footstep.wetstone.walk.01
+EAR 07_Footsteps frame=32 footstep.wood.walk.01
+EAR 07_Footsteps frame=38 footstep.wetstone.walk.02
+EAR 07_Footsteps frame=39 footstep.wood.walk.02
+EAR 07_Footsteps frame=47 footstep.wood.walk.01
+EAR 07_Footsteps frame=50 footstep.wetstone.walk.01
+EAR 07_Footsteps frame=54 footstep.wood.walk.02
+EAR 07_Footsteps frame=62 footstep.wetstone.walk.02
+EAR 07_Footsteps frame=62 footstep.wood.walk.01
+EAR 07_Footsteps frame=70 footstep.wood.walk.02
+EAR 07_Footsteps frame=73 ambience.buoy
+EAR 07_Footsteps frame=74 footstep.wetstone.walk.01
+EAR 07_Footsteps frame=77 footstep.stone.walk.01
+EAR 07_Footsteps frame=86 footstep.wetstone.walk.02
+EAR 07_Footsteps frame=89 footstep.stone.walk.02
+EAR 07_Footsteps frame=96 footstep.wood.walk.01
+EAR 07_Footsteps frame=104 footstep.wood.walk.02
+EAR 07_Footsteps frame=112 footstep.wood.walk.01
+EAR 07_Footsteps frame=119 footstep.wood.walk.02
+EAR 07_Footsteps frame=127 footstep.wood.walk.01
+EAR 07_Footsteps frame=134 footstep.wood.walk.02
+EAR 07_Footsteps frame=142 footstep.wood.walk.01
+EAR 07_Footsteps frame=153 footstep.wood.sprint.02
+EAR 07_Footsteps frame=153 movement.cloth
+EAR 07_Footsteps frame=158 footstep.wood.sprint.01
+EAR 07_Footsteps frame=158 movement.cloth
+EAR 07_Footsteps frame=162 footstep.wood.sprint.02
+EAR 07_Footsteps frame=162 movement.cloth
+MIX 07_Footsteps requests=43 peakSampledSources=9
+TAKE finish 07_Footsteps frames=216 samples=396288 peak=0.13822 rate=44100 drift=-0.0139s
+TAKE begin 03_House_Interior fps=24 rate=44100
+EAR 03_House_Interior frame=15 ambience.wood.groan
+EAR 03_House_Interior location=(-12.15, 2.01, -5.95) room=keeper-room
+EAR 03_House_Interior frame=269 ambience.wood.groan
+EAR 03_House_Interior frame=397 ambience.wood.groan
+MIX 03_House_Interior requests=3 peakSampledSources=2
+TAKE finish 03_House_Interior frames=408 samples=749568 peak=0.23672 rate=44100 drift=-0.0030s
+SUBJECTIVE PASS Act2 one listener and camera owner
+TAKE begin lock fps=24 rate=44100
+EAR lock location=(-10.00, -1.55, 2.00) room=outdoors
+EAR lock frame=36 device.lock.wheel
+EAR lock frame=54 device.lock.wheel
+EAR lock frame=72 device.lock.wheel
+EAR lock frame=90 device.lock.wheel
+EAR lock frame=108 device.lock.wheel
+EAR lock frame=118 device.lock.denied
+MIX lock requests=6 peakSampledSources=9
+TAKE finish lock frames=144 samples=264192 peak=0.14034 rate=44100 drift=-0.0093s
+TAKE begin 02_Forest_Ambience fps=24 rate=44100
+EAR 02_Forest_Ambience location=(13.66, 2.10, 1.22) room=outdoors
+EAR 02_Forest_Ambience frame=199 ambience.buoy
+EAR 02_Forest_Ambience frame=379 ambience.buoy
+MIX 02_Forest_Ambience requests=2 peakSampledSources=8
+TAKE finish 02_Forest_Ambience frames=432 samples=793600 peak=0.13534 rate=44100 drift=-0.0045s
+TAKE begin 04_Lighthouse_Atmosphere fps=24 rate=44100
+EAR 04_Lighthouse_Atmosphere location=(0.00, 28.38, 0.00) room=lantern-room
+MIX 04_Lighthouse_Atmosphere requests=0 peakSampledSources=5
+TAKE finish 04_Lighthouse_Atmosphere frames=408 samples=749568 peak=0.04135 rate=44100 drift=-0.0030s
+SUBJECTIVE PASS Crane emerges
+TAKE begin 10_Crane_Pursuit fps=24 rate=44100
+TAKE tracking 0 (-7.00, 0.15, 7.00) from (-2.70, 0.36, 9.10) look (-0.90, 0.00, -0.44)
+EAR 10_Crane_Pursuit frame=1 footstep.stone.land.02
+EAR 10_Crane_Pursuit frame=1 crane.drag
+EAR 10_Crane_Pursuit frame=1 crane.drip
+EAR 10_Crane_Pursuit frame=10 footstep.water.walk.02
+EAR 10_Crane_Pursuit frame=20 footstep.water.walk.01
+TAKE tracking 24 (-4.99, 0.14, 5.96) from (-2.58, 0.17, 9.24) look (-0.59, -0.09, -0.80)
+EAR 10_Crane_Pursuit location=(-2.58, 1.79, 9.24) room=outdoors
+EAR 10_Crane_Pursuit frame=30 footstep.water.walk.02
+EAR 10_Crane_Pursuit frame=31 crane.drag
+EAR 10_Crane_Pursuit frame=31 crane.drip
+EAR 10_Crane_Pursuit frame=40 footstep.water.walk.01
+TAKE tracking 48 (-1.49, 0.12, 5.88) from (-2.29, 0.17, 10.18) look (0.18, -0.09, -0.98)
+EAR 10_Crane_Pursuit frame=50 footstep.water.walk.02
+EAR 10_Crane_Pursuit frame=53 ambience.buoy
+EAR 10_Crane_Pursuit frame=60 footstep.water.walk.01
+EAR 10_Crane_Pursuit frame=61 crane.drag
+EAR 10_Crane_Pursuit frame=61 crane.drip
+EAR 10_Crane_Pursuit frame=70 footstep.water.walk.02
+TAKE tracking 72 (1.97, 0.12, 5.63) from (-2.29, 0.17, 10.18) look (0.68, -0.06, -0.73)
+EAR 10_Crane_Pursuit frame=91 crane.drag
+EAR 10_Crane_Pursuit frame=91 crane.drip
+TAKE tracking 96 (4.71, 0.08, 3.53) from (-2.29, 0.17, 10.18) look (0.72, -0.05, -0.69)
+TAKE tracking 120 (6.88, 0.17, 0.88) from (-2.29, 0.17, 10.18) look (0.70, -0.03, -0.71)
+EAR 10_Crane_Pursuit frame=121 crane.drag
+EAR 10_Crane_Pursuit frame=121 crane.drip
+EAR 10_Crane_Pursuit frame=139 door.open
+TAKE tracking 144 (6.40, 0.20, 0.59) from (-2.29, 0.17, 10.18) look (0.67, -0.02, -0.74)
+EAR 10_Crane_Pursuit frame=151 crane.drag
+EAR 10_Crane_Pursuit frame=151 crane.drip
+TAKE tracking 168 (5.06, 0.19, -0.21) from (-2.29, 0.17, 10.18) look (0.58, -0.03, -0.82)
+EAR 10_Crane_Pursuit frame=181 crane.drag
+EAR 10_Crane_Pursuit frame=181 crane.drip
+EAR 10_Crane_Pursuit frame=187 ambience.buoy
+TAKE tracking 192 (4.26, 0.14, 1.02) from (-2.29, 0.17, 10.18) look (0.58, -0.03, -0.81)
+MIX 10_Crane_Pursuit requests=25 peakSampledSources=13
+TAKE finish 10_Crane_Pursuit frames=216 samples=396288 peak=0.13981 rate=44100 drift=-0.0139s
+SUBJECTIVE PASS Act3 one listener and camera owner
+SUBJECTIVE PASS storm
+TAKE begin 09_Rain_And_Storm fps=24 rate=44100
+EAR 09_Rain_And_Storm frame=18 crane.drag
+EAR 09_Rain_And_Storm frame=18 crane.drip
+EAR 09_Rain_And_Storm location=(0.00, 28.20, -2.60) room=outdoors
+EAR 09_Rain_And_Storm frame=48 crane.drag
+EAR 09_Rain_And_Storm frame=48 crane.drip
+EAR 09_Rain_And_Storm frame=78 crane.drag
+EAR 09_Rain_And_Storm frame=78 crane.drip
+EAR 09_Rain_And_Storm frame=80 ambience.buoy
+EAR 09_Rain_And_Storm frame=108 crane.drag
+EAR 09_Rain_And_Storm frame=108 crane.drip
+EAR 09_Rain_And_Storm frame=138 crane.drag
+EAR 09_Rain_And_Storm frame=138 crane.drip
+EAR 09_Rain_And_Storm frame=168 crane.drag
+EAR 09_Rain_And_Storm frame=168 crane.drip
+EAR 09_Rain_And_Storm frame=198 crane.drag
+EAR 09_Rain_And_Storm frame=198 crane.drip
+EAR 09_Rain_And_Storm frame=222 crane.drag
+EAR 09_Rain_And_Storm frame=222 crane.drip
+EAR 09_Rain_And_Storm frame=246 crane.drag
+EAR 09_Rain_And_Storm frame=246 crane.drip
+EAR 09_Rain_And_Storm frame=270 crane.drag
+EAR 09_Rain_And_Storm frame=270 crane.drip
+EAR 09_Rain_And_Storm frame=273 ambience.buoy
+EAR 09_Rain_And_Storm frame=282 crane.stairs
+EAR 09_Rain_And_Storm frame=288 drowned.shuffle
+EAR 09_Rain_And_Storm frame=288 drowned.exhale
+EAR 09_Rain_And_Storm frame=296 drowned.shuffle
+EAR 09_Rain_And_Storm frame=300 drowned.shuffle
+EAR 09_Rain_And_Storm frame=304 drowned.shuffle
+EAR 09_Rain_And_Storm frame=312 drowned.shuffle
+EAR 09_Rain_And_Storm frame=316 drowned.shuffle
+MIX 09_Rain_And_Storm requests=39 peakSampledSources=15
+TAKE finish 09_Rain_And_Storm frames=408 samples=749568 peak=0.21414 rate=44100 drift=-0.0030s
+SUBJECTIVE PASS Act4 one listener and camera owner
+TAKE begin 05_Item_Pickups fps=24 rate=44100
+EAR 05_Item_Pickups frame=22 item.can.pickup
+EAR 05_Item_Pickups frame=22 ui.toast
+EAR 05_Item_Pickups location=(7.00, 2.14, -16.00) room=boat-shed
+EAR 05_Item_Pickups frame=96 item.key.pickup
+EAR 05_Item_Pickups frame=96 ui.toast
+MIX 05_Item_Pickups requests=4 peakSampledSources=20
+TAKE finish 05_Item_Pickups frames=168 samples=308224 peak=0.17012 rate=44100 drift=-0.0108s
+SUBJECTIVE PASS both items collected
+TAKE begin 06_Door_And_Key_Interactions fps=24 rate=44100
+EAR 06_Door_And_Key_Interactions frame=5 ambience.buoy
+EAR 06_Door_And_Key_Interactions location=(-2.95, 8.19, 4.01) room=outdoors
+EAR 06_Door_And_Key_Interactions frame=32 door.open
+EAR 06_Door_And_Key_Interactions frame=94 door.close
+EAR 06_Door_And_Key_Interactions frame=120 drowned.shuffle
+EAR 06_Door_And_Key_Interactions frame=120 drowned.exhale
+EAR 06_Door_And_Key_Interactions frame=128 drowned.shuffle
+EAR 06_Door_And_Key_Interactions frame=132 drowned.shuffle
+EAR 06_Door_And_Key_Interactions frame=136 drowned.shuffle
+EAR 06_Door_And_Key_Interactions frame=144 drowned.shuffle
+EAR 06_Door_And_Key_Interactions frame=148 drowned.shuffle
+EAR 06_Door_And_Key_Interactions frame=152 drowned.shuffle
+EAR 06_Door_And_Key_Interactions frame=156 drowned.shuffle
+EAR 06_Door_And_Key_Interactions frame=157 door.open
+MIX 06_Door_And_Key_Interactions requests=13 peakSampledSources=13
+TAKE finish 06_Door_And_Key_Interactions frames=216 samples=396288 peak=0.16656 rate=44100 drift=-0.0139s
+CINEMA_PASS=soundPanel
+SUBJECTIVE PASS new crossing
+SUBJECTIVE PASS landed
+TAKE begin 08_MiniGame_Sounds fps=24 rate=44100
+EAR 08_MiniGame_Sounds frame=1 footstep.wetstone.walk.01
+EAR 08_MiniGame_Sounds frame=4 device.fuse.hinge
+EAR 08_MiniGame_Sounds frame=12 device.fuse.pull
+EAR 08_MiniGame_Sounds frame=13 footstep.wetstone.walk.02
+EAR 08_MiniGame_Sounds location=(1.05, 28.94, -0.04) room=lantern-room
+EAR 08_MiniGame_Sounds frame=25 footstep.wetstone.walk.01
+EAR 08_MiniGame_Sounds frame=36 ui.toast
+EAR 08_MiniGame_Sounds frame=36 device.fuse.seat
+EAR 08_MiniGame_Sounds frame=37 footstep.wetstone.walk.02
+EAR 08_MiniGame_Sounds frame=49 footstep.wetstone.walk.01
+EAR 08_MiniGame_Sounds frame=60 device.fuse.seat
+EAR 08_MiniGame_Sounds frame=61 footstep.wetstone.walk.02
+EAR 08_MiniGame_Sounds frame=84 device.fuse.switch
+EAR 08_MiniGame_Sounds frame=108 device.fuse.switch
+EAR 08_MiniGame_Sounds frame=132 device.fuse.live
+MIX 08_MiniGame_Sounds requests=14 peakSampledSources=5
+TAKE finish 08_MiniGame_Sounds frames=168 samples=308224 peak=0.09793 rate=44100 drift=-0.0108s
+CINEMA_PASS=soundEnd
+SUBJECTIVE PASS Act5 one listener and camera owner
+TAKE begin 11_Drowned_Emergence fps=24 rate=44100
+EAR 11_Drowned_Emergence location=(-6.00, 1.83, -18.00) room=outdoors
+EAR 11_Drowned_Emergence frame=30 drowned.retreat
+EAR 11_Drowned_Emergence frame=30 drowned.exhale
+EAR 11_Drowned_Emergence frame=37 drowned.retreat
+EAR 11_Drowned_Emergence frame=48 footstep.water.walk.02
+EAR 11_Drowned_Emergence frame=52 drowned.retreat
+EAR 11_Drowned_Emergence frame=59 drowned.retreat
+EAR 11_Drowned_Emergence frame=64 footstep.water.walk.02
+EAR 11_Drowned_Emergence frame=68 footstep.water.walk.02
+EAR 11_Drowned_Emergence frame=72 drowned.retreat
+EAR 11_Drowned_Emergence frame=75 drowned.exhale
+EAR 11_Drowned_Emergence frame=77 footstep.water.walk.02
+EAR 11_Drowned_Emergence frame=81 footstep.water.walk.01
+EAR 11_Drowned_Emergence frame=86 footstep.water.walk.02
+EAR 11_Drowned_Emergence frame=89 drowned.shuffle
+EAR 11_Drowned_Emergence frame=90 drowned.retreat
+EAR 11_Drowned_Emergence frame=95 footstep.water.walk.01
+EAR 11_Drowned_Emergence frame=98 drowned.shuffle
+EAR 11_Drowned_Emergence frame=100 footstep.water.walk.01
+EAR 11_Drowned_Emergence frame=103 drowned.shuffle
+EAR 11_Drowned_Emergence frame=105 footstep.water.walk.02
+EAR 11_Drowned_Emergence frame=108 drowned.shuffle
+EAR 11_Drowned_Emergence frame=109 footstep.water.walk.02
+EAR 11_Drowned_Emergence frame=112 drowned.shuffle
+EAR 11_Drowned_Emergence frame=113 footstep.water.walk.01
+EAR 11_Drowned_Emergence frame=117 footstep.water.walk.02
+EAR 11_Drowned_Emergence frame=117 drowned.shuffle
+EAR 11_Drowned_Emergence frame=122 drowned.shuffle
+EAR 11_Drowned_Emergence frame=122 drowned.exhale
+EAR 11_Drowned_Emergence frame=122 footstep.water.walk.02
+EAR 11_Drowned_Emergence frame=126 drowned.shuffle
+MIX 11_Drowned_Emergence requests=112 peakSampledSources=20
+TAKE finish 11_Drowned_Emergence frames=384 samples=705536 peak=0.17752 rate=44100 drift=-0.0015s
+SUBJECTIVE PASS intervention
+TAKE begin 12_Final_Water_Retreat fps=24 rate=44100
+EAR 12_Final_Water_Retreat frame=11 door.slam
+EAR 12_Final_Water_Retreat frame=18 ui.checkpoint
+EAR 12_Final_Water_Retreat frame=18 drowned.retreat
+EAR 12_Final_Water_Retreat location=(-4.00, 1.85, -13.90) room=courtyard
+EAR 12_Final_Water_Retreat frame=36 drowned.shuffle
+EAR 12_Final_Water_Retreat frame=49 drowned.shuffle
+EAR 12_Final_Water_Retreat frame=52 ambience.buoy
+EAR 12_Final_Water_Retreat frame=53 drowned.shuffle
+EAR 12_Final_Water_Retreat frame=61 drowned.shuffle
+EAR 12_Final_Water_Retreat frame=65 drowned.shuffle
+EAR 12_Final_Water_Retreat frame=72 drowned.shuffle
+EAR 12_Final_Water_Retreat frame=77 drowned.shuffle
+EAR 12_Final_Water_Retreat frame=81 drowned.shuffle
+EAR 12_Final_Water_Retreat frame=85 drowned.shuffle
+EAR 12_Final_Water_Retreat frame=90 drowned.shuffle
+EAR 12_Final_Water_Retreat frame=94 drowned.shuffle
+EAR 12_Final_Water_Retreat frame=98 drowned.shuffle
+EAR 12_Final_Water_Retreat frame=102 drowned.shuffle
+EAR 12_Final_Water_Retreat frame=106 drowned.shuffle
+EAR 12_Final_Water_Retreat frame=110 drowned.shuffle
+EAR 12_Final_Water_Retreat frame=114 drowned.shuffle
+EAR 12_Final_Water_Retreat frame=118 drowned.shuffle
+EAR 12_Final_Water_Retreat frame=122 drowned.shuffle
+EAR 12_Final_Water_Retreat frame=126 drowned.shuffle
+EAR 12_Final_Water_Retreat frame=130 drowned.shuffle
+EAR 12_Final_Water_Retreat frame=134 drowned.shuffle
+EAR 12_Final_Water_Retreat frame=139 drowned.shuffle
+EAR 12_Final_Water_Retreat frame=144 drowned.shuffle
+EAR 12_Final_Water_Retreat frame=151 drowned.shuffle
+EAR 12_Final_Water_Retreat frame=155 drowned.shuffle
+EAR 12_Final_Water_Retreat frame=162 drowned.shuffle
+MIX 12_Final_Water_Retreat requests=127 peakSampledSources=24
+TAKE finish 12_Final_Water_Retreat frames=456 samples=837632 peak=0.16460 rate=44100 drift=-0.0061s
+SUBJECTIVE PASS dawn
+SUBJECTIVE PASS shore is clear
+TAKE begin 13_Complete_Emotional_Ending fps=24 rate=44100
+EAR 13_Complete_Emotional_Ending frame=4 footstep.water.walk.01
+EAR 13_Complete_Emotional_Ending frame=8 footstep.water.walk.01
+EAR 13_Complete_Emotional_Ending frame=9 footstep.stone.land.02
+TAKE 13_Complete_Emotional_Ending start A5_DAN_SHORE_001 frame=23
+EAR 13_Complete_Emotional_Ending location=(0.00, 1.82, -27.00) room=outdoors
+EAR 13_Complete_Emotional_Ending frame=25 footstep.water.walk.01
+EAR 13_Complete_Emotional_Ending frame=45 footstep.water.walk.01
+TAKE 13_Complete_Emotional_Ending end A5_DAN_SHORE_001 frame=84
+TAKE 13_Complete_Emotional_Ending start CRANE_HUM_04 frame=84
+EAR 13_Complete_Emotional_Ending frame=136 ambience.buoy
+TAKE 13_Complete_Emotional_Ending end CRANE_HUM_04 frame=201
+TAKE 13_Complete_Emotional_Ending start A5_CRANE_LULLABY frame=201
+EAR 13_Complete_Emotional_Ending frame=254 footstep.water.walk.02
+TAKE 13_Complete_Emotional_Ending end A5_CRANE_LULLABY frame=267
+EAR 13_Complete_Emotional_Ending frame=351 ambience.buoy
+TAKE 13_Complete_Emotional_Ending start A5_BOAT_DEPARTURE frame=390
+TAKE 13_Complete_Emotional_Ending end A5_BOAT_DEPARTURE frame=479
+EAR 13_Complete_Emotional_Ending frame=502 ambience.buoy
+EAR 13_Complete_Emotional_Ending frame=702 ambience.buoy
+EAR 13_Complete_Emotional_Ending frame=763 music.A5-B06
+MIX 13_Complete_Emotional_Ending requests=11 peakSampledSources=15
+TAKE finish 13_Complete_Emotional_Ending frames=960 samples=1763328 peak=0.27734 rate=44100 drift=-0.0152s
+SUBJECTIVE PASS farewell through credits
+AFTER
+CINEMA_PASS=sound
+SUBJECTIVE PASS new crossing
+SUBJECTIVE PASS landed
+TAKE begin 01_Dock_Ambience fps=24 rate=44100
+EAR 01_Dock_Ambience location=(-3.20, 1.85, -33.50) room=dock
+EAR 01_Dock_Ambience frame=61 ambience.gullA
+EAR 01_Dock_Ambience frame=219 ambience.rigging
+MIX 01_Dock_Ambience requests=2 peakSampledSources=7 unrouted=0 untracked=0 listenerErrors=0
+TAKE finish 01_Dock_Ambience frames=432 samples=793600 peak=0.08879 rate=44100 drift=-0.0045s
+TAKE begin 07_Footsteps fps=24 rate=44100
+EAR 07_Footsteps frame=17 footstep.plank.walk.01
+EAR 07_Footsteps frame=24 footstep.plank.walk.02
+EAR 07_Footsteps location=(-2.93, 1.89, -30.97) room=dock
+EAR 07_Footsteps frame=26 footstep.wetstone.walk.01
+EAR 07_Footsteps frame=32 footstep.plank.walk.01
+EAR 07_Footsteps frame=38 footstep.wetstone.walk.02
+EAR 07_Footsteps frame=39 footstep.plank.walk.02
+EAR 07_Footsteps frame=47 footstep.plank.walk.01
+EAR 07_Footsteps frame=50 footstep.wetstone.walk.01
+EAR 07_Footsteps frame=54 footstep.plank.walk.02
+EAR 07_Footsteps frame=62 footstep.wetstone.walk.02
+EAR 07_Footsteps frame=62 footstep.wood.walk.01
+EAR 07_Footsteps frame=70 footstep.wood.walk.02
+EAR 07_Footsteps frame=74 footstep.wetstone.walk.01
+EAR 07_Footsteps frame=77 footstep.stone.walk.01
+EAR 07_Footsteps frame=86 footstep.wetstone.walk.02
+EAR 07_Footsteps frame=89 footstep.stone.walk.02
+EAR 07_Footsteps frame=96 footstep.wood.walk.02
+EAR 07_Footsteps frame=104 footstep.wood.walk.01
+EAR 07_Footsteps frame=112 footstep.plank.walk.02
+EAR 07_Footsteps frame=119 footstep.plank.walk.01
+EAR 07_Footsteps frame=127 footstep.plank.walk.02
+EAR 07_Footsteps frame=134 footstep.plank.walk.01
+EAR 07_Footsteps frame=142 footstep.plank.walk.02
+EAR 07_Footsteps frame=153 footstep.plank.sprint.02
+EAR 07_Footsteps frame=153 movement.cloth
+EAR 07_Footsteps frame=158 footstep.plank.sprint.01
+EAR 07_Footsteps frame=158 movement.cloth
+EAR 07_Footsteps frame=162 footstep.plank.sprint.02
+EAR 07_Footsteps frame=162 movement.cloth
+EAR 07_Footsteps frame=166 footstep.plank.sprint.01
+MIX 07_Footsteps requests=43 peakSampledSources=6 unrouted=0 untracked=0 listenerErrors=0
+TAKE finish 07_Footsteps frames=216 samples=396288 peak=0.11052 rate=44100 drift=-0.0139s
+TAKE begin 03_House_Interior fps=24 rate=44100
+EAR 03_House_Interior location=(-12.15, 2.01, -5.95) room=keeper-room
+EAR 03_House_Interior frame=311 ambience.joist
+MIX 03_House_Interior requests=1 peakSampledSources=2 unrouted=0 untracked=0 listenerErrors=0
+TAKE finish 03_House_Interior frames=408 samples=749568 peak=0.03072 rate=44100 drift=-0.0030s
+TAKE begin 08_MiniGame_Sounds fps=24 rate=44100
+EAR 08_MiniGame_Sounds frame=4 device.fuse.hinge
+EAR 08_MiniGame_Sounds frame=12 device.fuse.pull
+EAR 08_MiniGame_Sounds location=(1.05, 28.94, -0.04) room=lantern-room
+EAR 08_MiniGame_Sounds frame=36 device.fuse.seat
+EAR 08_MiniGame_Sounds frame=60 device.fuse.seat
+EAR 08_MiniGame_Sounds frame=84 device.fuse.switch
+EAR 08_MiniGame_Sounds frame=108 device.fuse.switch
+EAR 08_MiniGame_Sounds frame=132 device.fuse.live
+MIX 08_MiniGame_Sounds requests=7 peakSampledSources=3 unrouted=0 untracked=0 listenerErrors=0
+TAKE finish 08_MiniGame_Sounds frames=168 samples=308224 peak=0.13040 rate=44100 drift=-0.0108s
+SUBJECTIVE PASS Act2 one listener and camera owner
+TAKE begin lock fps=24 rate=44100
+EAR lock location=(-10.00, -1.55, 2.00) room=outdoors
+EAR lock frame=36 device.lock.wheel
+EAR lock frame=54 device.lock.wheel
+EAR lock frame=72 device.lock.wheel
+EAR lock frame=90 device.lock.wheel
+EAR lock frame=108 device.lock.wheel
+EAR lock frame=118 device.lock.denied
+MIX lock requests=6 peakSampledSources=5 unrouted=0 untracked=0 listenerErrors=0
+TAKE finish lock frames=144 samples=264192 peak=0.11967 rate=44100 drift=-0.0093s
+TAKE begin 02_Forest_Ambience fps=24 rate=44100
+EAR 02_Forest_Ambience location=(13.66, 2.10, 1.22) room=outdoors
+EAR 02_Forest_Ambience frame=245 ambience.leaves
+MIX 02_Forest_Ambience requests=1 peakSampledSources=5 unrouted=0 untracked=0 listenerErrors=0
+TAKE finish 02_Forest_Ambience frames=432 samples=793600 peak=0.05411 rate=44100 drift=-0.0045s
+TAKE begin 04_Lighthouse_Atmosphere fps=24 rate=44100
+EAR 04_Lighthouse_Atmosphere location=(0.00, 28.38, 0.00) room=lantern-room
+EAR 04_Lighthouse_Atmosphere frame=390 ambience.chain
+MIX 04_Lighthouse_Atmosphere requests=1 peakSampledSources=3 unrouted=0 untracked=0 listenerErrors=0
+TAKE finish 04_Lighthouse_Atmosphere frames=408 samples=749568 peak=0.06072 rate=44100 drift=-0.0030s
+SUBJECTIVE PASS Crane emerges
+TAKE begin 10_Crane_Pursuit fps=24 rate=44100
+TAKE tracking 0 (-7.00, 0.15, 7.00) from (-2.70, 0.36, 9.10) look (-0.90, 0.00, -0.44)
+EAR 10_Crane_Pursuit frame=1 footstep.stone.land.02
+EAR 10_Crane_Pursuit frame=1 crane.drag
+EAR 10_Crane_Pursuit frame=1 crane.drip
+EAR 10_Crane_Pursuit frame=10 footstep.water.walk.02
+EAR 10_Crane_Pursuit frame=20 footstep.water.walk.01
+TAKE tracking 24 (-4.99, 0.14, 5.96) from (-2.58, 0.17, 9.24) look (-0.59, -0.09, -0.80)
+EAR 10_Crane_Pursuit location=(-2.58, 1.79, 9.24) room=outdoors
+EAR 10_Crane_Pursuit frame=30 footstep.water.walk.02
+EAR 10_Crane_Pursuit frame=31 crane.drag
+EAR 10_Crane_Pursuit frame=31 crane.drip
+EAR 10_Crane_Pursuit frame=40 footstep.water.walk.01
+TAKE tracking 48 (-1.49, 0.12, 5.88) from (-2.29, 0.17, 10.18) look (0.18, -0.09, -0.98)
+EAR 10_Crane_Pursuit frame=50 footstep.water.walk.02
+EAR 10_Crane_Pursuit frame=60 footstep.water.walk.01
+EAR 10_Crane_Pursuit frame=61 crane.drag
+EAR 10_Crane_Pursuit frame=61 crane.drip
+EAR 10_Crane_Pursuit frame=70 footstep.water.walk.02
+TAKE tracking 72 (1.97, 0.12, 5.63) from (-2.29, 0.17, 10.18) look (0.68, -0.06, -0.73)
+EAR 10_Crane_Pursuit frame=91 crane.drag
+EAR 10_Crane_Pursuit frame=91 crane.drip
+TAKE tracking 96 (4.71, 0.08, 3.53) from (-2.29, 0.17, 10.18) look (0.72, -0.05, -0.69)
+TAKE tracking 120 (6.88, 0.17, 0.88) from (-2.29, 0.17, 10.18) look (0.70, -0.03, -0.71)
+EAR 10_Crane_Pursuit frame=121 crane.drag
+EAR 10_Crane_Pursuit frame=121 crane.drip
+EAR 10_Crane_Pursuit frame=139 door.open
+TAKE tracking 144 (6.40, 0.20, 0.59) from (-2.29, 0.17, 10.18) look (0.67, -0.02, -0.74)
+EAR 10_Crane_Pursuit frame=151 crane.drag
+EAR 10_Crane_Pursuit frame=151 crane.drip
+TAKE tracking 168 (6.49, 0.19, 0.42) from (-2.29, 0.17, 10.18) look (0.67, -0.02, -0.74)
+EAR 10_Crane_Pursuit frame=181 crane.drag
+EAR 10_Crane_Pursuit frame=181 crane.drip
+TAKE tracking 192 (7.61, 0.12, 1.96) from (-2.29, 0.17, 10.18) look (0.77, -0.03, -0.64)
+MIX 10_Crane_Pursuit requests=23 peakSampledSources=8 unrouted=0 untracked=0 listenerErrors=0
+TAKE finish 10_Crane_Pursuit frames=216 samples=396288 peak=0.08822 rate=44100 drift=-0.0139s
+SUBJECTIVE PASS Act3 one listener and camera owner
+SUBJECTIVE PASS storm
+TAKE begin 09_Rain_And_Storm fps=24 rate=44100
+EAR 09_Rain_And_Storm frame=18 crane.drag
+EAR 09_Rain_And_Storm frame=18 crane.drip
+EAR 09_Rain_And_Storm location=(0.00, 28.20, -2.60) room=outdoors
+EAR 09_Rain_And_Storm frame=48 crane.drag
+EAR 09_Rain_And_Storm frame=48 crane.drip
+EAR 09_Rain_And_Storm frame=78 crane.drag
+EAR 09_Rain_And_Storm frame=78 crane.drip
+EAR 09_Rain_And_Storm frame=108 crane.drag
+EAR 09_Rain_And_Storm frame=108 crane.drip
+EAR 09_Rain_And_Storm frame=138 crane.drag
+EAR 09_Rain_And_Storm frame=138 crane.drip
+EAR 09_Rain_And_Storm frame=180 crane.drag
+EAR 09_Rain_And_Storm frame=180 crane.drip
+EAR 09_Rain_And_Storm frame=204 crane.drag
+EAR 09_Rain_And_Storm frame=204 crane.drip
+EAR 09_Rain_And_Storm frame=228 crane.drag
+EAR 09_Rain_And_Storm frame=228 crane.drip
+EAR 09_Rain_And_Storm frame=252 crane.drag
+EAR 09_Rain_And_Storm frame=252 crane.drip
+EAR 09_Rain_And_Storm frame=269 crane.stairs
+EAR 09_Rain_And_Storm frame=276 crane.drag
+EAR 09_Rain_And_Storm frame=276 crane.drip
+EAR 09_Rain_And_Storm frame=291 drowned.shuffle
+EAR 09_Rain_And_Storm frame=291 drowned.exhale
+EAR 09_Rain_And_Storm frame=299 drowned.shuffle
+EAR 09_Rain_And_Storm frame=303 drowned.shuffle
+EAR 09_Rain_And_Storm frame=305 ambience.thunder.out2
+EAR 09_Rain_And_Storm frame=307 drowned.shuffle
+EAR 09_Rain_And_Storm frame=315 drowned.shuffle
+EAR 09_Rain_And_Storm frame=319 drowned.shuffle
+EAR 09_Rain_And_Storm frame=323 drowned.shuffle
+MIX 09_Rain_And_Storm requests=37 peakSampledSources=13 unrouted=0 untracked=0 listenerErrors=0
+TAKE finish 09_Rain_And_Storm frames=408 samples=749568 peak=0.21619 rate=44100 drift=-0.0030s
+SUBJECTIVE PASS Act4 one listener and camera owner
+TAKE begin 05_Item_Pickups fps=24 rate=44100
+EAR 05_Item_Pickups frame=22 item.can.pickup
+EAR 05_Item_Pickups location=(7.00, 2.14, -16.00) room=boat-shed
+EAR 05_Item_Pickups frame=96 item.key.pickup
+MIX 05_Item_Pickups requests=2 peakSampledSources=9 unrouted=0 untracked=0 listenerErrors=0
+TAKE finish 05_Item_Pickups frames=168 samples=308224 peak=0.11868 rate=44100 drift=-0.0108s
+SUBJECTIVE PASS both items collected
+TAKE begin 06_Door_And_Key_Interactions fps=24 rate=44100
+EAR 06_Door_And_Key_Interactions frame=16 key.turn
+EAR 06_Door_And_Key_Interactions location=(-2.95, 8.19, 4.01) room=outdoors
+EAR 06_Door_And_Key_Interactions frame=32 door.open
+EAR 06_Door_And_Key_Interactions frame=94 door.close
+EAR 06_Door_And_Key_Interactions frame=113 door.latch
+EAR 06_Door_And_Key_Interactions frame=120 drowned.shuffle
+EAR 06_Door_And_Key_Interactions frame=120 drowned.exhale
+EAR 06_Door_And_Key_Interactions frame=128 drowned.shuffle
+EAR 06_Door_And_Key_Interactions frame=132 drowned.shuffle
+EAR 06_Door_And_Key_Interactions frame=136 drowned.shuffle
+EAR 06_Door_And_Key_Interactions frame=144 drowned.shuffle
+EAR 06_Door_And_Key_Interactions frame=148 drowned.shuffle
+EAR 06_Door_And_Key_Interactions frame=152 drowned.shuffle
+EAR 06_Door_And_Key_Interactions frame=156 drowned.shuffle
+EAR 06_Door_And_Key_Interactions frame=157 door.open
+MIX 06_Door_And_Key_Interactions requests=14 peakSampledSources=9 unrouted=0 untracked=0 listenerErrors=0
+TAKE finish 06_Door_And_Key_Interactions frames=216 samples=396288 peak=0.13431 rate=44100 drift=-0.0139s
+CINEMA_PASS=soundEnd
+SUBJECTIVE PASS Act5 one listener and camera owner
+TAKE begin 11_Drowned_Emergence fps=24 rate=44100
+EAR 11_Drowned_Emergence location=(-6.00, 1.83, -18.00) room=outdoors
+EAR 11_Drowned_Emergence frame=30 drowned.break
+EAR 11_Drowned_Emergence frame=30 drowned.exhale
+EAR 11_Drowned_Emergence frame=37 drowned.break
+EAR 11_Drowned_Emergence frame=48 drowned.wade1
+EAR 11_Drowned_Emergence frame=52 drowned.break
+EAR 11_Drowned_Emergence frame=59 drowned.break
+EAR 11_Drowned_Emergence frame=64 drowned.wade1
+EAR 11_Drowned_Emergence frame=68 drowned.wade1
+EAR 11_Drowned_Emergence frame=72 drowned.break
+EAR 11_Drowned_Emergence frame=75 drowned.exhale
+EAR 11_Drowned_Emergence frame=77 drowned.wade1
+EAR 11_Drowned_Emergence frame=81 drowned.wade1
+EAR 11_Drowned_Emergence frame=86 drowned.wade1
+EAR 11_Drowned_Emergence frame=89 drowned.shuffle
+EAR 11_Drowned_Emergence frame=90 drowned.break
+EAR 11_Drowned_Emergence frame=95 drowned.wade1
+EAR 11_Drowned_Emergence frame=98 drowned.shuffle
+EAR 11_Drowned_Emergence frame=100 drowned.wade1
+EAR 11_Drowned_Emergence frame=103 drowned.shuffle
+EAR 11_Drowned_Emergence frame=105 drowned.wade1
+EAR 11_Drowned_Emergence frame=108 drowned.shuffle
+EAR 11_Drowned_Emergence frame=109 drowned.wade1
+EAR 11_Drowned_Emergence frame=112 drowned.shuffle
+EAR 11_Drowned_Emergence frame=113 drowned.wade1
+EAR 11_Drowned_Emergence frame=117 drowned.wade1
+EAR 11_Drowned_Emergence frame=117 drowned.shuffle
+EAR 11_Drowned_Emergence frame=122 drowned.shuffle
+EAR 11_Drowned_Emergence frame=122 drowned.exhale
+EAR 11_Drowned_Emergence frame=122 drowned.wade1
+EAR 11_Drowned_Emergence frame=126 drowned.shuffle
+MIX 11_Drowned_Emergence requests=111 peakSampledSources=12 unrouted=0 untracked=0 listenerErrors=0
+TAKE finish 11_Drowned_Emergence frames=384 samples=705536 peak=0.10711 rate=44100 drift=-0.0015s
+SUBJECTIVE PASS intervention
+TAKE begin 12_Final_Water_Retreat fps=24 rate=44100
+EAR 12_Final_Water_Retreat frame=11 door.slam
+EAR 12_Final_Water_Retreat frame=18 drowned.retreat
+EAR 12_Final_Water_Retreat location=(-4.00, 1.85, -13.90) room=courtyard
+EAR 12_Final_Water_Retreat frame=36 drowned.shuffle
+EAR 12_Final_Water_Retreat frame=49 drowned.shuffle
+EAR 12_Final_Water_Retreat frame=53 drowned.shuffle
+EAR 12_Final_Water_Retreat frame=61 drowned.shuffle
+EAR 12_Final_Water_Retreat frame=65 drowned.shuffle
+EAR 12_Final_Water_Retreat frame=72 drowned.shuffle
+EAR 12_Final_Water_Retreat frame=77 drowned.shuffle
+EAR 12_Final_Water_Retreat frame=81 drowned.shuffle
+EAR 12_Final_Water_Retreat frame=85 drowned.shuffle
+EAR 12_Final_Water_Retreat frame=90 drowned.shuffle
+EAR 12_Final_Water_Retreat frame=94 drowned.shuffle
+EAR 12_Final_Water_Retreat frame=98 drowned.shuffle
+EAR 12_Final_Water_Retreat frame=102 drowned.shuffle
+EAR 12_Final_Water_Retreat frame=106 drowned.shuffle
+EAR 12_Final_Water_Retreat frame=110 drowned.shuffle
+EAR 12_Final_Water_Retreat frame=114 drowned.shuffle
+EAR 12_Final_Water_Retreat frame=118 drowned.shuffle
+EAR 12_Final_Water_Retreat frame=122 drowned.shuffle
+EAR 12_Final_Water_Retreat frame=126 drowned.shuffle
+EAR 12_Final_Water_Retreat frame=130 drowned.shuffle
+EAR 12_Final_Water_Retreat frame=134 drowned.shuffle
+EAR 12_Final_Water_Retreat frame=139 drowned.shuffle
+EAR 12_Final_Water_Retreat frame=144 drowned.shuffle
+EAR 12_Final_Water_Retreat frame=151 drowned.shuffle
+EAR 12_Final_Water_Retreat frame=155 drowned.shuffle
+EAR 12_Final_Water_Retreat frame=162 drowned.shuffle
+EAR 12_Final_Water_Retreat frame=166 drowned.shuffle
+EAR 12_Final_Water_Retreat frame=170 drowned.shuffle
+MIX 12_Final_Water_Retreat requests=124 peakSampledSources=14 unrouted=0 untracked=0 listenerErrors=0
+TAKE finish 12_Final_Water_Retreat frames=456 samples=837632 peak=0.07214 rate=44100 drift=-0.0061s
+SUBJECTIVE PASS dawn
+SUBJECTIVE PASS shore is clear
+TAKE begin 13_Complete_Emotional_Ending fps=24 rate=44100
+EAR 13_Complete_Emotional_Ending frame=4 drowned.wade1
+EAR 13_Complete_Emotional_Ending frame=8 drowned.wade1
+EAR 13_Complete_Emotional_Ending frame=9 footstep.stone.land.01
+TAKE 13_Complete_Emotional_Ending start A5_DAN_SHORE_001 frame=23
+EAR 13_Complete_Emotional_Ending location=(0.00, 1.82, -27.00) room=outdoors
+EAR 13_Complete_Emotional_Ending frame=25 drowned.wade1
+EAR 13_Complete_Emotional_Ending frame=45 drowned.wade1
+TAKE 13_Complete_Emotional_Ending end A5_DAN_SHORE_001 frame=84
+TAKE 13_Complete_Emotional_Ending start CRANE_HUM_04 frame=84
+TAKE 13_Complete_Emotional_Ending end CRANE_HUM_04 frame=201
+TAKE 13_Complete_Emotional_Ending start A5_CRANE_LULLABY frame=201
+EAR 13_Complete_Emotional_Ending frame=254 drowned.wade1
+TAKE 13_Complete_Emotional_Ending end A5_CRANE_LULLABY frame=267
+TAKE 13_Complete_Emotional_Ending start A5_BOAT_DEPARTURE frame=390
+TAKE 13_Complete_Emotional_Ending end A5_BOAT_DEPARTURE frame=479
+EAR 13_Complete_Emotional_Ending frame=571 ambience.gullA
+MIX 13_Complete_Emotional_Ending requests=7 peakSampledSources=9 unrouted=0 untracked=0 listenerErrors=0
+TAKE finish 13_Complete_Emotional_Ending frames=960 samples=1763328 peak=0.28869 rate=44100 drift=-0.0152s
+SUBJECTIVE PASS farewell through credits

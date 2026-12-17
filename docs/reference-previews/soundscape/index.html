@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Harrow Rock · Sound comparison</title>
+<style>
+*{box-sizing:border-box}body{background:linear-gradient(135deg,#101f25,#0a1218 65%);color:#e7e9e3;font:16px/1.5 system-ui;margin:0;min-height:100vh}
+main{width:min(1130px,92vw);margin:auto;padding:5vh 0}header,footer,.sides,.row{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+header{padding-bottom:18px;border-bottom:1px solid #32454c}small,.number,.tag{letter-spacing:.13em;text-transform:uppercase;font:12px ui-monospace,monospace;color:#a7c7c4}
+.tag{color:#e0bd86}h1,h2{font:normal 40px Georgia,serif;letter-spacing:-.02em;margin:4px 0}h2{font-size:clamp(29px,4vw,44px);margin:12px 0}
+section{display:grid;grid-template-columns:285px 1fr;gap:6%;margin:36px 0}nav{display:grid;gap:3px}
+button{font:inherit;cursor:pointer;border:1px solid #42555b;border-radius:6px;background:none;color:inherit;padding:9px 14px;text-align:left}
+nav button{font-size:15px;display:flex;align-items:center;gap:15px;padding:8px 10px;border:1px solid transparent}
+button:hover{background:#192f36}button:focus-visible,a:focus-visible{outline:2px solid #e3c895}button[aria-pressed=true],nav button[aria-current=true]{color:#fff2d6;background:#23383d;border-color:#516866}
+button[aria-pressed=true] .tag,nav button[aria-current=true] .number{color:#efc686}
+article{min-width:0}p{color:#aabcc0;max-width:59ch;margin:10px 0 22px;min-height:3em}
+.sides{flex-wrap:nowrap;gap:10px}.sides button{flex:1;line-height:1.8}.stats{display:block;font:12px/1.7 ui-monospace,monospace;color:#c3d1cf}
+#scope{position:relative;margin:26px 0 6px;border-block:1px solid #32454c;background:#09151a}canvas{display:block;width:100%;height:156px}
+#seek{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;margin:0}#scope:focus-within{outline:2px solid #edc38b}
+#clock{font:14px ui-monospace,monospace;color:#97b6b8}#play{background:#e5c798;color:#101f25;min-width:95px;text-align:center}#controls{margin-top:24px}
+a{color:#a6d2cb;text-underline-offset:4px}footer{font-size:13px;color:#aabcc0;border-top:1px solid #32454c;padding-top:20px}
+@media(max-width:810px){section{display:flex;flex-direction:column-reverse;gap:28px}nav{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}main{padding-top:16px}.sides button{padding:7px}.stats{font-size:11px}canvas{height:110px}}
+</style>
+<main>
+<header><div><small>The Lighthouse &nbsp; / &nbsp; Harrow Rock</small><h1>Listening room</h1></div><small>Unity mixer · 44.1 kHz stereo</small></header>
+<section><nav id="list" aria-label="Recordings"></nav>
+<article>
+<span class="tag" id="chapter"></span>
+<h2 id="title"></h2><p id="note"></p>
+<div class="sides">
+<button id="a">A &nbsp; Before <span class="stats"></span></button>
+<button id="b">B &nbsp; After <span class="stats"></span></button>
+</div>
+<div id="scope"><canvas></canvas><input id="seek" type="range" min="0" max="1" step=".001" value="0" aria-label="Seek in recording"></div>
+<div class="row"><small id="side"></small><span id="clock"></span></div>
+<div id="controls" class="row"><div><button id="play">Play</button> <button id="restart">Restart</button></div><a download id="wav">Save WAV</a></div>
+<p id="hint">Switch A or B during playback to keep your place. Both versions retain their recorded levels. Start at low volume.</p>
+<audio id="mix" preload="auto"></audio>
+</article></section>
+<footer><span>Scripted gameplay · Five acts · Contains story spoilers</span><a href="measurements.csv">Measurements</a><a href="../../../LIGHTHOUSE_FINAL_ENVIRONMENTAL_AUDIO_REPORT.md">Session notes</a><a href="../../../CREDITS.md">Credits</a></footer>
+</main>
+<script src="waveforms.js"></script>
+<script>
+const $=id=>document.getElementById(id), mix=$('mix'), canvas=document.querySelector('canvas'), g=canvas.getContext('2d')
+const scenes=[
+[1,'Dock ambience','Listen for waves breaking around the posts and open air between occasional sounds.'],
+[2,'Forest ambience','At the coastal pines, listen for movement in the branches above the shore.'],
+[1,'House interior','Inside the keeper’s room, compare the spacing of timber sounds and the sea through the walls.'],
+[2,'Lighthouse atmosphere','The lantern room sits above the coast. Listen for the difference between tower air and the open dock.'],
+[4,'Item pickups','The fuel can is collected just before one second. The key follows at four seconds. Listen for the old notification layered on each pickup.'],
+[4,'Door and key','The key turns, the door swings, then the latch seats after closing. Listen for a separate reopening near the end.'],
+[1,'Footsteps','Walking out and back on the dock leads into a short sprint. A second set of wet footfalls trails Daniel on arrival.'],
+['1 + 2','Mini-game sounds','The circuit panel powers up, then the recording cuts to the combination lock at seven seconds.'],
+[3,'Rain and storm','The storm reaches the beacon. Compare the wind and water against sounds moving below.'],
+[2,'Crane pursuit','Listen for the weight and direction of Crane’s movement under the weather.'],
+[5,'Drowned emergence','The courtyard floods as the lamp goes dark. Focus on individual impacts around the listener.'],
+[5,'Final water retreat','At dawn the Drowned turn toward the sea. Follow the retreating splashes and the quieter shore.'],
+[5,'Complete ending','Daniel, the hum, the last sung line and the departing boat. The take runs through the ledger and credits.']]
+let current=-1,version=1,desired=0,serial=0
+const buttons=scenes.map(([act,name],i)=>{
+ const b=document.createElement('button')
+ b.innerHTML='<span class="number">'+String(i+1).padStart(2,'0')+'</span>'+name
+ b.onclick=()=>select(i)
+ $('list').append(b)
+ return b
+})
+function select(i){
+ current=i; location.hash=String(i+1)
+ buttons.forEach((b,j)=>b.setAttribute('aria-current',i===j))
+ $('chapter').textContent='Act '+scenes[i][0]+'   /   Take '+(i+1)+' of 13'
+ $('title').textContent=scenes[i][1];$('note').textContent=scenes[i][2]
+ load(version,0,false)
+}
+function load(v,at,resume){
+ const id=++serial;mix.pause();version=v;desired=at
+ const item=pairs[current][v]
+ ;['a','b'].forEach((key,k)=>{
+   const info=pairs[current][k]
+   $(key).setAttribute('aria-pressed',k===v)
+   $(key).querySelector('span').textContent=info.LUFS.toFixed(1)+' LUFS · '+info.peak_dBFS.toFixed(1)+' dBFS peak'
+ })
+ $('side').textContent=(v?'B  After':'A  Before')+'  /  sample peaks'
+ $('wav').href=item.file;mix.src=item.file
+ mix.onloadedmetadata=()=>{if(serial!==id)return;mix.currentTime=Math.min(desired,mix.duration);paint()}
+ if(resume)start()
+ paint()
+}
+function toggle(v){if(version!==v)load(v,mix.readyState?mix.currentTime:desired,!mix.paused)}
+function start(){mix.play().catch(err=>{if(err.name!=='AbortError')$('hint').textContent='Playback unavailable. Open the WAV directly.'})}
+function paint(){
+ const info=pairs[current][version], t=mix.readyState?mix.currentTime:desired
+ const pos=t/info.seconds, w=canvas.width,h=canvas.height
+ g.clearRect(0,0,w,h)
+ g.fillStyle='#284048';g.fillRect(0,h/2,w,1)
+ info.wave.forEach((x,i)=>{
+  const a=Math.min(h*.48,Math.sqrt(x/3500)*h*.48)
+  g.fillStyle=i/500<pos?'#f2ce93':version?'#71b5ac':'#9098ac'
+  g.fillRect(i*w/500,h/2-a,w/500*.8,2*a)
+ })
+ g.fillStyle='#ffdfa3';g.fillRect(pos*w,0,2,h)
+ $('seek').value=pos;$('clock').textContent=t.toFixed(1)+' / '+info.seconds.toFixed(1)+' s'
+}
+function animate(){paint();if(!mix.paused)requestAnimationFrame(animate)}
+mix.onplay=()=>{$('play').textContent='Pause';animate()}
+mix.onpause=()=>{$('play').textContent='Play';paint()}
+mix.onseeked=paint;mix.onended=paint
+$('a').onclick=()=>toggle(0);$('b').onclick=()=>toggle(1)
+$('play').onclick=()=>mix.paused?start():mix.pause()
+$('restart').onclick=()=>{mix.currentTime=0;start()}
+$('seek').oninput=e=>{desired=e.target.value*pairs[current][version].seconds;if(mix.readyState)mix.currentTime=desired;paint()}
+document.onkeydown=e=>{if(e.metaKey||e.altKey||e.ctrlKey)return;if(e.key.toLowerCase()==='a')toggle(0);if(e.key.toLowerCase()==='b')toggle(1)}
+function hash(){const n=Number(location.hash.slice(1))-1;return Number.isInteger(n)&&scenes[n]?n:0}
+window.onhashchange=()=>{if(hash()!==current)select(hash())}
+select(hash())
+new ResizeObserver(()=>{canvas.width=canvas.clientWidth*devicePixelRatio;canvas.height=canvas.clientHeight*devicePixelRatio;paint()}).observe(canvas)
+</script></html>

@@ -1,0 +1,421 @@
+Preserved voice, line, metadata and timing files 357
+Masters 16 catalog 257 bindings 249
+Deliveries 222 added 87 replaced 135 footsteps 110 unique 110
+PCM / compressed in memory / streaming 189 13 20
+Loops 22 maximum join step divided by internal p99.9 derivative (np.float64(0.565989847715736), 'ambience.wind')
+Mixer groups ['Radio', 'Thomas Crane', 'UI', 'SFX', 'Master', 'Voice', 'Music', 'Body', 'The Drowned', 'Ambience']
+Act1 Counter({'AudioSource': 9, 'AudioListener': 1})
+Act2 Counter({'AudioSource': 10, 'AudioListener': 1})
+Act3 Counter({'AudioSource': 13, 'AudioListener': 1})
+Act4 Counter({'AudioSource': 15, 'AudioListener': 1})
+Act5 Counter({'AudioSource': 16, 'AudioListener': 1})
+MainMenu Counter({'AudioSource': 1, 'AudioListener': 1})
+
+
+beforeverify
+SUBJECTIVE PASS campaign 34 beats 6 transitions
+=== ALL MOVEMENT & ENEMY BEHAVIOUR TESTS PASSED ===
+[PASS] Ground Probe on Flat Surface - Hit collider: TestFloor
+[PASS] Ground Probe Detects Step Down Within Probe Distance - Drop: 0.15m
+[PASS] Walkable Slope Allowed by Ground Probe - Angle: 30.0°
+[PASS] Slope Limit Prevents Walking on Steep Incline - 60-degree surface rejected
+[PASS] Door Initially Unlocked - Door starts unlocked
+[PASS] Door SetLocked(true) - Door correctly reports locked
+[PASS] Door Remains Locked on Failed Interact - Door did not open while locked
+[PASS] Door Opens on Interact - Prompt: Close door
+[PASS] Door Closes on SlamForce - Prompt: Open door
+[PASS] Hidden Shelf Initial Prompt - Slide the false shelf
+[PASS] Hidden Shelf Revealed on Interact - Hidden room revealed
+[PASS] Hiding Spot Initially Empty - Occupied=false
+[PASS] Player Enters Hiding Spot - Occupied=true
+[PASS] Hiding Spot Peek Constraints - Yaw=18, Pitch=12
+[PASS] Player Exits Hiding Spot - Occupied=false
+[PASS] Act1: Stalker AI Present - Stalker component found
+[PASS] Act1: Stalker NavMeshAgent Present - Agent component exists
+[PASS] Act1: Stalker Position On NavMesh - Sample distance: 0.16m
+[PASS] Act2: Stalker AI Present - Stalker component found
+[PASS] Act2: Stalker NavMeshAgent Present - Agent component exists
+[PASS] Act2: Stalker Position On NavMesh - Sample distance: 0.15m
+[PASS] Act3: Stalker AI Present - Stalker component found
+[PASS] Act3: Stalker NavMeshAgent Present - Agent component exists
+[PASS] Act3: Stalker Position On NavMesh - Sample distance: 0.15m
+[PASS] Act4: Stalker AI Present - Stalker component found
+[PASS] Act4: Stalker NavMeshAgent Present - Agent component exists
+[PASS] Act4: Stalker Position On NavMesh - Sample distance: 0.13m
+[PASS] Act5: Stalker AI Present - Stalker component found
+[PASS] Act5: Stalker NavMeshAgent Present - Agent component exists
+[PASS] Act5: Stalker Position On NavMesh - Sample distance: 0.13m
+[PASS] Act 2 Stalker for Hearing Tests - Stalker loaded
+[PASS] Sub-Threshold Noise Ignored - State: Idle
+[PASS] Agent off NavMesh rejects investigation - State: Idle
+[PASS] Hearing System Active - Hearing enabled
+[PASS] Drowned Seen When Facing Camera - Direct observation detected
+[PASS] Drowned Cannot Advance When Observed - Advance() returned False
+[PASS] Drowned Stays Frozen Under Direct Gaze - Position unchanged
+[PASS] Drowned Unseen When Looking Away - Visibility check cleared
+[PASS] Drowned Advances When Looking Away - Advance() returned true
+[PASS] Drowned Moves Along Path - New pos: (0.00, 100.00, 3.00)
+[PASS] Drowned Steps Back on Light Pulse - Stepped back to: (0.00, 100.00, 5.00)
+[PASS] Stalker Not in Retreat Initially - State: Idle
+[PASS] Stalker Retreats on Light Hit - State: Retreat
+[PASS] Fresh Stalker Retreats on Heavy Hit - State: Retreat
+[PASS] Heavy hit has a longer stagger deadline - Independent actors
+[PASS] Axe Combat Weapon Equipped - Axe is equipped and ready
+[PASS] Crane Finale Component in Act 5 - CraneFinale present in scene
+[PASS] Doorway Block Component in Act 5 - DoorwayBlock present in scene
+[PASS] Drowned Manager in Act 5 - DrownedManager present
+[PASS] Finale protection routes are authored - Door and lure route lists
+[PASS] Finale has 14 bound Drowned figures - Serialized manager array
+SUBJECTIVE PASS movement and AI 
+
+afterverify
+SUBJECTIVE PASS campaign 34 beats 6 transitions
+=== ALL MOVEMENT & ENEMY BEHAVIOUR TESTS PASSED ===
+[PASS] Ground Probe on Flat Surface - Hit collider: TestFloor
+[PASS] Ground Probe Detects Step Down Within Probe Distance - Drop: 0.15m
+[PASS] Walkable Slope Allowed by Ground Probe - Angle: 30.0°
+[PASS] Slope Limit Prevents Walking on Steep Incline - 60-degree surface rejected
+[PASS] Door Initially Unlocked - Door starts unlocked
+[PASS] Door SetLocked(true) - Door correctly reports locked
+[PASS] Door Remains Locked on Failed Interact - Door did not open while locked
+[PASS] Door Opens on Interact - Prompt: Close door
+[PASS] Door Closes on SlamForce - Prompt: Open door
+[PASS] Hidden Shelf Initial Prompt - Slide the false shelf
+[PASS] Hidden Shelf Revealed on Interact - Hidden room revealed
+[PASS] Hiding Spot Initially Empty - Occupied=false
+[PASS] Player Enters Hiding Spot - Occupied=true
+[PASS] Hiding Spot Peek Constraints - Yaw=18, Pitch=12
+[PASS] Player Exits Hiding Spot - Occupied=false
+[PASS] Act1: Stalker AI Present - Stalker component found
+[PASS] Act1: Stalker NavMeshAgent Present - Agent component exists
+[PASS] Act1: Stalker Position On NavMesh - Sample distance: 0.16m
+[PASS] Act2: Stalker AI Present - Stalker component found
+[PASS] Act2: Stalker NavMeshAgent Present - Agent component exists
+[PASS] Act2: Stalker Position On NavMesh - Sample distance: 0.15m
+[PASS] Act3: Stalker AI Present - Stalker component found
+[PASS] Act3: Stalker NavMeshAgent Present - Agent component exists
+[PASS] Act3: Stalker Position On NavMesh - Sample distance: 0.15m
+[PASS] Act4: Stalker AI Present - Stalker component found
+[PASS] Act4: Stalker NavMeshAgent Present - Agent component exists
+[PASS] Act4: Stalker Position On NavMesh - Sample distance: 0.13m
+[PASS] Act5: Stalker AI Present - Stalker component found
+[PASS] Act5: Stalker NavMeshAgent Present - Agent component exists
+[PASS] Act5: Stalker Position On NavMesh - Sample distance: 0.13m
+[PASS] Act 2 Stalker for Hearing Tests - Stalker loaded
+[PASS] Sub-Threshold Noise Ignored - State: Idle
+[PASS] Agent off NavMesh rejects investigation - State: Idle
+[PASS] Hearing System Active - Hearing enabled
+[PASS] Drowned Seen When Facing Camera - Direct observation detected
+[PASS] Drowned Cannot Advance When Observed - Advance() returned False
+[PASS] Drowned Stays Frozen Under Direct Gaze - Position unchanged
+[PASS] Drowned Unseen When Looking Away - Visibility check cleared
+[PASS] Drowned Advances When Looking Away - Advance() returned true
+[PASS] Drowned Moves Along Path - New pos: (0.00, 100.00, 3.00)
+[PASS] Drowned Steps Back on Light Pulse - Stepped back to: (0.00, 100.00, 5.00)
+[PASS] Stalker Not in Retreat Initially - State: Idle
+[PASS] Stalker Retreats on Light Hit - State: Retreat
+[PASS] Fresh Stalker Retreats on Heavy Hit - State: Retreat
+[PASS] Heavy hit has a longer stagger deadline - Independent actors
+[PASS] Axe Combat Weapon Equipped - Axe is equipped and ready
+[PASS] Crane Finale Component in Act 5 - CraneFinale present in scene
+[PASS] Doorway Block Component in Act 5 - DoorwayBlock present in scene
+[PASS] Drowned Manager in Act 5 - DrownedManager present
+[PASS] Finale protection routes are authored - Door and lure route lists
+[PASS] Finale has 14 bound Drowned figures - Serialized manager array
+SUBJECTIVE PASS movement and AI 
+
+afterfinalverify
+SUBJECTIVE PASS campaign 34 beats 6 transitions
+=== ALL MOVEMENT & ENEMY BEHAVIOUR TESTS PASSED ===
+[PASS] Ground Probe on Flat Surface - Hit collider: TestFloor
+[PASS] Ground Probe Detects Step Down Within Probe Distance - Drop: 0.15m
+[PASS] Walkable Slope Allowed by Ground Probe - Angle: 30.0°
+[PASS] Slope Limit Prevents Walking on Steep Incline - 60-degree surface rejected
+[PASS] Door Initially Unlocked - Door starts unlocked
+[PASS] Door SetLocked(true) - Door correctly reports locked
+[PASS] Door Remains Locked on Failed Interact - Door did not open while locked
+[PASS] Door Opens on Interact - Prompt: Close door
+[PASS] Door Closes on SlamForce - Prompt: Open door
+[PASS] Hidden Shelf Initial Prompt - Slide the false shelf
+[PASS] Hidden Shelf Revealed on Interact - Hidden room revealed
+[PASS] Hiding Spot Initially Empty - Occupied=false
+[PASS] Player Enters Hiding Spot - Occupied=true
+[PASS] Hiding Spot Peek Constraints - Yaw=18, Pitch=12
+[PASS] Player Exits Hiding Spot - Occupied=false
+[PASS] Act1: Stalker AI Present - Stalker component found
+[PASS] Act1: Stalker NavMeshAgent Present - Agent component exists
+[PASS] Act1: Stalker Position On NavMesh - Sample distance: 0.16m
+[PASS] Act2: Stalker AI Present - Stalker component found
+[PASS] Act2: Stalker NavMeshAgent Present - Agent component exists
+[PASS] Act2: Stalker Position On NavMesh - Sample distance: 0.15m
+[PASS] Act3: Stalker AI Present - Stalker component found
+[PASS] Act3: Stalker NavMeshAgent Present - Agent component exists
+[PASS] Act3: Stalker Position On NavMesh - Sample distance: 0.15m
+[PASS] Act4: Stalker AI Present - Stalker component found
+[PASS] Act4: Stalker NavMeshAgent Present - Agent component exists
+[PASS] Act4: Stalker Position On NavMesh - Sample distance: 0.13m
+[PASS] Act5: Stalker AI Present - Stalker component found
+[PASS] Act5: Stalker NavMeshAgent Present - Agent component exists
+[PASS] Act5: Stalker Position On NavMesh - Sample distance: 0.13m
+[PASS] Act 2 Stalker for Hearing Tests - Stalker loaded
+[PASS] Sub-Threshold Noise Ignored - State: Idle
+[PASS] Agent off NavMesh rejects investigation - State: Idle
+[PASS] Hearing System Active - Hearing enabled
+[PASS] Drowned Seen When Facing Camera - Direct observation detected
+[PASS] Drowned Cannot Advance When Observed - Advance() returned False
+[PASS] Drowned Stays Frozen Under Direct Gaze - Position unchanged
+[PASS] Drowned Unseen When Looking Away - Visibility check cleared
+[PASS] Drowned Advances When Looking Away - Advance() returned true
+[PASS] Drowned Moves Along Path - New pos: (0.00, 100.00, 3.00)
+[PASS] Drowned Steps Back on Light Pulse - Stepped back to: (0.00, 100.00, 5.00)
+[PASS] Stalker Not in Retreat Initially - State: Idle
+[PASS] Stalker Retreats on Light Hit - State: Retreat
+[PASS] Fresh Stalker Retreats on Heavy Hit - State: Retreat
+[PASS] Heavy hit has a longer stagger deadline - Independent actors
+[PASS] Axe Combat Weapon Equipped - Axe is equipped and ready
+[PASS] Crane Finale Component in Act 5 - CraneFinale present in scene
+[PASS] Doorway Block Component in Act 5 - DoorwayBlock present in scene
+[PASS] Drowned Manager in Act 5 - DrownedManager present
+[PASS] Finale protection routes are authored - Door and lure route lists
+[PASS] Finale has 14 bound Drowned figures - Serialized manager array
+SUBJECTIVE PASS movement and AI 
+<color=#44FF88>[Audio System Test Complete]</color> Success: True
+Voice database: True
+Drowned Lure: True
+Crane Drag Footsteps: True
+Daniel Crank Effort: True
+Lullaby & Farewell: True
+Resources Loading: True
+SUBJECTIVE PASS voice database, threat cues and farewell 
+
+afterskip
+SUBJECTIVE PASS New Game starts the ferry
+SUBJECTIVE PASS reduced motion passage
+SUBJECTIVE PASS reduced motion applied
+SUBJECTIVE PASS production character animator
+SUBJECTIVE PASS hold skips voyage
+SUBJECTIVE PASS dock checkpoint
+SUBJECTIVE PASS skip restores original spawn early
+SUBJECTIVE PASS customization and difficulty preserved
+SUBJECTIVE PASS unrecorded line queued
+SUBJECTIVE PASS missing voice completed
+SUBJECTIVE PASS Continue loads dock gameplay
+SUBJECTIVE PASS Continue bypasses voyage and lids
+
+afterpassage
+SUBJECTIVE PASS New Game starts the ferry
+SUBJECTIVE PASS lids part
+SUBJECTIVE PASS hands
+SUBJECTIVE PASS pause freezes the voyage
+SUBJECTIVE PASS first line
+SUBJECTIVE PASS warning
+SUBJECTIVE PASS island reveal
+SUBJECTIVE PASS Daniel answers
+SUBJECTIVE PASS dock approach
+SUBJECTIVE PASS dock transfer
+SUBJECTIVE PASS controls returned
+SUBJECTIVE PASS original spawn
+
+afterarcade
+MINIGAME LIVE PASS fuse and fuel
+MINIGAME LIVE PASS reserve lock
+MINIGAME LIVE PASS torch and axe grips
+MINIGAME LIVE PASS generator failure and restart
+MINIGAME LIVE PASS rhythm and accessible crank
+MINIGAME LIVE PASS finale dynamo
+MINIGAME LIVE PASS radio tuning
+MINIGAME LIVE PASS master audio routing
+MINIGAME THREAT PASS lower stair pursuit rises from 0.23 to 5.35 m without a catch. The separate lantern-deck contact catches at 0.79 m.
+MINIGAME LIVE PASS Crane pursuit, catch and Retry
+MINIGAME LIVE PASS Act 2 refuel under pursuit
+MINIGAME DROWNED PASS 14 live advances before or during beacon recovery
+MINIGAME LIVE PASS Drowned under weak beacon
+MINIGAME LIVE PASS photo framing
+MINIGAME EVIDENCE PASS Act 4 input chain and authored diary
+MINIGAME FINALE live Drowned advanced 12 times, peak pressure 1.00, peak at door 0
+MINIGAME LIVE PASS investigation through credits
+MINIGAME FIXTURE FINISHED 0 failure(s)
+
+aftercrane
+CRANE ENCOUNTER PASS Act 1 has no active Crane
+CRANE ENCOUNTER PASS Act 2 uses normal Crane
+CRANE ENCOUNTER PASS the carried axe starts holstered against normal Crane
+CRANE ENCOUNTER PASS player can act against normal Crane
+CRANE ENCOUNTER PASS 2 equips the carried axe against normal Crane
+CRANE ENCOUNTER PASS 2 holsters the carried axe against normal Crane
+CRANE ENCOUNTER PASS the failed generator commits the normal-form checkpoint
+CRANE ENCOUNTER PASS Main Menu Continue loads Act3
+CRANE ENCOUNTER PASS Act3 releases its finished Continue transition
+CRANE ENCOUNTER PASS Main Menu Continue into Act3 does not replay the reveal
+CRANE ENCOUNTER PASS Continue from the generator failure restores normal Crane
+CRANE ENCOUNTER PASS Act 3 generator fails through its own authority
+CRANE ENCOUNTER PASS one AI and one agent start in normal form
+CRANE ENCOUNTER PASS generator failure commits the pre-reveal checkpoint
+CRANE ENCOUNTER PASS the shared production asset enables A3-B04
+CRANE ENCOUNTER PASS disabled configuration suppresses the darkness cue
+CRANE ENCOUNTER PASS authorized darkness cues one positional hum before the swap
+CRANE ENCOUNTER PASS authorized darkness swaps the production visual
+CRANE ENCOUNTER PASS reduced flashing suppresses the eye flare
+CRANE ENCOUNTER PASS darkness commits the post-reveal checkpoint
+CRANE ENCOUNTER PASS darkness checkpoint restores silently
+CRANE ENCOUNTER PASS only one animator is active and the agent is retained
+CRANE ENCOUNTER PASS alternate form selects the routed supernatural breath
+CRANE ENCOUNTER PASS preview camera comparison uses the courtyard floor
+CRANE ENCOUNTER PASS the supernatural rig plays the accepted heavy stagger
+CRANE ENCOUNTER PASS a repeated hit and an appearance swap preserve the existing stagger deadline
+CRANE ENCOUNTER PASS restoration clears reveal FX without replaying sound
+CRANE ENCOUNTER PASS normal recovery timer owns stagger release
+CRANE ENCOUNTER PASS normal form restores the routed human breath
+CRANE ENCOUNTER PASS normal Crane accepts the existing light stagger
+CRANE ENCOUNTER PASS normal Crane returns to live behavior after the light stagger
+CRANE ENCOUNTER PASS both visual captures share the courtyard comparison floor
+CRANE ENCOUNTER PASS full presentation preview starts
+CRANE ENCOUNTER PASS preview shows supernatural form in gameplay
+CRANE ENCOUNTER PASS ordinary preview allows the brief eye flare
+CRANE ENCOUNTER PASS live door probe starts at the closed, unlocked balcony
+CRANE ENCOUNTER PASS supernatural Crane opens the balcony door and walks through
+CRANE ENCOUNTER PASS disabled profile restores normal even with a stored darkness beat
+CRANE ENCOUNTER PASS Main Menu Continue loads Act3
+CRANE ENCOUNTER PASS Act3 releases its finished Continue transition
+CRANE ENCOUNTER PASS Main Menu Continue into Act3 does not replay the reveal
+CRANE ENCOUNTER PASS Continue restores supernatural Crane and the failed generator without mist
+CRANE ENCOUNTER PASS the carried axe starts holstered against supernatural Crane
+CRANE ENCOUNTER PASS player can act against supernatural Crane
+CRANE ENCOUNTER PASS 2 equips the carried axe against supernatural Crane
+CRANE ENCOUNTER PASS 2 holsters the carried axe against supernatural Crane
+CRANE ENCOUNTER PASS Act 4 loads the committed supernatural visual on the same actor
+CRANE ENCOUNTER PASS the photograph ends an active hostile pursuit
+CRANE ENCOUNTER PASS photo protection prevents a hostile catch in supernatural form
+CRANE ENCOUNTER PASS the photograph commits its protective checkpoint
+CRANE ENCOUNTER PASS Main Menu Continue loads Act4
+CRANE ENCOUNTER PASS Act4 releases its finished Continue transition
+CRANE ENCOUNTER PASS Main Menu Continue into Act4 does not replay the reveal
+CRANE ENCOUNTER PASS Continue restores the photograph's protection and the supernatural form
+CRANE ENCOUNTER PASS the finale restores the supernatural protector with all fourteen Drowned
+CRANE ENCOUNTER PASS protective intervention moves the same agent and publishes a Drowned lure
+CRANE ENCOUNTER PASS dawn releases the finale agent to the ending
+CRANE ENCOUNTER PASS the shoreline trigger requests the authored kneel on the same actor
+CRANE ENCOUNTER PASS the supernatural rig plays the kneeling clip
+CRANE ENCOUNTER PASS Daniel's gameplay camera frames the shoreline kneel ((0.50, 0.49, 4.40))
+CRANE ENCOUNTER PASS doorway releases Crane before the shoreline owns the kneel
+CRANE ENCOUNTER PASS the farewell root rests on the actual dock deck
+CRANE ENCOUNTER PASS Daniel's camera stays above the sea at the farewell
+CRANE ENCOUNTER PASS the same supernatural actor reaches the authored sinking position
+CRANE ENCOUNTER PASS authored lullaby finishes and the actor is retired
+CRANE ENCOUNTER PASS the farewell clears the local sea mask
+CRANE ENCOUNTER PASS all fourteen Drowned retire at dawn
+CRANE ENCOUNTER PASS dawn commits the escape checkpoint
+CRANE ENCOUNTER PASS Main Menu Continue loads Act5
+CRANE ENCOUNTER PASS Act5 releases its finished Continue transition
+CRANE ENCOUNTER PASS Main Menu Continue into Act5 does not replay the reveal
+CRANE ENCOUNTER PASS Continue after dawn restores the supernatural farewell and completed Drowned retreat
+CRANE ENCOUNTER PASS the completed ending commits its final checkpoint
+CRANE ENCOUNTER PASS Main Menu Continue loads Act5
+CRANE ENCOUNTER PASS Act5 releases its finished Continue transition
+CRANE ENCOUNTER PASS Main Menu Continue into Act5 does not replay the reveal
+CRANE ENCOUNTER PASS Continue from the completed ending keeps Crane retired
+CRANE ENCOUNTER FIXTURE PASSED
+
+afteraudio
+AUDIO PASS test uses a separate product and save location
+Catalog: 257 slots. Imported clip objects: 7.34 MiB of an 8192 MiB target. 0 clips had no waveform data. Streaming buffers and live DSP require profiler measurement.
+Checked 55 contact pairs and recorded cue import settings.
+Audio validation: real-world playback, source counts and DSP require a Play Mode run.
+Audio validation completed with no issues in the checks run.
+AUDIO PASS all 65 voice assets have clips
+AUDIO PASS campaign snapshots import
+AUDIO PASS New Game enters the ferry scene
+AUDIO PASS the restored environment selects the morning mix
+AUDIO PASS one gameplay listener
+AUDIO CAPTURE 01-morning-ferry activeSources=5 outputPeak=0.0743 samples=532480 filePeak=0.0999 unityRealVoiceLimit=32
+AUDIO PASS 01-morning-ferry contains non-clipping listener output
+AUDIO PASS fuse cues follow actual panel state changes
+AUDIO PASS live generator reaches its existing failure condition
+AUDIO PASS electrical failure plays both staged cues
+AUDIO PASS restart attempt plays the starter
+AUDIO PASS the exact restart subtitle has an offline spoken take
+AUDIO CAPTURE 02-storm-and-generator activeSources=13 outputPeak=0.3558 samples=976896 filePeak=0.4049 unityRealVoiceLimit=32
+AUDIO PASS 02-storm-and-generator contains non-clipping listener output
+AUDIO PASS the restart guidance starts during the storm mix
+AUDIO PASS Act 4 selects the investigation mix after scene entry
+AUDIO PASS Act 4 loads the tape treatment of the canonical arrival line
+AUDIO PASS story pages and shelf unlock the STOP control
+AUDIO PASS STOP releases playback
+AUDIO PASS Daniel clears the foreground channel before tape replay
+AUDIO PASS PLAY and STOP each emit one transport click
+AUDIO CAPTURE 03-investigation-tape activeSources=14 outputPeak=0.1995 samples=892928 filePeak=0.2258 unityRealVoiceLimit=32
+AUDIO PASS 03-investigation-tape contains non-clipping listener output
+AUDIO PASS Marta's tape takes the foreground voice channel
+AUDIO PASS power off stops tape audio
+AUDIO PASS night mode and subtitles use existing saved settings
+AUDIO PASS pause takes priority in the audio mix
+AUDIO PASS resuming returns to the current weather mix
+AUDIO PRODUCTION FIXTURE PASSED
+
+afterprop
+GAMEPLAY PROP AXE PASS — pickup, equip, block, direct swing stamina and holster.
+GAMEPLAY PROP crank hold=1.200s excursion=58.4 angle=58.4 speed=0.42
+GAMEPLAY PROP CRANK PASS — live grip motion, gauge and beacon blackout.
+
+afterlist
+Exported 257 sound cues.
+
+beforetide720
+SUBJECTIVE PASS Act5 one listener and camera owner
+SUBJECTIVE PASS fourteen live figures
+TIDE frame=3576 end=58.34 renders=3576 gc=2 quality=Mac
+SUBJECTIVE PASS dawn checkpoint and retirement of all fourteen
+SUBJECTIVE PASS continuous camera renders
+TIDE timing 1280 advance n=2015 fps=60.01 median=16.69 p95=16.81 p99=17.02 low=52.65 max=23.41
+TIDE timing 1280 retreat n=1561 fps=59.99 median=16.68 p95=16.84 p99=16.92 low=56.97 max=22.80
+TIDE timing 1280 complete n=3576 fps=60.00 median=16.68 p95=16.83 p99=16.97 low=54.31 max=23.41
+
+beforetide1080
+SUBJECTIVE PASS Act5 one listener and camera owner
+SUBJECTIVE PASS fourteen live figures
+TIDE frame=3575 end=58.34 renders=3575 gc=2 quality=Mac
+SUBJECTIVE PASS dawn checkpoint and retirement of all fourteen
+SUBJECTIVE PASS continuous camera renders
+TIDE timing 1920 advance n=2014 fps=59.96 median=16.67 p95=16.78 p99=16.96 low=51.74 max=31.56
+TIDE timing 1920 retreat n=1561 fps=59.99 median=16.68 p95=16.82 p99=16.88 low=55.88 max=22.38
+TIDE timing 1920 complete n=3575 fps=59.97 median=16.68 p95=16.80 p99=16.89 low=53.30 max=31.56
+
+aftertide720
+SUBJECTIVE PASS Act5 one listener and camera owner
+SUBJECTIVE PASS fourteen live figures
+TIDE frame=3576 end=58.35 renders=3576 gc=2 quality=Mac
+SUBJECTIVE PASS dawn checkpoint and retirement of all fourteen
+SUBJECTIVE PASS continuous camera renders
+TIDE timing 1280 advance n=2015 fps=60.00 median=16.67 p95=16.87 p99=17.09 low=53.69 max=26.63
+TIDE timing 1280 retreat n=1561 fps=60.00 median=16.67 p95=16.86 p99=16.91 low=58.73 max=17.92
+TIDE timing 1280 complete n=3576 fps=60.00 median=16.67 p95=16.87 p99=16.95 low=55.62 max=26.63
+
+aftertide1080
+SUBJECTIVE PASS Act5 one listener and camera owner
+SUBJECTIVE PASS fourteen live figures
+TIDE frame=3574 end=58.37 renders=3574 gc=2 quality=Mac
+SUBJECTIVE PASS dawn checkpoint and retirement of all fourteen
+SUBJECTIVE PASS continuous camera renders
+TIDE timing 1920 advance n=2014 fps=59.93 median=16.66 p95=16.84 p99=17.49 low=46.06 max=44.26
+TIDE timing 1920 retreat n=1560 fps=59.98 median=16.66 p95=16.83 p99=16.93 low=55.51 max=27.94
+TIDE timing 1920 complete n=3574 fps=59.95 median=16.66 p95=16.84 p99=17.09 low=49.40 max=44.26
+
+finaltide720
+SUBJECTIVE PASS Act5 one listener and camera owner
+SUBJECTIVE PASS fourteen live figures
+TIDE frame=3575 end=58.34 renders=3575 gc=2 quality=Mac
+SUBJECTIVE PASS dawn checkpoint and retirement of all fourteen
+SUBJECTIVE PASS continuous camera renders
+TIDE timing 1280 advance n=2014 fps=60.00 median=16.68 p95=16.74 p99=16.96 low=53.53 max=26.14
+TIDE timing 1280 retreat n=1561 fps=60.00 median=16.65 p95=16.85 p99=16.92 low=58.20 max=18.59
+TIDE timing 1280 complete n=3575 fps=60.00 median=16.67 p95=16.82 p99=16.94 low=55.35 max=26.14
+
+finaltide1080
+SUBJECTIVE PASS Act5 one listener and camera owner
+SUBJECTIVE PASS fourteen live figures
+TIDE frame=3575 end=58.32 renders=3575 gc=2 quality=Mac
+SUBJECTIVE PASS dawn checkpoint and retirement of all fourteen
+SUBJECTIVE PASS continuous camera renders
+TIDE timing 1920 advance n=2013 fps=60.00 median=16.66 p95=16.80 p99=16.91 low=55.93 max=20.56
+TIDE timing 1920 retreat n=1562 fps=60.00 median=16.67 p95=16.76 p99=16.89 low=57.35 max=18.78
+TIDE timing 1920 complete n=3575 fps=60.00 median=16.67 p95=16.79 p99=16.91 low=56.47 max=20.56

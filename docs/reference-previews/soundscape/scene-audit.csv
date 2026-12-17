@@ -1,0 +1,71 @@
+Scene,Component,Object,Component enabled,Clip assigned,Mixer assigned in scene,Play on awake,Loop
+Act1,AudioListener,Player Camera,1
+Act1,AudioSource,Radio,1,0,0,0,0
+Act1,AudioSource,Cellar Hum,1,0,0,0,0
+Act1,AudioSource,Boatman,1,0,0,0,0
+Act1,AudioSource,Marta reel-to-reel recorder,1,0,0,0,0
+Act1,AudioSource,Subtitles,1,0,0,0,0
+Act1,AudioSource,Debug Canvas,1,0,0,0,0
+Act1,AudioSource,Player_Flashlight,1,0,0,0,1
+Act1,AudioSource,Stalker,1,0,0,0,0
+Act1,AudioSource,FPV_Flashlight_Hands,1,0,0,0,0
+Act2,AudioSource,Player_Flashlight,1,0,0,0,1
+Act2,AudioSource,FPV_Flashlight_Hands,1,0,0,0,0
+Act2,AudioListener,Player Camera,1
+Act2,AudioSource,Radio,1,0,0,0,0
+Act2,AudioSource,Debug Canvas,1,0,0,0,0
+Act2,AudioSource,Front Door Knocking,1,0,0,0,0
+Act2,AudioSource,Cellar Hum,1,0,0,0,0
+Act2,AudioSource,Subtitles,1,0,0,0,0
+Act2,AudioSource,Singing From Shore,1,0,0,0,0
+Act2,AudioSource,Marta reel-to-reel recorder,1,0,0,0,0
+Act2,AudioSource,Stalker,1,0,0,0,0
+Act3,AudioSource,FPV_Flashlight_Hands,1,0,0,0,0
+Act3,AudioSource,Singing From Shore,1,0,0,0,0
+Act3,AudioSource,Storm Controller,1,0,0,0,0
+Act3,AudioSource,Radio,1,0,0,0,0
+Act3,AudioSource,Player_Flashlight,1,0,0,0,1
+Act3,AudioListener,Player Camera,1
+Act3,AudioSource,Front Door Knocking,1,0,0,0,0
+Act3,AudioSource,Marta reel-to-reel recorder,1,0,0,0,0
+Act3,AudioSource,Subtitles,1,0,0,0,0
+Act3,AudioSource,Stalker,1,0,0,0,0
+Act3,AudioSource,Stalker,1,0,0,0,0
+Act3,AudioSource,Debug Canvas,1,0,0,0,0
+Act3,AudioSource,Flooded Generator,1,0,0,0,0
+Act3,AudioSource,Cellar Hum,1,0,0,0,0
+Act4,AudioSource,Front Door Knocking,1,0,0,0,0
+Act4,AudioSource,Storm Controller,1,0,0,0,0
+Act4,AudioSource,FPV_Flashlight_Hands,1,0,0,0,0
+Act4,AudioSource,Cellar Hum,1,0,0,0,0
+Act4,AudioSource,Player_Flashlight,1,0,0,0,1
+Act4,AudioSource,Radio,1,0,0,0,0
+Act4,AudioSource,Radio,1,0,0,0,0
+Act4,AudioSource,Subtitles,1,0,0,0,0
+Act4,AudioSource,Marta reel-to-reel recorder,1,0,0,0,0
+Act4,AudioSource,Debug Canvas,1,0,0,0,0
+Act4,AudioSource,Flashback Vignette,1,0,0,0,0
+Act4,AudioListener,Player Camera,1
+Act4,AudioSource,Stalker,1,0,0,0,0
+Act4,AudioSource,Stalker,1,0,0,0,0
+Act4,AudioSource,Singing From Shore,1,0,0,0,0
+Act4,AudioSource,Flooded Generator,1,0,0,0,0
+Act5,AudioSource,Front Door Knocking,1,0,0,0,0
+Act5,AudioSource,Radio,1,0,0,0,0
+Act5,AudioSource,Radio,1,0,0,0,0
+Act5,AudioListener,Player Camera,1
+Act5,AudioSource,Flooded Generator,1,0,0,0,0
+Act5,AudioSource,Morning Boatman,1,0,0,0,0
+Act5,AudioSource,FPV_Flashlight_Hands,1,0,0,0,0
+Act5,AudioSource,Marta reel-to-reel recorder,1,0,0,0,0
+Act5,AudioSource,Stalker,1,0,0,0,0
+Act5,AudioSource,Stalker,1,0,0,0,0
+Act5,AudioSource,Flashback Vignette,1,0,0,0,0
+Act5,AudioSource,Player_Flashlight,1,0,0,0,1
+Act5,AudioSource,Storm Controller,1,0,0,0,0
+Act5,AudioSource,Debug Canvas,1,0,0,0,0
+Act5,AudioSource,Cellar Hum,1,0,0,0,0
+Act5,AudioSource,Subtitles,1,0,0,0,0
+Act5,AudioSource,Singing From Shore,1,0,0,0,0
+MainMenu,AudioSource,Menu Camera,1,1,0,1,1
+MainMenu,AudioListener,Menu Camera,1
