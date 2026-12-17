@@ -447,6 +447,7 @@ namespace TheLightHouse
                 !agent.SetPath(investigationPath)) return;
 
             agent.isStopped = false;
+            GameEvents.RaiseNoiseRegistered(eventData);
             reportedMissingNavMesh = false;
             searchOrigin = target.position;
             nextHearingTime = Time.time + hearingCooldown;

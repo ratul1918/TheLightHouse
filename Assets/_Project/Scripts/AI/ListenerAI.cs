@@ -174,6 +174,8 @@ namespace TheLightHouse
                 agent.isStopped = false;
                 agent.SetDestination(targetSoundPosition);
             }
+            else return;
+            GameEvents.RaiseNoiseRegistered(e);
         }
 
         public void TakeHit(float damage, Vector3 hitPoint, Vector3 hitDirection, bool isHeavy)

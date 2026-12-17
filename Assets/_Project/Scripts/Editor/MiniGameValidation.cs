@@ -1179,7 +1179,7 @@ namespace TheLightHouse.Editor
             float startingDistance = Vector3.Distance(crane.transform.position, player.transform.position);
             float startHeight = crane.transform.position.y;
             float highestPoint = startHeight;
-            bool heardCrank = false;
+            bool routedCrank = false, heardCrank = false;
             bool followedPath = false;
             bool caughtByCrane = false;
             float catchSeparation = float.PositiveInfinity;
@@ -1187,14 +1187,16 @@ namespace TheLightHouse.Editor
             Check(startingDistance > contactDistance && startHeight < player.transform.position.y - contactDistance,
                 "Crane starts on a different elevation outside catch range");
             var crankSource = crank.gameObject;
-            void Heard(NoiseEmittedEvent noise) { if (noise.Source == crankSource) heardCrank = true; }
+            void Routed(NoiseEmittedEvent noise) { if (noise.Source == crankSource && noise.PlayerAction) routedCrank = true; }
+            void Heard(NoiseEmittedEvent noise) { if (noise.Source == crankSource && noise.PlayerAction) heardCrank = true; }
             void Spotted(PlayerSpottedEvent spotted)
             {
                 if (spotted.ObserverId != "crane-stalker") return;
                 caughtByCrane = true;
                 catchSeparation = Vector3.Distance(crane.transform.position, player.transform.position);
             }
-            GameEvents.NoiseHeard += Heard;
+            GameEvents.NoiseHeard += Routed;
+            GameEvents.NoiseRegistered += Heard;
             GameEvents.PlayerSpotted += Spotted;
             try
             {
@@ -1213,11 +1215,11 @@ namespace TheLightHouse.Editor
                 {
                     player.Stamina.Tick(false, Time.deltaTime);
                     highestPoint = Mathf.Max(highestPoint, crane.transform.position.y);
-                    followedPath |= heardCrank && agent.hasPath && agent.velocity.sqrMagnitude > .01f &&
+                    followedPath |= routedCrank && agent.hasPath && agent.velocity.sqrMagnitude > .01f &&
                         crane.CurrentState is StalkerAI.StalkerState.Climb or StalkerAI.StalkerState.Hunt or StalkerAI.StalkerState.Investigate;
                     await Awaitable.NextFrameAsync();
                 }
-                Check(heardCrank && followedPath, $"live crank noise reaches navigating Crane (state {crane.StateName}, initial separation {startingDistance:F1} m)");
+                Check(routedCrank && followedPath, $"live crank emits while Crane navigates (state {crane.StateName}, initial separation {startingDistance:F1} m)");
                 Check(player.Stamina.Current < stamina, "cranking under live threat spends actual stamina");
                 Check(!health.IsCaught && highestPoint > startHeight + 1f,
                     $"the lower stair approach stays out of contact while Crane climbs from {startHeight:F2} to {highestPoint:F2} m");
@@ -1229,6 +1231,15 @@ namespace TheLightHouse.Editor
                 }
                 else
                 {
+                    // The lower stairs can be outside the crank radius. Test actual hearing on the deck.
+                    Vector3 nearby = crank.transform.position + Vector3.left * 1.8f;
+                    Check(NavMesh.SamplePosition(nearby, out var deck, 3f, filter) &&
+                        agent.Warp(deck.position), "Crane is within hearing range on the lantern deck");
+                    heardCrank = false;
+                    until = Time.time + 4f;
+                    while (!heardCrank && !health.IsCaught && Time.time < until)
+                        await Awaitable.NextFrameAsync();
+                    Check(heardCrank, "Crane registers the nearby crank through the AI hearing path");
                     Vector3 besidePlayer = player.transform.position + Vector3.right * 1.05f;
                     Check(NavMesh.SamplePosition(besidePlayer, out var approach, .25f, filter) &&
                         agent.Warp(approach.position), "positive catch fixture stages Crane next to Daniel on the lantern deck");
@@ -1292,7 +1303,8 @@ namespace TheLightHouse.Editor
             finally
             {
                 Interactor.PhysicalValidationMode = true;
-                GameEvents.NoiseHeard -= Heard;
+                GameEvents.NoiseHeard -= Routed;
+                GameEvents.NoiseRegistered -= Heard;
                 GameEvents.PlayerSpotted -= Spotted;
             }
         }

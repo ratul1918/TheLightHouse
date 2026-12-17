@@ -37,7 +37,7 @@ namespace TheLightHouse
           GameEvents.RequestDialogue(new("Daniel", "The generator is struggling."));
           return;
       }
-      GetComponent<NoiseEmitter>().Emit(settings.restartNoise);
+      GetComponent<NoiseEmitter>().EmitAt(transform.position, settings.restartNoise, true);
       GameEvents.RaiseAudioCue(new("device.generator.restart", transform.position, .62f));
       if (failureReported) return;
       failureReported = true;

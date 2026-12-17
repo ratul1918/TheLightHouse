@@ -243,18 +243,27 @@ namespace TheLightHouse.EditorTests
                         typeof(StalkerAI).GetMethod("Awake", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(stalker, null);
                         typeof(StalkerAI).GetMethod("OnEnable", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(stalker, null);
 
-                        // Quiet noise far away should NOT trigger investigation
-                        GameEvents.RaiseNoiseHeard(new NoiseEmittedEvent(new Vector3(500f, 0f, 500f), 0.5f, null));
-                        Assert(stalker.CurrentState != StalkerAI.StalkerState.Investigate, "Sub-Threshold Noise Ignored", $"State: {stalker.CurrentState}");
-
-                        // Loud noise near stalker should trigger Investigate
-                        var agent = stalker.GetComponent<NavMeshAgent>();
-                        if (!agent.isOnNavMesh)
+                        bool registered = false;
+                        void Confirm(NoiseEmittedEvent sound) => registered = true;
+                        GameEvents.NoiseRegistered += Confirm;
+                        try
                         {
-                            GameEvents.RaiseNoiseHeard(new NoiseEmittedEvent(stalker.transform.position, 15f, null));
-                            Assert(stalker.CurrentState == StalkerAI.StalkerState.Idle,
-                                "Agent off NavMesh rejects investigation", $"State: {stalker.CurrentState}");
+                            // Quiet noise far away should NOT trigger investigation
+                            GameEvents.RaiseNoiseHeard(new NoiseEmittedEvent(new Vector3(500f, 0f, 500f), 0.5f, null));
+                            Assert(stalker.CurrentState != StalkerAI.StalkerState.Investigate, "Sub-Threshold Noise Ignored", $"State: {stalker.CurrentState}");
+
+                            // Loud noise near stalker should trigger Investigate
+                            var agent = stalker.GetComponent<NavMeshAgent>();
+                            if (!agent.isOnNavMesh)
+                            {
+                                GameEvents.RaiseNoiseHeard(new NoiseEmittedEvent(stalker.transform.position, 15f, null));
+                                Assert(stalker.CurrentState == StalkerAI.StalkerState.Idle,
+                                    "Agent off NavMesh rejects investigation", $"State: {stalker.CurrentState}");
+                            }
+
+                            Assert(!registered, "Rejected noises never confirm detection", $"Registered: {registered}");
                         }
+                        finally { GameEvents.NoiseRegistered -= Confirm; }
 
                         // Hearing remains enabled
                         Assert(stalker.HearingEnabled, "Hearing System Active", "Hearing enabled");

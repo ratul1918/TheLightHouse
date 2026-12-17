@@ -50,7 +50,8 @@ namespace TheLightHouse
                 (eventData.Source.GetComponentInParent<FirstPersonController>() ||
                  eventData.Source.GetComponent<CrankStation>());
             float gain = playerNoise && masking ? masking.Reduction : 1f;
-            GameEvents.RaiseNoiseHeard(new(eventData.Position,eventData.Loudness*gain,eventData.Source));
+            GameEvents.RaiseNoiseHeard(new(eventData.Position,eventData.Loudness*gain,eventData.Source,
+                playerNoise || eventData.PlayerAction));
         }
 
         private void OnDrawGizmos()

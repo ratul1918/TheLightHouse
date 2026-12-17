@@ -16,11 +16,11 @@ namespace TheLightHouse
             EmitAt(transform.position, loudness);
         }
 
-        public void EmitAt(Vector3 position, float loudness)
+        public void EmitAt(Vector3 position, float loudness, bool playerAction = false)
         {
             float clampedLoudness = Mathf.Max(0f, loudness);
             GameEvents.RaiseNoiseEmitted(
-                new NoiseEmittedEvent(position, clampedLoudness, gameObject));
+                new NoiseEmittedEvent(position, clampedLoudness, gameObject, playerAction));
         }
     }
 }

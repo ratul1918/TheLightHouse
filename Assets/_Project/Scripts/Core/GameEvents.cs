@@ -26,10 +26,13 @@ namespace TheLightHouse
         public readonly float Loudness;
         public readonly GameObject Source;
 
-        public NoiseEmittedEvent(Vector3 position, float loudness, GameObject source)
+        public readonly bool PlayerAction;
+
+        public NoiseEmittedEvent(Vector3 position, float loudness, GameObject source, bool playerAction = false)
         {
             Position = position;
             Loudness = loudness;
+            PlayerAction = playerAction;
             Source = source;
         }
     }
@@ -216,6 +219,7 @@ namespace TheLightHouse
             LightningAudioRequested = null;
             AudioSubmersionChanged = null;
             NoiseHeard = null;
+            NoiseRegistered = null;
             Thunder = null;
             LampChargeChanged = null;
             LampPulse = null;
@@ -278,6 +282,8 @@ namespace TheLightHouse
         public static void RaiseAudioCue(AudioCueEvent cue) => AudioCueRequested?.Invoke(cue);
         public static void RaiseAudioSubmersionChanged(bool submerged) => AudioSubmersionChanged?.Invoke(submerged);
         public static event Action<NoiseEmittedEvent> NoiseHeard;
+        public static event Action<NoiseEmittedEvent> NoiseRegistered;
+        public static void RaiseNoiseRegistered(NoiseEmittedEvent e) => NoiseRegistered?.Invoke(e);
         public static event Action Thunder;
         public static event Action<float> LampChargeChanged;
         public static event Action LampPulse;

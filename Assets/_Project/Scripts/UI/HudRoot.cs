@@ -31,12 +31,9 @@ namespace TheLightHouse
         [SerializeField] CanvasGroup staminaGroup;
         [SerializeField] CanvasGroup lampGroup;
         [SerializeField] CanvasGroup objectiveGroup;
-        [SerializeField,Min(.1f)] float noiseIdleSeconds=2f;
         [SerializeField,Min(.1f)] float gaugeIdleSeconds=2f;
         [SerializeField,Min(.1f)] float objectiveVisibleSeconds=4f;
         [SerializeField,Min(.05f)] float fadeSeconds=.35f;
-        [SerializeField] Color inactiveNoiseColor=new(.16f,.22f,.28f,1f);
-        [SerializeField] Color activeNoiseColor=new(.38f,.68f,.82f,1f);
         [SerializeField] Color staminaColor=new(.42f,.54f,.62f,1f);
         [SerializeField] Color lampColor=new(.88f,.58f,.22f,1f);
 
@@ -69,7 +66,7 @@ namespace TheLightHouse
         LampState? displayedLamp;
         float staminaFadeAt = float.NegativeInfinity;
         float lampFadeAt = float.NegativeInfinity;
-        Coroutine checkpointRoutine,pageRoutine,roomRoutine,noiseRoutine,inventoryRoutine;
+        Coroutine checkpointRoutine,pageRoutine,roomRoutine,inventoryRoutine;
 
         FirstPersonController controller;
         LogbookJournal logbook;
@@ -109,27 +106,23 @@ namespace TheLightHouse
             Notice(pageToast,pageText,"WATCH LOG",-320);
             if (inventoryRoot && inventoryText)
             {
-                Place(inventoryRoot,new(0,0),Vector2.zero,new(48,165),new(540,78));
+                Place(inventoryRoot,new(0,0),Vector2.zero,new(48,209),new(540,78));
                 KeeperBanner.Mount(inventoryRoot.transform,KeeperBanner.Style.Notice);
                 KeeperBanner.Caption(inventoryRoot.transform,inventoryText,"COLLECTED",new(.05f,.56f),new(.88f,.96f));
                 KeeperBanner.Fit(inventoryText,new(.05f,.07f),new(.85f,.58f),23);
             }
             if (noiseRoot)
             {
-                Place(noiseRoot,Vector2.zero,Vector2.zero,new(48,42),new(245,63));
+                Place(noiseRoot,Vector2.zero,Vector2.zero,new(48,42),new(420,86));
                 KeeperBanner.Mount(noiseRoot.transform,KeeperBanner.Style.Instrument);
-                KeeperBanner.Caption(noiseRoot.transform,objectiveText,"NOISE",new(.07f,.08f),new(.49f,.92f));
-                for(int i=0;i<noiseSegments.Length;i++)
-                {
-                    var r = noiseSegments[i].rectTransform;
-                    r.anchorMin = new(.48f+i*.095f,.28f);
-                    r.anchorMax = new(.55f+i*.095f,.48f+i*.13f);
-                    r.offsetMin = r.offsetMax = Vector2.zero;
-                }
+                foreach (var segment in noiseSegments)
+                    if (segment) segment.enabled = false;
+                var face = DeviceSkin.Rect(noiseRoot.transform,"Acoustic level",Vector2.zero,Vector2.one);
+                face.gameObject.AddComponent<StealthMeter>().Bind(objectiveText);
             }
             if(staminaRoot)
             {
-                Place(staminaRoot, Vector2.zero,Vector2.zero,new(48,111),new(245,40));
+                Place(staminaRoot, Vector2.zero,Vector2.zero,new(305,136),new(245,40));
                 KeeperBanner.Mount(staminaRoot.transform,KeeperBanner.Style.Instrument);
                 KeeperBanner.Caption(staminaRoot.transform,objectiveText,"STAMINA",new(.06f,0),new(.52f,1));
                 if(staminaFill)
@@ -161,12 +154,12 @@ namespace TheLightHouse
             if (player) gameObject.AddComponent<IslandChart>().Initialize(player.GetComponent<FirstPersonController>());
             ApplySettings();
             SetAlpha(checkpointToast,0);SetAlpha(pageToast,0);SetAlpha(roomToast,0);
-            SetAlpha(noiseGroup,0);SetAlpha(staminaGroup,0);SetAlpha(lampGroup,0);SetAlpha(objectiveGroup,0);SetAlpha(inventoryGroup,0);
+            SetAlpha(noiseGroup,1);SetAlpha(staminaGroup,0);SetAlpha(lampGroup,0);SetAlpha(objectiveGroup,0);SetAlpha(inventoryGroup,0);
             StyleHud();
             if (scalableRoot && controller && controller.TryGetComponent<PlayerHealthState>(out var health))
             {
                 var gauge = DeviceSkin.Rect(scalableRoot,"Health",Vector2.zero,Vector2.zero);
-                Place(gauge.gameObject,Vector2.zero,Vector2.zero,new(305,42),new(245,63));
+                Place(gauge.gameObject,Vector2.zero,Vector2.zero,new(48,136),new(245,63));
                 gauge.gameObject.AddComponent<SurvivalGauge>().Bind(health, objectiveText);
             }
         }
@@ -239,7 +232,6 @@ namespace TheLightHouse
 
         void OnEnable()
         {
-            GameEvents.NoiseEmitted+=Noise;
             GameEvents.StaminaChanged+=Stamina;
             GameEvents.FuelChanged+=Fuel;
             GameEvents.LampStateChanged+=Lamp;
@@ -254,7 +246,6 @@ namespace TheLightHouse
 
         void OnDisable()
         {
-            GameEvents.NoiseEmitted-=Noise;
             GameEvents.StaminaChanged-=Stamina;
             GameEvents.FuelChanged-=Fuel;
             GameEvents.LampStateChanged-=Lamp;
@@ -327,13 +318,6 @@ namespace TheLightHouse
             SetActive(noiseRoot,settings.ShowNoise);SetActive(staminaRoot,settings.ShowStamina);SetActive(lampRoot,settings.ShowLamp);SetActive(objectiveRoot,settings.ShowObjective);SetActive(inventoryRoot,settings.ShowInventory);SetActive(interactionRoot,settings.ShowInteraction);SetActive(composureRoot,settings.ShowComposure);
         }
 
-        void Noise(NoiseEmittedEvent value)
-        {
-            if(!player||!value.Source||value.Source.transform.root!=player.root)return;
-            int level=value.Loudness<5f?1:value.Loudness<12f?2:3;
-            for(int i=0;i<noiseSegments.Length;i++)if(noiseSegments[i])noiseSegments[i].color=i<level?activeNoiseColor:inactiveNoiseColor;
-            ShowGroup(noiseGroup);RestartFade(ref noiseRoutine,noiseGroup,noiseIdleSeconds);
-        }
         void Stamina(StaminaChangedEvent value)
         {
             if (staminaFill) staminaFill.fillAmount = value.Capacity > 0f ? value.Current / value.Capacity : 0f;

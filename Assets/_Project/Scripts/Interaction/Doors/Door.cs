@@ -181,14 +181,16 @@ namespace TheLightHouse
                     return;
                 }
                 SetLocked(false);
-                Emit(unlockNoise);
+                Emit(unlockNoise, true);
                 if (!string.IsNullOrEmpty(UnlockSignal)) GameEvents.RaiseStorySignal(UnlockSignal);
             }
-            if (open) TryClose(false);
-            else TryOpen(opener);
+            if (open) TryClose(false, true);
+            else TryOpen(opener, true);
         }
 
-        public bool TryOpen(Vector3 opener)
+        public bool TryOpen(Vector3 opener) => TryOpen(opener, false);
+
+        private bool TryOpen(Vector3 opener, bool playerAction)
         {
             Initialize();
             if (IsLocked) return false;
@@ -196,8 +198,8 @@ namespace TheLightHouse
             if (!PlanOpen(opener, out float target)) return false;
             float pairedTarget = 0f;
             if (pairedDoor && !pairedDoor.PlanOpen(opener, out pairedTarget)) return false;
-            if (!open) BeginOpen(target);
-            if (pairedDoor && !pairedDoor.open) pairedDoor.BeginOpen(pairedTarget);
+            if (!open) BeginOpen(target, playerAction);
+            if (pairedDoor && !pairedDoor.open) pairedDoor.BeginOpen(pairedTarget, playerAction);
             return true;
         }
 
@@ -220,37 +222,40 @@ namespace TheLightHouse
             return true;
         }
 
-        private void BeginOpen(float target)
+        private void BeginOpen(float target, bool playerAction)
         {
             openTarget = target;
             open = true;
             autoCloseAt = Time.time + (config ? config.openTime + config.autoCloseDelay : 0f);
-            Emit(config ? config.openLoudness : loudness);
+            Emit(config ? config.openLoudness : loudness, playerAction);
             Play(doorId == "cellar-door" ? "door.cellar" : "door.open", config ? config.openClip : null);
             GameEvents.RaiseDoorStateChanged(new(doorId, DoorState.Closed, DoorState.Open));
         }
 
-        private bool TryClose(bool slam)
+        private bool TryClose(bool slam, bool playerAction = false)
         {
             Physics.SyncTransforms();
             if (swing != null && !swing.IsClear(angle, 0f)) return false;
             if (pairedDoor && pairedDoor.swing != null && !pairedDoor.swing.IsClear(pairedDoor.angle, 0f)) return false;
-            BeginClose(slam);
-            if (pairedDoor && pairedDoor.open) pairedDoor.BeginClose(slam);
+            BeginClose(slam, playerAction);
+            if (pairedDoor && pairedDoor.open) pairedDoor.BeginClose(slam, playerAction);
             return true;
         }
 
-        private void BeginClose(bool slam)
+        private void BeginClose(bool slam, bool playerAction)
         {
             var previous = State();
             open = false;
-            Emit(slam ? config ? config.slamLoudness : slamLoudness : config ? config.closeLoudness : loudness);
+            Emit(slam ? config ? config.slamLoudness : slamLoudness : config ? config.closeLoudness : loudness, playerAction);
             Play(slam ? "door.slam" : "door.close", config ? slam ? config.slamClip : config.closeClip : null);
             var current = State();
             if (previous != current || slam) GameEvents.RaiseDoorStateChanged(new(doorId, previous, current));
         }
 
-        private void Emit(float value) { if (noise) noise.Emit(value); }
+        private void Emit(float value, bool playerAction)
+        {
+            if (noise) noise.EmitAt(noise.transform.position, value, playerAction);
+        }
 
         private void Play(string cue, AudioClip clip)
         {

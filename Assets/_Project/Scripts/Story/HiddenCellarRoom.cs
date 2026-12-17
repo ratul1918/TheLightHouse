@@ -50,7 +50,7 @@ namespace TheLightHouse
                 (settings ? settings.shelfSpeed : 1.2f) * Time.deltaTime);
             if (obstacle && shelf.localPosition == open) obstacle.enabled = false;
         }
-        public void Interact(){if(held||revealed)return;held=true;revealed=true;GameEvents.RaiseAudioCue(new("door.shelf",transform.position,.75f));GetComponent<NoiseEmitter>().Emit(settings?settings.shelfNoise:10f);GameEvents.RaiseStorySignal("hidden-room-found");if(gameObject.scene.name=="Act4")ActFourGate.Guide("Find the source of Marta's voice");}
+        public void Interact(){if(held||revealed)return;held=true;revealed=true;GameEvents.RaiseAudioCue(new("door.shelf",transform.position,.75f));GetComponent<NoiseEmitter>().EmitAt(transform.position, settings?settings.shelfNoise:10f, true);GameEvents.RaiseStorySignal("hidden-room-found");if(gameObject.scene.name=="Act4")ActFourGate.Guide("Find the source of Marta's voice");}
         public void StopInteract()=>held=false;
     }
 }
