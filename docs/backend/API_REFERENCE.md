@@ -2,7 +2,7 @@
 
 Authenticate with a Bearer token. Save requests are scoped to the authenticated account and the selected slot, where omitted slot means slot 1 for existing callers. Revisions are assigned by the server. A stale revision returns 409 with the current copy. Unity keeps local and server revision counters separate. Cloud and local branches that differ require an explicit choice.
 
-WebSocket uses the existing JSON envelope over TCP. New clients send credentials in the Authorization header. The query argument remains for the existing bot and protocol tests. Deployment access logs must redact query strings and credentials.
+WebSocket uses the existing JSON envelope over TCP. Unity, bot clients and protocol tests send credentials in the Authorization header. Deployment access logs must redact query strings and credentials.
 
 | Method and path | Authorization | Behavior |
 | --- | --- | --- |
@@ -36,3 +36,7 @@ Authenticated `GET /profile` returns the current principal's preferences. The de
 ```
 
 Palette order is Original, Atlantic, Pine, Oxblood, Ochre, Slate. Difficulty order is Story, Survival, Nightmare. The WebSocket sends `PROFILE_SAVED` with payload `{"status":"saved"}` after commit. The ferry can depart upon a successful REST response even when the socket is disconnected.
+
+Concurrent POST /runs/{id}/end requests serialize on the owned run. One succeeds and all later attempts return 409. A run outside the signed-in account returns 404. DATABASE_PASSWORD must be supplied by the operator.
+
+The /ws upgrade uses the Authorization Bearer header exclusively. Query string credentials are no longer supported. Credentials must not appear in request URLs or evidence files.

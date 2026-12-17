@@ -26,6 +26,26 @@ class BackendFinalizationIntegrationTest {
     @Autowired ObjectMapper json;
     @LocalServerPort int port;
 
+    @Test void concurrentRunCompletionHasOneOwnerAndOneOutcome() throws Exception {
+        String owner = account(), other = account();
+        String id = call("/runs/start", HttpMethod.POST, owner, null).getBody().path("id").asText();
+        String path = "/runs/" + id + "/end";
+        var result = Map.of("outcome", "completed", "deaths", 1, "durationSeconds", 120);
+        assertThat(call(path, HttpMethod.POST, other, result).getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
+        var start = new CyclicBarrier(2);
+        try (var pool = Executors.newFixedThreadPool(2)) {
+            Callable<HttpStatusCode> finish = () -> {
+                start.await(5, TimeUnit.SECONDS);
+                return call(path, HttpMethod.POST, owner, result).getStatusCode();
+            };
+            var a = pool.submit(finish);
+            var b = pool.submit(finish);
+            assertThat(java.util.List.of(a.get(15, TimeUnit.SECONDS), b.get(15, TimeUnit.SECONDS)))
+                .containsExactlyInAnyOrder(HttpStatus.OK, HttpStatus.CONFLICT);
+        }
+        assertThat(call("/runs", HttpMethod.GET, owner, null).getBody().get(0).path("deaths").asInt()).isOne();
+    }
+
     @Test void simultaneousSavesSerializeByRevisionAndRemainPrivate() throws Exception {
         String account = account(), other = account();
         assertThat(call("/save?slot=2", HttpMethod.PUT, account, save("start", 0)).getStatusCode()).isEqualTo(HttpStatus.OK);

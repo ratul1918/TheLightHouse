@@ -91,8 +91,10 @@ public class TelemetryService {
                 queue.drainTo(batch, batchSize - 1);
                 active.incrementAndGet();
                 try {
+                    log.debug("Telemetry write started rows={} active={}", batch.size(), active.get());
                     int count = writeTimer.record(() -> writer.persist(batch));
                     persisted.increment(count);
+                    log.debug("Telemetry write committed stored={} active={}", count, active.get());
                     if (batch.stream().anyMatch(event -> MiniGamePayload.TYPE.equals(event.type())))
                         log.debug("Mini-game telemetry batch committed on {}, stored rows={}", Thread.currentThread().getName(), count);
                 }

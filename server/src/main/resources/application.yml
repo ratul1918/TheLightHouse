@@ -2,7 +2,7 @@ spring:
   datasource:
     url: ${DATABASE_URL:jdbc:postgresql://localhost:5433/lighthouse}
     username: ${DATABASE_USER:lighthouse}
-    password: ${DATABASE_PASSWORD:lighthouse}
+    password: ${DATABASE_PASSWORD}
   jpa:
     hibernate:
       ddl-auto: validate

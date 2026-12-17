@@ -53,7 +53,7 @@ namespace TheLightHouse.Editor
                 UnityEngine.Object.DestroyImmediate(go);
             }
 
-            report.AllPassed = report.Slot1Passed &&
+            report.AllPassed = report.Errors.Count == 0 && report.Slot1Passed &&
                                report.Slot2Passed &&
                                report.Slot3Passed &&
                                report.CorruptedSaveRecoveryPassed &&
@@ -246,6 +246,21 @@ namespace TheLightHouse.Editor
 
             // Call MergeCloud
             var mergeMethod = typeof(SaveSystem).GetMethod("MergeCloud", BindingFlags.NonPublic | BindingFlags.Instance);
+            string original = JsonUtility.ToJson(save.Data);
+            foreach (var invalid in new[] { "blank checkpoint", "wrong slot", "missing inventory", "invalid revision" })
+            {
+                var copy = JsonUtility.FromJson<CloudSavePayload>(JsonUtility.ToJson(remoteCloudPayload));
+                switch (invalid)
+                {
+                    case "blank checkpoint": copy.checkpoint = " "; break;
+                    case "wrong slot": copy.slotIndex = 2; break;
+                    case "missing inventory": copy.itemsJson = "{}"; break;
+                    case "invalid revision": copy.version = 0; break;
+                }
+                if (mergeMethod?.Invoke(save, new object[] { copy }) is not false || original != JsonUtility.ToJson(save.Data))
+                    report.Errors.Add($"Invalid cloud save changed local progress: {invalid}");
+                else Debug.Log("SAVE REJECTION PASS " + invalid);
+            }
             mergeMethod?.Invoke(save, new object[] { remoteCloudPayload });
 
             if (save.Data.act == "Act4" && save.Data.checkpointId == "cloud-cellar-reveal" && save.Data.items.Contains("CraneRoomKey"))

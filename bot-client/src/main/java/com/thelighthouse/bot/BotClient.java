@@ -41,14 +41,16 @@ public final class BotClient {
         private final List<Long> latencies = new CopyOnWriteArrayList<>(); private final AtomicInteger gaps = new AtomicInteger(); private final AtomicInteger outOfOrder = new AtomicInteger();
         Bot(String baseUrl, int id) { this.baseUrl = baseUrl.replaceAll("/$", ""); this.id = id; }
         BotResult run(int seconds) throws Exception {
-            String username = "bot-" + id + "-" + System.nanoTime(), password = "bot-password-123";
-            HttpClient http = HttpClient.newHttpClient();
+            String username = "bot-" + id + "-" + System.nanoTime(), password = java.util.UUID.randomUUID().toString();
+            HttpClient http = HttpClient.newBuilder().connectTimeout(java.time.Duration.ofSeconds(8)).build();
             String body = "{\"username\":\"" + username + "\",\"password\":\"" + password + "\"}";
-            http.send(HttpRequest.newBuilder(URI.create(baseUrl + "/auth/register")).header("Content-Type","application/json").POST(HttpRequest.BodyPublishers.ofString(body)).build(), HttpResponse.BodyHandlers.ofString());
-            String response = http.send(HttpRequest.newBuilder(URI.create(baseUrl + "/auth/login")).header("Content-Type","application/json").POST(HttpRequest.BodyPublishers.ofString(body)).build(), HttpResponse.BodyHandlers.ofString()).body();
+            http.send(HttpRequest.newBuilder(URI.create(baseUrl + "/auth/register")).timeout(java.time.Duration.ofSeconds(10)).header("Content-Type","application/json").POST(HttpRequest.BodyPublishers.ofString(body)).build(), HttpResponse.BodyHandlers.ofString());
+            String response = http.send(HttpRequest.newBuilder(URI.create(baseUrl + "/auth/login")).timeout(java.time.Duration.ofSeconds(10)).header("Content-Type","application/json").POST(HttpRequest.BodyPublishers.ofString(body)).build(), HttpResponse.BodyHandlers.ofString()).body();
             String token = response.replaceAll(".*\"token\":\"([^\"]+)\".*", "$1");
+            if (token.equals(response)) throw new IllegalStateException("Login returned no token");
             CountDownLatch closed = new CountDownLatch(1);
-            WebSocket socket = http.newWebSocketBuilder().buildAsync(URI.create(baseUrl.replace("http","ws") + "/ws?token=" + token),
+            WebSocket socket = http.newWebSocketBuilder().header("Authorization", "Bearer " + token)
+                    .buildAsync(URI.create(baseUrl.replaceFirst("^http","ws") + "/ws"),
                     new Listener() {
                         public void onOpen(WebSocket ws) { ws.request(1); }
                         public CompletionStage<?> onText(WebSocket ws, CharSequence data, boolean last) {

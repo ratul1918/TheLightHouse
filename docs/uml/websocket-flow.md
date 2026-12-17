@@ -14,7 +14,7 @@ sequenceDiagram
 
     U->>A: POST /auth/login
     A-->>U: JWT
-    U->>H: CONNECT /ws?token=JWT
+    U->>H: CONNECT /ws with Bearer header
     H->>R: register(socket, username)
     R-->>H: GameSession
     C->>R: tickAll()

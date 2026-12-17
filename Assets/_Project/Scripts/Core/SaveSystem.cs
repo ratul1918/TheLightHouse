@@ -44,6 +44,7 @@ namespace TheLightHouse
         public float headBobIntensity = 1f;
         public bool cameraBob = true;
         public bool motionSicknessReduction;
+        public int guidanceLevel; // Standard, Guided, Immersive
         public bool chartEnabled = true;
         public int chartSize = 1;
         public float chartOpacity = .94f;
@@ -154,14 +155,65 @@ namespace TheLightHouse
         public int CurrentSlot => currentSlot;
         public int HighestUnlockedAct => Mathf.Max(1, data.highestUnlockedAct);
 
-        string GetSlotFileName(int slot) => slot == 1 ? fileName : $"thelighthouse-save-slot{slot}.json";
-        public bool HasSave => HasSlotSave(currentSlot) || HasSlotSave(1) || File.Exists(Path.Combine(Application.persistentDataPath, fileName));
+        string prefix = "";
+        string SlotName(int slot) => slot == 1 ? fileName : $"thelighthouse-save-slot{slot}.json";
+        string GetSlotFileName(int slot) => prefix + SlotName(slot);
+        string Fallback(int slot) => prefix + $"fallback-save-slot{slot}.json";
+        public bool HasSave => HasSlotSave(currentSlot) || HasSlotSave(1);
+
+        void SelectProfile()
+        {
+            string name = KeeperProfile.Account;
+            string next = "guest-";
+            if (!string.IsNullOrEmpty(name))
+            {
+                using var hash = System.Security.Cryptography.SHA256.Create();
+                next = "user-" + BitConverter.ToString(hash.ComputeHash(System.Text.Encoding.UTF8.GetBytes(name))).Replace("-", "") + "-";
+            }
+            if (next == prefix) return;
+            prefix = next;
+            pendingCloud = null;
+            pendingAccount = objective = null;
+            ApplyParsedSave(new GameSaveData());
+            ImportLegacySlots(name);
+            if (HasSlotSave(currentSlot)) Load();
+        }
+
+        void ImportLegacySlots(string name)
+        {
+            string root = Application.persistentDataPath;
+            string marker = Path.Combine(root, prefix + "slots-v1");
+            if (File.Exists(marker)) return;
+            try
+            {
+                for (int slot = 1; slot <= 3; slot++)
+                {
+                    if (HasSlotSave(slot)) continue;
+                    string file = SlotName(slot);
+                    foreach (string source in new[] {file, file + ".bak", $"fallback-save-slot{slot}.json"})
+                    {
+                        var path = Path.Combine(root, source);
+                        if (!TryLoadFile(path, out var old)) continue;
+                        // The first valid save identifies the owner. Never expose another user's backup.
+                        if ((old.cloudAccount ?? "") == (name ?? ""))
+                            File.Copy(path, Path.Combine(root, GetSlotFileName(slot)), false);
+                        break;
+                    }
+                }
+                File.WriteAllText(marker, "1");
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                Debug.LogWarning("Legacy checkpoint import deferred. Original files retained.");
+            }
+        }
+
         public bool HasSlotSave(int slot)
         {
             string baseFile = GetSlotFileName(slot);
             string primary = Path.Combine(Application.persistentDataPath, baseFile);
             string backup = primary + ".bak";
-            string fallback = Path.Combine(Application.persistentDataPath, $"fallback-save-slot{slot}.json");
+            string fallback = Path.Combine(Application.persistentDataPath, Fallback(slot));
             return File.Exists(primary) || File.Exists(backup) || File.Exists(fallback);
         }
 
@@ -169,7 +221,7 @@ namespace TheLightHouse
         {
             string primary = Path.Combine(Application.persistentDataPath, GetSlotFileName(slot));
             return TryLoadFile(primary, out preview) || TryLoadFile(primary + ".bak", out preview) ||
-                TryLoadFile(Path.Combine(Application.persistentDataPath, $"fallback-save-slot{slot}.json"), out preview);
+                TryLoadFile(Path.Combine(Application.persistentDataPath, Fallback(slot)), out preview);
         }
 
         void Awake()
@@ -182,6 +234,8 @@ namespace TheLightHouse
 
         void OnEnable()
         {
+            GameEvents.KeeperProfileSelected += SelectProfile;
+            if (KeeperProfile.Ready) SelectProfile();
             GameEvents.ServerConnectionChanged += CloudConnection;
             GameEvents.ItemCollected += Item;
             GameEvents.ItemConsumed += ConsumeItem;
@@ -194,6 +248,7 @@ namespace TheLightHouse
 
         void OnDisable()
         {
+            GameEvents.KeeperProfileSelected -= SelectProfile;
             GameEvents.ServerConnectionChanged -= CloudConnection;
             GameEvents.ItemCollected -= Item;
             GameEvents.ItemConsumed -= ConsumeItem;
@@ -499,7 +554,7 @@ namespace TheLightHouse
             string primaryPath = Path.Combine(Application.persistentDataPath, GetSlotFileName(currentSlot));
             string tmpPath = primaryPath + ".tmp";
             string bakPath = primaryPath + ".bak";
-            string fallbackPath = Path.Combine(Application.persistentDataPath, $"fallback-save-slot{currentSlot}.json");
+            string fallbackPath = Path.Combine(Application.persistentDataPath, Fallback(currentSlot));
 
             bool writeSuccess = false;
             try
@@ -562,7 +617,7 @@ namespace TheLightHouse
         void PushCloud()
         {
             if (!cloud) cloud = FindAnyObjectByType<CloudSaveClient>();
-            if (!cloud || string.IsNullOrEmpty(cloud.SessionToken)) return;
+            if (!cloud || string.IsNullOrEmpty(cloud.SessionToken) || cloud.Username != KeeperProfile.Account) return;
             pendingCloud = SnapshotForCloud();
             pendingAccount = cloud.Username;
             cloudUploadAttempts = 0;
@@ -582,7 +637,9 @@ namespace TheLightHouse
                 cloudUploadActive = false;
                 if (!cloud || cloud.SessionToken != token) { SendCloudSave(); return; }
 
-                bool accepted = remote != null && (error == null || error == "conflict" && SameCheckpoint(payload, remote));
+                bool accepted = remote != null && remote.slotIndex == payload.slotIndex &&
+                    remote.version > payload.version && SameCheckpoint(payload, remote) &&
+                    (error == null || error == "conflict");
                 if (accepted)
                 {
                     if (currentSlot == payload.slotIndex && data.slotIndex == payload.slotIndex && ReferenceEquals(data, payload.localData))
@@ -600,6 +657,10 @@ namespace TheLightHouse
                 {
                     pendingCloud = null;
                     NetworkRuntimeState.SetCloudStatus("Conflict · choose from Continue", remote?.version ?? 0);
+                }
+                else if (error == "invalid" || error == null)
+                {
+                    NetworkRuntimeState.SetCloudStatus("Invalid reply · local checkpoint retained", payload.version);
                 }
                 else if (error == "unavailable" && ++cloudUploadAttempts <= 3)
                 {
@@ -630,8 +691,8 @@ namespace TheLightHouse
         {
             string primaryPath = Path.Combine(Application.persistentDataPath, GetSlotFileName(currentSlot));
             string bakPath = primaryPath + ".bak";
-            string fallbackPath = Path.Combine(Application.persistentDataPath, $"fallback-save-slot{currentSlot}.json");
-            string legacyPath = currentSlot == 1 ? Path.Combine(Application.persistentDataPath, fileName) : null;
+            string fallbackPath = Path.Combine(Application.persistentDataPath, Fallback(currentSlot));
+
 
             bool loaded = TryLoadFile(primaryPath, out var parsed);
 
@@ -655,12 +716,6 @@ namespace TheLightHouse
                 {
                     Debug.LogWarning($"[SaveSystem] Successfully recovered save from emergency fallback: {fallbackPath}");
                 }
-            }
-
-            // Legacy save recovery (Slot 1 only)
-            if (!loaded && !string.IsNullOrEmpty(legacyPath) && legacyPath != primaryPath)
-            {
-                loaded = TryLoadFile(legacyPath, out parsed);
             }
 
             if (!loaded || parsed == null)
@@ -734,6 +789,13 @@ namespace TheLightHouse
                 }
 
                 bool tracked = data.cloudAccount == cloud.Username && data.cloudRevision > 0;
+                if ((remote.slotIndex != slot && !(slot == 1 && remote.slotIndex == 0)) ||
+                    (tracked && remote.version < data.cloudRevision))
+                {
+                    NetworkRuntimeState.SetCloudStatus("Stale reply · local checkpoint retained", data.cloudRevision);
+                    onComplete?.Invoke(localOk);
+                    return;
+                }
                 bool same = localOk && SameCheckpoint(SnapshotForCloud(), remote);
                 if (same)
                 {
@@ -779,14 +841,20 @@ namespace TheLightHouse
             return true;
         }
 
+        static bool HasValues(string json) => !string.IsNullOrWhiteSpace(json) &&
+            System.Text.RegularExpressions.Regex.IsMatch(json, @"""values""\s*:\s*\[");
+
         bool MergeCloud(CloudSavePayload remote)
         {
-            if (!IsAct(remote.act) || remote.slotIndex != 0 && remote.slotIndex != currentSlot) return false;
+            if (remote == null || remote.version < 1 || string.IsNullOrWhiteSpace(remote.checkpoint) ||
+                string.IsNullOrWhiteSpace(remote.optionsJson) || !IsAct(remote.act) ||
+                (remote.slotIndex != 0 && remote.slotIndex != currentSlot)) return false;
             StringList remoteFlags;
             List<string> remoteItems, remotePages;
             GameOptionsData remoteOptions;
             try
             {
+                if (!HasValues(remote.flagsJson) || !HasValues(remote.itemsJson) || !HasValues(remote.pagesJson)) return false;
                 remoteFlags = JsonUtility.FromJson<StringList>(remote.flagsJson);
                 remoteItems = JsonUtility.FromJson<StringList>(remote.itemsJson)?.values;
                 remotePages = JsonUtility.FromJson<StringList>(remote.pagesJson)?.values;
@@ -824,7 +892,7 @@ namespace TheLightHouse
             string primaryPath = Path.Combine(Application.persistentDataPath, GetSlotFileName(slot));
             string tmpPath = primaryPath + ".tmp";
             string bakPath = primaryPath + ".bak";
-            string fallbackPath = Path.Combine(Application.persistentDataPath, $"fallback-save-slot{slot}.json");
+            string fallbackPath = Path.Combine(Application.persistentDataPath, Fallback(slot));
 
             try { if (File.Exists(primaryPath)) File.Delete(primaryPath); } catch {}
             try { if (File.Exists(tmpPath)) File.Delete(tmpPath); } catch {}

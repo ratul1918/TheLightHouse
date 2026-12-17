@@ -44,27 +44,53 @@ namespace TheLightHouse.Editor
             try
             {
                 await Until(() => Find<MainMenu>() && !Find<StudioIntroduction>(), "main menu ready");
+                InputSystem.settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
+                InputSystem.settings.editorInputBehaviorInPlayMode = InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
                 var auth = Find<AuthClient>();
                 var save = Find<SaveSystem>();
                 string username = "keeper-qa-" + Guid.NewGuid().ToString("N")[..12];
                 string password = Guid.NewGuid().ToString("N");
                 if (!GameObject.Find("Account Panel")) Click("ACCOUNT");
+                string endpoint = Environment.GetEnvironmentVariable("LIGHTHOUSE_API_URL");
+                try
+                {
+                    Environment.SetEnvironmentVariable("LIGHTHOUSE_API_URL", "http://127.0.0.1:1");
+                    SetAccountFields(username, password);
+                    Click("SIGN IN");
+                    await Until(() => Notice("Could not reach") && auth.Token == null, "unavailable account server offers local play");
+                }
+                finally { Environment.SetEnvironmentVariable("LIGHTHOUSE_API_URL", endpoint); }
+                Click("PLAY OFFLINE");
+                await Until(() => Button("NEW GAME") && !Find<NetworkClient>().IsConnected, "offline guest menu");
+                Click("ACCOUNT");
                 Click("Switch account mode");
+                SetAccountFields(username, password[..5]);
+                Click("REGISTER");
+                Check(Notice("at least 8") && auth.Token == null, "short password blocked in Unity");
                 SetAccountFields(username, password);
                 GameObject.Find("Confirm password field").GetComponent<InputField>().text=password;
                 Click("REGISTER");
-                await Until(() => auth.Username == username && auth.Token != null, "account registration through visible UI");
+                await Until(() => auth.Username == username && auth.Token != null && Button("NEW GAME"), "account registration through visible UI");
                 Click("ACCOUNT");
                 Capture("account-registered");
                 Click("SIGN OUT");
                 await Until(() => auth.Token == null, "local sign-out clears credentials");
+                Click("Switch account mode");
+                SetAccountFields(username, password);
+                GameObject.Find("Confirm password field").GetComponent<InputField>().text = password;
+                Click("REGISTER");
+                await Until(() => Notice("already registered") && auth.Token == null, "duplicate registration rejected");
+                Click("Switch account mode");
+                SetAccountFields(username, Guid.NewGuid().ToString("N"));
+                Click("SIGN IN");
+                await Until(() => Notice("rejected") && auth.Token == null, "incorrect password rejected");
                 SetAccountFields(username, password);
                 Click("SIGN IN");
                 await Until(() => auth.Username == username && auth.AccountVerified && Find<NetworkClient>().IsConnected &&
-                    NetworkRuntimeState.LastMessageType == "STORM_STATE", "login and authenticated WebSocket");
+                    Button("NEW GAME") && NetworkRuntimeState.LastSequence > 0, "login and authenticated WebSocket");
                 File.WriteAllText(Path.Combine(Evidence, "unity-account.txt"), username);
                 Capture("account-connected");
-                Find<MainMenu>().CloseLogin();
+
                 if (Environment.GetEnvironmentVariable("LIGHTHOUSE_BACKEND_STORM_ONLY") == "1")
                 {
                     await VerifyLiveStorm();
@@ -73,8 +99,26 @@ namespace TheLightHouse.Editor
                 }
                 Click("NEW GAME");
                 if (Button("PROCEED")) Click("PROCEED");
-                await Until(() => SceneManager.GetActiveScene().name == "Act1", "New Game uses the canonical arrival");
-                await Until(() => save.Data.checkpointId == "A1-B02", "Boatman arrival commits the real dock checkpoint", 55);
+                await Until(() => Button("Jacket Atlantic"), "outfit controls ready");
+                Click("Jacket Atlantic");
+                Click("Sweater Ochre");
+                Click("Trousers Slate");
+                Click("Boots Oxblood");
+                Click("Primary action");
+                await Awaitable.NextFrameAsync();
+                Click("Choose Story");
+                Click("Primary action");
+                await Until(() => Button("Skip intro"), "profile saved and departure ready");
+                Click("Skip intro");
+                await Until(() => SceneManager.GetActiveScene().name == "Act1", "New Game uses the canonical arrival", 60);
+                if (Environment.GetEnvironmentVariable("LIGHTHOUSE_BACKEND_SKIP") == "1")
+                {
+                    await Awaitable.WaitForSecondsAsync(4);
+                    var keyboard = InputSystem.AddDevice<Keyboard>();
+                    try { await FinalUiCinematicValidation.HoldSkip(keyboard); }
+                    finally { InputSystem.RemoveDevice(keyboard); }
+                }
+                await Until(() => save.Data.checkpointId == "A1-B02", "Boatman arrival commits the real dock checkpoint", 120);
                 await Until(() => NetworkRuntimeState.CloudStatus == "Synced" && save.Data.cloudRevision >= 1 &&
                     save.Data.cloudLocalVersion == save.Data.version,
                     "actual gameplay checkpoint uploaded");
@@ -88,9 +132,22 @@ namespace TheLightHouse.Editor
                 await Until(() => historyReceived && history != null && history.Contains("startedAt"),
                     "Unity retrieves real run history");
                 await SceneManager.LoadSceneAsync("MainMenu");
+                await Awaitable.NextFrameAsync();
+                await Awaitable.NextFrameAsync();
+                await Until(() => Button("ACCOUNT"), "account menu after campaign");
+                Click("ACCOUNT");
+                Click("SIGN OUT");
+                await Until(() => auth.Token == null && !Find<NetworkClient>().IsConnected, "campaign logout");
+                SetAccountFields(username, password);
+                Click("SIGN IN");
+                await Until(() => auth.AccountVerified && Button("NEW GAME") && Find<NetworkClient>().IsConnected, "authenticated again before recovery");
+                Check(save.TryPreviewSlot(save.CurrentSlot, out var restored) && restored.checkpointId == "A1-B02",
+                    "same account sees the local checkpoint after login");
                 save.DeleteSlotFiles(save.CurrentSlot);
                 // Reopening the menu queries actual cloud availability without a local file.
                 await SceneManager.LoadSceneAsync("MainMenu");
+                await Awaitable.NextFrameAsync();
+                await Awaitable.NextFrameAsync();
                 await Until(() => Button("CONTINUE") && Button("CONTINUE").interactable, "Continue recognizes the cloud-only slot");
                 Capture("cloud-only-continue");
                 Click("CONTINUE");
@@ -120,16 +177,40 @@ namespace TheLightHouse.Editor
                             offline.version == save.Data.version, "local checkpoint remains writable during server outage");
                         File.WriteAllText(Path.Combine(Evidence, "restart-request"), "ready");
                         await Until(() => Find<NetworkClient>().IsConnected && Mathf.Abs(storm.RemoteGain - 1f) > .015f,
-                            "socket reconnect restores bounded weather", 55);
+                            "socket reconnect restores bounded weather", 75);
+                        await Until(() => NetworkRuntimeState.CloudStatus == "Synced" &&
+                            save.Data.cloudLocalVersion == save.Data.version, "offline save uploaded after restart", 60);
                     }
                 }
 
                 await SceneManager.LoadSceneAsync("MainMenu");
+                await Awaitable.NextFrameAsync();
+                await Awaitable.NextFrameAsync();
+                await Until(() => Button("ACCOUNT"), "return to account menu");
                 Click("ACCOUNT");
                 Click("SIGN OUT");
                 await Until(() => auth.Token == null && !Find<NetworkClient>().IsConnected, "logout closes the socket and local session");
                 await Awaitable.WaitForSecondsAsync(.6f);
                 Capture("account-signed-out");
+                if (Environment.GetEnvironmentVariable("LIGHTHOUSE_BACKEND_ISOLATION") == "1")
+                {
+                    Click("PLAY OFFLINE");
+                    await Until(() => Button("NEW GAME") && !auth.AccountVerified, "offline menu after logout");
+                    Check(!save.HasSlotSave(1), "guest cannot see the previous account slot");
+                    Click("ACCOUNT");
+                    Click("Switch account mode");
+                    string second = "keeper-qa-" + Guid.NewGuid().ToString("N")[..12];
+                    string otherPassword = Guid.NewGuid().ToString("N");
+                    SetAccountFields(second, otherPassword);
+                    GameObject.Find("Confirm password field").GetComponent<InputField>().text = otherPassword;
+                    Click("REGISTER");
+                    await Until(() => auth.AccountVerified && auth.Username == second && Button("NEW GAME"), "second player active");
+                    Check(!save.TryPreviewSlot(1, out _) && !Button("CONTINUE").interactable,
+                        "second player cannot continue the first player's slot");
+                    Click("ACCOUNT");
+                    Click("SIGN OUT");
+                    await Awaitable.WaitForSecondsAsync(.7f);
+                }
                 Debug.Log("BACKEND CAMPAIGN FIXTURE PASSED");
             }
             catch (Exception error) { Debug.LogException(error); exit = 1; }
@@ -239,7 +320,13 @@ namespace TheLightHouse.Editor
             var keyboard = InputSystem.AddDevice<Keyboard>();
             try
             {
-                await MiniGameValidation.Press(keyboard, crank, measureHold: async () =>
+                Interactor.PhysicalValidationMode = false;
+                await MiniGameValidation.Press(keyboard, crank);
+                await Until(() => Button("Primary action"), "Power Rush opens through Interact");
+                Click("Primary action");
+                UnityEngine.InputSystem.LowLevel.InputState.Change(keyboard,
+                    new UnityEngine.InputSystem.LowLevel.KeyboardState(Key.E), UnityEngine.InputSystem.LowLevel.InputUpdateType.Dynamic);
+                try
                 {
                     await Until(() => crank.Speed > .25f, "virtual E drives the real dynamo before shutdown");
                     File.WriteAllText(Path.Combine(Evidence, "stop-request"), "ready");
@@ -248,7 +335,17 @@ namespace TheLightHouse.Editor
                     float angle = crank.PresentationAngle;
                     await Until(() => Mathf.Abs(Mathf.DeltaAngle(angle, crank.PresentationAngle)) > 15f,
                         "dynamo continues turning while offline");
-                });
+                }
+                finally
+                {
+                    UnityEngine.InputSystem.LowLevel.InputState.Change(keyboard,
+                        new UnityEngine.InputSystem.LowLevel.KeyboardState(), UnityEngine.InputSystem.LowLevel.InputUpdateType.Dynamic);
+                }
+                Click("Primary action");
+                await Until(() => GameObject.Find("Device reward"), "Power Rush completion during outage");
+                Debug.Log("BACKEND QA DYNAMO " + GameObject.Find("Device reward").GetComponent<Text>().text);
+                Click("Primary action");
+                await Until(() => !Interactor.EditorDeviceInterfaceOpen, "crank releases controls");
             }
             finally
             {
@@ -276,6 +373,8 @@ namespace TheLightHouse.Editor
             await Until(() => NetworkRuntimeState.CloudStatus.StartsWith("Conflict", StringComparison.Ordinal),
                 "stale local upload stops at conflict");
             await SceneManager.LoadSceneAsync("MainMenu");
+                await Awaitable.NextFrameAsync();
+                await Awaitable.NextFrameAsync();
             await Until(() => Button("CONTINUE") && Button("CONTINUE").interactable, "local Continue remains available");
             Click("CONTINUE");
             await Until(() => Button("Use cloud") && Button("Keep local"), "Continue presents real local and cloud copies");
@@ -291,6 +390,9 @@ namespace TheLightHouse.Editor
                 await Until(() => save.Data.cloudRevision > remote.version &&
                     NetworkRuntimeState.CloudStatus == "Synced", "kept local copy uploads against the current server revision");
         }
+
+        static bool Notice(string message) =>
+            Object.FindObjectsByType<Text>().Any(text => text.text != null && text.text.Contains(message));
 
         static void SetAccountFields(string username, string password)
         {
@@ -321,11 +423,12 @@ namespace TheLightHouse.Editor
         static void Check(bool passed, string message)
         {
             if (!passed) throw new InvalidOperationException(message);
-            Debug.Log("BACKEND QA PASS " + message);
+            Debug.Log("BACKEND QA PASS " + message + $" frame={Time.frameCount} elapsed={Time.realtimeSinceStartup:F2}");
         }
 
         static void Capture(string name)
         {
+            if (Environment.GetEnvironmentVariable("LIGHTHOUSE_BACKEND_SKIP") == "1") return;
             if (SystemInfo.graphicsDeviceType != UnityEngine.Rendering.GraphicsDeviceType.Null)
                 FinalUiPlaybackCapture.Save("backend-" + name, uiDistance: 1);
         }

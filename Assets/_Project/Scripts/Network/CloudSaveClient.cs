@@ -70,10 +70,17 @@ namespace TheLightHouse
             if (body != null) request.uploadHandler = new UploadHandlerRaw(Encoding.UTF8.GetBytes(body));
             request.timeout = Mathf.CeilToInt(timeoutSeconds); request.SetRequestHeader("Authorization", "Bearer " + token);
             if (body != null) request.SetRequestHeader("Content-Type", "application/json");
-            yield return request.SendWebRequest();
+            UnityWebRequestAsyncOperation operation = null;
+            try { operation = request.SendWebRequest(); } catch (InvalidOperationException) { }
+            if (operation == null) yield break;
+            yield return operation;
             if (token != SessionToken) yield break;
             if (request.responseCode == 401) auth.Invalidate(token);
-            if (request.result == UnityWebRequest.Result.Success && completed != null) completed(JsonUtility.FromJson<RunResult>(request.downloadHandler.text).id);
+            if (request.result != UnityWebRequest.Result.Success || completed == null) yield break;
+            string id = null;
+            try { id = JsonUtility.FromJson<RunResult>(request.downloadHandler.text)?.id; }
+            catch (ArgumentException) { }
+            if (Guid.TryParse(id, out _)) completed(id);
         }
         IEnumerator Request(string path, string method, string body, Action<CloudSavePayload, string> completed)
         {
@@ -90,10 +97,23 @@ namespace TheLightHouse
             if (operation == null) { completed?.Invoke(null, "unavailable"); yield break; }
             yield return operation;
             if (token != SessionToken) { completed?.Invoke(null, "session_changed"); yield break; }
-            if (request.result == UnityWebRequest.Result.Success)
-                completed?.Invoke(JsonUtility.FromJson<CloudSavePayload>(request.downloadHandler.text), null);
-            else if (request.responseCode == 409)
-                completed?.Invoke(JsonUtility.FromJson<Conflict>(request.downloadHandler.text)?.serverCopy, "conflict");
+            if (request.result == UnityWebRequest.Result.Success || request.responseCode == 409)
+            {
+                bool conflict = request.responseCode == 409;
+                CloudSavePayload copy = null;
+                try
+                {
+                    string reply = request.downloadHandler.text;
+                    copy = conflict ? JsonUtility.FromJson<Conflict>(reply)?.serverCopy :
+                        JsonUtility.FromJson<CloudSavePayload>(reply);
+                }
+                catch (ArgumentException) { }
+                if (copy != null && (copy.version <= 0 || string.IsNullOrWhiteSpace(copy.checkpoint) ||
+                    string.IsNullOrWhiteSpace(copy.act) || string.IsNullOrWhiteSpace(copy.flagsJson) ||
+                    string.IsNullOrWhiteSpace(copy.pagesJson) || string.IsNullOrWhiteSpace(copy.itemsJson) ||
+                    string.IsNullOrWhiteSpace(copy.optionsJson))) copy = null;
+                completed?.Invoke(copy, conflict ? "conflict" : copy == null ? "invalid" : null);
+            }
             else
             {
                 if (request.responseCode == 401) auth.Invalidate(token);
