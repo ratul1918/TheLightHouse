@@ -1,0 +1,273 @@
+
+== health2 ==
+SUBJECTIVE PASS Act2 one listener and camera owner
+SUBJECTIVE PASS Act3 one listener and camera owner
+SUBJECTIVE PASS act checkpoint HP
+SUBJECTIVE PASS automatic ceiling
+SUBJECTIVE PASS duplicate impact guard and reset
+SUBJECTIVE PASS fresh mission HP
+SUBJECTIVE PASS meal remains consumed after reload
+SUBJECTIVE PASS no early healing
+SUBJECTIVE PASS pause and critical health
+SUBJECTIVE PASS read saved mission
+SUBJECTIVE PASS recovery while running
+SUBJECTIVE PASS reload checkpoint from disk
+SUBJECTIVE PASS restore after damage
+SUBJECTIVE PASS safe delay sample
+SUBJECTIVE PASS safe hidden recovery
+SUBJECTIVE PASS single meal benefit above automatic ceiling
+SURVIVAL Editor 640x480 critical frames=180 median=16.70ms p95=16.71ms p99=16.72ms
+SURVIVAL running speed=4.550056 elapsed=15.80013 hp=13.53347
+
+== diag ==
+PROOF fall 1.2 at (-3.30, 0.27, -31.00) HP 100 caught False
+PROOF fall 14 at (-3.30, 0.27, -31.00) HP 0 caught True
+PROOF fall 3 at (-3.30, 0.27, -31.00) HP 90.34799 caught False
+PROOF fall 5 at (-3.30, 0.27, -31.00) HP 78.77404 caught False
+PROOF fall 9 at (-3.30, 0.27, -31.00) HP 49.53189 caught False
+PROOF respawn 100
+
+== newhands ==
+PROOF bandage 100
+PROOF injured 12
+PROOF interrupt 12.92361 => 12.92361
+PROOF regen 15.92361 canMove True
+
+== prebody ==
+BODY BLOCK True
+BODY RESULT door hidden=False open=True collected=False
+BODY RESULT hide hidden=True open=False collected=False
+BODY RESULT item hidden=False open=False collected=True
+BODY ROUTE run (-3.30, 0.24, -33.00) to (-2.41, 0.06, -21.90)
+BODY ROUTE stairs (-8.00, -0.20, -4.26) to (-8.00, -4.27, 4.50)
+BODY ROUTE walk (-3.30, 0.24, -33.00) to (-2.73, 0.27, -25.93)
+SUBJECTIVE PASS Act2 one listener and camera owner
+SUBJECTIVE PASS controller ready
+TAKE finish axe frames=68 samples=124928 peak=0.17145 rate=44100 drift=-0.0005s
+TAKE finish door frames=68 samples=124928 peak=0.17475 rate=44100 drift=-0.0005s
+TAKE finish hide frames=97 samples=178176 peak=0.06687 rate=44100 drift=-0.0014s
+TAKE finish item frames=66 samples=120832 peak=0.03341 rate=44100 drift=-0.0100s
+TAKE finish run frames=62 samples=113664 peak=0.10468 rate=44100 drift=-0.0059s
+TAKE finish stairs frames=84 samples=153600 peak=0.05881 rate=44100 drift=-0.0170s
+TAKE finish torch frames=58 samples=106496 peak=0.15429 rate=44100 drift=-0.0018s
+TAKE finish walk frames=66 samples=120832 peak=0.04153 rate=44100 drift=-0.0100s
+
+== postbody ==
+BODY BLOCK True
+BODY RESULT door hidden=False open=True collected=False
+BODY RESULT hide hidden=True open=False collected=False
+BODY RESULT item hidden=False open=False collected=True
+BODY ROUTE run (-3.30, 0.24, -33.00) to (-2.41, 0.06, -21.90)
+BODY ROUTE stairs (-8.00, -0.20, -4.26) to (-8.00, -4.27, 4.50)
+BODY ROUTE walk (-3.30, 0.24, -33.00) to (-2.73, 0.27, -25.93)
+SUBJECTIVE PASS Act2 one listener and camera owner
+SUBJECTIVE PASS controller ready
+TAKE finish axe frames=68 samples=124928 peak=0.16869 rate=44100 drift=-0.0005s
+TAKE finish door frames=68 samples=124928 peak=0.16837 rate=44100 drift=-0.0005s
+TAKE finish hide frames=97 samples=178176 peak=0.06665 rate=44100 drift=-0.0014s
+TAKE finish item frames=66 samples=120832 peak=0.02735 rate=44100 drift=-0.0100s
+TAKE finish run frames=62 samples=113664 peak=0.08967 rate=44100 drift=-0.0059s
+TAKE finish stairs frames=84 samples=153600 peak=0.05043 rate=44100 drift=-0.0170s
+TAKE finish torch frames=58 samples=106496 peak=0.14930 rate=44100 drift=-0.0018s
+TAKE finish walk frames=66 samples=120832 peak=0.04418 rate=44100 drift=-0.0100s
+
+== finalgrip ==
+AXE GRIP PASS block, left: 0.000 m from handle centre, 0.0° across the haft
+AXE GRIP PASS block, right: 0.000 m from handle centre, 0.0° across the haft
+AXE GRIP PASS heavy swing, left: 0.000 m from handle centre, 0.0° across the haft
+AXE GRIP PASS heavy swing, right: 0.000 m from handle centre, 0.0° across the haft
+AXE GRIP PASS ready, left: 0.000 m from handle centre, 0.0° across the haft
+AXE GRIP PASS ready, right: 0.000 m from handle centre, 0.0° across the haft
+GRIP CONTACT PASS axe blocking palm: gap 0.000 m, sleeve 0.050 m, viewport (0.73, 0.10, 0.47)
+GRIP CONTACT PASS axe heavy swing palm: gap 0.000 m, sleeve 0.103 m, viewport (0.73, 0.10, 0.47)
+GRIP CONTACT PASS axe pickup handle: gap 0.000 m, sleeve 0.272 m, viewport (0.50, 0.50, 0.56)
+MINIGAME LIVE PASS torch and axe grips
+
+== finalchecks ==
+<color=#44FF88>[Scripted Campaign Verification Complete]</color> Success: True, Beats Checked: 34/34, Objectives Checked: 29, Scripted transition checks: 6, Death & Retry probe: True, Ending & Epilogue: True
+All 25 interior route checks passed.
+Desktop release pass: campaign
+Desktop release pass: controls and settings
+Desktop release pass: gameplay props
+Desktop release pass: interior routes
+Desktop release pass: movement and AI
+Desktop release pass: saves
+Desktop release pass: scene build
+Desktop release pass: spatial audio
+Desktop release pass: voice and resource audio
+Desktop release validation passed all nine checks.
+Level validation passed: Acts 1–5 retain gameplay anchors, shared layout/HUD, and canonical beat order.
+
+== predevice ==
+MINIGAME LIVE PASS fuse and fuel
+
+== postdevice ==
+MINIGAME LIVE PASS fuse and fuel
+
+== poststory ==
+MINIGAME LIVE PASS diary after photo checkpoint
+
+== walkOld ==
+PATH 0 (-2.50, 0.23, -14.00) HP 100
+PATH 104 (5.64, 0.66, -14.26) HP 100
+PATH 112 (5.70, 0.66, -14.26) HP 100
+PATH 120 (5.70, 0.66, -14.26) HP 100
+PATH 128 (5.70, 0.66, -14.26) HP 100
+PATH 136 (5.70, 0.66, -14.26) HP 100
+PATH 16 (-1.14, 0.34, -13.82) HP 100
+PATH 24 (-0.08, 0.62, -14.06) HP 100
+PATH 32 (0.98, 0.62, -14.21) HP 100
+PATH 40 (2.13, 0.66, -14.36) HP 100
+PATH 48 (2.81, 0.53, -14.69) HP 100
+PATH 56 (3.41, 0.65, -14.69) HP 100
+PATH 64 (4.04, 0.53, -14.98) HP 100
+PATH 72 (4.68, 0.69, -14.60) HP 100
+PATH 8 (-2.27, 0.23, -14.00) HP 100
+PATH 80 (5.62, 0.66, -14.26) HP 100
+PATH 88 (5.64, 0.66, -14.26) HP 100
+PATH 96 (5.64, 0.66, -14.26) HP 100
+SUBJECTIVE PASS Act2 one listener and camera owner
+SUBJECTIVE PASS controller ready
+TAKE finish path frames=140 samples=257024 peak=0.03845 rate=44100 drift=-0.0051s
+TAKE finish torch frames=58 samples=106496 peak=0.15115 rate=44100 drift=-0.0018s
+
+== walkNew ==
+PATH 0 (-2.50, 0.23, -14.00) HP 100
+PATH 104 (5.64, 0.66, -14.26) HP 100
+PATH 112 (5.70, 0.66, -14.26) HP 100
+PATH 120 (5.70, 0.66, -14.26) HP 100
+PATH 128 (5.70, 0.66, -14.26) HP 100
+PATH 136 (5.70, 0.66, -14.26) HP 100
+PATH 16 (-1.14, 0.34, -13.82) HP 100
+PATH 24 (-0.08, 0.62, -14.06) HP 100
+PATH 32 (0.98, 0.62, -14.21) HP 100
+PATH 40 (2.13, 0.66, -14.36) HP 100
+PATH 48 (2.81, 0.53, -14.69) HP 100
+PATH 56 (3.41, 0.65, -14.69) HP 100
+PATH 64 (4.04, 0.53, -14.98) HP 100
+PATH 72 (4.68, 0.69, -14.60) HP 100
+PATH 8 (-2.27, 0.23, -14.00) HP 100
+PATH 80 (5.62, 0.66, -14.26) HP 100
+PATH 88 (5.64, 0.66, -14.26) HP 100
+PATH 96 (5.64, 0.66, -14.26) HP 100
+SUBJECTIVE PASS Act2 one listener and camera owner
+SUBJECTIVE PASS controller ready
+TAKE finish path frames=140 samples=257024 peak=0.04476 rate=44100 drift=-0.0051s
+TAKE finish torch frames=58 samples=106496 peak=0.15191 rate=44100 drift=-0.0018s
+
+== shedEntry ==
+DOOR False  focus=
+DOOR False  focus=Boat Shed Door Right (TheLightHouse.Door)
+DOOR True  focus=
+DOOR True  focus=Boat Shed Door Right (TheLightHouse.Door)
+PATH 0 (-2.50, 0.23, -14.00) HP 100
+PATH 104 (3.39, 0.68, -14.58) HP 100
+PATH 112 (3.39, 0.67, -14.61) HP 100
+PATH 120 (3.66, 0.39, -14.97) HP 100
+PATH 128 (4.64, 0.67, -14.90) HP 100
+PATH 136 (4.64, 0.67, -14.91) HP 100
+PATH 144 (4.68, 0.63, -15.03) HP 100
+PATH 152 (5.44, 0.65, -15.25) HP 100
+PATH 16 (-1.14, 0.34, -13.83) HP 100
+PATH 160 (6.46, 0.69, -14.86) HP 100
+PATH 168 (7.76, 0.69, -14.58) HP 100
+PATH 176 (7.92, 0.69, -14.34) HP 100
+PATH 184 (7.92, 0.69, -14.14) HP 100
+PATH 192 (7.92, 0.69, -14.09) HP 100
+PATH 24 (-0.08, 0.62, -14.07) HP 100
+PATH 32 (0.98, 0.62, -14.21) HP 100
+PATH 40 (2.13, 0.66, -14.35) HP 100
+PATH 48 (2.72, 0.49, -14.70) HP 100
+PATH 56 (3.39, 0.68, -14.59) HP 100
+PATH 64 (3.39, 0.68, -14.58) HP 100
+PATH 72 (3.39, 0.68, -14.58) HP 100
+PATH 8 (-2.27, 0.23, -14.00) HP 100
+PATH 80 (3.39, 0.68, -14.58) HP 100
+PATH 88 (3.39, 0.68, -14.58) HP 100
+PATH 96 (3.39, 0.68, -14.58) HP 100
+SUBJECTIVE PASS Act2 one listener and camera owner
+SUBJECTIVE PASS controller ready
+TAKE finish path frames=200 samples=366592 peak=0.09838 rate=44100 drift=-0.0206s
+TAKE finish torch frames=58 samples=106496 peak=0.14559 rate=44100 drift=-0.0018s
+
+== centerOld ==
+DOOR False  focus=
+PATH 0 (-2.50, 0.23, -12.40) HP 100
+DOOR False  focus=
+PATH 8 (-2.28, 0.23, -12.45) HP 100
+DOOR False  focus=
+PATH 16 (-0.98, 0.41, -12.72) HP 100
+DOOR False  focus=
+PATH 24 (0.32, 0.68, -12.99) HP 100
+DOOR False  focus=
+PATH 32 (1.32, 0.69, -12.92) HP 100
+DOOR False  focus=
+PATH 40 (2.60, 0.68, -13.25) HP 100
+DOOR False  focus=Boat Shed Door Right (TheLightHouse.Door)
+PATH 48 (3.83, 0.68, -13.61) HP 100
+DOOR False  focus=Boat Shed Door Right (TheLightHouse.Door)
+PATH 56 (3.92, 0.68, -13.63) HP 100
+DOOR True  focus=Boat Shed Door Right (TheLightHouse.Door)
+PATH 64 (3.92, 0.68, -13.63) HP 100
+DOOR True  focus=Boat Shed Door Right (TheLightHouse.Door)
+PATH 72 (3.92, 0.68, -13.63) HP 100
+DOOR True  focus=Boat Shed Door Right (TheLightHouse.Door)
+PATH 80 (3.92, 0.68, -13.63) HP 100
+DOOR True  focus=Boat Shed Door Left (TheLightHouse.Door)
+PATH 88 (4.03, 0.68, -13.64) HP 100
+DOOR True  focus=Boat Shed Door Left (TheLightHouse.Door)
+PATH 96 (5.30, 0.68, -13.71) HP 100
+DOOR True  focus=
+PATH 104 (6.42, 0.69, -13.78) HP 100
+DOOR True  focus=
+PATH 112 (7.76, 0.69, -13.85) HP 100
+DOOR True  focus=
+PATH 120 (7.92, 0.69, -13.90) HP 100
+DOOR True  focus=
+PATH 128 (7.92, 0.69, -13.90) HP 100
+DOOR True  focus=
+PATH 136 (7.92, 0.69, -13.90) HP 100
+DOOR True  focus=
+PATH 144 (7.92, 0.69, -13.90) HP 100
+TAKE finish path frames=150 samples=275456 peak=0.10029 rate=44100 drift=-0.0038s
+
+== center ==
+DOOR False  focus=
+PATH 0 (-2.50, 0.23, -12.40) HP 100
+DOOR False  focus=
+PATH 8 (-2.28, 0.23, -12.45) HP 100
+DOOR False  focus=
+PATH 16 (-0.98, 0.41, -12.72) HP 100
+DOOR False  focus=
+PATH 24 (0.32, 0.68, -12.99) HP 100
+DOOR False  focus=
+PATH 32 (1.32, 0.69, -12.92) HP 100
+DOOR False  focus=
+PATH 40 (2.60, 0.68, -13.25) HP 100
+DOOR False  focus=Boat Shed Door Right (TheLightHouse.Door)
+PATH 48 (3.83, 0.68, -13.61) HP 100
+DOOR False  focus=Boat Shed Door Right (TheLightHouse.Door)
+PATH 56 (3.92, 0.68, -13.63) HP 100
+DOOR True  focus=Boat Shed Door Right (TheLightHouse.Door)
+PATH 64 (3.92, 0.68, -13.63) HP 100
+DOOR True  focus=Boat Shed Door Right (TheLightHouse.Door)
+PATH 72 (3.92, 0.68, -13.63) HP 100
+DOOR True  focus=Boat Shed Door Right (TheLightHouse.Door)
+PATH 80 (3.92, 0.68, -13.63) HP 100
+DOOR True  focus=Boat Shed Door Left (TheLightHouse.Door)
+PATH 88 (4.03, 0.68, -13.64) HP 100
+DOOR True  focus=Boat Shed Door Left (TheLightHouse.Door)
+PATH 96 (5.30, 0.68, -13.71) HP 100
+DOOR True  focus=
+PATH 104 (6.42, 0.69, -13.78) HP 100
+DOOR True  focus=
+PATH 112 (7.76, 0.69, -13.85) HP 100
+DOOR True  focus=
+PATH 120 (7.92, 0.69, -13.90) HP 100
+DOOR True  focus=
+PATH 128 (7.92, 0.69, -13.90) HP 100
+DOOR True  focus=
+PATH 136 (7.92, 0.69, -13.90) HP 100
+DOOR True  focus=
+PATH 144 (7.92, 0.69, -13.90) HP 100
+TAKE finish path frames=150 samples=275456 peak=0.11144 rate=44100 drift=-0.0038s
