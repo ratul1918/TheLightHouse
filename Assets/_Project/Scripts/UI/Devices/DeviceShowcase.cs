@@ -113,7 +113,7 @@ namespace TheLightHouse
                     var line=new System.Text.StringBuilder();
                     line.Append(System.Math.Max(0,(r.deadline-client.ServerNow)/1000)).Append("s");
                     foreach(var entry in r.entries)
-                        line.Append("   ·   ").Append(entry.name).Append(" ").Append(entry.outcome=="waiting"?entry.score.ToString():entry.outcome);
+                        line.Append("   ·   ").Append(entry.name).Append(" ").Append(entry.outcome=="waiting"?entry.score.ToString()+(r.game=="power-rush"?"%":""):entry.outcome);
                     raceStatus.text=client.Error??line.ToString();
                 }
             }

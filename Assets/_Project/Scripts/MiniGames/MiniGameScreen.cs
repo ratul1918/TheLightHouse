@@ -138,10 +138,10 @@ namespace TheLightHouse
             Plate(Rect(frame,"Separator",new(.167f,.927f),new(.167f,.974f),default,new(2,0)),Brass);
             Label(Rect(frame, "Challenge title",new(.184f,.908f),new(.61f,.99f)),definition.Title,30,Bone,title:true);
             Label(Rect(frame,"Station plate",new(.602f,.927f),new(.84f,.98f)),
-                showcase ? "HARROW ROCK   /   PRACTICE" : definition.Summary,14,Brass,TextAnchor.MiddleRight);
+                showcase && showcase.Ranked ? "ONLINE CHALLENGE" : showcase ? "HARROW ROCK   /   PRACTICE" : definition.Summary,14,Brass,TextAnchor.MiddleRight);
             resource = Label(Rect(frame, "Device state",new(.66f,.859f),new(.968f,.919f)), "", 18,Brass,TextAnchor.MiddleRight);
             Label(Rect(frame, "Objective",new(.035f,.858f),new(.64f,.918f)),definition.Objective,18,Bone);
-            Action(Rect(frame,"Close challenge",new(.86f,.929f),new(.969f,.983f)),showcase ? "Showcase" : "Exit  [Esc]",
+            Action(Rect(frame,"Close challenge",new(.86f,.929f),new(.969f,.983f)),showcase && showcase.Ranked ? "Leave" : showcase ? "Showcase" : "Exit  [Esc]",
                 () => { if (showcase) showcase.BackToLibrary(); else Close(); },16);
             var visual = Rect(frame, "Gameplay board", new(.035f,.217f), new(.965f,.851f));
             board = visual.gameObject.AddComponent<ArcadeBoard>();
@@ -215,7 +215,7 @@ namespace TheLightHouse
             ContextLabel();
             status.text = Session.Owner is FuelStorageLock storage ? storage.Describe(5) :
                 Session.Owner is FusePanel { HasSpare: false, Cartridge: < 2 } ? "Take the spare cartridge from the cover, then select Start." :
-                showcase ? "Practice   ·   No campaign supplies used" : "Select Start when ready. The world stays active.";
+                showcase && showcase.Ranked ? "One attempt   ·   Server clock running" : showcase ? "Practice   ·   No campaign supplies used" : "Select Start when ready. The world stays active.";
             RefreshResource();
             if (canvas.gameObject.activeSelf) Focus(primary);
         }
@@ -405,7 +405,9 @@ namespace TheLightHouse
             float dt = Mathf.Min(Time.deltaTime, .1f);
             playedSeconds += dt;
             if(showcase && showcase.Ranked)
-                CoastClient.Current?.Progress(challenge.Score,challenge is PowerRush && (input.HoldingInteract || assist && assist.Held));
+                CoastClient.Current?.Progress(challenge is PowerRush crankRace
+                    ? Mathf.RoundToInt(100f * Mathf.Clamp01(crankRace.Charge / ShowcaseChargeTarget))
+                    : challenge.Score,challenge is PowerRush && (input.HoldingInteract || assist && assist.Held));
             if (challenge is PowerRush power)
             {
                 power.Assisted = input.HoldingInteract || assist && assist.Held;
