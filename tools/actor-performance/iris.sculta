@@ -1,0 +1,1 @@
+iris = sphere(1, segs=20, rings=12) | scale(4.65, 4.65, 0.56)

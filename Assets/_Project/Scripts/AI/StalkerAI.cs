@@ -81,6 +81,9 @@ namespace TheLightHouse
         private enum RetreatCause { Stagger, Catch, RevealPause }
         private RetreatCause retreatCause;
         private CraneForms audioForm;
+        [SerializeField] Vector2 breathSpacing = new(3.85f, 6.45f);
+        int breathIndex;
+        float nextBreath, breathEnds;
         private string breathCue;
         private float retreatUntil;
         private NavMeshPath investigationPath;
@@ -232,10 +235,19 @@ namespace TheLightHouse
             string selectedBreath = boss ? "crane.boss.breath" : "crane.breath";
             if (breathCue != selectedBreath)
             {
-                if (breathCue != null) audio.StopLoop(breathCue, this);
+                nextBreath = Mathf.Max(breathEnds, Time.time + .4f);
                 breathCue = selectedBreath;
             }
-            audio.Loop(breathCue, this, transform.position + Vector3.up, gain);
+            if (gain > 0 && Time.time >= nextBreath && (!SubtitleUI.Instance || !SubtitleUI.Instance.Performance))
+            {
+                bool alternate = ++breathIndex % 2 == 0;
+                string variant = boss && !postRevealMode ? (alternate ? "BreathDeep" : null) :
+                    (alternate ? "BreathCrane" : "CRANE_BREATH_IDLE");
+                float duration = audio.Vocal(breathCue, variant, transform.position + Vector3.up * 1.4f, gain, transform);
+                breathEnds = Time.time + duration + .12f;
+                float phase = .5f - .5f * Mathf.Sin(breathIndex * 2.39f);
+                nextBreath = Mathf.Max(breathEnds, Time.time + Mathf.Lerp(breathSpacing.x, breathSpacing.y, phase));
+            }
             float distance = player ? Vector3.Distance(player.transform.position, transform.position) : closePresenceRadius;
             float proximity = 1f - Mathf.Clamp01(distance / Mathf.Max(.01f, closePresenceRadius));
             audio.Loop("crane.rumble", this, transform.position, gain > 0f ? proximity * rumbleGain : 0f);

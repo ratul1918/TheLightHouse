@@ -26,25 +26,45 @@ namespace TheLightHouse
         private static readonly int Catch = Animator.StringToHash("Base Layer.Catch");
         private static readonly int Farewell = Animator.StringToHash("Base Layer.Farewell");
 
+        [SerializeField, Range(0,25)] float recognitionTurn = 14f;
+        [SerializeField, Range(0,1.15f)] float articulation = .90f;
+        [SerializeField, Min(.5f)] float blinkInterval = 4.2f;
+        [SerializeField, Range(0,1.5f)] float balanceStrength=1;
+        [SerializeField, Range(0,1)] float kneelingBalance=.92f;
+        ActorBalance balance;
+        SpeechExpression expression;
+        private Transform head;
+        private float recognitionAt = float.NegativeInfinity;
         private Animator animator;
         private NavMeshAgent agent;
         private StalkerAI stalker;
         private bool finale;
+        CraneFinale guardian;
+        Vector3 previousGuardPosition;
+        float bracing;
+        [SerializeField,Range(0,1)] float guardWeight=.84f;
         private bool valid;
         private int pose;
         private CraneAnimationCue? cue;
         private GameObject activeVisual;
         private bool formAnticipation;
+        [SerializeField, Range(0,15)] float concealmentNod = 8f;
+        [SerializeField, Min(.05f)] float releaseNodSeconds = .62f;
+        float lowered;
         private CraneFootPlant footPlant;
         private Camera gameplayCamera;
         private SkinnedMeshRenderer activeSkin;
         private bool alternateRig;
+        internal GameObject PresentedVisual => activeVisual;
+        internal GameObject HumanVisual => IsValidVisual(visual) ? visual : null;
+        internal bool Remembering { get; set; }
 
         private void Awake()
         {
             agent = GetComponent<NavMeshAgent>();
             stalker = GetComponent<StalkerAI>();
-            finale = TryGetComponent<CraneFinale>(out _);
+            finale = TryGetComponent(out guardian);
+            previousGuardPosition=transform.position;
             SelectVisual(null);
         }
 
@@ -75,6 +95,7 @@ namespace TheLightHouse
                 speed = animator.GetFloat(Speed);
                 animator.speed = 1f;
             }
+            expression?.Clear();
             if (activeVisual) activeVisual.SetActive(false);
             if (visual && visual != selected) visual.SetActive(false);
             valid = IsValidVisual(selected);
@@ -82,6 +103,9 @@ namespace TheLightHouse
             if (selected) selected.SetActive(valid);
             activeVisual = selected;
             animator = valid ? selected.GetComponentInChildren<Animator>() : null;
+            balance=animator ? new ActorBalance(animator) : null;
+            expression = animator ? new SpeechExpression(animator,Voice.SpeakerId.ThomasCrane) : null;
+            head = animator ? animator.GetBoneTransform(HumanBodyBones.Head) : null;
             activeSkin = animator ? selected.GetComponentInChildren<SkinnedMeshRenderer>() : null;
             footPlant = animator ? new CraneFootPlant(transform, animator) : null;
             alternateRig = useAlternate;
@@ -111,17 +135,51 @@ namespace TheLightHouse
             pose = 0;
             cue = null;
             GameEvents.CraneAnimationRequested += Animate;
+            GameEvents.StoryBeatTriggered += Story;
         }
 
         private void OnDisable()
         {
             GameEvents.CraneAnimationRequested -= Animate;
+            GameEvents.StoryBeatTriggered -= Story;
+            expression?.Clear();
+            lowered = 0;
             footPlant?.Clear();
+        }
+
+        void Story(StoryBeatTriggeredEvent beat)
+        {
+            if (beat.Id is "A2-B03" or "A3-B04" or "A4-B05" or "A5-B02" or "A5-B03") recognitionAt = Time.time;
+        }
+
+        [SerializeField,Range(0,1)] float eyeContact=.92f;
+        internal void FocusEyes(Vector3 target,float attention) => expression?.Look(target,eyeContact*attention);
+
+        void LookAtDaniel()
+        {
+            if (!head || !gameplayCamera || !activeSkin || !activeSkin.isVisible || Time.deltaTime<=0) return;
+            if (formAnticipation || lowered>0)
+            {
+                lowered = Mathf.MoveTowards(lowered,formAnticipation ? 1 : 0,
+                    Time.deltaTime/(releaseNodSeconds*(formAnticipation ? .5f : 1)));
+                head.rotation = Quaternion.AngleAxis(Mathf.SmoothStep(0,concealmentNod,lowered),transform.right)*head.rotation;
+            }
+            float t = Time.time-recognitionAt;
+            float blend = Mathf.SmoothStep(0,1,Mathf.InverseLerp(.12f,1f,t)) *
+                (1-Mathf.SmoothStep(0,1,Mathf.InverseLerp(2.2f,3.6f,t)));
+            if(cue==CraneAnimationCue.Farewell)
+                blend=Mathf.Max(blend,.7f*(1-Mathf.SmoothStep(0,1,Mathf.InverseLerp(4,7,t))));
+            if (blend<=0) return;
+            Vector3 toEye = gameplayCamera.transform.position-head.position;
+            if (Vector3.Dot(toEye.normalized,transform.forward)<.3f) return;
+            var correction = Quaternion.FromToRotation(transform.forward,toEye.normalized);
+            head.rotation = Quaternion.RotateTowards(Quaternion.identity,correction,recognitionTurn*blend)*head.rotation;
         }
 
         private void Animate(Transform owner, CraneAnimationCue requested)
         {
             if (!valid || owner != transform) return;
+            if (requested == CraneAnimationCue.Farewell) recognitionAt = Time.time;
             cue = requested;
             pose = 0;
         }
@@ -129,11 +187,19 @@ namespace TheLightHouse
         private void LateUpdate()
         {
             if (!valid) return;
+            expression?.Apply(articulation,blinkInterval,Remembering ? .35f : cue==CraneAnimationCue.Farewell ? .45f : .04f);
+            if (Remembering) return;
             var state = stalker && stalker.isActiveAndEnabled ? stalker.CurrentState : StalkerAI.StalkerState.Idle;
             if (cue != CraneAnimationCue.Farewell && state != StalkerAI.StalkerState.Retreat)
                 cue = null;
 
             Vector3 velocity = agent && agent.enabled && agent.isOnNavMesh ? agent.velocity : Vector3.zero;
+            if(finale && !agent.enabled && !cue.HasValue && Time.deltaTime>0)
+            {
+                Vector3 move=transform.position-previousGuardPosition;
+                if(move.sqrMagnitude<.36f) velocity=move/Time.deltaTime;
+            }
+            previousGuardPosition=transform.position;
             float speed = new Vector2(velocity.x, velocity.z).magnitude;
             animator.SetFloat(Speed, speed < movementThreshold ? 0f : speed, blendSeconds, Time.deltaTime);
 
@@ -160,7 +226,30 @@ namespace TheLightHouse
                 return;
             }
 
-            if (!gameplayCamera) gameplayCamera = Camera.main;
+            if (!gameplayCamera) gameplayCamera = CinematicView.Current ? CinematicView.Current.Eye : Camera.main;
+            if (Time.deltaTime>0 && activeSkin && activeSkin.isVisible && animator.speed>0 &&
+                (!cue.HasValue || pose==Farewell) && (!CinematicView.Current || !CinematicView.Current.Reduced))
+            {
+                float release=Mathf.SmoothStep(0,1,Mathf.InverseLerp(3.8f,7.6f,Time.time-recognitionAt));
+                Vector3 path=agent && agent.enabled && agent.isOnNavMesh ? agent.desiredVelocity : Vector3.zero;
+                float anticipation=path.sqrMagnitude>.1f ? Mathf.Clamp(Vector3.SignedAngle(transform.forward,path,Vector3.up)/52,-1,1) : 0;
+                float acknowledge=Mathf.SmoothStep(0,1,Mathf.InverseLerp(.15f,1.6f,Time.time-recognitionAt))*(1-release);
+                balance.Move(transform,velocity,balanceStrength,alternateRig,pose==Farewell,release,acknowledge,anticipation);
+                if(guardian && gameplayCamera && !cue.HasValue)
+                {
+                    float goal=guardian.Guarding ? guardWeight : 0;
+                    bracing=Mathf.MoveTowards(bracing,goal,Time.deltaTime*2.3f);
+                    if(bracing>0) balance.Shield(transform,gameplayCamera.transform.position,bracing,speed);
+                }
+            }
+            if(pose==Farewell && activeSkin && activeSkin.isVisible && Time.deltaTime>0)
+            {
+                float ease=Mathf.SmoothStep(0,1,Mathf.InverseLerp(0,.5f,Time.time-recognitionAt));
+                balance.Kneel(transform,kneelingBalance*ease);
+            }
+            LookAtDaniel();
+            if(gameplayCamera && activeSkin && activeSkin.isVisible)
+                FocusEyes(gameplayCamera.transform.position,pose==Farewell || pose==Threat ? 1 : .55f);
             if (footPlant == null) return;
             if ((pose == Locomotion || pose == Threat) && speed >= movementThreshold && !animator.IsInTransition(0) &&
                 activeSkin && activeSkin.isVisible && gameplayCamera &&

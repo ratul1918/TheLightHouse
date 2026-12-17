@@ -65,6 +65,7 @@ namespace TheLightHouse
 
         private sealed class Foot
         {
+            readonly int groundMask=CollisionLayers.PlayerClearanceMask;
             private readonly Transform upper;
             private readonly Transform lower;
             private readonly Transform ankle;
@@ -98,7 +99,7 @@ namespace TheLightHouse
                 hasSample = true;
                 lastLocal = local;
                 bool hasGround = Physics.Raycast(animated + Vector3.up * GroundProbeHeight, Vector3.down,
-                    out var hit, GroundProbeLength, CollisionLayers.PlayerClearanceMask, QueryTriggerInteraction.Ignore) &&
+                    out var hit, GroundProbeLength, groundMask, QueryTriggerInteraction.Ignore) &&
                     !hit.transform.IsChildOf(actor) && hit.normal.y >= .55f;
                 float height = hasGround ? animated.y - hit.point.y : float.PositiveInfinity;
 
@@ -114,7 +115,9 @@ namespace TheLightHouse
                 if (!planted && !waitingForSwing && height <= contactHeight && stride < -MinimumStanceMotion)
                 {
                     planted = true;
+                    // Correct a small hover or penetration at the start of stance.
                     anchor = animated;
+                    anchor.y+=Mathf.Clamp(contactHeight-height,-.04f,.055f);
                     correction = Vector3.zero;
                 }
 

@@ -42,6 +42,7 @@ namespace TheLightHouse
             if (profile == null && !string.IsNullOrEmpty(cached))
                 try { profile = JsonUtility.FromJson<KeeperProfile>(cached); } catch (ArgumentException) { }
             Commit(profile ?? new());
+            GameEvents.RaiseKeeperProfileSelected();
         }
 
         internal static void Commit(KeeperProfile profile)

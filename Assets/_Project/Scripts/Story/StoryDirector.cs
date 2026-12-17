@@ -8,6 +8,7 @@ readonly System.Collections.Generic.HashSet<string> completed=new();
 readonly System.Collections.Generic.HashSet<string> pending = new();
 internal bool HasCompleted(string id) => completed.Contains(id);
 int next;
+internal string NextBeat => beats != null && next < beats.Length && beats[next] ? beats[next].id : null;
 float dawnElapsed;
 internal void RestoreCommitted(System.Collections.Generic.HashSet<string> ids)
 {

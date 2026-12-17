@@ -14,9 +14,14 @@ namespace TheLightHouse
         NoiseEmitter emitter;
         FootstepSurface surface;
         string previousClip;
+        FirstPersonController body;
+        bool moving;
+        float lastStep;
+        [SerializeField,Min(.05f)] float settleDelay = .17f;
 
         public void Initialize()
         {
+            body = GetComponent<FirstPersonController>();
             emitter = GetComponent<NoiseEmitter>();
             surface = GetComponent<FootstepSurface>();
         }
@@ -25,7 +30,7 @@ namespace TheLightHouse
         {
             string mode = crouching ? "crouch" : sprinting ? "sprint" : "walk";
             Emit(mode, crouching ? settings.crouchLoudness : sprinting ? settings.sprintLoudness : settings.walkLoudness);
-            if (sprinting) GameEvents.RaiseAudioCue(new("movement.cloth", transform.position, clothGain));
+            if (sprinting && moving) GameEvents.RaiseAudioCue(new("movement.cloth", transform.position, clothGain));
         }
 
         public void Takeoff(PlayerMovementSettings settings) => Emit("takeoff", settings.jumpLoudness);
@@ -45,17 +50,49 @@ namespace TheLightHouse
             float radius = Mathf.Max(0f, baseRadius * multiplier);
             emitter.Emit(radius);
 
-            string bank = $"footstep.{surface.AudioSurface}.{mode}.";
+            bool stride = mode is "walk" or "sprint" or "crouch";
+            moving = stride && CanSound();
+            lastStep = Time.time;
+
+            var audio = SpatialAudio.Instance;
+            string contact = surface.AudioSurface;
+            if (audio && audio.Rooms)
+            {
+                string room = audio.Rooms.Room;
+                contact = contact switch
+                {
+                    "wood" when room is "dock" or "shoreline" => "plank",
+                    "stone" when room is "generator-room" or "cellar" or "cellar-stair" => "concrete",
+                    "stone" when audio.Grove > .16f => audio.Wet ? "mud" : "grass",
+                    "stone" when room == "cliff-path" => "gravel",
+                    "stone" when !audio.Rooms.Indoors && audio.Wet => "wetstone",
+                    _ => contact
+                };
+            }
+            string bank = $"footstep.{contact}.{mode}.";
             string first = bank + "01", second = bank + "02";
             string id = Random.value < .5f ? first : second;
             if (string.Equals(previousClip, id, StringComparison.Ordinal)) id = id == first ? second : first;
-            var audio = SpatialAudio.Instance;
             if (audio && !audio.HasClip(id) && audio.HasClip(id == first ? second : first))
                 id = id == first ? second : first;
             previousClip = id;
             var settings = GameSettingsManager.Instance;
             float gain = GainForRadius(radius) * (settings ? settings.CurrentOptions.footstepsVolume : 1f);
-            GameEvents.RaiseAudioCue(new(id, transform.position, gain, Random.Range(pitchRange.x, pitchRange.y)));
+            float pitch = Random.Range(pitchRange.x, pitchRange.y);
+            if (stride && !moving) return;
+            GameEvents.RaiseAudioCue(new(id, transform.position, gain, pitch));
+        }
+
+        bool CanSound() => !body || body.Grounded && body.MovementEnabled && body.Speed > body.Settings.movementThreshold &&
+            (!CinematicView.Current || !CinematicView.Current.Busy);
+
+        void LateUpdate()
+        {
+            if (!moving || !body || CanSound()) return;
+            moving = false;
+            if (!body.Grounded || !body.MovementEnabled || Time.timeScale <= 0 ||
+                Time.time-lastStep < settleDelay || CinematicView.Current && CinematicView.Current.Busy) return;
+            GameEvents.RaiseAudioCue(new("movement.cloth",transform.position,clothGain*.7f));
         }
     }
 }

@@ -125,7 +125,7 @@ namespace TheLightHouse.Editor
                     await Realtime(.2f);
                     FinalUiPlaybackCapture.Save("opening-warning");
                     Check(PrivateFlag(boatman, "IsPresenting"), "arrival is still running before Skip");
-                    await KeyPress(keyboard, Key.Escape);
+                    await HoldSkip(keyboard);
                     await Until(() => !PrivateFlag(boatman, "IsPresenting") && Find<FirstPersonController>().MovementEnabled,
                         "whole-arrival skip hands control back", 3f);
                 }
@@ -253,7 +253,7 @@ namespace TheLightHouse.Editor
             var boatman = Find<Boatman>();
             var player = Find<FirstPersonController>();
             await Until(() => player.transform.parent && PrivateFlag(boatman, "IsPresenting"), "the morning ferry boards the real player");
-            await KeyPress(keyboard, Key.Escape);
+            await HoldSkip(keyboard);
             var reader = Find<LogbookReaderUI>();
             await Until(() => reader.IsOpen && !PrivateFlag(boatman, "IsPresenting"), "skipping the departure opens the final ledger", 4f);
             var book = GameObject.Find("FinalLedgerVisual(Clone)");
@@ -356,7 +356,7 @@ namespace TheLightHouse.Editor
                 Quaternion.Angle(initialRotation, camera.transform.localRotation) < 2f &&
                 Mathf.Abs(initialFov - camera.fieldOfView) < .2f, "cancelling restores the camera pose and field of view");
             photo.Interact();
-            await KeyPress(keyboard, Key.Space);
+            await HoldSkip(keyboard);
             Check(!PrivateFlag(photo, "IsInspecting") && !player.InteractionBlocked && photo.Prompt == null,
                 "cinematic skip completes the photograph and releases input");
         }
@@ -372,8 +372,8 @@ namespace TheLightHouse.Editor
             capsule.enabled = true;
             Physics.SyncTransforms();
             await Until(() => PrivateFlag(shore, "IsPresenting"), "the authorized shoreline trigger enters the farewell");
-            await KeyPress(keyboard, Key.Escape);
-            await Until(() => !PrivateFlag(shore, "IsPresenting"), "Escape advances the shoreline to its end pose");
+            await HoldSkip(keyboard);
+            await Until(() => !PrivateFlag(shore, "IsPresenting"), "Holding Space advances the shoreline to its end pose");
             Check(player.MovementEnabled && Time.timeScale > 0f, "shoreline skip releases the movement lock");
         }
 
@@ -381,6 +381,14 @@ namespace TheLightHouse.Editor
         {
             Check(target, "authored physical control exists");
             typeof(MiniGameValidation).GetMethod("Aim", BindingFlags.Static | BindingFlags.NonPublic).Invoke(null, new object[] { target });
+            await Awaitable.NextFrameAsync();
+        }
+
+        internal static async Awaitable HoldSkip(Keyboard keyboard)
+        {
+            await SetKeyState(keyboard, new KeyboardState(Key.Space));
+            await Realtime(1.36f);
+            await SetKeyState(keyboard, new KeyboardState());
             await Awaitable.NextFrameAsync();
         }
 

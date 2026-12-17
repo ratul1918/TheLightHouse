@@ -17,20 +17,23 @@ namespace TheLightHouse
         [SerializeField] private AudioSource craneAudioSource;
         [SerializeField] private AudioClip farewellClip;
 
+        [SerializeField, Min(1)] float shorelineVoiceRadius = 6f;
+        [SerializeField, Range(0,1)] float shorelineVoiceLevel = .86f;
+        float previousRadius, previousVolume;
         private bool available;
-        private bool played;
+        private bool played, staged;
         [SerializeField, Range(.1f,.8f)] float kneelPortion = .40f;
         [SerializeField] float kneelAlongDock = -.78f;
-        [SerializeField, Min(0f)] float docksideKneelOffset = 4.05f;
-        [SerializeField, Min(0f)] float dockEdgeClearance = 3.15f;
+        [SerializeField, Min(0f)] float docksideKneelOffset = 4.26f;
+        [SerializeField, Min(0f)] float dockEdgeClearance = 2.24f;
         [SerializeField, Min(0f)] float coveEntryDistance = 2.03f;
-        [SerializeField, Min(0f)] float coveEntryBend = 1.85f;
+        [SerializeField, Min(0f)] float coveEntryBend = 1.05f;
         [SerializeField, Min(0f)] float kneelingKneeClearance = .055f;
         [SerializeField, Min(0f)] float kneelingAnkleClearance = .052f;
         [SerializeField, Min(0f)] float kneelCorrectionSpeed = 1.8f;
-        [SerializeField, Range(.05f, .4f)] float entryPortion = .28f;
-        [SerializeField, Range(.5f, 1f)] float sinkStartOnEntry = .62f;
-        [SerializeField, Range(.3f, .85f)] float submersionPortion = .65f;
+        [SerializeField, Range(.05f, .4f)] float entryPortion = .39f;
+        [SerializeField, Range(.5f, 1f)] float sinkStartOnEntry = .52f;
+        [SerializeField, Range(.3f, .85f)] float submersionPortion = .70f;
         [SerializeField, Min(0f)] float waterMaskRadius = 1.6f;
         [SerializeField, Min(.1f)] float shorelineGroundSearch = .85f;
         [SerializeField, Min(0f)] float kneelViewHeight = 1.03f;
@@ -49,8 +52,11 @@ namespace TheLightHouse
         private DoorwayBlock doorway;
         internal bool IsPresenting { get; private set; }
 
-        static bool SkipRequested() => Keyboard.current?.escapeKey.wasPressedThisFrame == true ||
-            Gamepad.current?.startButton.wasPressedThisFrame == true;
+        [SerializeField, Min(0)] float quietSeconds = 1.65f;
+        [SerializeField, Range(0,2.5f)] float hesitationSeconds = 1.45f;
+        CinematicView story;
+        DialogueLine daniel, hum, farewellLine;
+        bool SkipRequested() => story && story.Skipped;
 
         private void Awake()
         {
@@ -75,20 +81,49 @@ namespace TheLightHouse
             }
         }
 
-        private void OnEnable() => GameEvents.StoryBeatTriggered += Beat;
+        private void OnEnable()
+        {
+            GameEvents.StoryBeatTriggered += Beat;
+            GameEvents.PlayerDeath += Interrupt;
+            GameEvents.PlayerRespawned += Interrupt;
+        }
+        void Interrupt()
+        {
+            if (!IsPresenting) return;
+            StopAllCoroutines();
+            ClearVoice();
+            Shader.SetGlobalVector(WaterMask,Vector4.zero);
+            played = IsPresenting = staged = false;
+            ReleaseControls();
+        }
+
+        void ClearVoice()
+        {
+            if (!SubtitleUI.Instance) return;
+            if (daniel!=null) SubtitleUI.Instance.Skip(daniel);
+            if (hum!=null) SubtitleUI.Instance.Skip(hum);
+            if (farewellLine!=null) SubtitleUI.Instance.Skip(farewellLine);
+        }
         private void OnDisable()
         {
             GameEvents.StoryBeatTriggered -= Beat;
-            if (IsPresenting) Shader.SetGlobalVector(WaterMask, Vector4.zero);
-            IsPresenting = false;
-            ReleaseControls();
+            GameEvents.PlayerDeath -= Interrupt;
+            GameEvents.PlayerRespawned -= Interrupt;
+            Interrupt();
         }
 
         private void ReleaseControls()
         {
+            if (craneAudioSource && previousRadius > 0)
+            {
+                craneAudioSource.volume = previousVolume;
+                craneAudioSource.minDistance = previousRadius;
+                previousRadius = 0;
+            }
+            if (story) story.End(this);
             if (!player) return;
             player.UnlockControls(this);
-            player.SetPeekLimits(0, 0);
+            player.ReleasePeek();
         }
 
         private void Beat(StoryBeatTriggeredEvent e)
@@ -111,20 +146,38 @@ namespace TheLightHouse
             played = IsPresenting = true;
             if (player)
             {
+                story = player.GetComponent<CinematicView>();
+                if (story) story.Begin(this,false);
                 player.LockControls(this, timed: true);
+                if(story) yield return story.MoveLids(this,true,.16f);
                 player.SetPeekLimits(settings ? settings.shorelineLookYaw : 30f, settings ? settings.shorelineLookPitch : 15f);
+                if(doorway) doorway.ReleaseForShore();
                 FrameFarewell();
+                PrepareDockSupport(crane ? crane.position : Vector3.zero);
+                staged=true;
+                if(story)
+                {
+                    yield return null;
+                    yield return story.MoveLids(this,false,.36f);
+                }
             }
 
-            var daniel = new DialogueLine("Daniel", "You kept me from the water.");
-            var hum = new DialogueLine("Thomas Crane", "(Crane hums, steady now)") { voiceEmitter = craneAudioSource };
+            if (craneAudioSource)
+            {
+                previousRadius = craneAudioSource.minDistance;
+                previousVolume = craneAudioSource.volume;
+                craneAudioSource.minDistance = shorelineVoiceRadius;
+                craneAudioSource.volume = shorelineVoiceLevel;
+            }
+            daniel = new DialogueLine("Daniel", "You kept me from the water.");
+            hum = new DialogueLine("Thomas Crane", "(Crane hums, steady now)") { voiceEmitter = craneAudioSource };
             GameEvents.RequestDialogue(daniel);
             GameEvents.RequestDialogue(hum);
 
             AudioClip clipToPlay = (lullaby && lullaby.finalLineClip) ? lullaby.finalLineClip : farewellClip;
             string speechText = (lullaby && !string.IsNullOrEmpty(lullaby.finalLine)) ? lullaby.finalLine : "Time for us to leave her...";
 
-            var farewellLine = new DialogueLine("Thomas Crane", speechText)
+            farewellLine = new DialogueLine("Thomas Crane", speechText)
             {
                 clip = clipToPlay,
                 voiceEmitter = craneAudioSource,
@@ -132,33 +185,54 @@ namespace TheLightHouse
             };
             GameEvents.RequestDialogue(farewellLine);
 
-            if (crane) GameEvents.RaiseCraneAnimationRequested(crane, CraneAnimationCue.Farewell);
-            Vector3 start = crane ? crane.position : Vector3.zero;
-            PrepareDockSupport(start);
+            Vector3 start = farewellPosition;
+            var wake=FindAnyObjectByType<ShoreWake>();
+            bool wet=false;
             float duration = settings ? settings.shorelineSequenceDuration : 9f;
             float t = 0;
 
+            for (float pause=0; pause<hesitationSeconds && !SkipRequested(); pause+=Time.deltaTime) yield return null;
+            if (crane) GameEvents.RaiseCraneAnimationRequested(crane, CraneAnimationCue.Farewell);
             bool skipped = false;
             while (t < duration && !(skipped = SkipRequested()))
             {
-                t += Time.deltaTime;
+                // Hold at the top of the kneel until the singer takes over from the hum.
+                bool waiting = t>=duration*kneelPortion && SubtitleUI.Instance &&
+                    (SubtitleUI.Instance.IsPending(hum) || SubtitleUI.Instance.IsPending(daniel));
+                if (!waiting) t += Time.deltaTime;
                 float p = t / duration;
+                if (story)
+                {
+                    float reach = Mathf.SmoothStep(0,1,Mathf.InverseLerp(.09f,kneelPortion,p)) *
+                        (1-Mathf.SmoothStep(0,1,Mathf.InverseLerp(kneelPortion,.79f,p)));
+                    story.Pose(HandMoment.Reach,reach);
+                    // Keep the face and hand visible through the last line.
+                    if(!story.Reduced && GameSettingsManager.Instance?.CurrentOptions.reducedFlashing!=true)
+                        story.Close(.78f*CinematicView.Pulse(t,duration*kneelPortion-.82f,.147f,.024f,.28f));
+                }
                 float descent = Mathf.InverseLerp(kneelPortion, 1f, p);
                 handContactWeight = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(.22f, kneelPortion, p));
                 if (waterPose && crane && descent > 0f)
                 {
-                    float across = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0f, entryPortion, descent));
+                    float across = CinematicView.Ease(descent/entryPortion);
                     float sink = Mathf.InverseLerp(entryPortion * sinkStartOnEntry, 1f, descent);
                     float down = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0f, submersionPortion, sink));
                     float drift = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(submersionPortion, 1f,
                         Mathf.InverseLerp(entryPortion, 1f, descent)));
                     Vector3 entry = start - dockOut * (dockEdgeClearance * across) +
                         dockForward * (coveEntryDistance * across - coveEntryBend * Mathf.Sin(across * Mathf.PI));
-                    Vector3 position = Vector3.Lerp(entry, waterPose.position, drift);
+                    // Stay in the cove until concealed. Only then settle at the saved underwater marker.
+                    float below=CinematicView.Ease(Mathf.InverseLerp(.72f,1f,drift));
+                    Vector3 position = Vector3.Lerp(entry, waterPose.position, below);
                     position.y = Mathf.Lerp(start.y, waterPose.position.y, down);
                     farewellPosition = position;
+                    if(!wet && wake && position.y<=wake.Level)
+                    {
+                        wet=true;
+                        wake.Contact(position,true,false,true);
+                    }
                     dockSupportWeight = 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(.45f, 1f, across));
-                    Shader.SetGlobalVector(WaterMask, new(position.x, position.z, waterMaskRadius, across));
+                    Shader.SetGlobalVector(WaterMask, new(entry.x, entry.z, waterMaskRadius, across));
                     if (player)
                         player.FollowPeek(new Vector3(entry.x, Mathf.Lerp(start.y + seatedViewHeight,
                             waterPose.position.y + seatedViewHeight, down * .50f), entry.z));
@@ -166,7 +240,7 @@ namespace TheLightHouse
                 else if (player && crane)
                     player.FollowPeek(start + Vector3.up * Mathf.Lerp(kneelViewHeight, seatedViewHeight,
                         Mathf.InverseLerp(0f, kneelPortion, p)));
-                if (beam) beam.Rotate(Vector3.up, (settings ? settings.finalBeamSweepDegrees : 360f) * Time.deltaTime / duration);
+                if (beam && !waiting) beam.Rotate(Vector3.up, (settings ? settings.finalBeamSweepDegrees : 360f) * Time.deltaTime / duration);
                 yield return null;
             }
 
@@ -175,15 +249,17 @@ namespace TheLightHouse
                 skipped = SkipRequested();
                 yield return null;
             }
-            if (skipped && SubtitleUI.Instance)
+            if (skipped)
             {
-                SubtitleUI.Instance.Skip(daniel);
-                SubtitleUI.Instance.Skip(hum);
-                SubtitleUI.Instance.Skip(farewellLine);
+                ClearVoice();
+                if(story) yield return story.MoveLids(this,true,.09f);
             }
             if (waterPose && crane) crane.position = waterPose.position;
             if (crane) crane.gameObject.SetActive(false);
             Shader.SetGlobalVector(WaterMask, Vector4.zero);
+            if(skipped && story) yield return story.MoveLids(this,false,.24f);
+            for (float silence=0; !skipped && !SkipRequested() && silence<quietSeconds; silence+=Time.deltaTime)
+                yield return null;
             IsPresenting = false;
             ReleaseControls();
             GameEvents.RaiseStorySignal("last-line");
@@ -210,7 +286,7 @@ namespace TheLightHouse
 
         private void LateUpdate()
         {
-            if (!IsPresenting || !crane) return;
+            if (!staged || !IsPresenting || !crane || Time.deltaTime<=0) return;
 
             float lift = 0f;
             if (dockSupportWeight > 0f && leftKnee && rightKnee && leftAnkle && rightAnkle)
@@ -224,11 +300,19 @@ namespace TheLightHouse
             FitFarewellHand();
         }
 
+        [SerializeField,Range(0,25)] float wristSettle=12;
         private void FitFarewellHand()
         {
             if (handContactWeight <= 0f || !chest || !rightUpperArm || !rightForearm || !rightHand || !rightKnuckle)
                 return;
 
+            var along=rightKnuckle.position-rightHand.position;
+            var tangent=Vector3.ProjectOnPlane(along,crane.forward);
+            if(tangent.sqrMagnitude>.0001f)
+            {
+                var turn=Quaternion.FromToRotation(along,tangent);
+                rightHand.rotation=Quaternion.RotateTowards(Quaternion.identity,turn,wristSettle*handContactWeight)*rightHand.rotation;
+            }
             Vector3 palm = Vector3.Lerp(rightHand.position, rightKnuckle.position, .72f);
             Vector3 target = chest.position + crane.TransformDirection(coatContactFromChest);
             Vector3 correction = Vector3.ClampMagnitude(target - palm, maximumHandCorrection) * handContactWeight;

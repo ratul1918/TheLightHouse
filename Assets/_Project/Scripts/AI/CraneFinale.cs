@@ -12,6 +12,9 @@ namespace TheLightHouse
         [SerializeField] Transform player;
         [SerializeField] AudioClip lullabyHum;
         NavMeshAgent agent;AudioSource source;bool active,reportedIntervention; Transform destination;float nextAction;int point,door;
+        internal bool Guarding => active;
+        [SerializeField,Min(.1f)] float voiceResponse=3.2f;
+
         void Awake()
         {
             agent = GetComponent<NavMeshAgent>();
@@ -49,7 +52,12 @@ namespace TheLightHouse
         internal void EndIntervention()
         {
             active = false;
-            if (source && source.clip == lullabyHum) source.Stop();
+            if (source && source.clip == lullabyHum)
+            {
+                source.Stop();
+                source.loop = false;
+                source.pitch = 1f;
+            }
             if (agent) agent.enabled = false;
         }
 
@@ -59,7 +67,9 @@ namespace TheLightHouse
             if (player && source)
             {
                 float distance = Vector3.Distance(transform.position, player.position);
-                source.volume = distance <= settings.nearHumRange ? .65f : distance >= settings.farHumRange ? .25f : .45f;
+                float mix = Mathf.InverseLerp(settings.nearHumRange,settings.farHumRange,distance);
+                source.volume = Mathf.Lerp(source.volume,Mathf.SmoothStep(.65f,.25f,mix),
+                    1-Mathf.Exp(-voiceResponse*Time.deltaTime));
             }
 
             if (destination && !agent.pathPending && agent.pathStatus == NavMeshPathStatus.PathComplete &&

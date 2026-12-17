@@ -22,6 +22,12 @@ namespace TheLightHouse
         AudioSource source;
         FirstPersonController playerController;
         float frequency, nextDial;
+        RadioReceiver receiver;
+        [SerializeField,Range(0,1)] float residualNoise=.025f;
+        [SerializeField,Range(0,1)] float dialGain=.076f;
+        [SerializeField,Min(.05f)] float captureWidth=.27f;
+        float clarity;
+        bool triedPreview;
         [SerializeField, Min(.01f)] float dialInterval = .13f;
         bool active,held,reported;
         public string Prompt=>!isActiveAndEnabled ? null : active?"Stop tuning":"Tune Marta's radio";
@@ -64,10 +70,10 @@ namespace TheLightHouse
                 (player.position - transform.position).sqrMagnitude > tuningReach * tuningReach) return false;
             if (!active) Interact();
             StopInteract();
+            triedPreview=true;
             Tune(0, targetFrequency - frequency);
             StopPanelTuning();
             if (!reported) return false;
-            FindAnyObjectByType<SaveSystem>()?.WritePhysicalState(RecoveredKey, "1");
             GetComponent<Radio>()?.ReplayKnownTransmission();
             return true;
         }
@@ -99,6 +105,7 @@ namespace TheLightHouse
         }
         void EndTuning()
         {
+            if(receiver) receiver.StopPreview();
             active = held = false;
             if (needle) needle.gameObject.SetActive(false);
             if (source) source.Stop();
@@ -126,26 +133,55 @@ namespace TheLightHouse
             if ((Mathf.Abs(axis) > .01f || Mathf.Abs(wheel) > .001f) && Time.time >= nextDial)
             {
                 nextDial = Time.time + dialInterval;
-                GameEvents.RaiseAudioCue(new("device.dial", transform.position, .26f));
+                GameEvents.RaiseAudioCue(new("device.dial", transform.position, dialGain));
             }
             frequency = Mathf.Clamp01(frequency + axis * settings.tuningSpeed * Time.deltaTime + wheel);
             float tuning=Mathf.Clamp01(1f-Mathf.Abs(frequency-targetFrequency)/Mathf.Max(.001f,settings.tuningTolerance));
             float proximity=1f-Mathf.Clamp01(Vector3.Distance(player.position,transmitter.position)/settings.signalRange);
             float strength = Strength = tuning * proximity;
             if(needle)needle.value=strength;
-            float pitch = Mathf.Lerp(minimumPitch, maximumPitch, strength);
+            // The wider audible band helps locate the station. Only the original
+            // narrow tolerance and proximity calculation govern the puzzle.
+            float audible=1-Mathf.Clamp01(Mathf.Abs(frequency-targetFrequency)/captureWidth);
+            float reception=Mathf.SmoothStep(0,1,audible)*Mathf.Lerp(.83f,1,proximity);
+            clarity=Mathf.Lerp(clarity,reception,1-Mathf.Exp(-Time.deltaTime*11));
+            if(!triedPreview && (!SubtitleUI.Instance || !SubtitleUI.Instance.Busy))
+            {
+                var database=Voice.VoiceDatabase.LoadRuntime();
+                var known=database ? database.GetLine("A1_MARTA_001") : null;
+                if(known && known.Clip)
+                {
+                    receiver=RadioReceiver.For(transform,true);
+                    receiver.Key(known.Clip,true);
+                }
+                triedPreview=true;
+            }
+            if(receiver) receiver.Tune(clarity);
+            float pitch = Mathf.Lerp(minimumPitch, maximumPitch, clarity);
+            float interference=maximumVolume*Mathf.Lerp(1,residualNoise,clarity);
+            interference*=.92f+.08f*Mathf.Sin(Time.time*17.3f);
             if (SpatialAudio.Instance && SpatialAudio.Instance.HasClip("device.static"))
-                SpatialAudio.Instance.Loop("device.static", this, transform.position, maximumVolume * (1f - strength), pitch);
-            else { source.volume = maximumVolume * (1f - strength); source.pitch = pitch; }
+                SpatialAudio.Instance.Loop("device.static", this, transform.position, interference, pitch);
+            else { source.volume = interference; source.pitch = pitch; }
             if (!reported && tuning > .9f)
             {
                 reported = true;
                 GameEvents.RaiseStorySignal("signal-tuned");
+                FindAnyObjectByType<SaveSystem>()?.WritePhysicalState(RecoveredKey, "1");
                 if (!investigation || investigation.HasCompleted("A4-B02") && !investigation.HasCompleted("A4-B03"))
                     GameEvents.RaiseObjectiveChanged("Follow the signal into the cellar");
             }
         }
-        public void Interact(){if(!isActiveAndEnabled||held)return;held=true;active=!active;if(needle)needle.gameObject.SetActive(active);GameEvents.RaiseAudioCue(new("device.radio",transform.position,.55f));if(active&&staticLoop&&(!SpatialAudio.Instance||!SpatialAudio.Instance.HasClip("device.static")))source.Play();else source.Stop();if(!active&&SpatialAudio.Instance)SpatialAudio.Instance.Loop("device.static",this,transform.position,0f);}
+        public void Interact()
+        {
+            if(!isActiveAndEnabled || held) return;
+            if(active) { EndTuning(); held=true; return; }
+            active=held=true;
+            triedPreview=false;
+            clarity=0;
+            if(needle) needle.gameObject.SetActive(true);
+            if(staticLoop && (!SpatialAudio.Instance || !SpatialAudio.Instance.HasClip("device.static"))) source.Play();
+        }
         public void StopInteract()=>held=false;
     }
 }

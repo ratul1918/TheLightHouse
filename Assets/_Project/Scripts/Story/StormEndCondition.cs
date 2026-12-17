@@ -5,6 +5,7 @@ namespace TheLightHouse
  {
   [SerializeField] StormSettings settings;
   float total,charge;bool active,ready,finished;
+  internal float Progress => settings ? Mathf.Clamp01(total / settings.stormHealthyTime) : 0;
   void OnEnable(){GameEvents.StoryBeatTriggered+=Beat;GameEvents.LampChargeChanged+=Charge;}
   void OnDisable(){GameEvents.StoryBeatTriggered-=Beat;GameEvents.LampChargeChanged-=Charge;}
   void Charge(float value)=>charge=value;

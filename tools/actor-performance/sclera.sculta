@@ -1,0 +1,1 @@
+sclera = sphere(1, segs=20, rings=8) | scale(13.4, 4.8, 0.92)

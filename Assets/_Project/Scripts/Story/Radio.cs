@@ -20,6 +20,7 @@ namespace TheLightHouse
         private int index;
         private bool greetingPlayed;
 
+        internal bool Available => available;
         public string Prompt => available ? "Operate radio" : gameObject.scene.name == "Act1"
             ? "Radio quiet · inspect the warm meal" : "Radio quiet";
         public bool RequiresHold => false;

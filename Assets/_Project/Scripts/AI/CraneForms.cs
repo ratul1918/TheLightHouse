@@ -70,6 +70,7 @@ namespace TheLightHouse
         private void BeginEncounterReveal()
         {
             if (IsBoss || requestedBoss == true || !RequestBoss(true)) return;
+            if (CinematicView.Current) CinematicView.Current.React(settings.RevealBeat,transform,2.6f);
             if (settings.RevealHumGain > 0f)
                 GameEvents.RaiseAudioCue(new("crane.hum", transform.position + Vector3.up, settings.RevealHumGain));
         }

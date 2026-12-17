@@ -22,6 +22,31 @@ namespace TheLightHouse
         [SerializeField] ShallowsPresentation presentation;
         [SerializeField] Renderer placeholder;
         bool presentationAllowed;
+        TidalPassage passage;
+        bool InPassage => passage!=null && passage.Live;
+
+        internal void BindPassage(TidalPassage.Atlas atlas,ShoreWake wake,float pace,float retreat,float stagger)
+        {
+            if(path==null || path.Length<2) return;
+            for(int i=0;i<atlas.lanes.Length;i++)
+            {
+                var lane=atlas.lanes[i];
+                if(lane.id!=figureId || lane.p.Length<2) continue;
+                // The original arrays can belong to shared StormSettings.
+                path=new Vector3[path.Length];
+                passage=new TidalPassage(lane,i,transform,presentation,path,wake,pace,retreat,stagger);
+                return;
+            }
+        }
+
+        internal void Emerge() => passage?.Begin();
+
+        void Update()
+        {
+            if(!InPassage || !isActiveAndEnabled) return;
+            passage.Tick(Time.deltaTime,presentationAllowed && !Seen);
+            if(returning && passage.Concealed) gameObject.SetActive(false);
+        }
         Plane[] standaloneFrustum;
         readonly RaycastHit[] sightHits = new RaycastHit[12];
         int step;
@@ -67,7 +92,7 @@ namespace TheLightHouse
 
         private void RefreshPresentation()
         {
-            if (presentation) presentation.SetAuthorized(presentationAllowed && !Seen);
+            if (presentation && !InPassage) presentation.SetAuthorized(presentationAllowed && !Seen);
         }
         public void SetFullDetail(bool fullDetail)
         {
@@ -118,10 +143,14 @@ namespace TheLightHouse
             Vector3 from=transform.position;
             if(!rejoining) step++;
             diverted=false;
-            transform.position=path[step];
-            if (presentation) presentation.Step(transform.position - from, false, AtDoor);
+            if(InPassage) passage.Target(step,AtDoor);
+            else
+            {
+                transform.position=path[step];
+                if (presentation) presentation.Step(transform.position - from, false, AtDoor);
+            }
             if (rejoining) return true;
-            GameEvents.RaiseFigureAdvanced(new(figureId,from,transform.position,step));
+            GameEvents.RaiseFigureAdvanced(new(figureId,from,path[step],step));
             if(everSeen)GameEvents.RaiseStorySignal("figure-advanced");
             if(AtDoor)GameEvents.RaiseFigureAtDoor(this);
             return true;
@@ -131,7 +160,9 @@ namespace TheLightHouse
             if (returning || path == null || step <= 0) return;
             diverted=false;
             Vector3 from = transform.position;
-            transform.position = path[--step];
+            --step;
+            if(InPassage) { passage.Target(step,false); return; }
+            transform.position = path[step];
             if (presentation) presentation.Step(transform.position - from, true);
         }
 
@@ -143,6 +174,7 @@ namespace TheLightHouse
             if (flat.sqrMagnitude <= .01f) return;
             Vector3 offset = flat.normalized * Mathf.Min(distance, flat.magnitude);
             diverted=true;
+            if(InPassage) { passage.Divert(target,distance); return; }
             transform.position += offset;
             if (presentation) presentation.Step(offset, false);
         }
@@ -150,6 +182,7 @@ namespace TheLightHouse
         {
             if(returning) return;
             returning=true;
+            if(InPassage) { passage.Return(); return; }
             StartCoroutine(ReturnRoutine(duration,sinkDepth));
         }
         IEnumerator ReturnRoutine(float duration,float sinkDepth)

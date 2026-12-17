@@ -28,15 +28,25 @@ namespace TheLightHouse
         bool storm;
         [SerializeField] FinaleSettings finaleSettings;
         bool finale,frozen,dawnActive,finaleStarted;float pressure, lastAudioPressure = -1f;
+        [SerializeField,Min(.1f)] float coastPace=1.88f;
+        [SerializeField,Min(.1f)] float dawnPace=1.67f;
+        [SerializeField,Range(.04f,.3f)] float emergenceInterval=.18f;
+
         void Start()
         {
             if (figures == null) return;
+            var data=gameObject.scene.name=="Act5" ? Resources.Load<TextAsset>("HarrowTides") : null;
+            var atlas=data ? JsonUtility.FromJson<TidalPassage.Atlas>(data.text) : null;
+            var wake=atlas!=null ? gameObject.AddComponent<ShoreWake>() : null;
             foreach (var figure in figures)
             {
                 if (!figure) continue;
                 ApplyApproaches(figure, stormSettings ? stormSettings.drownedApproaches : null);
                 ApplyApproaches(figure, finaleSettings ? finaleSettings.drownedApproaches : null);
+                if(atlas!=null)
+                    figure.BindPassage(atlas,wake,coastPace,dawnPace,emergenceInterval);
                 figure.PlaceAtShore();
+                if(finaleStarted) figure.Emerge();
             }
         }
 
@@ -54,7 +64,14 @@ namespace TheLightHouse
             readingSpeed=next;
         }
         void State(GameStateChangedEvent e){night=e.Current==GameState.Night||e.Current==GameState.Storm||e.Current==GameState.Finale;storm=e.Current==GameState.Storm||e.Current==GameState.Finale;finale=e.Current==GameState.Finale;if(storm)threat=true;}
-        void Phase(FinalePhaseChangedEvent e){finaleStarted=e.Phase!=FinalePhase.Flood;if(e.Phase==FinalePhase.Hold)pressure=e.Progress;}
+        void Phase(FinalePhaseChangedEvent e)
+        {
+            bool start=e.Phase!=FinalePhase.Flood;
+            if(start && !finaleStarted && figures!=null)
+                foreach(var figure in figures) if(figure) figure.Emerge();
+            finaleStarted=start;
+            if(e.Phase==FinalePhase.Hold)pressure=e.Progress;
+        }
         void Lure(DrownedLureEvent e)
         {
             if(!finale || frozen || dawnActive || !SampleView()) return;

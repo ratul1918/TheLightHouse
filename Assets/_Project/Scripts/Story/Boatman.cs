@@ -1,6 +1,6 @@
 using System.Collections;
 using UnityEngine;
-using UnityEngine.InputSystem;
+
 
 namespace TheLightHouse
 {
@@ -26,18 +26,16 @@ namespace TheLightHouse
 
         [SerializeField] private bool finaleMode;
         [SerializeField] private Vector3 passengerPosition = new(0f, .75f, -.6f);
+        [SerializeField, Min(1)] float loadingGrace = 18f;
+        [SerializeField, Min(1)] float boardingVoiceRadius = 5f;
         private bool departed;
-        [SerializeField, Min(0f)] private float openingPanSeconds = .72f;
-        private bool skip;
-        private Transform arrivalCamera;
-        private Quaternion dockCameraRotation;
+        CinematicView view;
+        FerryVoyage voyage;
+        DialogueLine speaking;
+        bool skip => view && view.Skipped;
         internal bool IsPresenting { get; private set; }
-
-        void Update()
-        {
-            if (IsPresenting && (Keyboard.current?.escapeKey.wasPressedThisFrame == true ||
-                Gamepad.current?.startButton.wasPressedThisFrame == true)) skip = true;
-        }
+        internal bool IsTalking => speaking != null && speaking.speaker == "Boatman";
+        internal bool Warning => IsTalking && warnings.Length > 1 && speaking == warnings[1];
 
         private void Awake()
         {
@@ -62,9 +60,23 @@ namespace TheLightHouse
             }
         }
 
+        static readonly int FerryKeel=Shader.PropertyToID("_FerryKeel");
+
+        void LateUpdate()
+        {
+            if(!boat) return;
+            var bow=boat.forward;
+            var at=boat.position;
+            Shader.SetGlobalVector(FerryKeel,new Vector4(at.x,at.z,bow.x,bow.z));
+        }
+
         private void OnDisable()
         {
-            // Unconditional recovery if component or object disabled mid-sequence
+            Shader.SetGlobalVector(FerryKeel,Vector4.zero);
+            StopAllCoroutines();
+            if (speaking != null && subtitles) subtitles.Skip(speaking);
+            speaking = null;
+            if (voyage && IsPresenting) voyage.Moor();
             IsPresenting = false;
             ReleasePlayerControls();
             FerryAudio(0f, 0f);
@@ -85,60 +97,77 @@ namespace TheLightHouse
             if (ArrivalRestored) { Depart(); yield break; }
 
             IsPresenting = true;
-            skip = false;
+            view = player ? player.GetComponent<CinematicView>() : null;
+            if (player) player.LockControls(this,lockLook:true);
             GameEvents.RaiseStorySignal("arrival");
-            var options = GameSettingsManager.Instance?.CurrentOptions;
-            var face = GetComponent<BoatmanPresentation>()?.Face;
-            bool frameBoatman = player && face && options?.reducedCameraShake != true &&
-                options?.motionSicknessReduction != true;
-            if (frameBoatman) arrivalCamera = player.GetComponentInChildren<Camera>()?.transform;
-            if (player) player.LockControls(this, lockLook: arrivalCamera, timed: true);
-            FerryAudio(.23f, .40f);
-            if (arrivalCamera)
+            if (view && boat)
             {
-                dockCameraRotation = arrivalCamera.localRotation;
-                var point = Quaternion.LookRotation(face.position - arrivalCamera.position);
-                var local = arrivalCamera.parent ? Quaternion.Inverse(arrivalCamera.parent.rotation) * point : point;
-                yield return PanArrivalCamera(local);
+                view.Begin(this);
+                voyage = gameObject.AddComponent<FerryVoyage>();
+                voyage.StartPassage(view,boat,GetComponent<BoatmanPresentation>()?.Face);
+                float waitingUntil = Time.unscaledTime+loadingGrace;
+                while (LoadingScreenUI.Instance && LoadingScreenUI.Instance.IsVisible && !skip &&
+                    Time.unscaledTime<waitingUntil) yield return null;
+                bool breathed = false;
+                int next = 0;
+                float[] cues = { .176f,.30f,.654f,.741f };
+                while (view && view.OwnedBy(this) && voyage && boat && !skip && (voyage.Fraction < 1 || speaking != null))
+                {
+                    if (!breathed && voyage.Fraction >= .104f && SpatialAudio.Instance)
+                    {
+                        breathed = true;
+                        var breath = Resources.Load<AudioClip>("Audio/BreathBoat");
+                        if (breath) audioSource.PlayOneShot(breath, .29f);
+                    }
+                    if (speaking != null && (!subtitles || !subtitles.IsPending(speaking))) Silence();
+                    if (speaking == null && warnings != null && next < warnings.Length && next < cues.Length && voyage.Fraction >= cues[next])
+                    {
+                        BeginLine(warnings[next],next==1);
+                        next++;
+                    }
+                    voyage.Tick(speaking == null || voyage.Fraction < .875f, speaking?.speaker=="Daniel");
+                    FerryAudio(.32f*voyage.Engine,.08f+.34f*voyage.Engine);
+                    yield return null;
+                }
+                Silence();
+                if (skip)
+                {
+                    view.Close(1);
+                    yield return null;
+                }
+                if (voyage) voyage.Moor();
+                if (view && view.OwnedBy(this)) view.Home();
             }
+            else if (warnings != null) foreach (var line in warnings) yield return PlayDialogueLine(line);
 
-            // Dialogue runner with auto-advance timeout
-            for (int i = 0; i < warnings.Length && !skip; i++)
-            {
-                yield return StartCoroutine(PlayDialogueLine(warnings[i], pointDuringLine: i == 1));
-            }
-
-            if (arrivalCamera && !skip) yield return PanArrivalCamera(dockCameraRotation);
             IsPresenting = false;
             ReleasePlayerControls();
-
             GameEvents.RaiseStorySignal("dock");
             if (boat) GameEvents.RaiseAudioCue(new("ferry.rope", boat.position, .52f));
             Depart();
         }
 
+        void BeginLine(DialogueLine line, bool pointing)
+        {
+            if (line == null) return;
+            speaking = line;
+            Speak(line);
+            if (IsTalking) GameEvents.RaiseBoatmanPresentationChanged(this,pointing ? BoatmanPose.Pointing : BoatmanPose.SeatedTalking);
+        }
+
+        void Silence()
+        {
+            if (speaking == null) return;
+            if (subtitles && subtitles.IsPending(speaking)) subtitles.Skip(speaking);
+            if (IsTalking) GameEvents.RaiseBoatmanPresentationChanged(this,BoatmanPose.SeatedIdle);
+            speaking = null;
+        }
+
         public IEnumerator PlayDialogueLine(DialogueLine line, bool pointDuringLine = false)
         {
-            if (line == null) yield break;
-
-            Speak(line);
-            bool boatmanSpeaking = line.speaker == "Boatman";
-            if (boatmanSpeaking)
-                GameEvents.RaiseBoatmanPresentationChanged(this, pointDuringLine ? BoatmanPose.Pointing : BoatmanPose.SeatedTalking);
-            var keyboard = UnityEngine.InputSystem.Keyboard.current;
-            var mouse = UnityEngine.InputSystem.Mouse.current;
-            while (subtitles && subtitles.IsPending(line))
-            {
-                yield return null;
-                if (skip || (keyboard != null && (keyboard.spaceKey.wasPressedThisFrame ||
-                     keyboard.eKey.wasPressedThisFrame || keyboard.enterKey.wasPressedThisFrame)) ||
-                    (mouse != null && mouse.leftButton.wasPressedThisFrame))
-                {
-                    subtitles.Skip(line);
-                    while (subtitles && subtitles.IsPending(line)) yield return null;
-                }
-            }
-            if (boatmanSpeaking) GameEvents.RaiseBoatmanPresentationChanged(this, BoatmanPose.SeatedIdle);
+            BeginLine(line,pointDuringLine);
+            while (!skip && subtitles && subtitles.IsPending(line)) yield return null;
+            Silence();
         }
 
         internal void Speak(DialogueLine line)
@@ -147,24 +176,9 @@ namespace TheLightHouse
             GameEvents.RequestDialogue(line);
         }
 
-        private IEnumerator PanArrivalCamera(Quaternion target)
-        {
-            var start = arrivalCamera.localRotation;
-            for (float elapsed = 0; arrivalCamera && !skip && elapsed < openingPanSeconds; elapsed += Time.deltaTime)
-            {
-                arrivalCamera.localRotation = Quaternion.Slerp(start, target, Mathf.SmoothStep(0, 1, elapsed / openingPanSeconds));
-                yield return null;
-            }
-            if (arrivalCamera && !skip) arrivalCamera.localRotation = target;
-        }
-
         private void ReleasePlayerControls()
         {
-            if (arrivalCamera)
-            {
-                arrivalCamera.localRotation = dockCameraRotation;
-                arrivalCamera = null;
-            }
+            if (view) view.End(this);
             if (player) player.UnlockControls(this);
         }
 
@@ -184,8 +198,30 @@ namespace TheLightHouse
             if (!CanDepartInFinale) yield break;
             departed = true;
             IsPresenting = true;
-            skip = false;
-            yield return PlayDialogueLine(line);
+            view = player ? player.GetComponent<CinematicView>() : null;
+            if (view) view.Begin(this,false,false);
+            var radius = audioSource.minDistance;
+            var blend = audioSource.spatialBlend;
+            var filter = audioSource.GetComponent<AudioLowPassFilter>();
+            bool filtered = filter && filter.enabled;
+            // The boarding shot crosses the gunwale. Keep the same voice clock while
+            // keeping the deck collider out of the direct dialogue path.
+            float volume = audioSource.volume;
+            audioSource.spatialBlend = 0;
+            if (filter) filter.enabled = false;
+            audioSource.minDistance = boardingVoiceRadius;
+            try { yield return PlayDialogueLine(line); }
+            finally
+            {
+                if (audioSource)
+                {
+                    audioSource.minDistance = radius;
+                    audioSource.spatialBlend = blend;
+                    audioSource.volume = volume;
+                }
+                if (filter) filter.enabled = filtered;
+            }
+            if (view) yield return view.MoveLids(this,true,skip ? .08f : .23f);
             if (player && player.TryGetComponent<CharacterController>(out var capsule))
             {
                 capsule.enabled = false;
@@ -195,6 +231,12 @@ namespace TheLightHouse
             if (audioSource && !audioSource.transform.IsChildOf(boat))
                 audioSource.transform.SetParent(boat, true);
             yield return MoveBoat();
+            if (view)
+            {
+                view.Pose(HandMoment.None,0);
+                view.Close(0);
+                view.End(this);
+            }
             IsPresenting = false;
         }
 
@@ -211,13 +253,28 @@ namespace TheLightHouse
                 elapsed += Time.deltaTime;
                 float progress = Mathf.Clamp01(elapsed / departureSeconds);
                 float turn = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(.13f, .52f, progress));
-                float travel = progress * progress * (3f - 2f * progress);
+                float travel = CinematicView.Ease(progress);
                 boat.SetPositionAndRotation(Vector3.Lerp(start, start + departureOffset, travel),
                     Quaternion.Slerp(facingAtDock, outbound, turn));
-                FerryAudio(Mathf.Lerp(.23f,.43f,travel), Mathf.Lerp(.31f,.51f,travel));
+                if (finaleMode && view && view.OwnedBy(this))
+                {
+                    var eye = view.Eye.transform;
+                    eye.position = boat.TransformPoint(new Vector3(.22f,1.37f,.73f));
+                    eye.rotation = Quaternion.LookRotation(Vector3.up*11f-eye.position);
+                    view.Close(1-Mathf.InverseLerp(.06f,.59f,elapsed));
+                    view.Pose(HandMoment.Rest,.38f*(1-progress)*Mathf.InverseLerp(1.38f,2f,elapsed));
+                }
+                float release=1-Mathf.SmoothStep(0,1,Mathf.InverseLerp(.80f,1,progress));
+                FerryAudio(Mathf.Lerp(.23f,.43f,travel)*release, Mathf.Lerp(.31f,.51f,travel)*release);
                 yield return null;
             }
             boat.SetPositionAndRotation(start + departureOffset, outbound);
+            if (finaleMode && view && view.OwnedBy(this))
+            {
+                var eye = view.Eye.transform;
+                eye.position = boat.TransformPoint(new Vector3(.22f,1.37f,.73f));
+                eye.rotation = Quaternion.LookRotation(Vector3.up*11f-eye.position);
+            }
             FerryAudio(0f, 0f);
         }
 

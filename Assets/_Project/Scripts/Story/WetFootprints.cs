@@ -7,6 +7,7 @@ public sealed class WetFootprints : MonoBehaviour, IInteractable {
 [SerializeField] string prompt="Inspect footprints";
 [SerializeField] Vector3 focusSize = new(.45f, .10f, .50f);
 BoxCollider focus;
+internal Transform LastPrint => focus ? focus.transform : transform;
 bool revealed;
 public string Prompt=>focus && focus.enabled ? prompt : null;
 public bool RequiresHold=>false;

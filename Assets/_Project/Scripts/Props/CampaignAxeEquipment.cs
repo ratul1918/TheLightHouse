@@ -91,6 +91,7 @@ namespace TheLightHouse
             {
                 if (!combat.enabled) player.FpvHands?.HolsterForHands();
                 combat.enabled = !combat.enabled;
+                GameEvents.RaiseAudioCue(new(combat.enabled ? "axe.draw" : "axe.stow", transform.position, .42f));
                 return true;
             }
             return false;

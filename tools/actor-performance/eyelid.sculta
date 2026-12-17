@@ -1,0 +1,1 @@
+lid = sphere(1, segs=20, rings=8) | scale(16.3, 7.0, 1.65)

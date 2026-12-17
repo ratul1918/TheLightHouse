@@ -22,6 +22,12 @@ namespace TheLightHouse.Editor
                 .ToArray();
             var scales = canvases.Where(item => item.scaler && item.scaler.uiScaleMode == CanvasScaler.ScaleMode.ScaleWithScreenSize)
                 .Select(item => (item.scaler, item.scaler.scaleFactor, canvasScale: item.canvas.scaleFactor)).ToArray();
+            // A camera-space substitute for the overlay must render after the arms.
+            // Submit the arm layer in the base pass during an eyelid transition.
+            var overlay = camera.transform.Find("First Person Overlay")?.GetComponent<Camera>();
+            var lids = Object.FindAnyObjectByType<EyelidCurtain>();
+            bool combined = overlay && overlay.enabled && lids && lids.isActiveAndEnabled;
+            int mask = camera.cullingMask;
             var oldTarget = camera.targetTexture;
             var oldActive = RenderTexture.active;
             var target = RenderTexture.GetTemporary(width, height, 24);
@@ -29,6 +35,11 @@ namespace TheLightHouse.Editor
             try
             {
                 camera.targetTexture = target;
+                if (combined)
+                {
+                    overlay.enabled = false;
+                    camera.cullingMask |= overlay.cullingMask;
+                }
                 foreach (var item in canvases)
                 {
                     item.canvas.renderMode = RenderMode.ScreenSpaceCamera;
@@ -74,6 +85,11 @@ namespace TheLightHouse.Editor
                     item.canvas.renderMode = RenderMode.ScreenSpaceOverlay;
                     item.canvas.worldCamera = item.worldCamera;
                     item.canvas.planeDistance = item.planeDistance;
+                }
+                if (combined)
+                {
+                    overlay.enabled = true;
+                    camera.cullingMask = mask;
                 }
                 camera.targetTexture = oldTarget;
                 RenderTexture.active = oldActive;

@@ -48,6 +48,12 @@ namespace TheLightHouse
         {
             peekYawLimit=yaw;peekPitchLimit=pitchLimit;peekYaw=0f;peekPitchCenter=0f;pitch=0f;
         }
+        internal void ReleasePeek()
+        {
+            peekYawLimit=peekPitchLimit=peekYaw=peekPitchCenter=0;
+            if(cameraTransform) pitch=Mathf.DeltaAngle(0,cameraTransform.localEulerAngles.x);
+        }
+
         internal void FramePeek(Vector3 focus)
         {
             peekYaw = 0f;
@@ -194,6 +200,11 @@ namespace TheLightHouse
             characterController.skinWidth = settings.skinWidth;
             arms = GetComponentInChildren<FirstPersonArms>();
             flashlight = EnsureFlashlight();
+            if (cameraTransform && gameObject.scene.name.StartsWith("Act", System.StringComparison.Ordinal))
+            {
+                Ensure<CinematicView>();
+                Ensure<KeeperBody>();
+            }
             ResolveActions();
         }
 

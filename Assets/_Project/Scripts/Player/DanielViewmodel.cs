@@ -19,7 +19,7 @@ namespace TheLightHouse
 
     [DefaultExecutionOrder(140)]
     [DisallowMultipleComponent]
-    public sealed class DanielViewmodel : MonoBehaviour
+    public sealed partial class DanielViewmodel : MonoBehaviour
     {
         [SerializeField] private Animator animator;
         [SerializeField] private SkinnedMeshRenderer skin;
@@ -75,6 +75,8 @@ namespace TheLightHouse
         private Vector3 contactPoint;
         private RadioSignalTracker tunedRadio;
         private Quaternion lastCameraRotation;
+        [SerializeField, Range(0,.02f)] float handInertia=.009f;
+        private float speedLag, strideLag;
         private Vector2 sway;
         private Hand left;
         private Hand right;
@@ -82,7 +84,10 @@ namespace TheLightHouse
         private float wall;
         private float remaining;
         private float actionDuration;
+        [SerializeField, Min(0)] float contactArc = .032f;
         private float reach;
+        float releaseReach;
+        private bool releasing;
         private float pickupStarted;
         private float pickupDuration;
         private float pickupProgress;
@@ -108,6 +113,7 @@ namespace TheLightHouse
         public Transform InteractionTarget => interactionTarget;
         public bool IsReady => animator && animator.runtimeAnimatorController && animator.avatar &&
             animator.avatar.isValid && skin && skin.sharedMesh && leftHand && rightHand && rightSocket;
+        internal Material Fabric => skin ? skin.sharedMaterial : null;
         internal bool TorchVisible => visible && !EquipmentInteraction && !PresentingAxe && draw > .02f;
         internal bool UsesBothHands => EquipmentInteraction;
         internal bool EquipmentInteraction => heldEquipmentSupport || remaining > 0f &&
@@ -136,6 +142,7 @@ namespace TheLightHouse
 
         private void OnEnable()
         {
+            GameEvents.StalkerStateChanged += Threat;
             GameEvents.ViewmodelInteractionChanged += Interaction;
             GameEvents.ReadingStateChanged += Reading;
             GameEvents.FlashlightToggled += LightSwitch;
@@ -144,6 +151,7 @@ namespace TheLightHouse
 
         private void OnDisable()
         {
+            GameEvents.StalkerStateChanged -= Threat;
             GameEvents.ViewmodelInteractionChanged -= Interaction;
             GameEvents.ReadingStateChanged -= Reading;
             GameEvents.FlashlightToggled -= LightSwitch;
@@ -264,6 +272,7 @@ namespace TheLightHouse
             grounded = player && player.Grounded;
             if (view) lastCameraRotation = view.rotation;
             sway = Vector2.zero;
+            speedLag=strideLag=0;
             currentState = 0;
         }
 
@@ -294,6 +303,13 @@ namespace TheLightHouse
                     held = false;
                     Play(DanielCue.Pickup, collectedAxe ? collectedReturnSeconds : pickupReturnSeconds);
                 }
+                else if (held && IsContactCue(cue) && !EquipmentInteraction)
+                {
+                    held=false;
+                    releaseReach = reach;
+                    Play(cue,releaseDuration);
+                    releasing=true;
+                }
                 else if (held) Cancel();
                 return;
             }
@@ -305,6 +321,12 @@ namespace TheLightHouse
             var authored = target as IDanielInteractionPose;
             authoredAnchor = authored?.ViewmodelAnchor;
             (contactSurface, contactPoint) = source.Contact;
+            if(target is Door leaf && contactSurface)
+            {
+                // The interaction trigger stays in the doorway. Follow the actual swinging leaf.
+                contactPoint=leaf.transform.InverseTransformPoint(contactSurface.TransformPoint(contactPoint));
+                contactSurface=leaf.transform;
+            }
             if (target is LogbookPickup page)
             {
                 contactSurface = page.transform;
@@ -317,6 +339,7 @@ namespace TheLightHouse
             var action = authored?.ViewmodelCue ?? (target switch
             {
                 Door => DanielCue.DoorOpen,
+                MealTable => DanielCue.ItemInspect,
                 HidingSpot => DanielCue.Hide,
                 IWorldPickup => DanielCue.Pickup,
                 CrankStation => DanielCue.HandCrank,
@@ -349,6 +372,7 @@ namespace TheLightHouse
 
         private void Play(DanielCue action, float duration)
         {
+            releasing=false;
             cue = action;
             remaining = duration;
             actionDuration = duration;
@@ -367,9 +391,75 @@ namespace TheLightHouse
             ClearCollectedAxe();
         }
 
+        bool CinematicHands(CinematicView story)
+        {
+            if (!story || story.Hands == HandMoment.None || story.Weight <= 0f || reading ||
+                player.IsHidden || health && health.IsCaught || !story.Busy && (held || EquipmentInteraction ||
+                AxeEquipped || draw > .02f || remaining > 0f)) return false;
+            visible = false;
+            skin.enabled = true;
+            if (leftSocket.gameObject.activeSelf) leftSocket.gameObject.SetActive(false);
+            if (rightSocket.gameObject.activeSelf) rightSocket.gameObject.SetActive(false);
+            if (axePresentation && axePresentation.activeSelf) axePresentation.SetActive(false);
+            lastCameraRotation = view.rotation;
+            sway = Vector2.zero;
+            transform.localPosition = Vector3.zero;
+            float breath = story.Reduced ? 0 : Mathf.Sin(Time.time*1.63f);
+            bool frame = story.Hands == HandMoment.Photograph;
+            bool reachOut = story.Hands is HandMoment.Reach or HandMoment.Ignite;
+            bool seated = story.Hands is HandMoment.Rest or HandMoment.Answer;
+            float spread = frame ? .137f : seated ? .174f : .143f;
+            float amount = story.Weight;
+            float answer = story.Hands == HandMoment.Answer ? story.Gesture : 0;
+            float startle = story.Hands == HandMoment.Flinch ? .057f : 0;
+            float height = (frame ? -.135f : -.205f) + breath*.004f - (1-amount)*.18f;
+            float depth = frame ? .51f : .395f;
+            float curl = (frame ? .33f : .045f) + .055f*breath - .13f*answer;
+            Vector3 a = new(-spread, height + startle + answer*.046f,depth);
+            Vector3 b = new(spread, height + startle,depth);
+            if (seated)
+            {
+                a += new Vector3(.018f*answer,-.034f,.035f);
+                b += new Vector3(-.012f,-.055f-.095f*answer,.01f);
+            }
+            if(frame)
+            {
+                float pause=story.Reduced ? 0 : 4*amount*(1-amount);
+                a+=new Vector3(-.009f,-.022f,-.015f)*pause;
+                b.y+=.006f*breath;
+                curl+=.13f*amount;
+            }
+            if (!story.Reduced && story.Hands==HandMoment.Flinch)
+            {
+                b+=new Vector3(.01f,-.035f,.026f)*amount;
+                a.z-=.024f*amount;
+            }
+            if (reachOut)
+            {
+                a.y -= .36f;
+                b = new Vector3(Mathf.Lerp(.21f,.087f,amount),height+.099f*amount,depth+.12f*amount);
+                if (!story.Reduced && story.Hands==HandMoment.Reach)
+                    b+=new Vector3(.037f,-.028f+breath*.004f,-.016f)*amount;
+                curl = .32f * (1-amount) + .075f;
+            }
+            if(reachOut && story.Hands==HandMoment.Reach)
+            {
+                float hesitate=story.Reduced ? 0 : Mathf.Sin(amount*Mathf.PI);
+                b+=new Vector3(.023f,-.036f,-.047f)*hesitate;
+                curl+=hesitate*.15f;
+            }
+            left.Pose(curl,view.TransformPoint(a),1,gripTravel,forearmTravel,sleeveReachDegrees,Grip.Palm);
+            right.Pose(curl,view.TransformPoint(b),1,gripTravel,forearmTravel,sleeveReachDegrees,Grip.Palm);
+            left.LowerSleeveEdge(poseCamera,maximumSleeveSpan);
+            right.LowerSleeveEdge(poseCamera,maximumSleeveSpan);
+            return true;
+        }
+
         private void LateUpdate()
         {
             if (!player || !IsReady) return;
+            if(Time.timeScale<=0) return;
+            if (CinematicHands(CinematicView.Current)) { presence=0; return; }
             float dt = Time.deltaTime;
             var options = GameSettingsManager.Instance ? GameSettingsManager.Instance.CurrentOptions : null;
             bool accessible = options != null && (options.motionSicknessReduction || options.disableBobAndFov || !options.cameraBob);
@@ -397,7 +487,9 @@ namespace TheLightHouse
             bool equipped = hasAxe || draw > .02f;
             bool equipping = remaining > 0f && cue is DanielCue.FlashlightEquip or DanielCue.FlashlightUnequip or DanielCue.AxeEquip or DanielCue.AxeUnequip;
             visible = canPresent && (touching || carry || ((equipped || equipping) && wall < wallConcealment));
-            skin.enabled = visible;
+            UpdatePresence(dt,accessible,canPresent && !touching && !carry && !equipped && !equipping &&
+                !collectedAxe && remaining<=0 && !PresentingAxe);
+            skin.enabled = visible || presence>.01f;
             if (rightSocket.gameObject.activeSelf != visible) rightSocket.gameObject.SetActive(visible);
             if (leftSocket.gameObject.activeSelf != visible) leftSocket.gameObject.SetActive(visible);
 
@@ -430,10 +522,20 @@ namespace TheLightHouse
                 Mathf.Lerp(.001f,.003f,1f-player.Stamina.Normalized);
             bool free = !accessible && !touching && !carry && !hasAxe && remaining <= 0f;
             runWeight = free ? Mathf.Lerp(runWeight,player.IsSprinting && player.Grounded ? 1 : 0,blend) : 0;
-            float stride = free ? player.VisualStride * strideShift : 0f;
+            float speed=Mathf.Clamp01(gait*.5f);
+            speedLag=Mathf.Lerp(speedLag,speed,1-Mathf.Exp(-dt*8));
+            strideLag=Mathf.Lerp(strideLag,player.VisualStride,1-Mathf.Exp(-dt*17));
+            float stride=free ? strideLag*strideShift : 0;
+            float settle=free ? handInertia*(speedLag-speed) : 0;
             transform.localPosition = new Vector3(stride-sway.x*swayStrength,
-                breath-sway.y*swayStrength-runWeight*sprintLowering-(touching ? 0f : wall*.12f),
-                touching ? 0f : -wall*.12f);
+                breath+settle-sway.y*swayStrength-runWeight*sprintLowering-(touching ? 0f : wall*.12f),
+                touching ? 0f : settle-wall*.12f);
+            if(!visible)
+            {
+                if(presence>.01f) FreeHands(accessible);
+                if(axePresentation && axePresentation.activeSelf) axePresentation.SetActive(false);
+                return;
+            }
             bool twoHandCrank = touching && cue == DanielCue.HandCrank && crankRightGrip;
             float extension = twoHandCrank ? dynamoForearmTravel : forearmTravel;
             float sleeveTurn = twoHandCrank ? dynamoSleeveReachDegrees : sleeveReachDegrees;
@@ -478,6 +580,15 @@ namespace TheLightHouse
             float curl = leftGrip == Grip.Axe ? axeCurl : supportAxe || twoHandCrank || carry && leftGrip == Grip.Palm ? toolCurl :
                 leftGrip == Grip.Pinch ? smallGripCurl : .23f;
             float leftReach = supportAxe || carry ? 1f : reach;
+            if(touching && !pickingUp && !twoHandCrank && !carry && !held && !EquipmentInteraction)
+            {
+                float phase=1-Mathf.Clamp01(remaining/Mathf.Max(.001f,actionDuration));
+                float lead=releasing ? releaseReach : Mathf.SmoothStep(0,1,phase/.38f);
+                float release=Mathf.SmoothStep(0,1,releasing ? phase : (phase-.58f)/.42f);
+                leftReach=lead*(1-release);
+                leftTarget-=view.up*(contactArc*Mathf.Sin(leftReach*Mathf.PI));
+                curl=Mathf.Lerp(.09f,curl,releasing ? 1 : Mathf.SmoothStep(0,1,phase/.48f))*(1-.45f*release);
+            }
             if (pickingUp && !carry)
             {
                 if (held)
@@ -489,6 +600,8 @@ namespace TheLightHouse
                 leftReach = Mathf.SmoothStep(0f, 1f, pickupProgress / .65f) * recovery;
                 float closure = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(.35f, .80f, pickupProgress));
                 leftTarget = view.TransformPoint(pickupTargetInView);
+                if (!collectedAxe && pickupGrip != Grip.Axe)
+                    leftTarget -= view.up * (contactArc * Mathf.Sin(leftReach * Mathf.PI));
                 leftGrip = pickupGrip;
                 float closed = leftGrip == Grip.Axe ? axeCurl : leftGrip == Grip.Pinch ? smallGripCurl : toolCurl;
                 curl = Mathf.Lerp(curl, closed, closure * recovery);
@@ -503,6 +616,8 @@ namespace TheLightHouse
             if (!touching && !carry && !supportAxe) left.Lower(view.up);
             else
             {
+                if (touching && !held && !pickingUp && !carry && !twoHandCrank && !EquipmentInteraction)
+                    left.Lower(view.up,.48f*(1-leftReach));
                 if (pickingUp && !carry) left.Lower(view.up, Mathf.SmoothStep(1f, 0f, leftReach / .7f));
                 left.LowerSleeveEdge(poseCamera, sleeveSpan);
             }
