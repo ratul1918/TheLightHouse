@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Harrow Rock • Device review</title>
+<style>
+body{max-width:1120px;margin:4vh auto;padding:0 4%;background:#0e171b;color:#eee6d4;font:17px/1.5 system-ui}
+h1{font:normal 2.3rem Georgia;margin:.25em 0}
+header,small{font-size:.82rem;color:#ddbb80;letter-spacing:.13em}
+main{display:grid;grid-template-columns:15em 1fr;gap:1em;margin:1.5em 0}button{font:inherit;text-align:left;color:inherit;background:#19282d;border:1px solid #38444a;padding:.54em;width:100%;cursor:pointer}button[aria-pressed=true]{color:#10191c;background:#dbbf87}
+video{width:100%;background:#060909;aspect-ratio:16/9}section{display:flex;gap:2em;flex-wrap:wrap}audio{display:block;margin:.5em 0;max-width:100%}p{margin:.4em 0}
+@media(max-width:800px){main{display:flex;flex-direction:column-reverse}nav{display:grid;grid-template-columns:repeat(2,1fr);font-size:.9em}}</style>
+<header>THE LIGHTHOUSE &nbsp; / &nbsp; HARROW ROCK</header>
+<h1>Seven working stations</h1>
+<p>Unity Editor practice sessions with game sound. Select a station and press Play.</p>
+<main><nav></nav><div><video controls playsinline preload="metadata"></video><p id="cue"></p></div></main>
+<small>ACT V &nbsp; / &nbsp; BOATMAN</small>
+<section><label>Earlier mix<audio controls src="boatman-before.wav"></audio></label><label>Revised mix<audio controls src="boatman-after.wav"></audio></label></section>
+<script>
+const shots=[
+["Circuit Runner","I","Watch the three terminals light and the panel complete the repair."],
+["Fuel Flow","I / II","Check the pressure loss, then compare the can and tank during the pour."],
+["Mechanical Labyrinth","II","The code opens the mechanism. The exit releases the shackle."],
+["Gear Factory","III","The gears engage. The flooded starter forces a switch to the crank."],
+["Power Rush","III / V","Compare each timed stroke with the beacon charge."],
+["Signal Escape","IV","Track the three fragments and three relays separately."],
+["Lost Memories","IV","Listen through the recovered message before confirming Stop."]];
+const v=document.querySelector("video"),nav=document.querySelector("nav");
+for(const [title,act,hint] of shots){
+const b=document.createElement("button");nav.append(b);b.textContent=title;
+b.onclick=()=>{for(const el of nav.children)el.setAttribute("aria-pressed",el===b);
+v.src=title.toLowerCase().replaceAll(" ","-")+".mp4";v.setAttribute("aria-label",title);
+document.querySelector("#cue").textContent="Act "+act+" — "+hint};}
+nav.firstChild.click();
+for(const m of document.querySelectorAll("audio,video"))m.onplay=()=>{for(const other of document.querySelectorAll("audio,video"))if(other!==m)other.pause()};
+</script></html>

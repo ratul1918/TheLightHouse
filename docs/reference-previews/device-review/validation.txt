@@ -1,0 +1,282 @@
+
+Editor checks
+[release]
+Desktop release pass: voice and resource audio
+Desktop release pass: scene build
+All 25 interior route checks passed.
+Desktop release pass: interior routes
+[Scripted Campaign Verification Complete] Success: True, Beats Checked: 34/34, Objectives Checked: 29, Scripted transition checks: 6, Death & Retry probe: True, Ending & Epilogue: True
+Desktop release pass: gameplay props
+[Scripted Campaign Verification Complete] Success: True, Beats Checked: 34/34, Objectives Checked: 29, Scripted transition checks: 6, Death & Retry probe: True, Ending & Epilogue: True
+Desktop release pass: campaign
+Desktop release pass: movement and AI
+Desktop release pass: saves
+Desktop release pass: spatial audio
+Desktop release pass: controls and settings
+Desktop release validation passed all nine checks.
+[bindings]
+MINIGAME BINDING Act1 circuit-runner -> Production FuseBox
+MINIGAME BINDING Act1 fuel-flow -> Lamp
+MINIGAME BINDING Act2 mechanical-labyrinth -> Reserve storage padlock
+MINIGAME BINDING Act2 fuel-flow -> Lamp
+MINIGAME BINDING Act3 gear-factory -> Flooded Generator
+MINIGAME BINDING Act3 power-rush -> Crank Station
+MINIGAME BINDING Act4 signal-escape -> Radio
+MINIGAME BINDING Act4 lost-memories -> Marta reel-to-reel recorder
+MINIGAME BINDING Act5 power-rush -> Crank Station
+MINIGAME RECEIPT Unity preserves server queue admission status.
+
+Input, failures, cancellation, completion and persistence
+[retry]
+MINIGAME PASS studio
+MINIGAME PASS main menu
+MINIGAME PASS exit available
+MINIGAME PASS missing spare blocked
+MINIGAME PASS attempt begins
+MINIGAME PASS seat cartridge
+MINIGAME PASS one spare seated before switching
+MINIGAME PASS return to library
+MINIGAME PASS Circuit Runner cancelled
+MINIGAME PASS exit available
+MINIGAME PASS attempt begins
+MINIGAME PASS Pressure lost
+MINIGAME PASS return to library
+MINIGAME PASS Fuel Flow cancelled
+MINIGAME PASS exit available
+MINIGAME PASS attempt begins
+MINIGAME PASS Drive stops
+MINIGAME PASS return to library
+MINIGAME PASS Gear Factory cancelled
+MINIGAME PASS exit available
+MINIGAME PASS attempt begins
+MINIGAME PASS recoverable failure
+MINIGAME PASS retry
+MINIGAME PASS return to library
+MINIGAME PASS Power Rush cancelled
+MINIGAME PASS exit available
+MINIGAME PASS attempt begins
+MINIGAME PASS recoverable failure
+MINIGAME PASS retry
+MINIGAME PASS return to library
+MINIGAME PASS Signal Escape cancelled
+MINIGAME PASS exit available
+MINIGAME PASS wrong combination blocked
+MINIGAME PASS return to library
+MINIGAME PASS Mechanical Labyrinth cancelled
+MINIGAME PASS exit available
+MINIGAME PASS attempt begins
+MINIGAME PASS splice breaks
+MINIGAME PASS return to library
+MINIGAME PASS Lost Memories cancelled
+MINIGAME PASS cancelled attempts have no commits
+MINIGAME PASS technical panel
+MINIGAME PASS restart shows fresh spare
+MINIGAME PASS Fuse result
+MINIGAME PASS Fuse real reward: Lamp circuit restored
+MINIGAME PASS Circuit Runner returned to showcase
+MINIGAME PASS Circuit Runner committed once
+MINIGAME PASS fuel leaks with open supply
+MINIGAME PASS Fuel result
+MINIGAME PASS Fuel real reward: 60.0 L transferred to the beacon tank.
+MINIGAME PASS Fuel Flow returned to showcase
+MINIGAME PASS Fuel Flow committed once
+MINIGAME PASS empty gear train stalls
+MINIGAME PASS Generator result
+MINIGAME PASS Generator real reward: Generator flooded. Use the emergency crank.
+MINIGAME PASS Gear Factory returned to showcase
+MINIGAME PASS Gear Factory committed once
+MINIGAME PASS next rhythm note
+MINIGAME PASS next rhythm note
+MINIGAME PASS timed directional input registered
+MINIGAME PASS Dynamo result
+MINIGAME PASS Dynamo real reward: 31.8% of beacon capacity generated during this run.
+MINIGAME PASS Power Rush returned to showcase
+MINIGAME PASS Power Rush committed once
+MINIGAME PASS Radio result
+MINIGAME PASS Radio real reward: Transmission recovered. Follow the signal into the cellar.
+MINIGAME PASS Signal Escape returned to showcase
+MINIGAME PASS Signal Escape committed once
+MINIGAME PASS incorrect code cannot unlock
+MINIGAME PASS labyrinth chamber 1
+MINIGAME PASS labyrinth chamber 2
+MINIGAME PASS labyrinth chamber 3
+MINIGAME PASS labyrinth chamber 4
+MINIGAME PASS labyrinth chamber 5
+MINIGAME PASS labyrinth chamber 6
+MINIGAME PASS labyrinth chamber 7
+MINIGAME PASS Padlock result
+MINIGAME PASS Padlock real reward: Reserve unlocked. Supplies are available to collect
+MINIGAME PASS Mechanical Labyrinth returned to showcase
+MINIGAME PASS Mechanical Labyrinth committed once
+MINIGAME PASS original recording playing
+MINIGAME PASS playback reaches Stop authorization
+MINIGAME PASS Tape result
+MINIGAME PASS Tape real reward: Recording recovered
+MINIGAME PASS Lost Memories returned to showcase
+MINIGAME PASS Lost Memories committed once
+MINIGAME PASS returns to Main Menu
+MINIGAME PASS save and local slot hashes unchanged
+MINIGAME PASS seven isolated reward transactions with zero campaign beats or checkpoints
+[island]
+MINIGAME PASS cartridge seated in campaign
+MINIGAME PASS restored campaign controls
+MINIGAME PASS checkpoint resumes fitted spare
+MINIGAME PASS Fuse result
+MINIGAME PASS Fuse real reward: Lamp circuit restored
+MINIGAME PASS restored campaign controls
+MINIGAME PASS fuel leaks with open supply
+MINIGAME PASS Fuel result
+MINIGAME PASS Fuel real reward: 60.0 L transferred to the beacon tank. Close this panel and choose “Light lamp”.
+MINIGAME PASS restored campaign controls
+MINIGAME WORLD PASS service, Escape, reload, resumed panel, can, pour, ignition input
+MINIGAME LIVE PASS fuse and fuel
+MINIGAME FIXTURE FINISHED 0 failure(s)
+
+Play Mode, staged scenarios
+[physical]
+MINIGAME LIVE PASS fuse and fuel
+MINIGAME LIVE PASS reserve lock
+MINIGAME LIVE PASS torch and axe grips
+MINIGAME LIVE PASS generator failure and restart
+MINIGAME LIVE PASS rhythm and accessible crank
+MINIGAME LIVE PASS finale dynamo
+MINIGAME LIVE PASS radio tuning
+MINIGAME LIVE PASS master audio routing
+MINIGAME THREAT PASS lower stair pursuit rises from 0.23 to 3.36 m without a catch. The separate lantern-deck contact catches at 0.79 m.
+MINIGAME LIVE PASS Crane pursuit, catch and Retry
+MINIGAME LIVE PASS Act 2 refuel under pursuit
+MINIGAME DROWNED PASS 14 live advances before or during beacon recovery
+MINIGAME LIVE PASS Drowned under weak beacon
+MINIGAME LIVE PASS photo framing
+MINIGAME EVIDENCE PASS Act 4 input chain and authored diary
+MINIGAME FINALE live Drowned advanced 12 times, peak pressure 1.00, peak at door 0
+MINIGAME LIVE PASS investigation through credits
+MINIGAME FIXTURE FINISHED 0 failure(s)
+[arrival]
+MINIGAME LIVE PASS arrival through first light
+MINIGAME FIXTURE FINISHED 0 failure(s)
+[caught]
+MINIGAME THREAT PASS active popup preserves live crank noise and pursuit through 2.99 m. Staged CatchSequence closes it.
+MINIGAME LIVE PASS popup catch
+MINIGAME FIXTURE FINISHED 0 failure(s)
+[skip]
+SUBJECTIVE PASS New Game starts the ferry
+SUBJECTIVE PASS reduced motion passage
+SUBJECTIVE PASS reduced motion applied
+SUBJECTIVE PASS production character animator
+SUBJECTIVE PASS hold skips voyage
+SUBJECTIVE PASS dock checkpoint
+SUBJECTIVE PASS skip restores original spawn early
+SUBJECTIVE PASS customization and difficulty preserved
+SUBJECTIVE PASS unrecorded line queued
+SUBJECTIVE PASS missing voice completed
+SUBJECTIVE PASS Continue loads dock gameplay
+SUBJECTIVE PASS Continue bypasses voyage and lids
+[crane]
+CRANE ENCOUNTER PASS Act 1 has no active Crane
+CRANE ENCOUNTER PASS Act 2 uses normal Crane
+CRANE ENCOUNTER PASS the carried axe starts holstered against normal Crane
+CRANE ENCOUNTER PASS player can act against normal Crane
+CRANE ENCOUNTER PASS 2 equips the carried axe against normal Crane
+CRANE ENCOUNTER PASS 2 holsters the carried axe against normal Crane
+CRANE ENCOUNTER PASS the failed generator commits the normal-form checkpoint
+CRANE ENCOUNTER PASS Main Menu Continue loads Act3
+CRANE ENCOUNTER PASS Act3 releases its finished Continue transition
+CRANE ENCOUNTER PASS Main Menu Continue into Act3 does not replay the reveal
+CRANE ENCOUNTER PASS Continue from the generator failure restores normal Crane
+CRANE ENCOUNTER PASS Act 3 generator fails through its own authority
+CRANE ENCOUNTER PASS one AI and one agent start in normal form
+CRANE ENCOUNTER PASS generator failure commits the pre-reveal checkpoint
+CRANE ENCOUNTER PASS the shared production asset enables A3-B04
+CRANE ENCOUNTER PASS disabled configuration suppresses the darkness cue
+CRANE ENCOUNTER PASS authorized darkness cues one positional hum before the swap
+CRANE ENCOUNTER PASS authorized darkness swaps the production visual
+CRANE ENCOUNTER PASS reduced flashing suppresses the eye flare
+CRANE ENCOUNTER PASS darkness commits the post-reveal checkpoint
+CRANE ENCOUNTER PASS darkness checkpoint restores silently
+CRANE ENCOUNTER PASS only one animator is active and the agent is retained
+CRANE ENCOUNTER PASS alternate form selects the routed supernatural breath
+CRANE ENCOUNTER PASS preview camera comparison uses the courtyard floor
+CRANE ENCOUNTER PASS the supernatural rig plays the accepted heavy stagger
+CRANE ENCOUNTER PASS a repeated hit and an appearance swap preserve the existing stagger deadline
+CRANE ENCOUNTER PASS restoration clears reveal FX without replaying sound
+CRANE ENCOUNTER PASS normal recovery timer owns stagger release
+CRANE ENCOUNTER PASS normal form restores the routed human breath
+CRANE ENCOUNTER PASS normal Crane accepts the existing light stagger
+CRANE ENCOUNTER PASS normal Crane returns to live behavior after the light stagger
+CRANE ENCOUNTER PASS both visual captures share the courtyard comparison floor
+CRANE ENCOUNTER PASS full presentation preview starts
+CRANE ENCOUNTER PASS preview shows supernatural form in gameplay
+CRANE ENCOUNTER PASS ordinary preview allows the brief eye flare
+CRANE ENCOUNTER PASS live door probe starts at the closed, unlocked balcony
+CRANE ENCOUNTER PASS supernatural Crane opens the balcony door and walks through
+CRANE ENCOUNTER PASS disabled profile restores normal even with a stored darkness beat
+CRANE ENCOUNTER PASS Main Menu Continue loads Act3
+CRANE ENCOUNTER PASS Act3 releases its finished Continue transition
+CRANE ENCOUNTER PASS Main Menu Continue into Act3 does not replay the reveal
+CRANE ENCOUNTER PASS Continue restores supernatural Crane and the failed generator without mist
+CRANE ENCOUNTER PASS the carried axe starts holstered against supernatural Crane
+CRANE ENCOUNTER PASS player can act against supernatural Crane
+CRANE ENCOUNTER PASS 2 equips the carried axe against supernatural Crane
+CRANE ENCOUNTER PASS 2 holsters the carried axe against supernatural Crane
+CRANE ENCOUNTER PASS Act 4 loads the committed supernatural visual on the same actor
+CRANE ENCOUNTER PASS the photograph ends an active hostile pursuit
+CRANE ENCOUNTER PASS photo protection prevents a hostile catch in supernatural form
+CRANE ENCOUNTER PASS the photograph commits its protective checkpoint
+CRANE ENCOUNTER PASS Main Menu Continue loads Act4
+CRANE ENCOUNTER PASS Act4 releases its finished Continue transition
+CRANE ENCOUNTER PASS Main Menu Continue into Act4 does not replay the reveal
+CRANE ENCOUNTER PASS Continue restores the photograph's protection and the supernatural form
+CRANE ENCOUNTER PASS the finale restores the supernatural protector with all fourteen Drowned
+CRANE ENCOUNTER PASS protective intervention moves the same agent and publishes a Drowned lure
+CRANE ENCOUNTER PASS dawn releases the finale agent to the ending
+CRANE ENCOUNTER PASS the shoreline trigger requests the authored kneel on the same actor
+CRANE ENCOUNTER PASS the supernatural rig plays the kneeling clip
+CRANE ENCOUNTER PASS Daniel's gameplay camera frames the shoreline kneel ((0.50, 0.49, 4.40))
+CRANE ENCOUNTER PASS doorway releases Crane before the shoreline owns the kneel
+CRANE ENCOUNTER PASS the farewell root rests on the actual dock deck
+CRANE ENCOUNTER PASS Daniel's camera stays above the sea at the farewell
+CRANE ENCOUNTER PASS the same supernatural actor reaches the authored sinking position
+CRANE ENCOUNTER PASS authored lullaby finishes and the actor is retired
+CRANE ENCOUNTER PASS the farewell clears the local sea mask
+CRANE ENCOUNTER PASS all fourteen Drowned retire at dawn
+CRANE ENCOUNTER PASS dawn commits the escape checkpoint
+CRANE ENCOUNTER PASS Main Menu Continue loads Act5
+CRANE ENCOUNTER PASS Act5 releases its finished Continue transition
+CRANE ENCOUNTER PASS Main Menu Continue into Act5 does not replay the reveal
+CRANE ENCOUNTER PASS Continue after dawn restores the supernatural farewell and completed Drowned retreat
+CRANE ENCOUNTER PASS the completed ending commits its final checkpoint
+CRANE ENCOUNTER PASS Main Menu Continue loads Act5
+CRANE ENCOUNTER PASS Act5 releases its finished Continue transition
+CRANE ENCOUNTER PASS Main Menu Continue into Act5 does not replay the reveal
+CRANE ENCOUNTER PASS Continue from the completed ending keeps Crane retired
+CRANE ENCOUNTER FIXTURE PASSED
+
+Editor capture and mix
+[film]
+TAKE finish circuit-runner frames=300 samples=550912 peak=0.29802 rate=44100 drift=-0.0077s
+TAKE finish fuel-flow frames=288 samples=528384 peak=0.47476 rate=44100 drift=-0.0185s
+TAKE finish gear-factory frames=211 samples=387072 peak=0.28358 rate=44100 drift=-0.0145s
+TAKE finish power-rush frames=102 samples=187392 peak=0.14620 rate=44100 drift=-0.0007s
+TAKE finish signal-escape frames=496 samples=911360 peak=0.27471 rate=44100 drift=-0.0009s
+TAKE finish mechanical-labyrinth frames=460 samples=844800 peak=0.19653 rate=44100 drift=-0.0102s
+TAKE finish lost-memories frames=293 samples=537600 peak=0.46921 rate=44100 drift=-0.0179s
+[soundEnd]
+TAKE finish 11_Drowned_Emergence frames=384 samples=705536 peak=0.11374 rate=44100 drift=-0.0015s
+TAKE finish 12_Final_Water_Retreat frames=456 samples=837632 peak=0.15636 rate=44100 drift=-0.0061s
+TAKE 13_Complete_Emotional_Ending start A5_BOAT_DEPARTURE frame=390
+TAKE 13_Complete_Emotional_Ending end A5_BOAT_DEPARTURE frame=479
+TAKE finish 13_Complete_Emotional_Ending frames=960 samples=1763328 peak=0.30629 rate=44100 drift=-0.0152s
+
+Maven
+[server]
+[INFO] Tests run: 12, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+
+Unrecorded performance tours
+[pre]
+DEVICE VIEW 640x480 Mac
+MINIGAME PASS seven isolated reward transactions with zero campaign beats or checkpoints
+[final]
+DEVICE VIEW 640x480 Mac
+MINIGAME PASS seven isolated reward transactions with zero campaign beats or checkpoints
