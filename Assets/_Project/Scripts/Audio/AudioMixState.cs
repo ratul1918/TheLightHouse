@@ -130,7 +130,9 @@ namespace TheLightHouse
         void Update()
         {
             bool paused = Time.timeScale <= 0f;
-            string next = paused ? "Pause" : submerged ? "Underwater-muffle" : hiding ? "Hiding" : reading ? "Reading" :
+            bool recollection = CinematicView.Current && CinematicView.Current.Memory;
+            bool quietReading = reading || recollection;
+            string next = paused ? "Pause" : submerged ? "Underwater-muffle" : hiding ? "Hiding" : quietReading ? "Reading" :
                 Time.time < exposedUntil ? "Pursuit" : weather ? CampaignSnapshot() :
                 gameState == GameState.Finale ? "Finale" : gameState == GameState.Storm && !stormEnded ? "Storm" : "Normal";
             if (next != Snapshot)
@@ -138,8 +140,8 @@ namespace TheLightHouse
                 Snapshot = next;
                 if (snapshots.TryGetValue(next, out var snapshot) && snapshot) snapshot.TransitionTo(transition);
             }
-            float gain = paused ? .28f : submerged ? submergedWorldGain : hiding ? hiddenWorldGain : reading ? readingWorldGain : 1f;
-            float cutoff = paused ? 1500f : submerged ? submergedCutoff : hiding ? hiddenCutoff : reading ? readingCutoff : 22000f;
+            float gain = paused ? .28f : submerged ? submergedWorldGain : hiding ? hiddenWorldGain : quietReading ? readingWorldGain : 1f;
+            float cutoff = paused ? 1500f : submerged ? submergedCutoff : hiding ? hiddenCutoff : quietReading ? readingCutoff : 22000f;
             float blend = 1f - Mathf.Exp(-3f * Time.unscaledDeltaTime / transition);
             WorldCutoff = Mathf.Lerp(WorldCutoff, cutoff, blend);
             WorldGain = Mathf.Lerp(WorldGain, gain, blend);

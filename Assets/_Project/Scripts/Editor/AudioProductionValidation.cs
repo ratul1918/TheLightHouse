@@ -95,7 +95,11 @@ namespace TheLightHouse.Editor
                     AudioClip clip = (AudioClip)typeof(RecordedTransmitter).GetField("loopingGreeting", Private).GetValue(recorder);
                     Check(tape && clip == tape && recorder.MartaVoiceLine.LineId == "A1_MARTA_001",
                         "Act 4 loads the tape treatment of the canonical arrival line");
+                    // Direct scene entry skips the pages that unlock the recorder.
+                    GameEvents.RaiseStorySignal("marguerite");
+                    GameEvents.RaiseStorySignal("lighthouse-leash");
                     Object.FindAnyObjectByType<HiddenCellarRoom>().Interact();
+                    Check(recorder.CanOperate(2), "story pages and shelf unlock the STOP control");
                     var emitter = recorder.GetComponentInChildren<AudioSource>(true);
                     foreach (AudioSource candidate in recorder.GetComponentsInChildren<AudioSource>())
                         if (candidate.name == "Tape speaker") emitter = candidate;

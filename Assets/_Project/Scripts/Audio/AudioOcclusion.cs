@@ -38,9 +38,18 @@ namespace TheLightHouse
 
         public void Track(AudioSource source, bool crane)
         {
-            if (!source || source.spatialBlend <= 0f) return;
+            if (!source) return;
             foreach (var entry in tracked)
-                if (entry.source == source) { entry.crane = crane; return; }
+            {
+                if (entry.source != source) continue;
+                // A pooled source can change rooms or become a UI source between samples.
+                entry.crane = crane;
+                entry.gain = entry.targetGain = 1f;
+                entry.cutoff = entry.targetCutoff = entry.filter.cutoffFrequency = OpenCutoff;
+                entry.appliedGain = entry.baseGain = source.volume;
+                return;
+            }
+            if (source.spatialBlend <= 0f) return;
 
             if (!source.TryGetComponent<AudioLowPassFilter>(out var filter))
                 filter = source.gameObject.AddComponent<AudioLowPassFilter>();
@@ -131,7 +140,7 @@ namespace TheLightHouse
             float fraction = 1f - Mathf.Exp(-smoothing * Time.unscaledDeltaTime);
             foreach (var entry in tracked)
             {
-                if (!entry.source || !entry.filter) continue;
+                if (!entry.source || !entry.filter || entry.source.spatialBlend <= 0f) continue;
                 if (!Mathf.Approximately(entry.source.volume, entry.appliedGain))
                     entry.baseGain = entry.source.volume;
                 entry.gain = Mathf.Lerp(entry.gain, entry.targetGain, fraction);

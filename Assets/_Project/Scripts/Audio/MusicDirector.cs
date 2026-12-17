@@ -5,11 +5,11 @@ namespace TheLightHouse
 {
     public sealed class MusicDirector : MonoBehaviour
     {
-        [SerializeField, Range(0f, 1f)] float stingerGain = .26f;
-        [SerializeField, Range(0f, 1f)] float tensionGain = .24f;
+        [SerializeField, Range(0f, 1f)] float stingerGain = .09f;
+        [SerializeField, Range(0f, 1f)] float tensionGain = .115f;
         [SerializeField, Range(0f, 1f)] float pressureThreshold = .25f;
         [SerializeField, Min(0f)] float stingerCooldown = 9f;
-        [SerializeField, Min(0f)] float revelationSeconds = 24f;
+        [SerializeField, Min(0f)] float revelationSeconds = 14f;
         [SerializeField] bool muted;
 
         float pressure, finaleProgress, revelationUntil, stingerAt;
@@ -40,7 +40,7 @@ namespace TheLightHouse
         void Beat(StoryBeatTriggeredEvent value)
         {
             if (value.Id is "A4-B05" or "A5-B04") revelationUntil = Time.time + revelationSeconds;
-            if (Muted || Time.unscaledTime < stingerAt || !SpatialAudio.Instance) return;
+            if (value.Id is not ("A3-B02" or "A5-B03") || Muted || Time.unscaledTime < stingerAt || !SpatialAudio.Instance) return;
             string cue = "music." + value.Id;
             if (!SpatialAudio.Instance.HasClip(cue)) return;
             GameEvents.RaiseAudioCue(new(cue, Vector3.zero, stingerGain));
@@ -54,17 +54,11 @@ namespace TheLightHouse
             string mix = audio.ActiveSnapshot;
             bool quiet = Muted || !audio.Listener || mix is "Normal" or "Pause" or "Hiding" or "Reading" or "Underwater-muffle";
             bool safeRoom = audio.Rooms.Safe;
-            float unease = mix is "Sunset" or "NightRain" or "Stalking" or "Investigation" ? .1f : 0f;
-            float tension = mix switch
-            {
-                "SevereStorm" or "GeneratorFailure" => .14f,
-                "Finale" => Mathf.Lerp(.10f, tensionGain, finaleProgress),
-                "NightRain" or "Stalking" => tensionGain * Mathf.InverseLerp(pressureThreshold, 1f, pressure),
-                _ => 0f,
-            };
-            float exposed = mix == "Pursuit" ? .18f : 0f;
-            float farewell = mix == "Sunrise" ? .13f : Time.time < revelationUntil ? .085f : 0f;
-            audio.Loop("music.unease", this, Vector3.zero, quiet || safeRoom ? 0f : unease);
+            quiet |= SubtitleUI.Instance && SubtitleUI.Instance.Performance;
+            float tension = mix is "Finale" or "NightRain" or "Stalking"
+                ? tensionGain * Mathf.InverseLerp(pressureThreshold,1,Mathf.Max(pressure,finaleProgress)) : 0;
+            float exposed = mix == "Pursuit" ? tensionGain : 0;
+            float farewell = Time.time < revelationUntil ? .065f : 0;
             audio.Loop("music.tension", this, Vector3.zero, quiet || safeRoom ? 0f : tension);
             audio.Loop("music.exposed", this, Vector3.zero, quiet || safeRoom ? 0f : exposed);
             audio.Loop("music.farewell", this, Vector3.zero, quiet ? 0f : farewell);

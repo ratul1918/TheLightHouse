@@ -14,7 +14,9 @@ namespace TheLightHouse.Editor
         const string Root = "Assets/_Project/Audio";
         const string ManifestPath = Root + "/generated-placeholders.json";
         const string BindingPath = "Assets/_Project/Resources/AudioCueBindings.asset";
-        static readonly string[] Directories = { Root + "/SFX", Root + "/Ambience", Root + "/Music" };
+        static readonly string[] Directories = { Root + "/SFX", Root + "/Ambience", Root + "/Music",
+            Root + "/Weather", Root + "/Ocean", Root + "/Footsteps", Root + "/Interactions",
+            Root + "/Enemies", Root + "/Foley", Root + "/Machinery", Root + "/MiniGames" };
         static readonly HashSet<string> Extensions = new(StringComparer.OrdinalIgnoreCase) { ".wav", ".ogg", ".mp3" };
 
         [Serializable] sealed class Manifest
@@ -68,6 +70,13 @@ namespace TheLightHouse.Editor
                 if (cue.protectedClip || !File.Exists(cue.DeliveryPath)) continue;
                 string path = cue.DeliveryPath;
                 if (AssetImporter.GetAtPath(path) is not AudioImporter importer) continue;
+                // Keep the bank's per-clip PCM, compressed and streaming settings on a rebind.
+                if (importer.userData == "Harrow Foley")
+                {
+                    var recording = AssetDatabase.LoadAssetAtPath<AudioClip>(path);
+                    if (recording) entries.Add(new AudioCueBindings.Binding { id = cue.id, clip = recording });
+                    continue;
+                }
                 var settings = importer.defaultSampleSettings;
                 settings.loadType = cue.loop || cue.seconds >= 15f ? AudioClipLoadType.Streaming :
                     AudioClipLoadType.CompressedInMemory;

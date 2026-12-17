@@ -13,7 +13,21 @@ import yaml
 
 ASSETS = Path("Assets/_Project")
 NAMES = ("DanielHale", "Boatman", "Marta", "ThomasCrane", "TheDrowned")
-VOICES = ("bm_fable", "bm_george", "bf_emma", "bm_lewis", "original spectral synthesis")
+VOICES = ("Qwen3 Daniel", "Qwen3 Boatman", "Qwen3 Marta", "Qwen3 Thomas", "Layered breath")
+RETAINED = {"CRANE_DRAG_STEP", "REACT_DAN_CRANK_EFFORT", "REACT_DAN_LANDING", "DROWNED_LURE_SUNG"}
+
+
+def performance(line):
+    key = line["lineId"]
+    if key in RETAINED:
+        return "Existing project effect"
+    if key.startswith("CRANE_HUM"):
+        return "Original melody with breath"
+    if line["text"].startswith("("):
+        return "Layered breath"
+    if key == "A3_DAN_GEN_RESTART_GUIDANCE":
+        return "Qwen3 Daniel (distress direction)"
+    return VOICES[line["speaker"]]
 PROFILES = ("Dry speech", "Radio", "Tape", "Spatial hum", "Sung vocal", "Spectral whisper", "Reaction")
 ALIAS = {"Daniel": 0, "Boatman": 1, "Marta": 2, "Thomas Crane": 3, "The Drowned": 4,
          "Marta (recording)": 2, "Harbor Board Recording": 2}
@@ -54,6 +68,8 @@ def inventory(output):
     placeholders = {row["path"]: row["checksum"] for row in fixture["entries"]}
     deliveries = json.loads(Path("tools/audio/production-cues.json").read_text())
     outputs = {row["path"] for row in deliveries.values()}
+    with Path("tools/audio/island/DELIVERY.csv").open() as source:
+        field_bank = {row["Asset"] for row in csv.DictReader(source)}
     guids = {}
     rows = []
     for path in paths:
@@ -71,6 +87,7 @@ def inventory(output):
             guids[match[1]] = path
         key = path.as_posix()
         group = ("External recording, see manifest" if path.suffix == ".ogg" else
+                 "Recorded Foley and atmosphere, see tools/audio/island/DELIVERY.csv" if key in field_bank else
                  "Audio production pass" if key in outputs else
                  "Original placeholder" if digest == placeholders.get(key) else
                  "Retained project audio")
@@ -122,7 +139,7 @@ def dialogue(output, clips):
             act = beat[1] if beat else id[1] if re.match(r"A[1-5]_", id) else ""
             clip = clips.get(line["clip"].get("guid"), "")
             status = "Bound offline" if clip and key in source else "Bound catalog or nonverbal" if clip else "Missing clip"
-            rows.append(dict(zip(fields, (id, beat, NAMES[speaker], act, text, line["actingDirection"], VOICES[speaker],
+            rows.append(dict(zip(fields, (id, beat, NAMES[speaker], act, text, line["actingDirection"], performance(line),
                                           PROFILES[line["audioType"]], str(clip), text,
                                           " | ".join(sorted(source.get(key, ()))) or line["context"],
                                           "Queued, active scene only, owner may stop" if line["interruptible"] else "Queued narrative, active scene only",

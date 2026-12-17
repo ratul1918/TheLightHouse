@@ -312,6 +312,7 @@ namespace TheLightHouse.Voice
 
         private void OnStaminaChanged(StaminaChangedEvent e)
         {
+            if (SpatialAudio.Instance) return;
             if (e.Capacity <= 0) return;
             float norm = e.Current / e.Capacity;
             if (norm < 0.20f && Time.time - _lastStaminaReactionTime > 4.5f)

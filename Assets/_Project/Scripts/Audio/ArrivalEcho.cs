@@ -8,7 +8,7 @@ namespace TheLightHouse
         [SerializeField, Min(.1f)] float stride = 1.35f;
         [SerializeField, Min(.1f)] float interval = .48f;
         [SerializeField, Min(1)] int steps = 6;
-        [SerializeField, Range(0,1)] float gain = .55f;
+        [SerializeField, Range(0,1)] float gain = .28f;
         Transform listener;
         Coroutine pursuit;
 
@@ -49,7 +49,7 @@ namespace TheLightHouse
             for (int i = 0; listener && i < steps; i++)
             {
                 Vector3 delta = Vector3.ProjectOnPlane(listener.position - trail, Vector3.up);
-                if (delta.magnitude <= stride * .5f) break;
+                if (delta.magnitude <= stride * .5f || delta.magnitude > stride * steps) break;
                 trail += delta.normalized * Mathf.Min(stride, delta.magnitude - stride * .4f);
                 var options = GameSettingsManager.Instance?.CurrentOptions;
                 float volume = gain * (options?.footstepsVolume ?? 1f);

@@ -11,6 +11,7 @@ namespace TheLightHouse
         public static VoiceoverDirector Instance { get; private set; }
 
         [SerializeField] private AudioMixer audioMixer;
+        [SerializeField] private float intimateDuckDb = -1.6f;
         [SerializeField] private float duckingDb = -4f;
         [SerializeField] private float duckAttackSeconds = .15f;
         [SerializeField] private float duckReleaseSeconds = .55f;
@@ -33,7 +34,14 @@ namespace TheLightHouse
 
         public AudioSource PlayVoice(DialogueLine line, AudioClip clip, VoiceLine recording)
         {
+            RadioReceiver.InterruptPreview();
             var source = line.voiceEmitter;
+            if(line.speaker=="Marta" && (!recording || recording.AudioType!=VoiceAudioType.Tape))
+            {
+                var radio=RadioReceiver.For(source ? source.transform : transform,source);
+                FadeDuck(duckingDb,duckAttackSeconds);
+                return radio.Key(clip,false);
+            }
             if (!source)
             {
                 if (!voiceoverSource2D && !TryGetComponent(out voiceoverSource2D))
@@ -50,8 +58,16 @@ namespace TheLightHouse
                 line.speaker is "Marta" or "Marta (recording)" or "Harbor Board Recording";
             var options = GameSettingsManager.ActiveAudioOptions;
             float gain = transmitted ? Mathf.Clamp01(Mathf.Min(options.voiceVolume, options.dialogueVolume)) : 1f;
-            source.PlayOneShot(clip, gain);
-            FadeDuck(duckingDb, duckAttackSeconds);
+            if (recording && recording.Speaker is SpeakerId.Boatman or SpeakerId.ThomasCrane)
+            {
+                source.loop = false;
+                source.clip = clip;
+                source.Play();
+            }
+            else source.PlayOneShot(clip, gain);
+            bool intimate = recording && (recording.Speaker == SpeakerId.ThomasCrane ||
+                recording.LineId is "A4_DAN_FATHER_REVEAL" or "A4_DAN_PHOTO_REACT");
+            FadeDuck(duckingDb + (intimate ? intimateDuckDb : 0f), duckAttackSeconds);
             return source;
         }
 

@@ -27,6 +27,7 @@ namespace TheLightHouse.Editor
             {
                 ValidateCatalog(issues);
                 TestAcousticsAndFootsteps(issues);
+                TestMaterialBank(issues);
                 TestBeatOrder(issues);
                 Debug.Log("Audio validation: real-world playback, source counts and DSP require a Play Mode run.");
             }
@@ -93,6 +94,36 @@ namespace TheLightHouse.Editor
             finally { Object.DestroyImmediate(audioConfiguration); }
             Debug.Log($"Catalog: {ids.Count} slots. Imported clip objects: {bytes / 1048576d:F2} MiB of an 8192 MiB target. " +
                 $"{unmeasured} clips had no waveform data. Streaming buffers and live DSP require profiler measurement.");
+        }
+
+        static void TestMaterialBank(List<string> issues)
+        {
+            var bindings = Resources.Load<AudioCueBindings>("AudioCueBindings");
+            if (!bindings) { issues.Add("Missing cue bindings."); return; }
+            var clips = bindings.entries.ToDictionary(entry => entry.id, entry => entry.clip);
+            string[] materials = { "wood", "plank", "grass", "mud", "gravel", "stone", "concrete",
+                "metal", "wetstone", "water", "sand" };
+            string[] motions = { "walk", "sprint", "crouch", "takeoff", "land" };
+            foreach (var material in materials)
+            foreach (var motion in motions)
+            {
+                string id = $"footstep.{material}.{motion}.";
+                if (!clips.TryGetValue(id + "01", out var a) || !clips.TryGetValue(id + "02", out var b) ||
+                    !a || !b || a == b || a.channels != 1 || b.channels != 1)
+                    issues.Add($"Expected two distinct mono contacts for {material} {motion}.");
+            }
+            foreach (var slot in AudioCueCatalog.Load().entries)
+            {
+                if (AssetImporter.GetAtPath(slot.DeliveryPath) is not AudioImporter importer ||
+                    importer.userData != "Harrow Foley") continue;
+                var settings = importer.defaultSampleSettings;
+                if (slot.seconds > 9 && settings.loadType != AudioClipLoadType.Streaming)
+                    issues.Add($"Long recording {slot.id} should stream.");
+                if (slot.seconds <= 1.6f && (!settings.preloadAudioData ||
+                    settings.compressionFormat != AudioCompressionFormat.PCM))
+                    issues.Add($"Short contact {slot.id} should use preloaded PCM.");
+            }
+            Debug.Log($"Checked {materials.Length * motions.Length} contact pairs and recorded cue import settings.");
         }
 
         static bool TryPeak(AssetImporter importer, out float peak)

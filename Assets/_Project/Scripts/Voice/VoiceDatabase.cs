@@ -13,6 +13,18 @@ namespace TheLightHouse.Voice
         public IReadOnlyList<VoiceLine> AllLines => allLines;
         private static VoiceDatabase runtime;
 
+        static ResourceRequest loading;
+        internal static void Preload()
+        {
+            if (runtime || loading != null) return;
+            loading = Resources.LoadAsync<VoiceDatabase>("VoiceDatabase");
+            loading.completed += operation =>
+            {
+                if (!runtime) runtime = ((ResourceRequest)operation).asset as VoiceDatabase;
+                loading = null;
+            };
+        }
+
         public static VoiceDatabase LoadRuntime()
         {
             if (!runtime) runtime = Resources.Load<VoiceDatabase>("VoiceDatabase");

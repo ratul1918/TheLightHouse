@@ -6,13 +6,14 @@ namespace TheLightHouse
     public sealed class RoomAcousticsZone : MonoBehaviour
     {
         [SerializeField, Min(.01f)] float blendSpeed = 4f;
-        [SerializeField] Vector2 towerShaft = new(2.7f, -650f);
+        [SerializeField] Vector2 towerShaft = new(1.85f, -1250f);
         [SerializeField] Vector2 keeperRoom = new(.55f, -1600f);
         [SerializeField] Vector2 kitchen = new(.85f, -900f);
         [SerializeField] Vector2 storeroom = new(1.1f, -1250f);
-        [SerializeField] Vector2 cellar = new(2.2f, -1900f);
+        [SerializeField] Vector2 machinery = new(1.32f, -1560f);
+        [SerializeField] Vector2 cellar = new(1.58f, -1950f);
         [SerializeField] Vector2 hiddenRoom = new(.35f, -2100f);
-        [SerializeField] Vector2 lanternRoom = new(1.3f, -350f);
+        [SerializeField] Vector2 lanternRoom = new(1.05f, -1190f);
         [SerializeField, Min(1f)] float towerShaftRadius = 2.5f;
         [SerializeField, Min(1f)] float towerShaftHeight = 12f;
         [SerializeField, Min(1f)] float courtyardRadius = 8f;
@@ -68,13 +69,14 @@ namespace TheLightHouse
             bool courtyard = courtyardDoor &&
                 (listener.position - courtyardDoor.position).sqrMagnitude < courtyardRadius * courtyardRadius;
             Room = best ? best.RoomId : shaft ? "tower-stairs" : courtyard ? "courtyard" : "outdoors";
-            Anchor = best ? best.transform.position : listener.position;
+            Anchor = best ? best.transform.position : shaft ? tower.transform.position : courtyard ? courtyardDoor.position : listener.position;
             Vector2 target = Room switch
             {
-                "upper-landing" or "tower-stairs" => towerShaft,
+                "upper-landing" or "tower-landing" or "gallery" or "tower-stairs" => towerShaft,
                 "keeper-room" or "crane-room" or "bedroom-library" => keeperRoom,
                 "kitchen-pantry" => kitchen,
-                "generator-room" or "entry-hall" or "storeroom" => storeroom,
+                "generator-room" => machinery,
+                "entry-hall" or "storeroom" => storeroom,
                 "cellar" or "flooded-corridor" => cellar,
                 "hidden-room" => hiddenRoom,
                 "lantern-room" => lanternRoom,

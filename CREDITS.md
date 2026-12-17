@@ -46,3 +46,22 @@ The repaired cottage facade, thresholds, timber connectors, and lantern ceiling 
 - Cinzel by Natanael Gama and the Cinzel Project Authors, SIL Open Font License 1.1. [Upstream license](https://github.com/google/fonts/blob/main/ofl/cinzel/OFL.txt)
 - Inter by the Inter Project Authors, SIL Open Font License 1.1. [Upstream license](https://github.com/google/fonts/blob/main/ofl/inter/OFL.txt)
 - Cormorant Garamond by Christian Thalmann and the Cormorant Project Authors, SIL Open Font License 1.1. [Bundled license](Assets/_Project/Fonts/CormorantGaramond-OFL.txt)
+
+## Harrow Rock sound effects and field recordings
+
+The game and comparison recordings use edits of the following works. Edits include excerpting, filtering, pitch and level changes, loop joins, layering and conversion to game formats. The [source register](tools/audio/island/SOURCES.csv) and [cue sheet](tools/audio/island/DELIVERY.csv) identify the retained material and adaptations.
+
+Under [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/)
+
+- [Thunder / Lightning Ambience – Field Recording](https://opengameart.org/content/thunder-lightning-ambience-field-recording) by Gregor Quendel. Three storm excerpts adapted into outdoor and interior thunder.
+- [Rain on Window Loop](https://opengameart.org/content/rain-on-window-loop) by alxl. Adapted into indoor rain, glass and window contact layers.
+
+Under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)
+
+- [Sea and river wave sounds](https://opengameart.org/content/sea-and-river-wave-sounds) by RandomMind, used for hull wash, swell and shore movement.
+- [Park ambiences](https://opengameart.org/content/park-ambiences) by Thimras, used for wind and moving foliage.
+- [AMB Rain Loop 2](https://opengameart.org/content/amb-rain-loop-2) by XeonFolf (Kresiek The Furry), used for weather and receiver textures.
+- [Solo Seagull Sound Effects](https://opengameart.org/content/solo-seagull-sound-effects) by Rango Mango.
+- [100 CC0 metal and wood SFX](https://opengameart.org/content/100-cc0-metal-and-wood-sfx) and [100 CC0 SFX #2](https://opengameart.org/content/100-cc0-sfx-2) by rubberduck.
+- [50 RPG sound effects](https://opengameart.org/content/50-rpg-sound-effects) by Kenney.
+- [Fantozzi’s footsteps](https://opengameart.org/content/fantozzis-footsteps-grasssand-stone) by Fantozzi, shared by qubodup.

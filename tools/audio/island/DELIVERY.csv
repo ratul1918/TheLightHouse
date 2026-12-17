@@ -1,0 +1,223 @@
+Cue,Asset,"Layers (name, onset, relative gain, speed, trim, source offset)",Seconds,Loop,Space,Bus,Peak dBFS
+footstep.wood.walk.01,Assets/_Project/Audio/SFX/Footsteps/footstep_wood_walk_01.wav,"(('rd_footstep_wood_01', 0, 1, 1, 0.51), ('wood_hit_03', 0.033, 0.23, 1.02, 0.31), ('cloth1', 0.017, 0.07, 1, 0.23))",0.247,0,Footstep,SFX,-8.74
+footstep.wood.walk.02,Assets/_Project/Audio/SFX/Footsteps/footstep_wood_walk_02.wav,"(('rd_footstep_wood_02', 0, 1, 1, 0.51), ('wood_hit_04', 0.033, 0.23, 1.02, 0.31), ('cloth2', 0.017, 0.07, 1, 0.23))",0.247,0,Footstep,SFX,-7.84
+footstep.wood.sprint.01,Assets/_Project/Audio/SFX/Footsteps/footstep_wood_sprint_01.wav,"(('rd_footstep_wood_03', 0, 1, 1.08, 0.51), ('wood_hit_03', 0.033, 0.23, 1.1016000000000001, 0.31), ('cloth2', 0.017, 0.07, 1, 0.23))",0.247,0,Footstep,SFX,-3.41
+footstep.wood.sprint.02,Assets/_Project/Audio/SFX/Footsteps/footstep_wood_sprint_02.wav,"(('rd_footstep_wood_04', 0, 1, 1.08, 0.51), ('wood_hit_04', 0.033, 0.23, 1.1016000000000001, 0.31), ('cloth3', 0.017, 0.07, 1, 0.23))",0.247,0,Footstep,SFX,-3.88
+footstep.wood.crouch.01,Assets/_Project/Audio/SFX/Footsteps/footstep_wood_crouch_01.wav,"(('rd_footstep_wood_01', 0, 1, 0.92, 0.51), ('wood_hit_03', 0.033, 0.23, 0.9384, 0.31), ('cloth3', 0.017, 0.07, 1, 0.23))",0.247,0,Footstep,SFX,-11.2
+footstep.wood.crouch.02,Assets/_Project/Audio/SFX/Footsteps/footstep_wood_crouch_02.wav,"(('rd_footstep_wood_02', 0, 1, 0.92, 0.51), ('wood_hit_04', 0.033, 0.23, 0.9384, 0.31), ('cloth4', 0.017, 0.07, 1, 0.23))",0.247,0,Footstep,SFX,-10.55
+footstep.wood.takeoff.01,Assets/_Project/Audio/SFX/Footsteps/footstep_wood_takeoff_01.wav,"(('rd_footstep_wood_03', 0, 1, 1.14, 0.51), ('wood_hit_03', 0.033, 0.23, 1.1627999999999998, 0.31), ('cloth4', 0.017, 0.07, 1, 0.23))",0.247,0,Footstep,SFX,-3.86
+footstep.wood.takeoff.02,Assets/_Project/Audio/SFX/Footsteps/footstep_wood_takeoff_02.wav,"(('rd_footstep_wood_04', 0, 1, 1.14, 0.51), ('wood_hit_04', 0.033, 0.23, 1.1627999999999998, 0.31), ('cloth1', 0.017, 0.07, 1, 0.23))",0.247,0,Footstep,SFX,-4.84
+footstep.wood.land.01,Assets/_Project/Audio/SFX/Footsteps/footstep_wood_land_01.wav,"(('rd_footstep_wood_01', 0, 1, 0.83, 0.51), ('wood_hit_03', 0.033, 0.23, 0.8466, 0.31), ('cloth1', 0.017, 0.07, 1, 0.23))",0.2646,0,Footstep,SFX,-7.27
+footstep.wood.land.02,Assets/_Project/Audio/SFX/Footsteps/footstep_wood_land_02.wav,"(('rd_footstep_wood_02', 0, 1, 0.83, 0.51), ('wood_hit_04', 0.033, 0.23, 0.8466, 0.31), ('cloth2', 0.017, 0.07, 1, 0.23))",0.2617,0,Footstep,SFX,-6.28
+footstep.metal.walk.01,Assets/_Project/Audio/SFX/Footsteps/footstep_metal_walk_01.wav,"(('StoneL1', 0, 1, 1, 0.51), ('metal_sheet_01', 0.033, 0.38, 0.79, 0.31), ('cloth1', 0.017, 0.07, 1, 0.23))",0.3342,0,Footstep,SFX,-5.22
+footstep.metal.walk.02,Assets/_Project/Audio/SFX/Footsteps/footstep_metal_walk_02.wav,"(('StoneR1', 0, 1, 1, 0.51), ('metal_sheet_02', 0.033, 0.38, 0.79, 0.31), ('cloth2', 0.017, 0.07, 1, 0.23))",0.3705,0,Footstep,SFX,-4.79
+footstep.metal.sprint.01,Assets/_Project/Audio/SFX/Footsteps/footstep_metal_sprint_01.wav,"(('StoneL2', 0, 1, 1.08, 0.51), ('metal_sheet_01', 0.033, 0.38, 0.8532000000000001, 0.31), ('cloth2', 0.017, 0.07, 1, 0.23))",0.3114,0,Footstep,SFX,-4.67
+footstep.metal.sprint.02,Assets/_Project/Audio/SFX/Footsteps/footstep_metal_sprint_02.wav,"(('StoneR2', 0, 1, 1.08, 0.51), ('metal_sheet_02', 0.033, 0.38, 0.8532000000000001, 0.31), ('cloth3', 0.017, 0.07, 1, 0.23))",0.3467,0,Footstep,SFX,-4.88
+footstep.metal.crouch.01,Assets/_Project/Audio/SFX/Footsteps/footstep_metal_crouch_01.wav,"(('StoneL3', 0, 1, 0.92, 0.51), ('metal_sheet_01', 0.033, 0.38, 0.7268000000000001, 0.31), ('cloth3', 0.017, 0.07, 1, 0.23))",0.3571,0,Footstep,SFX,-9.07
+footstep.metal.crouch.02,Assets/_Project/Audio/SFX/Footsteps/footstep_metal_crouch_02.wav,"(('StoneR3', 0, 1, 0.92, 0.51), ('metal_sheet_02', 0.033, 0.38, 0.7268000000000001, 0.31), ('cloth4', 0.017, 0.07, 1, 0.23))",0.3983,0,Footstep,SFX,-7.2
+footstep.metal.takeoff.01,Assets/_Project/Audio/SFX/Footsteps/footstep_metal_takeoff_01.wav,"(('StoneL1', 0, 1, 1.14, 0.51), ('metal_sheet_01', 0.033, 0.38, 0.9006, 0.31), ('cloth4', 0.017, 0.07, 1, 0.23))",0.2959,0,Footstep,SFX,-6.26
+footstep.metal.takeoff.02,Assets/_Project/Audio/SFX/Footsteps/footstep_metal_takeoff_02.wav,"(('StoneR1', 0, 1, 1.14, 0.51), ('metal_sheet_02', 0.033, 0.38, 0.9006, 0.31), ('cloth1', 0.017, 0.07, 1, 0.23))",0.3293,0,Footstep,SFX,-5.77
+footstep.metal.land.01,Assets/_Project/Audio/SFX/Footsteps/footstep_metal_land_01.wav,"(('StoneL2', 0, 1, 0.83, 0.51), ('metal_sheet_01', 0.033, 0.38, 0.6557, 0.31), ('cloth1', 0.017, 0.07, 1, 0.23))",0.3915,0,Footstep,SFX,-4.29
+footstep.metal.land.02,Assets/_Project/Audio/SFX/Footsteps/footstep_metal_land_02.wav,"(('StoneR2', 0, 1, 0.83, 0.51), ('metal_sheet_02', 0.033, 0.38, 0.6557, 0.31), ('cloth2', 0.017, 0.07, 1, 0.23))",0.437,0,Footstep,SFX,-4.62
+footstep.stone.walk.01,Assets/_Project/Audio/SFX/Footsteps/footstep_stone_walk_01.wav,"(('StoneL1', 0, 1, 1, 0.51), ('rd_footstep_01', 0.033, 0.21, 1.02, 0.31), ('cloth1', 0.017, 0.07, 1, 0.23))",0.3342,0,Footstep,SFX,-5.03
+footstep.stone.walk.02,Assets/_Project/Audio/SFX/Footsteps/footstep_stone_walk_02.wav,"(('StoneR1', 0, 1, 1, 0.51), ('rd_footstep_02', 0.033, 0.21, 1.02, 0.31), ('cloth2', 0.017, 0.07, 1, 0.23))",0.3567,0,Footstep,SFX,-4.58
+footstep.stone.sprint.01,Assets/_Project/Audio/SFX/Footsteps/footstep_stone_sprint_01.wav,"(('StoneL2', 0, 1, 1.08, 0.51), ('rd_footstep_01', 0.033, 0.21, 1.1016000000000001, 0.31), ('cloth2', 0.017, 0.07, 1, 0.23))",0.2863,0,Footstep,SFX,-4.91
+footstep.stone.sprint.02,Assets/_Project/Audio/SFX/Footsteps/footstep_stone_sprint_02.wav,"(('StoneR2', 0, 1, 1.08, 0.51), ('rd_footstep_02', 0.033, 0.21, 1.1016000000000001, 0.31), ('cloth3', 0.017, 0.07, 1, 0.23))",0.2938,0,Footstep,SFX,-4.96
+footstep.stone.crouch.01,Assets/_Project/Audio/SFX/Footsteps/footstep_stone_crouch_01.wav,"(('StoneL3', 0, 1, 0.92, 0.51), ('rd_footstep_01', 0.033, 0.21, 0.9384, 0.31), ('cloth3', 0.017, 0.07, 1, 0.23))",0.3473,0,Footstep,SFX,-8.84
+footstep.stone.crouch.02,Assets/_Project/Audio/SFX/Footsteps/footstep_stone_crouch_02.wav,"(('StoneR3', 0, 1, 0.92, 0.51), ('rd_footstep_02', 0.033, 0.21, 0.9384, 0.31), ('cloth4', 0.017, 0.07, 1, 0.23))",0.3718,0,Footstep,SFX,-7.21
+footstep.stone.takeoff.01,Assets/_Project/Audio/SFX/Footsteps/footstep_stone_takeoff_01.wav,"(('StoneL1', 0, 1, 1.14, 0.51), ('rd_footstep_01', 0.033, 0.21, 1.1627999999999998, 0.31), ('cloth4', 0.017, 0.07, 1, 0.23))",0.2932,0,Footstep,SFX,-6.08
+footstep.stone.takeoff.02,Assets/_Project/Audio/SFX/Footsteps/footstep_stone_takeoff_02.wav,"(('StoneR1', 0, 1, 1.14, 0.51), ('rd_footstep_02', 0.033, 0.21, 1.1627999999999998, 0.31), ('cloth1', 0.017, 0.07, 1, 0.23))",0.3129,0,Footstep,SFX,-5.49
+footstep.stone.land.01,Assets/_Project/Audio/SFX/Footsteps/footstep_stone_land_01.wav,"(('StoneL2', 0, 1, 0.83, 0.51), ('rd_footstep_01', 0.033, 0.21, 0.8466, 0.31), ('cloth1', 0.017, 0.07, 1, 0.23))",0.3726,0,Footstep,SFX,-4.46
+footstep.stone.land.02,Assets/_Project/Audio/SFX/Footsteps/footstep_stone_land_02.wav,"(('StoneR2', 0, 1, 0.83, 0.51), ('rd_footstep_02', 0.033, 0.21, 0.8466, 0.31), ('cloth2', 0.017, 0.07, 1, 0.23))",0.3822,0,Footstep,SFX,-4.63
+footstep.wetstone.walk.01,Assets/_Project/Audio/SFX/Footsteps/footstep_wetstone_walk_01.wav,"(('StoneL1', 0, 1, 1, 0.51), ('rd_footstep_wet_01', 0.033, 0.52, 1.02, 0.31), ('cloth1', 0.017, 0.07, 1, 0.23))",0.3342,0,Footstep,SFX,-5.23
+footstep.wetstone.walk.02,Assets/_Project/Audio/SFX/Footsteps/footstep_wetstone_walk_02.wav,"(('StoneR1', 0, 1, 1, 0.51), ('rd_footstep_wet_02', 0.033, 0.52, 1.02, 0.31), ('cloth2', 0.017, 0.07, 1, 0.23))",0.3567,0,Footstep,SFX,-5.06
+footstep.wetstone.sprint.01,Assets/_Project/Audio/SFX/Footsteps/footstep_wetstone_sprint_01.wav,"(('StoneL2', 0, 1, 1.08, 0.51), ('rd_footstep_wet_02', 0.033, 0.52, 1.1016000000000001, 0.31), ('cloth2', 0.017, 0.07, 1, 0.23))",0.3148,0,Footstep,SFX,-5.05
+footstep.wetstone.sprint.02,Assets/_Project/Audio/SFX/Footsteps/footstep_wetstone_sprint_02.wav,"(('StoneR2', 0, 1, 1.08, 0.51), ('rd_footstep_wet_03', 0.033, 0.52, 1.1016000000000001, 0.31), ('cloth3', 0.017, 0.07, 1, 0.23))",0.3148,0,Footstep,SFX,-5.03
+footstep.wetstone.crouch.01,Assets/_Project/Audio/SFX/Footsteps/footstep_wetstone_crouch_01.wav,"(('StoneL3', 0, 1, 0.92, 0.51), ('rd_footstep_wet_03', 0.033, 0.52, 0.9384, 0.31), ('cloth3', 0.017, 0.07, 1, 0.23))",0.3628,0,Footstep,SFX,-8.64
+footstep.wetstone.crouch.02,Assets/_Project/Audio/SFX/Footsteps/footstep_wetstone_crouch_02.wav,"(('StoneR3', 0, 1, 0.92, 0.51), ('rd_footstep_wet_01', 0.033, 0.52, 0.9384, 0.31), ('cloth4', 0.017, 0.07, 1, 0.23))",0.3718,0,Footstep,SFX,-7.82
+footstep.wetstone.takeoff.01,Assets/_Project/Audio/SFX/Footsteps/footstep_wetstone_takeoff_01.wav,"(('StoneL1', 0, 1, 1.14, 0.51), ('rd_footstep_wet_01', 0.033, 0.52, 1.1627999999999998, 0.31), ('cloth4', 0.017, 0.07, 1, 0.23))",0.2932,0,Footstep,SFX,-6.27
+footstep.wetstone.takeoff.02,Assets/_Project/Audio/SFX/Footsteps/footstep_wetstone_takeoff_02.wav,"(('StoneR1', 0, 1, 1.14, 0.51), ('rd_footstep_wet_02', 0.033, 0.52, 1.1627999999999998, 0.31), ('cloth1', 0.017, 0.07, 1, 0.23))",0.3129,0,Footstep,SFX,-6.1
+footstep.wetstone.land.01,Assets/_Project/Audio/SFX/Footsteps/footstep_wetstone_land_01.wav,"(('StoneL2', 0, 1, 0.83, 0.51), ('rd_footstep_wet_02', 0.033, 0.52, 0.8466, 0.31), ('cloth1', 0.017, 0.07, 1, 0.23))",0.3977,0,Footstep,SFX,-4.62
+footstep.wetstone.land.02,Assets/_Project/Audio/SFX/Footsteps/footstep_wetstone_land_02.wav,"(('StoneR2', 0, 1, 0.83, 0.51), ('rd_footstep_wet_03', 0.033, 0.52, 0.8466, 0.31), ('cloth2', 0.017, 0.07, 1, 0.23))",0.3977,0,Footstep,SFX,-4.74
+footstep.water.walk.01,Assets/_Project/Audio/SFX/Footsteps/footstep_water_walk_01.wav,"(('rd_footstep_wet_01', 0, 1, 1, 0.51), ('rd_loop_water_02', 0.033, 0.39, 1.02, 0.31), ('cloth1', 0.017, 0.07, 1, 0.23))",0.3369,0,Footstep,SFX,-6.17
+footstep.water.walk.02,Assets/_Project/Audio/SFX/Footsteps/footstep_water_walk_02.wav,"(('rd_footstep_wet_02', 0, 1, 1, 0.51), ('rd_loop_water_02', 0.033, 0.39, 1.02, 0.31), ('cloth2', 0.017, 0.07, 1, 0.23))",0.3396,0,Footstep,SFX,-6.39
+footstep.water.sprint.01,Assets/_Project/Audio/SFX/Footsteps/footstep_water_sprint_01.wav,"(('rd_footstep_wet_02', 0, 1, 1.08, 0.51), ('rd_loop_water_02', 0.033, 0.39, 1.1016000000000001, 0.31), ('cloth2', 0.017, 0.07, 1, 0.23))",0.3148,0,Footstep,SFX,-5.32
+footstep.water.sprint.02,Assets/_Project/Audio/SFX/Footsteps/footstep_water_sprint_02.wav,"(('rd_footstep_wet_03', 0, 1, 1.08, 0.51), ('rd_loop_water_02', 0.033, 0.39, 1.1016000000000001, 0.31), ('cloth3', 0.017, 0.07, 1, 0.23))",0.3148,0,Footstep,SFX,-4.78
+footstep.water.crouch.01,Assets/_Project/Audio/SFX/Footsteps/footstep_water_crouch_01.wav,"(('rd_footstep_wet_03', 0, 1, 0.92, 0.51), ('rd_loop_water_02', 0.033, 0.39, 0.9384, 0.31), ('cloth3', 0.017, 0.07, 1, 0.23))",0.3628,0,Footstep,SFX,-7.6
+footstep.water.crouch.02,Assets/_Project/Audio/SFX/Footsteps/footstep_water_crouch_02.wav,"(('rd_footstep_wet_01', 0, 1, 0.92, 0.51), ('rd_loop_water_02', 0.033, 0.39, 0.9384, 0.31), ('cloth4', 0.017, 0.07, 1, 0.23))",0.3628,0,Footstep,SFX,-9.23
+footstep.water.takeoff.01,Assets/_Project/Audio/SFX/Footsteps/footstep_water_takeoff_01.wav,"(('rd_footstep_wet_01', 0, 1, 1.14, 0.51), ('rd_loop_water_02', 0.033, 0.39, 1.1627999999999998, 0.31), ('cloth4', 0.017, 0.07, 1, 0.23))",0.3002,0,Footstep,SFX,-8.39
+footstep.water.takeoff.02,Assets/_Project/Audio/SFX/Footsteps/footstep_water_takeoff_02.wav,"(('rd_footstep_wet_02', 0, 1, 1.14, 0.51), ('rd_loop_water_02', 0.033, 0.39, 1.1627999999999998, 0.31), ('cloth1', 0.017, 0.07, 1, 0.23))",0.3002,0,Footstep,SFX,-7.69
+footstep.water.land.01,Assets/_Project/Audio/SFX/Footsteps/footstep_water_land_01.wav,"(('rd_footstep_wet_02', 0, 1, 0.83, 0.51), ('rd_loop_water_02', 0.033, 0.39, 0.8466, 0.31), ('cloth1', 0.017, 0.07, 1, 0.23))",0.4092,0,Footstep,SFX,-5.38
+footstep.water.land.02,Assets/_Project/Audio/SFX/Footsteps/footstep_water_land_02.wav,"(('rd_footstep_wet_03', 0, 1, 0.83, 0.51), ('rd_loop_water_02', 0.033, 0.39, 0.8466, 0.31), ('cloth2', 0.017, 0.07, 1, 0.23))",0.3977,0,Footstep,SFX,-4.66
+footstep.gravel.walk.01,Assets/_Project/Audio/SFX/Footsteps/footstep_gravel_walk_01.wav,"(('SandL1', 0, 1, 1, 0.51), ('rd_stones_01', 0.033, 0.62, 1.02, 0.31), ('cloth1', 0.017, 0.07, 1, 0.23))",0.4251,0,Footstep,SFX,-3.84
+footstep.gravel.walk.02,Assets/_Project/Audio/SFX/Footsteps/footstep_gravel_walk_02.wav,"(('SandR1', 0, 1, 1, 0.51), ('rd_stones_02', 0.033, 0.62, 1.02, 0.31), ('cloth2', 0.017, 0.07, 1, 0.23))",0.3884,0,Footstep,SFX,-3.87
+footstep.gravel.sprint.01,Assets/_Project/Audio/SFX/Footsteps/footstep_gravel_sprint_01.wav,"(('SandL2', 0, 1, 1.08, 0.51), ('rd_stones_02', 0.033, 0.62, 1.1016000000000001, 0.31), ('cloth2', 0.017, 0.07, 1, 0.23))",0.3148,0,Footstep,SFX,-3.65
+footstep.gravel.sprint.02,Assets/_Project/Audio/SFX/Footsteps/footstep_gravel_sprint_02.wav,"(('SandR2', 0, 1, 1.08, 0.51), ('rd_stones_03', 0.033, 0.62, 1.1016000000000001, 0.31), ('cloth3', 0.017, 0.07, 1, 0.23))",0.3148,0,Footstep,SFX,-3.4
+footstep.gravel.crouch.01,Assets/_Project/Audio/SFX/Footsteps/footstep_gravel_crouch_01.wav,"(('SandL3', 0, 1, 0.92, 0.51), ('rd_stones_03', 0.033, 0.62, 0.9384, 0.31), ('cloth3', 0.017, 0.07, 1, 0.23))",0.3628,0,Footstep,SFX,-4.81
+footstep.gravel.crouch.02,Assets/_Project/Audio/SFX/Footsteps/footstep_gravel_crouch_02.wav,"(('SandR3', 0, 1, 0.92, 0.51), ('rd_stones_01', 0.033, 0.62, 0.9384, 0.31), ('cloth4', 0.017, 0.07, 1, 0.23))",0.3581,0,Footstep,SFX,-4.27
+footstep.gravel.takeoff.01,Assets/_Project/Audio/SFX/Footsteps/footstep_gravel_takeoff_01.wav,"(('SandL1', 0, 1, 1.14, 0.51), ('rd_stones_01', 0.033, 0.62, 1.1627999999999998, 0.31), ('cloth4', 0.017, 0.07, 1, 0.23))",0.3729,0,Footstep,SFX,-4.36
+footstep.gravel.takeoff.02,Assets/_Project/Audio/SFX/Footsteps/footstep_gravel_takeoff_02.wav,"(('SandR1', 0, 1, 1.14, 0.51), ('rd_stones_02', 0.033, 0.62, 1.1627999999999998, 0.31), ('cloth1', 0.017, 0.07, 1, 0.23))",0.3407,0,Footstep,SFX,-4.36
+footstep.gravel.land.01,Assets/_Project/Audio/SFX/Footsteps/footstep_gravel_land_01.wav,"(('SandL2', 0, 1, 0.83, 0.51), ('rd_stones_02', 0.033, 0.62, 0.8466, 0.31), ('cloth1', 0.017, 0.07, 1, 0.23))",0.3977,0,Footstep,SFX,-3.55
+footstep.gravel.land.02,Assets/_Project/Audio/SFX/Footsteps/footstep_gravel_land_02.wav,"(('SandR2', 0, 1, 0.83, 0.51), ('rd_stones_03', 0.033, 0.62, 0.8466, 0.31), ('cloth2', 0.017, 0.07, 1, 0.23))",0.4077,0,Footstep,SFX,-3.33
+footstep.sand.walk.01,Assets/_Project/Audio/SFX/Footsteps/footstep_sand_walk_01.wav,"(('SandL1', 0, 1, 1, 0.51), ('cloth1', 0.033, 0.19, 1.02, 0.31), ('cloth1', 0.017, 0.07, 1, 0.23))",0.4251,0,Footstep,SFX,-3.8
+footstep.sand.walk.02,Assets/_Project/Audio/SFX/Footsteps/footstep_sand_walk_02.wav,"(('SandR1', 0, 1, 1, 0.51), ('cloth2', 0.033, 0.19, 1.02, 0.31), ('cloth2', 0.017, 0.07, 1, 0.23))",0.3884,0,Footstep,SFX,-3.66
+footstep.sand.sprint.01,Assets/_Project/Audio/SFX/Footsteps/footstep_sand_sprint_01.wav,"(('SandL2', 0, 1, 1.08, 0.51), ('cloth1', 0.033, 0.19, 1.1016000000000001, 0.31), ('cloth2', 0.017, 0.07, 1, 0.23))",0.3148,0,Footstep,SFX,-3.52
+footstep.sand.sprint.02,Assets/_Project/Audio/SFX/Footsteps/footstep_sand_sprint_02.wav,"(('SandR2', 0, 1, 1.08, 0.51), ('cloth2', 0.033, 0.19, 1.1016000000000001, 0.31), ('cloth3', 0.017, 0.07, 1, 0.23))",0.3133,0,Footstep,SFX,-3.4
+footstep.sand.crouch.01,Assets/_Project/Audio/SFX/Footsteps/footstep_sand_crouch_01.wav,"(('SandL3', 0, 1, 0.92, 0.51), ('cloth1', 0.033, 0.19, 0.9384, 0.31), ('cloth3', 0.017, 0.07, 1, 0.23))",0.3628,0,Footstep,SFX,-4.7
+footstep.sand.crouch.02,Assets/_Project/Audio/SFX/Footsteps/footstep_sand_crouch_02.wav,"(('SandR3', 0, 1, 0.92, 0.51), ('cloth2', 0.033, 0.19, 0.9384, 0.31), ('cloth4', 0.017, 0.07, 1, 0.23))",0.3581,0,Footstep,SFX,-5.96
+footstep.sand.takeoff.01,Assets/_Project/Audio/SFX/Footsteps/footstep_sand_takeoff_01.wav,"(('SandL1', 0, 1, 1.14, 0.51), ('cloth1', 0.033, 0.19, 1.1627999999999998, 0.31), ('cloth4', 0.017, 0.07, 1, 0.23))",0.3729,0,Footstep,SFX,-4.3
+footstep.sand.takeoff.02,Assets/_Project/Audio/SFX/Footsteps/footstep_sand_takeoff_02.wav,"(('SandR1', 0, 1, 1.14, 0.51), ('cloth2', 0.033, 0.19, 1.1627999999999998, 0.31), ('cloth1', 0.017, 0.07, 1, 0.23))",0.3407,0,Footstep,SFX,-4.11
+footstep.sand.land.01,Assets/_Project/Audio/SFX/Footsteps/footstep_sand_land_01.wav,"(('SandL2', 0, 1, 0.83, 0.51), ('cloth1', 0.033, 0.19, 0.8466, 0.31), ('cloth1', 0.017, 0.07, 1, 0.23))",0.3977,0,Footstep,SFX,-3.42
+footstep.sand.land.02,Assets/_Project/Audio/SFX/Footsteps/footstep_sand_land_02.wav,"(('SandR2', 0, 1, 0.83, 0.51), ('cloth2', 0.033, 0.19, 0.8466, 0.31), ('cloth2', 0.017, 0.07, 1, 0.23))",0.4077,0,Footstep,SFX,-3.32
+footstep.plank.walk.01,Assets/_Project/Audio/Footsteps/footstep_plank_walk_01.wav,"(('rd_footstep_wood_01', 0, 1, 1, 0.51), ('wood_misc_03', 0.033, 0.43, 0.79, 0.31), ('cloth1', 0.017, 0.07, 1, 0.23))",0.4254,0,Footstep,SFX,-7.05
+footstep.plank.walk.02,Assets/_Project/Audio/Footsteps/footstep_plank_walk_02.wav,"(('rd_footstep_wood_02', 0, 1, 1, 0.51), ('wood_misc_04', 0.033, 0.43, 0.79, 0.31), ('cloth2', 0.017, 0.07, 1, 0.23))",0.3541,0,Footstep,SFX,-6.8
+footstep.plank.sprint.01,Assets/_Project/Audio/Footsteps/footstep_plank_sprint_01.wav,"(('rd_footstep_wood_03', 0, 1, 1.08, 0.51), ('wood_misc_03', 0.033, 0.43, 0.8532000000000001, 0.31), ('cloth2', 0.017, 0.07, 1, 0.23))",0.3977,0,Footstep,SFX,-3.53
+footstep.plank.sprint.02,Assets/_Project/Audio/Footsteps/footstep_plank_sprint_02.wav,"(('rd_footstep_wood_04', 0, 1, 1.08, 0.51), ('wood_misc_04', 0.033, 0.43, 0.8532000000000001, 0.31), ('cloth3', 0.017, 0.07, 1, 0.23))",0.3315,0,Footstep,SFX,-3.93
+footstep.plank.crouch.01,Assets/_Project/Audio/Footsteps/footstep_plank_crouch_01.wav,"(('rd_footstep_wood_01', 0, 1, 0.92, 0.51), ('wood_misc_03', 0.033, 0.43, 0.7268000000000001, 0.31), ('cloth3', 0.017, 0.07, 1, 0.23))",0.4577,0,Footstep,SFX,-8.84
+footstep.plank.crouch.02,Assets/_Project/Audio/Footsteps/footstep_plank_crouch_02.wav,"(('rd_footstep_wood_02', 0, 1, 0.92, 0.51), ('wood_misc_04', 0.033, 0.43, 0.7268000000000001, 0.31), ('cloth4', 0.017, 0.07, 1, 0.23))",0.3805,0,Footstep,SFX,-9.34
+footstep.plank.takeoff.01,Assets/_Project/Audio/Footsteps/footstep_plank_takeoff_01.wav,"(('rd_footstep_wood_03', 0, 1, 1.14, 0.51), ('wood_misc_03', 0.033, 0.43, 0.9006, 0.31), ('cloth4', 0.017, 0.07, 1, 0.23))",0.3774,0,Footstep,SFX,-4.3
+footstep.plank.takeoff.02,Assets/_Project/Audio/Footsteps/footstep_plank_takeoff_02.wav,"(('rd_footstep_wood_04', 0, 1, 1.14, 0.51), ('wood_misc_04', 0.033, 0.43, 0.9006, 0.31), ('cloth1', 0.017, 0.07, 1, 0.23))",0.3149,0,Footstep,SFX,-5.06
+footstep.plank.land.01,Assets/_Project/Audio/Footsteps/footstep_plank_land_01.wav,"(('rd_footstep_wood_01', 0, 1, 0.83, 0.51), ('wood_misc_03', 0.033, 0.43, 0.6557, 0.31), ('cloth1', 0.017, 0.07, 1, 0.23))",0.5027,0,Footstep,SFX,-5.54
+footstep.plank.land.02,Assets/_Project/Audio/Footsteps/footstep_plank_land_02.wav,"(('rd_footstep_wood_02', 0, 1, 0.83, 0.51), ('wood_misc_04', 0.033, 0.43, 0.6557, 0.31), ('cloth2', 0.017, 0.07, 1, 0.23))",0.4173,0,Footstep,SFX,-5.41
+footstep.grass.walk.01,Assets/_Project/Audio/Footsteps/footstep_grass_walk_01.wav,"(('SandL1', 0, 1, 1, 0.51), ('rd_stones_01', 0.033, 0.21, 1.02, 0.31), ('cloth1', 0.017, 0.07, 1, 0.23))",0.4251,0,Footstep,SFX,-3.75
+footstep.grass.walk.02,Assets/_Project/Audio/Footsteps/footstep_grass_walk_02.wav,"(('SandR1', 0, 1, 1, 0.51), ('rd_stones_02', 0.033, 0.21, 1.02, 0.31), ('cloth2', 0.017, 0.07, 1, 0.23))",0.3884,0,Footstep,SFX,-3.6
+footstep.grass.sprint.01,Assets/_Project/Audio/Footsteps/footstep_grass_sprint_01.wav,"(('SandL2', 0, 1, 1.08, 0.51), ('rd_stones_01', 0.033, 0.21, 1.1016000000000001, 0.31), ('cloth2', 0.017, 0.07, 1, 0.23))",0.3088,0,Footstep,SFX,-3.5
+footstep.grass.sprint.02,Assets/_Project/Audio/Footsteps/footstep_grass_sprint_02.wav,"(('SandR2', 0, 1, 1.08, 0.51), ('rd_stones_02', 0.033, 0.21, 1.1016000000000001, 0.31), ('cloth3', 0.017, 0.07, 1, 0.23))",0.3148,0,Footstep,SFX,-3.36
+footstep.grass.crouch.01,Assets/_Project/Audio/Footsteps/footstep_grass_crouch_01.wav,"(('SandL3', 0, 1, 0.92, 0.51), ('rd_stones_01', 0.033, 0.21, 0.9384, 0.31), ('cloth3', 0.017, 0.07, 1, 0.23))",0.3558,0,Footstep,SFX,-4.57
+footstep.grass.crouch.02,Assets/_Project/Audio/Footsteps/footstep_grass_crouch_02.wav,"(('SandR3', 0, 1, 0.92, 0.51), ('rd_stones_02', 0.033, 0.21, 0.9384, 0.31), ('cloth4', 0.017, 0.07, 1, 0.23))",0.3628,0,Footstep,SFX,-5.73
+footstep.grass.takeoff.01,Assets/_Project/Audio/Footsteps/footstep_grass_takeoff_01.wav,"(('SandL1', 0, 1, 1.14, 0.51), ('rd_stones_01', 0.033, 0.21, 1.1627999999999998, 0.31), ('cloth4', 0.017, 0.07, 1, 0.23))",0.3729,0,Footstep,SFX,-4.25
+footstep.grass.takeoff.02,Assets/_Project/Audio/Footsteps/footstep_grass_takeoff_02.wav,"(('SandR1', 0, 1, 1.14, 0.51), ('rd_stones_02', 0.033, 0.21, 1.1627999999999998, 0.31), ('cloth1', 0.017, 0.07, 1, 0.23))",0.3407,0,Footstep,SFX,-4.0
+footstep.grass.land.01,Assets/_Project/Audio/Footsteps/footstep_grass_land_01.wav,"(('SandL2', 0, 1, 0.83, 0.51), ('rd_stones_01', 0.033, 0.21, 0.8466, 0.31), ('cloth1', 0.017, 0.07, 1, 0.23))",0.39,0,Footstep,SFX,-3.41
+footstep.grass.land.02,Assets/_Project/Audio/Footsteps/footstep_grass_land_02.wav,"(('SandR2', 0, 1, 0.83, 0.51), ('rd_stones_02', 0.033, 0.21, 0.8466, 0.31), ('cloth2', 0.017, 0.07, 1, 0.23))",0.4077,0,Footstep,SFX,-3.3
+footstep.mud.walk.01,Assets/_Project/Audio/Footsteps/footstep_mud_walk_01.wav,"(('rd_footstep_wet_01', 0, 1, 1, 0.51), ('SandL1', 0.033, 0.8, 0.79, 0.31), ('cloth1', 0.017, 0.07, 1, 0.23))",0.4254,0,Footstep,SFX,-4.56
+footstep.mud.walk.02,Assets/_Project/Audio/Footsteps/footstep_mud_walk_02.wav,"(('rd_footstep_wet_02', 0, 1, 1, 0.51), ('SandR1', 0.033, 0.8, 0.79, 0.31), ('cloth2', 0.017, 0.07, 1, 0.23))",0.4254,0,Footstep,SFX,-5.14
+footstep.mud.sprint.01,Assets/_Project/Audio/Footsteps/footstep_mud_sprint_01.wav,"(('rd_footstep_wet_02', 0, 1, 1.08, 0.51), ('SandL2', 0.033, 0.8, 0.8532000000000001, 0.31), ('cloth2', 0.017, 0.07, 1, 0.23))",0.3977,0,Footstep,SFX,-4.73
+footstep.mud.sprint.02,Assets/_Project/Audio/Footsteps/footstep_mud_sprint_02.wav,"(('rd_footstep_wet_03', 0, 1, 1.08, 0.51), ('SandR2', 0.033, 0.8, 0.8532000000000001, 0.31), ('cloth3', 0.017, 0.07, 1, 0.23))",0.3977,0,Footstep,SFX,-4.22
+footstep.mud.crouch.01,Assets/_Project/Audio/Footsteps/footstep_mud_crouch_01.wav,"(('rd_footstep_wet_03', 0, 1, 0.92, 0.51), ('SandL3', 0.033, 0.8, 0.7268000000000001, 0.31), ('cloth3', 0.017, 0.07, 1, 0.23))",0.4433,0,Footstep,SFX,-5.81
+footstep.mud.crouch.02,Assets/_Project/Audio/Footsteps/footstep_mud_crouch_02.wav,"(('rd_footstep_wet_01', 0, 1, 0.92, 0.51), ('SandR3', 0.033, 0.8, 0.7268000000000001, 0.31), ('cloth4', 0.017, 0.07, 1, 0.23))",0.4577,0,Footstep,SFX,-6.34
+footstep.mud.takeoff.01,Assets/_Project/Audio/Footsteps/footstep_mud_takeoff_01.wav,"(('rd_footstep_wet_01', 0, 1, 1.14, 0.51), ('SandL1', 0.033, 0.8, 0.9006, 0.31), ('cloth4', 0.017, 0.07, 1, 0.23))",0.3774,0,Footstep,SFX,-4.83
+footstep.mud.takeoff.02,Assets/_Project/Audio/Footsteps/footstep_mud_takeoff_02.wav,"(('rd_footstep_wet_02', 0, 1, 1.14, 0.51), ('SandR1', 0.033, 0.8, 0.9006, 0.31), ('cloth1', 0.017, 0.07, 1, 0.23))",0.3774,0,Footstep,SFX,-5.88
+footstep.mud.land.01,Assets/_Project/Audio/Footsteps/footstep_mud_land_01.wav,"(('rd_footstep_wet_02', 0, 1, 0.83, 0.51), ('SandL2', 0.033, 0.8, 0.6557, 0.31), ('cloth1', 0.017, 0.07, 1, 0.23))",0.5027,0,Footstep,SFX,-4.42
+footstep.mud.land.02,Assets/_Project/Audio/Footsteps/footstep_mud_land_02.wav,"(('rd_footstep_wet_03', 0, 1, 0.83, 0.51), ('SandR2', 0.033, 0.8, 0.6557, 0.31), ('cloth2', 0.017, 0.07, 1, 0.23))",0.5027,0,Footstep,SFX,-4.0
+footstep.concrete.walk.01,Assets/_Project/Audio/Footsteps/footstep_concrete_walk_01.wav,"(('rd_footstep_01', 0, 1, 1, 0.51), ('StoneL1', 0.033, 0.53, 1.02, 0.31), ('cloth1', 0.017, 0.07, 1, 0.23))",0.3369,0,Footstep,SFX,-5.54
+footstep.concrete.walk.02,Assets/_Project/Audio/Footsteps/footstep_concrete_walk_02.wav,"(('rd_footstep_02', 0, 1, 1, 0.51), ('StoneR1', 0.033, 0.53, 1.02, 0.31), ('cloth2', 0.017, 0.07, 1, 0.23))",0.3369,0,Footstep,SFX,-4.97
+footstep.concrete.sprint.01,Assets/_Project/Audio/Footsteps/footstep_concrete_sprint_01.wav,"(('rd_footstep_01', 0, 1, 1.08, 0.51), ('StoneL2', 0.033, 0.53, 1.1016000000000001, 0.31), ('cloth2', 0.017, 0.07, 1, 0.23))",0.3141,0,Footstep,SFX,-4.5
+footstep.concrete.sprint.02,Assets/_Project/Audio/Footsteps/footstep_concrete_sprint_02.wav,"(('rd_footstep_02', 0, 1, 1.08, 0.51), ('StoneR2', 0.033, 0.53, 1.1016000000000001, 0.31), ('cloth3', 0.017, 0.07, 1, 0.23))",0.3148,0,Footstep,SFX,-4.64
+footstep.concrete.crouch.01,Assets/_Project/Audio/Footsteps/footstep_concrete_crouch_01.wav,"(('rd_footstep_01', 0, 1, 0.92, 0.51), ('StoneL3', 0.033, 0.53, 0.9384, 0.31), ('cloth3', 0.017, 0.07, 1, 0.23))",0.3628,0,Footstep,SFX,-6.49
+footstep.concrete.crouch.02,Assets/_Project/Audio/Footsteps/footstep_concrete_crouch_02.wav,"(('rd_footstep_02', 0, 1, 0.92, 0.51), ('StoneR3', 0.033, 0.53, 0.9384, 0.31), ('cloth4', 0.017, 0.07, 1, 0.23))",0.3628,0,Footstep,SFX,-7.51
+footstep.concrete.takeoff.01,Assets/_Project/Audio/Footsteps/footstep_concrete_takeoff_01.wav,"(('rd_footstep_01', 0, 1, 1.14, 0.51), ('StoneL1', 0.033, 0.53, 1.1627999999999998, 0.31), ('cloth4', 0.017, 0.07, 1, 0.23))",0.3002,0,Footstep,SFX,-6.79
+footstep.concrete.takeoff.02,Assets/_Project/Audio/Footsteps/footstep_concrete_takeoff_02.wav,"(('rd_footstep_02', 0, 1, 1.14, 0.51), ('StoneR1', 0.033, 0.53, 1.1627999999999998, 0.31), ('cloth1', 0.017, 0.07, 1, 0.23))",0.3002,0,Footstep,SFX,-5.72
+footstep.concrete.land.01,Assets/_Project/Audio/Footsteps/footstep_concrete_land_01.wav,"(('rd_footstep_01', 0, 1, 0.83, 0.51), ('StoneL2', 0.033, 0.53, 0.8466, 0.31), ('cloth1', 0.017, 0.07, 1, 0.23))",0.3968,0,Footstep,SFX,-4.47
+footstep.concrete.land.02,Assets/_Project/Audio/Footsteps/footstep_concrete_land_02.wav,"(('rd_footstep_02', 0, 1, 0.83, 0.51), ('StoneR2', 0.033, 0.53, 0.8466, 0.31), ('cloth2', 0.017, 0.07, 1, 0.23))",0.3977,0,Footstep,SFX,-3.92
+movement.cloth,Assets/_Project/Audio/SFX/Movement/movement_cloth.wav,"(('cloth4', 0, 1, 0.95, 0.17), ('beltHandle1', 0.064, 0.23, 0.95, 0.092))",0.179,0,Screen,SFX,-10.22
+door.open,Assets/_Project/Audio/SFX/Doors/door_open.wav,"(('metalLatch', 0, 1, 0.87, 1.45), ('doorOpen_1', 0.106, 0.76, 0.87, 0.64))",0.8417,0,Door,SFX,-4.5
+door.close,Assets/_Project/Audio/SFX/Doors/door_close.wav,"(('wood_close_01', 0, 1, 0.88, 1.45), ('metalLatch', 0.18, 0.47, 0.88, 0.64))",0.3179,0,Door,SFX,-5.1
+door.creak.01,Assets/_Project/Audio/SFX/Doors/door_creak_01.wav,"(('creak1', 0, 1, 0.82, 1.45), ('wood_cracking_03', 0.2, 0.23, 0.82, 0.64))",0.5086,0,Door,SFX,-7.59
+door.creak.02,Assets/_Project/Audio/SFX/Doors/door_creak_02.wav,"(('wood_squeak_02', 0, 1, 0.78, 1.45), ('wood_cracking_01', 0.33, 0.38, 0.78, 0.64))",0.5008,0,Door,SFX,-3.35
+door.latch,Assets/_Project/Audio/SFX/Doors/door_latch.wav,"(('rd_switch_02', 0, 1, 0.78, 1.45), ('metalClick', 0.09, 0.51, 0.78, 0.64))",0.4532,0,Door,SFX,-3.27
+door.rattle,Assets/_Project/Audio/SFX/Doors/door_rattle.wav,"(('metalLatch', 0, 1, 0.87, 1.45), ('wood_hit_02', 0.13, 0.67, 0.87, 0.64))",0.3305,0,Door,SFX,-4.11
+door.cellar,Assets/_Project/Audio/SFX/Doors/door_cellar.wav,"(('metal_open_01', 0, 1, 0.79, 1.45), ('creak2', 0.11, 0.62, 0.79, 0.64))",0.9201,0,Door,SFX,-5.29
+door.shelf,Assets/_Project/Audio/SFX/Doors/door_shelf.wav,"(('wood_misc_01', 0, 1, 0.6, 1.45), ('rd_stones_02', 0.23, 0.43, 0.6, 0.64))",0.8426,0,Door,SFX,-4.57
+door.slam,Assets/_Project/Audio/SFX/Doors/door_slam.wav,"(('wood_slam_03', 0, 1, 0.78, 1.45), ('wood_cracking_02', 0.07, 0.26, 0.78, 0.64))",0.3542,0,Slam,SFX,-4.97
+item.key.pickup,Assets/_Project/Audio/SFX/Items/item_key_pickup.wav,"(('keys_02', 0, 1, 1, 1.45), ('cloth3', 0.06, 0.35, 1, 0.64))",0.4576,0,World,SFX,-5.5
+item.key.drop,Assets/_Project/Audio/SFX/Items/item_key_drop.wav,"(('keys_05', 0, 1, 0.96, 1.45), ('wood_hit_04', 0.04, 0.48, 0.96, 0.64))",0.3669,0,World,SFX,-5.59
+item.can.pickup,Assets/_Project/Audio/SFX/Items/item_can_pickup.wav,"(('metalPot2', 0, 1, 0.77, 1.45), ('rd_loop_water_01', 0.075, 0.43, 0.77, 0.64))",0.9062,0,World,SFX,-8.5
+item.can.drop,Assets/_Project/Audio/SFX/Items/item_can_drop.wav,"(('metal_falling_02', 0, 1, 0.87, 1.45), ('rd_footstep_wet_03', 0.09, 0.42, 0.87, 0.64))",0.7989,0,World,SFX,-6.74
+item.page.pickup,Assets/_Project/Audio/SFX/Items/item_page_pickup.wav,"(('bookFlip1', 0, 1, 1.08, 1.45), ('cloth4', 0.04, 0.3, 1.08, 0.64))",0.3882,0,World,SFX,-3.37
+item.page.drop,Assets/_Project/Audio/SFX/Items/item_page_drop.wav,"(('bookFlip2', 0, 1, 0.97, 1.45), ('bookPlace1', 0.16, 0.25, 0.97, 0.64))",0.3689,0,World,SFX,-3.38
+item.ledger.pickup,Assets/_Project/Audio/SFX/Items/item_ledger_pickup.wav,"(('handleSmallLeather', 0, 1, 0.9, 1.45), ('bookOpen', 0.14, 0.82, 0.9, 0.64))",0.3014,0,World,SFX,-4.61
+item.ledger.drop,Assets/_Project/Audio/SFX/Items/item_ledger_drop.wav,"(('bookClose', 0, 1, 0.91, 1.45), ('bookPlace2', 0.1, 0.49, 0.91, 0.64))",0.3011,0,World,SFX,-5.03
+item.axe.pickup,Assets/_Project/Audio/Interactions/item_axe_pickup.wav,"(('wood_hit_06', 0, 1, 0.74, 1.45), ('tools_01', 0.09, 0.54, 0.74, 0.64))",0.5117,0,World,SFX,-4.03
+item.battery.pickup,Assets/_Project/Audio/Interactions/item_battery_pickup.wav,"(('rd_items_02', 0, 1, 1.1, 1.45), ('metalClick', 0.05, 0.21, 1.1, 0.64))",0.3766,0,World,SFX,-4.57
+item.tool.pickup,Assets/_Project/Audio/Interactions/item_tool_pickup.wav,"(('tools_04', 0, 1, 0.88, 1.45), ('cloth3', 0.06, 0.41, 0.88, 0.64))",0.6297,0,World,SFX,-4.44
+item.photo,Assets/_Project/Audio/Interactions/item_photo.wav,"(('bookFlip3', 0, 1, 0.88, 1.45), ('cloth2', 0.07, 0.45, 0.88, 0.64))",0.3959,0,World,SFX,-3.69
+item.meal,Assets/_Project/Audio/Interactions/item_meal.wav,"(('rd_glass_03', 0, 1, 0.91, 1.45), ('metalPot3', 0.16, 0.32, 0.91, 0.64))",0.8633,0,World,SFX,-5.78
+key.turn,Assets/_Project/Audio/Foley/key_turn.wav,"(('keys_04', 0, 1, 0.94, 1.45), ('rd_lock_open_01', 0.32, 0.69, 0.94, 0.64))",0.8057,0,World,SFX,-3.83
+axe.draw,Assets/_Project/Audio/Foley/axe_draw.wav,"(('beltHandle1', 0, 1, 0.78, 1.45), ('tools_02', 0.15, 0.42, 0.78, 0.64))",0.5446,0,Screen,SFX,-3.89
+axe.stow,Assets/_Project/Audio/Foley/axe_stow.wav,"(('beltHandle2', 0, 1, 0.87, 1.45), ('wood_hit_02', 0.18, 0.39, 0.87, 0.64))",0.3805,0,Screen,SFX,-3.36
+torch.draw,Assets/_Project/Audio/Foley/torch_draw.wav,"(('clothBelt', 0, 1, 0.91, 1.45), ('rd_items_01', 0.12, 0.32, 0.91, 0.64))",0.6786,0,Screen,SFX,-3.56
+torch.stow,Assets/_Project/Audio/Foley/torch_stow.wav,"(('cloth3', 0, 1, 0.86, 1.45), ('beltHandle1', 0.14, 0.37, 0.86, 0.64))",0.4623,0,Screen,SFX,-5.31
+hide.enter,Assets/_Project/Audio/Foley/hide_enter.wav,"(('cloth4', 0, 1, 0.79, 1.45), ('wood_cracking_03', 0.16, 0.35, 0.79, 0.64))",0.4665,0,Screen,SFX,-5.23
+hide.leave,Assets/_Project/Audio/Foley/hide_leave.wav,"(('cloth2', 0, 1, 0.95, 1.45), ('wood_misc_04', 0.09, 0.32, 0.95, 0.64))",0.357,0,Screen,SFX,-5.65
+device.radio,Assets/_Project/Audio/SFX/Devices/device_radio.wav,"(('rd_switch_01', 0, 1, 1, 1.45), ('rd_switch_02', 0.058, 0.4, 1, 0.64))",0.1659,0,World,SFX,-3.29
+device.dial,Assets/_Project/Audio/SFX/Devices/device_dial.wav,"(('metalClick', 0, 1, 1.09, 0.17), ('rd_switch_02', 0.022, 0.13, 1.09, 0.092))",0.156,0,World,SFX,-6.18
+device.torch.on,Assets/_Project/Audio/SFX/Devices/device_torch_on.wav,"(('rd_switch_01', 0, 1, 1.02, 1.45), ('cloth3', 0.02, 0.12, 1.02, 0.64))",0.4098,0,Screen,SFX,-3.23
+device.torch.off,Assets/_Project/Audio/SFX/Devices/device_torch_off.wav,"(('rd_switch_02', 0, 1, 0.93, 1.45), ('cloth4', 0.02, 0.13, 0.93, 0.64))",0.4163,0,Screen,SFX,-3.24
+device.ignite,Assets/_Project/Audio/SFX/Devices/device_ignite.wav,"(('rd_switch_02', 0, 1, 0.74, 1.45), ('rd_air_02', 0.06, 0.74, 0.74, 0.64))",0.9249,0,World,SFX,-6.89
+device.fuse.hinge,Assets/_Project/Audio/SFX/Devices/device_fuse_hinge.wav,"(('rd_door_02', 0, 1, 1.02, 1.45), ('metal_open_01', 0.05, 0.38, 1.02, 0.64))",0.3291,0,World,SFX,-3.4
+device.fuse.pull,Assets/_Project/Audio/SFX/Devices/device_fuse_pull.wav,"(('rd_items_02', 0, 1, 1.12, 1.45), ('rd_switch_02', 0.06, 0.53, 1.12, 0.64))",0.3698,0,World,SFX,-4.83
+device.fuse.seat,Assets/_Project/Audio/SFX/Devices/device_fuse_seat.wav,"(('rd_switch_01', 0, 1, 0.96, 1.45), ('rd_glass_04', 0.086, 0.22, 0.96, 0.64))",0.2142,0,World,SFX,-3.27
+device.fuse.switch,Assets/_Project/Audio/SFX/Devices/device_fuse_switch.wav,"(('rd_switch_02', 0, 1, 0.86, 0.17), ('metalClick', 0.048, 0.36, 0.86, 0.092))",0.155,0,World,SFX,-5.36
+device.fuse.live,Assets/_Project/Audio/SFX/Devices/device_fuse_live.wav,"(('metalLatch', 0, 1, 0.78, 1.45), ('wood_hit_06', 0.09, 0.42, 0.78, 0.64))",0.236,0,World,SFX,-4.77
+device.fuse.fault,Assets/_Project/Audio/SFX/Devices/device_fuse_fault.wav,"(('rd_switch_02', 0, 1, 0.74, 1.45), ('rd_metal_02', 0.08, 0.21, 0.74, 0.64))",0.4214,0,World,SFX,-3.27
+device.lock.wheel,Assets/_Project/Audio/SFX/Devices/device_lock_wheel.wav,"(('metalClick', 0, 1, 0.87, 0.17), ('rd_items_01', 0.037, 0.15, 0.87, 0.092))",0.1954,0,World,SFX,-5.76
+device.lock.denied,Assets/_Project/Audio/SFX/Devices/device_lock_denied.wav,"(('metalLatch', 0, 1, 0.81, 1.45), ('metal_close_01', 0.07, 0.3, 0.81, 0.64))",0.4283,0,World,SFX,-3.87
+device.lock.open,Assets/_Project/Audio/SFX/Devices/device_lock_open.wav,"(('rd_lock_open_01', 0, 1, 0.93, 1.45), ('keys_01', 0.11, 0.38, 0.93, 0.64))",0.4909,0,World,SFX,-3.33
+device.tape.button,Assets/_Project/Audio/SFX/Devices/device_tape_button.wav,"(('rd_switch_01', 0, 1, 0.78, 1.45), ('metalLatch', 0.052, 0.46, 0.78, 0.64))",0.2076,0,World,SFX,-3.54
+device.pour.cap,Assets/_Project/Audio/SFX/Devices/device_pour_cap.wav,"(('metalPot1', 0, 1, 0.9, 1.45), ('metalClick', 0.18, 0.42, 0.9, 0.64))",1.0434,0,World,SFX,-7.77
+device.pour,Assets/_Project/Audio/SFX/Devices/device_pour.wav,"(('rd_loop_water_01', 0, 1, 0.87, 1.45), ('rd_footstep_wet_01', 0.02, 0.29, 0.87, 0.64))",1.6667,0,World,SFX,-9.66
+device.pour.stop,Assets/_Project/Audio/SFX/Devices/device_pour_stop.wav,"(('rd_footstep_wet_02', 0, 1, 0.87, 1.45), ('metalPot3', 0.14, 0.42, 0.87, 0.64))",0.8756,0,World,SFX,-5.17
+device.ratchet,Assets/_Project/Audio/Foley/device_ratchet.wav,"(('metalLatch', 0, 1, 1.13, 0.17), ('metalClick', 0.048, 0.62, 1.13, 0.092))",0.1294,0,World,SFX,-8.62
+device.generator.sputter,Assets/_Project/Audio/SFX/Devices/device_generator_sputter.wav,"(('rd_loop_machine_04', 0, 1, 0.74, 1.45), ('metal_spring_02', 0.26, 0.46, 0.74, 0.64))",1.9595,0,World,SFX,-9.83
+device.generator.death,Assets/_Project/Audio/SFX/Devices/device_generator_death.wav,"(('metal_slam_01', 0, 1, 0.65, 1.45), ('metal_spring_02', 0.09, 0.25, 0.65, 0.64))",0.5773,0,World,SFX,-4.79
+device.generator.restart,Assets/_Project/Audio/SFX/Devices/device_generator_restart.wav,"(('metalLatch', 0, 1, 0.83, 1.45), ('rd_loop_machine_04', 0.07, 0.71, 0.83, 0.64))",0.8411,0,World,SFX,-7.64
+ui.page,Assets/_Project/Audio/SFX/UI/ui_page.wav,"(('bookFlip2', 0, 1, 0.96, 1.45), ('cloth3', 0.03, 0.15, 0.96, 0.64))",0.4441,0,Screen,UI,-3.3
+ui.click,Assets/_Project/Audio/SFX/UI/ui_click.wav,"(('rd_switch_02', 0, 1, 1.03, 0.17), ('cloth1', 0.018, 0.18, 1.03, 0.092))",0.1073,0,Screen,UI,-5.97
+ambience.sea,Assets/_Project/Audio/Ambience/ambience_sea.wav,swell,53.8012,1,Screen,Ambience,-7.02
+ambience.shore,Assets/_Project/Audio/Ambience/ambience_shore.wav,posts,21.15,1,Screen,Ambience,-7.1
+ambience.wind,Assets/_Project/Audio/Ambience/ambience_wind.wav,headland,42.1733,1,Screen,Ambience,-5.79
+ambience.rain.out,Assets/_Project/Audio/Ambience/ambience_rain_out.wav,rain,40.6394,1,Screen,Ambience,-3.3
+ambience.rain.in,Assets/_Project/Audio/Ambience/ambience_rain_in.wav,window,10.5137,1,Screen,Ambience,-8.43
+ambience.window.storm,Assets/_Project/Audio/Ambience/ambience_window_storm.wav,window,8.0786,1,World,Ambience,-11.71
+ambience.tower.wind,Assets/_Project/Audio/Ambience/ambience_tower_wind.wav,headland,33.7295,1,World,Ambience,-6.18
+ambience.canopy,Assets/_Project/Audio/Weather/ambience_canopy.wav,trees,31.15,1,World,Ambience,-6.4
+ambience.calm,Assets/_Project/Audio/Ambience/ambience_calm.wav,swell,62.6635,1,Screen,Ambience,-9.72
+ambience.squall,Assets/_Project/Audio/Ocean/ambience_squall.wav,posts,32.9962,1,World,Ambience,-5.53
+device.pour.stream,Assets/_Project/Audio/SFX/Devices/device_pour_stream.wav,rd_loop_water_03,8.4836,1,World,SFX,-5.28
+device.generator.hum,Assets/_Project/Audio/SFX/Devices/device_generator_hum.wav,rd_loop_machine_01,8.2557,1,World,SFX,-17.87
+device.reels,Assets/_Project/Audio/SFX/Devices/device_reels.wav,rd_loop_machine_01,5.898,1,World,SFX,-17.38
+device.hiss,Assets/_Project/Audio/SFX/Devices/device_hiss.wav,rain,38.15,1,World,Radio,-8.15
+drowned.window,Assets/_Project/Audio/SFX/Creatures/drowned_window.wav,window,12.8486,1,Shanty,Voice,-18.37
+device.crank.gear,Assets/_Project/Audio/SFX/Devices/device_crank_gear.wav,rd_loop_machine_04,4.35,1,Crank,SFX,-12.69
+device.mechanism,Assets/_Project/Audio/SFX/Devices/device_mechanism.wav,rd_loop_machine_01,9.5031,1,World,SFX,-13.86
+ferry.engine,Assets/_Project/Audio/Ambience/ferry_engine.wav,rd_loop_machine_01,10.1033,1,World,Ambience,-15.08
+ferry.hull,Assets/_Project/Audio/Ambience/ferry_hull.wav,posts,21.8304,1,World,Ambience,-6.05
+crane.rumble,Assets/_Project/Audio/SFX/Creatures/crane_rumble.wav,headland,53.5618,1,World,SFX,-7.29
+device.static,Assets/_Project/Audio/SFX/Devices/device_static.wav,rain,27.6172,1,World,Radio,-4.25
+device.crank.chain,Assets/_Project/Audio/SFX/Devices/device_crank_chain.wav,"['metalClick', 'rd_switch_02', 'tools_03']",3.5,1,Crank,SFX,-6.22
+crane.drag,Assets/_Project/Audio/SFX/Creatures/crane_drag.wav,"(('wood_hit_03', 0.01, 1, 0.72, 0.54), ('rd_footstep_wet_01', 0.115, 0.58, 0.79, 0.5), ('cloth2', 0.03, 0.29, 0.75, 0.5))",0.4291,0,Footstep,SFX,-4.62
+crane.stairs,Assets/_Project/Audio/SFX/Creatures/crane_stairs.wav,"(('rd_footstep_wood_03', 0.01, 1, 0.72, 0.54), ('wood_hit_01', 0.115, 0.58, 0.79, 0.5), ('cloth2', 0.03, 0.29, 0.75, 0.5))",0.4124,0,Footstep,SFX,-3.63
+crane.tread,Assets/_Project/Audio/Enemies/crane_tread.wav,"(('rd_footstep_wood_04', 0.01, 1, 0.72, 0.54), ('rd_footstep_wet_03', 0.115, 0.58, 0.79, 0.5), ('cloth2', 0.03, 0.29, 0.75, 0.5))",0.5199,0,Footstep,SFX,-4.19
+crane.scuff,Assets/_Project/Audio/Enemies/crane_scuff.wav,"(('StoneL2', 0.01, 1, 0.72, 0.54), ('rd_stones_02', 0.115, 0.58, 0.79, 0.5), ('cloth2', 0.03, 0.29, 0.75, 0.5))",0.5803,0,Footstep,SFX,-4.58
+drowned.shuffle,Assets/_Project/Audio/SFX/Creatures/drowned_shuffle.wav,"(('rd_footstep_wet_01', 0, 1, 0.81), ('SandL1', 0.04, 0.49, 0.86), ('cloth1', 0.12, 0.21, 0.79))",0.7149,0,Footstep,SFX,-4.31
+drowned.wade1,Assets/_Project/Audio/Enemies/drowned_wade1.wav,"(('rd_footstep_wet_01', 0, 1, 0.82), ('posts', 0.06, 0.54, 1.07, 0.59, 3))",0.6114,0,Footstep,SFX,-5.36
+drowned.step2,Assets/_Project/Audio/Enemies/drowned_step2.wav,"(('rd_footstep_wet_02', 0, 1, 0.81), ('SandL2', 0.04, 0.49, 0.86), ('cloth2', 0.12, 0.21, 0.79))",0.4831,0,Footstep,SFX,-5.15
+drowned.wade2,Assets/_Project/Audio/Enemies/drowned_wade2.wav,"(('rd_footstep_wet_02', 0, 1, 0.82), ('posts', 0.06, 0.54, 1.07, 0.59, 6))",0.6114,0,Footstep,SFX,-6.46
+drowned.step3,Assets/_Project/Audio/Enemies/drowned_step3.wav,"(('rd_footstep_wet_03', 0, 1, 0.81), ('SandL3', 0.04, 0.49, 0.86), ('cloth3', 0.12, 0.21, 0.79))",0.6232,0,Footstep,SFX,-4.57
+drowned.wade3,Assets/_Project/Audio/Enemies/drowned_wade3.wav,"(('rd_footstep_wet_03', 0, 1, 0.82), ('posts', 0.06, 0.54, 1.07, 0.59, 9))",0.6114,0,Footstep,SFX,-4.65
+drowned.break,Assets/_Project/Audio/Ocean/drowned_break.wav,"(('backwash', 0, 1, 0.93, 1.5, 2.35), ('rd_footstep_wet_01', 0.11, 0.65, 0.7))",1.6129,0,World,SFX,-9.74
+drowned.retreat,Assets/_Project/Audio/SFX/Creatures/drowned_retreat.wav,"(('backwash', 0, 1, 0.86, 3.6, 1.5), ('rd_loop_water_02', 0.2, 0.36, 0.81, 1.72))",4.1861,0,World,SFX,-9.75
+drowned.knock,Assets/_Project/Audio/SFX/Creatures/drowned_knock.wav,"('wood_hit_07', ('wood_cracking_04', 0.11, 0.24))",0.2573,0,Door,SFX,-6.73
+ferry.rope,Assets/_Project/Audio/Ambience/ferry_rope.wav,"(('beltHandle1', 0, 1, 0.69), ('wood_squeak_02', 0.14, 0.36, 0.65, 0.63))",0.5165,0,World,Ambience,-3.77
+ambience.wood.groan,Assets/_Project/Audio/Ambience/ambience_wood_groan.wav,"(('wood_cracking_01', 0, 1, 0.64, 4.25),)",0.2082,0,World,Ambience,-3.74
+ambience.stair.creak,Assets/_Project/Audio/Ambience/ambience_stair_creak.wav,"(('creak3', 0, 1, 0.84, 4.25),)",0.2875,0,World,Ambience,-11.88
+ambience.joist,Assets/_Project/Audio/Ambience/ambience_joist.wav,"(('wood_squeak_01', 0, 1, 0.69, 4.25),)",0.343,0,World,Ambience,-4.9
+ambience.branch,Assets/_Project/Audio/Ambience/ambience_branch.wav,"(('wood_cracking_03', 0, 1, 0.88, 4.25),)",0.1665,0,World,Ambience,-4.32
+ambience.rigging,Assets/_Project/Audio/Ambience/ambience_rigging.wav,"(('creak1', 0, 1, 0.68, 4.25),)",0.6133,0,World,Ambience,-9.17
+ambience.leaves,Assets/_Project/Audio/Ambience/ambience_leaves.wav,"(('cloth4', 0, 1, 0.86, 4.25),)",0.4285,0,World,Ambience,-6.56
+ambience.distant,Assets/_Project/Audio/Ambience/ambience_distant.wav,"(('rd_stones_02', 0, 1, 0.69, 4.25),)",0.5327,0,World,Ambience,-3.85
+ambience.cellar.pipe,Assets/_Project/Audio/Ambience/ambience_cellar_pipe.wav,"(('metal_sheet_02', 0, 1, 0.64, 4.25),)",0.4166,0,World,Ambience,-7.08
+ambience.tower.tick,Assets/_Project/Audio/Ambience/ambience_tower_tick.wav,"(('metalClick', 0, 1, 0.64, 4.25),)",0.4427,0,World,Ambience,-4.33
+ambience.chain,Assets/_Project/Audio/Ambience/ambience_chain.wav,"(('tools_09', 0, 1, 0.78, 4.25),)",0.549,0,World,Ambience,-5.6
+ambience.gullA,Assets/_Project/Audio/Ambience/ambience_gullA.wav,"(('gullA', 0, 1, 0.93, 4.25),)",4.019,0,World,Ambience,-8.29
+ambience.gullB,Assets/_Project/Audio/Ambience/ambience_gullB.wav,"(('gullB', 0, 1, 1, 4.25),)",0.8693,0,World,Ambience,-8.22
+ambience.hull,Assets/_Project/Audio/Ambience/ambience_hull.wav,"(('wood_misc_01', 0, 1, 0.8, 4.25),)",0.3984,0,World,Ambience,-6.6
+ambience.cellar.drip,Assets/_Project/Audio/Ambience/ambience_cellar_drip.wav,"(('rd_loop_water_01', 0, 1, 0.96, 0.18, 0.13), ('rd_loop_water_02', 0.28, 0.45, 0.98, 0.13, 0.13))",0.4127,0,World,Ambience,-11.71
+ambience.roof.drip,Assets/_Project/Audio/Ambience/ambience_roof_drip.wav,"(('rd_loop_water_01', 0, 1, 0.96, 0.18, 2.6), ('rd_loop_water_02', 0.28, 0.45, 0.98, 0.13, 2.6))",0.4127,0,World,Ambience,-12.52
+crane.drip,Assets/_Project/Audio/SFX/Creatures/crane_drip.wav,"(('rd_loop_water_01', 0, 1, 0.96, 0.18, 4.1), ('rd_loop_water_02', 0.28, 0.45, 0.98, 0.13, 4.1))",0.4127,0,World,SFX,-10.98
+ambience.thunder.in,Assets/_Project/Audio/Ambience/ambience_thunder_in.wav,"(('thunderA', 0, 1, 1, 11),)",11.0,0,Screen,Ambience,-4.85
+ambience.thunder.out,Assets/_Project/Audio/Ambience/ambience_thunder_out.wav,"(('thunderA', 0, 1, 1, 11),)",11.0,0,Screen,Ambience,-4.12
+ambience.thunder.in2,Assets/_Project/Audio/Weather/ambience_thunder_in2.wav,"(('thunderB', 0, 1, 1, 11),)",7.6643,0,Screen,Ambience,-4.09
+ambience.thunder.out2,Assets/_Project/Audio/Weather/ambience_thunder_out2.wav,"(('thunderB', 0, 1, 1, 11),)",7.6643,0,Screen,Ambience,-3.63
+ambience.thunder.in3,Assets/_Project/Audio/Weather/ambience_thunder_in3.wav,"(('thunderC', 0, 1, 1, 11),)",9.6566,0,Screen,Ambience,-5.66
+ambience.thunder.out3,Assets/_Project/Audio/Weather/ambience_thunder_out3.wav,"(('thunderC', 0, 1, 1, 11),)",9.6566,0,Screen,Ambience,-4.48
