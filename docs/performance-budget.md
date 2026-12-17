@@ -44,3 +44,9 @@ The performance overlay only starts its counters and samples lights while visibl
 Saved desktop menu choices 0, 1 and 2 select the named Low, Mac and PC pipeline slots respectively. The Low setting uses a 75% render-scale ceiling. The slider can further reduce its cost. The other presets keep the existing slider range.
 
 Weather quality follows those same names. Medium keeps its reduced rain density and the optimized punctual shadow policy. High restores authored punctual shadows and full rain density. Low uses the smallest rain budget and keeps the lower shadow count.
+
+## Campaign storm rendering
+
+Keep the shoreline, sea and dock maps, all mip levels, geometry, shadows and the existing quality presets intact. Use 1024² mipmapped color atlases for shared gameplay props and keeper goods. Keep instrument markings on their separate 1024² atlas. The interior material bake should release any temporary CPU access to its source maps.
+
+During act scene processing, group nearby fixed tower stair ironwork with a common finish into local mesh batches. Keep vertex positions, UVs, normals, shadow settings and the authored collision objects. Exclude moving parts, individual weather overrides and the pier. Measure the main thread separately from capped wall intervals. Check texture snapshots in each act against the 105 MB limit.

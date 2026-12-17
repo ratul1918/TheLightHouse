@@ -17,7 +17,6 @@ namespace TheLightHouse.Editor
         static Transform root;
         static Material wood,iron,stone,water,coat,skin;
         static Material mudRoad,puddle,fenceWood,lanternGlow,pineBark,pineLeaf;
-        static Mesh rockMesh;
         static Material rockMat;
         static IslandArrivalSettings settings;
         static string act;
@@ -82,8 +81,6 @@ namespace TheLightHouse.Editor
             pineBark=ReferenceSurfaceLibrary.Create("Pine Bark",new Color(.18f,.13f,.10f),1,.85f,0,.12f);
             pineLeaf=ReferenceSurfaceLibrary.Solid("Pine Needles",new Color(.045f,.095f,.055f));
 
-            var allRockAssets=AssetDatabase.LoadAllAssetsAtPath("Assets/_Project/Art/Models/CoastalRock_01/CoastalRock_01.fbx");
-            foreach(var a in allRockAssets){if(a.name=="coast_rocks_01_LOD2"||a.name=="coast_rocks_01_LOD3"){rockMesh=a as Mesh;if(a.name=="coast_rocks_01_LOD2")break;}}
             rockMat=AssetDatabase.LoadAssetAtPath<Material>("Assets/_Project/Art/Models/CoastalRock_01/M_CoastalRock_01.mat");
             if(!rockMat)rockMat=AssetDatabase.LoadAssetAtPath<Material>("Assets/_Project/Materials/PBR/PBR_CoastalRock.mat");
 
@@ -112,6 +109,7 @@ namespace TheLightHouse.Editor
                 {r.enabled=false;foreach(var c in r.GetComponents<Collider>())c.enabled=false;}
 
             Land();Scrub();Sea();Dock();WindingRoadAndFences();PineTree();Boat();Doors();
+            CoastalRockMeshes.Fit(root, settings);
 
             if(act=="Act1")
             {
@@ -323,7 +321,7 @@ namespace TheLightHouse.Editor
             MeshObject("Harrow Rock Island", BuildLandMesh(), stone, root, true);
             float radiusX = settings.islandRadius.x, radiusZ = settings.islandRadius.y;
 
-            // Realistic coastal photogrammetry boulders around water perimeter
+            // Place the anchors first. Fit the rock meshes after the dock has been placed.
             var random = new System.Random(84);
             int rockCount = 14;
             for (int i = 0; i < rockCount; i++)
@@ -342,7 +340,6 @@ namespace TheLightHouse.Editor
                 rock.transform.rotation = Quaternion.Euler(tilt, yaw, tilt * 0.5f);
                 float s = 0.35f + (float)random.NextDouble() * 0.25f;
                 rock.transform.localScale = new Vector3(s, s * 0.85f, s);
-                rock.GetComponent<MeshFilter>().sharedMesh = rockMesh;
                 rock.GetComponent<MeshRenderer>().sharedMaterial = rockMat;
             }
 
@@ -357,7 +354,7 @@ namespace TheLightHouse.Editor
 
             var random = new System.Random(117);
 
-            // 1. Photogrammetry jagged cliff rocks along the left embankment
+            // 1. Rocks along the left embankment
             for (int i = 0; i < 22; i++)
             {
                 float t = i / 21f;
@@ -381,7 +378,6 @@ namespace TheLightHouse.Editor
                 rock.transform.rotation = Quaternion.Euler(tilt, yaw, tilt * 0.7f);
                 float s = 0.16f + (float)random.NextDouble() * 0.28f;
                 rock.transform.localScale = new Vector3(s * 1.15f, s * 0.75f, s * 0.95f);
-                rock.GetComponent<MeshFilter>().sharedMesh = rockMesh;
                 rock.GetComponent<MeshRenderer>().sharedMaterial = rockMat;
             }
 
@@ -553,7 +549,6 @@ namespace TheLightHouse.Editor
                 rock.transform.rotation=Quaternion.Euler(0,yaw,0);
                 float s=0.32f+(float)random.NextDouble()*0.18f;
                 rock.transform.localScale=Vector3.one*s;
-                rock.GetComponent<MeshFilter>().sharedMesh=rockMesh;
                 rock.GetComponent<MeshRenderer>().sharedMaterial=rockMat;
             }
         }

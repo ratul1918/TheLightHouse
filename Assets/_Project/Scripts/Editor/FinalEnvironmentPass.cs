@@ -27,6 +27,8 @@ namespace TheLightHouse.Editor
             {
                 var scene = SceneManager.GetActiveScene();
                 Apply(scene, timber, sharedBatches);
+                ShorelineBake.Apply(scene.name == "Act1");
+                IslandSurfaceBindings.Apply(scene);
                 EditorSceneManager.MarkSceneDirty(scene);
                 EditorSceneManager.SaveScene(scene);
             });

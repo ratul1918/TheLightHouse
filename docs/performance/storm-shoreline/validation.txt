@@ -1,0 +1,250 @@
+Before
+ENVIRONMENT PASS New Game opened Act 1
+ENVIRONMENT PASS New Game starts at 06:00
+ENVIRONMENT PASS opening ferry is dry
+ENVIRONMENT PASS ferry dock beat authorizes morning
+SURVEY 01-dock (-3.2000, 1.8500, -33.5000) (357.5000, 6.0000, 0.0000) FOV=65 hour=6.00003 wet=0.0509998 Mac
+SURVEY 02-planks (-3.3800, 1.5000, -33.5000) (51.0127, 337.2176, 0.0000) FOV=65 hour=6.00003 wet=0.0509998 Mac
+AUDIT dock 95783576 Mac Apple M3
+SAMPLE dock 1280x720 Apple M3 Mac texture=95783576 allocated=430552788 materials=260 16.5434,16.5974,0.0000,4007,0,144,0,5,67,5.9406,0.0000,0.0000,0.0000,0.2036,1212,6.1927,0
+ENVIRONMENT PASS daylight blends from the current sky
+ENVIRONMENT PASS environment blend settled
+SURVEY 10-shore (11.5347, 1.0985, -32.5638) (32.1450, 128.2338, 0.0000) FOV=65 hour=12.50000 wet=0.0425 Mac
+ENVIRONMENT PASS exploration time alone does not select a new phase
+ENVIRONMENT PASS Act 2 begins fading towards sunset
+ENVIRONMENT PASS sunset progresses without entering the cellar
+ENVIRONMENT PASS environment blend settled
+ENVIRONMENT PASS night arrives independently of cellar clues
+ENVIRONMENT PASS twilight begins dry
+ENVIRONMENT PASS environment blend settled
+ENVIRONMENT PASS footprint milestone authorizes drizzle
+AUDIT Act2 103477255 Mac Apple M3
+ENVIRONMENT PASS live generator failure authorizes peak storm
+ENVIRONMENT PASS generator authority commits failure
+ENVIRONMENT PASS generator electric lights are off
+ENVIRONMENT PASS weather leaves beacon power with the lamp controller
+ENVIRONMENT PASS environment blend settled
+ENVIRONMENT PASS Act 3 reaches peak rain
+SURVEY 14-storm (-5.2500, 2.5500, -35.6000) (349.0687, 8.3891, 0.0000) FOV=65 hour=0.00000 wet=0.85 Mac
+AUDIT storm 104351135 Mac Apple M3
+SAMPLE storm 1280x720 Apple M3 Mac texture=104351135 allocated=443069398 materials=259 16.7155,16.6966,0.0000,3967,0,159,0,5,64,6.3718,0.0000,0.0000,0.0000,0.1699,1028,6.5440,0
+ENVIRONMENT PASS peak weather feeds the window material
+ENVIRONMENT PASS the lantern deck has authored rain glass
+ENVIRONMENT PASS the diesel art retains the original interaction collider
+ENVIRONMENT PASS exposed masonry uses the existing wetness drive
+ENVIRONMENT PASS outdoor storm emits local rain
+ENVIRONMENT PASS the storm produces a lightning flash
+ENVIRONMENT PASS thunder travel delay precedes noise masking
+ENVIRONMENT PASS reduced flashing lowers the same strike
+ENVIRONMENT PASS audible thunder still activates the gameplay noise mask
+ENVIRONMENT PASS low quality and accessibility reduce rain density
+ENVIRONMENT PASS sheltered generator room suppresses rain
+ENVIRONMENT PASS the new diesel roof shelters the restart stance
+ENVIRONMENT PASS generator checkpoint immediately restores the storm
+ENVIRONMENT PASS remote weather stays inside the locally authorized phase
+ENVIRONMENT PASS Act 4 loads the eased, foggy investigation night
+AUDIT Act4 103477255 Low Apple M3
+ENVIRONMENT PASS Act 5 starts dark before dawn
+ENVIRONMENT PASS the finale keeps its fourteen authored Drowned
+AUDIT Act5 106972535 Low Apple M3
+ENVIRONMENT PASS environment blend settled
+ENVIRONMENT PASS the countdown milestone still leaves the sun below the horizon
+ENVIRONMENT PASS the existing countdown commits first light and publishes the Drowned retreat
+ENVIRONMENT PASS environment blend settled
+ENVIRONMENT PASS authorized sunrise clears the storm
+ENVIRONMENT PASS window streaks clear at authorized sunrise
+ENVIRONMENT PASS the shoreline farewell authorizes boarding
+ENVIRONMENT PASS the morning ferry seats the player for departure
+ENVIRONMENT PASS first-light checkpoint restores sunrise immediately
+ENVIRONMENT FIXTURE PASSED
+
+After
+Tower iron grouped 364 fixed pieces into 62 batches.
+ENVIRONMENT PASS New Game opened Act 1
+ENVIRONMENT PASS New Game starts at 06:00
+ENVIRONMENT PASS opening ferry is dry
+ENVIRONMENT PASS ferry dock beat authorizes morning
+SURVEY 01-dock (-3.2000, 1.8500, -33.5000) (357.5000, 6.0000, 0.0000) FOV=65 hour=6.00006 wet=0.05099962 Mac
+SURVEY 02-planks (-3.3800, 1.5000, -33.5000) (51.0127, 337.2176, 0.0000) FOV=65 hour=6.00006 wet=0.05099962 Mac
+AUDIT dock 91589272 Mac Apple M3
+SAMPLE dock 1280x720 Apple M3 Mac texture=91589272 allocated=428656116 materials=260 16.6381,16.7066,0.0000,3172,0,144,0,5,67,6.1688,0.0001,0.0000,0.0000,0.1947,1236,5.7915,0
+ENVIRONMENT PASS daylight blends from the current sky
+ENVIRONMENT PASS environment blend settled
+SURVEY 10-shore (11.5347, 1.0985, -32.5638) (32.1450, 128.2338, 0.0000) FOV=65 hour=12.50000 wet=0.0425 Mac
+ENVIRONMENT PASS exploration time alone does not select a new phase
+Tower iron grouped 364 fixed pieces into 62 batches.
+ENVIRONMENT PASS Act 2 begins fading towards sunset
+ENVIRONMENT PASS sunset progresses without entering the cellar
+ENVIRONMENT PASS environment blend settled
+ENVIRONMENT PASS night arrives independently of cellar clues
+ENVIRONMENT PASS twilight begins dry
+ENVIRONMENT PASS environment blend settled
+ENVIRONMENT PASS footprint milestone authorizes drizzle
+AUDIT Act2 99282951 Mac Apple M3
+Tower iron grouped 364 fixed pieces into 62 batches.
+ENVIRONMENT PASS live generator failure authorizes peak storm
+ENVIRONMENT PASS generator authority commits failure
+ENVIRONMENT PASS generator electric lights are off
+ENVIRONMENT PASS weather leaves beacon power with the lamp controller
+ENVIRONMENT PASS environment blend settled
+ENVIRONMENT PASS Act 3 reaches peak rain
+SURVEY 14-storm (-5.2500, 2.5500, -35.6000) (349.0687, 8.3891, 0.0000) FOV=65 hour=0.00000 wet=0.85 Mac
+AUDIT storm 100156831 Mac Apple M3
+SAMPLE storm 1280x720 Apple M3 Mac texture=100156831 allocated=440628125 materials=259 16.6074,16.7000,0.0000,3267,0,152,0,5,64,8.7897,0.0000,0.0000,0.0000,0.2005,1052,6.5704,0
+ENVIRONMENT PASS peak weather feeds the window material
+ENVIRONMENT PASS the lantern deck has authored rain glass
+ENVIRONMENT PASS the diesel art retains the original interaction collider
+ENVIRONMENT PASS exposed masonry uses the existing wetness drive
+ENVIRONMENT PASS outdoor storm emits local rain
+ENVIRONMENT PASS the storm produces a lightning flash
+ENVIRONMENT PASS thunder travel delay precedes noise masking
+ENVIRONMENT PASS reduced flashing lowers the same strike
+ENVIRONMENT PASS audible thunder still activates the gameplay noise mask
+ENVIRONMENT PASS low quality and accessibility reduce rain density
+ENVIRONMENT PASS sheltered generator room suppresses rain
+ENVIRONMENT PASS the new diesel roof shelters the restart stance
+Tower iron grouped 364 fixed pieces into 62 batches.
+ENVIRONMENT PASS generator checkpoint immediately restores the storm
+ENVIRONMENT PASS remote weather stays inside the locally authorized phase
+Tower iron grouped 364 fixed pieces into 62 batches.
+ENVIRONMENT PASS Act 4 loads the eased, foggy investigation night
+AUDIT Act4 99282951 Low Apple M3
+Tower iron grouped 364 fixed pieces into 62 batches.
+ENVIRONMENT PASS Act 5 starts dark before dawn
+ENVIRONMENT PASS the finale keeps its fourteen authored Drowned
+AUDIT Act5 102778231 Low Apple M3
+ENVIRONMENT PASS environment blend settled
+ENVIRONMENT PASS the countdown milestone still leaves the sun below the horizon
+ENVIRONMENT PASS the existing countdown commits first light and publishes the Drowned retreat
+ENVIRONMENT PASS environment blend settled
+ENVIRONMENT PASS authorized sunrise clears the storm
+ENVIRONMENT PASS window streaks clear at authorized sunrise
+ENVIRONMENT PASS the shoreline farewell authorizes boarding
+ENVIRONMENT PASS the morning ferry seats the player for departure
+Tower iron grouped 364 fixed pieces into 62 batches.
+ENVIRONMENT PASS first-light checkpoint restores sunrise immediately
+ENVIRONMENT FIXTURE PASSED
+
+Storm repeat after
+Tower iron grouped 364 fixed pieces into 62 batches.
+ENVIRONMENT PASS New Game opened Act 1
+Tower iron grouped 364 fixed pieces into 62 batches.
+ENVIRONMENT PASS live generator failure authorizes peak storm
+ENVIRONMENT PASS generator authority commits failure
+ENVIRONMENT PASS generator electric lights are off
+ENVIRONMENT PASS weather leaves beacon power with the lamp controller
+ENVIRONMENT PASS environment blend settled
+ENVIRONMENT PASS Act 3 reaches peak rain
+SURVEY 14-storm (-5.2500, 2.5500, -35.6000) (349.0687, 8.3891, 0.0000) FOV=65 hour=0.00000 wet=0.85 Mac
+AUDIT storm 100156831 Mac Apple M3
+SAMPLE storm 1280x720 Apple M3 Mac texture=100156831 allocated=442303522 materials=258 16.2847,16.7014,6.0504,3267,152,636,8.5459,0
+REPEAT PASS
+
+Storm repeat before
+ENVIRONMENT PASS New Game opened Act 1
+ENVIRONMENT PASS live generator failure authorizes peak storm
+ENVIRONMENT PASS generator authority commits failure
+ENVIRONMENT PASS generator electric lights are off
+ENVIRONMENT PASS weather leaves beacon power with the lamp controller
+ENVIRONMENT PASS environment blend settled
+ENVIRONMENT PASS Act 3 reaches peak rain
+SURVEY 14-storm (-5.2500, 2.5500, -35.6000) (349.0687, 8.3891, 0.0000) FOV=65 hour=0.00000 wet=0.85 Mac
+AUDIT storm 104351135 Mac Apple M3
+SAMPLE storm 1280x720 Apple M3 Mac texture=104351135 allocated=444613406 materials=258 16.7316,16.6020,7.3628,3967,159,1594,7.0290,0
+REPEAT PASS
+
+Uncapped diagnostic before
+ENVIRONMENT PASS New Game opened Act 1
+ENVIRONMENT PASS live generator failure authorizes peak storm
+ENVIRONMENT PASS generator authority commits failure
+ENVIRONMENT PASS generator electric lights are off
+ENVIRONMENT PASS weather leaves beacon power with the lamp controller
+ENVIRONMENT PASS environment blend settled
+ENVIRONMENT PASS Act 3 reaches peak rain
+SURVEY 14-storm (-5.2500, 2.5500, -35.6000) (349.0687, 8.3891, 0.0000) FOV=65 hour=0.00000 wet=0.85 Mac
+AUDIT storm 104351135 Mac Apple M3
+SAMPLE storm 1280x720 Apple M3 Mac texture=104351135 allocated=450261436 materials=258 6.3634,6.5991,6.4049,3967,159,276,6.0093,0
+REPEAT PASS
+
+Uncapped diagnostic after
+Tower iron grouped 364 fixed pieces into 62 batches.
+ENVIRONMENT PASS New Game opened Act 1
+Tower iron grouped 364 fixed pieces into 62 batches.
+ENVIRONMENT PASS live generator failure authorizes peak storm
+ENVIRONMENT PASS generator authority commits failure
+ENVIRONMENT PASS generator electric lights are off
+ENVIRONMENT PASS weather leaves beacon power with the lamp controller
+ENVIRONMENT PASS environment blend settled
+ENVIRONMENT PASS Act 3 reaches peak rain
+SURVEY 14-storm (-5.2500, 2.5500, -35.6000) (349.0687, 8.3891, 0.0000) FOV=65 hour=0.00000 wet=0.85 Mac
+AUDIT storm 100156831 Mac Apple M3
+SAMPLE storm 1280x720 Apple M3 Mac texture=100156831 allocated=443651772 materials=258 5.2924,5.4108,5.1399,3264,152,276,4.9916,0
+REPEAT PASS
+
+Matched strike after
+Tower iron grouped 364 fixed pieces into 62 batches.
+ENVIRONMENT PASS New Game opened Act 1
+Tower iron grouped 364 fixed pieces into 62 batches.
+ENVIRONMENT PASS live generator failure authorizes peak storm
+ENVIRONMENT PASS generator authority commits failure
+ENVIRONMENT PASS generator electric lights are off
+ENVIRONMENT PASS weather leaves beacon power with the lamp controller
+ENVIRONMENT PASS environment blend settled
+ENVIRONMENT PASS Act 3 reaches peak rain
+SURVEY 14-storm (-5.2500, 2.5500, -35.6000) (349.0687, 8.3891, 0.0000) FOV=65 hour=0.00000 wet=0.85 Mac
+AUDIT storm 100156831 Mac Apple M3
+SAMPLE storm 1280x720 Apple M3 Mac texture=100156831 allocated=448120616 materials=258 6.0491,6.4070,6.1820,3264,152,384,5.6805,0
+REPEAT PASS
+
+Matched strike before
+ENVIRONMENT PASS New Game opened Act 1
+ENVIRONMENT PASS live generator failure authorizes peak storm
+ENVIRONMENT PASS generator authority commits failure
+ENVIRONMENT PASS generator electric lights are off
+ENVIRONMENT PASS weather leaves beacon power with the lamp controller
+ENVIRONMENT PASS environment blend settled
+ENVIRONMENT PASS Act 3 reaches peak rain
+SURVEY 14-storm (-5.2500, 2.5500, -35.6000) (349.0687, 8.3891, 0.0000) FOV=65 hour=0.00000 wet=0.85 Mac
+AUDIT storm 104351135 Mac Apple M3
+SAMPLE storm 1280x720 Apple M3 Mac texture=104351135 allocated=445949239 materials=258 6.1693,5.9915,5.8013,3967,159,384,5.8975,0
+REPEAT PASS
+
+Editor geometry and texture checks
+AUTHOR PASS Act1 preserves standalone pieces.
+BATCH DATA 25092 triangles, max position delta 2.15897E-06 m, unit normal delta 1.04136E-05, UV delta 0
+Tower iron grouped 364 fixed pieces into 62 batches.
+COAST PASS Act1: 38 rocks, 6 shared pine meshes, 58186/67524 triangles.
+WATERLINE PASS Act1: 10 grounded piles, landing, stringers, ties, beach, road and surf.
+SURFACE PASS Act1: 1421 assignments, 796 active, 2988 mesh renderers inspected.
+AUTHOR PASS Act2 preserves standalone pieces.
+BATCH DATA 25092 triangles, max position delta 2.15897E-06 m, unit normal delta 1.04136E-05, UV delta 0
+Tower iron grouped 364 fixed pieces into 62 batches.
+COAST PASS Act2: 38 rocks, 6 shared pine meshes, 58186/67524 triangles.
+WATERLINE PASS Act2: 10 grounded piles, landing, stringers, ties, beach, road and surf.
+SURFACE PASS Act2: 1421 assignments, 796 active, 2979 mesh renderers inspected.
+AUTHOR PASS Act3 preserves standalone pieces.
+BATCH DATA 25092 triangles, max position delta 2.15897E-06 m, unit normal delta 1.04136E-05, UV delta 0
+Tower iron grouped 364 fixed pieces into 62 batches.
+COAST PASS Act3: 38 rocks, 6 shared pine meshes, 58186/67524 triangles.
+WATERLINE PASS Act3: 10 grounded piles, landing, stringers, ties, beach, road and surf.
+SURFACE PASS Act3: 1434 assignments, 809 active, 3007 mesh renderers inspected.
+AUTHOR PASS Act4 preserves standalone pieces.
+BATCH DATA 25092 triangles, max position delta 2.15897E-06 m, unit normal delta 1.04136E-05, UV delta 0
+Tower iron grouped 364 fixed pieces into 62 batches.
+COAST PASS Act4: 38 rocks, 6 shared pine meshes, 58186/67524 triangles.
+WATERLINE PASS Act4: 10 grounded piles, landing, stringers, ties, beach, road and surf.
+SURFACE PASS Act4: 1422 assignments, 797 active, 3023 mesh renderers inspected.
+AUTHOR PASS Act5 preserves standalone pieces.
+BATCH DATA 25092 triangles, max position delta 2.15897E-06 m, unit normal delta 1.04136E-05, UV delta 0
+Tower iron grouped 364 fixed pieces into 62 batches.
+COAST PASS Act5: 38 rocks, 6 shared pine meshes, 58186/67524 triangles.
+WATERLINE PASS Act5: 10 grounded piles, landing, stringers, ties, beach, road and surf.
+SURFACE PASS Act5: 1422 assignments, 797 active, 3060 mesh renderers inspected.
+SURFACE LIBRARY PASS 25 shared materials.
+ATLAS PASS KeeperGoods 1024x1024, 11 mips, DXT1
+ATLAS PASS LighthouseProps_Color 1024x1024, 11 mips, DXT1
+ATLAS PASS LighthouseProps_Labels 1024x1024, 11 mips, DXT5
+SOURCE PASS RustedIron_ao read and CPU access restored.
+SOURCE PASS RustedIron_rough read and CPU access restored.
+CAMPAIGN True beats 34
+

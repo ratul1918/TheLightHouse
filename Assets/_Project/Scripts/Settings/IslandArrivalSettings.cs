@@ -17,8 +17,18 @@ namespace TheLightHouse
         public float seaLevel=-.55f;
         [Range(16,128)] public int shoreSegments=64;
         [Range(8,64)] public int shoreRockCount=26;
+        [Header("Coastal mesh baking")]
+        public Vector3 shoreRockSize = new(3.8f, 2.05f, 2.95f);
+        public Vector3 bankRockSize = new(3.15f, 1.85f, 2.3f);
+        [Range(.5f, 1.5f)] public float pineWindBend = 1f;
+        [Range(.6f, 1.4f)] public float pineSpraySize = 1f;
         [Min(100)] public float seaSize=500;
         [Range(16,128)] public int seaSegments=64;
         [Range(0,.4f)] public float waveHeight=.13f;
+        [Header("Waterline and landing")]
+        [Range(45, 75)] public float nearSeaExtent = 50;
+        [Range(.25f, 1.5f)] public float shingleDensity = 1;
+        [Range(7, 14)] public int landingBoards = 10;
+        [Min(1.5f)] public float pileEmbedDepth = 1.9f;
     }
 }

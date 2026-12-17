@@ -1,0 +1,56 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: Court
+  m_Shader: {fileID: 4800000, guid: a472d80148d1149d596f8f6f0cc66af8, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 1
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs:
+    - _BaseMap:
+        m_Texture: {fileID: 2800000, guid: e95ef95ffd78842e6b02bf29640d62e4, type: 3}
+        m_Scale: {x: 0.37, y: 0.37}
+        m_Offset: {x: 0, y: 0}
+    - _BumpMap:
+        m_Texture: {fileID: 2800000, guid: 712b31ebc221942f6a446e67afb34623, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _Deposit:
+        m_Texture: {fileID: 2800000, guid: 835508a32fd2d44ba830654fc1be20f0, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _Mask:
+        m_Texture: {fileID: 2800000, guid: 87ad84f6bcd3c441a9164173e9051bbf, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    m_Ints: []
+    m_Floats:
+    - _BumpScale: 0.7
+    - _Exposure: 1
+    - _Gain: 1.06
+    - _Mapping: 1
+    - _Patina: 0.28
+    - _Response: 0.87
+    - _Smoothness: 0.3
+    - _Tide: -0.12
+    - _Variation: 0
+    m_Colors:
+    - _BaseColor: {r: 0.9, g: 0.97, b: 1, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1

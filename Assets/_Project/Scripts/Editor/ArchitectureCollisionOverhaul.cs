@@ -579,8 +579,14 @@ namespace TheLightHouse.Editor
                 photoObj.localScale = new Vector3(.22f, .26f, .035f);
             }
             var portrait = AssetDatabase.LoadAssetAtPath<Material>("Assets/_Project/Materials/Reference/FramedFamilyPhoto.mat");
-            Box("Family Photo Print", photoObj.position + photoObj.forward * 0.024f, new Vector3(0.18f, 0.22f, 0.01f),
+            var print = Box("Family Photo Print", photoObj.position + photoObj.forward * 0.024f, new Vector3(0.18f, 0.22f, 0.01f),
                 photoObj.rotation, portrait ? portrait : parchment, false, bedGroup);
+            if (photoObj.TryGetComponent<FamilyPhoto>(out var family))
+            {
+                var binding = new SerializedObject(family);
+                binding.FindProperty("photoPrint").objectReferenceValue = print.transform;
+                binding.ApplyModifiedPropertiesWithoutUndo();
+            }
             var inspection = Find("Photo inspection pose");
             if (inspection)
                 inspection.SetPositionAndRotation(photoObj.position + photoObj.forward * .60f,

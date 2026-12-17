@@ -20,11 +20,11 @@ namespace TheLightHouse.Editor
             if (!texture) throw new FileNotFoundException("Keeper goods atlas is missing", AtlasPath);
             texture.mipmapEnabled = true;
             texture.isReadable = false;
-            texture.maxTextureSize = 2048;
+            texture.maxTextureSize = 1024;
             texture.textureCompression = TextureImporterCompression.CompressedHQ;
             var desktop = texture.GetPlatformTextureSettings("Standalone");
             desktop.overridden = true;
-            desktop.maxTextureSize = 2048;
+            desktop.maxTextureSize = 1024;
             desktop.format = TextureImporterFormat.DXT1;
             texture.SetPlatformTextureSettings(desktop);
             texture.SaveAndReimport();

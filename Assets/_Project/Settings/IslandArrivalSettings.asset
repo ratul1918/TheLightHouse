@@ -24,6 +24,14 @@ MonoBehaviour:
   seaLevel: -0.55
   shoreSegments: 64
   shoreRockCount: 26
+  shoreRockSize: {x: 3.8, y: 2.05, z: 2.95}
+  bankRockSize: {x: 3.15, y: 1.85, z: 2.3}
+  pineWindBend: 1
+  pineSpraySize: 1
   seaSize: 500
   seaSegments: 64
   waveHeight: 0.13
+  nearSeaExtent: 50
+  shingleDensity: 1
+  landingBoards: 10
+  pileEmbedDepth: 1.9

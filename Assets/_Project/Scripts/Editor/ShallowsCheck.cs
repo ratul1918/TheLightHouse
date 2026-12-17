@@ -46,7 +46,11 @@ namespace TheLightHouse.Editor
                     f.GetComponentInChildren<Animator>().isHuman &&
                     f.GetComponentInChildren<SkinnedMeshRenderer>().sharedMesh),"active humanoid visual on every figure");
                 manager.enabled=false;
-                var figure=figures.First(f=>f.name.StartsWith("Finale Drowned"));
+                var sideField=typeof(DrownedFigure).GetField("sidePressure",BindingFlags.Instance|BindingFlags.NonPublic);
+                var routes=figures.Where(f=>f.name.StartsWith("Finale Drowned")).OrderBy(f=>f.name).ToArray();
+                var side=routes.First(f=>(bool)sideField.GetValue(f));
+                var figure=routes.First(f=>!(bool)sideField.GetValue(f));
+                Debug.Log($"SHALLOWS ROUTES side={side.name} door={figure.name}");
                 var model=figure.GetComponentInChildren<ShallowsPresentation>();
                 var animator=model.GetComponentInChildren<Animator>();
                 animator.cullingMode=AnimatorCullingMode.AlwaysAnimate;
@@ -60,9 +64,14 @@ namespace TheLightHouse.Editor
                 Require(figure.Seen && !figure.Advance(),"direct gaze blocks advance");
                 eye.transform.forward=Vector3.up;
                 figure.CheckVisibility(eye);
+                side.CheckVisibility(eye);
+                var pathField=typeof(DrownedFigure).GetField("path",BindingFlags.Instance|BindingFlags.NonPublic);
+                int steps=((Vector3[])pathField.GetValue(side)).Length-1;
+                for(int i=0;i<steps;i++) Require(side.Advance(),"side route advances unseen");
+                Require(!side.Advance() && !side.AtDoor && manager.FiguresAtDoor==0,"side route ends without door pressure");
                 typeof(DrownedFigure).GetMethod("SetPresentationAllowed",BindingFlags.Instance|BindingFlags.NonPublic)
                     .Invoke(figure,new object[]{true});
-                for(int i=0;i<8 && !figure.AtDoor;i++) figure.Advance();
+                for(int i=1;i<((Vector3[])pathField.GetValue(figure)).Length;i++) figure.Advance();
                 Require(figure.AtDoor && manager.FiguresAtDoor==1,"unseen approach reaches door");
                 Time.timeScale=1;
                 float start=Time.time;

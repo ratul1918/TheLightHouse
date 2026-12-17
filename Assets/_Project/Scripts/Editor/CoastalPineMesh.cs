@@ -14,49 +14,73 @@ namespace TheLightHouse.Editor
             Needles = needles;
         }
 
-        internal static CoastalPineMesh Create(string directory, int variant)
+        internal static CoastalPineMesh Create(string directory, int variant, IslandArrivalSettings settings)
         {
             var random = new System.Random(785 + variant * 29);
             float Roll(float min, float max) => Mathf.Lerp(min, max, (float)random.NextDouble());
             float height = 4.8f + variant * .45f;
-            Vector3 Trunk(float t) => new(.82f * t * t, height * t, .24f * Mathf.Sin(t * 4.4f));
+            float lean = settings.pineWindBend * (1.32f - .38f * variant);
+            Vector3 Trunk(float t) => new(lean * t * t + .075f * Mathf.Sin(t * 8f),
+                height * t, .21f * Mathf.Sin(t * 4.4f + variant) * t);
             var wood = new Surface();
             var needles = new Surface();
-
-            const int sections = 8;
+            const int sections = 9;
             for (int i = 0; i < sections; i++)
             {
                 float t = i / (float)sections;
                 float next = (i + 1f) / sections;
-                wood.Tube(Trunk(t), Trunk(next), Mathf.Lerp(.23f, .021f, t), Mathf.Lerp(.23f, .021f, next), 7);
+                wood.Tube(Trunk(t), Trunk(next), Mathf.Lerp(.21f, .014f, t), Mathf.Lerp(.21f, .014f, next), 8, Vector3.up);
             }
             for (int root = 0; root < 5; root++)
             {
                 Vector3 direction = Quaternion.Euler(0f, root * 72f + variant * 15f, 0f) * Vector3.forward;
-                wood.Tube(Trunk(.065f), direction * Roll(.48f, .76f) - Vector3.up * .06f, .12f, .035f, 6);
+                wood.Tube(Trunk(.069f), direction * Roll(.42f, .69f) - Vector3.up * .14f, .12f, .027f, 5, direction);
             }
 
-            for (int tier = 0; tier < 6; tier++)
+            // Stagger branch collars along a spiral. The windward side loses more of its lower growth.
+            int branches = 29 + variant * 2;
+            for (int i = 0; i < branches; i++)
             {
-                float level = .34f + tier * .108f;
-                int branches = tier < 4 ? 5 : 4;
-                for (int branch = 0; branch < branches; branch++)
+                float tier = (i + Roll(0, .85f)) / branches;
+                float level = Mathf.Lerp(.30f + .025f * variant, .975f, tier);
+                float angle = i * 137.508f + variant * 58f + Roll(-18f, 18f);
+                Vector3 radial = Quaternion.Euler(0f, angle, 0f) * Vector3.forward;
+                Vector3 start = Trunk(level);
+                float reach = (1.51f - 1.28f * Mathf.Pow(tier, 1.45f)) * Roll(.75f, 1.14f);
+                Vector3 sweep = (radial + Vector3.right * (.29f * lean)) * reach;
+                Vector3 bend = start + sweep * .47f + Vector3.up * (Roll(-.19f, .13f) + .18f * tier);
+                Vector3 tip = start + sweep + Vector3.up * (Roll(-.32f, .18f) + .40f * tier);
+                float radius = Mathf.Lerp(.063f, .022f, tier);
+                bool broken = i < 3 && radial.x < 0f;
+                Vector3 grain = tip - start;
+                wood.Tube(start, bend, radius, broken ? .007f : radius * .64f, 4, grain);
+                if (broken) continue;
+                wood.Tube(bend, tip, radius * .64f, .009f, 4, grain);
+
+                Vector3 axis = (tip - bend).normalized;
+                Vector3 side = Vector3.Cross(Vector3.up, axis).normalized;
+                float length = Mathf.Lerp(.80f, .39f, tier) * settings.pineSpraySize;
+                for (int j = 0; j < 7; j++)
                 {
-                    float angle = branch * (360f / branches) + tier * 39f + Roll(-13f, 13f);
-                    Vector3 direction = Quaternion.Euler(0f, angle, 0f) * Vector3.forward;
-                    Vector3 start = Trunk(level + Roll(-.018f, .018f));
-                    float spread = Mathf.Lerp(1.68f, .60f, tier / 5f) * Roll(.77f, 1.17f);
-                    Vector3 bend = start + direction * spread * .58f + new Vector3(.14f, -.12f, 0f);
-                    Vector3 tip = start + direction * spread + new Vector3(.36f, .14f, 0f);
-                    wood.Tube(start, bend, .072f, .043f, 5);
-                    wood.Tube(bend, tip, .043f, .013f, 5);
-                    needles.Spray(tip, direction, spread * .54f, Roll(.36f, .53f), Roll(.24f, .42f), Roll(0f, 11f));
-                    needles.Spray(Vector3.Lerp(bend, tip, .53f) + Vector3.up * .11f,
-                        Quaternion.Euler(0f, Roll(-37f, 37f), 0f) * direction, spread * .43f, .43f, .31f, 5f);
+                    float along = (j + Roll(0f, .45f)) / 7f;
+                    Vector3 fork = Vector3.Lerp(bend, tip, along);
+                    float offset = (j % 2 == 0 ? 1f : -1f) * (1f - along * .66f);
+                    Vector3 shoot = (axis * .55f + side * offset + Vector3.up * Roll(-.52f, .33f)).normalized;
+                    float span = length * Roll(.68f, 1.19f);
+                    needles.Spray(fork, shoot, span, Roll(-55f, 55f));
+                    needles.Spray(fork + shoot * span * .17f, (shoot + Vector3.up * Roll(.31f, .91f)).normalized,
+                        span * .81f, Roll(45f, 135f));
                 }
+                needles.Spray(tip, axis, length * .86f, Roll(-40f, 40f));
             }
-            needles.Spray(Trunk(.985f), Vector3.right, .53f, .39f, .62f, 10f);
-            string name = $"Wind-bent Pine {variant + 1}";
+
+            for (int i = 0; i < 11; i++)
+            {
+                Vector3 heading = Quaternion.Euler(0, 137.508f * i, 0) * Vector3.forward;
+                Vector3 shoot = (Vector3.up + heading * Roll(.19f, .86f) + Vector3.right * lean * .34f).normalized;
+                needles.Spray(Trunk(.925f + i * .0075f), shoot, Roll(.35f, .61f) * settings.pineSpraySize, i * 61f);
+            }
+            string name = $"Maritime Pine {variant + 1}";
             return new CoastalPineMesh(
                 ArchitectureMeshBuilder.Persist(wood.ToMesh(name + " Bark"), $"{directory}/{name} Bark.asset"),
                 ArchitectureMeshBuilder.Persist(needles.ToMesh(name + " Needles"), $"{directory}/{name} Needles.asset"));
@@ -96,38 +120,39 @@ namespace TheLightHouse.Editor
                 uv.AddRange(new[] { Vector2.zero, Vector2.up, Vector2.right });
             }
 
-            internal void Tube(Vector3 start, Vector3 end, float baseRadius, float tipRadius, int sides)
+            internal void Tube(Vector3 start, Vector3 end, float baseRadius, float tipRadius, int sides, Vector3 grain)
             {
-                Quaternion orientation = Quaternion.FromToRotation(Vector3.up, (end - start).normalized);
+                // Both sides of a bend share the same ring plane to keep the joint closed.
+                Quaternion orientation = Quaternion.FromToRotation(Vector3.up, grain.normalized);
                 for (int i = 0; i < sides; i++)
                 {
-                    Vector3 a = orientation * (Quaternion.Euler(0f, i * 360f / sides, 0f) * Vector3.forward);
-                    Vector3 b = orientation * (Quaternion.Euler(0f, (i + 1f) * 360f / sides, 0f) * Vector3.forward);
-                    Face(start + a * baseRadius, start + b * baseRadius, end + a * tipRadius);
-                    Face(start + b * baseRadius, end + b * tipRadius, end + a * tipRadius);
+                    Vector3 axis = orientation * (Quaternion.Euler(0f, i * 360f / sides, 0f) * Vector3.forward);
+                    int a = vertices.Count;
+                    int b = i == sides - 1 ? a - 2 * i : a + 2;
+                    vertices.Add(start + axis * baseRadius);
+                    vertices.Add(end + axis * tipRadius);
+                    uv.Add(new Vector2((float)i / sides, start.y));
+                    uv.Add(new Vector2((float)i / sides, end.y));
+                    faces.AddRange(new[] { a, b, a + 1, b, b + 1, a + 1 });
                 }
             }
 
-            internal void Spray(Vector3 center, Vector3 direction, float length, float width, float height, float twist)
+            internal void Spray(Vector3 stem, Vector3 direction, float length, float roll)
             {
-                Vector3 side = Vector3.Cross(Vector3.up, direction);
-                var peak = center - direction * length * .12f + Vector3.up * height;
-                var bottom = center - Vector3.up * height * .33f;
-                const int segments = 11;
-                for (int i = 0; i < segments; i++)
-                {
-                    Vector3 Rim(int index)
-                    {
-                        float angle = (index * 360f / segments + twist) * Mathf.Deg2Rad;
-                        float edge = index % 2 == 0 ? 1f : .69f;
-                        return center + (direction * (Mathf.Cos(angle) * length) + side * (Mathf.Sin(angle) * width)) * edge
-                            + Vector3.up * (.07f * Mathf.Sin(3f * angle));
-                    }
-                    var a = Rim(i);
-                    var b = Rim(i + 1);
-                    Face(a, b, peak);
-                    Face(b, a, bottom);
-                }
+                // The twig atlas converges at (1,0). Fold its broad end into a tapered, uneven tip.
+                Vector3 width = Quaternion.AngleAxis(roll, direction) *
+                    Vector3.Cross(Vector3.up, direction).normalized * (length * .32f);
+                Vector3 spine = direction * length;
+                int first = vertices.Count;
+                vertices.Add(stem);
+                vertices.Add(stem + spine * .65f - width);
+                vertices.Add(stem + spine * .79f + width);
+                vertices.Add(stem + spine + Vector3.up * (length * .13f));
+                uv.Add(Vector2.right);
+                uv.Add(new Vector2(.17f, 0));
+                uv.Add(new Vector2(.13f, .87f));
+                uv.Add(new Vector2(.01f, .47f));
+                faces.AddRange(new[] { first, first + 1, first + 2, first + 2, first + 1, first + 3 });
             }
 
             internal Mesh ToMesh(string name)

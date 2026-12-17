@@ -49,11 +49,13 @@ namespace TheLightHouse.Editor
                 Capture("01-opening-dawn");
                 Time.timeScale = 4f;
                 await Until(() => Phase(initial, CampaignEnvironmentPhase.Morning), "ferry dock beat authorizes morning");
+                if (SurfaceSurvey.Enabled) await SurfaceSurvey.Dock();
                 SetExterior();
                 Stage(initial, "A1-B04");
                 Check(Value<bool>(initial, "IsBlending") && initial.FictionalHour < 12f, "daylight blends from the current sky");
                 await Settled(initial);
                 Capture("02-daylight");
+                if (SurfaceSurvey.Enabled) SurfaceSurvey.Day();
                 await Awaitable.WaitForSecondsAsync(5f);
                 Check(Phase(initial, CampaignEnvironmentPhase.Daylight), "exploration time alone does not select a new phase");
 
@@ -89,6 +91,7 @@ namespace TheLightHouse.Editor
                 Check(lamp.CurrentState != LampState.FuelLit, "weather leaves beacon power with the lamp controller");
                 await Settled(third);
                 Check(Value<float>(third, "RainIntensity") > .95f, "Act 3 reaches peak rain");
+                if (SurfaceSurvey.Enabled) await SurfaceSurvey.Storm();
                 bool finalArt = GameObject.Find("Final Environment Geometry");
                 if (finalArt)
                 {
@@ -160,6 +163,11 @@ namespace TheLightHouse.Editor
                 SetView(table + new Vector3(-.45f, .72f, 1.35f), table + Vector3.up * .37f);
                 await Awaitable.NextFrameAsync();
                 Capture("07-quiet-investigation");
+                if (SurfaceSurvey.Enabled)
+                {
+                    SetView(new(1.3f,1.81f,-10.18f), new(0,1.5f,-6.5f));
+                    await SurfaceSurvey.Torch();
+                }
 
                 var fifth = await Load("Act5");
                 SetExterior();
@@ -193,6 +201,7 @@ namespace TheLightHouse.Editor
                 SetExterior(lookToSea: true);
                 await Awaitable.NextFrameAsync();
                 Capture("09-final-sunrise");
+                if (SurfaceSurvey.Enabled) SurfaceSurvey.Dawn();
                 await VerifyDeparture();
                 var sunrise = await Load("Act5");
                 Check(Phase(sunrise, CampaignEnvironmentPhase.Sunrise) && !Value<bool>(sunrise, "IsBlending"),

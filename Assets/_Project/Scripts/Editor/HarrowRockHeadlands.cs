@@ -36,7 +36,7 @@ namespace TheLightHouse.Editor
             var route = SampleRoute(island);
             DrawFootpath(root, island, route, settings.headlandTrailWidth);
             BuildLandmarks(root, island);
-            DressSlopes(root, island, route, settings.seaLevel);
+            DressSlopes(root, island, route, settings);
         }
 
         private static void ExtendWorldBounds(Bounds land)
@@ -251,7 +251,7 @@ namespace TheLightHouse.Editor
             }
         }
 
-        private static void DressSlopes(Transform root, MeshCollider terrain, Vector3[] route, float sea)
+        private static void DressSlopes(Transform root, MeshCollider terrain, Vector3[] route, IslandArrivalSettings settings)
         {
             var bark = LoadMaterial("Reference/Pine Bark");
             var foliage = LoadMaterial("Reference/Pine Needles");
@@ -260,7 +260,7 @@ namespace TheLightHouse.Editor
             var rockMesh = LoadRockMesh();
 
             var trees = new CoastalPineMesh[3];
-            for (int i = 0; i < trees.Length; i++) trees[i] = CoastalPineMesh.Create(AssetFolder, i);
+            for (int i = 0; i < trees.Length; i++) trees[i] = CoastalPineMesh.Create(AssetFolder, i, settings);
             var rng = new System.Random(271);
             float Roll(float low, float high) => Mathf.Lerp(low, high, (float)rng.NextDouble());
             float DistanceToTrail(Vector3 p) => route.Min(point => Vector2.Distance(new Vector2(point.x, point.z), new Vector2(p.x, p.z)));
@@ -275,7 +275,7 @@ namespace TheLightHouse.Editor
                 {
                     var spot = stand + new Vector2(Roll(-6f, 6f), Roll(-5f, 5f));
                     if (!TrySurface(terrain, spot, out var p)) continue;
-                    if (p.y < sea + .55f || DistanceToTrail(p) < 2.5f ||
+                    if (p.y < settings.seaLevel + .55f || DistanceToTrail(p) < 2.5f ||
                         planted.Any(previous => Vector3.Distance(previous, p) < 2.9f)) continue;
                     var pine = trees[(planted.Count + count) % trees.Length];
                     float size = Roll(.66f, 1.22f);

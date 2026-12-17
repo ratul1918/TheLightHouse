@@ -1,0 +1,179 @@
+Shader "TheLightHouse/Maritime Lit"
+{
+    Properties
+    {
+        [MainTexture] _BaseMap("Albedo", 2D) = "white" {}
+        [MainColor] _BaseColor("Tint", Color) = (1,1,1,1)
+        [Normal][NoScaleOffset] _BumpMap("Normal", 2D) = "bump" {}
+        [NoScaleOffset] _Mask("Metal / AO / unused / smoothness", 2D) = "white" {}
+        [NoScaleOffset] _Deposit("Mineral and runoff detail", 2D) = "white" {}
+        _BumpScale("Normal strength", Range(0,1)) = .6
+        _Smoothness("Smoothness bias + rain override", Range(0,1)) = .3
+        _Response("Smoothness range", Range(0,1)) = .65
+        _Exposure("Weather exposure", Range(0,1)) = 1
+        _Patina("Surface deposits", Range(0,1)) = .25
+        _Gain("Reflectance scale", Range(.5,3)) = 1
+        [Enum(Mesh,0,Planar,1,Deck,2,Upright,3,Shaft,4,Bark,5,AlongBoard,6)] _Mapping("Mapping", Float) = 0
+        _Tide("Salt line height", Float) = -10
+        _Variation("Object variation", Range(0,.25)) = 0
+    }
+    SubShader
+    {
+        Tags { "RenderPipeline"="UniversalPipeline" "RenderType"="Opaque" "Queue"="Geometry" }
+        HLSLINCLUDE
+        #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+        CBUFFER_START(UnityPerMaterial)
+            float4 _BaseMap_ST;
+            half4 _BaseColor;
+            half _BumpScale, _Smoothness, _Response, _Exposure;
+            half _Patina, _Gain, _Mapping, _Tide, _Variation;
+        CBUFFER_END
+        ENDHLSL
+
+        Pass
+        {
+            Name "ForwardLit"
+            Tags { "LightMode"="UniversalForward" }
+            HLSLPROGRAM
+            #pragma vertex Vert
+            #pragma fragment Frag
+            #pragma multi_compile_instancing
+            #include_with_pragmas "IslandLighting.hlsl"
+
+            TEXTURE2D(_BaseMap); SAMPLER(sampler_BaseMap);
+            TEXTURE2D(_BumpMap);
+            TEXTURE2D(_Mask);
+            TEXTURE2D(_Deposit);
+
+            struct Vertex
+            {
+                float4 positionOS : POSITION;
+                float3 normalOS : NORMAL;
+                float2 uv : TEXCOORD0;
+                UNITY_VERTEX_INPUT_INSTANCE_ID
+            };
+            struct Pixel
+            {
+                float4 positionCS : SV_POSITION;
+                float3 pos : TEXCOORD0;
+                half3 normal : TEXCOORD1;
+                float2 uv : TEXCOORD2;
+                half4 wear : TEXCOORD3;
+            };
+
+            Pixel Vert(Vertex v)
+            {
+                UNITY_SETUP_INSTANCE_ID(v);
+                Pixel o;
+                float3 p = TransformObjectToWorld(v.positionOS.xyz);
+                o.pos = p;
+                o.positionCS = TransformWorldToHClip(p);
+                o.normal = TransformObjectToWorldNormal(v.normalOS);
+                float3 n = abs(o.normal);
+                float3 origin = TransformObjectToWorld(float3(0,0,0));
+                float seed = frac(dot(origin, float3(.731, .517, .373)));
+                seed = frac(seed * (seed + 13.27));
+                float2 uv = v.uv;
+                float height = p.y;
+                if (_Mapping == 1)
+                    uv = n.y > max(n.x,n.z) ? p.xz : float2(n.x > n.z ? p.z : p.x, p.y);
+                if (_Mapping == 2)
+                    uv = float2(n.y > n.z ? p.z : p.y, n.x > .85 ? p.z : p.x) + seed * float2(.83, .61);
+                if (_Mapping == 6)
+                    uv = float2(n.y > n.x ? p.x : p.y, n.z > .85 ? p.x : p.z) + seed * float2(.71, .47);
+                if (_Mapping == 3 || _Mapping == 5)
+                {
+                    uv = float2(n.x > n.z ? p.z : p.x, n.y > .85 ? p.z : p.y);
+                    if (_Mapping == 5) height -= origin.y;
+                }
+                o.uv = uv * _BaseMap_ST.xy + _BaseMap_ST.zw;
+                o.wear = half4(ComputeFogFactor(o.positionCS.z), height, (seed * 2 - 1) * _Variation,
+                               _Mapping == 2 ? abs(v.positionOS.z) : 0);
+                return o;
+            }
+
+            half4 Frag(Pixel i) : SV_Target
+            {
+                half3 albedo = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, i.uv).rgb;
+                half4 mask = SAMPLE_TEXTURE2D(_Mask, sampler_BaseMap, i.uv);
+                half3 detail = UnpackNormal(SAMPLE_TEXTURE2D(_BumpMap, sampler_BaseMap, i.uv));
+
+                // Projected coordinates and the bevel atlas have different tangent frames.
+                float3 n = normalize(i.normal);
+                float3 r = cross(ddy(i.pos), n);
+                float3 s = cross(n, ddx(i.pos));
+                float2 du = ddx(i.uv), dv = ddy(i.uv);
+                float3 t = r * du.x + s * dv.x;
+                float3 b = r * du.y + s * dv.y;
+                float orientation = sign(dot(r, ddx(i.pos)));
+                t *= rsqrt(max(dot(t,t), 1e-16));
+                b *= rsqrt(max(dot(b,b), 1e-16));
+                half3 normalWS = normalize(n + (t * detail.x + b * detail.y) * orientation * _BumpScale);
+
+                float2 streakUV = float2(i.pos.x + i.pos.z * .73, i.pos.y + i.pos.z * .18) * float2(.31,.085);
+                if (abs(n.y) > .72) streakUV = i.pos.xz * .19;
+                half3 stain = SAMPLE_TEXTURE2D(_Deposit, sampler_BaseMap, streakUV).rgb;
+                half crust = saturate(dot(stain, half3(2,5,1)));
+                if (_Mapping == 4)
+                {
+                    // Rein in pale mineral repeats on the shaft and vary the wash down each course.
+                    albedo = lerp(albedo, min(albedo, .39h), .74h);
+                    albedo *= lerp(half3(.86,.9,.92), half3(1.09,1.08,1.02), crust);
+                }
+                half damp = 1 - smoothstep(_Tide - .4, _Tide + .42, i.wear.y + .24 * crust);
+                half salt = saturate(1 - abs(i.wear.y - _Tide + .24 * crust) * 8);
+                half wet = _Exposure * _GlobalWetness;
+                half edge = smoothstep(.42,.5,i.wear.w);
+                albedo *= _BaseColor.rgb * _Gain * (1 + i.wear.z);
+                albedo *= 1 + _Patina * (crust - .5) + .14 * edge;
+                albedo *= lerp(half3(1,1,1),half3(.76,.91,.72),damp * crust);
+                albedo = lerp(albedo, half3(.45,.43,.36), _Patina * salt * .24);
+                albedo *= 1 - .23 * damp - .15 * wet;
+                // The controller already raises _Smoothness on its explicit renderer list.
+                half rainGloss = max(_Smoothness - .3h, _Exposure * _GlobalWetSmoothnessBoost);
+                half gloss = clamp(mask.a * _Response + .045h + rainGloss + .12h * damp, .06h, .79h);
+                return IslandLight(i.positionCS, i.pos, normalWS, albedo, mask.r, gloss,
+                                   lerp(1, mask.g, .42h), i.wear.x);
+            }
+            ENDHLSL
+        }
+
+        Pass
+        {
+            Name "ShadowCaster"
+            Tags { "LightMode"="ShadowCaster" }
+            ColorMask 0
+            HLSLPROGRAM
+            #pragma vertex ShadowPassVertex
+            #pragma fragment ShadowPassFragment
+            #pragma multi_compile_instancing
+            #pragma multi_compile_vertex _ _CASTING_PUNCTUAL_LIGHT_SHADOW
+            #include "Packages/com.unity.render-pipelines.universal/Shaders/ShadowCasterPass.hlsl"
+            ENDHLSL
+        }
+        Pass
+        {
+            Name "DepthOnly"
+            Tags { "LightMode"="DepthOnly" }
+            ColorMask R
+            HLSLPROGRAM
+            #pragma vertex DepthOnlyVertex
+            #pragma fragment DepthOnlyFragment
+            #pragma multi_compile_instancing
+            #include "Packages/com.unity.render-pipelines.universal/Shaders/DepthOnlyPass.hlsl"
+            ENDHLSL
+        }
+        Pass
+        {
+            Name "DepthNormals"
+            Tags { "LightMode"="DepthNormals" }
+            HLSLPROGRAM
+            #pragma vertex DepthNormalsVertex
+            #pragma fragment DepthNormalsFragment
+            #pragma multi_compile_instancing
+            #pragma multi_compile_fragment _ _GBUFFER_NORMALS_OCT
+            #include "Packages/com.unity.render-pipelines.universal/Shaders/DepthNormalsPass.hlsl"
+            ENDHLSL
+        }
+    }
+}

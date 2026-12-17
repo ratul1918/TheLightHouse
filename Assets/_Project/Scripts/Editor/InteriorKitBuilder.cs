@@ -289,6 +289,23 @@ namespace TheLightHouse.Editor
             }
         }
 
+        private static Color[] ReadSourcePixels(Texture2D map)
+        {
+            if (map.isReadable) return map.GetPixels(0);
+            var importer = (TextureImporter)AssetImporter.GetAtPath(AssetDatabase.GetAssetPath(map));
+            try
+            {
+                importer.isReadable = true;
+                importer.SaveAndReimport();
+                return map.GetPixels(0);
+            }
+            finally
+            {
+                importer.isReadable = false;
+                importer.SaveAndReimport();
+            }
+        }
+
         private static Texture2D PackMetallicSmoothness(string targetPath, Texture2D roughMap, Texture2D aoMap, float metallic)
         {
             if (!roughMap) return null;
@@ -297,37 +314,12 @@ namespace TheLightHouse.Editor
                 return AssetDatabase.LoadAssetAtPath<Texture2D>(targetPath);
             }
 
-            // Read roughness
-            string roughAssetPath = AssetDatabase.GetAssetPath(roughMap);
-            var importer = AssetImporter.GetAtPath(roughAssetPath) as TextureImporter;
-            bool wasReadable = importer && importer.isReadable;
-            if (importer && !importer.isReadable)
-            {
-                importer.isReadable = true;
-                importer.SaveAndReimport();
-            }
-
             int w = Mathf.Min(roughMap.width, 1024);
             int h = Mathf.Min(roughMap.height, 1024);
+            var roughPixels = ReadSourcePixels(roughMap);
+            var aoPixels = aoMap && aoMap.width == roughMap.width && aoMap.height == roughMap.height
+                ? ReadSourcePixels(aoMap) : null;
             var packed = new Texture2D(w, h, TextureFormat.RGBA32, true, true);
-            var roughPixels = roughMap.GetPixels(0);
-
-            Color[] aoPixels = null;
-            if (aoMap)
-            {
-                string aoAssetPath = AssetDatabase.GetAssetPath(aoMap);
-                var aoImporter = AssetImporter.GetAtPath(aoAssetPath) as TextureImporter;
-                if (aoImporter && !aoImporter.isReadable)
-                {
-                    aoImporter.isReadable = true;
-                    aoImporter.SaveAndReimport();
-                }
-                if (aoMap.width == roughMap.width && aoMap.height == roughMap.height)
-                {
-                    aoPixels = aoMap.GetPixels(0);
-                }
-            }
-
             var packedPixels = new Color[roughPixels.Length];
             byte metByte = (byte)(Mathf.Clamp01(metallic) * 255f);
 
