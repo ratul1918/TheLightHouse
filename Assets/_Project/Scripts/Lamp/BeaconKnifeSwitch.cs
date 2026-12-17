@@ -80,20 +80,9 @@ namespace TheLightHouse
         {
             isClosed = (lampController && lampController.AwaitingIgnition) || !isClosed;
 
-            // Trigger mechanical clunk audio
-            if (audioSource != null)
-            {
-                if (throwSound != null)
-                {
-                    audioSource.PlayOneShot(throwSound);
-                }
-                else
-                {
-                    // Synthesize metallic clunk pitch
-                    audioSource.pitch = Random.Range(0.85f, 1.15f);
-                    audioSource.Play();
-                }
-            }
+            if (SpatialAudio.Instance)
+                GameEvents.RaiseAudioCue(new("device.fuse.switch", transform.position, .44f));
+            else if (audioSource && throwSound) audioSource.PlayOneShot(throwSound);
 
             // Contact spark FX
             if (sparkParticles != null)

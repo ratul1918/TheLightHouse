@@ -263,7 +263,7 @@ namespace TheLightHouse
                 noiseEmitter.Emit(stormSettings.crankMaxNoise * (rushed ? 1.4f : steady ? .75f : .95f));
                 nextNoiseTime = Time.time + stormSettings.noiseInterval * (rushed ? .52f : .85f);
             }
-            GameEvents.RaiseAudioCue(new("device.dial", transform.position, rushed ? .85f : .52f));
+            GameEvents.RaiseAudioCue(new("device.ratchet", transform.position, rushed ? .48f : .36f));
             GameEvents.RaiseStorySignal("first-crank");
             rhythmFeedback = steady ? "Steady · keep the rhythm" : rushed ? "Too fast · ease the crank" : "Crank turns · tap steadily";
             feedbackUntil = Time.time + .7f;

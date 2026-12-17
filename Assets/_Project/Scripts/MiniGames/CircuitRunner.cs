@@ -6,7 +6,7 @@ namespace TheLightHouse
 {
     internal sealed class CircuitRunner : ArcadeChallenge
     {
-        const float CellSize = 48, MoveInterval = .115f, HazardInterval = .64f, TimeLimit = 45;
+        const float CellSize = 48, MoveInterval = .115f, HazardInterval = .64f, TimeLimit = 50;
         static readonly string[] Layout =
         {
             "....#........",
@@ -31,7 +31,7 @@ namespace TheLightHouse
         Vector2 pulse = Coordinate(Origin);
         float time, moveAt, immunityUntil;
         int nodes, lives = 3;
-        protected override string LiveStatus => $"{Mathf.CeilToInt(TimeLimit - time)}s   ·   {Score}/3 nodes   ·   {lives} lives";
+        protected override string LiveStatus => $"{Mathf.CeilToInt(TimeLimit - time)}s   ·   {Score}/3 nodes   ·   {lives} attempts   ·   {(time < immunityUntil ? "Short cleared. Resume at the input." : Score == 3 ? "Output live. Reach the right square." : "Follow the copper traces.")}";
         internal override int Score => PopCount(nodes);
 
         internal CircuitRunner()
@@ -128,6 +128,13 @@ namespace TheLightHouse
                     }
                 board.Disc(p, 5, Copper, 10);
             }
+            for (int i=0;i<Nodes.Length;i++)
+            {
+                var lamp = new Vector2(91,264-64*i);
+                board.Ring(lamp,19,3,Copper);
+                board.Disc(lamp,13,(nodes & (1<<i)) != 0 ? Green : Ink);
+            }
+            board.Arrow(new(857,Coordinate(Output).y),Vector2.right,20,Score==3 ? Green : Copper);
             board.Box(Coordinate(Origin), new(25, 25), Brass, Ink);
             board.Box(Coordinate(Output), new(28, 28), Score == 3 ? Green : Brass, Ink);
             for (int i = 0; i < Nodes.Length; i++)

@@ -113,7 +113,6 @@ namespace TheLightHouse
             RefreshState(true);
         }
 
-        [SerializeField, Range(0f, 1f)] float glassGain = .26f;
         [SerializeField, Range(0f, 1f)] float mechanismGain = .29f;
 
         private void Update()
@@ -121,7 +120,6 @@ namespace TheLightHouse
             if (SpatialAudio.Instance)
             {
                 float power = currentState is LampState.Unlit or LampState.Extinguished ? 0f : storm ? charge : 1f;
-                SpatialAudio.Instance.Loop("device.glass", this, transform.position, glassGain * power);
                 SpatialAudio.Instance.Loop("device.mechanism", this, transform.position,
                     beam ? mechanismGain * power : 0f, Mathf.Lerp(.6f,1.15f,power));
             }

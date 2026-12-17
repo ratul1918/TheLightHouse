@@ -19,7 +19,7 @@ namespace TheLightHouse
         internal float Rotor { get; set; }
         internal float Charge { get; set; }
         internal float Stamina { get; set; } = 1;
-        protected override string LiveStatus => Assisted ? "Assisted cranking" : $"{(time < feedbackUntil ? judgement : "Timing line")}   ·   {combo} combo   ·   {(attempts == 0 ? 100 : 50 * points / attempts)}% accuracy";
+        protected override string LiveStatus => Assisted ? "Assisted cranking" : $"{(time < feedbackUntil ? judgement : "Timing line")}   ·   {combo} steady strokes   ·   {(attempts == 0 ? 100 : 50 * points / attempts)}% accuracy";
         internal override int Score => points;
 
         internal PowerRush(float cadence) => this.cadence = cadence;
@@ -79,7 +79,9 @@ namespace TheLightHouse
             for (int i = 0; i < 4; i++)
             {
                 float x = LaneX(i);
+                b.Fill(x-45,100-GoodWindow*ScrollSpeed,90,GoodWindow*ScrollSpeed*2,new(.75f,.58f,.28f,.32f));
                 b.Box(new(x,199), new(86,337), new(.24f,.27f,.34f), new(.092f,.114f,.175f));
+                b.Fill(x-40,100-PerfectWindow*ScrollSpeed,80,PerfectWindow*ScrollSpeed*2,new(.75f,.58f,.28f,.19f));
                 for (int n = 0; n < 7; n++) b.Line(new(x-39,48+n*47),new(x+39,48+n*47),1,new(.5f,.58f,.66f,.36f));
                 var p = new Vector2(x,100);
                 if (i == judgedLane && time < feedbackUntil)

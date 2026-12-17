@@ -30,7 +30,7 @@ namespace TheLightHouse
             interact?.Enable();
         }
 
-        internal string InteractLabel => interact?.GetBindingDisplayString(group: "Keyboard&Mouse") ?? "Interact";
+        internal string InteractLabel => interact?.GetBindingDisplayString(InputBinding.DisplayStringOptions.DontIncludeInteractions, group: "Keyboard&Mouse") ?? "Interact";
         internal bool HoldingInteract => armed && (interact?.IsPressed() ?? false);
         internal Vector2 Direction { get; private set; }
         internal Vector2Int Step { get; private set; }

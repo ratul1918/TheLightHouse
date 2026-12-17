@@ -18,6 +18,8 @@ namespace TheLightHouse
         int selected, cursor = 1;
         float testClock;
         bool testing, rackFocused;
+        int contacts;
+        internal override int Contact => contacts;
         internal override string PrimaryAction => "Engage drive";
         internal override int Score => rotation[Output] != 0 ? 1 : 0;
 
@@ -62,6 +64,7 @@ namespace TheLightHouse
                 case ChallengeAction.Select: Mount(cursor); break;
                 case ChallengeAction.Remove:
                     mounted[cursor] = 0;
+                    contacts++;
                     Status = "Gear removed from bearing.";
                     Array.Clear(rotation, 0, rotation.Length);
                     break;
@@ -82,6 +85,7 @@ namespace TheLightHouse
                 if (i != at && mounted[i] > 0 && Gap(i, at) + Tolerance < mounted[i] + size)
                 { Status = "Those gears overlap at this bearing."; return; }
             mounted[at] = size;
+            contacts++;
             Array.Clear(rotation, 0, rotation.Length);
             Status = "Gear seated. Engage the drive when the chain is complete.";
         }
@@ -150,6 +154,8 @@ namespace TheLightHouse
                 var p = Bearings[i];
                 bool focused = cursor == i && !rackFocused;
                 board.Ring(p, mounted[i] == 0 ? 27 : mounted[i] + 8, 2.5f, focused ? Bone : Copper, 24);
+                if (focused && mounted[i] == 0)
+                    board.Ring(p,Radii[selected],1.8f,Brass,36);
                 if (mounted[i] > 0) board.Gear(p, mounted[i], angles[i], rotation[i] != 0 ? Brass : Copper);
                 else
                 {
@@ -163,6 +169,7 @@ namespace TheLightHouse
             {
                 board.Ring(Rack[i], Radii[i] + 7, 2, i == selected ? Bone : Copper, 24);
                 bool installed = Array.IndexOf(mounted, Radii[i], 1, 4) >= 0;
+                if (installed) board.Line(Rack[i]+new Vector2(-9,0),Rack[i]+new Vector2(9,0),3,Copper);
                 if (!installed) board.Gear(Rack[i], Radii[i], 8, Brass);
             }
         }

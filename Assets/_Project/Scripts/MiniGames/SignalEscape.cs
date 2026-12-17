@@ -46,7 +46,16 @@ namespace TheLightHouse
             {
                 var item = Route[encounter++];
                 float eventTime = item.Distance / Speed;
-                if (Mathf.Abs(pulse - EncounterY(item, eventTime)) > 37) continue;
+                if (Mathf.Abs(pulse - EncounterY(item, eventTime)) > 37)
+                {
+                    if (item.Type is Kind.Fragment or Kind.Relay)
+                    {
+                        Fail(item.Type == Kind.Fragment ? "Signal missed. Follow the gold diamond." :
+                            "Relay missed. Cross the green gate on its channel.");
+                        return;
+                    }
+                    continue;
+                }
                 switch (item.Type)
                 {
                     case Kind.Fragment: fragments++; break;
@@ -72,6 +81,8 @@ namespace TheLightHouse
                 b.Fill(32 + i * 8, 33, 7, height, new(.13f,.52f,.39f,.47f));
             }
             b.Glow(new(PlayerX, pulse), 56, time < hurtUntil ? Red : Green);
+            b.Fill(40,359,880,3,Copper);
+            b.Fill(40,359,880*Mathf.Clamp01(distance/Receiver),3,Green);
             float scroll = distance % 60;
             for (int i = 0; i < 3; i++)
                 b.Line(new(25,LaneY(i)), new(936,LaneY(i)), 2, new(.23f,.52f,.39f));

@@ -12,6 +12,7 @@ namespace TheLightHouse
         internal string Status { get => feedback ?? LiveStatus; private protected set => feedback = value; }
         protected virtual string LiveStatus => null;
         internal virtual int Score => 0;
+        internal virtual int Contact => Score;
         internal virtual string PrimaryAction => null;
         internal virtual string InspectAction => null;
         internal virtual void Update(float dt, Vector2 direction, Vector2Int step) { }

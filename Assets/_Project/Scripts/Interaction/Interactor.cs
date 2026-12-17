@@ -29,7 +29,7 @@ namespace TheLightHouse
         private IInteractable focusedInteractable;
         private bool isInteracting;
         private bool requestedPress;
-        private string shownPrompt;
+        private string shownPrompt, shownCategory, shownPath;
         private Transform contactSurface;
         private Vector3 localContact;
         private FirstPersonController player;
@@ -129,6 +129,8 @@ namespace TheLightHouse
             {
                 return;
             }
+            if (pressed && focusedInteractable is Door { IsLocked: true } or PhysicalControl { HasAction: false }
+                or Radio { Available: false } or LanternInteract { NeedsCan: true }) IslandChart.Blocked();
             if (pressed && player && DevicePopup.TryOpen(this, player, focusedInteractable, interactAction))
             {
                 interactionPrompt?.Hide();
@@ -351,6 +353,18 @@ namespace TheLightHouse
             string label = OwnsAxePickupHands ? null : focusedInteractable?.Prompt;
             if (label != null && focusedInteractable is Generator { RestartAttempted: true })
                 label = "Generator flooded · use the emergency crank";
+            bool service = focusedInteractable is LanternInteract { CanTransferFuel: true } or
+                LanternInteract { RepairPanel: not null } or Generator { IsDead: true, RestartAttempted: false } or
+                CrankStation { CanUse: true } or RadioSignalTracker { SignalLocated: false };
+            if (service && label != null)
+                label = focusedInteractable switch
+                {
+                    LanternInteract { CanTransferFuel: true } => "Connect fuel line",
+                    LanternInteract => "Repair lamp circuit",
+                    Generator => "Check starter gears",
+                    CrankStation => "Operate crank",
+                    _ => "Trace signal"
+                };
             string category = focusedInteractable switch
             {
                 PhysicalControl control => control.InterfaceName,
@@ -361,10 +375,19 @@ namespace TheLightHouse
                 ReelToReelRecording => "Reel-to-reel",
                 _ => null
             };
-            string prompt = category == null ? label : category + ":" + label;
-            if (!string.Equals(prompt, shownPrompt))
+            if (label != null && focusedInteractable is LockedRoomDoor { IsLocked: true })
+                label = player && player.TryGetComponent<Inventory>(out var bag) && bag.Contains("CraneRoomKey")
+                    ? "Turn Crane’s key" : "Requires Crane’s room key";
+            if (label != null && focusedInteractable is Door { IsLocked: true, DoorId: "cellar-door" })
+                label = "Cellar locked · check the watch log";
+            if (label != null && IslandChart.Focused(focusedInteractable)) category = "Current task";
+            string path = interactAction != null && interactAction.bindings.Count > 0
+                ? interactAction.bindings[0].effectivePath : null;
+            if (label != shownPrompt || category != shownCategory || path != shownPath)
             {
-                shownPrompt = prompt;
+                shownPrompt = label;
+                shownCategory = category;
+                shownPath = path;
                 if (string.IsNullOrEmpty(label)) interactionPrompt?.Hide();
                 else
                 {
@@ -372,7 +395,7 @@ namespace TheLightHouse
                         InputBinding.DisplayStringOptions.DontIncludeInteractions, group: "Keyboard&Mouse");
                     if (focusedInteractable is PhysicalControl { HasAction: false } or LanternInteract { ServicingCircuit: true, RequiresHold: false })
                         binding = null;
-                    else if (!string.IsNullOrEmpty(binding) && focusedInteractable.RequiresHold &&
+                    else if (!string.IsNullOrEmpty(binding) && !service && focusedInteractable.RequiresHold &&
                         focusedInteractable is not CrankStation)
                         binding = $"Hold {binding}";
                     interactionPrompt?.Show(label, binding, category);

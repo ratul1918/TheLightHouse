@@ -46,7 +46,9 @@ namespace TheLightHouse
         internal float FuelRemaining => HasFuel ? (initialized ? remaining : fuelAmount) : 0f;
         internal bool ServicingCircuit => servicingCircuit;
         internal int RepairControl => (servicingCircuit || CanServiceCircuit) ? lamp.IgnitionCircuit.NextRepairControl : -1;
-        public string Prompt => !lamp || lamp.ChargeMode ? "Inspect lamp" :
+        internal bool NeedsCan => lamp && lamp.FirstWatch && !lamp.Ignited && lamp.CircuitReady && lamp.NeedsIgnitionFuel && !HasFuel;
+        public string Prompt => !lamp || lamp.ChargeMode ? "Use the emergency crank" :
+            NeedsCan ? "Collect fuel from the boat shed" :
             pouring ? "Pouring fuel · release to stop" :
             lamp.AwaitingIgnition ? "Light lamp" :
             lamp.FirstWatch && lamp.Ignited ? "Lamp lit · check next task" :

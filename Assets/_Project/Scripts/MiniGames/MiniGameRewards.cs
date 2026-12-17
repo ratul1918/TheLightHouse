@@ -5,7 +5,7 @@ namespace TheLightHouse
 {
     internal sealed class MiniGameRewards
     {
-        internal enum State { Running, Pouring, Playback, Committed, Rejected }
+        internal enum State { Running, Repairing, Pouring, Playback, Committed, Rejected }
         readonly DeviceSession session;
         readonly Action<IInteractable> pose;
         readonly MiniGameDefinition definition;
@@ -36,15 +36,8 @@ namespace TheLightHouse
                 case FusePanel fuse:
                     if (fuse.Ready || fuse.Cartridge != 2 && !fuse.HasSpare)
                     { Reject(fuse.Ready ? "The circuit has already been repaired." : "Collect the replacement cartridge first."); return; }
-                    while (fuse.NextRepairControl >= 0)
-                    {
-                        int control = fuse.NextRepairControl;
-                        float progress = fuse.RepairProgress.Fraction;
-                        pose(session.PoseFor(control));
-                        session.Operate(control);
-                        if (fuse.RepairProgress.Fraction <= progress) { Reject("The circuit could not accept the replacement."); return; }
-                    }
-                    Commit(definition.Reward);
+                    Status = State.Repairing;
+                    AimRepair(fuse);
                     break;
                 case LanternInteract fuel when fuel.CanTransferFuel:
                     Status = State.Pouring;
@@ -74,6 +67,31 @@ namespace TheLightHouse
                     break;
                 default: Reject("The device is unavailable or its prerequisites have changed."); break;
             }
+        }
+
+        int control;
+        void AimRepair(FusePanel panel)
+        {
+            control = panel.NextRepairControl;
+            Detail = panel.RepairProgress.Caption;
+            pose(session.PoseFor(control));
+        }
+
+        internal void AdvanceRepair()
+        {
+            if (Status != State.Repairing) return;
+            if (session.Owner is not FusePanel panel || !panel || !panel.isActiveAndEnabled ||
+                !panel.IsOpen || panel.NextRepairControl != control || control < 0 ||
+                (control == 3 && panel.Cartridge == 1 && !panel.HasSpare))
+            {
+                Reject("Repair interrupted. Check slot C and the cover.");
+                return;
+            }
+            float before = panel.RepairProgress.Fraction;
+            session.Operate(control);
+            if (panel.Ready) Commit(definition.Reward);
+            else if (panel.RepairProgress.Fraction <= before) Reject("Contact failed. Check the cartridge.");
+            else AimRepair(panel);
         }
 
         internal void RunPour()
@@ -153,6 +171,7 @@ namespace TheLightHouse
 
         internal void FinishPower()
         {
+            if (Status != State.Running) return;
             StopCrank();
             if (ChargeGenerated > .001f) Commit($"{ChargeGenerated * 100:0.0}% of beacon capacity generated during this run.");
             else Reject("No charge was generated. Try a timed stroke or hold Assist.");
@@ -166,7 +185,10 @@ namespace TheLightHouse
             StopCrank();
             if (Status == State.Pouring) StopPour();
             if (Status == State.Playback && playing && session.Owner is RecordedTransmitter tape && tape)
+            {
+                playing = false;
                 tape.EndReconstructionPlayback(false);
+            }
         }
     }
 }

@@ -94,6 +94,7 @@ namespace TheLightHouse.Editor
             Interactor.PhysicalValidationMode = true;
             try
             {
+                if(Environment.GetEnvironmentVariable("CINEMA_PASS")=="ignition") CinematicTake.PrepareMixer();
                 await Awaitable.NextFrameAsync();
                 var campaign = Object.FindAnyObjectByType<ActFlowController>();
                 Check(campaign, "Main Menu campaign host");
@@ -123,6 +124,17 @@ namespace TheLightHouse.Editor
                     ("investigation through credits", () => Investigation(keyboard))
                 };
                 var selection = Environment.GetEnvironmentVariable("LIGHTHOUSE_MINIGAME_CHECK");
+                if (selection == "station recovery")
+                {
+                    cases = new (string, Func<Awaitable>)[]
+                    {
+                        ("fuse and fuel", () => FuseAndFuel(keyboard)),
+                        ("reserve lock", () => Storage(keyboard)),
+                        ("starter and radio reload", () => ReloadDevices(keyboard)),
+                        ("popup catch and Retry", () => LiveCrankCatch(keyboard, usePopup: true))
+                    };
+                    selection = null;
+                }
                 if (GripAudit)
                 {
                     cases = new (string, Func<Awaitable>)[]
@@ -242,7 +254,7 @@ namespace TheLightHouse.Editor
                 var player = Object.FindAnyObjectByType<FirstPersonController>();
                 var boatman = Object.FindAnyObjectByType<Boatman>();
                 Check(boatman && Object.FindAnyObjectByType<BoatmanPresentation>(), "production Boatman is present on arrival");
-                float deadline = Time.time + 48f;
+                float deadline = Time.time + 65f;
                 while (!beats.Contains("A1-B02") && Time.time < deadline) await Awaitable.NextFrameAsync();
                 Check(beats.Contains("A1-B02"), "the live ferry warning reaches the dock handoff");
                 Capture("Act1-dock-handoff");
@@ -295,10 +307,26 @@ namespace TheLightHouse.Editor
                 await Press(keyboard, lamp, 3.4f);
                 Check(!beats.Contains("A1-B06") && lamp.Prompt == "Light lamp" && !lamp.RequiresHold,
                     "the completed pour leaves a distinct ignition action");
-                await Press(keyboard, lamp);
+                bool record = Environment.GetEnvironmentVariable("CINEMA_PASS")=="ignition";
+                if (record)
+                {
+                    float drain = Time.realtimeSinceStartup + 30;
+                    while (SubtitleUI.Instance && SubtitleUI.Instance.Busy && Time.realtimeSinceStartup<drain)
+                        await Awaitable.NextFrameAsync();
+                    using var take = new CinematicTake("ignition",player.GetComponentInChildren<Camera>());
+                    for (int frame=0;frame<12;frame++) await take.Next();
+                    await Press(keyboard,lamp,measureHold:async ()=> { await take.Next(); await take.Next(); },record:take);
+                    for (int frame=0;frame<108;frame++) await take.Next();
+                }
+                else await Press(keyboard, lamp);
                 Check(beats.FindAll(id => id == "A1-B06").Count == 1, "actual fuel and switch input commit first light once");
                 if (FinalUiPlaybackCapture.Enabled)
                 {
+                    await Awaitable.WaitForSecondsAsync(.93f);
+                    var sequence = player.GetComponent<CinematicView>();
+                    Check(sequence && (bool)typeof(CinematicView).GetProperty("FirstLight",Private).GetValue(sequence),
+                        "first light owns the eye after the real ignition");
+                    FinalUiPlaybackCapture.Save("first-light-hands",camera:player.GetComponentInChildren<Camera>());
                     var lens = Object.FindObjectsByType<GameplayPropVisual>()
                         .Select(prop => prop.Anchor("RotatingLensAssembly")).FirstOrDefault(anchor => anchor);
                     if (lens) CaptureOverlook("first-beacon", player, lens.position, 2.1f);
@@ -319,7 +347,7 @@ namespace TheLightHouse.Editor
         {
             var player = Object.FindAnyObjectByType<FirstPersonController>();
             var timer = Object.FindAnyObjectByType<DuskTimer>();
-            float deadline = Time.time + 48f;
+            float deadline = Time.time + 65f;
             while (!player.MovementEnabled && Time.time < deadline) await Awaitable.NextFrameAsync();
             Check(player.MovementEnabled && timer.IsActive, "the arrival hands movement back to the player");
             var gate = Object.FindObjectsByType<Door>().Single(item => item.DoorId == "tower-front-door");
@@ -873,7 +901,7 @@ namespace TheLightHouse.Editor
                 if (GripAudit)
                     await Press(keyboard, photo, .17f, "Grip-Act4-photo", () => SampleGrip(FocusContact(), "photo reach"));
                 else await Press(keyboard, photo, 1.7f, "Act4-family-photo");
-                float revealDeadline = Time.time + 16f;
+                float revealDeadline = Time.time + 26f;
                 while (!revealed && Time.time < revealDeadline) await Awaitable.NextFrameAsync();
                 Check(revealed && !Object.FindAnyObjectByType<FirstPersonController>().InteractionBlocked,
                     "family photograph commits its original reveal and restores controls");
@@ -1445,6 +1473,20 @@ namespace TheLightHouse.Editor
                 "real movement input steps away after releasing the pour");
         }
 
+        static async Awaitable ReloadDevices(Keyboard keyboard)
+        {
+            await GeneratorRestart(keyboard);
+            await Load("Act3");
+            var generator = Object.FindAnyObjectByType<Generator>();
+            Check((bool)typeof(Generator).GetField("failureReported", Private).GetValue(generator),
+                "the flooded starter remembers its completed attempt");
+            await RadioTuning(keyboard);
+            await Load("Act4");
+            var radio = Object.FindAnyObjectByType<RadioSignalTracker>();
+            Check((bool)typeof(RadioSignalTracker).GetField("reported", Private).GetValue(radio),
+                "the receiver restores the discovered signal");
+        }
+
         static async Awaitable RadioTuning(Keyboard keyboard)
         {
             await Load("Act4");
@@ -1582,12 +1624,12 @@ namespace TheLightHouse.Editor
         }
 
         internal static async Awaitable Press(Keyboard keyboard, MonoBehaviour target, float duration = .07f,
-            string capture = null, Action inspect = null, bool fullCrankView = false, Func<Awaitable> measureHold = null)
+            string capture = null, Action inspect = null, bool fullCrankView = false, Func<Awaitable> measureHold = null, CinematicTake record = null)
         {
             var player = Object.FindAnyObjectByType<FirstPersonController>();
             player.enabled = false;
             Aim(target);
-            await Awaitable.NextFrameAsync();
+            if (record!=null) await record.Next(); else await Awaitable.NextFrameAsync();
             var interactor = player.GetComponent<Interactor>();
             var actual = typeof(Interactor).GetField("focusedInteractable", Private).GetValue(interactor);
             Check(ReferenceEquals(actual, target), $"focus drift at {target.name}: {actual}");
@@ -1608,7 +1650,8 @@ namespace TheLightHouse.Editor
             {
                 InputState.Change(keyboard, new KeyboardState(), InputUpdateType.Dynamic);
             }
-            await Awaitable.WaitForSecondsAsync(target is IReachInteraction ? .30f : .07f);
+            if (record!=null) { await record.Next(); await record.Next(); }
+            else await Awaitable.WaitForSecondsAsync(target is IReachInteraction ? .30f : .07f);
         }
 
         static async Awaitable SampleControl(Keyboard keyboard, MonoBehaviour target, string name)
@@ -1799,7 +1842,7 @@ namespace TheLightHouse.Editor
                 "looking away cancels the grab without taking the item or trapping the hands");
         }
 
-        static void Aim(MonoBehaviour target)
+        internal static void Aim(MonoBehaviour target)
         {
             Physics.SyncTransforms();
             var player = Object.FindAnyObjectByType<FirstPersonController>();

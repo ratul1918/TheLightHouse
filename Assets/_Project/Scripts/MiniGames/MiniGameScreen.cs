@@ -12,6 +12,7 @@ namespace TheLightHouse
     {
         static MiniGameScreen current;
         internal static bool IsOpen => current;
+        internal bool ReadyForNavigation => canvas && canvas.gameObject.activeSelf;
         internal static bool AllowsPose(FirstPersonController controller) =>
             current && current.player == controller && controller.AllowsDevicePose(current);
         const float ShowcaseChargeTarget = .82f;
@@ -36,6 +37,11 @@ namespace TheLightHouse
         CursorLockMode priorLock;
         bool priorCursor, torchDrawn, torchOn, active, paused, started, resultPublished, closing, opened;
         float revealAt, attemptAt, playedSeconds, nextRefresh, clearPoseAt;
+        [SerializeField, Min(.01f)] float fadeSeconds = .18f;
+        [SerializeField, Min(.12f)] float repairStepSeconds = .34f;
+        float nextRepair;
+        CanvasGroup cover;
+        float shownAt;
         int attempt;
         string sessionId;
         bool resumeAfterTechnical;
@@ -101,12 +107,17 @@ namespace TheLightHouse
             }
             Cursor.lockState = CursorLockMode.None;
             Cursor.visible = true;
-            GameEvents.PlayerDeath += Close;
-            GameEvents.CatchRequested += Close;
+            GameEvents.PlayerDeath += Interrupted;
+            GameEvents.CatchRequested += Interrupted;
             if (session.Owner is RecordedTransmitter tape) tape.BeginReconstruction();
             if (player && session.Owner is FusePanel { IsOpen: false }) session.Operate(0);
             ShowPose(focus);
             revealAt = Time.unscaledTime + (interactor ? Mathf.Max(MinimumReachSeconds, interactor.ReachDuration) : 0);
+            if (!showcase) BuildPanel();
+        }
+
+        void BuildPanel()
+        {
             Build();
             canvas.gameObject.SetActive(false);
             Prepare();
@@ -115,12 +126,19 @@ namespace TheLightHouse
         void Build()
         {
             canvas = DeviceSkin.Canvas(transform, "Standalone mini-game", 80);
-            backdrop = Plate(Rect(canvas, "World scrim", Vector2.zero, Vector2.one), new(0,0,0,.91f), true);
+            cover = canvas.gameObject.AddComponent<CanvasGroup>();
+            cover.alpha = 0;
+            backdrop = Plate(Rect(canvas, "World scrim", Vector2.zero, Vector2.one), new(0,0,0,.63f), true);
             frame = Panel(Rect(canvas, "Instrument case", new(.5f,.5f), new(.5f,.5f), new(-610,-320), new(610,320)));
+            var preview = Rect(frame,"Equipment plate",new(.039f,.914f),new(.106f,.989f)).gameObject.AddComponent<RawImage>();
+            preview.texture = showcase && showcase.CurrentPreview ? showcase.CurrentPreview : Preview(Session.Kind);
+            preview.raycastTarget = false;
             int number = Array.IndexOf(MiniGameDefinition.All,definition)+1;
-            Label(Rect(frame,"Station number",new(.035f,.914f),new(.085f,.99f)),number.ToString("00"),26,Brass,title:true);
-            Plate(Rect(frame,"Separator",new(.078f,.927f),new(.078f,.974f),default,new(2,0)),Brass);
-            Label(Rect(frame, "Challenge title",new(.093f,.908f),new(.71f,.99f)),definition.Title,30,Bone,title:true);
+            Label(Rect(frame,"Station number",new(.122f,.914f),new(.175f,.99f)),number.ToString("00"),26,Brass,title:true);
+            Plate(Rect(frame,"Separator",new(.167f,.927f),new(.167f,.974f),default,new(2,0)),Brass);
+            Label(Rect(frame, "Challenge title",new(.184f,.908f),new(.61f,.99f)),definition.Title,30,Bone,title:true);
+            Label(Rect(frame,"Station plate",new(.602f,.927f),new(.84f,.98f)),
+                showcase ? "HARROW ROCK   /   PRACTICE" : definition.Summary,14,Brass,TextAnchor.MiddleRight);
             resource = Label(Rect(frame, "Device state",new(.66f,.859f),new(.968f,.919f)), "", 18,Brass,TextAnchor.MiddleRight);
             Label(Rect(frame, "Objective",new(.035f,.858f),new(.64f,.918f)),definition.Objective,18,Bone);
             Action(Rect(frame,"Close challenge",new(.86f,.929f),new(.969f,.983f)),showcase ? "Showcase" : "Exit  [Esc]",
@@ -161,6 +179,8 @@ namespace TheLightHouse
         {
             ClearNotice();
             reward?.Interrupt();
+            if (fragmentSource) fragmentSource.Stop();
+            if (attempt > 0) ClearPose();
             attempt++;
             active = paused = started = resultPublished = false;
             playedSeconds = 0;
@@ -171,7 +191,9 @@ namespace TheLightHouse
                 contextual.GetComponent<RectTransform>().anchorMin = new(.666f,0);
                 SetButton(powerSwitch,null);
             }
+            if (Session.Kind is DeviceKind.Fuel or DeviceKind.Tape) Voice.VoiceDatabase.Preload();
             challenge = definition.Create(Session.Owner is CrankStation crank ? crank.Cadence : .85f);
+            previousContact = challenge.Contact;
             if (challenge is LostMemories memories) memories.Inspect = InspectFragment;
             board.gameObject.SetActive(true);
             board.Game = challenge;
@@ -179,11 +201,11 @@ namespace TheLightHouse
             board.SetVerticesDirty();
             controls.text = Session.Kind switch
             {
-                DeviceKind.Fuse => "Use your Move keys to follow wires. Avoid red shorts. Green marks your route.",
+                DeviceKind.Fuse => "Move along copper wires. Red diamonds trip the circuit. A red ring warns where the short moves next.",
                 DeviceKind.Fuel => "Drag a pipe or use Move + Enter   ·   [R] Rotate   ·   [X] Remove   ·   [Space] Test flow",
                 DeviceKind.Generator => "Drag a gear to a bearing or use Move + Enter   ·   [X] Remove   ·   [Space] Engage drive",
                 DeviceKind.Dynamo => $"Match the arrow at the gold line   ·   Hold [{input.InteractLabel}] or Assist to crank continuously",
-                DeviceKind.Radio => "Move up or down to change channels. Collect gold diamonds and pass through green gates.",
+                DeviceKind.Radio => "Move up or down one channel at a time. Avoid red interference. Missing a signal requires a new sweep.",
                 DeviceKind.Padlock => "Drag the dial or hold left or right. Let the ball settle at each junction. Avoid red wells.",
                 DeviceKind.Tape => "Drag strips to the upper row or use Move + Enter   ·   [I] Listen   ·   [Space] Join strips",
                 _ => definition.Controls
@@ -192,15 +214,15 @@ namespace TheLightHouse
             SetButton(primary,"Start");
             ContextLabel();
             status.text = Session.Owner is FuelStorageLock storage ? storage.Describe(5) :
-                Session.Owner is FusePanel { HasSpare: false } ? "Open cover. Collect the spare cartridge to authorize the repair." :
-                showcase ? "Practice run   /   Start when ready" : "Ready   /   Select Start to begin";
+                Session.Owner is FusePanel { HasSpare: false, Cartridge: < 2 } ? "Take the spare cartridge from the cover, then select Start." :
+                showcase ? "Practice   ·   No campaign supplies used" : "Select Start when ready. The world stays active.";
             RefreshResource();
             if (canvas.gameObject.activeSelf) Focus(primary);
         }
 
         void Primary()
         {
-            if (closing || paused) return;
+            if (closing || paused || technical || reward.Status == MiniGameRewards.State.Repairing) return;
             if (!started) { StartChallenge(); return; }
             if (reward.Status == MiniGameRewards.State.Committed) { LeaveResult(); return; }
             if (Session.Phase == DevicePhase.Failure) { Prepare(); return; }
@@ -237,7 +259,7 @@ namespace TheLightHouse
 
         void Context()
         {
-            if (closing || paused) return;
+            if (closing || paused || technical || reward.Status == MiniGameRewards.State.Repairing) return;
             if (reward.Status == MiniGameRewards.State.Playback)
             {
                 reward.PlayTape();
@@ -324,13 +346,18 @@ namespace TheLightHouse
             if (closing || !opened) return;
             if (!Session.Owner || !Session.Owner.isActiveAndEnabled || player && Time.timeScale <= 0)
             { Close(); return; }
+            // Keep station instantiation and canvas layout on separate frames.
+            if (!canvas) { BuildPanel(); return; }
             if (!canvas.gameObject.activeSelf)
             {
                 if (Time.unscaledTime < revealAt) return;
+                shownAt = Time.unscaledTime;
                 if (Session.Owner is FusePanel { IsOpen: false }) Session.Operate(0);
                 canvas.gameObject.SetActive(true);
                 Focus(primary);
             }
+            if (cover.interactable && cover.alpha < 1f)
+                cover.alpha = Mathf.SmoothStep(0, 1, (Time.unscaledTime - shownAt) / fadeSeconds);
             if (clearPoseAt > 0 && Time.unscaledTime >= clearPoseAt && reward.Status != MiniGameRewards.State.Pouring &&
                 !(assist && assist.Held) && !(active && challenge is PowerRush && input.HoldingInteract)) ClearPose();
             input.Read();
@@ -342,7 +369,7 @@ namespace TheLightHouse
             {
                 nextRefresh = Time.unscaledTime + .10f;
                 RefreshResource();
-                if (reward.Status == MiniGameRewards.State.Playback)
+                if (!paused && reward.Status == MiniGameRewards.State.Playback)
                 {
                     var tape = (RecordedTransmitter)Session.Owner;
                     status.text = !tape.IsPowered ? "Transport off. Press Power to resume." :
@@ -370,6 +397,8 @@ namespace TheLightHouse
             Focus(null);
         }
 
+        int previousContact;
+        [SerializeField,Range(0,1)] float handlingGain = .26f;
         void RunChallenge()
         {
             float dt = Mathf.Min(Time.deltaTime, .1f);
@@ -387,11 +416,26 @@ namespace TheLightHouse
                 challenge.Update(dt, input.Direction, input.Step);
                 input.Commands(challenge);
             }
-            board.SetVerticesDirty();
+            if (challenge is not FuelFlow pipes || pipes.ConsumeRedraw()) board.SetVerticesDirty();
             if (Time.unscaledTime >= nextRefresh)
             {
                 string message = fragmentSource && fragmentSource.isPlaying ? fragmentText : challenge.Status;
                 if (!string.IsNullOrEmpty(message) && status.text != message) status.text = message;
+            }
+            if (challenge.Contact != previousContact)
+            {
+                previousContact = challenge.Contact;
+                string contact = Session.Kind switch
+                {
+                    DeviceKind.Fuse => "device.fuse.switch",
+                    DeviceKind.Fuel => "device.pour.cap",
+                    DeviceKind.Padlock => "device.lock.wheel",
+                    DeviceKind.Tape => "device.tape.button",
+                    DeviceKind.Generator => "device.ratchet",
+                    DeviceKind.Radio => "device.dial",
+                    _ => null
+                };
+                if (contact != null) PlayCue(contact, handlingGain);
             }
             if (challenge.Outcome == ChallengeOutcome.Failed && reward.Status == MiniGameRewards.State.Running)
                 ShowResult(false, challenge.Status);
@@ -399,8 +443,13 @@ namespace TheLightHouse
             {
                 active = board.AcceptInput = false;
                 if (fragmentSource) fragmentSource.Stop();
-                PlayCue("ui.click", .38f);
                 reward.Authorize();
+                if (reward.Status == MiniGameRewards.State.Repairing)
+                {
+                    nextRepair = Time.time + repairStepSeconds;
+                    SetButton(primary,null);
+                    controls.text = "Keep the cover open while the contacts close.";
+                }
             }
         }
 
@@ -408,6 +457,14 @@ namespace TheLightHouse
         {
             switch (reward.Status)
             {
+                case MiniGameRewards.State.Repairing:
+                    status.text = reward.Detail;
+                    if (Time.time >= nextRepair)
+                    {
+                        reward.AdvanceRepair();
+                        nextRepair = Time.time + repairStepSeconds;
+                    }
+                    break;
                 case MiniGameRewards.State.Pouring:
                     board.AcceptInput = false;
                     board.gameObject.SetActive(false);
@@ -437,23 +494,33 @@ namespace TheLightHouse
         {
             if (resultPublished) return;
             active = board.AcceptInput = false;
+            resultPublished = true;
             reward.StopCrank();
             Session.Phase = success ? DevicePhase.Success : DevicePhase.Failure;
             Publish(success ? "completed" : "failed");
             if (success) Publish("reward_committed");
-            resultPublished = true;
-            PlayCue(success ? "device.fuse.live" : "device.fuse.fault", .32f);
+            if (!success && Session.Kind is DeviceKind.Padlock or DeviceKind.Fuse)
+                PlayCue(Session.Kind == DeviceKind.Padlock ? "device.lock.denied" : "device.fuse.fault", handlingGain);
             frame.GetComponent<Image>().color = Midnight;
             frame.parent.GetComponent<Image>().color = Brass;
-            backdrop.color = new(0,0,0,.91f);
+            backdrop.color = new(0,0,0,.63f);
             ClearNotice();
             notice = Panel(Rect(frame,"Challenge result",new(.235f,.326f),new(.765f,.744f)));
             Label(Rect(notice,"Result heading",new(.05f,.66f),new(.95f,.91f)),
-                success ? "Challenge completed" : "Challenge failed",27,success ? Success : Error,TextAnchor.MiddleCenter,true);
-            Label(Rect(notice,"Device reward",new(.08f,.36f),new(.92f,.67f)),text,24,Bone,TextAnchor.MiddleCenter);
+                success ? "Task complete" : "Task incomplete",25,success ? Success : Error,TextAnchor.MiddleCenter,true);
+            var detail = Label(Rect(notice,"Device reward",new(.08f,.36f),new(.92f,.67f)),text,24,Bone,TextAnchor.MiddleCenter);
+            detail.resizeTextForBestFit = true;
+            detail.resizeTextMinSize = 15;
+            detail.resizeTextMaxSize = 22;
+            controls.text = success ? (showcase ? "Continue returns to the station list." : "Continue to return to the island.") :
+                Session.Kind is DeviceKind.Fuel or DeviceKind.Dynamo
+                    ? "Retry keeps fuel and charge already delivered."
+                    : "Retry this task or exit the station.";
             Label(Rect(notice,"Elapsed time",new(.08f,.09f),new(.92f,.34f)),
-                $"{(showcase ? "Demonstration result   ·   " : "")}Puzzle time {playedSeconds:0.0} s",18,Brass,TextAnchor.MiddleCenter);
-            status.text = "";
+                showcase ? $"Practice   ·   {playedSeconds:0.0} s" :
+                !success ? "Retry when ready" : IslandChart.NextTask is string task ? "Next   ·   " + task : "Return to the island",
+                18,Brass,TextAnchor.MiddleCenter);
+            status.text = success ? (showcase ? "Practice complete" : "Service recorded") : "Retry when ready";
             SetButton(contextual,null);
             if (powerSwitch) SetButton(powerSwitch,null);
             SetButton(primary, success ? "Continue" : "Retry");
@@ -463,7 +530,22 @@ namespace TheLightHouse
         void LeaveResult()
         {
             if (showcase) showcase.BackToLibrary();
-            else Close();
+            else
+            {
+                cover.interactable = false;
+                StartCoroutine(FinishService());
+            }
+        }
+
+        System.Collections.IEnumerator FinishService()
+        {
+            float start = Time.unscaledTime;
+            while (Time.unscaledTime - start < fadeSeconds)
+            {
+                cover.alpha = 1 - Mathf.SmoothStep(0,1,(Time.unscaledTime-start)/fadeSeconds);
+                yield return null;
+            }
+            Close();
         }
 
         void RefreshResource()
@@ -472,7 +554,7 @@ namespace TheLightHouse
             {
                 CrankStation crank => $"Beacon {crank.Charge:P0}   ·   Stamina {crank.StaminaFraction:P0}",
                 LanternInteract fuel => $"Can {fuel.FuelRemaining:0.0} L   ·   Tank {fuel.ReceivingLamp.CurrentFuel:0.0} / {fuel.ReceivingLamp.FuelCapacity:0} L",
-                FusePanel fuse => fuse.Ready ? "Circuit live" : fuse.HasSpare ? "Spare cartridge ready" : "Auxiliary fault",
+                FusePanel fuse => fuse.Ready ? "Circuit live" : fuse.Cartridge == 2 ? "Cartridge seated" : fuse.HasSpare ? "Spare cartridge ready" : "Auxiliary fault",
                 RecordedTransmitter tape => tape.IsPlaying ? "Transport playing" : "Transport stopped",
                 _ => showcase ? "Showcase" : DeviceCatalog.Locations[(int)Session.Kind]
             };
@@ -481,7 +563,7 @@ namespace TheLightHouse
 
         void PlayCue(string id, float gain)
         {
-            Vector3 location = player ? player.transform.position : Session.Owner.transform.position;
+            Vector3 location = Session.Owner ? Session.Owner.transform.position : player.transform.position;
             GameEvents.RaiseAudioCue(new(id,location,gain));
         }
 
@@ -584,6 +666,9 @@ namespace TheLightHouse
             else Close();
         }
 
+        bool interrupted;
+        void Interrupted() { interrupted = true; Close(); }
+
         internal void Close()
         {
             if (closing) return;
@@ -598,13 +683,21 @@ namespace TheLightHouse
         {
             if (closing || !opened) return;
             closing = true;
-            GameEvents.PlayerDeath -= Close;
-            GameEvents.CatchRequested -= Close;
+            GameEvents.PlayerDeath -= Interrupted;
+            GameEvents.CatchRequested -= Interrupted;
             if (paused && showcase) Time.timeScale = 1;
-            reward.Interrupt();
+            reward?.Interrupt();
             if (!resultPublished && started)
             {
                 if (reward.Status == MiniGameRewards.State.Committed || reward.ChargeGenerated > .001f) Publish("reward_committed");
+                if (!showcase)
+                {
+                    string note = interrupted ? "Interrupted" : "Cancelled";
+                    if (Session.Kind == DeviceKind.Fuel && reward.Status == MiniGameRewards.State.Committed)
+                        note = reward.Detail;
+                    else if (reward.ChargeGenerated > .001f) note += " · Charge delivered";
+                    IslandChart.Report(note, interrupted);
+                }
                 Publish("cancelled");
             }
             if (Session.Owner is RecordedTransmitter tape && tape) tape.ExitReconstruction();

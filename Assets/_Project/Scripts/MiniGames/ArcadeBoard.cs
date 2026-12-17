@@ -16,11 +16,21 @@ namespace TheLightHouse
         internal static readonly Vector2 Size = new(960, 400);
 
         internal ArcadeChallenge Game { get; set; }
-        internal bool AcceptInput { get; set; }
+        internal bool AcceptInput
+        {
+            get => accepting;
+            set
+            {
+                accepting = value;
+                if (!value && pressed) { Game?.StopPointer(); pressed = false; }
+            }
+        }
         VertexHelper vertices;
         Vector2 pointer;
         Rect area;
         bool pressed;
+        bool accepting;
+
 
         protected override void OnPopulateMesh(VertexHelper vh)
         {
@@ -30,13 +40,18 @@ namespace TheLightHouse
             area = rectTransform.rect;
             Fill(0, 0, 960, 400, Ink);
             Game.Draw(this);
+            // Glass reflection and the recessed lip above the moving parts.
+            Panel(20, 334, 920, 46, Color.clear, new(0,0,0,.34f));
+            Panel(20, 20, 920, 21, new(0,0,0,.32f), Color.clear);
+            Quad(new(59,21),new(227,379),new(418,379),new(250,21),new(1,.95f,.75f,.032f));
             vertices = null;
         }
 
         internal void Frame(Color wood, Color lining, int spacing = 36)
         {
             Fill(0, 0, 960, 400, wood);
-            Panel(5, 5, 950, 390, Brass, Copper);
+            Panel(5, 5, 950, 390, Copper, Brass);
+            Panel(7,7,946,386,new(.16f,.105f,.053f),new(.46f,.32f,.18f));
             Fill(12, 12, 936, 376, Copper);
             Fill(15, 15, 930, 370, Ink);
             Panel(19, 19, 922, 362, Color.Lerp(lining, Color.black, .52f), lining);
@@ -58,6 +73,8 @@ namespace TheLightHouse
         static readonly float[] CornersX = { 12, 948 };
         void Screw(Vector2 at)
         {
+            Disc(at + Vector2.down, 8, Ink, 12);
+            Disc(at, 7, Copper, 12);
             Disc(at, 6, Ink, 12);
             Disc(at, 4, Brass, 12);
             Line(at + new Vector2(-3, -2), at + new Vector2(3, 2), 1.3f, Ink);

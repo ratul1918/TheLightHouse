@@ -19,6 +19,7 @@ namespace TheLightHouse
         float angle, distance, clock, settledUntil;
         int chamber, next = -1, catches, lives = 3;
         protected override string LiveStatus => $"{Score}/3 catches   ·   {lives} balls   ·   tilt {Mathf.RoundToInt(Mathf.DeltaAngle(0,angle))}°";
+        internal override int Contact => Mathf.FloorToInt(angle/18f);
         internal override int Score => PopCount(catches);
 
         internal override void Update(float dt, Vector2 direction, Vector2Int step)
@@ -45,7 +46,7 @@ namespace TheLightHouse
                     }
                     distance = 0;
                     next = -1;
-                    settledUntil = clock + .26f;
+                    settledUntil = clock + .34f;
                 }
                 else if (distance <= 0 && weight < 0) next = -1;
             }
@@ -108,6 +109,11 @@ namespace TheLightHouse
                 };
                 board.Disc(p,13,rim,16);
                 board.Disc(p,9,Ink,16);
+                if (i is 8 or 10)
+                {
+                    board.Line(p+new Vector2(-6,-6),p+new Vector2(6,6),2,Red);
+                    board.Line(p+new Vector2(-6,6),p+new Vector2(6,-6),2,Red);
+                }
             }
             Vector2 ball = World(next < 0 ? Wells[chamber] : Vector2.MoveTowards(Wells[chamber],Wells[next],distance));
             board.Glow(ball,27,Bone);

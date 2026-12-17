@@ -14,6 +14,8 @@ namespace TheLightHouse
         bool atSlots;
         Vector2 pointer;
         internal Action<int> Inspect { get; set; }
+        int contacts;
+        internal override int Contact => contacts;
         internal override string PrimaryAction => "Join strips";
         internal override string InspectAction => "Inspect fragment";
         internal override int Score
@@ -42,6 +44,7 @@ namespace TheLightHouse
                 case ChallengeAction.Select: Select(cursor,atSlots); break;
                 case ChallengeAction.Remove when atSlots:
                     slots[cursor] = -1;
+                    contacts++;
                     Status = "Fragment returned to the tray.";
                     break;
                 case ChallengeAction.Inspect:
@@ -64,6 +67,7 @@ namespace TheLightHouse
                 int old = Array.IndexOf(slots,selected);
                 if (old >= 0) slots[old] = slots[index];
                 slots[index] = selected;
+                contacts++;
                 selected = -1;
                 Status = "Fragment seated. Check its seam with the neighboring strip.";
             }
@@ -139,6 +143,13 @@ namespace TheLightHouse
                     if (placed >= 0) DrawStrip(b,p,placed,false);
                     else if (target) b.Line(p+new Vector2(-55,0),p+new Vector2(55,0),1,Copper);
                 }
+            }
+            for (int i=1;i<slots.Length;i++)
+            {
+                int left=slots[i-1], right=slots[i];
+                if (left<0 || right<0) continue;
+                bool match = left+1==right;
+                b.Disc(Piece(i,true)+new Vector2(-96,0),6,match ? Green : Red,12);
             }
             if (dragging >= 0) DrawStrip(b,new(Mathf.Clamp(pointer.x,103,857),Mathf.Clamp(pointer.y,65,335)),dragging,true);
         }

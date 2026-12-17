@@ -20,7 +20,7 @@ namespace TheLightHouse.Editor
             Directory.CreateDirectory(Prefabs);
             Directory.CreateDirectory(Art + "/Shared/Materials");
             AssetDatabase.Refresh();
-            var atlas = Texture("LighthouseProps_Color.jpg", 2048);
+            var atlas = Texture("LighthouseProps_Color.jpg", 1024);
             var labels = Texture("LighthouseProps_Labels.png", 1024);
             var shared = Material("WeatheredPropAtlas", atlas, Color.white, .17f, .32f);
             var glass = Material("OpaqueFresnelGlass", atlas, new Color(.83f, .92f, .94f), .06f, .76f, true);

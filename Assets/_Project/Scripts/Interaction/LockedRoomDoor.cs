@@ -34,12 +34,13 @@ namespace TheLightHouse
             if (!turning)
             {
                 turning = true;
+                GameEvents.RaiseAudioCue(new("key.turn",keyway.position,.44f));
                 visibleKey.gameObject.SetActive(true);
             }
             insertion += Time.deltaTime;
             float progress = Mathf.Clamp01(insertion / unlockSeconds);
-            visibleKey.localPosition = keyRestPosition + Vector3.back * (.045f * Mathf.Clamp01(1 - progress * 2f));
-            visibleKey.localRotation = keyRest * Quaternion.Euler(0, 0, 80f * Mathf.Clamp01(progress * 2f - 1));
+            visibleKey.localPosition = keyRestPosition + Vector3.back * (.045f * Mathf.SmoothStep(1, 0, progress * 2f));
+            visibleKey.localRotation = keyRest * Quaternion.Euler(0, 0, 80f * Mathf.SmoothStep(0, 1, progress * 2f - 1));
             if (progress < 1f) return;
             base.InteractFrom(opener);
             StopVisual();

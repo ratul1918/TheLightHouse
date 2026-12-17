@@ -43,7 +43,7 @@ namespace TheLightHouse
         private DoorKnocker knocker;
         private bool IsPassable => Mathf.Abs(angle) > 20f;
         private string Key => string.IsNullOrEmpty(keyId) && config ? config.keyId : keyId;
-        public string Prompt => IsLocked ? (string.IsNullOrEmpty(Key) ? "Locked" :
+        public string Prompt => ActTwoKnocking ? "Keep the door shut · hide" : IsLocked ? (string.IsNullOrEmpty(Key) ? "Locked" :
             $"Needs key ({(string.IsNullOrEmpty(keyName) ? config && !string.IsNullOrEmpty(config.keyName) ? config.keyName : Key : keyName)})") :
             open ? "Close door" : "Open door";
         public virtual bool RequiresHold => false;
@@ -135,6 +135,7 @@ namespace TheLightHouse
             if (Mathf.Approximately(angle, next)) return;
             if (swing != null && !swing.IsClear(angle, next)) return;
             ApplyAngle(next);
+            if (!open && next == 0) GameEvents.RaiseAudioCue(new("door.latch", transform.position, .31f));
         }
 
         private void ApplyAngle(float value)

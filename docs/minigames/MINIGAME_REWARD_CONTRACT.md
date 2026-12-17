@@ -19,3 +19,9 @@ In Act 1, the transfer receipt shows the measured delivery and next physical act
 An earned Gear Factory restart stays flooded on Continue and retains its committed restart beat. Closing a device refreshes objective visibility without issuing the reward again. Lost Memories cannot authorize the ledger from unrelated pages. Signal Escape does not skip the required logbook clues. Journal pages already in a checkpoint cannot grant reading charge again.
 
 The Signal Escape receipt reflects the current investigation step, even if the radio was tuned out of order. During reconstruction the player can interrupt playback. The tape must finish, including queued dialogue, before Stop confirms evidence.
+
+Circuit authorization starts a sequence of discrete physical operations. Before each contact the session checks the owner and next control. Each accepted step persists through FusePanel. Closing early stops the sequence. A fitted cartridge remains fitted, so returning to the unfinished switches never requires a second spare. Report success only after Ready. A terminal screen cannot submit further input or publish another transaction.
+
+Radio signal recovery persists at the first successful tuning threshold, regardless of whether the receiver was operated by the signal board or the physical tuning control. Loading the receiver must restore the dial without replaying the discovery event.
+
+Presentation uses the existing transaction result and equipment state. Report cancellation or interruption separately from rejection. A follow-up course is informational only and never dispatches a reward or a second telemetry outcome.

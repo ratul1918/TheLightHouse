@@ -18,8 +18,18 @@ namespace TheLightHouse
         int selected, cursor = Supply, visitCount, leakCell = -1, leakDirection;
         float flowClock;
         bool testing, connected, rackFocused;
+        bool changed = true;
+
+        internal bool ConsumeRedraw()
+        {
+            bool redraw = changed;
+            changed = false;
+            return redraw;
+        }
         internal override int Score => connected ? visitCount : 0;
-        internal override string PrimaryAction => "Release fuel";
+        int contacts;
+        internal override int Contact => contacts;
+        internal override string PrimaryAction => "Test flow";
 
         internal FuelFlow() => Array.Fill(type, -1);
 
@@ -32,6 +42,7 @@ namespace TheLightHouse
         {
             if (testing)
             {
+                changed = true;
                 flowClock += dt;
                 if (flowClock >= (visitCount + 1) * FlowStep)
                 {
@@ -42,6 +53,7 @@ namespace TheLightHouse
                 return;
             }
             if (step == Vector2Int.zero) return;
+            changed = true;
             if (rackFocused)
             {
                 if (step.x < 0) rackFocused = false;
@@ -57,6 +69,7 @@ namespace TheLightHouse
         internal override void Act(ChallengeAction action)
         {
             if (testing) return;
+            changed = true;
             switch (action)
             {
                 case ChallengeAction.Test: Test(); return;
@@ -64,10 +77,12 @@ namespace TheLightHouse
                 case ChallengeAction.Select: Place(cursor); return;
                 case ChallengeAction.Rotate when Usable(cursor) && type[cursor] >= 0:
                     rotation[cursor] = (rotation[cursor] + 1) % 4;
+                    contacts++;
                     break;
                 case ChallengeAction.Remove when Usable(cursor) && type[cursor] >= 0:
                     available[type[cursor]]++;
                     type[cursor] = -1;
+                    contacts++;
                     break;
             }
             HideFlow();
@@ -75,6 +90,7 @@ namespace TheLightHouse
 
         void HideFlow()
         {
+            connected = false;
             visitCount = 0;
             leakCell = -1;
             Status = $"Rack   ·   {available[0]} straight   ·   {available[1]} elbow   ·   {available[2]} junction";
@@ -87,6 +103,7 @@ namespace TheLightHouse
             if (available[selected] == 0) { Status = "No more pipes of this type. Remove or reuse a piece."; return; }
             if (type[at] >= 0) available[type[at]]++;
             type[at] = selected;
+            contacts++;
             available[selected]--;
             rotation[at] = 0;
             HideFlow();
@@ -95,6 +112,7 @@ namespace TheLightHouse
         internal override void Point(Vector2 point, bool released)
         {
             if (testing) return;
+            changed = true;
             for (int i = 0; i < Parts.Length; i++)
                 if (!released && (point - Rack(i)).sqrMagnitude < 40 * 40)
                 { selected = i; rackFocused = true; return; }
@@ -151,6 +169,8 @@ namespace TheLightHouse
         internal override void Draw(ArcadeBoard board)
         {
             board.Frame(new(.21f,.12f,.07f), new(.15f,.105f,.074f), 29);
+            for (int i=0; i<10; i++)
+                board.Fill(923,53+30*i,8,23, testing && flowClock > i*FlowStep ? Amber : Copper);
             board.Fill(748, 31, 155, 338, new(.085f,.066f,.047f));
             board.Line(new(30, Cell(Supply).y), Cell(Supply) - new Vector2(56, 0), 24, Copper);
             board.Line(Cell(Tank) + new Vector2(52, 0), new(737, Cell(Tank).y), 24, Copper);

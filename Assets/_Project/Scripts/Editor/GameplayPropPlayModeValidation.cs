@@ -118,12 +118,18 @@ namespace TheLightHouse.Editor
             GameEvents.RaiseStoryBeatTriggered(new("A3-B02"));
             Check(lamp.ChargeMode, "flooded generator hands off to charge mode");
             lamp.SetCharge(.35f);
-            for (int i = 0; i < 50; i++)
+            // The assisted hold has a time threshold. A rotating shaft can return to rest between samples.
+            float started = Time.time;
+            float deadline = Time.realtimeSinceStartup + 6f;
+            float excursion = 0f;
+            while (Time.time - started < 1.2f && Time.realtimeSinceStartup < deadline)
             {
                 crank.Interact();
                 await Awaitable.NextFrameAsync();
+                excursion = Mathf.Max(excursion, Quaternion.Angle(shaftRest, shaft.localRotation));
             }
-            Check(Quaternion.Angle(shaftRest, shaft.localRotation) > 1f, "authored crank motion");
+            Debug.Log($"GAMEPLAY PROP crank hold={Time.time-started:F3}s excursion={excursion:F1} angle={crank.PresentationAngle:F1} speed={crank.Speed:F2}");
+            Check(excursion > 1f, "authored crank motion");
             Check(Quaternion.Angle(dialRest, gauge.localRotation) > 1f, "gauge follows charge");
             crank.StopInteract();
             lamp.SetCharge(0);

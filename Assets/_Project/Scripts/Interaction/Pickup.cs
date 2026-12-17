@@ -27,7 +27,13 @@ public virtual void Interact()
 {
     if (!CanReach) return;
     taken = true;
-    if (this is FuelCan) GameEvents.RaiseAudioCue(new("item.can.pickup", transform.position, .65f));
+    string material = this is FuelCan ? "item.can.pickup" : IsFireAxe ? "item.axe.pickup" : itemId switch
+    {
+        "Battery" or "TorchBattery" => "item.battery.pickup",
+        "AuxiliarySpareFuse" => "device.fuse.seat",
+        _ => "item.tool.pickup"
+    };
+    GameEvents.RaiseAudioCue(new(material, transform.position, .55f));
     GameEvents.RaiseItemCollected(new(itemId));
     if (FindAnyObjectByType<SaveSystem>() is { } save) PersistPickup(save);
     gameObject.SetActive(false);
