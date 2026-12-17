@@ -1,0 +1,43 @@
+       category       | difficulty | assisted | results | fastest_ms
+----------------------+------------+----------+---------+------------
+ act1                 |          2 | f        |       2 |         60
+ act2                 |          2 | f        |       2 |         28
+ act3                 |          2 | f        |       2 |         31
+ act4                 |          2 | f        |       2 |         20
+ act5                 |          2 | f        |       2 |         22
+ circuit-runner       |          1 | f        |       4 |       1400
+ circuit-runner       |          1 | t        |       4 |       1404
+ daily:2026-12-17     |          1 | f        |       2 |       1400
+ daily:2026-12-17     |          1 | t        |       2 |       1404
+ fuel-flow            |          1 | f        |       2 |       1511
+ fuel-flow            |          1 | t        |       2 |       1503
+ gear-factory         |          1 | f        |       2 |       1483
+ gear-factory         |          1 | t        |       2 |       1490
+ lost-memories        |          1 | f        |       2 |       1426
+ lost-memories        |          1 | t        |       2 |       1429
+ mechanical-labyrinth |          1 | f        |       2 |       1451
+ mechanical-labyrinth |          1 | t        |       2 |       1446
+ power-rush           |          1 | f        |       2 |       1456
+ power-rush           |          1 | t        |       4 |       1462
+ signal-escape        |          1 | f        |       2 |       1474
+ signal-escape        |          1 | t        |       2 |       1477
+ story                |          2 | f        |       2 |        196
+(22 rows)
+
+ beats | retries | deaths | difficulty | assisted |  outcome
+-------+---------+--------+------------+----------+-----------
+    30 |       1 |      1 |          2 | f        | completed
+(1 row)
+
+   username   | elapsed | score | assisted
+--------------+---------+-------+----------
+ Keepercbac46 |    5641 |     0 | t
+ Keeperd407cf |    5328 |     0 | t
+(2 rows)
+   username   | elapsed | score | assisted
+--------------+---------+-------+----------
+ Keeperd407cf |    5328 |     0 | t
+ Keepercbac46 |    5641 |     0 | t
+ Keeperade2e8 |    5676 |     0 | t
+ Keeper84bacd |    5707 |     0 | t
+(4 rows)

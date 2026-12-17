@@ -1,0 +1,47 @@
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 11.52 s -- in com.thelighthouse.server.BackendThinSliceIntegrationTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.613 s -- in com.thelighthouse.server.CloudSaveIntegrationTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.216 s -- in com.thelighthouse.server.KeeperProfileTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.014 s -- in com.thelighthouse.server.telemetry.TelemetryConcurrencyTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.001 s -- in com.thelighthouse.server.ws.WorldDirectorTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.993 s -- in com.thelighthouse.server.BackendFinalizationIntegrationTest
+[INFO] Tests run: 15, Failures: 0, Errors: 0, Skipped: 0
+Telemetry enter lighthouse-telemetry-1 id=123 time=2026-12-17T20:23:29.259658Z
+Telemetry enter lighthouse-telemetry-2 id=124 time=2026-12-17T20:23:29.259887Z
+Telemetry commit lighthouse-telemetry-2 id=124 time=2026-12-17T20:23:29.265076Z
+Telemetry commit lighthouse-telemetry-1 id=123 time=2026-12-17T20:23:29.265080Z
+Telemetry enter lighthouse-telemetry-2 id=124 time=2026-12-17T20:23:29.265276Z
+Telemetry commit lighthouse-telemetry-2 id=124 time=2026-12-17T20:23:29.265431Z
+2026-12-18T02:23:54.369+06:00  INFO 89049 --- [coast-deadlines] c.t.server.ws.SessionRegistry            : Room committed revision 3 members 2
+2026-12-18T02:23:54.369+06:00  INFO 89049 --- [coast-deadlines] c.t.server.ws.SessionRegistry            : Room committed revision 3 members 2
+2026-12-18T02:23:55.205+06:00  INFO 89049 --- [.1-18125-exec-1] c.t.server.ws.SessionRegistry            : Board committed lost-memories
+2026-12-18T02:23:55.205+06:00  INFO 89049 --- [.1-18125-exec-4] c.t.server.ws.SessionRegistry            : Board committed signal-escape
+2026-12-18T02:23:55.205+06:00  INFO 89049 --- [.1-18125-exec-2] c.t.server.ws.SessionRegistry            : Board committed mechanical-labyrinth
+2026-12-18T02:23:55.206+06:00  INFO 89049 --- [.1-18125-exec-5] c.t.server.ws.SessionRegistry            : Board committed circuit-runner
+2026-12-18T02:23:55.206+06:00  INFO 89049 --- [.1-18125-exec-5] c.t.server.ws.SessionRegistry            : Board committed daily:2026-12-17
+2026-12-18T02:23:55.209+06:00  INFO 89049 --- [1-18125-exec-10] c.t.server.ws.SessionRegistry            : Board committed lost-memories
+2026-12-18T02:23:55.210+06:00  INFO 89049 --- [.1-18125-exec-3] c.t.server.ws.SessionRegistry            : Board committed circuit-runner
+2026-12-18T02:23:55.210+06:00  INFO 89049 --- [.1-18125-exec-3] c.t.server.ws.SessionRegistry            : Board committed daily:2026-12-17
+2026-12-18T02:23:55.343+06:00  INFO 89049 --- [1-18125-exec-10] c.t.server.ws.SessionRegistry            : Board committed act1
+2026-12-18T02:23:55.383+06:00  INFO 89049 --- [.1-18125-exec-2] c.t.server.ws.SessionRegistry            : Board committed act2
+2026-12-18T02:23:55.425+06:00  INFO 89049 --- [.1-18125-exec-3] c.t.server.ws.SessionRegistry            : Board committed act3
+2026-12-18T02:23:55.445+06:00  INFO 89049 --- [.1-18125-exec-1] c.t.server.ws.SessionRegistry            : Board committed act4
+2026-12-18T02:23:55.467+06:00  INFO 89049 --- [.1-18125-exec-4] c.t.server.ws.SessionRegistry            : Board committed act5
+2026-12-18T02:23:55.479+06:00  INFO 89049 --- [.1-18125-exec-7] c.t.server.ws.SessionRegistry            : Board committed story
+2026-12-18T02:29:03.470+06:00  INFO 89049 --- [      lh-send-4] c.thelighthouse.server.ws.GameSession    : Director storm sequence 45, intensity 0.31680078495264846
+2026-12-18T02:29:03.470+06:00  INFO 89049 --- [      lh-send-3] c.thelighthouse.server.ws.GameSession    : Director storm sequence 73, intensity 0.451640409427507
+2026-12-18T02:29:03.511+06:00  INFO 89049 --- [.1-18125-exec-6] c.t.server.ws.SessionRegistry            : Room committed revision 17 members 2
+2026-12-18T02:29:04.388+06:00  INFO 89049 --- [.1-18125-exec-2] c.t.server.ws.SessionRegistry            : Room committed revision 18 members 2
+2026-12-18T02:29:04.475+06:00  INFO 89049 --- [      lh-send-4] c.thelighthouse.server.ws.GameSession    : Director storm sequence 49, intensity 0.5385191430976637
+2026-12-18T02:29:04.475+06:00  INFO 89049 --- [      lh-send-3] c.thelighthouse.server.ws.GameSession    : Director storm sequence 77, intensity 0.6739730349131688
+2026-12-18T02:29:05.403+06:00  INFO 89049 --- [.1-18125-exec-4] c.t.server.ws.SessionRegistry            : Room committed revision 19 members 2
+2026-12-18T02:29:05.479+06:00  INFO 89049 --- [      lh-send-4] c.thelighthouse.server.ws.GameSession    : Director storm sequence 52, intensity 0.7522983164743617
+2026-12-18T02:29:05.479+06:00  INFO 89049 --- [      lh-send-3] c.thelighthouse.server.ws.GameSession    : Director storm sequence 80, intensity 0.8611697433022967
+2026-12-18T02:29:06.439+06:00  INFO 89049 --- [1-18125-exec-10] c.t.server.ws.SessionRegistry            : Room committed revision 20 members 2
+2026-12-18T02:29:06.485+06:00  INFO 89049 --- [      lh-send-4] c.thelighthouse.server.ws.GameSession    : Director storm sequence 55, intensity 0.9156978538792042
+2026-12-18T02:29:06.487+06:00  INFO 89049 --- [      lh-send-3] c.thelighthouse.server.ws.GameSession    : Director storm sequence 83, intensity 0.9760267243773781
+2026-12-18T02:29:07.423+06:00  INFO 89049 --- [.1-18125-exec-1] c.t.server.ws.SessionRegistry            : Room committed revision 21 members 2
+2026-12-18T02:29:07.486+06:00  INFO 89049 --- [      lh-send-4] c.thelighthouse.server.ws.GameSession    : Director storm sequence 58, intensity 0.995196095702415
+2026-12-18T02:29:07.487+06:00  INFO 89049 --- [      lh-send-3] c.thelighthouse.server.ws.GameSession    : Director storm sequence 86, intensity 0.995140523341434
+2026-12-18T02:29:08.427+06:00  INFO 89049 --- [.1-18125-exec-9] c.t.server.ws.SessionRegistry            : Room committed revision 22 members 2
+2026-12-18T02:29:08.488+06:00  INFO 89049 --- [      lh-send-4] c.thelighthouse.server.ws.GameSession    : Director storm sequence 61, intensity 0.9759039808653824
+2026-12-18T02:29:09.492+06:00  INFO 89049 --- [      lh-send-4] c.thelighthouse.server.ws.GameSession    : Director storm sequence 63, intensity 0.8613593693928402

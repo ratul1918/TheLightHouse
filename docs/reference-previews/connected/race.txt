@@ -1,0 +1,12 @@
+online
+QA start 1797538826334
+QA entered 1797538827426
+QA result Keeperd407cf completed 5328
+QA result Keepercbac46 completed 5641
+SUBJECTIVE PASS double finish
+rival
+QA start 1797538826334
+QA entered 1797538827312
+QA result Keeperd407cf completed 5328
+QA result Keepercbac46 completed 5641
+SUBJECTIVE PASS double finish
