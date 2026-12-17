@@ -1,5 +1,6 @@
 "use strict";
 const $=id=>document.getElementById(id);
+let page=0,seq=0,rankRequest=0;
 let token,user,room,ws,retry,active="",watching=false,generation=0;
 const notice=text=>$("notice").textContent=text;
 async function api(path,data){
@@ -18,9 +19,10 @@ async function connect(){
  const {ticket}=await api("/v2/ticket",{});
  if(session!==generation)return;
  const socket=ws=new WebSocket((location.protocol==="https:"?"wss":"ws")+"://"+location.host+"/ws",["coast.v2",ticket]);
- socket.onopen=()=>{$("link").textContent="● Live · "+user;refresh();rank()};
+ socket.onopen=()=>{seq=0;$("link").textContent="● Live · "+user;refresh();rank()};
  socket.onmessage=event=>{
   const msg=JSON.parse(event.data);
+  if(msg.type==="WATCH_V2" && msg.payload.code===active)render(msg.payload);
   if(msg.type==="ROOM_V2"&&msg.payload.id===active)refresh();
   if(msg.type==="BOARD_V2")rank();
  };
@@ -64,13 +66,17 @@ function node(parent,type,text){
  const n=document.createElement(type);n.textContent=text;parent.append(n);return n;
 }
 function render(data){
- if(room&&data.revision<room.revision)return;
+ if(room && room.code===data.code && data.revision<room.revision)return;
+ if(data.phase==="closed" || (data.phase==="watch" && data.operator!==user)){
+    active="";room=null;$("watch").hidden=true;notice("Watch disconnected");return;
+ }
  room=data;
  $("watch").hidden=room.phase!=="watch"||room.operator!==user;
  if($("watch").hidden){notice("Awaiting keeper approval");return}
  const v=room.vitals;
  notice("Keeper · "+room.owner+"   /   Channel "+active);
  $("age").textContent=v? v.act+" · "+Math.floor((room.now-room.updated)/1000)+"s since signal":"Waiting for campaign signal";
+ $("position").textContent=v?(v.location||v.act)+"   /   Storm intensity "+(v.storm??0)+"%":"";
  $("mission").textContent=v?.mission||"Standing by";
  $("gauges").replaceChildren();
  if(v)for(const key of ["health","stamina","noise","fuel","charge"]){
@@ -78,25 +84,60 @@ function render(data){
   node(el,"small",key.toUpperCase());node(el,"strong",key==="noise"?v[key].toFixed(1)+" m":v[key]+"%");
   const bar=node(el,"progress","");bar.max=key==="noise"?20:100;bar.value=v[key];
  }
- $("power").textContent=v?"Generator · "+v.generator+"   /   "+(v.device||"No active device"):"";
+ $("power").textContent=v?"Generator · "+v.generator+"   /   "+(v.device?v.device+" · score "+v.progress:"No active device"):"";
  $("hint").disabled=!v?.device||room.now-room.updated>=10000;
- $("emergency").textContent="Distress channel · "+room.distress;
+ $("emergency").textContent=(room.incident||"Distress channel")+" · "+room.distress;
  $("emergency").className=room.distress==="clear"?"":"alert";
  $("respond").hidden=room.distress!=="requested";
+ $("resolve").hidden=room.distress!=="responding";
+ const logKey=JSON.stringify(room.messages);
+ if($("log").dataset.key===logKey)return;
+ $("log").dataset.key=logKey;
  $("log").replaceChildren();
  for(const m of room.messages.slice().reverse()){
   const row=node($("log"),"div","");row.className="line";
   node(row,"span",m.sender+"  /  "+m.text);
   if(m.acknowledged)node(row,"small","Received");
+  else if(m.sender===user)node(row,"small","Delivered to room");
   else if(m.sender!==user)node(row,"button","Acknowledge").onclick=guard(()=>command("ack",String(m.id)));
  }
 }
-for(const id of ["story","act1","act2","act3","act4","act5","daily","circuit-runner","fuel-flow","gear-factory","power-rush","signal-escape","mechanical-labyrinth","lost-memories"])
+$("resolve").onclick=guard(()=>command("resolve"));
+$("depart").onclick=guard(()=>command("depart"));
+const tips={
+ "circuit-runner":"Connect all three nodes before heading to the output.",
+ "fuel-flow":"Check the open ends before starting the pour.",
+ "gear-factory":"Make sure the teeth engage the output gear.",
+ "power-rush":"Match the arrow at the brass line or hold Interact.",
+ "signal-escape":"Check the relay count before leaving the lane.",
+ "mechanical-labyrinth":"Slow the ball as you approach each catch.",
+ "lost-memories":"Listen to adjacent pieces before joining the tape."
+};
+$("guide").onclick=()=>{$("text").value=(tips[room.vitals?.device]||room.vitals?.mission||"Standing by").slice(0,160)};
+for(const id of ["story","survival","act1","act2","act3","act4","act5","daily","circuit-runner","fuel-flow","gear-factory","power-rush","signal-escape","mechanical-labyrinth","lost-memories"])
  node($("category"),"option",id.replaceAll("-"," ")).value=id;
 const rank=guard(async()=>{
- const data=await api("/v2/boards?category="+$("category").value+"&difficulty="+$("difficulty").value+"&assisted="+$("assisted").checked);
+ const ticket=++rankRequest;
+ const category=$("category").value;
+ const difficulty=/^(story|survival|act[1-5])$/.test(category)?Number($("difficulty").value):1;
+ $("difficulty").disabled=!/^(story|survival|act[1-5])$/.test(category);
+ if($("difficulty").disabled)$("difficulty").value="1";
+ if(ws?.readyState===1)ws.send(JSON.stringify({type:"SUBSCRIBE_V2",seq:++seq,payload:{category,difficulty}}));
+ const data=await api("/v2/boards?"+new URLSearchParams({category,difficulty,assisted:$("assisted").checked,
+   edition:$("edition").value,weekly:$("weekly").checked,page}));
+ if(ticket!==rankRequest)return;
  $("rows").replaceChildren();
- for(const r of data.rows)node($("rows"),"li",r.username+" · "+(r.elapsed/1000).toFixed(3)+" s"+(r.username===user?" · Personal best":"")).value=r.place;
+ for(const r of data.rows){
+  const stats=category.startsWith("act")?r.retries+" retries":
+   category==="story"||category==="survival"?r.deaths+" deaths":r.score+" points · "+r.mistakes+" mistakes";
+  node($("rows"),"li",r.username+" · "+(r.elapsed/1000).toFixed(3)+" s · "+stats+(r.username===user?" · Personal best":"")).value=r.place;
+ }
  if(!data.rows.length)node($("rows"),"p","No recorded finishes");
+ $("prev").disabled=!page;$("next").disabled=!data.rows.some(r=>r.place===(page+1)*20);
+ const profile=await api("/v2/profile");
+ $("stats").textContent="My records · 2.1   /   "+(profile.records.map(x=>x.category+" × "+x.total+" · "+(x.best/1000).toFixed(2)+" s").join("   /   ")||"No finishes yet");
 });
+$("prev").onclick=()=>{page=Math.max(0,page-1);rank()};
+$("next").onclick=()=>{page++;rank()};
+$("boards").onchange=()=>{page=0;rank()};
 $("boards").onsubmit=rank;setInterval(refresh,3000);

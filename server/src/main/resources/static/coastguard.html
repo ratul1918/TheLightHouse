@@ -4,11 +4,11 @@
 <main><h1>Watch station</h1><p id="notice" role="status">Use your own operator account. The keeper approves access in the game.</p>
 <form id="login"><input required id="name" placeholder="Operator username" autocomplete="username" maxlength="64"><input id="pass" type="password" required minlength="8" autocomplete="current-password" placeholder="Password"><button>Sign in</button><button value="register">Register</button></form>
 <section id="station" hidden>
-<form id="join"><input required id="code" placeholder="Keeper code" pattern="[0-9A-Fa-f]{10}" maxlength="10"><button>Request watch</button><button type="button" id="logout">Sign out</button></form>
+<form id="join"><input required id="code" placeholder="Keeper code" pattern="[0-9A-Fa-f]{6}" maxlength="6"><button>Request watch</button><button type="button" id="logout">Sign out</button></form>
 <div id="watch" hidden>
-<section><small id="age"></small><h2 id="mission"></h2><div id="gauges"></div><p id="power"></p></section>
-<section><h2 id="emergency"></h2><button id="respond">Respond to distress call</button></section>
+<section><small id="age"></small><p id="position"></p><h2 id="mission"></h2><div id="gauges"></div><p id="power"></p></section>
+<section><h2 id="emergency"></h2><button id="respond">Acknowledge request</button><button id="resolve">Resolve</button><button id="depart">Leave watch</button></section>
 <section><h2>Radio log</h2><div id="log"></div>
-<form id="send"><input id="text" required maxlength="160" placeholder="Message to keeper"><button>Transmit</button><button id="hint" value="assist">Send hint</button></form></section></div>
-<section><h2>Time trials</h2><form id="boards"><select id="category"></select><select id="difficulty"><option value="1">Standard</option><option value="0">Easy</option><option value="2">Hard</option></select><label><input type="checkbox" id="assisted"> Assisted</label><button>Rankings</button></form>
-<p>Best server times · Client-reported gameplay</p><ol id="rows"></ol></section></section></main><script src="/coastguard.js"></script></html>
+<p><button id="guide">Prepare guidance</button></p><form id="send"><input id="text" required maxlength="160" placeholder="Message to keeper"><button>Transmit</button><button id="hint" value="assist">Send hint</button></form></section></div>
+<section><h2>Time trials</h2><form id="boards"><select id="category"></select><select id="difficulty"><option value="1">Standard</option><option value="0">Easy</option><option value="2">Hard</option></select><label><input type="checkbox" id="assisted"> Assisted</label><select id="edition"><option>2.1</option><option>legacy</option></select><label><input id="weekly" type="checkbox">This week</label><button>Rankings</button></form>
+<p>Best server times · Client-reported gameplay</p><ol id="rows"></ol><button id="prev">Previous</button><button id="next">Next</button><p id="stats"></p></section></section></main><script src="/coastguard.js"></script></html>

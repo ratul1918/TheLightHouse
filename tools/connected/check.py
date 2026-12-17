@@ -74,7 +74,7 @@ for game in [*scores, "daily"]:
     assert started["start"] == call(guest, path)["start"]
     command(host, path, "finish", 403, score=2)
     races.append((path, scores[room["game"]]))
-time.sleep(6.3)
+time.sleep(8.3)
 
 
 def finish(args):
@@ -103,16 +103,17 @@ progress = "/v2/runs/" + run
 call(guest, progress, dict(beat="A1-B01"), 404)
 call(host, progress, dict(beat="A5-B06"), 400)
 for act, count in enumerate([6, 7, 9, 6, 6], 1):
+    time.sleep([5,5,85,5,70][act-1]+.1)
     for beat in range(1, count + 1):
         state = call(host, progress, dict(beat=f"A{act}-B0{beat}", deaths=1, retries=1))
 assert state["beats"] == 30
 end = dict(outcome="completed", deaths=1, durationSeconds=4444)
 assert call(host, "/runs/" + run + "/end", end)["durationSeconds"] != 4444
 call(host, "/runs/" + run + "/end", end, 409)
-for category in ["story", "act1", "act2", "act3", "act4", "act5"]:
+for category in ["story", "survival", "act1", "act2", "act3", "act4", "act5"]:
     path = "/v2/boards?category=" + category
     assert name in [r["username"] for r in call(host, path + "&difficulty=2")["rows"]]
     assert name not in [r["username"] for r in call(host, path)["rows"]]
-print("PASS 14 boards, retries, order, duplicate protection and difficulty filters")
+print("PASS 15 boards, retries, order, duplicate protection and difficulty filters")
 print("HTTP requests", len(timings), "median ms", round(statistics.median(timings), 2),
       "p95 ms", round(sorted(timings)[int(len(timings)*.95)], 2))

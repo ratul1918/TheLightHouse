@@ -13,6 +13,11 @@ import com.thelighthouse.server.telemetry.TelemetryService;
 public class SessionRegistry {
     private static final boolean trace="1".equals(System.getenv("LIGHTHOUSE_NETWORK_TRACE"));
     private static final org.slf4j.Logger log=org.slf4j.LoggerFactory.getLogger(SessionRegistry.class);
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.thelighthouse.server.connected.Rooms rooms;
+    private final ThreadPoolExecutor watches=new ThreadPoolExecutor(1,1,0,TimeUnit.SECONDS,
+        new ArrayBlockingQueue<>(64),Thread.ofPlatform().name("watch-samples").factory(),new ThreadPoolExecutor.DiscardOldestPolicy());
+    @PreDestroy void stopWatches(){watches.shutdownNow();}
     private record Active(JwtService.Session identity, GameSession game) {}
     private final ConcurrentHashMap<String,Active> sessions=new ConcurrentHashMap<>();private final ExecutorService senders=Executors.newThreadPerTaskExecutor(Thread.ofVirtual().name("lh-send-", 1).factory());private final ObjectMapper json;private final JwtService jwt;private final Semaphore capacity;private final TelemetryService telemetry;private final ServerMetrics metrics;private final int inboundCapacity,outboundCapacity;private final double stormRate,actRateStep,pressureMin,pressureMax,hideThreshold,weakLampThreshold,pressureStep,deathRelaxation,sendInterval,radioInterval;
     public SessionRegistry(ObjectMapper json, JwtService jwt, @Value("${app.websocket.max-connections:512}") int maximum,@Value("${app.websocket.inbound-capacity}") int inboundCapacity,@Value("${app.websocket.outbound-capacity}") int outboundCapacity,
@@ -23,6 +28,15 @@ public class SessionRegistry {
         var game = new GameSession(socket, identity.username(), json, inboundCapacity, outboundCapacity,
             stormRate, actRateStep, pressureMin, pressureMax, hideThreshold, weakLampThreshold, pressureStep,
             deathRelaxation, sendInterval, radioInterval, telemetry, metrics);
+        game.samples=payload->watches.execute(()->{
+            if(get(game.id())!=game)return;
+            try{
+                rooms.sample(game.username(),payload.path("code").asText(),
+                    json.treeToValue(payload.path("vitals"),com.thelighthouse.server.connected.Rooms.Vitals.class));
+            }catch(org.springframework.web.server.ResponseStatusException | com.fasterxml.jackson.core.JsonProcessingException rejected){
+                metrics.droppedMessage();
+            }
+        });
         var active = new Active(identity, game);
         if (sessions.putIfAbsent(game.id(), active) != null) {
             capacity.release();
@@ -56,10 +70,19 @@ public class SessionRegistry {
     }
 
     @org.springframework.transaction.event.TransactionalEventListener
+    public void sample(com.thelighthouse.server.connected.Rooms.Signal signal){
+        if(trace)log.info("Watch sample committed revision {}",signal.room().revision);
+        var snapshot=json.valueToTree(signal.room());
+        sessions.forEach((id,a)->{
+            if(a.identity.username().equals(signal.user()) && jwt.active(a.identity))a.game.emit("WATCH_V2",snapshot);
+        });
+    }
+
+    @org.springframework.transaction.event.TransactionalEventListener
     public void ranked(com.thelighthouse.server.connected.Boards.Changed change) {
         if(trace) log.info("Board committed {}",change.category());
         var signal=json.createObjectNode().put("id",change.category());
-        sessions.forEach((id,a)->{ if(jwt.active(a.identity)) a.game.emit("BOARD_V2",signal); });
+        sessions.forEach((id,a)->{ if(jwt.active(a.identity) && a.game.subscribed(change.category().split(":")[0],change.difficulty())) a.game.emit("BOARD_V2",signal); });
     }
 
     public void profileSaved(String username) {

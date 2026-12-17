@@ -35,12 +35,29 @@ public final class GameSession {
     private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(GameSession.class);
     public String id(){return socket.getId();} public String username(){return username;}
     private long lastClientSequence;
+    private volatile String subscription="";
+    boolean subscribed(String category,int difficulty){return subscription.equals(category+"/"+difficulty);}
+    java.util.function.Consumer<JsonNode> samples;
+
     private java.util.UUID runId;
     public synchronized void accept(SocketEnvelope message){
         long now=System.currentTimeMillis()/1000;
         if(inboundWindow.get()!=now){inboundWindow.set(now);inboundCount.set(0);}
         if (!running.get() || inboundCount.incrementAndGet() > 32 || message == null ||
-            !WorldDirector.valid(message)) return;
+            message.payload()==null) return;
+        if("WATCH_V2".equals(message.type()) || "SUBSCRIBE_V2".equals(message.type())){
+            if(message.seq()<=lastClientSequence)return;
+            lastClientSequence=message.seq();
+            if("WATCH_V2".equals(message.type())) samples.accept(message.payload());
+            else {
+                String key=message.payload().path("category").asText("");
+                int difficulty=message.payload().path("difficulty").asInt(-1);
+                if(key.matches("[a-z0-9-]{1,32}") && difficulty>=0 && difficulty<=2)
+                    subscription=key+"/"+difficulty;
+            }
+            return;
+        }
+        if(!WorldDirector.valid(message))return;
         if (message.seq() > 0 && message.seq() <= lastClientSequence) return;
         if (message.seq() > 0) lastClientSequence = message.seq();
         if (!inbound.offer(message)) metrics.droppedMessage(); else metrics.messageIn();

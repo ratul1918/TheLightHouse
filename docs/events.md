@@ -697,3 +697,6 @@ NoiseRegistered is an Action<NoiseEmittedEvent> published only by an enemy accep
 
 ### Connected Survival v2
 StoryDirector remains the sole beat authority. RunTracker submits ordered beat IDs for fresh authenticated New Games. Connected rooms consume read-only snapshots after masking. An approved coastguard may send text and device-specific advice, never inventory, progression, input or reward commands. The online challenge uses DeviceShowcase and the practice reward boundary. Only a fresh server start unlocks one ranked attempt. Device results remain client-reported. Disconnection never blocks campaign input or local saves. See LIGHTHOUSE_CONNECTED_SURVIVAL_PROTOCOL.md.
+
+### Connected Survival phases 1 and 2
+Watch sessions use six-character invitations. Keeper telemetry publishes current vitals, room, weather, mission and active device progress over an authenticated socket. Only the approved operator receives live snapshots. Advice and incident replies never mutate gameplay. Ranked time includes loading, cinematics, retries and downtime. Story and device rankings use separate server records with version, assistance and UTC week filters. See LIGHTHOUSE_COMPANION_WEBSOCKET_PROTOCOL.md and LIGHTHOUSE_RANKING_AND_TIMING_RULES.md.

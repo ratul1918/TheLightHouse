@@ -30,6 +30,7 @@ class BackendFinalizationIntegrationTest {
         String owner = account(), candidate = account(), outsider = account();
         var post = HttpMethod.POST;
         String path = "/v2/rooms/" + call("/v2/rooms", post, owner, Map.of("kind","companion")).getBody().path("code").asText();
+        assertThat(path.substring(path.lastIndexOf('/')+1)).matches("[A-F0-9]{6}");
         var join = Map.of("action","join","requestId",UUID.randomUUID());
         assertThat(call(path,post,candidate,join).getBody().has("messages")).isFalse();
         assertThat(call(path,HttpMethod.GET,outsider,null).getStatusCode()).isEqualTo(HttpStatus.FORBIDDEN);
@@ -40,6 +41,9 @@ class BackendFinalizationIntegrationTest {
         var radio = Map.of("action","radio","text","Stand by","requestId",UUID.randomUUID());
         call(path,post,candidate,radio);
         assertThat(call(path,post,candidate,radio).getBody().path("messages").size()).isOne();
+        assertThat(call(path,post,owner,Map.of("action","sos","target","Low health","requestId",UUID.randomUUID())).getStatusCode()).isEqualTo(HttpStatus.FORBIDDEN);
+        assertThat(call(path,post,candidate,Map.of("action","depart","requestId",UUID.randomUUID())).getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(call(path,HttpMethod.GET,candidate,null).getStatusCode()).isEqualTo(HttpStatus.FORBIDDEN);
     }
 
     @Test void rankedBeatSequenceCannotSkipOrDoubleCount() {
@@ -47,6 +51,9 @@ class BackendFinalizationIntegrationTest {
         var post=HttpMethod.POST;
         String path="/v2/runs/"+call("/runs/start?difficulty=1",post,owner,null).getBody().path("id").asText();
         assertThat(call(path,post,owner,Map.of("beat","A1-B06")).getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
+        assertThat(call(path,HttpMethod.GET,account(),null).getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
+        assertThat(call(path,HttpMethod.GET,owner,null).getBody().path("difficulty").asInt()).isOne();
+        assertThat(call(path.replace("/v2","")+"/end",post,owner,Map.of("outcome","completed","durationSeconds",1)).getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
         for(int i=0;i<2;i++)
             assertThat(call(path,post,owner,Map.of("beat","A1-B01")).getBody().path("beats").asInt()).isOne();
     }
