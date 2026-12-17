@@ -1,0 +1,102 @@
+"use strict";
+const $=id=>document.getElementById(id);
+let token,user,room,ws,retry,active="",watching=false,generation=0;
+const notice=text=>$("notice").textContent=text;
+async function api(path,data){
+ const headers={"Content-Type":"application/json"};
+ if(token)headers.Authorization="Bearer "+token;
+ const reply=await fetch(path,{method:data?"POST":"GET",headers,body:JSON.stringify(data),signal:AbortSignal.timeout(6000)});
+ if(reply.status===204)return;
+ const body=await reply.json().catch(()=>({}));
+ if(!reply.ok)throw Error(body.message||"Check account or room access");
+ return body;
+}
+function guard(fn){return async event=>{event?.preventDefault();try{await fn(event)}catch(e){notice(e.message)}}}
+async function connect(){
+ const session=++generation;
+ try{
+ const {ticket}=await api("/v2/ticket",{});
+ if(session!==generation)return;
+ const socket=ws=new WebSocket((location.protocol==="https:"?"wss":"ws")+"://"+location.host+"/ws",["coast.v2",ticket]);
+ socket.onopen=()=>{$("link").textContent="● Live · "+user;refresh();rank()};
+ socket.onmessage=event=>{
+  const msg=JSON.parse(event.data);
+  if(msg.type==="ROOM_V2"&&msg.payload.id===active)refresh();
+  if(msg.type==="BOARD_V2")rank();
+ };
+ socket.onclose=()=>reconnect(session);
+ }catch{reconnect(session)}
+}
+function reconnect(session){
+ if(session!==generation)return;
+ $("link").textContent="Reconnecting…";clearTimeout(retry);retry=setTimeout(connect,3000);
+}
+$("login").onsubmit=guard(async e=>{
+ user=$("name").value.trim();
+ token=(await api("/auth/"+(e.submitter.value||"login"),{username:user,password:$("pass").value})).token;
+ $("pass").value="";$("login").hidden=true;$("station").hidden=false;notice("Enter the code shown on the keeper’s watch.");connect();
+ const mine=await api("/v2/rooms/mine");
+ active=mine.rooms.find(r=>r.kind==="companion"&&r.owner!==user)?.code||"";refresh();
+});
+$("logout").onclick=guard(async()=>{try{await api("/auth/logout",{})}finally{generation++;ws?.close();location.reload()}});
+$("join").onsubmit=guard(async()=>{
+ const code=$("code").value.trim().toUpperCase();
+ const value=await api("/v2/rooms/"+code,{action:"join",requestId:crypto.randomUUID()});
+ active=code;room=null;render(value);
+});
+const refresh=guard(async()=>{
+ if(!active||watching)return;
+ watching=true;
+ const code=active;
+ try{const value=await api("/v2/rooms/"+code);if(active===code)render(value)}
+ catch(e){$("watch").hidden=true;throw e}finally{watching=false}
+});
+async function command(action,target,text){
+ const code=active;
+ const data=await api("/v2/rooms/"+code,{action,target,text,requestId:crypto.randomUUID()});
+ if(active===code)render(data);
+}
+$("respond").onclick=guard(()=>command("respond"));
+$("send").onsubmit=guard(async e=>{
+ await command(e.submitter.value||"radio",room.vitals?.device,$("text").value);$("text").value="";
+});
+function node(parent,type,text){
+ const n=document.createElement(type);n.textContent=text;parent.append(n);return n;
+}
+function render(data){
+ if(room&&data.revision<room.revision)return;
+ room=data;
+ $("watch").hidden=room.phase!=="watch"||room.operator!==user;
+ if($("watch").hidden){notice("Awaiting keeper approval");return}
+ const v=room.vitals;
+ notice("Keeper · "+room.owner+"   /   Channel "+active);
+ $("age").textContent=v? v.act+" · "+Math.floor((room.now-room.updated)/1000)+"s since signal":"Waiting for campaign signal";
+ $("mission").textContent=v?.mission||"Standing by";
+ $("gauges").replaceChildren();
+ if(v)for(const key of ["health","stamina","noise","fuel","charge"]){
+  const el=node($("gauges"),"div","");
+  node(el,"small",key.toUpperCase());node(el,"strong",key==="noise"?v[key].toFixed(1)+" m":v[key]+"%");
+  const bar=node(el,"progress","");bar.max=key==="noise"?20:100;bar.value=v[key];
+ }
+ $("power").textContent=v?"Generator · "+v.generator+"   /   "+(v.device||"No active device"):"";
+ $("hint").disabled=!v?.device||room.now-room.updated>=10000;
+ $("emergency").textContent="Distress channel · "+room.distress;
+ $("emergency").className=room.distress==="clear"?"":"alert";
+ $("respond").hidden=room.distress!=="requested";
+ $("log").replaceChildren();
+ for(const m of room.messages.slice().reverse()){
+  const row=node($("log"),"div","");row.className="line";
+  node(row,"span",m.sender+"  /  "+m.text);
+  if(m.acknowledged)node(row,"small","Received");
+  else if(m.sender!==user)node(row,"button","Acknowledge").onclick=guard(()=>command("ack",String(m.id)));
+ }
+}
+for(const id of ["story","act1","act2","act3","act4","act5","daily","circuit-runner","fuel-flow","gear-factory","power-rush","signal-escape","mechanical-labyrinth","lost-memories"])
+ node($("category"),"option",id.replaceAll("-"," ")).value=id;
+const rank=guard(async()=>{
+ const data=await api("/v2/boards?category="+$("category").value+"&difficulty="+$("difficulty").value+"&assisted="+$("assisted").checked);
+ $("rows").replaceChildren();
+ for(const r of data.rows)node($("rows"),"li",r.username+" · "+(r.elapsed/1000).toFixed(3)+" s"+(r.username===user?" · Personal best":"")).value=r.place;
+ if(!data.rows.length)node($("rows"),"p","No recorded finishes");
+});
+$("boards").onsubmit=rank;setInterval(refresh,3000);
