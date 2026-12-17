@@ -262,6 +262,7 @@ namespace TheLightHouse
             LedgerEndingRead = null;
             DawnThresholdReached = null;
             ServerStormState = null;
+            KeeperProfileSelected = null;
             ServerConnectionChanged = null;
             RoomEntered = null;
         }
@@ -363,6 +364,8 @@ namespace TheLightHouse
         public static event Action LedgerEndingRead;
         public static event Action<float> DawnThresholdReached;
         public static event Action<ServerStormStateEvent> ServerStormState;
+        internal static event Action KeeperProfileSelected;
+        internal static void RaiseKeeperProfileSelected() => KeeperProfileSelected?.Invoke();
         public static event Action<ServerConnectionChangedEvent> ServerConnectionChanged;
         public static event Action<RoomEnteredEvent> RoomEntered;
         public static void RaisePageRead(PageReadEvent e) => PageRead?.Invoke(e);

@@ -122,7 +122,9 @@ namespace TheLightHouse
             if (quoteText)
             {
                 int idx = UnityEngine.Random.Range(0, DeathQuotes.Length);
-                quoteText.text = DeathQuotes[idx];
+                quoteText.text = IslandChart.ServiceInterrupted || MiniGameScreen.IsOpen
+                    ? "Task interrupted. Retry from your last checkpoint."
+                    : DeathQuotes[idx];
             }
 
             Cursor.lockState = CursorLockMode.None;

@@ -132,6 +132,15 @@
                     "initialStateCheck": false
                 },
                 {
+                    "name": "ShowHint",
+                    "type": "Button",
+                    "id": "0b7d816a-ffb6-4144-8cd6-d18ad1e8ce49",
+                    "expectedControlType": "Button",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
+                },
+                {
                     "name": "Map",
                     "type": "Button",
                     "id": "16ae9016-dbc6-48d7-8712-7fb67892aa8e",
@@ -624,6 +633,17 @@
                     "processors": "",
                     "groups": "Keyboard&Mouse",
                     "action": "StormAccessibility",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "4494efcb-a828-451f-a797-7f7c0399a18a",
+                    "path": "<Keyboard>/h",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Keyboard&Mouse",
+                    "action": "ShowHint",
                     "isComposite": false,
                     "isPartOfComposite": false
                 },

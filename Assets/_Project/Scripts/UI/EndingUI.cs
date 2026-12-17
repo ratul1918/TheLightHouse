@@ -76,13 +76,16 @@ namespace TheLightHouse
             }
             if (credits) credits.text = (string.IsNullOrWhiteSpace(creditsText) ? DefaultCredits : creditsText) +
                 AudioCredits + "\n\nCinzel and Inter · SIL Open Font License 1.1";
-            float elapsed = 0f;
-            while (elapsed < fadeDuration)
+            var eyes = player ? player.GetComponent<CinematicView>() : null;
+            if (eyes) eyes.Begin(this,false,false);
+            float elapsed=0;
+            while(elapsed<fadeDuration && (!eyes || !eyes.Skipped))
             {
-                elapsed += Time.unscaledDeltaTime;
-                if (group) group.alpha = Mathf.Clamp01(elapsed / fadeDuration);
+                elapsed+=Time.unscaledDeltaTime;
+                if(group) group.alpha=CinematicView.Ease(elapsed/fadeDuration);
                 yield return null;
             }
+            if(eyes) eyes.End(this);
             if (group)
             {
                 group.alpha = 1f;

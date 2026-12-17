@@ -168,10 +168,20 @@ namespace TheLightHouse
         }
 
         Toggle chartToggle;
+        Text courseMode;
+        static string CourseMode(int mode) => "Guidance   ·   " + (mode == 1 ? "Guided" : mode == 2 ? "Immersive" : "Standard");
         Slider chartSize, chartOpacity;
         void SetupChartControls()
         {
             if (!gameplayTab || !cameraBobToggle || !sensitivitySlider) return;
+            var area = DeviceSkin.Rect(gameplayTab.transform, "Guidance", new(.5f,.5f), new(.5f,.5f));
+            area.sizeDelta = new Vector2(350,46);
+            area.anchoredPosition = new Vector2(0,-222);
+            courseMode = DeviceSkin.Action(area, CourseMode(0), () =>
+                GetSettings()?.UpdateOptions(o => {
+                    o.guidanceLevel = (o.guidanceLevel + 1) % 3;
+                    courseMode.text = CourseMode(o.guidanceLevel);
+                })).GetComponentInChildren<Text>();
             chartToggle = Instantiate(cameraBobToggle, gameplayTab.transform);
             chartToggle.name = "Mini-map";
             ((RectTransform)chartToggle.transform).anchoredPosition = new Vector2(0,-90);
@@ -580,6 +590,7 @@ namespace TheLightHouse
             if (headBobIntensitySlider) headBobIntensitySlider.value = o.headBobIntensity;
             if (motionSicknessToggle) motionSicknessToggle.isOn = o.motionSicknessReduction;
             if (objectiveAssistanceToggle) objectiveAssistanceToggle.isOn = o.objectiveAssistance;
+            if(courseMode) courseMode.text=CourseMode(o.guidanceLevel);
             if(chartToggle) chartToggle.SetIsOnWithoutNotify(o.chartEnabled);
             if(chartSize) chartSize.SetValueWithoutNotify(o.chartSize);
             if(chartOpacity) chartOpacity.SetValueWithoutNotify(o.chartOpacity);

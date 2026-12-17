@@ -345,6 +345,7 @@ namespace TheLightHouse
             if(loginPanel) loginPanel.SetActive(false);
             if(menuColumn) menuColumn.SetActive(true);
             RefreshAccount();
+            CheckContinueState();
             FocusMenu();
         }
 

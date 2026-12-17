@@ -49,13 +49,12 @@ namespace TheLightHouse
 
         void Update()
         {
-            if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
+            if (Keyboard.current != null && (Keyboard.current.escapeKey.wasPressedThisFrame ||
+                Keyboard.current.pKey.wasPressedThisFrame && (paused || CinematicView.Current && CinematicView.Current.Busy)))
             {
                 if (DevicePopup.CancelActive() || IslandChart.ConsumeCancel()) return;
                 if (!paused && (FindAnyObjectByType<LogbookReaderUI>() is { IsOpen: true } ||
-                    FindAnyObjectByType<FamilyPhoto>() is { OwnsCancelInput: true } ||
-                    FindAnyObjectByType<Boatman>() is { IsPresenting: true } ||
-                    FindAnyObjectByType<ShorelineEnding>() is { IsPresenting: true })) return;
+                    Keyboard.current.escapeKey.wasPressedThisFrame && FindAnyObjectByType<FamilyPhoto>() is { OwnsCancelInput: true })) return;
                 if (confirmation && confirmation.activeSelf) CloseConfirmation();
                 else if (journal && journal.IsOpen) journal.Close();
                 else if (settingsMenu && settingsMenu.gameObject.activeSelf) settingsMenu.Close();

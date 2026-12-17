@@ -100,6 +100,7 @@ namespace TheLightHouse
             if (loaded)
             {
                 string targetAct = string.IsNullOrEmpty(saves.Data.act) ? act1Scene : saves.Data.act;
+                FindAnyObjectByType<RunTracker>()?.ContinueRun(saves.CurrentSlot);
                 BeginTransition(targetAct);
             }
             else
@@ -130,6 +131,7 @@ namespace TheLightHouse
                     var reader = FindAnyObjectByType<LogbookReaderUI>();
                     while (reader && reader.IsOpen) yield return null;
                 }
+                while (CinematicView.Current && CinematicView.Current.FirstLight) yield return null;
                 float deadline = Time.unscaledTime + storyVoiceDrainTimeout;
                 while (SubtitleUI.Instance && SubtitleUI.Instance.Busy && Time.unscaledTime < deadline)
                     yield return null;

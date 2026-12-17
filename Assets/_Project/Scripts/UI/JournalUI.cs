@@ -18,6 +18,7 @@ namespace TheLightHouse
         [SerializeField] FirstPersonController player;
         [SerializeField] PlayerHealthState health;
         [SerializeField] ActFourSettings settings;
+        [SerializeField, Range(0, 1)] float paperGain = .23f;
 
         static readonly Color Midnight = new Color32(0x0B,0x11,0x17,0xFA);
         static readonly Color Slate = new Color32(0x26,0x34,0x3D,0xFF);
@@ -128,7 +129,7 @@ namespace TheLightHouse
 
         public void SelectPages() => SelectTab(Tab.Pages);
         public void SelectItems() => SelectTab(Tab.Items);
-        public void SelectNotes() => SelectTab(Tab.Pages);
+        public void SelectNotes() => SelectTab(Tab.Notes);
 
         public void SelectTab(Tab tab)
         {
@@ -138,6 +139,15 @@ namespace TheLightHouse
                 Destroy(child.gameObject);
             }
             selectedItem = null;
+            if (tab == Tab.Notes)
+            {
+                Entry("Current task", () => ShowDetail("Current watch", IslandChart.CurrentWatch()));
+                Entry("Unresolved tasks", () => ShowDetail("Unresolved tasks", IslandChart.OpenWork()));
+                Entry("Completed objectives", () => ShowDetail("Completed objectives", IslandChart.History()));
+                Entry("Discovered locations", () => ShowDetail("Discovered locations", IslandChart.Discoveries()));
+                ShowDetail("Current watch", IslandChart.CurrentWatch());
+                return;
+            }
             bool evidence = tab != Tab.Items;
             if (evidence)
             {
@@ -147,7 +157,11 @@ namespace TheLightHouse
                 if (journal)
                 {
                     foreach (var page in journal.Pages)
-                        Entry(page.title, () => ShowDetail(page.title, page.body));
+                        Entry(page.title, () =>
+                        {
+                            GameEvents.RaiseAudioCue(new("ui.page", Vector3.zero, paperGain));
+                            ShowDetail(page.title, page.body);
+                        });
                     if (hasRecording)
                         Entry("Marta’s recording", () => ShowDetail("Marta’s recording", journal.MartaRecording));
                     if (journal.HasFamilyPhotograph)
@@ -177,6 +191,7 @@ namespace TheLightHouse
                     ? "Equipped pocket torch." : "Pocket torch, stowed.";
             if (id == "FuelCan") return "A fuel can for the lighthouse lamp.";
             if (id == FusePanel.SpareId) return "Spare cartridge for the auxiliary circuit.";
+            if (id is "CraneRoomKey" or "CraneKey") return "Opens Crane’s room on the tower landing.";
             return "Collected item.";
         }
 
@@ -203,6 +218,7 @@ namespace TheLightHouse
 
         void ShowFamilyPhotograph()
         {
+            GameEvents.RaiseAudioCue(new("ui.page", Vector3.zero, paperGain));
             ShowDetail("Family photograph", string.Empty);
             if (!familyPhotograph.texture)
                 familyPhotograph.texture = Resources.Load<Texture2D>("Interface/Crane_Daniel_Photo");
@@ -225,6 +241,7 @@ namespace TheLightHouse
 
             itemsButton = ButtonAt(frame,"Inventory", new(.04f,.86f), new(.23f,.95f), SelectItems);
             pagesButton = ButtonAt(frame,"Evidence", new(.25f,.86f), new(.44f,.95f), SelectPages);
+            ButtonAt(frame,"Watch log", new(.46f,.86f), new(.70f,.95f), SelectNotes);
             ButtonAt(frame,"Close", new(.81f,.86f), new(.96f,.95f), Close);
             var list = AddScroll(frame, "Collected entries", new(.04f,.07f), new(.36f,.82f));
             entries = list.content;

@@ -80,7 +80,16 @@ replace(
         {
             await Until(() => GameObject.Find("Primary action"), "Power Rush instructions appear", 3);
             var button = GameObject.Find("Primary action").GetComponent<Button>();
-            if (button.GetComponentInChildren<Text>().text == "Start") await Click(button);
+            var screen = Object.FindAnyObjectByType<MiniGameScreen>();
+            await Until(() => screen && screen.Session.Phase is DevicePhase.Ready or DevicePhase.Playing,
+                "Power Rush accepts input", 4);
+            for (int attempt = 0; attempt < 3 && screen && screen.Session.Phase == DevicePhase.Ready; attempt++)
+            {
+                await Click(button);
+                await Awaitable.WaitForSecondsAsync(.25f);
+            }
+            await Until(() => screen && screen.Session.Phase == DevicePhase.Playing,
+                "Power Rush started before holding Interact", 3);
         }
 
         static async Awaitable ClosePowerRush()
@@ -207,6 +216,18 @@ replace(
             Require(Beats.Count(id => id == "A1-B06") == 1 && actTwoEntry.flags.Count(id => id == "A1-B06") == 1 &&
                 actTwoEntry.ignited && Mathf.Abs(actTwoEntry.fuel - expected) < .01f, "single First Light and measured entry fuel");
             Capture("continuous-act2-entry");''',
+)
+# Retry can roll back a ledger read that was observed but never checkpointed.
+# Keep the append-only beat trace for diagnostics, not Act 4 gate decisions.
+replace(
+    '            Beats.Contains(id) || Object.FindAnyObjectByType<SaveSystem>().Data.flags.Contains(id);',
+    """            id.StartsWith("A4-") && SceneManager.GetActiveScene().name == "Act4"
+                ? Object.FindAnyObjectByType<StoryDirector>() is { } story && story.HasCompleted(id)
+                : Beats.Contains(id) || Object.FindAnyObjectByType<SaveSystem>().Data.flags.Contains(id);""",
+)
+replace(
+    '                Require(reader.IsOpen, "the physical ledger opens");',
+    '                await Until(() => reader.IsOpen, "the physical ledger opens", 6);',
 )
 # Measure modal samples on the real campaign route, using the same frame probe.
 source = source.replace('gc_bytes"', 'gc_bytes,mini_game_open"')

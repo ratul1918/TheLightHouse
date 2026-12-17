@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 namespace TheLightHouse
@@ -48,9 +49,16 @@ namespace TheLightHouse
             panel.SetActive(false);
         }
 
+        string breathKey, exitKey;
         void Hidden(PlayerHiddenEvent state)
         {
-            if (state.IsHidden) RefreshLabel();
+            if (state.IsHidden)
+            {
+                var map = FindAnyObjectByType<FirstPersonController>()?.ChartInput?.actionMap;
+                breathKey = map?.FindAction("HoldBreath")?.GetBindingDisplayString(0) ?? "Hold breath";
+                exitKey = map?.FindAction("Interact")?.GetBindingDisplayString(0) ?? "Interact";
+                RefreshLabel();
+            }
             panel.SetActive(state.IsHidden);
         }
 
@@ -62,6 +70,6 @@ namespace TheLightHouse
             if (panel.activeSelf) RefreshLabel();
         }
 
-        void RefreshLabel() => label.text = $"Hold R: breath {percent}% — E: exit";
+        void RefreshLabel() => label.text = $"Hold {breathKey}: breath {percent}% — {exitKey}: exit";
     }
 }

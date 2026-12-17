@@ -63,21 +63,193 @@ namespace TheLightHouse
             binding?.Enable();
             Build();
             active=this;
-            SetObjective(save ? save.ChartObjective : null);
-            GameEvents.ObjectiveChanged+=SetObjective;
+            hud=GetComponent<HudRoot>();
+            watch=new WatchCourse(owner);
+            hint=binding?.actionMap.FindAction("ShowHint");
+            hint?.Enable();
+            viewCamera=owner.GetComponentInChildren<Camera>() ?? Camera.main;
+            GameEvents.ObjectiveChanged+=Changed;
+            GameEvents.StoryBeatTriggered+=Completed;
+            GameEvents.ItemCollected+=Item;
+            GameEvents.ItemConsumed+=Changed;
+            GameEvents.StalkerStateChanged+=Threat;
+            GameEvents.PlayerHidden+=Hidden;
+            GameEvents.LampStateChanged+=Lamp;
+            GameEvents.DoorStateChanged+=DoorChanged;
             GameEvents.ReadingStateChanged+=Read;
             GameEvents.ViewmodelInteractionChanged+=Handle;
             GameEvents.PlayerRespawned+=ResetTracking;
         }
 
-        void ResetTracking() { Close(); pendingFloor=-1; nextSample=0; handling=reading=false; }
+        [SerializeField,Min(5)] float hintDelay = 65f;
+        [SerializeField,Min(1)] float hintDuration = 9f;
+        InputAction hint;
+        WatchCourse watch;
+        HudRoot hud;
+        Course current;
+        string beat, hintKey, hintPath;
+        int progress, mode = -1, attempts;
+        float stalled, remaining, poll;
+        bool suggested, dirty = true, detailed;
+        string pendingNote;
+
+        void Dirty() { dirty = true; route.Invalidate(); }
+        void Changed(string _) => Dirty();
+        void Threat(StalkerAI.StalkerState _) => Dirty();
+        void Hidden(PlayerHiddenEvent _) => Dirty();
+        void Item(ItemCollectedEvent _) => Dirty();
+        void Lamp(LampStateChangedEvent _) => Dirty();
+        void DoorChanged(DoorStateChangedEvent e)
+        {
+            if(e.Previous == DoorState.Locked && e.Current != DoorState.Locked)
+                pendingNote = e.DoorId == "cellar-door" ? "Cellar unlocked" : "Door unlocked";
+            Dirty();
+        }
+        void Completed(StoryBeatTriggeredEvent e)
+        {
+            if (current.Task != null && beat == e.Id && !watch.Danger && current.Task is not ("Break sight and hide" or "Stay still and listen"))
+                pendingNote = "Complete   ·   " + current.Task;
+            Dirty();
+        }
+        internal static bool Focused(IInteractable item) => active && active.target &&
+            active.Options.guidanceLevel == 1 && active.Options.objectiveAssistance &&
+            item is Component component && (component.transform.IsChildOf(active.target) || active.target.IsChildOf(component.transform));
+
+        internal static string OpenWork() => active ? active.watch.OpenWork() : "No active watch.";
+
+        internal static string CurrentWatch()
+        {
+            if (!active) return "No active watch.";
+            var view = active.watch;
+            Course task = view.Read();
+            if (task.Task == null || view.Beat == null) return "Watch complete.";
+            string counter = view.Progress < 0 ? "" : "   ·   " + view.Progress + "%";
+            return "Act " + WatchCourse.Mission(view.Beat[1]) + counter + "\n\n" +
+                task.Task + "\n" + task.Place + "\n\n" + task.Hint;
+        }
+
+        internal static string Discoveries()
+        {
+            var text = new System.Text.StringBuilder();
+            if (active && active.save)
+                for (int i=0; i<active.landmarkKeys.Length; i++)
+                    if (active.save.KnowsChartEntry(active.landmarkKeys[i]))
+                        text.AppendLine(active.atlas.rooms[i].title);
+            return text.Length == 0 ? "No rooms charted yet." : text.ToString();
+        }
+
+        internal static string History()
+        {
+            if (!active) return "";
+            var text = new System.Text.StringBuilder();
+            string[][] entries = {
+                new[]{"Ferry crossing","Dock reached","Tower opened","Meal inspected","Radio answered","First light"},
+                new[]{"Low reserve","Shanty below","Wet prints","Footsteps heard","Shallows observed","Knocking","Survived the watch"},
+                new[]{"Storm arrived","Generator down","First crank","Darkness","Starter tested","Steps on the stairs","Beacon pulse","Courtyard filling","Storm eased"},
+                new[]{"Marguerite","Lighthouse page","Recording recovered","Ledger read","Family photograph","Final entry"},
+                new[]{"Courtyard reached","Light held","Crane intervened","Dawn","Last line","Departure"}
+            };
+            for(int a=0;a<entries.Length;a++)
+                for(int b=0;b<entries[a].Length;b++)
+                {
+                    string id=$"A{a+1}-B{b+1:00}";
+                    if (active.watch.Done(id) || active.save && (active.save.HasCommittedStoryFlag(id) || active.save.Data.flags.Contains(id)))
+                        text.Append(a+1).Append("   /   ").AppendLine(entries[a][b]);
+                }
+            return text.Length == 0 ? "No completed objectives yet." : text.ToString();
+        }
+
+        internal static string NextTask => active ? active.watch?.Read().Task : null;
+        bool serviceInterrupted;
+        internal static bool ServiceInterrupted => active && active.serviceInterrupted;
+        internal static void Report(string message, bool interrupted)
+        {
+            if (active)
+            {
+                active.serviceInterrupted = interrupted;
+                active.pendingNote = interrupted ? null : message;
+                active.Dirty();
+            }
+        }
+        internal static void Blocked()
+        {
+            if (active && ++active.attempts >= 2 && !active.watch.Danger)
+                active.stalled = active.hintDelay;
+        }
+
+        void RefreshCourse(bool free)
+        {
+            var options = Options;
+            bool manual = free && hint != null && hint.WasPressedThisFrame();
+            if (free)
+            {
+                remaining -= Time.unscaledDeltaTime;
+                if (!watch.Danger && !player.IsHidden) stalled += Time.unscaledDeltaTime;
+                if (pendingNote != null && !watch.Danger)
+                {
+                    if(options.guidanceLevel != 2) hud.Feedback(pendingNote);
+                    pendingNote = null;
+                }
+            }
+            bool automatic = free && options.guidanceLevel != 2 && options.objectiveAssistance &&
+                !suggested && !player.IsHidden && !watch.Danger && stalled >= (options.guidanceLevel == 1 ? hintDelay * .4f : hintDelay);
+            if (manual || automatic) { remaining = hintDuration; suggested = true; }
+            if (dirty || Time.unscaledTime >= poll || mode != options.guidanceLevel || manual || automatic || detailed != (remaining > 0))
+            {
+                dirty = false;
+                poll = Time.unscaledTime + .35f;
+                var next = watch.Read();
+                bool changed = beat != watch.Beat || next.Task != current.Task;
+                if (changed)
+                {
+                    stalled = attempts = 0;
+                    remaining = manual ? hintDuration : 0;
+                    if (beat == watch.Beat && current.Task != null && next.Task != null && !watch.Danger &&
+                        !player.IsHidden && current.Target != null && next.Target != null && pendingNote == null)
+                        pendingNote = "Updated   ·   " + next.Task;
+                    suggested = false;
+                    beat = watch.Beat;
+                    current = next;
+                    SetObjective(next.Target);
+                    route.Invalidate();
+                }
+                string path = hint != null && hint.bindings.Count > 0 ? hint.bindings[0].effectivePath : null;
+                if (changed || detailed != (remaining > 0) || hintPath != path || progress != watch.Progress || mode != options.guidanceLevel)
+                {
+                    mode = options.guidanceLevel;
+                    detailed = remaining > 0;
+                    progress = watch.Progress;
+                    if(hintPath != path) { hintPath = path; hintKey = hint?.GetBindingDisplayString(); }
+                    if (beat != null && current.Task != null)
+                    {
+                        char act = beat[1];
+                        int step = beat[5] - '0';
+                        int count = act == '3' ? 5 : act == '2' ? 7 : 6;
+                        string counter = progress >= 0 ? progress + "%" : "Step " + step + "/" + count;
+                        string help = string.IsNullOrEmpty(hintKey) ? "" : "    ·    [" + hintKey + "] Hint";
+                        hud.CourseText("ACT " + WatchCourse.Mission(act) + "     /     " + counter,
+                            current.Task, detailed ? current.Hint : current.Place + help);
+                    }
+                }
+            }
+            hud.CourseVisible(free && current.Task != null && beat != null && (mode != 2 || detailed));
+        }
+
+        void ResetTracking() { Dirty(); serviceInterrupted=false; pendingNote=null; remaining=stalled=0; Close(); pendingFloor=-1; nextSample=0; handling=reading=false; }
         void Handle(Interactor source,IInteractable item,bool started) { if(source && source.transform.IsChildOf(player.transform)) handling=started; }
         void Read(ReadingStateChangedEvent e) => reading=e.IsReading;
         void OnDisable() { Close(); }
         void OnDestroy()
         {
             if(active==this)active=null;
-            GameEvents.ObjectiveChanged-=SetObjective;
+            GameEvents.ObjectiveChanged-=Changed;
+            GameEvents.StoryBeatTriggered-=Completed;
+            GameEvents.ItemCollected-=Item;
+            GameEvents.ItemConsumed-=Changed;
+            GameEvents.StalkerStateChanged-=Threat;
+            GameEvents.PlayerHidden-=Hidden;
+            GameEvents.LampStateChanged-=Lamp;
+            GameEvents.DoorStateChanged-=DoorChanged;
             GameEvents.ReadingStateChanged-=Read;
             GameEvents.ViewmodelInteractionChanged-=Handle;
             GameEvents.PlayerRespawned-=ResetTracking;
@@ -106,17 +278,21 @@ namespace TheLightHouse
                 !(health && health.IsCaught) && !(boat && boat.IsPresenting) && !(farewell && farewell.IsPresenting) &&
                 !(state && state.Current==GameState.Ending) && !(LoadingScreenUI.Instance && LoadingScreenUI.Instance.IsVisible);
             if(!available)Close();
+            RefreshCourse((available || player.IsHidden && Time.timeScale > 0 && !reading && !(health && health.IsCaught))
+                && !expanded && !DevicePopup.IsOpen && !MiniGameScreen.IsOpen);
+            if ((!available || expanded || Options.guidanceLevel != 1 || !Options.chartEnabled || DevicePopup.IsOpen) && world.gameObject.activeSelf)
+                world.gameObject.SetActive(false);
             if(available && binding!=null && binding.WasPressedThisFrame() && cancelFrame!=Time.frameCount)
             {
                 if(expanded) Close();
                 else {expanded=true;player.LockControls(this,true);viewed=-1;size=-1;}
             }
             var options=Options;
-            float opacity=available && (expanded||options.chartEnabled) ? (expanded?1:Mathf.Clamp(options.chartOpacity,.35f,1)):0;
+            float opacity=available && (expanded||options.chartEnabled && options.guidanceLevel!=2) ? (expanded?1:Mathf.Clamp(options.chartOpacity,.35f,1)):0;
             if (DevicePopup.IsOpen) opacity = 0f;
             visibility.alpha=options.motionSicknessReduction||options.reducedCameraShake?opacity:
                 Mathf.MoveTowards(visibility.alpha,opacity,Time.unscaledDeltaTime*6);
-            if(!available)return;
+            if(!available || DevicePopup.IsOpen)return;
             if(Time.unscaledTime>=nextSample)
             {
                 nextSample=Time.unscaledTime+.10f;
@@ -155,34 +331,9 @@ namespace TheLightHouse
             if(save)save.DiscoverChartEntry(FloorKeys[i]);
         }
 
-        void SetObjective(string value)
+        void SetObjective(string name)
         {
-            objective=value;
-            string name=value switch
-            {
-                "Reach the tower"=>"Tower Door", "Inspect the meal"=>"Hot Meal", "Operate the radio"=>"Radio",
-                "Repair the auxiliary circuit at the fuse box"=>"Lamp", "Find fuel in the boat shed"=>"Fuel Can",
-                "Light the lamp" or "Restore the lighthouse lamp" or "Keep the lamp fed" or "Keep the light alive"=>"Lamp",
-                "Keep the lamp alive with the crank" or "Hold the light" or "Hold the light until dawn" or "Hold until first light" or "Crane is drawing them away"=>"Crank Station",
-                "Do not open the front door" or "Hide and stay quiet" or "Keep quiet. Find somewhere to hide."=>"cover",
-                "Read the Marguerite page"=>"marguerite-wreck",
-                "Follow the signal"=>FindAnyObjectByType<RadioSignalTracker>() is { SignalLocated: false } ? "receiver" : "shelf",
-                "Follow the signal into the cellar"=>"shelf",
-                "Find the source of Marta's voice"=>"recorder",
-                "Inspect the family photograph"=>"photograph",
-                "Reach the courtyard and hold the light"=>"Courtyard Trigger",
-                "Crank, hide, and watch the windows"=>"Crank Station",
-                "Open Crane's room"=>"Crane's Room Door",
-                "Read the harbor ledger"=>"Harbor board ledger",
-                "Find more fuel in the storeroom"=>"cellar-door",
-                "Inspect the wet footprints"=>"Wet footprints (Act 2)",
-                "Restore the light"=>"Crank Station",
-                "Find out what happened"=>"lighthouse-leash",
-                "Restore the lighthouse beacon" or "Restore the beacon"=>"Lamp",
-                "Read Crane's final entry"=>"Crane's final entry", "Find the key to Crane's room"=>"Crane Room Key",
-                "Get to the dock"=>"Dock Trigger", "Board the morning boat"=>"boat",
-                _=>null
-            };
+            objective=current.Task;
             target=null;
             if (name!=null && !destinations.TryGetValue(name,out target))
             {
@@ -200,7 +351,11 @@ namespace TheLightHouse
                     "Crank Station"=>FindAnyObjectByType<CrankStation>()?.transform,
                     "Harbor board ledger"=>FindAnyObjectByType<Ledger>()?.transform,
                     "Crane's Room Door"=>FindAnyObjectByType<LockedRoomDoor>()?.transform,
-                    "cellar-door"=>System.Array.Find(FindObjectsByType<Door>(),door=>door.DoorId==name)?.transform,
+                    "hum"=>FindAnyObjectByType<CellarHum>()?.transform,
+                    "Radio"=>FindAnyObjectByType<Radio>()?.transform,
+                    "Hot Meal"=>FindAnyObjectByType<MealTable>()?.transform,
+                    "Wet footprints (Act 2)"=>FindAnyObjectByType<WetFootprints>()?.LastPrint,
+                    "tower-front-door" or "cellar-door"=>System.Array.Find(FindObjectsByType<Door>(),door=>door.DoorId==name)?.transform,
                     _=>GameObject.Find(name)?.transform
                 };
                 if(target)destinations.Add(name,target);
@@ -227,6 +382,11 @@ namespace TheLightHouse
             instruction.text=(string.IsNullOrEmpty(objective)?"":objective+"\n")+"Triangle  Daniel     Diamond  Objective     Dot  Landmark     Steps  Stairway     ← →  Floors     "+binding?.GetBindingDisplayString()+"  Close";
         }
 
+        readonly CourseRoute route = new();
+        Camera viewCamera;
+        RectTransform world;
+        Text range;
+        int metres = -1;
         void RenderChart(int selected)
         {
             var layer=atlas.layers[selected];
@@ -245,15 +405,43 @@ namespace TheLightHouse
             var rotation=Quaternion.Euler(0,0,-player.transform.eulerAngles.y);
             if(Quaternion.Angle(arrow.localRotation,rotation)>.08f)arrow.localRotation=rotation;
             bool mark=target && target.gameObject.activeInHierarchy && Options.objectiveAssistance;
+            Vector3 waypoint = default;
+            if(mark) mark=route.TryPoint(player.transform.position,target,out waypoint);
             int goalFloor=mark?atlas.Locate(target.position,-1,out _):selected;
-            Vector3 connection=layer.stair;
-            if(selected!=1 && goalFloor==1 && selected<=2)
-                foreach(var r in atlas.rooms)if(r.id=="cellar-stair"){connection=r.bounds.center;break;}
             bool different=goalFloor!=selected;
-            var destination=layer.Project(mark&&!different?target.position:connection);
+            if(selected!=floor) mark=false;
+            var destination=layer.Project(waypoint);
+            int distance = mark ? Mathf.CeilToInt(Vector3.Distance(player.transform.position,target.position)) : -1;
+            if (distance != metres)
+            {
+                metres = distance;
+                range.text = metres < 0 ? "" : metres + " m";
+            }
+            bool visibleInWorld=false;
+
+            if(mark && visibility.alpha > .7f && !DevicePopup.IsOpen && !expanded && Options.guidanceLevel==1 && viewCamera && !watch.Danger)
+            {
+                var point=waypoint + Vector3.up * .65f;
+                var screen=viewCamera.WorldToViewportPoint(point);
+                if(screen.z>2 && screen.x>.06f && screen.x<.94f && screen.y>.21f && screen.y<.72f &&
+                    (!Physics.Linecast(viewCamera.transform.position,point,out var hit,Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore)
+                        || hit.transform.IsChildOf(target)))
+                {
+                    world.anchorMin=world.anchorMax=new Vector2(screen.x,screen.y);
+                    visibleInWorld=true;
+                }
+            }
+            if (world.gameObject.activeSelf != visibleInWorld) world.gameObject.SetActive(visibleInWorld);
             destination.x=Mathf.Clamp(destination.x,rect.xMin+rect.width*.05f,rect.xMax-rect.width*.05f);
             destination.y=Mathf.Clamp(destination.y,rect.yMin+rect.height*.08f,rect.yMax-rect.height*.08f);
             Place(diamond,destination,rect,mark);
+            if (mark)
+            {
+                var offset = Vector2.Scale(diamond.anchorMin - arrow.anchorMin, paper.rectTransform.rect.size);
+                // Keep the heading visible under a nearby turn. Preserve the bearing.
+                diamond.anchoredPosition = offset.sqrMagnitude > .01f && offset.sqrMagnitude < 625f
+                    ? offset.normalized * 25f - offset : Vector2.zero;
+            }
             string level=different?(atlas.layers[goalFloor].elevation>layer.elevation?"↑":"↓"):"";
             if(arrowLevel.text!=level)arrowLevel.text=level;
             Place(stair,layer.Project(layer.stair),rect,expanded && selected!=0);
@@ -281,7 +469,7 @@ namespace TheLightHouse
             var texture=Resources.Load<Texture2D>("Charts/brass-frame");
             surround=Sprite.Create(texture,new Rect(0,0,texture.width,texture.height),new Vector2(.5f,.5f),100,0,SpriteMeshType.FullRect,new Vector4(21,21,21,21));
             var rim=frame.gameObject.AddComponent<Image>();rim.sprite=surround;rim.type=Image.Type.Sliced;rim.raycastTarget=false;
-            title=Text(frame,"Location",20,Bone,true); Stretch(title.rectTransform,new(14,-35),new(-52,-2),true);
+            title=Text(frame,"Location",20,Bone,true); Stretch(title.rectTransform,new(14,-35),new(-117,-2),true);
             var north=Text(frame,"N",17,Brass);north.text="N ↑";north.alignment=TextAnchor.MiddleRight;Stretch(north.rectTransform,new(0,-35),new(-15,-2),true);
             paper=Node("Soundings",frame).gameObject.AddComponent<RawImage>();paper.raycastTarget=false;
             paper.rectTransform.anchorMin=Vector2.zero;paper.rectTransform.anchorMax=Vector2.one;
@@ -293,6 +481,16 @@ namespace TheLightHouse
                 text.text="• "+r.title;landmarks[i]=text.rectTransform;text.rectTransform.sizeDelta=new Vector2(105,18);
             }
             stair=Marker("Stairs",ChartSymbol.Shape.Steps,Brass);diamond=Marker("Objective",ChartSymbol.Shape.Objective,Brass);
+            world=Marker("Visible approach",ChartSymbol.Shape.Objective,Brass);
+            world.SetParent(transform,false);
+            world.gameObject.SetActive(false);
+            range=Text(frame,"Distance",17,Bone);
+            range.alignment=TextAnchor.MiddleRight;
+            Stretch(range.rectTransform,new(0,-35),new(-59,-2),true);
+            title.horizontalOverflow=HorizontalWrapMode.Wrap;
+            title.resizeTextForBestFit=true;
+            title.resizeTextMinSize=13;
+            title.resizeTextMaxSize=20;
             arrowLevel=Text(diamond,"Other floor",17,Bone);arrowLevel.rectTransform.anchoredPosition=new Vector2(15,0);
             arrow=Marker("Daniel",ChartSymbol.Shape.Bearing,Bone);
             instruction=Text(frame,"Chart legend",17,Bone);instruction.alignment=TextAnchor.MiddleCenter;
@@ -302,8 +500,10 @@ namespace TheLightHouse
         {
             var marker=Node(name,paper.transform).gameObject.AddComponent<ChartSymbol>();
             marker.shape=shape;
-            marker.raycastTarget=false;marker.color=ink;
-            marker.rectTransform.sizeDelta=new Vector2(28,28);return marker.rectTransform;
+            marker.rectTransform.anchoredPosition=Vector2.zero;
+            marker.SetAllDirty();
+            marker.raycastTarget=false;marker.color=shape==ChartSymbol.Shape.Objective ? new Color32(243,195,104,255) : ink;
+            marker.rectTransform.sizeDelta=new Vector2(37,37);return marker.rectTransform;
         }
         Text Text(Transform parent,string name,int points,Color color,bool heading=false)
         {

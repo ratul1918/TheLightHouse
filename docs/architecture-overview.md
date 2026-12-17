@@ -17,7 +17,7 @@ before the first scene when a `NetworkConfig` asset is enabled.
 ## End-to-end message path
 
 1. `AuthClient` registers/logs in through `/auth/register` or `/auth/login`.
-2. `NetworkClient` connects to `/ws?token=<JWT>`.
+2. `NetworkClient` connects to `/ws`.
 3. `GameWebSocketHandler` validates the token and registers a `GameSession`.
 4. `WorldClock` calls `SessionRegistry.tickAll()` once per second.
 5. `GameSession` drains its inbound queue, enqueues accepted telemetry, and lets

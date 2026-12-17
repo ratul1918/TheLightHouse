@@ -431,7 +431,7 @@ The `A4-B03` recorder checkpoint resumes on a clear standing spot inside the sec
 - Visible Crane locomotion can hold a planted foot against nearby floor geometry for the duration of its stance. This adjusts only the active visual rig's leg joints. The foot fit releases during swings, scripted poses, staggers, catches, form changes and farewell.
 - The farewell samples the dock deck for the kneel and compensates the authored kneel's leg penetration while Crane is supported by the deck. He clears the end of the dock before descending to the authored water pose. Daniel's existing look limits follow the actor's framing during this motion. The sea's local opacity masks submerged geometry while the sequence owns the presentation and is cleared on completion or interruption.
 - The dawn doorway sequence releases Crane before the shoreline can take control of his transform. A restored dawn checkpoint applies the completed doorway clearance immediately.
-- Drowned advance and divert commit gameplay position as before. The authorized visual spends its stride moving into that position. When observed, it settles at the committed position and pauses. Dawn retreat uses the existing continuous root movement.
+- Drowned advance and divert commit gameplay position as before. The authorized visual spends its stride moving into that position. When observed, the moving visual holds its current position. Dawn takes over from the visible position and follows the coastal route back to water.
 - The actor's Stalker-layer trigger capsule gives axe queries a damage target. AxeCombat considers it only when the hit is ahead of solid obstructions. Player clearance, doors, interaction focus, visibility and audio retain their existing obstruction behavior.
 
 ## Boatman presentation
@@ -506,7 +506,7 @@ The recorder's control bank faces the secret-room entrance. A bank authored towa
 
 In the production hand rig, drawing and pocketing use the same transition fraction for the palm and torch. The beam samples the resolved grip after the hand is posed. The existing button and pocket ownership are unchanged.
 
-The campaign starts with Daniel's hands empty and the pocket torch switched off, including after a scene reload. The empty idle pose is hidden. Equipped tools and accepted physical interactions show the hands. The existing Flashlight input draws and lights the torch, or switches it off and pockets it. The beam keeps publishing the existing flashlight event. The imported torch mesh supplies the primary grip and lens positions. The existing axe and fuel can use their authored primary and support grips. Two-handed actions free the occupied hand before taking the crank or can. Single-handed controls retain the free hand and use the active interaction's authored contact. Item, fuel, combat and story owners retain their existing authority.
+The campaign starts with Daniel's hands empty and the pocket torch switched off, including after a scene reload. Empty hands rest below the normal horizon. Looking down, moving, taking cover or reacting to danger can reveal the relaxed bandaged hands. Equipped tools and accepted physical interactions show the hands. The existing Flashlight input draws and lights the torch, or switches it off and pockets it. The beam keeps publishing the existing flashlight event. The imported torch mesh supplies the primary grip and lens positions. The existing axe and fuel can use their authored primary and support grips. Two-handed actions free the occupied hand before taking the crank or can. Single-handed controls retain the free hand and use the active interaction's authored contact. Item, fuel, combat and story owners retain their existing authority.
 
 One Interact press reaches for an eligible world pickup or readable prop. The pickup stays in the world until the grab commits. A small aim tolerance applies to pickups with a clear line of sight. Moving out of focus, being caught or disabling the interactor cancels an unfinished grab. Collection uses the authored item ID once and retains its current inventory and save rules. Readable props open their existing reader or inspection after the reach. Release is required before another press can collect or open anything else.
 
@@ -611,3 +611,76 @@ Checkpoint recovery seeds the one-time page reward set with saved page IDs. A ph
 The night watch uses the fuel lamp. Its knock prompt points to cover and the subsequent breathing interval. The storm and finale use the crank. Follow a decoded signal to the false shelf, then board the actual boat after the farewell. These chart markers do not change eligibility.
 
 Only the Act 4 investigation publishes its page, shelf and room prompts. Act 5 reuses island objects but must retain its courtyard and dawn objectives. A4-B03 through A4-B06 publish objective text once through the authored beats.
+
+## Subjective campaign sequences
+
+- The player camera is leased by one foreground owner at a time. Cinematics use the existing listener, voice queue, hands and weather. Hold Space or gamepad South for 1.2 seconds to finish the active presentation. A tap cannot commit a beat. Escape pauses the ferry and farewell. Escape retains its photograph cancellation role. P also toggles pause during these sequences. Skip progress resets on pause and release.
+- Only the live Act 1 arrival sends arrival and dock. Keep the player capsule on the authored landing during the voyage. Move its eye point aboard the ferry, return under closed lids and release the original dock stance before publishing dock. A restored arrival bypasses the sequence. The committed A1-B06 still saves Act 2 immediately. Its presentation may delay the existing scene handoff after ignition.
+- A2-B03, A3-B02, the production A3-B04 form request and A5-B03 permit additive reactions. They never acquire control locks, move an enemy, force an observation, apply damage or repeat a trigger. Observation and active danger take precedence.
+- A4-B04 makes the existing photograph available. Only completion or deliberate skip reports father-son. A blink can frame a subjective view of the human Crane during inspection. Restore the visual, camera and original mix before publishing the signal. A4-B05 remains the first public confirmation and commits protection. A5-B04 authorizes the farewell. Only the shoreline owner completes last-line. Boarding still leads to the ledger and only its close can report next-keeper.
+- The live owner represents in-progress presentation. Committed story flags represent completion on load. Transient camera, eyelid and hand poses are never serialized. No new story ID or save field is needed.
+
+### Cinematic performance and audio
+
+- Voice timing belongs to the subtitle queue. The active audio source may drive compatible expression shapes only while its own line plays. A gesture cannot trigger another voice. The Boatman keeps the lantern socket and the existing seated coat correction. Facial correctives may target only the matching imported skin.
+- During the crossing, the conversation takes priority over the first island glance until the warning ends. Reduced motion keeps the single slow turn. The return ferry settles behind the same eyelid overlay before the boarding view changes.
+- Family recognition, first light, intervention and the farewell keep their event owners. The shore performance waits for Daniel, then the hum and final vocal before retirement. Presentation timing never changes the dawn gate, enemy counts or a checkpoint.
+- The storm pitch change applies only to the active intervention. At dawn the shared Crane emitter must stop the loop and return to normal pitch before the shoreline queue plays the hum and the last line.
+- During the existing mist interval Crane lowers his head and recovers his gaze across the rig change. Keep the same actor, navigation, animation phase and reveal event.
+- The farewell and boarding keep their spatial voice sources. During those lines a larger minimum distance protects intelligibility from the player side of the dock. Return the shared emitter settings on release or interruption.
+
+### Actor performance and facial controls
+
+- Existing VoiceLineStarted and VoiceLineEnded events delimit the performance. A face may read a matching line's phoneme track and active playback clock. It cannot request dialogue, play a sound, change a subtitle or change a story beat. Stop on cancellation, lost ownership and actor disable. Keep the storm hum distinct from the spoken farewell.
+- Rest-space facial controls attach to the specific Boatman and Crane skins, including the supernatural LOD pair. Preserve their original skeletal bindings, seated corrective and controller state. Eyelids, brow and lip controls are local visual animation only.
+- Sculta teeth and tongue follow the active speaker’s jaw and phonemes. Closed lips conceal the mouth interior. Each eye aims from its own origin with restrained convergence and lid occlusion. Gaze uses presentation transforms only and never steers a character, camera or AI sensor.
+- Body layers may refine the animated posture and settling during an authorized performance. They never move a gameplay root, change collision, timing, reach, pursuit, a Drowned observation lock or the player's controls. Honor reduced motion and pause.
+- SubtitleUI exposes read-only elapsed clip time and the active recording to facial animation consumers. The clock runs with the queued voice, including pitch, capture time and pause. This is the same interval as the existing start and end events. A skipped, disabled or silent line supplies no performance.
+
+### First-person movement and actor weight
+
+- Daniel’s visible jacket, trousers and boots share KeeperProfile dye choices. The local body follows actual capsule displacement, facing and ground contact. Only the original arm rig presents fingers, tools and interactions. A body pose cannot move the camera, the capsule, inventory or an interaction target.
+- Presentation reads the active stance, stamina, injury, hiding and StalkerStateChanged. Reduced motion suppresses extra sway and reactions. Pause freezes the poses. A reader, camera owner or equipment handler keeps priority. Hand contact reads the authored grip or hit on the moving surface. Only the original interaction commits an action.
+- The existing animator and agent remain responsible for Crane’s clips and navigation. Recognition, the oar brace, stance locks and kneeling adjustments apply to visual bones only. Drowned variations respect the observation lock, update culling, detail level and authorized retreat.
+
+
+### Cinematic transfers and the last tide
+
+- CinematicView retains one player eye and listener. Mandatory changes of position pass through closed lids. Destination framing is established before opening. Pausing holds the current closure. Optional reactions respect reduced motion and flashing settings.
+- Act 5 maps each existing figure ID to a surveyed lane and a submerged start. The number of accepted advances, side pressure, door milestones, lure ownership and observation gate stay with DrownedManager and DrownedFigure. Emergence is a waterline presentation at the first point. It grants no steps or pressure.
+- On live DawnReached, each active figure turns at its own delay, reverses from the visible position along its lane and retires under open water. A restored dawn is already complete. Contact sounds and surface effects send no AI noise or story events. The existing four full-detail slots limit foot fitting.
+- Crane's existing agent owns the protective lure. The doorway hands off to the shore under the same checkpoint rules. The player retains the final gaze after the farewell. No new camera state or transient animation progress is saved.
+
+### Spoken performances and receiver audio
+
+- The foreground queue owns the only copy of each spoken line. Use the bound recording and its elapsed samples for the performance clock where available. Skip, pause and scene unload must release the same emitter and return the mix. The Boatman can finish a thought before another cue. No actor moves a story milestone.
+- Marta's dry take feeds the live radio. The Act 4 recorder plays a tape treatment of that same arrival performance. While tuning, one preview of the known transmission can emerge through the carrier. Strength, detuning and distance affect fidelity. Only the existing tracker can publish signal-tuned. Stop the preview on exit, recovery, another foreground voice or loss of reach. A preview never advances dialogue or publishes AI noise.
+- Physical sounds use the current Body, Thomas Crane and The Drowned routes. Observe stamina, motion, damage, concealment, threat, weather and the existing form and protection signals. Leave space around speech and suppress extra reactions during a held breath. Keep the final line and the quiet after it clear.
+- Offline cinematic recording must establish stereo at 44.1 or 48 kHz before gameplay starts. Reject low-rate or drifting takes. Keep the original source sample rate on disk and label render rates separately.
+- Brief close vocal sounds follow their moving emitter for the sample lifetime. The pool clears the follow target on reuse. A form change can advance the next breath only after the previous clip ends. Surface breaths share a cooldown and retain local attenuation.
+
+### Environmental audio and material contact
+
+- Keep gameplay noise, stimuli, surface multipliers, step cadence, story and item grants on their existing owners. The renderer may substitute acoustic surfaces and vary takes without changing the event sent to AI. Stationary, airborne or camera-owned movement must not start walking Foley.
+- ItemCollected updates state. A physical interaction emits its own material cue once at the accepted contact. Restoring inventory, showing notifications and restoring a checkpoint must not play the pickup again. Device motion controls sustained sound. Travel, impact and release are distinct events.
+- The listener room, nearby pine stands, daylight, precipitation, threat state and foreground performance shape the mix. Use sparse, positioned incidentals. Hiding, dialogue and the farewell create quiet intervals. World ambience, body movement and the score retain their mixer sliders and the existing accessibility options. No incidental, music or capture routine may emit gameplay noise or change a puzzle condition.
+- Editor comparison recordings use isolated saves and the live stereo listener mix. Keep deterministic mixer capture separate from real-time frame pacing tests.
+
+### Device presentation and boarding clarity
+
+- Explain the physical goal before the timer starts. Accepted contacts and live device values drive the display. A failed test leaves editable parts in place. A terminal result freezes the board and has only one receipt. Restart clears transient input. Emergency close releases control immediately, even during a visual fade.
+- The final boarding instruction has a clear direct path from the Boatman on deck. Keep the current voice source, sample, position and playback clock. Restore its ordinary obstruction response after the line.
+
+### Final network and station verification
+Only one authenticated end request may finalize an owned run. Subsequent ends return 409 and other accounts see 404. Unreadable or stale save replies cannot advance the local sync anchor or replace the local checkpoint. A failed director tick must not cancel subsequent ticks. Station preloading may prepare visual assets only. It must not activate a device, consume inventory, start a voice or grant a reward.
+
+KeeperProfileSelected fires after the title accepts an account or guest profile. SaveSystem switches the local file prefix, clears the prior in-memory campaign and selects that profile’s slots. Unscoped legacy files are copied once, only when the saved cloud account matches. Unclaimed legacy files belong to offline play. The source files stay in place. A new guest session cannot upload another player’s local state.
+
+Queued Unity network callbacks run FIFO with a per-frame count and elapsed-time budget. A backlog carries over to later frames. Authentication changes still invalidate stale callbacks.
+
+After a successful Continue, RunTracker reattaches its last in-process run only when both account and slot match. It publishes SESSION_CONTEXT before further gameplay. A fresh process without a matching run starts a new tracked session on authenticated Continue. Logout clears the active reference and retains no credentials. Restoring context never changes a reward or story flag.
+
+### Watch guidance
+The HUD, chart and journal project the active StoryDirector cursor, committed beats and live equipment. Never persist a separate objective cursor or advance story from a hint. Refresh after story, door, inventory, lamp, respawn and objective events. Use live physical state for interrupted work. Standard shows the current task and chart, Guided adds visible approach cues, Immersive keeps the watch in the journal. ShowHint is a rebindable player action. Suppress unsolicited hints during modal input and pursuit. Only successful reward transactions warrant completion copy. Cancellation and catch describe retained work separately.
+
+After local profile selection, refresh Continue against the selected slot before assigning menu focus. Never infer checkpoint availability from the previous profile.

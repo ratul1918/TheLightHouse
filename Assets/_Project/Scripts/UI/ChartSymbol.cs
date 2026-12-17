@@ -3,6 +3,7 @@ using UnityEngine.UI;
 
 namespace TheLightHouse
 {
+    [RequireComponent(typeof(CanvasRenderer))]
     public sealed class ChartSymbol : MaskableGraphic
     {
         internal enum Shape { Bearing, Objective, Steps }

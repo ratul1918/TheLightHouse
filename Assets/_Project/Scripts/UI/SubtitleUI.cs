@@ -19,6 +19,9 @@ namespace TheLightHouse
         [SerializeField, Min(0.1f)] private float fallbackDuration = 4f;
 
         private readonly Queue<DialogueLine> queue = new();
+        VoiceLine recordingNow;
+        internal VoiceLine Performance => activeVoice && !skipActiveLine ? recordingNow : null;
+        internal float PerformanceSeconds { get; private set; }
         private bool playing;
         private DialogueLine activeLine;
         private AudioSource activeVoice;
@@ -80,6 +83,7 @@ namespace TheLightHouse
             if (activeVoice) activeVoice.Stop();
             if (activeVoice && VoiceoverDirector.Instance) VoiceoverDirector.Instance.FinishVoice();
             activeVoice = null;
+            recordingNow = null;
             activeLine = null;
             skipActiveLine = false;
             playing = false;
@@ -170,13 +174,31 @@ namespace TheLightHouse
                     activeVoice = director ? director.PlayVoice(activeLine, clip, recording) :
                         activeLine.voiceEmitter ? activeLine.voiceEmitter : GetComponent<AudioSource>();
                     if (!director && activeVoice) activeVoice.PlayOneShot(clip);
+                    recordingNow=recording;
+                    PerformanceSeconds=0;
                     if (recording) GameEvents.RaiseVoiceLineStarted(recording);
                 }
 
                 float duration = clip && activeVoice ? clip.length / Mathf.Max(.1f, Mathf.Abs(activeVoice.pitch)) :
                     (activeLine.duration > 0 ? activeLine.duration : fallbackDuration);
-                float end = Time.unscaledTime + duration + .24f;
-                while (!skipActiveLine && Time.unscaledTime < end) yield return null;
+                float remaining = duration + .24f;
+                bool paused = false;
+                while (!skipActiveLine && remaining > 0)
+                {
+                    bool stop = Time.timeScale <= 0 && CinematicView.Current && CinematicView.Current.Busy;
+                    if (paused != stop && activeVoice)
+                    {
+                        if (stop) activeVoice.Pause();
+                        else activeVoice.UnPause();
+                    }
+                    paused = stop;
+                    if (activeVoice && !stop)
+                        PerformanceSeconds = activeVoice.clip == clip && activeVoice.isPlaying && clip
+                            ? activeVoice.timeSamples / (float)clip.frequency
+                            : Mathf.Max(0, duration + .24f - remaining) * Mathf.Abs(activeVoice.pitch);
+                    if (!stop) remaining -= Time.captureDeltaTime > 0 ? Time.captureDeltaTime : Time.unscaledDeltaTime;
+                    yield return null;
+                }
 
                 if (activeVoice)
                 {
@@ -185,6 +207,7 @@ namespace TheLightHouse
                     if (recording) GameEvents.RaiseVoiceLineEnded(recording);
                 }
                 activeVoice = null;
+                recordingNow = null;
                 activeLine = null;
             }
             Hide();

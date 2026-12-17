@@ -31,15 +31,6 @@ namespace TheLightHouse
             Application.SetStackTraceLogType(LogType.Log,StackTraceLogType.None);
             Directory.CreateDirectory(evidence);
             await Awaitable.NextFrameAsync();
-            var settings = GameSettingsManager.Instance;
-            if (settings)
-            {
-                var options = settings.CurrentOptions;
-                options.qualityPreset = 0;
-                options.vSync = false;
-                options.frameRateLimit = 60;
-                settings.ApplyAll(options);
-            }
             InputSystem.settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
             var keys = InputSystem.AddDevice<Keyboard>();
             var pointer = InputSystem.AddDevice<Mouse>();
@@ -82,8 +73,10 @@ namespace TheLightHouse
 
         async Awaitable Showcase()
         {
-            await Wait(() => Find("MINI-GAME SHOWCASE") && !Object.FindAnyObjectByType<StudioIntroduction>(), "main menu", 32);
             bool online = Environment.GetEnvironmentVariable("LIGHTHOUSE_MINIGAME_ONLINE") == "1";
+            await Wait(() => !Object.FindAnyObjectByType<StudioIntroduction>() && Object.FindAnyObjectByType<MainMenu>(), "studio", 32);
+            if (!online && !KeeperProfile.Ready) Object.FindAnyObjectByType<MainMenu>().PlayOffline();
+            await Wait(() => Find("MINI-GAME SHOWCASE"), "main menu", 32);
             if (online)
             {
                 var auth = Object.FindAnyObjectByType<AuthClient>();
@@ -99,6 +92,11 @@ namespace TheLightHouse
             GameEvents.MiniGameLifecycle += e => { if (e.outcome == "reward_committed") commits++; };
             await Click("MINI-GAME SHOWCASE");
             await Capture("00-showcase");
+            if (!online && Environment.GetEnvironmentVariable("LIGHTHOUSE_SERVICE_RETRY") == "1")
+            {
+                foreach (var device in MiniGameDefinition.All) await CancelAttempt(device);
+                Check(commits == 0 && beats == 0 && checkpoints == 0, "cancelled attempts have no commits");
+            }
             foreach (var definition in MiniGameDefinition.All)
             {
                 if (online && definition.Device == DeviceKind.Fuel &&
@@ -121,6 +119,7 @@ namespace TheLightHouse
                 bool film = Environment.GetEnvironmentVariable("LIGHTHOUSE_MINIGAME_FILM") == "1";
                 bool playing = true;
                 if (film) Film(definition.Id, () => playing);
+                int priorCommits = commits;
                 await Solve(definition.Device);
                 if (film) await Awaitable.WaitForSecondsAsync(.7f);
                 playing = false;
@@ -137,6 +136,7 @@ namespace TheLightHouse
                 }
                 await Click("Primary action");
                 await Wait(() => Find("Play " + definition.Title), definition.Title + " returned to showcase");
+                Check(commits == priorCommits + 1, definition.Title + " committed once");
             }
             await Click("Showcase Back");
             await Wait(() => Find("MINI-GAME SHOWCASE") && !DeviceShowcase.Active, "returns to Main Menu");
@@ -152,6 +152,55 @@ namespace TheLightHouse
 
         static string[] SaveFiles() => Directory.GetFiles(Application.persistentDataPath,"*save*.json*")
             .OrderBy(path => path).Select(path => path + ":" + Convert.ToBase64String(File.ReadAllBytes(path))).ToArray();
+
+        async Awaitable CancelAttempt(MiniGameDefinition device)
+        {
+            await Click("Play " + device.Title);
+            await Wait(() => Find("Close challenge"), "exit available");
+            var screen = Object.FindAnyObjectByType<MiniGameScreen>();
+            if (device.Device == DeviceKind.Padlock)
+            {
+                await Click("Authorize labyrinth");
+                Check(!Object.FindAnyObjectByType<FuelStorageLock>().Unlocked, "wrong combination blocked");
+            }
+            else
+            {
+                if (device.Device == DeviceKind.Fuse)
+                {
+                    await Click("Primary action");
+                    Check(screen.Session.Phase == DevicePhase.Ready, "missing spare blocked");
+                    await Click("Context action");
+                }
+                await Click("Primary action");
+                await Wait(() => screen.Session.Phase == DevicePhase.Playing, "attempt begins");
+                if (device.Device == DeviceKind.Fuse)
+                {
+                    await Circuit();
+                    var panel = (FusePanel)screen.Session.Owner;
+                    await Wait(() => panel.Cartridge == 2, "seat cartridge");
+                    Check(!panel.HasSpare && !panel.Ready, "one spare seated before switching");
+                }
+                else
+                {
+                    if (device.Device != DeviceKind.Radio) await Click("Primary action");
+                    if (device.Device is DeviceKind.Radio or DeviceKind.Dynamo)
+                    {
+                        await Wait(() => screen.Session.Phase == DevicePhase.Failure, "recoverable failure", 15);
+                        await Click("Primary action");
+                        await Wait(() => screen.Session.Phase == DevicePhase.Ready, "retry");
+                    }
+                    else
+                    {
+                        string hint = device.Device == DeviceKind.Fuel ? "Pressure lost" :
+                            device.Device == DeviceKind.Generator ? "Drive stops" : "splice breaks";
+                        await Wait(() => Label("Live feedback").Contains(hint), hint);
+                    }
+                }
+            }
+            await Click("Close challenge");
+            await Wait(() => !MiniGameScreen.IsOpen && Find("Play " + device.Title), "return to library");
+            Debug.Log("MINIGAME PASS " + device.Title + " cancelled");
+        }
 
         internal async Awaitable Solve(DeviceKind kind, bool continueAfter = false)
         {
@@ -194,7 +243,7 @@ namespace TheLightHouse
                 case DeviceKind.Tape: await Tape(); break;
             }
             await Wait(() => !string.IsNullOrEmpty(Label("Result heading")), kind + " result", 18);
-            Check(Label("Result heading") == "Challenge completed", kind + " real reward: " + Label("Device reward"));
+            Check(Object.FindAnyObjectByType<MiniGameScreen>().Session.Phase == DevicePhase.Success, kind + " real reward: " + Label("Device reward"));
             if (continueAfter) await Click("Primary action");
         }
 

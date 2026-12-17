@@ -88,6 +88,7 @@ namespace TheLightHouse
             if (!door.IsLocked)
             {
                 Stop();
+                gauge.rectTransform.anchorMax = Vector2.one;
                 status.text = "Key turned · door unlocked";
                 if (closeAt <= 0) closeAt = Time.unscaledTime + 1.25f;
                 if (Time.unscaledTime >= closeAt) Close();
@@ -106,7 +107,9 @@ namespace TheLightHouse
             }
             else Stop();
             gauge.rectTransform.anchorMax = new(((IInteractionProgress)door).Progress?.Fraction ?? 0,1);
-            status.text = door.CanStartKeyTurn ? "Hold to insert and turn" : "Crane’s room key is required";
+            status.text = !door.IsLocked ? "Key turned · door unlocked" :
+                !door.CanStartKeyTurn ? "Find Crane’s room key" :
+                holding ? (gauge.rectTransform.anchorMax.x < .5f ? "Inserting key…" : "Turning key…") : "Hold to insert and turn";
         }
 
         void Stop()

@@ -31,9 +31,29 @@ namespace TheLightHouse
         GameObject captions;
         int selection;
         bool closing;
+        readonly DeviceShowcaseStation[] stations = new DeviceShowcaseStation[MiniGameDefinition.All.Length];
+        readonly Texture2D[] previews = new Texture2D[MiniGameDefinition.All.Length];
+
+        System.Collections.IEnumerator PrepareLibrary()
+        {
+
+            for (int i = 0; i < stations.Length; i++)
+            {
+                var kind = MiniGameDefinition.All[i].Device;
+                var prefab = Resources.LoadAsync<DeviceShowcaseStation>($"DeviceShowcase/Stations/{kind}");
+                yield return prefab;
+                stations[i] = prefab.asset as DeviceShowcaseStation;
+                var image = Resources.LoadAsync<Texture2D>($"DeviceShowcase/Previews/{kind}");
+                yield return image;
+                previews[i] = image.asset as Texture2D;
+            }
+        }
+
+        internal Texture2D CurrentPreview => previews[selection];
 
         internal static void InstallEntry(MainMenu menu, Text saveStatus)
         {
+            Voice.VoiceDatabase.Preload();
             var menuButton = menu.transform.Find("Left Horizontal Gradient Panel/NEW GAME");
             if (!menuButton) return;
             var clone = Instantiate(menuButton.gameObject, menuButton.parent);
@@ -61,12 +81,14 @@ namespace TheLightHouse
             if (host.menuCanvas) host.menuCanvas.enabled = false;
             host.view = Camera.main ? Camera.main : FindAnyObjectByType<Camera>();
             host.BuildLibrary();
+            host.StartCoroutine(host.PrepareLibrary());
         }
 
         void Update()
         {
             if (Keyboard.current?.escapeKey.wasPressedThisFrame != true) return;
-            if (stage.IsValid()) popup?.TogglePause();
+            if (stage.IsValid() && popup && !popup.ReadyForNavigation) BackToLibrary();
+            else if (stage.IsValid()) popup?.TogglePause();
             else ReturnToMenu();
         }
 
@@ -110,7 +132,7 @@ namespace TheLightHouse
         {
             if (closing) return;
             var game = MiniGameDefinition.All[index];
-            var prefab = Resources.Load<DeviceShowcaseStation>($"DeviceShowcase/Stations/{game.Device}");
+            var prefab = stations[index] ? stations[index] : Resources.Load<DeviceShowcaseStation>($"DeviceShowcase/Stations/{game.Device}");
             if (!prefab || !view) return;
             TearDownStation();
             selection = index;

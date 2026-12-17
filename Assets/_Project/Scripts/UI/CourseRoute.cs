@@ -1,0 +1,68 @@
+using UnityEngine;
+using UnityEngine.AI;
+
+namespace TheLightHouse
+{
+    internal sealed class CourseRoute
+    {
+        NavMeshPath path;
+        readonly Vector3[] corners = new Vector3[96];
+        Vector3 origin, point;
+        float sampleAt;
+        bool found;
+
+        internal void Invalidate() => sampleAt = 0;
+
+        internal bool TryPoint(Vector3 player, Transform target, out Vector3 waypoint)
+        {
+            if (sampleAt == 0 || Time.unscaledTime >= sampleAt &&
+                (!found || (origin - player).sqrMagnitude > .49f))
+            {
+                sampleAt = Time.unscaledTime + .55f;
+                origin = player;
+                found = Resolve(target);
+            }
+            waypoint = point;
+            return found;
+        }
+
+        bool Resolve(Transform target)
+        {
+            point = target.position;
+            var door = target.GetComponentInParent<Door>();
+            if (door && door.IsLocked && door is not LockedRoomDoor) return false;
+            if (Visible(point, target)) return true;
+
+            path ??= new NavMeshPath();
+            if (!NavMesh.SamplePosition(origin, out var start, 1.5f, NavMesh.AllAreas) ||
+                !NavMesh.SamplePosition(point, out var end, 2.8f, NavMesh.AllAreas) ||
+                !NavMesh.CalculatePath(start.position, end.position, NavMesh.AllAreas, path) ||
+                path.status != NavMeshPathStatus.PathComplete) return false;
+            int count = path.GetCornersNonAlloc(corners);
+            for (int i = 1; i < count; i++)
+            {
+                if (Physics.Linecast(corners[i-1]+Vector3.up,corners[i]+Vector3.up,out var hit,
+                    Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore) &&
+                    hit.collider.GetComponentInParent<Door>() is { IsOpen: false } barrier)
+                {
+                    if (barrier.IsLocked && barrier != door) return false;
+                    point = hit.point;
+                    return true;
+                }
+                if ((corners[i]-origin).sqrMagnitude < 2.25f && i+1<count) continue;
+                point = corners[i];
+                return true;
+            }
+            return false;
+        }
+
+        bool Visible(Vector3 destination, Transform target)
+        {
+            if (Mathf.Abs(destination.y-origin.y)>2.5f) return false;
+            var eye = origin + Vector3.up * 1.45f;
+            var aim = destination + Vector3.up * .45f;
+            return !Physics.Linecast(eye,aim,out var hit,Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore)
+                || hit.transform.IsChildOf(target);
+        }
+    }
+}
