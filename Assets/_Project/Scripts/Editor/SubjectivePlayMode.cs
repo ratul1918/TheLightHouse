@@ -283,6 +283,7 @@ namespace TheLightHouse.Editor
                 if(Mode is "sound" or "soundPanel" or "soundEnd") { await SoundReview(keyboard); return; }
                 if(Mode is "voiceRadio" or "voiceTakes") { await VoiceTakes(); return; }
                 if (Mode!=null && Mode.StartsWith("tide")) { await TideReview(); return; }
+                if (Mode=="survival") { await Survival(keyboard); return; }
                 if (Mode!=null && Mode.StartsWith("body")) { await MovementTakes(keyboard); return; }
                 if (Mode!=null && Mode.StartsWith("takes")) { await StoryTakes(); return; }
                 if (Mode is "measure" or "finaleTiming") { await Measure(); return; }
