@@ -1,0 +1,69 @@
+Spring tests
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 14.28 s -- in com.thelighthouse.server.BackendThinSliceIntegrationTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 4.122 s -- in com.thelighthouse.server.CloudSaveIntegrationTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.569 s -- in com.thelighthouse.server.KeeperProfileTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.042 s -- in com.thelighthouse.server.telemetry.TelemetryConcurrencyTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.011 s -- in com.thelighthouse.server.ws.WorldDirectorTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 5.138 s -- in com.thelighthouse.server.BackendFinalizationIntegrationTest
+[INFO] Tests run: 13, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+
+Editor regressions
+Desktop release pass: voice and resource audio
+Desktop release pass: scene build
+Desktop release pass: interior routes
+[Scripted Campaign Verification Complete] Success: True, Beats Checked: 34/34, Objectives Checked: 29, Scripted transition checks: 6, Death & Retry probe: True, Ending & Epilogue: True
+SAVE REJECTION PASS blank checkpoint
+SAVE REJECTION PASS wrong slot
+SAVE REJECTION PASS missing inventory
+SAVE REJECTION PASS invalid revision
+Desktop release pass: gameplay props
+[Scripted Campaign Verification Complete] Success: True, Beats Checked: 34/34, Objectives Checked: 29, Scripted transition checks: 6, Death & Retry probe: True, Ending & Epilogue: True
+Desktop release pass: campaign
+Desktop release pass: movement and AI
+SAVE REJECTION PASS blank checkpoint
+SAVE REJECTION PASS wrong slot
+SAVE REJECTION PASS missing inventory
+SAVE REJECTION PASS invalid revision
+Desktop release pass: saves
+Desktop release pass: spatial audio
+Desktop release pass: controls and settings
+Desktop release validation passed all nine checks.
+
+Interruption and retry
+MINIGAME PASS missing spare blocked
+MINIGAME PASS one spare seated before switching
+MINIGAME PASS Circuit Runner cancelled
+MINIGAME PASS Pressure lost
+MINIGAME PASS Fuel Flow cancelled
+MINIGAME PASS Drive stops
+MINIGAME PASS Gear Factory cancelled
+MINIGAME PASS recoverable failure
+MINIGAME PASS retry
+MINIGAME PASS Power Rush cancelled
+MINIGAME PASS recoverable failure
+MINIGAME PASS retry
+MINIGAME PASS Signal Escape cancelled
+MINIGAME PASS wrong combination blocked
+MINIGAME PASS Mechanical Labyrinth cancelled
+MINIGAME PASS splice breaks
+MINIGAME PASS Lost Memories cancelled
+MINIGAME PASS cancelled attempts have no commits
+MINIGAME PASS Circuit Runner committed once
+MINIGAME PASS Fuel Flow committed once
+MINIGAME PASS Gear Factory committed once
+MINIGAME PASS Power Rush committed once
+MINIGAME PASS Signal Escape committed once
+MINIGAME PASS Mechanical Labyrinth committed once
+MINIGAME PASS Lost Memories committed once
+MINIGAME PASS save and local slot hashes unchanged
+MINIGAME PASS seven isolated reward transactions with zero campaign beats or checkpoints
+
+Campaign devices
+MINIGAME LIVE PASS fuse and fuel
+MINIGAME LIVE PASS reserve lock
+MINIGAME LIVE PASS starter and radio reload
+MINIGAME THREAT PASS active popup preserves live crank noise and pursuit through 3.68 m. Staged CatchSequence closes it.
+MINIGAME LIVE PASS popup catch and Retry
+MINIGAME FIXTURE FINISHED 0 failure(s)
+

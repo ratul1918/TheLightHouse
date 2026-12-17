@@ -1,0 +1,175 @@
+Real Spring process excerpts (Spring abbreviates long worker names in its default log layout)
+2026-12-17T20:51:19.637+06:00  INFO 50620 --- [           main] c.t.server.LighthouseServerApplication   : Started LighthouseServerApplication in 6.092 seconds (process running for 6.514)
+2026-12-17T20:55:12.448+06:00  INFO 50620 --- [tomcat-shutdown] o.s.b.w.e.tomcat.GracefulShutdown        : Graceful shutdown complete
+2026-12-17T20:56:07.564+06:00  INFO 56710 --- [           main] c.t.server.LighthouseServerApplication   : Started LighthouseServerApplication in 6.609 seconds (process running for 7.102)
+2026-12-17T20:58:36.066+06:00  INFO 56710 --- [.1-18089-exec-3] c.t.server.player.ProfileController      : Keeper profile committed player=1 difficulty=2 thread=http-nio-127.0.0.1-18089-exec-3
+2026-12-17T20:58:36.297+06:00 DEBUG 56710 --- [use-telemetry-1] c.t.server.telemetry.TelemetryService    : Telemetry write started rows=2 active=1
+2026-12-17T20:58:36.298+06:00 DEBUG 56710 --- [use-telemetry-2] c.t.server.telemetry.TelemetryService    : Telemetry write started rows=1 active=2
+2026-12-17T20:58:36.321+06:00 DEBUG 56710 --- [use-telemetry-2] c.t.server.telemetry.TelemetryService    : Telemetry write committed stored=1 active=2
+2026-12-17T20:58:36.321+06:00 DEBUG 56710 --- [use-telemetry-2] c.t.server.telemetry.TelemetryService    : Telemetry write started rows=17 active=2
+2026-12-17T20:58:36.321+06:00 DEBUG 56710 --- [use-telemetry-1] c.t.server.telemetry.TelemetryService    : Telemetry write committed stored=2 active=2
+2026-12-17T20:58:36.322+06:00 DEBUG 56710 --- [use-telemetry-1] c.t.server.telemetry.TelemetryService    : Telemetry write started rows=1 active=2
+2026-12-17T20:58:36.333+06:00 DEBUG 56710 --- [use-telemetry-1] c.t.server.telemetry.TelemetryService    : Telemetry write committed stored=1 active=2
+2026-12-17T20:58:36.333+06:00 DEBUG 56710 --- [use-telemetry-1] c.t.server.telemetry.TelemetryService    : Telemetry write started rows=8 active=2
+2026-12-17T20:58:36.343+06:00 DEBUG 56710 --- [use-telemetry-2] c.t.server.telemetry.TelemetryService    : Telemetry write committed stored=17 active=2
+2026-12-17T20:58:36.344+06:00 DEBUG 56710 --- [use-telemetry-2] c.t.server.telemetry.TelemetryService    : Telemetry write started rows=7 active=2
+2026-12-17T20:58:36.347+06:00 DEBUG 56710 --- [use-telemetry-1] c.t.server.telemetry.TelemetryService    : Telemetry write committed stored=8 active=2
+2026-12-17T20:58:36.355+06:00 DEBUG 56710 --- [use-telemetry-2] c.t.server.telemetry.TelemetryService    : Telemetry write committed stored=7 active=1
+2026-12-17T20:58:36.387+06:00  INFO 56710 --- [tomcat-shutdown] o.s.b.w.e.tomcat.GracefulShutdown        : Graceful shutdown complete
+2026-12-17T20:58:44.229+06:00  INFO 61721 --- [           main] c.t.server.LighthouseServerApplication   : Started LighthouseServerApplication in 6.724 seconds (process running for 7.04)
+2026-12-17T20:58:55.115+06:00  INFO 61721 --- [.1-18089-exec-1] c.t.server.player.ProfileController      : Keeper profile committed player=3 difficulty=0 thread=http-nio-127.0.0.1-18089-exec-1
+2026-12-17T20:58:55.115+06:00  INFO 61721 --- [      lh-send-2] c.thelighthouse.server.ws.GameSession    : PROFILE_SAVED sent seq=3 virtual=true threadId=62
+2026-12-17T20:58:57.995+06:00 DEBUG 61721 --- [use-telemetry-2] c.t.server.telemetry.TelemetryService    : Telemetry write started rows=1 active=1
+2026-12-17T20:58:57.995+06:00 DEBUG 61721 --- [use-telemetry-1] c.t.server.telemetry.TelemetryService    : Telemetry write started rows=1 active=2
+2026-12-17T20:58:58.006+06:00 DEBUG 61721 --- [use-telemetry-1] c.t.server.telemetry.TelemetryService    : Telemetry write committed stored=1 active=2
+2026-12-17T20:58:58.006+06:00 DEBUG 61721 --- [use-telemetry-2] c.t.server.telemetry.TelemetryService    : Telemetry write committed stored=1 active=2
+2026-12-17T20:59:46.313+06:00 DEBUG 61721 --- [use-telemetry-1] c.t.server.telemetry.TelemetryService    : Telemetry write started rows=1 active=1
+2026-12-17T20:59:48.098+06:00 DEBUG 61721 --- [use-telemetry-1] c.t.server.telemetry.TelemetryService    : Telemetry write committed stored=1 active=1
+2026-12-17T21:00:40.096+06:00  INFO 61721 --- [.1-18089-exec-9] c.t.server.player.ProfileController      : Keeper profile committed player=4 difficulty=0 thread=http-nio-127.0.0.1-18089-exec-9
+2026-12-17T21:00:40.097+06:00  INFO 61721 --- [      lh-send-4] c.thelighthouse.server.ws.GameSession    : PROFILE_SAVED sent seq=3 virtual=true threadId=68
+2026-12-17T21:00:42.686+06:00 DEBUG 61721 --- [use-telemetry-2] c.t.server.telemetry.TelemetryService    : Telemetry write started rows=1 active=2
+2026-12-17T21:00:42.686+06:00 DEBUG 61721 --- [use-telemetry-1] c.t.server.telemetry.TelemetryService    : Telemetry write started rows=1 active=1
+2026-12-17T21:00:42.694+06:00 DEBUG 61721 --- [use-telemetry-2] c.t.server.telemetry.TelemetryService    : Telemetry write committed stored=1 active=2
+2026-12-17T21:00:42.694+06:00 DEBUG 61721 --- [use-telemetry-1] c.t.server.telemetry.TelemetryService    : Telemetry write committed stored=1 active=2
+2026-12-17T21:00:47.731+06:00 DEBUG 61721 --- [use-telemetry-1] c.t.server.telemetry.TelemetryService    : Telemetry write started rows=1 active=1
+2026-12-17T21:00:47.735+06:00 DEBUG 61721 --- [use-telemetry-1] c.t.server.telemetry.TelemetryService    : Telemetry write committed stored=1 active=1
+2026-12-17T21:00:49.741+06:00 DEBUG 61721 --- [use-telemetry-1] c.t.server.telemetry.TelemetryService    : Telemetry write started rows=1 active=1
+2026-12-17T21:00:49.750+06:00 DEBUG 61721 --- [use-telemetry-1] c.t.server.telemetry.TelemetryService    : Telemetry write committed stored=1 active=1
+2026-12-17T21:00:51.754+06:00 DEBUG 61721 --- [use-telemetry-1] c.t.server.telemetry.TelemetryService    : Telemetry write started rows=1 active=1
+2026-12-17T21:00:51.759+06:00 DEBUG 61721 --- [use-telemetry-1] c.t.server.telemetry.TelemetryService    : Telemetry write committed stored=1 active=1
+2026-12-17T21:00:53.762+06:00 DEBUG 61721 --- [use-telemetry-1] c.t.server.telemetry.TelemetryService    : Telemetry write started rows=1 active=1
+2026-12-17T21:00:53.765+06:00 DEBUG 61721 --- [use-telemetry-1] c.t.server.telemetry.TelemetryService    : Telemetry write committed stored=1 active=1
+2026-12-17T21:00:54.770+06:00 DEBUG 61721 --- [use-telemetry-2] c.t.server.telemetry.TelemetryService    : Telemetry write started rows=1 active=2
+2026-12-17T21:00:54.770+06:00 DEBUG 61721 --- [use-telemetry-1] c.t.server.telemetry.TelemetryService    : Telemetry write started rows=1 active=1
+2026-12-17T21:00:54.773+06:00 DEBUG 61721 --- [use-telemetry-2] c.t.server.telemetry.TelemetryService    : Telemetry write committed stored=1 active=2
+2026-12-17T21:00:54.773+06:00 DEBUG 61721 --- [use-telemetry-1] c.t.server.telemetry.TelemetryService    : Telemetry write committed stored=1 active=2
+2026-12-17T21:00:54.773+06:00 DEBUG 61721 --- [use-telemetry-2] c.t.server.telemetry.TelemetryService    : Telemetry write started rows=1 active=2
+2026-12-17T21:00:54.775+06:00 DEBUG 61721 --- [use-telemetry-2] c.t.server.telemetry.TelemetryService    : Telemetry write committed stored=1 active=1
+2026-12-17T21:01:00.793+06:00 DEBUG 61721 --- [use-telemetry-2] c.t.server.telemetry.TelemetryService    : Telemetry write started rows=1 active=2
+2026-12-17T21:01:00.793+06:00 DEBUG 61721 --- [use-telemetry-1] c.t.server.telemetry.TelemetryService    : Telemetry write started rows=1 active=1
+2026-12-17T21:01:00.796+06:00 DEBUG 61721 --- [use-telemetry-2] c.t.server.telemetry.TelemetryService    : Telemetry write committed stored=1 active=2
+2026-12-17T21:01:00.796+06:00 DEBUG 61721 --- [use-telemetry-1] c.t.server.telemetry.TelemetryService    : Telemetry write committed stored=1 active=2
+2026-12-17T21:01:00.796+06:00 DEBUG 61721 --- [use-telemetry-2] c.t.server.telemetry.TelemetryService    : Telemetry write started rows=6 active=1
+2026-12-17T21:01:00.801+06:00 DEBUG 61721 --- [use-telemetry-2] c.t.server.telemetry.TelemetryService    : Telemetry write committed stored=6 active=1
+2026-12-17T21:01:00.802+06:00 DEBUG 61721 --- [use-telemetry-2] c.t.server.telemetry.TelemetryService    : Mini-game telemetry batch committed on lighthouse-telemetry-2, stored rows=6
+2026-12-17T21:01:01.556+06:00  INFO 61721 --- [tomcat-shutdown] o.s.b.w.e.tomcat.GracefulShutdown        : Graceful shutdown complete
+2026-12-17T21:01:06.090+06:00  INFO 65550 --- [           main] c.t.server.LighthouseServerApplication   : Started LighthouseServerApplication in 3.616 seconds (process running for 3.942)
+2026-12-17T21:01:09.614+06:00 DEBUG 65550 --- [use-telemetry-1] c.t.server.telemetry.TelemetryService    : Telemetry write started rows=1 active=1
+2026-12-17T21:01:09.614+06:00 DEBUG 65550 --- [use-telemetry-2] c.t.server.telemetry.TelemetryService    : Telemetry write started rows=1 active=2
+2026-12-17T21:01:09.631+06:00 DEBUG 65550 --- [use-telemetry-1] c.t.server.telemetry.TelemetryService    : Telemetry write committed stored=1 active=2
+2026-12-17T21:01:09.631+06:00 DEBUG 65550 --- [use-telemetry-1] c.t.server.telemetry.TelemetryService    : Mini-game telemetry batch committed on lighthouse-telemetry-1, stored rows=1
+2026-12-17T21:01:09.631+06:00 DEBUG 65550 --- [use-telemetry-1] c.t.server.telemetry.TelemetryService    : Telemetry write started rows=2 active=2
+2026-12-17T21:01:09.634+06:00 DEBUG 65550 --- [use-telemetry-2] c.t.server.telemetry.TelemetryService    : Telemetry write committed stored=1 active=2
+2026-12-17T21:01:09.634+06:00 DEBUG 65550 --- [use-telemetry-2] c.t.server.telemetry.TelemetryService    : Mini-game telemetry batch committed on lighthouse-telemetry-2, stored rows=1
+2026-12-17T21:01:09.634+06:00 DEBUG 65550 --- [use-telemetry-1] c.t.server.telemetry.TelemetryService    : Telemetry write committed stored=2 active=1
+2026-12-17T21:05:12.963+06:00  INFO 65550 --- [tomcat-shutdown] o.s.b.w.e.tomcat.GracefulShutdown        : Graceful shutdown complete
+2026-12-17T21:05:56.489+06:00  INFO 71451 --- [           main] c.t.server.LighthouseServerApplication   : Started LighthouseServerApplication in 3.467 seconds (process running for 4.118)
+2026-12-17T21:06:36.132+06:00 DEBUG 71451 --- [use-telemetry-1] c.t.server.telemetry.TelemetryService    : Telemetry write started rows=3 active=2
+2026-12-17T21:06:36.132+06:00 DEBUG 71451 --- [use-telemetry-2] c.t.server.telemetry.TelemetryService    : Telemetry write started rows=1 active=1
+2026-12-17T21:06:36.143+06:00 DEBUG 71451 --- [use-telemetry-2] c.t.server.telemetry.TelemetryService    : Telemetry write committed stored=1 active=2
+2026-12-17T21:06:36.143+06:00 DEBUG 71451 --- [use-telemetry-2] c.t.server.telemetry.TelemetryService    : Telemetry write started rows=32 active=2
+2026-12-17T21:06:36.143+06:00 DEBUG 71451 --- [use-telemetry-1] c.t.server.telemetry.TelemetryService    : Telemetry write committed stored=3 active=2
+2026-12-17T21:06:36.160+06:00 DEBUG 71451 --- [use-telemetry-2] c.t.server.telemetry.TelemetryService    : Telemetry write committed stored=32 active=1
+2026-12-17T21:06:36.508+06:00  INFO 71451 --- [.1-18089-exec-6] c.t.server.player.ProfileController      : Keeper profile committed player=6 difficulty=0 thread=http-nio-127.0.0.1-18089-exec-6
+2026-12-17T21:06:36.509+06:00  INFO 71451 --- [      lh-send-2] c.thelighthouse.server.ws.GameSession    : PROFILE_SAVED sent seq=3 virtual=true threadId=60
+2026-12-17T21:06:37.147+06:00 DEBUG 71451 --- [use-telemetry-1] c.t.server.telemetry.TelemetryService    : Telemetry write started rows=1 active=1
+2026-12-17T21:06:37.147+06:00 DEBUG 71451 --- [use-telemetry-2] c.t.server.telemetry.TelemetryService    : Telemetry write started rows=1 active=2
+2026-12-17T21:06:37.150+06:00 DEBUG 71451 --- [use-telemetry-2] c.t.server.telemetry.TelemetryService    : Telemetry write committed stored=1 active=2
+2026-12-17T21:06:37.150+06:00 DEBUG 71451 --- [use-telemetry-2] c.t.server.telemetry.TelemetryService    : Telemetry write started rows=50 active=2
+2026-12-17T21:06:37.150+06:00 DEBUG 71451 --- [use-telemetry-1] c.t.server.telemetry.TelemetryService    : Telemetry write committed stored=1 active=2
+2026-12-17T21:06:37.169+06:00 DEBUG 71451 --- [use-telemetry-2] c.t.server.telemetry.TelemetryService    : Telemetry write committed stored=50 active=1
+2026-12-17T21:06:38.152+06:00 DEBUG 71451 --- [use-telemetry-1] c.t.server.telemetry.TelemetryService    : Telemetry write started rows=1 active=1
+2026-12-17T21:06:38.152+06:00 DEBUG 71451 --- [use-telemetry-2] c.t.server.telemetry.TelemetryService    : Telemetry write started rows=1 active=2
+2026-12-17T21:06:38.156+06:00 DEBUG 71451 --- [use-telemetry-1] c.t.server.telemetry.TelemetryService    : Telemetry write committed stored=1 active=2
+2026-12-17T21:06:38.156+06:00 DEBUG 71451 --- [use-telemetry-2] c.t.server.telemetry.TelemetryService    : Telemetry write committed stored=1 active=2
+2026-12-17T21:06:38.156+06:00 DEBUG 71451 --- [use-telemetry-1] c.t.server.telemetry.TelemetryService    : Telemetry write started rows=50 active=2
+2026-12-17T21:06:38.180+06:00 DEBUG 71451 --- [use-telemetry-1] c.t.server.telemetry.TelemetryService    : Telemetry write committed stored=50 active=1
+2026-12-17T21:06:39.164+06:00 DEBUG 71451 --- [use-telemetry-1] c.t.server.telemetry.TelemetryService    : Telemetry write started rows=1 active=2
+2026-12-17T21:06:39.164+06:00 DEBUG 71451 --- [use-telemetry-2] c.t.server.telemetry.TelemetryService    : Telemetry write started rows=1 active=1
+2026-12-17T21:06:39.167+06:00 DEBUG 71451 --- [use-telemetry-1] c.t.server.telemetry.TelemetryService    : Telemetry write committed stored=1 active=2
+2026-12-17T21:06:39.167+06:00 DEBUG 71451 --- [use-telemetry-2] c.t.server.telemetry.TelemetryService    : Telemetry write committed stored=1 active=2
+2026-12-17T21:06:39.168+06:00 DEBUG 71451 --- [use-telemetry-1] c.t.server.telemetry.TelemetryService    : Telemetry write started rows=56 active=2
+2026-12-17T21:06:39.189+06:00 DEBUG 71451 --- [use-telemetry-1] c.t.server.telemetry.TelemetryService    : Telemetry write committed stored=56 active=1
+2026-12-17T21:06:40.171+06:00 DEBUG 71451 --- [use-telemetry-2] c.t.server.telemetry.TelemetryService    : Telemetry write started rows=1 active=1
+2026-12-17T21:06:40.171+06:00 DEBUG 71451 --- [use-telemetry-1] c.t.server.telemetry.TelemetryService    : Telemetry write started rows=1 active=2
+2026-12-17T21:06:40.175+06:00 DEBUG 71451 --- [use-telemetry-1] c.t.server.telemetry.TelemetryService    : Telemetry write committed stored=1 active=2
+2026-12-17T21:06:40.175+06:00 DEBUG 71451 --- [use-telemetry-2] c.t.server.telemetry.TelemetryService    : Telemetry write committed stored=1 active=2
+2026-12-17T21:06:40.175+06:00 DEBUG 71451 --- [use-telemetry-1] c.t.server.telemetry.TelemetryService    : Telemetry write started rows=42 active=2
+2026-12-17T21:06:40.187+06:00 DEBUG 71451 --- [use-telemetry-1] c.t.server.telemetry.TelemetryService    : Telemetry write committed stored=42 active=1
+2026-12-17T21:06:41.181+06:00 DEBUG 71451 --- [use-telemetry-2] c.t.server.telemetry.TelemetryService    : Telemetry write started rows=1 active=1
+2026-12-17T21:06:41.181+06:00 DEBUG 71451 --- [use-telemetry-1] c.t.server.telemetry.TelemetryService    : Telemetry write started rows=1 active=2
+2026-12-17T21:06:41.184+06:00 DEBUG 71451 --- [use-telemetry-1] c.t.server.telemetry.TelemetryService    : Telemetry write committed stored=1 active=2
+2026-12-17T21:06:41.184+06:00 DEBUG 71451 --- [use-telemetry-1] c.t.server.telemetry.TelemetryService    : Telemetry write started rows=38 active=2
+2026-12-17T21:06:41.184+06:00 DEBUG 71451 --- [use-telemetry-2] c.t.server.telemetry.TelemetryService    : Telemetry write committed stored=1 active=2
+2026-12-17T21:06:41.195+06:00 DEBUG 71451 --- [use-telemetry-1] c.t.server.telemetry.TelemetryService    : Telemetry write committed stored=38 active=1
+2026-12-17T21:06:46.207+06:00 DEBUG 71451 --- [use-telemetry-2] c.t.server.telemetry.TelemetryService    : Telemetry write started rows=1 active=1
+2026-12-17T21:06:46.210+06:00 DEBUG 71451 --- [use-telemetry-2] c.t.server.telemetry.TelemetryService    : Telemetry write committed stored=1 active=1
+2026-12-17T21:06:48.221+06:00 DEBUG 71451 --- [use-telemetry-2] c.t.server.telemetry.TelemetryService    : Telemetry write started rows=1 active=1
+2026-12-17T21:06:48.223+06:00 DEBUG 71451 --- [use-telemetry-2] c.t.server.telemetry.TelemetryService    : Telemetry write committed stored=1 active=1
+2026-12-17T21:06:49.230+06:00 DEBUG 71451 --- [use-telemetry-2] c.t.server.telemetry.TelemetryService    : Telemetry write started rows=1 active=1
+2026-12-17T21:06:49.233+06:00 DEBUG 71451 --- [use-telemetry-2] c.t.server.telemetry.TelemetryService    : Telemetry write committed stored=1 active=1
+2026-12-17T21:06:51.244+06:00 DEBUG 71451 --- [use-telemetry-1] c.t.server.telemetry.TelemetryService    : Telemetry write started rows=1 active=2
+2026-12-17T21:06:51.244+06:00 DEBUG 71451 --- [use-telemetry-2] c.t.server.telemetry.TelemetryService    : Telemetry write started rows=1 active=1
+2026-12-17T21:06:51.249+06:00 DEBUG 71451 --- [use-telemetry-2] c.t.server.telemetry.TelemetryService    : Telemetry write committed stored=1 active=2
+2026-12-17T21:06:51.249+06:00 DEBUG 71451 --- [use-telemetry-1] c.t.server.telemetry.TelemetryService    : Telemetry write committed stored=1 active=2
+2026-12-17T21:06:51.249+06:00 DEBUG 71451 --- [use-telemetry-2] c.t.server.telemetry.TelemetryService    : Telemetry write started rows=1 active=2
+2026-12-17T21:06:51.250+06:00 DEBUG 71451 --- [use-telemetry-2] c.t.server.telemetry.TelemetryService    : Telemetry write committed stored=1 active=1
+2026-12-17T21:06:56.278+06:00 DEBUG 71451 --- [use-telemetry-1] c.t.server.telemetry.TelemetryService    : Telemetry write started rows=2 active=2
+2026-12-17T21:06:56.278+06:00 DEBUG 71451 --- [use-telemetry-2] c.t.server.telemetry.TelemetryService    : Telemetry write started rows=1 active=1
+2026-12-17T21:06:56.280+06:00 DEBUG 71451 --- [use-telemetry-2] c.t.server.telemetry.TelemetryService    : Telemetry write committed stored=1 active=2
+2026-12-17T21:06:56.280+06:00 DEBUG 71451 --- [use-telemetry-1] c.t.server.telemetry.TelemetryService    : Telemetry write committed stored=2 active=1
+2026-12-17T21:06:57.286+06:00 DEBUG 71451 --- [use-telemetry-1] c.t.server.telemetry.TelemetryService    : Telemetry write started rows=1 active=2
+2026-12-17T21:06:57.286+06:00 DEBUG 71451 --- [use-telemetry-2] c.t.server.telemetry.TelemetryService    : Telemetry write started rows=2 active=1
+2026-12-17T21:06:57.289+06:00 DEBUG 71451 --- [use-telemetry-2] c.t.server.telemetry.TelemetryService    : Telemetry write committed stored=2 active=2
+2026-12-17T21:06:57.289+06:00 DEBUG 71451 --- [use-telemetry-2] c.t.server.telemetry.TelemetryService    : Telemetry write started rows=3 active=2
+2026-12-17T21:06:57.291+06:00 DEBUG 71451 --- [use-telemetry-1] c.t.server.telemetry.TelemetryService    : Telemetry write committed stored=1 active=2
+2026-12-17T21:06:57.291+06:00 DEBUG 71451 --- [use-telemetry-1] c.t.server.telemetry.TelemetryService    : Mini-game telemetry batch committed on lighthouse-telemetry-1, stored rows=1
+2026-12-17T21:06:57.291+06:00 DEBUG 71451 --- [use-telemetry-2] c.t.server.telemetry.TelemetryService    : Telemetry write committed stored=3 active=1
+2026-12-17T21:06:57.682+06:00  INFO 71451 --- [tomcat-shutdown] o.s.b.w.e.tomcat.GracefulShutdown        : Graceful shutdown complete
+2026-12-17T21:07:02.268+06:00  INFO 74190 --- [           main] c.t.server.LighthouseServerApplication   : Started LighthouseServerApplication in 3.523 seconds (process running for 3.804)
+2026-12-17T21:07:05.815+06:00 DEBUG 74190 --- [use-telemetry-2] c.t.server.telemetry.TelemetryService    : Telemetry write started rows=1 active=1
+2026-12-17T21:07:05.815+06:00 DEBUG 74190 --- [use-telemetry-1] c.t.server.telemetry.TelemetryService    : Telemetry write started rows=1 active=2
+2026-12-17T21:07:05.830+06:00 DEBUG 74190 --- [use-telemetry-1] c.t.server.telemetry.TelemetryService    : Telemetry write committed stored=1 active=2
+2026-12-17T21:07:05.830+06:00 DEBUG 74190 --- [use-telemetry-1] c.t.server.telemetry.TelemetryService    : Mini-game telemetry batch committed on lighthouse-telemetry-1, stored rows=1
+2026-12-17T21:07:05.830+06:00 DEBUG 74190 --- [use-telemetry-1] c.t.server.telemetry.TelemetryService    : Telemetry write started rows=2 active=2
+2026-12-17T21:07:05.833+06:00 DEBUG 74190 --- [use-telemetry-2] c.t.server.telemetry.TelemetryService    : Telemetry write committed stored=1 active=2
+2026-12-17T21:07:05.833+06:00 DEBUG 74190 --- [use-telemetry-1] c.t.server.telemetry.TelemetryService    : Telemetry write committed stored=2 active=2
+2026-12-17T21:07:05.833+06:00 DEBUG 74190 --- [use-telemetry-2] c.t.server.telemetry.TelemetryService    : Mini-game telemetry batch committed on lighthouse-telemetry-2, stored rows=1
+2026-12-17T21:11:53.084+06:00  INFO 74190 --- [.1-18089-exec-5] c.t.server.player.ProfileController      : Keeper profile committed player=11 difficulty=0 thread=http-nio-127.0.0.1-18089-exec-5
+2026-12-17T21:11:53.087+06:00  INFO 74190 --- [      lh-send-3] c.thelighthouse.server.ws.GameSession    : PROFILE_SAVED sent seq=3 virtual=true threadId=66
+2026-12-17T21:11:55.813+06:00 DEBUG 74190 --- [use-telemetry-2] c.t.server.telemetry.TelemetryService    : Telemetry write started rows=1 active=1
+2026-12-17T21:11:55.813+06:00 DEBUG 74190 --- [use-telemetry-1] c.t.server.telemetry.TelemetryService    : Telemetry write started rows=1 active=2
+2026-12-17T21:11:55.825+06:00 DEBUG 74190 --- [use-telemetry-2] c.t.server.telemetry.TelemetryService    : Telemetry write committed stored=1 active=2
+2026-12-17T21:11:55.825+06:00 DEBUG 74190 --- [use-telemetry-1] c.t.server.telemetry.TelemetryService    : Telemetry write committed stored=1 active=2
+2026-12-17T21:12:02.864+06:00 DEBUG 74190 --- [use-telemetry-2] c.t.server.telemetry.TelemetryService    : Telemetry write started rows=1 active=1
+2026-12-17T21:12:02.870+06:00 DEBUG 74190 --- [use-telemetry-2] c.t.server.telemetry.TelemetryService    : Telemetry write committed stored=1 active=1
+2026-12-17T21:12:04.880+06:00 DEBUG 74190 --- [use-telemetry-2] c.t.server.telemetry.TelemetryService    : Telemetry write started rows=1 active=1
+2026-12-17T21:12:04.885+06:00 DEBUG 74190 --- [use-telemetry-2] c.t.server.telemetry.TelemetryService    : Telemetry write committed stored=1 active=1
+2026-12-17T21:12:05.881+06:00 DEBUG 74190 --- [use-telemetry-2] c.t.server.telemetry.TelemetryService    : Telemetry write started rows=1 active=1
+2026-12-17T21:12:05.886+06:00 DEBUG 74190 --- [use-telemetry-2] c.t.server.telemetry.TelemetryService    : Telemetry write committed stored=1 active=1
+2026-12-17T21:12:07.900+06:00 DEBUG 74190 --- [use-telemetry-1] c.t.server.telemetry.TelemetryService    : Telemetry write started rows=1 active=2
+2026-12-17T21:12:07.900+06:00 DEBUG 74190 --- [use-telemetry-2] c.t.server.telemetry.TelemetryService    : Telemetry write started rows=1 active=1
+2026-12-17T21:12:07.909+06:00 DEBUG 74190 --- [use-telemetry-2] c.t.server.telemetry.TelemetryService    : Telemetry write committed stored=1 active=2
+2026-12-17T21:12:07.909+06:00 DEBUG 74190 --- [use-telemetry-2] c.t.server.telemetry.TelemetryService    : Telemetry write started rows=1 active=2
+2026-12-17T21:12:07.909+06:00 DEBUG 74190 --- [use-telemetry-1] c.t.server.telemetry.TelemetryService    : Telemetry write committed stored=1 active=2
+2026-12-17T21:12:07.911+06:00 DEBUG 74190 --- [use-telemetry-2] c.t.server.telemetry.TelemetryService    : Telemetry write committed stored=1 active=1
+2026-12-17T21:12:12.939+06:00 DEBUG 74190 --- [use-telemetry-2] c.t.server.telemetry.TelemetryService    : Telemetry write started rows=1 active=1
+2026-12-17T21:12:12.951+06:00 DEBUG 74190 --- [use-telemetry-2] c.t.server.telemetry.TelemetryService    : Telemetry write committed stored=1 active=1
+2026-12-17T21:12:13.947+06:00 DEBUG 74190 --- [use-telemetry-1] c.t.server.telemetry.TelemetryService    : Telemetry write started rows=1 active=2
+2026-12-17T21:12:13.947+06:00 DEBUG 74190 --- [use-telemetry-2] c.t.server.telemetry.TelemetryService    : Telemetry write started rows=1 active=1
+2026-12-17T21:12:13.952+06:00 DEBUG 74190 --- [use-telemetry-2] c.t.server.telemetry.TelemetryService    : Telemetry write committed stored=1 active=2
+2026-12-17T21:12:13.952+06:00 DEBUG 74190 --- [use-telemetry-2] c.t.server.telemetry.TelemetryService    : Telemetry write started rows=7 active=2
+2026-12-17T21:12:13.953+06:00 DEBUG 74190 --- [use-telemetry-1] c.t.server.telemetry.TelemetryService    : Telemetry write committed stored=1 active=2
+2026-12-17T21:12:13.976+06:00 DEBUG 74190 --- [use-telemetry-2] c.t.server.telemetry.TelemetryService    : Telemetry write committed stored=7 active=1
+2026-12-17T21:12:13.976+06:00 DEBUG 74190 --- [use-telemetry-2] c.t.server.telemetry.TelemetryService    : Mini-game telemetry batch committed on lighthouse-telemetry-2, stored rows=7
+2026-12-17T21:12:14.762+06:00  INFO 74190 --- [tomcat-shutdown] o.s.b.w.e.tomcat.GracefulShutdown        : Graceful shutdown complete
+2026-12-17T21:12:19.043+06:00  INFO 82242 --- [           main] c.t.server.LighthouseServerApplication   : Started LighthouseServerApplication in 3.455 seconds (process running for 3.774)
+2026-12-17T21:12:22.533+06:00 DEBUG 82242 --- [use-telemetry-2] c.t.server.telemetry.TelemetryService    : Telemetry write started rows=1 active=1
+2026-12-17T21:12:22.533+06:00 DEBUG 82242 --- [use-telemetry-1] c.t.server.telemetry.TelemetryService    : Telemetry write started rows=2 active=2
+2026-12-17T21:12:22.558+06:00 DEBUG 82242 --- [use-telemetry-2] c.t.server.telemetry.TelemetryService    : Telemetry write committed stored=1 active=2
+2026-12-17T21:12:22.559+06:00 DEBUG 82242 --- [use-telemetry-2] c.t.server.telemetry.TelemetryService    : Mini-game telemetry batch committed on lighthouse-telemetry-2, stored rows=1
+2026-12-17T21:12:22.559+06:00 DEBUG 82242 --- [use-telemetry-2] c.t.server.telemetry.TelemetryService    : Telemetry write started rows=2 active=2
+2026-12-17T21:12:22.565+06:00 DEBUG 82242 --- [use-telemetry-2] c.t.server.telemetry.TelemetryService    : Telemetry write committed stored=2 active=2
+2026-12-17T21:12:22.566+06:00 DEBUG 82242 --- [use-telemetry-1] c.t.server.telemetry.TelemetryService    : Telemetry write committed stored=2 active=1
+2026-12-17T21:12:22.566+06:00 DEBUG 82242 --- [use-telemetry-1] c.t.server.telemetry.TelemetryService    : Mini-game telemetry batch committed on lighthouse-telemetry-1, stored rows=2
+

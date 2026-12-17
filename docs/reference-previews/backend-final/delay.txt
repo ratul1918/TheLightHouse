@@ -1,0 +1,13 @@
+Temporary row lock on isolated PostgreSQL account 3
+BEGIN
+2026-12-17 20:59:41.092026+06|3
+2026-12-17 20:59:48.09497+06
+COMMIT
+
+First Unity run, up to the delayed save. A later menu timing check failed in this initial run.
+BACKEND QA PASS Boatman arrival commits the real dock checkpoint frame=3211 elapsed=56.68
+BACKEND QA PASS actual gameplay checkpoint uploaded frame=3339 elapsed=58.82
+
+Tomcat elapsed microseconds
+[17/Dec/2026:20:59:48 +0600] http-nio-127.0.0.1-18089-exec-4 PUT /save 200 2115609
+

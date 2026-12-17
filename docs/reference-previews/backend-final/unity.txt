@@ -1,0 +1,220 @@
+verify
+BACKEND QA PASS main menu ready frame=128 elapsed=2.98
+BACKEND QA PASS SIGN IN is an enabled visible UI button frame=128 elapsed=2.98
+BACKEND QA PASS unavailable account server offers local play frame=129 elapsed=2.99
+BACKEND QA PASS PLAY OFFLINE is an enabled visible UI button frame=129 elapsed=2.99
+BACKEND QA PASS offline guest menu frame=129 elapsed=3.00
+BACKEND QA PASS ACCOUNT is an enabled visible UI button frame=129 elapsed=3.00
+BACKEND QA PASS Switch account mode is an enabled visible UI button frame=129 elapsed=3.00
+BACKEND QA PASS REGISTER is an enabled visible UI button frame=129 elapsed=3.00
+BACKEND QA PASS short password blocked in Unity frame=129 elapsed=3.00
+BACKEND QA PASS REGISTER is an enabled visible UI button frame=129 elapsed=3.00
+BACKEND QA PASS account registration through visible UI frame=140 elapsed=3.18
+BACKEND QA PASS ACCOUNT is an enabled visible UI button frame=140 elapsed=3.18
+BACKEND QA PASS SIGN OUT is an enabled visible UI button frame=140 elapsed=3.18
+BACKEND QA PASS local sign-out clears credentials frame=140 elapsed=3.18
+BACKEND QA PASS Switch account mode is an enabled visible UI button frame=140 elapsed=3.18
+BACKEND QA PASS REGISTER is an enabled visible UI button frame=140 elapsed=3.18
+BACKEND QA PASS duplicate registration rejected frame=141 elapsed=3.19
+BACKEND QA PASS Switch account mode is an enabled visible UI button frame=141 elapsed=3.19
+BACKEND QA PASS SIGN IN is an enabled visible UI button frame=141 elapsed=3.19
+BACKEND QA PASS incorrect password rejected frame=146 elapsed=3.28
+BACKEND QA PASS SIGN IN is an enabled visible UI button frame=146 elapsed=3.28
+BACKEND QA PASS login and authenticated WebSocket frame=246 elapsed=4.94
+BACKEND QA PASS NEW GAME is an enabled visible UI button frame=246 elapsed=4.94
+BACKEND QA PASS outfit controls ready frame=246 elapsed=4.97
+BACKEND QA PASS Jacket Atlantic is an enabled visible UI button frame=246 elapsed=4.97
+BACKEND QA PASS Sweater Ochre is an enabled visible UI button frame=246 elapsed=4.97
+BACKEND QA PASS Trousers Slate is an enabled visible UI button frame=246 elapsed=4.97
+BACKEND QA PASS Boots Oxblood is an enabled visible UI button frame=246 elapsed=4.97
+BACKEND QA PASS Primary action is an enabled visible UI button frame=246 elapsed=4.97
+BACKEND QA PASS Choose Story is an enabled visible UI button frame=247 elapsed=5.27
+BACKEND QA PASS Primary action is an enabled visible UI button frame=247 elapsed=5.27
+BACKEND QA PASS profile saved and departure ready frame=270 elapsed=5.65
+BACKEND QA PASS Skip intro is an enabled visible UI button frame=270 elapsed=5.65
+BACKEND QA PASS New Game uses the canonical arrival frame=317 elapsed=7.20
+BACKEND QA PASS Boatman arrival commits the real dock checkpoint frame=643 elapsed=12.66
+BACKEND QA PASS actual gameplay checkpoint uploaded frame=643 elapsed=12.66
+BACKEND QA PASS Unity retrieves real run history frame=644 elapsed=12.67
+BACKEND QA PASS account menu after campaign frame=648 elapsed=12.78
+BACKEND QA PASS ACCOUNT is an enabled visible UI button frame=648 elapsed=12.78
+BACKEND QA PASS SIGN OUT is an enabled visible UI button frame=648 elapsed=12.78
+BACKEND QA PASS campaign logout frame=648 elapsed=12.78
+BACKEND QA PASS SIGN IN is an enabled visible UI button frame=648 elapsed=12.78
+BACKEND QA PASS authenticated again before recovery frame=711 elapsed=13.83
+BACKEND QA PASS same account sees the local checkpoint after login frame=711 elapsed=13.83
+BACKEND QA PASS Continue recognizes the cloud-only slot frame=715 elapsed=13.90
+BACKEND QA PASS CONTINUE is an enabled visible UI button frame=715 elapsed=13.90
+BACKEND QA PASS normal Continue restores the downloaded checkpoint frame=723 elapsed=14.39
+BACKEND QA PASS download restores slot revision, inventory and story flags frame=723 elapsed=14.39
+BACKEND QA PASS cloud restoration releases the loading overlay frame=762 elapsed=15.03
+BACKEND QA PASS independent revision reads the cloud base frame=763 elapsed=15.05
+BACKEND QA PASS independent cloud revision commits frame=764 elapsed=15.06
+BACKEND QA PASS divergent local copy remains writable frame=764 elapsed=15.06
+BACKEND QA PASS stale local upload stops at conflict frame=765 elapsed=15.08
+BACKEND QA PASS local Continue remains available frame=769 elapsed=15.15
+BACKEND QA PASS CONTINUE is an enabled visible UI button frame=769 elapsed=15.15
+BACKEND QA PASS Continue presents real local and cloud copies frame=770 elapsed=15.19
+BACKEND QA PASS the conflict choices are visible frame=801 elapsed=15.69
+BACKEND QA PASS Use cloud is an enabled visible UI button frame=801 elapsed=15.69
+BACKEND QA PASS explicit cloud choice restores the remote value frame=807 elapsed=16.14
+BACKEND QA PASS conflict restore releases the loading overlay frame=846 elapsed=16.77
+BACKEND QA PASS independent revision reads the cloud base frame=847 elapsed=16.79
+BACKEND QA PASS independent cloud revision commits frame=848 elapsed=16.81
+BACKEND QA PASS divergent local copy remains writable frame=848 elapsed=16.81
+BACKEND QA PASS stale local upload stops at conflict frame=849 elapsed=16.82
+BACKEND QA PASS local Continue remains available frame=853 elapsed=16.90
+BACKEND QA PASS CONTINUE is an enabled visible UI button frame=853 elapsed=16.90
+BACKEND QA PASS Continue presents real local and cloud copies frame=854 elapsed=16.92
+BACKEND QA PASS the conflict choices are visible frame=885 elapsed=17.43
+BACKEND QA PASS Keep local is an enabled visible UI button frame=885 elapsed=17.43
+BACKEND QA PASS explicit local choice restores the local value frame=891 elapsed=17.88
+BACKEND QA PASS conflict restore releases the loading overlay frame=930 elapsed=18.52
+BACKEND QA PASS kept local copy uploads against the current server revision frame=930 elapsed=18.52
+BACKEND QA PASS selected the real Act 3 scene frame=935 elapsed=19.03
+BACKEND QA PASS storm scene is visible frame=974 elapsed=19.67
+BACKEND QA PASS socket weather reaches the authored storm frame=974 elapsed=19.67
+BACKEND QA PASS actual storm gain within twelve percent frame=974 elapsed=19.67
+BACKEND QA STORM seq=11 gain=1.0860
+BACKEND QA PASS authored generator failure enables the emergency crank frame=1294 elapsed=25.01
+BACKEND QA PASS Power Rush opens through Interact frame=1316 elapsed=25.37
+BACKEND QA PASS Primary action is an enabled visible UI button frame=1316 elapsed=25.37
+BACKEND QA PASS virtual E drives the real dynamo before shutdown frame=1367 elapsed=26.22
+BACKEND QA PASS socket drops while the dynamo is held frame=1383 elapsed=26.49
+BACKEND QA PASS dynamo continues turning while offline frame=1391 elapsed=26.62
+BACKEND QA PASS Primary action is an enabled visible UI button frame=1391 elapsed=26.62
+BACKEND QA PASS Power Rush completion during outage frame=1392 elapsed=26.64
+BACKEND QA DYNAMO 3.4% of beacon capacity generated during this run.
+BACKEND QA PASS Primary action is an enabled visible UI button frame=1392 elapsed=26.64
+BACKEND QA PASS crank releases controls frame=1404 elapsed=26.84
+BACKEND QA PASS server shutdown returns live weather to authored strength frame=1404 elapsed=26.84
+BACKEND QA PASS offline storm leaves gameplay controls available frame=1404 elapsed=26.84
+BACKEND QA PASS local checkpoint remains writable during server outage frame=1404 elapsed=26.84
+BACKEND QA PASS socket reconnect restores bounded weather frame=1873 elapsed=34.66
+BACKEND QA PASS offline save uploaded after restart frame=1873 elapsed=34.66
+BACKEND QA PASS return to account menu frame=1877 elapsed=34.77
+BACKEND QA PASS ACCOUNT is an enabled visible UI button frame=1877 elapsed=34.77
+BACKEND QA PASS SIGN OUT is an enabled visible UI button frame=1877 elapsed=34.77
+BACKEND QA PASS logout closes the socket and local session frame=1877 elapsed=34.77
+BACKEND QA PASS PLAY OFFLINE is an enabled visible UI button frame=1914 elapsed=35.38
+BACKEND QA PASS offline menu after logout frame=1914 elapsed=35.38
+BACKEND QA PASS guest cannot see the previous account slot frame=1914 elapsed=35.38
+BACKEND QA PASS ACCOUNT is an enabled visible UI button frame=1914 elapsed=35.38
+BACKEND QA PASS Switch account mode is an enabled visible UI button frame=1914 elapsed=35.39
+BACKEND QA PASS REGISTER is an enabled visible UI button frame=1914 elapsed=35.39
+BACKEND QA PASS second player active frame=1922 elapsed=35.52
+BACKEND QA PASS second player cannot continue the first player's slot frame=1922 elapsed=35.52
+BACKEND QA PASS ACCOUNT is an enabled visible UI button frame=1922 elapsed=35.52
+BACKEND QA PASS SIGN OUT is an enabled visible UI button frame=1922 elapsed=35.52
+BACKEND CAMPAIGN FIXTURE PASSED
+
+linked
+BACKEND QA PASS main menu ready frame=123 elapsed=3.01
+BACKEND QA PASS SIGN IN is an enabled visible UI button frame=123 elapsed=3.02
+BACKEND QA PASS unavailable account server offers local play frame=124 elapsed=3.03
+BACKEND QA PASS PLAY OFFLINE is an enabled visible UI button frame=124 elapsed=3.03
+BACKEND QA PASS offline guest menu frame=124 elapsed=3.04
+BACKEND QA PASS ACCOUNT is an enabled visible UI button frame=124 elapsed=3.04
+BACKEND QA PASS Switch account mode is an enabled visible UI button frame=124 elapsed=3.04
+BACKEND QA PASS REGISTER is an enabled visible UI button frame=124 elapsed=3.04
+BACKEND QA PASS short password blocked in Unity frame=124 elapsed=3.04
+BACKEND QA PASS REGISTER is an enabled visible UI button frame=124 elapsed=3.04
+BACKEND QA PASS account registration through visible UI frame=160 elapsed=3.63
+BACKEND QA PASS ACCOUNT is an enabled visible UI button frame=160 elapsed=3.63
+BACKEND QA PASS SIGN OUT is an enabled visible UI button frame=160 elapsed=3.63
+BACKEND QA PASS local sign-out clears credentials frame=160 elapsed=3.63
+BACKEND QA PASS Switch account mode is an enabled visible UI button frame=160 elapsed=3.63
+BACKEND QA PASS REGISTER is an enabled visible UI button frame=160 elapsed=3.63
+BACKEND QA PASS duplicate registration rejected frame=162 elapsed=3.66
+BACKEND QA PASS Switch account mode is an enabled visible UI button frame=162 elapsed=3.66
+BACKEND QA PASS SIGN IN is an enabled visible UI button frame=162 elapsed=3.66
+BACKEND QA PASS incorrect password rejected frame=167 elapsed=3.75
+BACKEND QA PASS SIGN IN is an enabled visible UI button frame=167 elapsed=3.75
+BACKEND QA PASS login and authenticated WebSocket frame=258 elapsed=5.26
+BACKEND QA PASS NEW GAME is an enabled visible UI button frame=258 elapsed=5.26
+BACKEND QA PASS outfit controls ready frame=258 elapsed=5.29
+BACKEND QA PASS Jacket Atlantic is an enabled visible UI button frame=258 elapsed=5.29
+BACKEND QA PASS Sweater Ochre is an enabled visible UI button frame=258 elapsed=5.29
+BACKEND QA PASS Trousers Slate is an enabled visible UI button frame=258 elapsed=5.29
+BACKEND QA PASS Boots Oxblood is an enabled visible UI button frame=258 elapsed=5.29
+BACKEND QA PASS Primary action is an enabled visible UI button frame=258 elapsed=5.29
+BACKEND QA PASS Choose Story is an enabled visible UI button frame=259 elapsed=5.48
+BACKEND QA PASS Primary action is an enabled visible UI button frame=259 elapsed=5.48
+BACKEND QA PASS profile saved and departure ready frame=283 elapsed=5.88
+BACKEND QA PASS Skip intro is an enabled visible UI button frame=283 elapsed=5.88
+BACKEND QA PASS New Game uses the canonical arrival frame=330 elapsed=7.47
+BACKEND QA PASS Boatman arrival commits the real dock checkpoint frame=656 elapsed=12.93
+BACKEND QA PASS actual gameplay checkpoint uploaded frame=656 elapsed=12.93
+BACKEND QA PASS Unity retrieves real run history frame=658 elapsed=12.96
+BACKEND QA PASS account menu after campaign frame=662 elapsed=13.06
+BACKEND QA PASS ACCOUNT is an enabled visible UI button frame=662 elapsed=13.06
+BACKEND QA PASS SIGN OUT is an enabled visible UI button frame=662 elapsed=13.06
+BACKEND QA PASS campaign logout frame=662 elapsed=13.06
+BACKEND QA PASS SIGN IN is an enabled visible UI button frame=662 elapsed=13.07
+BACKEND QA PASS authenticated again before recovery frame=725 elapsed=14.11
+BACKEND QA PASS same account sees the local checkpoint after login frame=725 elapsed=14.11
+BACKEND QA PASS Continue recognizes the cloud-only slot frame=729 elapsed=14.18
+BACKEND QA PASS CONTINUE is an enabled visible UI button frame=729 elapsed=14.18
+BACKEND QA PASS normal Continue restores the downloaded checkpoint frame=736 elapsed=14.68
+BACKEND QA PASS download restores slot revision, inventory and story flags frame=736 elapsed=14.68
+BACKEND QA PASS cloud restoration releases the loading overlay frame=775 elapsed=15.32
+BACKEND QA PASS independent revision reads the cloud base frame=777 elapsed=15.35
+BACKEND QA PASS independent cloud revision commits frame=778 elapsed=15.37
+BACKEND QA PASS divergent local copy remains writable frame=778 elapsed=15.37
+BACKEND QA PASS stale local upload stops at conflict frame=779 elapsed=15.39
+BACKEND QA PASS local Continue remains available frame=783 elapsed=15.46
+BACKEND QA PASS CONTINUE is an enabled visible UI button frame=783 elapsed=15.46
+BACKEND QA PASS Continue presents real local and cloud copies frame=784 elapsed=15.50
+BACKEND QA PASS the conflict choices are visible frame=815 elapsed=16.00
+BACKEND QA PASS Use cloud is an enabled visible UI button frame=815 elapsed=16.00
+BACKEND QA PASS explicit cloud choice restores the remote value frame=822 elapsed=16.48
+BACKEND QA PASS conflict restore releases the loading overlay frame=861 elapsed=17.12
+BACKEND QA PASS independent revision reads the cloud base frame=862 elapsed=17.14
+BACKEND QA PASS independent cloud revision commits frame=863 elapsed=17.15
+BACKEND QA PASS divergent local copy remains writable frame=863 elapsed=17.15
+BACKEND QA PASS stale local upload stops at conflict frame=864 elapsed=17.17
+BACKEND QA PASS local Continue remains available frame=868 elapsed=17.25
+BACKEND QA PASS CONTINUE is an enabled visible UI button frame=868 elapsed=17.25
+BACKEND QA PASS Continue presents real local and cloud copies frame=869 elapsed=17.27
+BACKEND QA PASS the conflict choices are visible frame=900 elapsed=17.78
+BACKEND QA PASS Keep local is an enabled visible UI button frame=900 elapsed=17.78
+BACKEND QA PASS explicit local choice restores the local value frame=906 elapsed=18.24
+BACKEND QA PASS conflict restore releases the loading overlay frame=944 elapsed=18.86
+BACKEND QA PASS kept local copy uploads against the current server revision frame=944 elapsed=18.86
+BACKEND QA PASS selected the real Act 3 scene frame=950 elapsed=19.45
+BACKEND QA PASS storm scene is visible frame=989 elapsed=20.09
+BACKEND QA PASS socket weather reaches the authored storm frame=989 elapsed=20.09
+BACKEND QA PASS actual storm gain within twelve percent frame=989 elapsed=20.09
+BACKEND QA STORM seq=11 gain=1.0852
+BACKEND QA PASS authored generator failure enables the emergency crank frame=1309 elapsed=25.43
+BACKEND QA PASS Power Rush opens through Interact frame=1330 elapsed=25.78
+BACKEND QA PASS Primary action is an enabled visible UI button frame=1330 elapsed=25.78
+BACKEND QA PASS virtual E drives the real dynamo before shutdown frame=1381 elapsed=26.63
+BACKEND QA PASS socket drops while the dynamo is held frame=1417 elapsed=27.23
+BACKEND QA PASS dynamo continues turning while offline frame=1423 elapsed=27.33
+BACKEND QA PASS Primary action is an enabled visible UI button frame=1423 elapsed=27.33
+BACKEND QA PASS Power Rush completion during outage frame=1424 elapsed=27.35
+BACKEND QA DYNAMO 5.9% of beacon capacity generated during this run.
+BACKEND QA PASS Primary action is an enabled visible UI button frame=1424 elapsed=27.35
+BACKEND QA PASS crank releases controls frame=1436 elapsed=27.55
+BACKEND QA PASS server shutdown returns live weather to authored strength frame=1436 elapsed=27.55
+BACKEND QA PASS offline storm leaves gameplay controls available frame=1436 elapsed=27.55
+BACKEND QA PASS local checkpoint remains writable during server outage frame=1436 elapsed=27.55
+BACKEND QA PASS socket reconnect restores bounded weather frame=1886 elapsed=35.05
+BACKEND QA PASS offline save uploaded after restart frame=1886 elapsed=35.05
+BACKEND QA PASS return to account menu frame=1890 elapsed=35.24
+BACKEND QA PASS ACCOUNT is an enabled visible UI button frame=1890 elapsed=35.24
+BACKEND QA PASS SIGN OUT is an enabled visible UI button frame=1890 elapsed=35.24
+BACKEND QA PASS logout closes the socket and local session frame=1890 elapsed=35.24
+BACKEND QA PASS PLAY OFFLINE is an enabled visible UI button frame=1927 elapsed=35.85
+BACKEND QA PASS offline menu after logout frame=1927 elapsed=35.86
+BACKEND QA PASS guest cannot see the previous account slot frame=1927 elapsed=35.86
+BACKEND QA PASS ACCOUNT is an enabled visible UI button frame=1927 elapsed=35.86
+BACKEND QA PASS Switch account mode is an enabled visible UI button frame=1927 elapsed=35.86
+BACKEND QA PASS REGISTER is an enabled visible UI button frame=1927 elapsed=35.86
+BACKEND QA PASS second player active frame=1937 elapsed=36.02
+BACKEND QA PASS second player cannot continue the first player's slot frame=1937 elapsed=36.02
+BACKEND QA PASS ACCOUNT is an enabled visible UI button frame=1937 elapsed=36.02
+BACKEND QA PASS SIGN OUT is an enabled visible UI button frame=1937 elapsed=36.02
+BACKEND CAMPAIGN FIXTURE PASSED
+

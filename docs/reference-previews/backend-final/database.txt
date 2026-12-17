@@ -1,0 +1,116 @@
+select version,success from flyway_schema_history order by installed_rank;
+ version | success 
+---------+---------
+ 1       | t
+ 2       | t
+ 3       | t
+ 4       | t
+ 5       | t
+ 6       | t
+ 7       | t
+(7 rows)
+
+select count(*) as accounts, bool_and(password_hash like '$2%') as bcrypt_prefix_on_all from players;
+ accounts | bcrypt_prefix_on_all 
+----------+----------------------
+       12 | t
+(1 row)
+
+select count(*) as unexpired_revocations from revoked_sessions where expires_at>now();
+ unexpired_revocations 
+-----------------------
+                    14
+(1 row)
+
+select player_id,jacket,sweater,trousers,boots,difficulty from keeper_profiles order by player_id;
+ player_id | jacket | sweater | trousers | boots | difficulty 
+-----------+--------+---------+----------+-------+------------
+         1 |      2 |       1 |        4 |     3 |          2
+         3 |      1 |       4 |        5 |     3 |          0
+         4 |      1 |       4 |        5 |     3 |          0
+         6 |      1 |       4 |        5 |     3 |          0
+        11 |      1 |       4 |        5 |     3 |          0
+(5 rows)
+
+select player_id,slot_index,act,checkpoint,version,updated_at from saves order by player_id;
+ player_id | slot_index | act  | checkpoint | version |          updated_at           
+-----------+------------+------+------------+---------+-------------------------------
+         1 |          3 | Act1 | A1-B02     |       1 | 2026-12-17 20:58:36.231056+06
+         3 |          1 | Act1 | A1-B02     |       2 | 2026-12-17 20:59:48.100483+06
+         4 |          1 | Act3 | A3-B04     |       8 | 2026-12-17 21:01:08.144951+06
+         5 |          2 | Act1 | A1-B02     |       1 | 2026-12-17 21:06:04.674472+06
+         6 |          1 | Act3 | A3-B04     |       8 | 2026-12-17 21:07:04.236968+06
+        11 |          1 | Act3 | A3-B04     |       8 | 2026-12-17 21:12:21.288904+06
+(6 rows)
+
+select player_id, count(*) runs, sum(deaths) deaths, max(duration_seconds) longest_ended_seconds from runs group by 1 order by 1;
+ player_id | runs | deaths | longest_ended_seconds 
+-----------+------+--------+-----------------------
+         1 |    1 |      2 |                   180
+         3 |    1 |      0 |                    61
+         4 |    1 |      0 |                      
+         6 |    1 |      0 |                      
+        11 |    1 |      0 |                      
+(5 rows)
+
+select player_id,type,count(*) from telemetry_events group by 1,2 order by 1,2;
+ player_id |     type      | count 
+-----------+---------------+-------
+         1 | CHECKPOINT    |    18
+         2 | CHECKPOINT    |    18
+         3 | BEAT_REACHED  |     2
+         3 | LAMP_STATE    |     1
+         4 | BEAT_REACHED  |     4
+         4 | CHECKPOINT    |     1
+         4 | LAMP_STATE    |     7
+         4 | MINI_GAME     |     3
+         4 | NOISE_BATCH   |     4
+         4 | NOISE_EMITTED |     2
+         6 | BEAT_REACHED  |     5
+         6 | CHECKPOINT    |     1
+         6 | LAMP_STATE    |     7
+         6 | MINI_GAME     |     3
+         6 | NOISE_BATCH   |     4
+         6 | NOISE_EMITTED |     1
+         7 | BEAT_REACHED  |    23
+         7 | LAMP_STATE    |    23
+         7 | NOISE_EMITTED |    23
+         7 | PLAYER_HID    |    23
+         8 | BEAT_REACHED  |    24
+         8 | LAMP_STATE    |    24
+         8 | NOISE_EMITTED |    24
+         8 | PLAYER_HID    |    24
+         9 | BEAT_REACHED  |    23
+         9 | LAMP_STATE    |    23
+         9 | NOISE_EMITTED |    23
+         9 | PLAYER_HID    |    23
+        11 | BEAT_REACHED  |     5
+        11 | CHECKPOINT    |     1
+        11 | LAMP_STATE    |     7
+        11 | MINI_GAME     |     3
+        11 | NOISE_BATCH   |     5
+        11 | NOISE_EMITTED |     2
+(34 rows)
+
+select player_id,payload_json::json->>'gameId' station,payload_json::json->>'outcome' outcome,run_id is not null as linked_run,created_at from telemetry_events where type='MINI_GAME' order by created_at;
+ player_id |  station   |     outcome      | linked_run |          created_at           
+-----------+------------+------------------+------------+-------------------------------
+         4 | power-rush | started          | f          | 2026-12-17 21:01:00.799204+06
+         4 | power-rush | completed        | f          | 2026-12-17 21:01:09.621603+06
+         4 | power-rush | reward_committed | f          | 2026-12-17 21:01:09.63358+06
+         6 | power-rush | started          | f          | 2026-12-17 21:06:57.290513+06
+         6 | power-rush | reward_committed | f          | 2026-12-17 21:07:05.820625+06
+         6 | power-rush | completed        | f          | 2026-12-17 21:07:05.832134+06
+        11 | power-rush | started          | t          | 2026-12-17 21:12:13.972817+06
+        11 | power-rush | completed        | t          | 2026-12-17 21:12:22.546949+06
+        11 | power-rush | reward_committed | t          | 2026-12-17 21:12:22.563155+06
+(9 rows)
+
+select t.player_id, t.payload_json::json->>'outcome' as outcome, t.run_id=r.id and r.player_id=t.player_id as same_owner_and_run from telemetry_events t left join runs r on r.id=t.run_id where t.type='MINI_GAME' and t.player_id=11 order by t.created_at;
+ player_id |     outcome      | same_owner_and_run 
+-----------+------------------+--------------------
+        11 | started          | t
+        11 | completed        | t
+        11 | reward_committed | t
+(3 rows)
+

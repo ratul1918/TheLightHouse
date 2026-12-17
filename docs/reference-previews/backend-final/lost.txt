@@ -1,0 +1,7 @@
+2026-12-17T21:06:04.604+06:00 POST /auth/register 201
+2026-12-17T21:06:04.605+06:00 Closed the HTTP connection after PUT body and before reading its response
+2026-12-17T21:06:05.629+06:00 GET /save?slot=2 200
+2026-12-17T21:06:05.648+06:00 PUT /save?slot=2 409
+2026-12-17T21:06:05.656+06:00 GET /save?slot=2 200
+2026-12-17T21:06:05.656+06:00 PASS reply loss, identical data recovered and retry retained revision 1
+2026-12-17T21:06:05.675+06:00 POST /auth/logout 204
