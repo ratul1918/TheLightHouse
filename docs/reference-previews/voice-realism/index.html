@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The LightHouse · Listening room</title>
+<style>
+*{box-sizing:border-box}body{background:#0e171b;color:#e5e7e1;font:16px/1.5 system-ui;margin:auto;padding:3vw;max-width:1430px}header,footer,.bar,.controls{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header{border-bottom:1px solid #324548;padding-bottom:20px;margin-bottom:24px}.tag,small{font:12px/1.4 ui-monospace,monospace;letter-spacing:.13em;text-transform:uppercase;color:#8ccac0}h1,h2{font:400 clamp(29px,3vw,48px)/1.12 Georgia,serif;margin:7px 0}h2{font-size:clamp(24px,2.6vw,38px)}main{display:grid;grid-template-columns:minmax(252px,24%) 1fr;gap:3vw}nav{display:grid;align-content:start;gap:3px}button,select{font:inherit;color:inherit;background:#1c2c31;border:1px solid #33474a;border-radius:6px;cursor:pointer;padding:8px 14px}button:hover,select:hover{background:#34494c}button[aria-pressed=true]{background:#edd6a7;color:#182428;border-color:transparent}nav button{display:flex;gap:11px;text-align:left;background:none;border-color:transparent;font-size:14px;padding:11px 9px}nav span{font:13px/1.65 monospace;opacity:.7}article{min-width:0}.bar{margin:14px 0}.group{display:flex;gap:6px;font-size:14px}#stage{background:#05090a;border:1px solid #304548;border-radius:9px;overflow:hidden;position:relative}video{display:block;width:100%;aspect-ratio:16/9}#stage.sound video{height:96px;aspect-ratio:auto}#cover{display:none;background:linear-gradient(135deg,#16323c,#101c20);padding:5vw;font:italic clamp(20px,2.2vw,32px)/1.5 Georgia,serif}#stage.sound #cover{display:block}p,footer{color:#aabebb}p{margin:.8em 0}a{color:#9ddbd3}footer{margin-top:28px;border-top:1px solid #324548;padding:18px 0;font-size:13px}.controls{font-size:14px;margin-top:12px}label{display:flex;align-items:center;gap:6px}input{accent-color:#e2c88f}#notice{font-size:14px;color:#ebce94}.controls div{display:flex;gap:12px}button:focus-visible,video:focus-visible{outline:3px solid #8ccac0}
+@media(max-width:800px){main{display:flex;flex-direction:column-reverse}nav{grid-template-columns:1fr 1fr}nav button{padding:8px 4px;font-size:13px}.bar button{padding:7px 9px}header{margin-bottom:15px}body{padding:16px}}
+</style>
+<header><div><div class="tag">Harrow Rock &nbsp; / &nbsp; The LightHouse</div><h1>Listening room</h1></div><div><small>Five acts · 13 comparisons</small><br><a href="../../audio/DIALOGUE_MASTER.csv">Dialogue sheet ↗</a></div></header>
+<main><nav aria-label="Comparisons"></nav>
+<article><small id="place"></small><h2></h2>
+<div class="bar"><div class="group"><button id="a">A · Before</button><button id="b">B · After</button></div>
+<div class="group"><button id="mix">Game mix</button><button id="solo">Isolated take</button><button id="effort">Breath</button></div></div>
+<div id="stage"><div id="cover"></div><video id="film" playsinline controls preload="auto" aria-label="Current comparison"></video></div>
+<div class="controls"><div><button id="restart">↺ Replay</button><button id="previous" aria-label="Previous frame">−1 frame</button><button id="next" aria-label="Next frame">+1 frame</button></div>
+<label><input id="loop" type="checkbox"> Loop</label><select id="speed" aria-label="Speed"><option value="1">1×</option><option value=".75">0.75×</option><option value=".5">0.5×</option></select><a id="link" download>Save clip</a></div>
+<p id="notice" role="status"></p><p id="note"></p>
+</article></main>
+<footer><div>A and B keep the same elapsed time. Replay for the full take when the delivery changes.<br>Use headphones at a comfortable level. Switching tracks stops the previous sound.</div><a href="streams.csv">Media checks ↗</a></footer>
+<script>
+const clips=[
+['01_Daniel_Normal_Dialogue','Act I · Ferry','“When do you come back?”','Listen for the shift from guarded curiosity to a direct question.'],
+['02_Daniel_Fear_And_Exhaustion','Act III · Generator','“Flooded. It won’t start. Back to the emergency crank.”','Staged restart guidance and a low-stamina event in the live storm. Use Breath to compare the individual exertion sounds.'],
+['03_Boatman_Conversation','Act I · Ferry','“Crane’s missed three weeks of calls. Could be the set. Could be worse.”','Listen for the pauses between explanations and watch the jaw on “missed.”'],
+['04_Boatman_Final_Warning','Act I · Ferry','“Light the lamp before dark. And if you hear singing—don’t answer it.”','Watch the lips meet on “lamp” and the head settle into the final warning.'],
+['05_Radio_Operator_Clean','Act I · Source audio','“Daniel… Daniel Hale. You made it before dark.”','Dry Marta greeting, before receiver filtering. This is an audio-only comparison.'],
+['06_Radio_Transmission_And_Tuning','Act IV · Receiver','','Scripted dial sweep in Play Mode. Listen for the carrier clearing, the end of the message and the release click.'],
+['07_Thomas_Normal_Voice','Act II · First encounter','Thomas Crane · Human breath','Crane has no spoken line here. Compare his untransformed breathing in isolation and the encounter at game distance.'],
+['08_Thomas_Supernatural_Voice','Act III · Storm','Thomas Crane · Transformed breath','The form change occurs under storm noise. The isolated track is a breath variation, not a spoken line.'],
+['09_Father_Memory','Act IV · Photograph','“That child is me.”','Daniel identifies the child. Crane stays silent.'],
+['10_Father_And_Son_Recognition','Act IV · Recognition','“Crane… the thing in the keeper’s coat… is my father.”','Listen to the breaks in Daniel’s delivery. Check that Crane reacts without mouthing Daniel’s words.'],
+['11_Drowned_Vocalizations','Act V · Shallows','The Drowned · Waterline exhale','A close shoreline view with the full environmental mix. Isolate one of the four exhale variations.'],
+['12_Final_Farewell','Act V · First light','“Time for us to leave her…”','Daniel, the familiar hum, then Crane’s final line. Compare the consonants, the tail of the voice and the space before he sinks.'],
+['13_Complete_Opening_Cinematic','Act I · Continuous take','','The complete crossing, including boarding and arrival transitions. The first conversation begins around 8.5 seconds.']
+];
+const $=id=>document.getElementById(id),film=$('film'),buttons=clips.map(([key],i)=>{let b=document.createElement('button');b.innerHTML='<span>'+key.slice(0,2)+'</span>'+key.slice(3).replaceAll('_',' ');b.onclick=()=>choose(i);document.querySelector('nav').append(b);return b});
+let current=0,after=true,track='mix',version=0;
+const mark=(b,p)=>b.setAttribute('aria-pressed',p);
+function choose(i){current=i;track=i===4?'solo':'mix';history.replaceState(null,'','#'+(i+1));load(false)}
+function load(resume){
+ const [key,where,quote,note]=clips[current],sound=track!=='mix',time=resume?film.currentTime:0,play=resume&&!film.paused,token=++version;
+ film.pause();buttons.forEach((b,j)=>mark(b,j===current));mark($('a'),!after);mark($('b'),after);
+ for(const id of ['mix','solo','effort'])mark($(id),track===id);
+ $('place').textContent=where;document.querySelector('h2').textContent=buttons[current].lastChild.textContent;
+ $('cover').textContent=track==='effort'?'Daniel Hale · Exertion':quote;
+ $('note').textContent=note;$('stage').classList.toggle('sound',sound);
+ $('solo').hidden=!quote;$('mix').hidden=current===4;$('effort').hidden=current!==1;
+ $('previous').hidden=$('next').hidden=sound;
+ const url=(track==='effort'?'Effort':key)+(after?'-after':'-before')+(sound?'.wav':'.mp4');
+ $('link').href=url;$('notice').textContent='';
+ film.onloadedmetadata=()=>{if(version!==token)return;film.playbackRate=+$('speed').value;
+ if(time<film.duration)film.currentTime=time;else $('notice').textContent='The alternate take ends earlier. Restarted at the beginning.';
+ if(play)film.play().catch(()=>{})};
+ film.onerror=()=>{$('notice').textContent='Cannot play this file here. Use Save clip to open it locally.'};film.src=url;film.load()
+}
+$('a').onclick=()=>{after=false;load(true)};$('b').onclick=()=>{after=true;load(true)};
+for(const id of ['mix','solo','effort'])$(id).onclick=()=>{track=id;load(false)};
+$('loop').onchange=e=>film.loop=e.target.checked;$('speed').onchange=e=>film.playbackRate=+e.target.value;
+$('restart').onclick=()=>{film.currentTime=0;film.play()};
+function step(n){film.pause();film.currentTime=Math.max(0,Math.min(film.duration,film.currentTime+n/24))}
+$('previous').onclick=()=>step(-1);$('next').onclick=()=>step(1);
+choose(clips[Number(location.hash.slice(1))-1]?Number(location.hash.slice(1))-1:3)
+</script></html>

@@ -1,0 +1,487 @@
+
+finalverify
+SUBJECTIVE PASS campaign 34 beats 6 transitions
+=== ALL MOVEMENT & ENEMY BEHAVIOUR TESTS PASSED ===
+[PASS] Ground Probe on Flat Surface - Hit collider: TestFloor
+[PASS] Ground Probe Detects Step Down Within Probe Distance - Drop: 0.15m
+[PASS] Walkable Slope Allowed by Ground Probe - Angle: 30.0°
+[PASS] Slope Limit Prevents Walking on Steep Incline - 60-degree surface rejected
+[PASS] Door Initially Unlocked - Door starts unlocked
+[PASS] Door SetLocked(true) - Door correctly reports locked
+[PASS] Door Remains Locked on Failed Interact - Door did not open while locked
+[PASS] Door Opens on Interact - Prompt: Close door
+[PASS] Door Closes on SlamForce - Prompt: Open door
+[PASS] Hidden Shelf Initial Prompt - Slide the false shelf
+[PASS] Hidden Shelf Revealed on Interact - Hidden room revealed
+[PASS] Hiding Spot Initially Empty - Occupied=false
+[PASS] Player Enters Hiding Spot - Occupied=true
+[PASS] Hiding Spot Peek Constraints - Yaw=18, Pitch=12
+[PASS] Player Exits Hiding Spot - Occupied=false
+[PASS] Act1: Stalker AI Present - Stalker component found
+[PASS] Act1: Stalker NavMeshAgent Present - Agent component exists
+[PASS] Act1: Stalker Position On NavMesh - Sample distance: 0.16m
+[PASS] Act2: Stalker AI Present - Stalker component found
+[PASS] Act2: Stalker NavMeshAgent Present - Agent component exists
+[PASS] Act2: Stalker Position On NavMesh - Sample distance: 0.15m
+[PASS] Act3: Stalker AI Present - Stalker component found
+[PASS] Act3: Stalker NavMeshAgent Present - Agent component exists
+[PASS] Act3: Stalker Position On NavMesh - Sample distance: 0.15m
+[PASS] Act4: Stalker AI Present - Stalker component found
+[PASS] Act4: Stalker NavMeshAgent Present - Agent component exists
+[PASS] Act4: Stalker Position On NavMesh - Sample distance: 0.13m
+[PASS] Act5: Stalker AI Present - Stalker component found
+[PASS] Act5: Stalker NavMeshAgent Present - Agent component exists
+[PASS] Act5: Stalker Position On NavMesh - Sample distance: 0.13m
+[PASS] Act 2 Stalker for Hearing Tests - Stalker loaded
+[PASS] Sub-Threshold Noise Ignored - State: Idle
+[PASS] Agent off NavMesh rejects investigation - State: Idle
+[PASS] Hearing System Active - Hearing enabled
+[PASS] Drowned Seen When Facing Camera - Direct observation detected
+[PASS] Drowned Cannot Advance When Observed - Advance() returned False
+[PASS] Drowned Stays Frozen Under Direct Gaze - Position unchanged
+[PASS] Drowned Unseen When Looking Away - Visibility check cleared
+[PASS] Drowned Advances When Looking Away - Advance() returned true
+[PASS] Drowned Moves Along Path - New pos: (0.00, 100.00, 3.00)
+[PASS] Drowned Steps Back on Light Pulse - Stepped back to: (0.00, 100.00, 5.00)
+[PASS] Stalker Not in Retreat Initially - State: Idle
+[PASS] Stalker Retreats on Light Hit - State: Retreat
+[PASS] Fresh Stalker Retreats on Heavy Hit - State: Retreat
+[PASS] Heavy hit has a longer stagger deadline - Independent actors
+[PASS] Axe Combat Weapon Equipped - Axe is equipped and ready
+[PASS] Crane Finale Component in Act 5 - CraneFinale present in scene
+[PASS] Doorway Block Component in Act 5 - DoorwayBlock present in scene
+[PASS] Drowned Manager in Act 5 - DrownedManager present
+[PASS] Finale protection routes are authored - Door and lure route lists
+[PASS] Finale has 14 bound Drowned figures - Serialized manager array
+SUBJECTIVE PASS movement and AI 
+Exiting batchmode successfully now!
+
+radio
+ArgumentOutOfRangeException: Index was out of range. Must be non-negative and less than the size of the collection.
+  at UnityEditor.Search.SearchDatabase+<EnumerateAll>d__78.MoveNext () [0x00089] in /Users/bokken/build/output/unity/unity/Modules/QuickSearch/Editor/Indexing/SearchDatabase.cs:351 
+MINIGAME LIVE PASS radio tuning
+
+skip
+ArgumentOutOfRangeException: Index was out of range. Must be non-negative and less than the size of the collection.
+  at UnityEditor.Search.SearchDatabase+<EnumerateAll>d__78.MoveNext () [0x00089] in /Users/bokken/build/output/unity/unity/Modules/QuickSearch/Editor/Indexing/SearchDatabase.cs:351 
+SUBJECTIVE PASS New Game starts the ferry
+SUBJECTIVE PASS reduced motion passage
+SUBJECTIVE PASS reduced motion applied
+SUBJECTIVE PASS production character animator
+SUBJECTIVE PASS hold skips voyage
+SUBJECTIVE PASS dock checkpoint
+SUBJECTIVE PASS skip restores original spawn early
+SUBJECTIVE PASS customization and difficulty preserved
+SUBJECTIVE PASS unrecorded line queued
+SUBJECTIVE PASS missing voice completed
+SUBJECTIVE PASS Continue loads dock gameplay
+SUBJECTIVE PASS Continue bypasses voyage and lids
+
+passage
+ArgumentOutOfRangeException: Index was out of range. Must be non-negative and less than the size of the collection.
+  at UnityEditor.Search.SearchDatabase+<EnumerateAll>d__78.MoveNext () [0x00089] in /Users/bokken/build/output/unity/unity/Modules/QuickSearch/Editor/Indexing/SearchDatabase.cs:351 
+SUBJECTIVE PASS New Game starts the ferry
+SUBJECTIVE PASS lids part
+SUBJECTIVE PASS hands
+SUBJECTIVE PASS pause freezes the voyage
+SUBJECTIVE PASS first line
+SUBJECTIVE PASS warning
+SUBJECTIVE PASS island reveal
+SUBJECTIVE PASS Daniel answers
+SUBJECTIVE PASS dock approach
+SUBJECTIVE PASS dock transfer
+SUBJECTIVE PASS controls returned
+SUBJECTIVE PASS original spawn
+
+firstlight
+ArgumentOutOfRangeException: Index was out of range. Must be non-negative and less than the size of the collection.
+  at UnityEditor.Search.SearchDatabase+<EnumerateAll>d__78.MoveNext () [0x00089] in /Users/bokken/build/output/unity/unity/Modules/QuickSearch/Editor/Indexing/SearchDatabase.cs:351 
+MINIGAME LIVE PASS fuse and fuel
+
+caught
+ArgumentOutOfRangeException: Index was out of range. Must be non-negative and less than the size of the collection.
+  at UnityEditor.Search.SearchDatabase+<EnumerateAll>d__78.MoveNext () [0x00089] in /Users/bokken/build/output/unity/unity/Modules/QuickSearch/Editor/Indexing/SearchDatabase.cs:351 
+MINIGAME THREAT PASS lower stair pursuit rises from 0.23 to 6.27 m without a catch. The separate lantern-deck contact catches at 0.79 m.
+MINIGAME LIVE PASS Crane pursuit, catch and Retry
+
+pressure
+ArgumentOutOfRangeException: Index was out of range. Must be non-negative and less than the size of the collection.
+  at UnityEditor.Search.SearchDatabase+<EnumerateAll>d__78.MoveNext () [0x00089] in /Users/bokken/build/output/unity/unity/Modules/QuickSearch/Editor/Indexing/SearchDatabase.cs:351 
+MINIGAME DROWNED PASS 14 live advances before or during beacon recovery
+MINIGAME LIVE PASS Drowned under weak beacon
+
+regenerate
+SUBJECTIVE PASS Act 1 regenerated camera and story
+SUBJECTIVE PASS ferry
+SUBJECTIVE PASS Act 2 regenerated camera and story
+SUBJECTIVE PASS Act 3 regenerated camera and story
+SUBJECTIVE PASS Crane forms
+SUBJECTIVE PASS Act 4 regenerated camera and story
+SUBJECTIVE PASS Crane forms
+SUBJECTIVE PASS photograph and physical print
+SUBJECTIVE PASS Act 5 regenerated camera and story
+SUBJECTIVE PASS ferry
+SUBJECTIVE PASS Crane forms
+SUBJECTIVE PASS ending
+SUBJECTIVE PASS campaign 34 beats 6 transitions
+=== ALL MOVEMENT & ENEMY BEHAVIOUR TESTS PASSED ===
+[PASS] Ground Probe on Flat Surface - Hit collider: TestFloor
+[PASS] Ground Probe Detects Step Down Within Probe Distance - Drop: 0.15m
+[PASS] Walkable Slope Allowed by Ground Probe - Angle: 30.0°
+[PASS] Slope Limit Prevents Walking on Steep Incline - 60-degree surface rejected
+[PASS] Door Initially Unlocked - Door starts unlocked
+[PASS] Door SetLocked(true) - Door correctly reports locked
+[PASS] Door Remains Locked on Failed Interact - Door did not open while locked
+[PASS] Door Opens on Interact - Prompt: Close door
+[PASS] Door Closes on SlamForce - Prompt: Open door
+[PASS] Hidden Shelf Initial Prompt - Slide the false shelf
+[PASS] Hidden Shelf Revealed on Interact - Hidden room revealed
+[PASS] Hiding Spot Initially Empty - Occupied=false
+[PASS] Player Enters Hiding Spot - Occupied=true
+[PASS] Hiding Spot Peek Constraints - Yaw=18, Pitch=12
+[PASS] Player Exits Hiding Spot - Occupied=false
+[PASS] Act1: Stalker AI Present - Stalker component found
+[PASS] Act1: Stalker NavMeshAgent Present - Agent component exists
+[PASS] Act1: Stalker Position On NavMesh - Sample distance: 0.16m
+[PASS] Act2: Stalker AI Present - Stalker component found
+[PASS] Act2: Stalker NavMeshAgent Present - Agent component exists
+[PASS] Act2: Stalker Position On NavMesh - Sample distance: 0.15m
+[PASS] Act3: Stalker AI Present - Stalker component found
+[PASS] Act3: Stalker NavMeshAgent Present - Agent component exists
+[PASS] Act3: Stalker Position On NavMesh - Sample distance: 0.15m
+[PASS] Act4: Stalker AI Present - Stalker component found
+[PASS] Act4: Stalker NavMeshAgent Present - Agent component exists
+[PASS] Act4: Stalker Position On NavMesh - Sample distance: 0.13m
+[PASS] Act5: Stalker AI Present - Stalker component found
+[PASS] Act5: Stalker NavMeshAgent Present - Agent component exists
+[PASS] Act5: Stalker Position On NavMesh - Sample distance: 0.13m
+[PASS] Act 2 Stalker for Hearing Tests - Stalker loaded
+[PASS] Sub-Threshold Noise Ignored - State: Idle
+[PASS] Agent off NavMesh rejects investigation - State: Idle
+[PASS] Hearing System Active - Hearing enabled
+[PASS] Drowned Seen When Facing Camera - Direct observation detected
+[PASS] Drowned Cannot Advance When Observed - Advance() returned False
+[PASS] Drowned Stays Frozen Under Direct Gaze - Position unchanged
+[PASS] Drowned Unseen When Looking Away - Visibility check cleared
+[PASS] Drowned Advances When Looking Away - Advance() returned true
+[PASS] Drowned Moves Along Path - New pos: (0.00, 100.00, 3.00)
+[PASS] Drowned Steps Back on Light Pulse - Stepped back to: (0.00, 100.00, 5.00)
+[PASS] Stalker Not in Retreat Initially - State: Idle
+[PASS] Stalker Retreats on Light Hit - State: Retreat
+[PASS] Fresh Stalker Retreats on Heavy Hit - State: Retreat
+[PASS] Heavy hit has a longer stagger deadline - Independent actors
+[PASS] Axe Combat Weapon Equipped - Axe is equipped and ready
+[PASS] Crane Finale Component in Act 5 - CraneFinale present in scene
+[PASS] Doorway Block Component in Act 5 - DoorwayBlock present in scene
+[PASS] Drowned Manager in Act 5 - DrownedManager present
+[PASS] Finale protection routes are authored - Door and lure route lists
+[PASS] Finale has 14 bound Drowned figures - Serialized manager array
+SUBJECTIVE PASS movement and AI 
+Exiting batchmode successfully now!
+
+postverify
+SUBJECTIVE PASS campaign 34 beats 6 transitions
+=== ALL MOVEMENT & ENEMY BEHAVIOUR TESTS PASSED ===
+[PASS] Ground Probe on Flat Surface - Hit collider: TestFloor
+[PASS] Ground Probe Detects Step Down Within Probe Distance - Drop: 0.15m
+[PASS] Walkable Slope Allowed by Ground Probe - Angle: 30.0°
+[PASS] Slope Limit Prevents Walking on Steep Incline - 60-degree surface rejected
+[PASS] Door Initially Unlocked - Door starts unlocked
+[PASS] Door SetLocked(true) - Door correctly reports locked
+[PASS] Door Remains Locked on Failed Interact - Door did not open while locked
+[PASS] Door Opens on Interact - Prompt: Close door
+[PASS] Door Closes on SlamForce - Prompt: Open door
+[PASS] Hidden Shelf Initial Prompt - Slide the false shelf
+[PASS] Hidden Shelf Revealed on Interact - Hidden room revealed
+[PASS] Hiding Spot Initially Empty - Occupied=false
+[PASS] Player Enters Hiding Spot - Occupied=true
+[PASS] Hiding Spot Peek Constraints - Yaw=18, Pitch=12
+[PASS] Player Exits Hiding Spot - Occupied=false
+[PASS] Act1: Stalker AI Present - Stalker component found
+[PASS] Act1: Stalker NavMeshAgent Present - Agent component exists
+[PASS] Act1: Stalker Position On NavMesh - Sample distance: 0.16m
+[PASS] Act2: Stalker AI Present - Stalker component found
+[PASS] Act2: Stalker NavMeshAgent Present - Agent component exists
+[PASS] Act2: Stalker Position On NavMesh - Sample distance: 0.15m
+[PASS] Act3: Stalker AI Present - Stalker component found
+[PASS] Act3: Stalker NavMeshAgent Present - Agent component exists
+[PASS] Act3: Stalker Position On NavMesh - Sample distance: 0.15m
+[PASS] Act4: Stalker AI Present - Stalker component found
+[PASS] Act4: Stalker NavMeshAgent Present - Agent component exists
+[PASS] Act4: Stalker Position On NavMesh - Sample distance: 0.13m
+[PASS] Act5: Stalker AI Present - Stalker component found
+[PASS] Act5: Stalker NavMeshAgent Present - Agent component exists
+[PASS] Act5: Stalker Position On NavMesh - Sample distance: 0.13m
+[PASS] Act 2 Stalker for Hearing Tests - Stalker loaded
+[PASS] Sub-Threshold Noise Ignored - State: Idle
+[PASS] Agent off NavMesh rejects investigation - State: Idle
+[PASS] Hearing System Active - Hearing enabled
+[PASS] Drowned Seen When Facing Camera - Direct observation detected
+[PASS] Drowned Cannot Advance When Observed - Advance() returned False
+[PASS] Drowned Stays Frozen Under Direct Gaze - Position unchanged
+[PASS] Drowned Unseen When Looking Away - Visibility check cleared
+[PASS] Drowned Advances When Looking Away - Advance() returned true
+[PASS] Drowned Moves Along Path - New pos: (0.00, 100.00, 3.00)
+[PASS] Drowned Steps Back on Light Pulse - Stepped back to: (0.00, 100.00, 5.00)
+[PASS] Stalker Not in Retreat Initially - State: Idle
+[PASS] Stalker Retreats on Light Hit - State: Retreat
+[PASS] Fresh Stalker Retreats on Heavy Hit - State: Retreat
+[PASS] Heavy hit has a longer stagger deadline - Independent actors
+[PASS] Axe Combat Weapon Equipped - Axe is equipped and ready
+[PASS] Crane Finale Component in Act 5 - CraneFinale present in scene
+[PASS] Doorway Block Component in Act 5 - DoorwayBlock present in scene
+[PASS] Drowned Manager in Act 5 - DrownedManager present
+[PASS] Finale protection routes are authored - Door and lure route lists
+[PASS] Finale has 14 bound Drowned figures - Serialized manager array
+SUBJECTIVE PASS movement and AI 
+Exiting batchmode successfully now!
+
+audio
+AUDIO PASS test uses a separate product and save location
+AUDIO PASS all 65 voice assets have clips
+AUDIO PASS campaign snapshots import
+ArgumentOutOfRangeException: Index was out of range. Must be non-negative and less than the size of the collection.
+  at UnityEditor.Search.SearchDatabase+<EnumerateAll>d__78.MoveNext () [0x00089] in /Users/bokken/build/output/unity/unity/Modules/QuickSearch/Editor/Indexing/SearchDatabase.cs:351 
+AUDIO PASS New Game enters the ferry scene
+AUDIO PASS the restored environment selects the morning mix
+AUDIO PASS one gameplay listener
+AUDIO CAPTURE 01-morning-ferry activeSources=7 outputPeak=0.0951 samples=530432 filePeak=0.1527 unityRealVoiceLimit=32
+AUDIO PASS 01-morning-ferry contains non-clipping listener output
+AUDIO PASS fuse cues follow actual panel state changes
+AUDIO PASS live generator reaches its existing failure condition
+AUDIO PASS electrical failure plays both staged cues
+AUDIO PASS restart attempt plays the starter
+AUDIO PASS the exact restart subtitle has an offline spoken take
+AUDIO CAPTURE 02-storm-and-generator activeSources=17 outputPeak=0.3639 samples=974848 filePeak=0.3840 unityRealVoiceLimit=32
+AUDIO PASS 02-storm-and-generator contains non-clipping listener output
+AUDIO PASS the restart guidance starts during the storm mix
+AUDIO PASS Act 4 selects the investigation mix after scene entry
+AUDIO PASS Act 4 loads the tape treatment of the canonical arrival line
+AUDIO PASS story pages and shelf unlock the STOP control
+AUDIO PASS STOP releases playback
+AUDIO PASS Daniel clears the foreground channel before tape replay
+AUDIO PASS PLAY and STOP each emit one transport click
+AUDIO CAPTURE 03-investigation-tape activeSources=21 outputPeak=0.1990 samples=882688 filePeak=0.2202 unityRealVoiceLimit=32
+AUDIO PASS 03-investigation-tape contains non-clipping listener output
+AUDIO PASS Marta's tape takes the foreground voice channel
+AUDIO PASS power off stops tape audio
+AUDIO PASS night mode and subtitles use existing saved settings
+AUDIO PASS pause takes priority in the audio mix
+AUDIO PASS resuming returns to the current weather mix
+AUDIO PRODUCTION FIXTURE PASSED
+
+finalcrane
+ArgumentOutOfRangeException: Index was out of range. Must be non-negative and less than the size of the collection.
+  at UnityEditor.Search.SearchDatabase+<EnumerateAll>d__78.MoveNext () [0x00089] in /Users/bokken/build/output/unity/unity/Modules/QuickSearch/Editor/Indexing/SearchDatabase.cs:351 
+CRANE ENCOUNTER PASS Act 1 has no active Crane
+CRANE ENCOUNTER PASS Act 2 uses normal Crane
+CRANE ENCOUNTER PASS the carried axe starts holstered against normal Crane
+CRANE ENCOUNTER PASS player can act against normal Crane
+CRANE ENCOUNTER PASS 2 equips the carried axe against normal Crane
+CRANE ENCOUNTER PASS 2 holsters the carried axe against normal Crane
+CRANE ENCOUNTER PASS the failed generator commits the normal-form checkpoint
+CRANE ENCOUNTER PASS Main Menu Continue loads Act3
+CRANE ENCOUNTER PASS Act3 releases its finished Continue transition
+CRANE ENCOUNTER PASS Main Menu Continue into Act3 does not replay the reveal
+CRANE ENCOUNTER PASS Continue from the generator failure restores normal Crane
+CRANE ENCOUNTER PASS Act 3 generator fails through its own authority
+CRANE ENCOUNTER PASS one AI and one agent start in normal form
+CRANE ENCOUNTER PASS generator failure commits the pre-reveal checkpoint
+CRANE ENCOUNTER PASS the shared production asset enables A3-B04
+CRANE ENCOUNTER PASS disabled configuration suppresses the darkness cue
+CRANE ENCOUNTER PASS authorized darkness cues one positional hum before the swap
+CRANE ENCOUNTER PASS authorized darkness swaps the production visual
+CRANE ENCOUNTER PASS reduced flashing suppresses the eye flare
+CRANE ENCOUNTER PASS darkness commits the post-reveal checkpoint
+CRANE ENCOUNTER PASS darkness checkpoint restores silently
+CRANE ENCOUNTER PASS only one animator is active and the agent is retained
+CRANE ENCOUNTER PASS alternate form selects the routed supernatural breath
+CRANE ENCOUNTER PASS preview camera comparison uses the courtyard floor
+CRANE ENCOUNTER PASS the supernatural rig plays the accepted heavy stagger
+CRANE ENCOUNTER PASS a repeated hit and an appearance swap preserve the existing stagger deadline
+CRANE ENCOUNTER PASS restoration clears reveal FX without replaying sound
+CRANE ENCOUNTER PASS normal recovery timer owns stagger release
+CRANE ENCOUNTER PASS normal form restores the routed human breath
+CRANE ENCOUNTER PASS normal Crane accepts the existing light stagger
+CRANE ENCOUNTER PASS normal Crane returns to live behavior after the light stagger
+CRANE ENCOUNTER PASS both visual captures share the courtyard comparison floor
+CRANE ENCOUNTER PASS full presentation preview starts
+CRANE ENCOUNTER PASS preview shows supernatural form in gameplay
+CRANE ENCOUNTER PASS ordinary preview allows the brief eye flare
+CRANE ENCOUNTER PASS live door probe starts at the closed, unlocked balcony
+CRANE ENCOUNTER PASS supernatural Crane opens the balcony door and walks through
+CRANE ENCOUNTER PASS disabled profile restores normal even with a stored darkness beat
+CRANE ENCOUNTER PASS Main Menu Continue loads Act3
+CRANE ENCOUNTER PASS Act3 releases its finished Continue transition
+CRANE ENCOUNTER PASS Main Menu Continue into Act3 does not replay the reveal
+CRANE ENCOUNTER PASS Continue restores supernatural Crane and the failed generator without mist
+CRANE ENCOUNTER PASS the carried axe starts holstered against supernatural Crane
+CRANE ENCOUNTER PASS player can act against supernatural Crane
+CRANE ENCOUNTER PASS 2 equips the carried axe against supernatural Crane
+CRANE ENCOUNTER PASS 2 holsters the carried axe against supernatural Crane
+CRANE ENCOUNTER PASS Act 4 loads the committed supernatural visual on the same actor
+CRANE ENCOUNTER PASS the photograph ends an active hostile pursuit
+CRANE ENCOUNTER PASS photo protection prevents a hostile catch in supernatural form
+CRANE ENCOUNTER PASS the photograph commits its protective checkpoint
+CRANE ENCOUNTER PASS Main Menu Continue loads Act4
+CRANE ENCOUNTER PASS Act4 releases its finished Continue transition
+CRANE ENCOUNTER PASS Main Menu Continue into Act4 does not replay the reveal
+CRANE ENCOUNTER PASS Continue restores the photograph's protection and the supernatural form
+CRANE ENCOUNTER PASS the finale restores the supernatural protector with all fourteen Drowned
+CRANE ENCOUNTER PASS protective intervention moves the same agent and publishes a Drowned lure
+CRANE ENCOUNTER PASS dawn releases the finale agent to the ending
+CRANE ENCOUNTER PASS the shoreline trigger requests the authored kneel on the same actor
+CRANE ENCOUNTER PASS the supernatural rig plays the kneeling clip
+CRANE ENCOUNTER PASS Daniel's gameplay camera frames the shoreline kneel ((0.50, 0.49, 4.40))
+CRANE ENCOUNTER PASS doorway releases Crane before the shoreline owns the kneel
+CRANE ENCOUNTER PASS the farewell root rests on the actual dock deck
+CRANE ENCOUNTER PASS Daniel's camera stays above the sea at the farewell
+CRANE ENCOUNTER PASS the same supernatural actor reaches the authored sinking position
+CRANE ENCOUNTER PASS authored lullaby finishes and the actor is retired
+CRANE ENCOUNTER PASS the farewell clears the local sea mask
+CRANE ENCOUNTER PASS all fourteen Drowned retire at dawn
+CRANE ENCOUNTER PASS dawn commits the escape checkpoint
+CRANE ENCOUNTER PASS Main Menu Continue loads Act5
+CRANE ENCOUNTER PASS Act5 releases its finished Continue transition
+CRANE ENCOUNTER PASS Main Menu Continue into Act5 does not replay the reveal
+CRANE ENCOUNTER PASS Continue after dawn restores the supernatural farewell and completed Drowned retreat
+CRANE ENCOUNTER PASS the completed ending commits its final checkpoint
+CRANE ENCOUNTER PASS Main Menu Continue loads Act5
+CRANE ENCOUNTER PASS Act5 releases its finished Continue transition
+CRANE ENCOUNTER PASS Main Menu Continue into Act5 does not replay the reveal
+CRANE ENCOUNTER PASS Continue from the completed ending keeps Crane retired
+CRANE ENCOUNTER FIXTURE PASSED
+
+voiceTakes
+ArgumentOutOfRangeException: Index was out of range. Must be non-negative and less than the size of the collection.
+  at UnityEditor.Search.SearchDatabase+<EnumerateAll>d__78.MoveNext () [0x00089] in /Users/bokken/build/output/unity/unity/Modules/QuickSearch/Editor/Indexing/SearchDatabase.cs:351 
+SUBJECTIVE PASS Act4 one listener and camera owner
+TAKE begin tuning fps=24 rate=44100
+RECEIVER frame=0 active=False dial=0.200
+RECEIVER frame=12 active=True dial=0.200
+RECEIVER frame=24 active=True dial=0.200
+RECEIVER frame=36 active=True dial=0.225
+RECEIVER frame=48 active=True dial=0.307
+RECEIVER frame=60 active=True dial=0.420
+RECEIVER frame=72 active=True dial=0.537
+RECEIVER frame=84 active=True dial=0.633
+RECEIVER frame=96 active=True dial=0.679
+RECEIVER frame=108 active=True dial=0.680
+RECEIVER frame=120 active=True dial=0.680
+RECEIVER frame=132 active=True dial=0.680
+RECEIVER frame=144 active=True dial=0.680
+RECEIVER frame=156 active=True dial=0.680
+RECEIVER frame=168 active=True dial=0.680
+RECEIVER frame=180 active=True dial=0.680
+RECEIVER frame=192 active=True dial=0.680
+RECEIVER frame=204 active=True dial=0.680
+RECEIVER frame=216 active=False dial=0.680
+RECEIVER frame=228 active=False dial=0.680
+SUBJECTIVE PASS one signal and released tuning
+TAKE finish tuning frames=234 samples=429056 peak=0.26872 rate=44100 drift=-0.0208s
+SUBJECTIVE PASS Act3 one listener and camera owner
+SUBJECTIVE PASS generator failure
+SUBJECTIVE PASS queue idle
+TAKE begin fear fps=24 rate=44100
+PRESSURE REACT_DAN_EXHAUST_03 gain=0.660
+TAKE finish fear frames=264 samples=484352 peak=0.38924 rate=44100 drift=-0.0170s
+
+opening
+ArgumentOutOfRangeException: Index was out of range. Must be non-negative and less than the size of the collection.
+  at UnityEditor.Search.SearchDatabase+<EnumerateAll>d__78.MoveNext () [0x00089] in /Users/bokken/build/output/unity/unity/Modules/QuickSearch/Editor/Indexing/SearchDatabase.cs:351 
+SUBJECTIVE PASS New Game starts the ferry
+SUBJECTIVE PASS voyage clock started
+SUBJECTIVE PASS production character animator
+TAKE begin opening fps=24 rate=44100
+SUBJECTIVE PASS voice moves Boatman mouth peak 0.880
+TAKE finish opening frames=1224 samples=2248704 peak=0.31100 rate=44100 drift=-0.0090s
+
+takesStorm
+ArgumentOutOfRangeException: Index was out of range. Must be non-negative and less than the size of the collection.
+  at UnityEditor.Search.SearchDatabase+<EnumerateAll>d__78.MoveNext () [0x00089] in /Users/bokken/build/output/unity/unity/Modules/QuickSearch/Editor/Indexing/SearchDatabase.cs:351 
+SUBJECTIVE PASS Act2 one listener and camera owner
+SUBJECTIVE PASS footprints
+TAKE begin encounter fps=24 rate=44100
+TAKE finish encounter frames=144 samples=264192 peak=0.33176 rate=44100 drift=-0.0093s
+SUBJECTIVE PASS Act3 one listener and camera owner
+SUBJECTIVE PASS generator failed
+TAKE begin change fps=24 rate=44100
+TAKE finish change frames=213 samples=391168 peak=0.41657 rate=44100 drift=-0.0050s
+SUBJECTIVE PASS recorded supernatural form
+
+takesPhoto
+ArgumentOutOfRangeException: Index was out of range. Must be non-negative and less than the size of the collection.
+  at UnityEditor.Search.SearchDatabase+<EnumerateAll>d__78.MoveNext () [0x00089] in /Users/bokken/build/output/unity/unity/Modules/QuickSearch/Editor/Indexing/SearchDatabase.cs:351 
+SUBJECTIVE PASS Act4 one listener and camera owner
+TAKE begin memory fps=24 rate=44100
+TAKE finish memory frames=530 samples=973824 peak=0.29764 rate=44100 drift=-0.0012s
+SUBJECTIVE PASS recorded protection
+
+takesReturn
+ArgumentOutOfRangeException: Index was out of range. Must be non-negative and less than the size of the collection.
+  at UnityEditor.Search.SearchDatabase+<EnumerateAll>d__78.MoveNext () [0x00089] in /Users/bokken/build/output/unity/unity/Modules/QuickSearch/Editor/Indexing/SearchDatabase.cs:351 
+SUBJECTIVE PASS Act5 one listener and camera owner
+TAKE begin protect fps=24 rate=44100
+TAKE finish protect frames=198 samples=363520 peak=0.45171 rate=44100 drift=-0.0069s
+SUBJECTIVE PASS intervention
+SUBJECTIVE PASS dawn
+SUBJECTIVE PASS quiet before shore
+TAKE begin shore fps=24 rate=44100
+TAKE finish shore frames=366 samples=671744 peak=0.28578 rate=44100 drift=-0.0177s
+SUBJECTIVE PASS recorded farewell
+TAKE begin return fps=24 rate=44100
+TAKE finish return frames=537 samples=986112 peak=0.14941 rate=44100 drift=-0.0142s
+SUBJECTIVE PASS recorded credits
+
+tideNear
+ArgumentOutOfRangeException: Index was out of range. Must be non-negative and less than the size of the collection.
+  at UnityEditor.Search.SearchDatabase+<EnumerateAll>d__78.MoveNext () [0x00089] in /Users/bokken/build/output/unity/unity/Modules/QuickSearch/Editor/Indexing/SearchDatabase.cs:351 
+SUBJECTIVE PASS Act5 one listener and camera owner
+SUBJECTIVE PASS fourteen live figures
+TAKE begin near fps=24 rate=44100
+TAKE finish near frames=408 samples=749568 peak=0.19147 rate=44100 drift=-0.0030s
+
+Facial traces
+PASS 01-Boatman exported 1 skin(s)
+PASS Boatman Skin complete portrait trace
+PASS Boatman Skin matches primary skin
+PASS Boatman Skin bounded controls
+PASS Boatman Skin closes both lids
+PASS Boatman Skin moves eye L on both axes
+PASS Boatman Skin moves eye R on both axes
+PASS Boatman Skin independent gaze
+PASS Boatman Skin closed mouth conceals interior
+PASS 02-Crane-memory exported 1 skin(s)
+PASS tripo_node_6ac9dd3c complete portrait trace
+PASS tripo_node_6ac9dd3c matches primary skin
+PASS tripo_node_6ac9dd3c bounded controls
+PASS tripo_node_6ac9dd3c closes both lids
+PASS tripo_node_6ac9dd3c moves eye L on both axes
+PASS tripo_node_6ac9dd3c moves eye R on both axes
+PASS tripo_node_6ac9dd3c independent gaze
+PASS tripo_node_6ac9dd3c closed mouth conceals interior
+PASS 03-Crane-farewell exported 2 skin(s)
+PASS Crane Boss LOD0 complete portrait trace
+PASS Crane Boss LOD0 matches primary skin
+PASS Crane Boss LOD0 bounded controls
+PASS Crane Boss LOD0 closes both lids
+PASS Crane Boss LOD0 moves eye L on both axes
+PASS Crane Boss LOD0 moves eye R on both axes
+PASS Crane Boss LOD0 independent gaze
+PASS Crane Boss LOD0 closed mouth conceals interior
+PASS Crane Boss LOD1 complete portrait trace
+PASS Crane Boss LOD1 matches primary skin
+PASS Crane Boss LOD1 bounded controls
+PASS Crane Boss LOD1 closes both lids
+PASS Crane Boss LOD1 moves eye L on both axes
+PASS Crane Boss LOD1 moves eye R on both axes
+PASS Crane Boss LOD1 independent gaze
+PASS Crane Boss LOD1 closed mouth conceals interior
+PASS Boatman TH and sibilant
+PASS Boatman closes on lamp
+PASS Daniel voice does not drive Thomas
+PASS Crane waits through speech and hum
+PASS Crane T, vowel and M in Time
+
+Encoded media
+PASS 24 stereo clips and 11 dialogue cues within one frame
