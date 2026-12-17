@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Harrow Rock · Coastal geometry</title>
+<style>
+:root{color-scheme:dark;font:16px/1.5 system-ui,sans-serif;background:#101719;color:#f4eee5;accent-color:#efbd7b}
+body{max-width:1450px;margin:auto;padding:clamp(12px,3vw,44px)}
+header,nav,footer,.split{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+h1{font:normal clamp(26px,4vw,44px)/1.2 Georgia,serif;margin:0}
+small{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#efbd7b}
+nav{margin:24px 0 12px;justify-content:flex-start}
+button,select{background:#1c292d;border:1px solid #49595b;color:inherit;font:inherit;padding:.45em .8em;border-radius:.3em;cursor:pointer;max-width:100%}
+button:hover,select:hover{border-color:#efbd7b}
+#view{flex:1 auto}
+figure{aspect-ratio:16/9;position:relative;overflow:hidden;margin:0;background:#000;--x:50%}
+img{position:absolute;inset:0;width:100%;height:100%}
+#before{clip-path:inset(0 calc(100% - var(--x)) 0 0)}
+figure:after{content:"";position:absolute;background:#f6e8cb;left:var(--x);top:0;width:1px;height:100%;pointer-events:none}
+input{flex:1;cursor:ew-resize;min-width:80px}
+.split{margin:12px 0}
+a{color:#edc895}footer{color:#b1bfbf;font-size:.9rem;padding-top:12px;border-top:1px solid #334043}
+</style>
+<header><h1>Harrow Rock</h1><small>The LightHouse &nbsp; / &nbsp; Rocks and pines</small></header>
+<nav aria-label="Camera and resolution">
+<button id="prev" aria-label="Previous view">←</button>
+<select id="view" aria-label="View"></select>
+<button id="next" aria-label="Next view">→</button>
+<select id="res" aria-label="Resolution"><option>1280x720</option><option>1920x1080</option></select>
+</nav>
+<figure id="scene"><img id="after" alt="After"><img id="before" alt="Before"></figure>
+<div class="split"><a id="old">Before</a><input id="wipe" type="range" min="0" max="100" value="50" aria-label="Percentage of original image displayed"><a id="new">After</a></div>
+<footer><span id="info"></span><span>Move the slider to compare. Open either image at full resolution.</span>
+<a href="performance.csv">Frame data summary</a></footer>
+<script>
+const shots=[
+  ['west','West headland pines','Daylight'],
+  ['bank','Embankment from the pier','Daylight'],
+  ['01-dock','Arrival at the dock','Dawn'],
+  ['inlet','Waterline beside the jetty','Daylight'],
+  ['south','Southern outcrop','Daylight'],
+  ['beach','West cove','Daylight'],
+  ['east','East headland','Daylight'],
+  ['09-pine','Needle sprays up close','Daylight'],
+  ['north','Tower through the trees','Daylight'],
+  ['grove','Eastern grove and boulders','Daylight']
+];
+const get=id=>document.getElementById(id);
+const view=get('view'),res=get('res'),wipe=get('wipe');
+shots.forEach(([key,title],i)=>view.add(new Option(String(i+1).padStart(2,'0')+'   /   '+title,i)));
+function show(){
+ const [key,title,phase]=shots[view.selectedIndex];
+ const file=key+'-'+res.value+'.jpg';
+ for(const [id,link] of [['before','old'],['after','new']]){
+  get(id).src=get(link).href=id+'/'+file;
+  get(id).alt=title+' · '+id;
+ }
+ get('info').textContent='Act 1 · '+phase+' · Mac · 65°';
+}
+get('prev').onclick=()=>{view.selectedIndex=(view.selectedIndex+shots.length-1)%shots.length;show()};
+get('next').onclick=()=>{view.selectedIndex=(view.selectedIndex+1)%shots.length;show()};
+view.onchange=res.onchange=show;
+wipe.oninput=()=>get('scene').style.setProperty('--x',wipe.value+'%');
+show();
+</script>
+</html>
