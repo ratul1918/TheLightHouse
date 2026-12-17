@@ -1,0 +1,35 @@
+Watch validation A1-B01 -> A1-B01 / Listen to the boatman
+Watch validation A1-B02 -> A1-B02 / Step onto the dock
+Watch validation A1-B03 -> A1-B03 / Open the tower door
+Watch validation A1-B04 -> A1-B04 / Inspect the warm meal
+Watch validation A1-B05 -> A1-B05 / Answer the radio
+Watch validation A1-B06 -> A1-B06 / Repair the lamp circuit
+Watch validation A2-B01 -> A2-B01 / Watch the fuel gauge
+Watch validation A2-B02 -> A2-B02 / Follow the sound downstairs
+Watch validation A2-B03 -> A2-B03 / Inspect the last wet print
+Watch validation A2-B04 -> A2-B04 / Listen for a response
+Watch validation A2-B05 -> A2-B05 / Watch the shallows, then look away
+Watch validation A2-B06 -> A2-B06 / Take cover away from the door
+Watch validation A2-B07 -> A2-B07 / Hide without opening the front door
+Watch validation A3-B01 -> A3-B01 / Check the light
+Watch validation A3-B02 -> A3-B02 / Watch the storm
+Watch validation A3-B03 -> A3-B03 / Work the emergency crank
+Watch validation A3-B04 -> A3-B04 / Watch the windows as charge falls
+Watch validation A3-B05 -> A3-B09 / Keep the beacon charged
+Watch validation A3-B06 -> A3-B09 / Keep the beacon charged
+Watch validation A3-B07 -> A3-B09 / Keep the beacon charged
+Watch validation A3-B08 -> A3-B09 / Keep the beacon charged
+Watch validation A3-B09 -> A3-B09 / Keep the beacon charged
+Watch validation A4-B01 -> A4-B01 / Read the Marguerite page
+Watch validation A4-B02 -> A4-B02 / Read the lighthouse page
+Watch validation A4-B03 -> A4-B03 / Trace the radio signal
+Watch validation A4-B04 -> A4-B04 / Read the harbor ledger
+Watch validation A4-B05 -> A4-B05 / Open Crane’s room
+Watch validation A4-B06 -> A4-B06 / Read Crane’s final entry
+Watch validation A5-B01 -> A5-B01 / Enter the flooded courtyard
+Watch validation A5-B02 -> A5-B02 / Hold the light until dawn
+Watch validation A5-B03 -> A5-B03 / Guard the light until first light
+Watch validation A5-B04 -> A5-B04 / Guard the light until first light
+Watch validation A5-B05 -> A5-B05 / Return to the pier
+Watch validation A5-B06 -> A5-B06 / Board the morning boat
+Watch validation passed 34 cursor states, five completions, settings and hint binding.

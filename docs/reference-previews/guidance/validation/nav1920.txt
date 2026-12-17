@@ -1,0 +1,25 @@
+NATIVE QA START Metal=Metal 1920x1080 quality=Mac cap=60
+PHASE7 INPUT PASS studio completes naturally
+PHASE7 INPUT PASS PLAY OFFLINE
+PHASE7 INPUT PASS NEW GAME
+PHASE7 INPUT PASS Primary action
+PHASE7 INPUT PASS Choose Story
+PHASE7 INPUT PASS Primary action
+PHASE7 INPUT PASS Skip intro
+PHASE7 BEAT A1-B01 t=13.3s
+PHASE7 INPUT PASS normal New Game begins Act 1
+PHASE7 INPUT PASS ferry begins
+PHASE7 BEAT A1-B02 t=15.6s
+PHASE7 INPUT PASS dawn arrival hands off normal movement
+FINAL UI CAPTURE standard 1920x1080 camera=Player Camera
+FINAL UI CAPTURE map 1920x1080 camera=Player Camera
+FINAL UI CAPTURE immersive 1920x1080 camera=Player Camera
+FINAL UI CAPTURE on-demand 1920x1080 camera=Player Camera
+FINAL UI CAPTURE guided 1920x1080 camera=Player Camera
+FINAL UI CAPTURE log 1920x1080 camera=Player Camera
+FINAL UI CAPTURE history 1920x1080 camera=Player Camera
+PHASE7 BEAT A1-B03 t=29.8s
+PHASE7 USED Tower Door at (0.07, 0.28, -8.64)
+ICON Visible approach active=True anchor=(0.13, 0.33) pos=(0.00, 0.00) world=(246.62, 361.00, 0.00) scale=(1.00, 1.00, 1.00) renderer=Visible approach (UnityEngine.CanvasRenderer) culled=False alpha=1
+FINAL UI CAPTURE approach 1920x1080 camera=Player Camera
+PHASE7 CONTINUOUS SUMMARY 30.7s, sim=25.65s, acts=Act1, deaths=0, retries=0, beats=A1-B01,A1-B02,A1-B03

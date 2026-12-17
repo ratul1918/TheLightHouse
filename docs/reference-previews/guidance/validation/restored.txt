@@ -1,0 +1,54 @@
+NATIVE QA START Metal=Metal 1920x1080 quality=Mac cap=60
+PHASE7 INPUT PASS studio completes naturally
+PHASE7 INPUT PASS PLAY OFFLINE
+QA SLOT has=True valid=True act=Act4
+PHASE7 INPUT PASS normal Continue loads an earned checkpoint
+PHASE7 INPUT PASS Act 4 hands off normal input
+PHASE7 BEAT A4-B04 t=8.1s
+PHASE7 USED Harbor board ledger at (-8.00, -4.31, 9.35)
+PHASE7 INPUT PASS the physical ledger opens
+PHASE7 INPUT PASS closing the reader returns normal input
+PHASE7 INPUT PASS reading the ledger reveals Daniel's entry
+PHASE7 USED Boat Shed Door Left at (4.22, 0.23, -11.53)
+PHASE7 INPUT PASS the paired shed leaves open from the clear exterior stance
+PHASE7 USED Crane Room Key at (6.21, 0.68, -13.87)
+PHASE7 INPUT PASS world Interact opens the physical key
+PHASE7 INPUT PASS physical key turn restores input
+PHASE7 USED Crane's Room Door at (-3.92, 6.17, 1.02)
+PHASE7 INPUT PASS physical key turns and unlocks Crane's room
+PHASE7 USED Family Photo at (-1.66, 6.63, 1.83)
+PHASE7 BEAT A4-B05 t=77.1s
+PHASE7 INPUT PASS family photograph restores input after the reveal
+FINAL UI CAPTURE real-act4-photo 1920x1080 camera=Player Camera
+PHASE7 BEAT A4-B06 t=78.0s
+PHASE7 USED Crane's final entry at (-1.66, 6.63, 1.83)
+PHASE7 INPUT PASS real document opens crane-final-entry
+PHASE7 INPUT PASS closing the reader returns normal input
+PHASE7 INPUT PASS diary advances to Act 5
+PHASE7 INPUT PASS Act 5 finishes loading
+PHASE7 BEAT A5-B01 t=131.6s
+PHASE7 INPUT PASS walking into the courtyard owns the flood beat
+NATIVE QA FLOOD checkpoint=True activeDrowned=14
+PHASE7 INPUT PASS Power Rush instructions appear
+MINIGAME CAMPAIGN power-rush started score=0 time=0.00
+PHASE7 BEAT A5-B02 t=243.2s
+PHASE7 BEAT A5-B03 t=250.8s
+PHASE7 BEAT A5-B04 t=295.7s
+MINIGAME CAMPAIGN power-rush reward_committed score=0 time=132.37
+MINIGAME CAMPAIGN power-rush cancelled score=0 time=132.37
+PHASE7 INPUT PASS Escape restores first-person control
+FINAL UI CAPTURE real-act5-first-light 1920x1080 camera=Player Camera
+PHASE7 INPUT PASS normal approach enters the authorized shoreline trigger
+FINAL UI CAPTURE real-act5-shoreline 1920x1080 camera=Player Camera
+PHASE7 BEAT A5-B05 t=340.8s
+PHASE7 INPUT PASS the farewell plays through and the ferry becomes available
+PHASE7 USED Boat at (-5.04, -0.55, -27.52)
+PHASE7 INPUT PASS the morning departure presents the actual final ledger
+FINAL UI CAPTURE real-act5-ledger 1920x1080 camera=Player Camera
+PHASE7 BEAT A5-B06 t=355.6s
+PHASE7 INPUT PASS ordinary input closes the final ledger
+PHASE7 INPUT PASS closing the final ledger commits the final beat
+PHASE7 INPUT PASS the credits offer a return to Main Menu
+FINAL UI CAPTURE real-act5-credits 1920x1080 camera=Player Camera
+PHASE7 INPUT PASS normal credits button returns to the real Main Menu
+PHASE7 CONTINUOUS SUMMARY 359.5s, sim=339.71s, acts=MainMenu, deaths=0, retries=0, beats=A4-B04,A4-B05,A4-B06,A5-B01,A5-B02,A5-B03,A5-B04,A5-B05,A5-B06

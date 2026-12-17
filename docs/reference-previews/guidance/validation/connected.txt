@@ -1,0 +1,150 @@
+NATIVE QA START Metal=Metal 1280x720 quality=Mac cap=60
+PHASE7 INPUT PASS studio completes naturally
+PHASE7 INPUT PASS PLAY OFFLINE
+QA SLOT has=False valid=False act=Act1
+PHASE7 INPUT PASS NEW GAME
+PHASE7 INPUT PASS Primary action
+PHASE7 INPUT PASS Choose Story
+PHASE7 INPUT PASS Primary action
+PHASE7 INPUT PASS Skip intro
+PHASE7 BEAT A1-B01 t=29.0s
+PHASE7 INPUT PASS normal New Game begins Act 1
+PHASE7 INPUT PASS ferry begins
+FINAL UI CAPTURE continuous-arrival 1280x720 camera=Player Camera
+PHASE7 BEAT A1-B02 t=79.2s
+PHASE7 INPUT PASS dawn arrival hands off normal movement
+FINAL UI CAPTURE continuous-dock 1280x720 camera=Player Camera
+FINAL UI CAPTURE hint 1280x720 camera=Player Camera
+FINAL UI CAPTURE chart 1280x720 camera=Player Camera
+FINAL UI CAPTURE watch-log 1280x720 camera=Player Camera
+FINAL UI CAPTURE guided 1280x720 camera=Player Camera
+PHASE7 BEAT A1-B03 t=90.8s
+PHASE7 USED Tower Door at (0.06, 0.28, -8.66)
+PHASE7 INPUT PASS entrance commits the authored beat
+FINAL UI CAPTURE tower 1280x720 camera=Player Camera
+PHASE7 USED Keeper House Front Door at (-6.83, 0.23, -9.60)
+PHASE7 INPUT PASS cottage entrance opens
+PHASE7 BEAT A1-B04 t=94.7s
+PHASE7 USED Hot Meal at (-8.11, 0.23, -7.83)
+PHASE7 INPUT PASS hot meal inspected
+FINAL UI CAPTURE radio 1280x720 camera=Player Camera
+PHASE7 BEAT A1-B05 t=96.0s
+PHASE7 USED Radio at (-8.11, 0.23, -7.83)
+PHASE7 INPUT PASS Marta opens the lamp objective
+PHASE7 USED Keeper Room Tower Gate at (-6.42, 0.23, -4.39)
+PHASE7 INPUT PASS keeper tower gate opens
+FINAL UI CAPTURE lamp-service 1280x720 camera=Player Camera
+PHASE7 INPUT PASS world Interact opens Fuse
+MINIGAME PASS Fuse receives input
+MINIGAME PASS Context action button
+MINIGAME PASS Primary action button
+MINIGAME CAMPAIGN circuit-runner started score=0 time=0.00
+MINIGAME PASS Fuse starts: 50s   ·   0/3 nodes   ·   3 attempts   ·   Follow the copper traces.
+MINIGAME PASS pulse reaches terminal (5, 2)
+MINIGAME PASS pulse reaches terminal (9, 4)
+MINIGAME PASS pulse reaches terminal (3, 5)
+MINIGAME PASS pulse reaches terminal (12, 5)
+MINIGAME CAMPAIGN circuit-runner completed score=3 time=5.97
+MINIGAME CAMPAIGN circuit-runner reward_committed score=3 time=5.97
+MINIGAME PASS Fuse result
+MINIGAME PASS Fuse real reward: Lamp circuit restored
+MINIGAME PASS Primary action button
+PHASE7 USED Lamp at (-0.01, 26.58, -2.30)
+PHASE7 USED Boat Shed Door Left at (4.35, 0.23, -11.65)
+PHASE7 INPUT PASS boat shed entrance opens
+PHASE7 USED Fuel Can at (6.88, 0.69, -15.26)
+FINAL UI CAPTURE fuel-acquired 1280x720 camera=Player Camera
+FINAL UI CAPTURE fuel-ready 1280x720 camera=Player Camera
+PHASE7 INPUT PASS world Interact opens Fuel
+MINIGAME PASS Fuel receives input
+MINIGAME PASS Primary action button
+MINIGAME CAMPAIGN fuel-flow started score=0 time=0.00
+MINIGAME PASS Fuel starts: Connect the can to the tank.
+MINIGAME PASS Primary action button
+MINIGAME PASS fuel leaks with open supply
+MINIGAME PASS Primary action button
+MINIGAME CAMPAIGN fuel-flow completed score=6 time=6.33
+MINIGAME CAMPAIGN fuel-flow reward_committed score=6 time=6.33
+MINIGAME PASS Fuel result
+MINIGAME PASS Fuel real reward: 60.0 L transferred to the beacon tank. Close this panel and choose “Light lamp”.
+MINIGAME PASS Primary action button
+PHASE7 USED Lamp at (0.01, 26.58, -2.32)
+PHASE7 INPUT PASS Fuel Flow releases input
+FINAL UI CAPTURE fuel-ready 1280x720 camera=Player Camera
+PHASE7 BEAT A1-B06 t=198.1s
+PHASE7 USED Lamp at (0.01, 26.58, -2.32)
+PHASE7 INPUT PASS first light commits
+FINAL UI CAPTURE continuous-first-light 1280x720 camera=Player Camera
+PHASE7 INPUT PASS transition to Act 2
+FINAL UI CAPTURE continuous-act2-entry 1280x720 camera=Player Camera
+PHASE7 BEAT A2-B01 t=275.9s
+PHASE7 INPUT PASS night fuel naturally reaches the reserve threshold
+PHASE7 USED Tower Door at (0.19, 0.23, -4.57)
+PHASE7 INPUT PASS the camera observes a Drowned before approaching Crane
+FINAL UI CAPTURE fresh-act2-shallows 1280x720 camera=Player Camera
+PHASE7 USED Locked Cellar Door at (-6.56, 0.23, -6.02)
+PHASE7 INPUT PASS cellar door opens
+PHASE7 BEAT A2-B02 t=313.7s
+PHASE7 INPUT PASS player enters the shanty trigger
+PHASE7 USED Fire Axe Pickup at (-8.00, -4.27, 2.12)
+PHASE7 BEAT A2-B03 t=315.7s
+PHASE7 USED Wet footprints (Act 2) at (-8.13, -4.27, 3.56)
+PHASE7 INPUT PASS final footprint activates Crane
+FINAL UI CAPTURE continuous-act2-tracks 1280x720 camera=Player Camera
+PHASE7 INPUT PASS world Interact opens Padlock
+MINIGAME PASS Padlock receives input
+MINIGAME PASS Authorize labyrinth button
+MINIGAME PASS incorrect code cannot unlock
+MINIGAME PASS Reserve wheel 1 button
+MINIGAME PASS Reserve wheel 2 button
+MINIGAME PASS Reserve wheel 2 button
+MINIGAME PASS Reserve wheel 2 button
+MINIGAME PASS Reserve wheel 2 button
+MINIGAME PASS Reserve wheel 2 button
+MINIGAME PASS Reserve wheel 2 button
+MINIGAME PASS Reserve wheel 2 button
+MINIGAME PASS Reserve wheel 3 button
+MINIGAME PASS Reserve wheel 3 button
+MINIGAME PASS Reserve wheel 3 button
+MINIGAME PASS Reserve wheel 3 button
+MINIGAME PASS Reserve wheel 4 button
+MINIGAME PASS Reserve wheel 4 button
+MINIGAME PASS Reserve wheel 4 button
+MINIGAME PASS Reserve wheel 4 button
+MINIGAME PASS Reserve wheel 4 button
+MINIGAME PASS Reserve wheel 4 button
+MINIGAME PASS Authorize labyrinth button
+MINIGAME CAMPAIGN mechanical-labyrinth started score=0 time=0.00
+MINIGAME PASS Padlock starts: 0/3 catches   ·   3 balls   ·   tilt 0°
+MINIGAME PASS labyrinth chamber 1
+MINIGAME PASS labyrinth chamber 2
+MINIGAME PASS labyrinth chamber 3
+MINIGAME PASS labyrinth chamber 4
+MINIGAME PASS labyrinth chamber 5
+MINIGAME PASS labyrinth chamber 6
+MINIGAME CAMPAIGN mechanical-labyrinth completed score=3 time=5.68
+MINIGAME CAMPAIGN mechanical-labyrinth reward_committed score=3 time=5.68
+MINIGAME PASS labyrinth chamber 7
+MINIGAME PASS Padlock result
+MINIGAME PASS Padlock real reward: Reserve unlocked. Supplies are available to collect
+MINIGAME PASS Primary action button
+PHASE7 USED Read storage tag at (-8.13, -4.27, 3.56)
+PHASE7 USED Reserve Fuel Can at (-8.13, -4.27, 3.56)
+PHASE7 BEAT A2-B04 t=332.1s
+PHASE7 BEAT A2-B05 t=332.2s
+PHASE7 INPUT PASS player noise starts the stalker encounter
+PHASE7 USED generator-locker at (0.50, 0.23, -1.50)
+PHASE7 INPUT PASS player enters a normal hiding spot
+FINAL UI CAPTURE act2-generator-locker 1280x720 camera=Player Camera
+PHASE7 BEAT A2-B06 t=343.6s
+PHASE7 INPUT PASS unobserved figures advance into the knock
+FINAL UI CAPTURE act2-knock-hold-breath 1280x720 camera=Player Camera
+PHASE7 BEAT A2-B07 t=370.9s
+PHASE7 INPUT PASS post-knock hide advances the campaign
+PHASE7 BEAT A3-B01 t=372.2s
+PHASE7 INPUT PASS transition to Act 3
+PHASE7 INPUT PASS Act 3 hands off normal input
+PHASE7 BEAT A3-B02 t=378.2s
+PHASE7 INPUT PASS the authored storm stops the generator
+InvalidOperationException: walk stalled approaching (1.44, 0.24, -9.12), player (1.42, 0.19, -5.59)
+PHASE7 CONTINUOUS SUMMARY 526.4s, sim=500.83s, acts=Act3, deaths=0, retries=0, beats=A1-B01,A1-B02,A1-B03,A1-B04,A1-B05,A1-B06,A2-B01,A2-B02,A2-B03,A2-B04,A2-B05,A2-B06,A2-B07,A3-B01,A3-B02

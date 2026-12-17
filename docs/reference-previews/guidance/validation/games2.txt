@@ -1,0 +1,223 @@
+MINIGAME PASS studio
+MINIGAME PASS main menu
+MINIGAME PASS MINI-GAME SHOWCASE button
+MINIGAME PASS Play Circuit Runner button
+MINIGAME PASS exit available
+MINIGAME PASS Primary action button
+MINIGAME PASS missing spare blocked
+MINIGAME PASS Context action button
+MINIGAME PASS Primary action button
+MINIGAME PASS attempt begins
+FINAL UI CAPTURE circuit-runner 1920x1080 camera=Menu Camera
+MINIGAME PASS pulse reaches terminal (5, 2)
+MINIGAME PASS pulse reaches terminal (9, 4)
+MINIGAME PASS pulse reaches terminal (3, 5)
+MINIGAME PASS pulse reaches terminal (12, 5)
+MINIGAME PASS seat cartridge
+MINIGAME PASS one spare seated before switching
+MINIGAME PASS Close challenge button
+MINIGAME PASS return to library
+MINIGAME PASS Circuit Runner cancelled
+MINIGAME PASS Play Fuel Flow button
+MINIGAME PASS exit available
+MINIGAME PASS Primary action button
+MINIGAME PASS attempt begins
+MINIGAME PASS Primary action button
+MINIGAME PASS Pressure lost
+MINIGAME PASS Close challenge button
+MINIGAME PASS return to library
+MINIGAME PASS Fuel Flow cancelled
+MINIGAME PASS Play Gear Factory button
+MINIGAME PASS exit available
+MINIGAME PASS Primary action button
+MINIGAME PASS attempt begins
+MINIGAME PASS Primary action button
+MINIGAME PASS Drive stops
+MINIGAME PASS Close challenge button
+MINIGAME PASS return to library
+MINIGAME PASS Gear Factory cancelled
+MINIGAME PASS Play Power Rush button
+MINIGAME PASS exit available
+MINIGAME PASS Primary action button
+MINIGAME PASS attempt begins
+MINIGAME PASS Primary action button
+MINIGAME PASS recoverable failure
+FINAL UI CAPTURE power-rush-failure 1920x1080 camera=Menu Camera
+MINIGAME PASS Primary action button
+MINIGAME PASS retry
+MINIGAME PASS Close challenge button
+MINIGAME PASS return to library
+MINIGAME PASS Power Rush cancelled
+MINIGAME PASS Play Signal Escape button
+MINIGAME PASS exit available
+MINIGAME PASS Primary action button
+MINIGAME PASS attempt begins
+MINIGAME PASS recoverable failure
+FINAL UI CAPTURE signal-escape-failure 1920x1080 camera=Menu Camera
+MINIGAME PASS Primary action button
+MINIGAME PASS retry
+MINIGAME PASS Close challenge button
+MINIGAME PASS return to library
+MINIGAME PASS Signal Escape cancelled
+MINIGAME PASS Play Mechanical Labyrinth button
+MINIGAME PASS exit available
+MINIGAME PASS Authorize labyrinth button
+MINIGAME PASS wrong combination blocked
+MINIGAME PASS Close challenge button
+MINIGAME PASS return to library
+MINIGAME PASS Mechanical Labyrinth cancelled
+MINIGAME PASS Play Lost Memories button
+MINIGAME PASS exit available
+MINIGAME PASS Primary action button
+MINIGAME PASS attempt begins
+MINIGAME PASS Primary action button
+MINIGAME PASS splice breaks
+MINIGAME PASS Close challenge button
+MINIGAME PASS return to library
+MINIGAME PASS Lost Memories cancelled
+MINIGAME PASS cancelled attempts have no commits
+MINIGAME PASS Play Circuit Runner button
+MINIGAME PASS Circuit Runner opened
+MINIGAME PASS How it works button
+MINIGAME PASS technical panel
+MINIGAME PASS How it works button
+MINIGAME PASS Restart mini-game button
+MINIGAME PASS restart shows fresh spare
+MINIGAME PASS Fuse receives input
+MINIGAME PASS Context action button
+MINIGAME PASS Primary action button
+MINIGAME PASS Fuse starts: 50s   ·   0/3 nodes   ·   3 attempts   ·   Follow the copper traces.
+FINAL UI CAPTURE circuit-runner 1920x1080 camera=Menu Camera
+MINIGAME PASS pulse reaches terminal (5, 2)
+MINIGAME PASS pulse reaches terminal (9, 4)
+MINIGAME PASS pulse reaches terminal (3, 5)
+MINIGAME PASS pulse reaches terminal (12, 5)
+MINIGAME PASS Fuse result
+MINIGAME PASS Fuse real reward: Lamp circuit restored
+FINAL UI CAPTURE circuit-runner-result 1920x1080 camera=Menu Camera
+MINIGAME PASS Primary action button
+MINIGAME PASS Circuit Runner returned to showcase
+MINIGAME PASS Circuit Runner committed once
+MINIGAME PASS Play Fuel Flow button
+MINIGAME PASS Fuel Flow opened
+MINIGAME PASS Fuel receives input
+MINIGAME PASS Primary action button
+MINIGAME PASS Fuel starts: Connect the can to the tank.
+MINIGAME PASS Primary action button
+MINIGAME PASS fuel leaks with open supply
+FINAL UI CAPTURE fuel-flow-leak 1920x1080 camera=Menu Camera
+MINIGAME PASS Primary action button
+FINAL UI CAPTURE fuel-flow 1920x1080 camera=Menu Camera
+MINIGAME PASS Fuel result
+MINIGAME PASS Fuel real reward: 60.0 L transferred to the beacon tank.
+FINAL UI CAPTURE fuel-flow-result 1920x1080 camera=Menu Camera
+MINIGAME PASS Primary action button
+MINIGAME PASS Fuel Flow returned to showcase
+MINIGAME PASS Fuel Flow committed once
+MINIGAME PASS Play Gear Factory button
+MINIGAME PASS Gear Factory opened
+MINIGAME PASS Generator receives input
+MINIGAME PASS Primary action button
+MINIGAME PASS Generator starts: Test the flooded starter.
+MINIGAME PASS Primary action button
+MINIGAME PASS empty gear train stalls
+MINIGAME PASS Primary action button
+FINAL UI CAPTURE gear-factory 1920x1080 camera=Menu Camera
+MINIGAME PASS Generator result
+MINIGAME PASS Generator real reward: Generator flooded. Use the emergency crank.
+FINAL UI CAPTURE gear-factory-result 1920x1080 camera=Menu Camera
+MINIGAME PASS Primary action button
+MINIGAME PASS Gear Factory returned to showcase
+MINIGAME PASS Gear Factory committed once
+MINIGAME PASS Play Power Rush button
+MINIGAME PASS Power Rush opened
+MINIGAME PASS Dynamo receives input
+MINIGAME PASS Primary action button
+MINIGAME PASS Dynamo starts: Timing line   ·   0 steady strokes   ·   100% accuracy
+FINAL UI CAPTURE power-rush 1920x1080 camera=Menu Camera
+MINIGAME PASS next rhythm note
+MINIGAME PASS next rhythm note
+MINIGAME PASS timed directional input registered
+MINIGAME PASS Dynamo result
+MINIGAME PASS Dynamo real reward: 31.8% of beacon capacity generated during this run.
+FINAL UI CAPTURE power-rush-result 1920x1080 camera=Menu Camera
+MINIGAME PASS Primary action button
+MINIGAME PASS Power Rush returned to showcase
+MINIGAME PASS Power Rush committed once
+MINIGAME PASS Play Signal Escape button
+MINIGAME PASS Signal Escape opened
+MINIGAME PASS Radio receives input
+MINIGAME PASS Primary action button
+MINIGAME PASS Radio starts: 0/3 fragments   ·   0/3 relays   ·   integrity 3
+MINIGAME PASS visible signal encounter 0
+MINIGAME PASS visible signal encounter 1
+FINAL UI CAPTURE signal-escape 1920x1080 camera=Menu Camera
+MINIGAME PASS visible signal encounter 2
+MINIGAME PASS visible signal encounter 3
+MINIGAME PASS visible signal encounter 4
+MINIGAME PASS Radio result
+MINIGAME PASS Radio real reward: Transmission recovered. Follow the signal into the cellar.
+FINAL UI CAPTURE signal-escape-result 1920x1080 camera=Menu Camera
+MINIGAME PASS Primary action button
+MINIGAME PASS Signal Escape returned to showcase
+MINIGAME PASS Signal Escape committed once
+MINIGAME PASS Play Mechanical Labyrinth button
+MINIGAME PASS Mechanical Labyrinth opened
+MINIGAME PASS Padlock receives input
+MINIGAME PASS Authorize labyrinth button
+MINIGAME PASS incorrect code cannot unlock
+MINIGAME PASS Reserve wheel 1 button
+MINIGAME PASS Reserve wheel 2 button
+MINIGAME PASS Reserve wheel 2 button
+MINIGAME PASS Reserve wheel 2 button
+MINIGAME PASS Reserve wheel 2 button
+MINIGAME PASS Reserve wheel 2 button
+MINIGAME PASS Reserve wheel 2 button
+MINIGAME PASS Reserve wheel 2 button
+MINIGAME PASS Reserve wheel 3 button
+MINIGAME PASS Reserve wheel 3 button
+MINIGAME PASS Reserve wheel 3 button
+MINIGAME PASS Reserve wheel 3 button
+MINIGAME PASS Reserve wheel 4 button
+MINIGAME PASS Reserve wheel 4 button
+MINIGAME PASS Reserve wheel 4 button
+MINIGAME PASS Reserve wheel 4 button
+MINIGAME PASS Reserve wheel 4 button
+MINIGAME PASS Reserve wheel 4 button
+MINIGAME PASS Authorize labyrinth button
+MINIGAME PASS Padlock starts: 0/3 catches   ·   3 balls   ·   tilt 0°
+MINIGAME PASS labyrinth chamber 1
+MINIGAME PASS labyrinth chamber 2
+MINIGAME PASS labyrinth chamber 3
+FINAL UI CAPTURE mechanical-labyrinth 1920x1080 camera=Menu Camera
+MINIGAME PASS labyrinth chamber 4
+MINIGAME PASS labyrinth chamber 5
+MINIGAME PASS labyrinth chamber 6
+MINIGAME PASS labyrinth chamber 7
+MINIGAME PASS Padlock result
+MINIGAME PASS Padlock real reward: Reserve unlocked. Supplies are available to collect
+FINAL UI CAPTURE mechanical-labyrinth-result 1920x1080 camera=Menu Camera
+MINIGAME PASS Primary action button
+MINIGAME PASS Mechanical Labyrinth returned to showcase
+MINIGAME PASS Mechanical Labyrinth committed once
+MINIGAME PASS Play Lost Memories button
+MINIGAME PASS Lost Memories opened
+MINIGAME PASS Tape receives input
+MINIGAME PASS Primary action button
+MINIGAME PASS Tape starts: Splice Marta’s original recording.
+MINIGAME PASS Context action button
+FINAL UI CAPTURE lost-memories 1920x1080 camera=Menu Camera
+MINIGAME PASS Primary action button
+MINIGAME PASS original recording playing
+MINIGAME PASS playback reaches Stop authorization
+MINIGAME PASS Primary action button
+MINIGAME PASS Tape result
+MINIGAME PASS Tape real reward: Recording recovered
+FINAL UI CAPTURE lost-memories-result 1920x1080 camera=Menu Camera
+MINIGAME PASS Primary action button
+MINIGAME PASS Lost Memories returned to showcase
+MINIGAME PASS Lost Memories committed once
+MINIGAME PASS Showcase Back button
+MINIGAME PASS returns to Main Menu
+MINIGAME PASS save and local slot hashes unchanged
+MINIGAME PASS seven isolated reward transactions with zero campaign beats or checkpoints

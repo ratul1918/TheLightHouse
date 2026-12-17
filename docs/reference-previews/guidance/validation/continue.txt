@@ -1,0 +1,5 @@
+NATIVE QA START Metal=Metal 1920x1080 quality=Mac cap=60
+PHASE7 INPUT PASS studio completes naturally
+PHASE7 INPUT PASS PLAY OFFLINE
+InvalidOperationException: normal Continue loads an earned checkpoint
+PHASE7 CONTINUOUS SUMMARY 40.8s, sim=36.91s, acts=MainMenu, deaths=0, retries=0, beats=

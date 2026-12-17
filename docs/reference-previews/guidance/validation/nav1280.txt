@@ -1,0 +1,24 @@
+NATIVE QA START Metal=Metal 1280x720 quality=Mac cap=60
+PHASE7 INPUT PASS studio completes naturally
+PHASE7 INPUT PASS PLAY OFFLINE
+PHASE7 INPUT PASS NEW GAME
+PHASE7 INPUT PASS Primary action
+PHASE7 INPUT PASS Choose Story
+PHASE7 INPUT PASS Primary action
+PHASE7 INPUT PASS Skip intro
+PHASE7 BEAT A1-B01 t=17.2s
+PHASE7 INPUT PASS normal New Game begins Act 1
+PHASE7 INPUT PASS ferry begins
+PHASE7 BEAT A1-B02 t=19.4s
+PHASE7 INPUT PASS dawn arrival hands off normal movement
+FINAL UI CAPTURE standard 1280x720 camera=Player Camera
+FINAL UI CAPTURE map 1280x720 camera=Player Camera
+FINAL UI CAPTURE immersive 1280x720 camera=Player Camera
+FINAL UI CAPTURE on-demand 1280x720 camera=Player Camera
+FINAL UI CAPTURE guided 1280x720 camera=Player Camera
+FINAL UI CAPTURE log 1280x720 camera=Player Camera
+FINAL UI CAPTURE history 1280x720 camera=Player Camera
+PHASE7 BEAT A1-B03 t=33.4s
+PHASE7 USED Tower Door at (0.07, 0.28, -8.63)
+FINAL UI CAPTURE approach 1280x720 camera=Player Camera
+PHASE7 CONTINUOUS SUMMARY 34.2s, sim=25.06s, acts=Act1, deaths=0, retries=0, beats=A1-B01,A1-B02,A1-B03

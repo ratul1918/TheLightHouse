@@ -1,0 +1,12 @@
+NATIVE QA START Metal=Metal 1280x720 quality=Mac cap=60
+PHASE7 INPUT PASS studio completes naturally
+PHASE7 INPUT PASS PLAY OFFLINE
+FINAL UI CAPTURE settings 1280x720 camera=Menu Camera
+FINAL UI CAPTURE settings1 1280x720 camera=Menu Camera
+GUIDANCE MODE PASS 1
+FINAL UI CAPTURE settings2 1280x720 camera=Menu Camera
+GUIDANCE MODE PASS 2
+FINAL UI CAPTURE settings3 1280x720 camera=Menu Camera
+GUIDANCE MODE PASS 0
+FINAL UI CAPTURE controls 1280x720 camera=Menu Camera
+PHASE7 CONTINUOUS SUMMARY 9.9s, sim=4.80s, acts=MainMenu, deaths=0, retries=0, beats=
