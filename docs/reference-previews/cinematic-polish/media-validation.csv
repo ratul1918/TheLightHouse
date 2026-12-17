@@ -1,0 +1,11 @@
+file,width,height,fps,frames,video_s,audio_s,audio_minus_video_ms,codec,sample_rate,channels,peak_dbfs,rms_dbfs,full_decode
+01_Opening_Boat.mp4,1280,720,24,1152,48.000000,48.000000,0.0,aac,44100,2,-7.42,-32.33,pass
+02_Island_Arrival.mp4,1280,720,24,300,12.500000,12.490998,-9.0,aac,44100,2,-17.97,-40.84,pass
+03_First_Ignition.mp4,1280,720,24,125,5.208333,5.200998,-7.33,aac,44100,2,-6.16,-26.42,pass
+04_Crane_First_Encounter.mp4,1280,720,24,144,6.000000,5.990000,-10.0,aac,44100,2,-9.43,-31.05,pass
+05_Supernatural_Transformation.mp4,1280,720,24,138,5.750000,5.745011,-4.99,aac,44100,2,-15.33,-31.53,pass
+06_Family_Photograph.mp4,1280,720,24,384,16.000000,16.000000,0.0,aac,44100,2,-7.24,-31.74,pass
+07_Father_Recognition.mp4,1280,720,24,395,16.458333,16.457007,-1.33,aac,44100,2,-8.75,-32.54,pass
+08_Protective_Intervention.mp4,1280,720,24,198,8.250000,8.242993,-7.01,aac,44100,2,-8.84,-30.67,pass
+09_Final_Farewell.mp4,1280,720,24,345,14.375000,14.372993,-2.01,aac,44100,2,-5.98,-29.98,pass
+10_Departure.mp4,1280,720,24,569,23.708333,23.707007,-1.33,aac,44100,2,-12.12,-34.53,pass

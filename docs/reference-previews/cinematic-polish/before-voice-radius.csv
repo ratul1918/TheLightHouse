@@ -1,0 +1,13 @@
+take,line,speaker,catalog_preset,source,text,source_s,subtitle_s,end_s,best_match_s,correlation,offset_ms
+opening,A1_BOAT_001,Boatman,bm_george,Assets/_Project/Audio/Voice/Boatman/A1_BOAT_001.wav,Crane's missed three weeks of calls. Could be the set. Could be worse.,4.9816,8.4583,13.7083,8.4521,0.9611,-6.3
+opening,A1_BOAT_002,Boatman,bm_george,Assets/_Project/Audio/Voice/Boatman/A1_BOAT_002.wav,Light the lamp before dark. And if you hear singing—don't answer it.,4.4726,14.4167,19.1667,14.3964,0.9629,-20.3
+opening,A1_DAN_BOAT_001,DanielHale,bm_fable,Assets/_Project/Audio/Voice/DanielHale/A1_DAN_BOAT_001.wav,When do you come back?,1.5383,31.4167,33.2083,31.4166,0.9026,-0.1
+opening,A1_BOAT_003,Boatman,bm_george,Assets/_Project/Audio/Voice/Boatman/A1_BOAT_003.wav,Morning. If the light's on.,2.0749,35.5833,37.9167,35.5729,0.9553,-10.4
+ignition,A1_MARTA_003,Marta,bf_emma,Assets/_Project/Audio/Voice/Marta/A1_MARTA_003.wav,There. Now keep it fed.,1.6246,0.5417,2.4583,0.5341,0.7485,-7.6
+memory,A4_DAN_PHOTO_REACT,DanielHale,bm_fable,Assets/_Project/Audio/Voice/DanielHale/A4_DAN_PHOTO_REACT.wav,That child is me.,2.1762,1.7917,4.2083,1.7879,0.9652,-3.7
+memory,A4_DAN_FATHER_REVEAL,DanielHale,bm_fable,Assets/_Project/Audio/Voice/DanielHale/A4_DAN_FATHER_REVEAL.wav,Crane... the thing in the keeper's coat... is my father.,4.1382,8.25,12.6667,8.2431,0.9394,-6.9
+memory,A4_DAN_HERDING_REVEAL,DanielHale,bm_fable,Assets/_Project/Audio/Voice/DanielHale/A4_DAN_HERDING_REVEAL.wav,He kept turning me toward the boat shed—away from the water.,4.1595,16.0833,20.5,16.0682,0.9084,-15.1
+shore,A5_DAN_SHORE_001,DanielHale,bm_fable,Assets/_Project/Audio/Voice/DanielHale/A5_DAN_SHORE_001.wav,You kept me from the water.,2.0712,0.0,2.375,0.0,0.841,0.0
+shore,CRANE_HUM_04,ThomasCrane,bm_lewis,Assets/_Project/Audio/Voice/ThomasCrane/CRANE_HUM_04.wav,"(Crane hums, steady now)",4.5999,2.375,7.25,2.3684,0.348,-6.6
+shore,A5_CRANE_LULLABY,ThomasCrane,bm_lewis,Assets/_Project/Resources/Audio/Voice_Crane_ShorelineFarewell.wav,Time for us to leave her...,3.69,7.25,11.2083,7.2446,0.1192,-5.4
+return,A5_BOAT_DEPARTURE,Boatman,bm_george,Assets/_Project/Audio/Voice/Boatman/A5_BOAT_DEPARTURE.wav,Sit down. We leave Harrow Rock behind.,2.8864,0.5833,3.75,0.5808,0.2231,-2.5
