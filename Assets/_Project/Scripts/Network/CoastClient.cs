@@ -1,0 +1,272 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.Text;
+using UnityEngine;
+using UnityEngine.Networking;
+using UnityEngine.SceneManagement;
+
+namespace TheLightHouse
+{
+    // UnityWebRequest completion and all observers stay on Unity's main thread.
+    internal sealed class CoastClient : MonoBehaviour
+    {
+        [Serializable] internal class Vitals
+        {
+            public int health, stamina, fuel, charge;
+            public float noise;
+            public string generator, mission, device, act;
+        }
+        [Serializable] internal class Operation
+        {
+            public string action, requestId, text, target, kind, game, beat;
+            public int score, deaths, retries;
+            public bool assisted;
+            public Vitals vitals;
+        }
+        [Serializable] internal class Entry
+        {
+            public string name, outcome;
+            public long elapsed;
+            public int score;
+        }
+        [Serializable] internal class Radio
+        {
+            public int id;
+            public string sender,text;
+            public bool acknowledged;
+        }
+        [Serializable] internal class Room
+        {
+            public string code, owner, kind, phase, game, pending, @operator, distress;
+            public long now,start,deadline;
+            public int revision,count;
+            public Entry[] entries;
+            public Radio[] messages;
+        }
+        [Serializable] internal class ListReply { public Room[] rooms; }
+        [Serializable] internal class Row { public int place; public long elapsed; public string username; }
+        [Serializable] internal class Ranking { public Row[] rows; public string me; }
+        [Serializable] class ErrorReply { public string message; }
+
+        internal static CoastClient Current { get; private set; }
+        internal Room State { get; private set; }
+        internal string Error { get; private set; }
+        internal bool Signed => auth && auth.AccountVerified && !string.IsNullOrEmpty(auth.Token);
+        internal string User => auth.Username;
+        internal bool Assisted => State?.kind=="companion" && !string.IsNullOrEmpty(State.@operator);
+        internal event Action Changed, BoardChanged;
+        internal long ServerNow => clock + (long)((Time.realtimeSinceStartupAsDouble-sampled)*1000);
+        long clock;
+        double sampled;
+        float poll, sendAt, noise, noiseAt;
+        string objective="", attempt, device="";
+        bool refreshing, playing, usedAssist;
+        AuthClient auth;
+        NetworkConfig config;
+        FirstPersonController player;
+        PlayerHealthState health;
+        LampController lamp;
+        Generator generator;
+        readonly Queue<(string path,string body,Action<string> done)> queue=new();
+        Coroutine worker;
+
+        void Awake()
+        {
+            Current=this;
+            auth=GetComponent<AuthClient>();
+            config=Resources.Load<NetworkConfig>("NetworkConfig");
+            auth.TokenAccepted+=ResetSession;
+            NetworkRuntimeState.DirectorMessage+=Signal;
+            GameEvents.NoiseHeard+=Sound;
+            GameEvents.ObjectiveChanged+=Mission;
+            GameEvents.MiniGameLifecycle+=Game;
+            SceneManager.sceneLoaded+=Loaded;
+        }
+        void OnDestroy()
+        {
+            if(Current==this) Current=null;
+            auth.TokenAccepted-=ResetSession;
+            NetworkRuntimeState.DirectorMessage-=Signal;
+            GameEvents.NoiseHeard-=Sound;
+            GameEvents.ObjectiveChanged-=Mission;
+            GameEvents.MiniGameLifecycle-=Game;
+            SceneManager.sceneLoaded-=Loaded;
+        }
+        void ResetSession(string token)
+        {
+            if(worker!=null)StopCoroutine(worker);
+            worker=null;queue.Clear();refreshing=false;
+            State=null;attempt=null;playing=false;Error=null;
+            Changed?.Invoke();
+        }
+        void Signal(string type,string payload,long sequence)
+        {
+            if(type=="ROOM_V2")poll=0;
+            if(type=="BOARD_V2")BoardChanged?.Invoke();
+        }
+        void Loaded(Scene scene,LoadSceneMode mode)
+        {
+            if(mode==LoadSceneMode.Additive)return;
+            player=FindAnyObjectByType<FirstPersonController>();
+            health=player?player.GetComponent<PlayerHealthState>():null;
+            lamp=FindAnyObjectByType<LampController>();
+            generator=FindAnyObjectByType<Generator>();
+            device="";noise=0;
+            objective="";
+        }
+        void Mission(string value)=>objective=value??"";
+        void Sound(NoiseEmittedEvent sound)
+        {
+            if(!sound.PlayerAction)return;
+            noise=sound.Loudness;noiseAt=Time.time;
+        }
+        internal void Request(string path,Operation op,Action<string> done=null)
+        {
+            if(!Signed||queue.Count>=48){Error=Signed?"Network queue full":"Sign in to connect";done?.Invoke(null);return;}
+            if(op!=null)op.requestId=Guid.NewGuid().ToString();
+            queue.Enqueue((path,op==null?null:JsonUtility.ToJson(op),done));
+            worker??=StartCoroutine(Drain());
+        }
+        IEnumerator Drain()
+        {
+            yield return null;
+            while(queue.Count>0)
+            {
+                var (path,body,done)=queue.Dequeue();
+                string reply=null;
+                for(int n=0;n<3;n++)
+                {
+                    using var req=new UnityWebRequest(config.BaseUrl+path,body==null?"GET":"POST");
+                    req.downloadHandler=new DownloadHandlerBuffer();
+                    req.timeout=5;
+                    req.SetRequestHeader("Authorization","Bearer "+auth.Token);
+                    if(body!=null)
+                    {
+                        req.uploadHandler=new UploadHandlerRaw(Encoding.UTF8.GetBytes(body));
+                        req.SetRequestHeader("Content-Type","application/json");
+                    }
+                    double before=Time.realtimeSinceStartupAsDouble;
+                    yield return req.SendWebRequest();
+                    if(req.result==UnityWebRequest.Result.Success)
+                    {
+                        reply=req.downloadHandler.text;
+                        Error=null;
+                        if(path.StartsWith("/v2/rooms/") && path!="/v2/rooms/mine" || path=="/v2/rooms" && body!=null)
+                        {
+                            var room=JsonUtility.FromJson<Room>(reply);
+                            if(room!=null && room.now>0)
+                            {
+                                sampled=(before+Time.realtimeSinceStartupAsDouble)*.5;
+                                clock=room.now;
+                            }
+                        }
+                        break;
+                    }
+                    Error="Connection lost · retrying";
+                    if(req.responseCode>=400 && req.responseCode<500)
+                    {
+                        Error="Request rejected";
+                        try { Error=JsonUtility.FromJson<ErrorReply>(req.downloadHandler.text)?.message??Error; }
+                        catch(ArgumentException){}
+                        if(req.responseCode==403 && State!=null && path=="/v2/rooms/"+State.code && body==null)State=null;
+                        break;
+                    }
+                    if(path=="/v2/rooms" || body==null)break;
+                    yield return new WaitForSecondsRealtime(.5f*(n+1));
+                }
+                done?.Invoke(reply);
+            }
+            worker=null;
+        }
+        internal void Create(string kind,string game=null)=>Request("/v2/rooms",new(){kind=kind,game=game},Receive);
+        internal void Join(string code,bool restore=false)
+        {
+            if(string.IsNullOrEmpty(code)||code.Length!=10)return;
+            Request("/v2/rooms/"+UnityWebRequest.EscapeURL(code.ToUpperInvariant()),restore?null:new(){action="join"},Receive);
+        }
+        internal void Command(string action,string text=null,string target=null,int score=0,bool assisted=false)
+        {
+            if(State==null)return;
+            string code=State.code;
+            Request("/v2/rooms/"+code,new(){action=action,text=text,target=target,score=score,assisted=assisted},
+                json=>{if(State?.code==code)Receive(json);});
+        }
+        internal void Leave()
+        {
+            if(State?.owner==User && (State.kind=="companion"||State.phase=="lobby"))Command("close");
+            State=null;playing=false;Changed?.Invoke();
+        }
+        void Receive(string json)
+        {
+            if(json!=null)
+            {
+                var room=JsonUtility.FromJson<Room>(json);
+                if(room.phase=="closed")State=null;
+                else if(State==null || room.code!=State.code || room.revision>=State.revision)State=room;
+            }
+            Changed?.Invoke();
+        }
+        void Update()
+        {
+            if(!Signed||State==null)return;
+            var room=State;
+            float now=Time.unscaledTime;
+            if(!refreshing && now>=poll && queue.Count<3)
+            {
+                refreshing=true;poll=now+2;
+                Request("/v2/rooms/"+room.code,null,json=>{
+                    refreshing=false;
+                    if(State?.code==room.code)Receive(json);
+                    else Changed?.Invoke();
+                });
+            }
+            if(room.kind=="companion")
+            {
+                if(player && health && Assisted && room.owner==User && now>=sendAt && queue.Count==0 && Time.timeScale>0)
+                {
+                    sendAt=now+1;
+                    int Percent(float v)=>Mathf.RoundToInt(Mathf.Clamp01(v)*100);
+                    var data=new Vitals{
+                        health=Percent(health.NormalizedHealth),stamina=player.Stamina?Percent(player.Stamina.Normalized):0,
+                        fuel=lamp?Percent(lamp.CurrentFuel/Mathf.Max(.001f,lamp.FuelCapacity)):0,charge=lamp?Percent(lamp.Charge):0,
+                        noise=Time.time-noiseAt<1?noise:0,mission=objective.Length>200?objective.Substring(0,200):objective,
+                        device=device,act=SceneManager.GetActiveScene().name,
+                        generator=generator?generator.IsDead?"Offline":"Running":"Unavailable"};
+                    if(data.act.StartsWith("Act"))Request("/v2/rooms/"+room.code,new(){action="telemetry",vitals=data});
+                }
+                return;
+            }
+            if(room.phase=="running" && attempt!=room.code && room.entries!=null &&
+                Array.Exists(room.entries,e=>e.name==User && e.outcome=="waiting") &&
+                SceneManager.GetActiveScene().name=="MainMenu" && !DeviceShowcase.Active)
+            {
+                var menu=FindAnyObjectByType<MainMenu>();
+                if(menu && menu.TryGetComponent<ConnectedMenu>(out var modes) && modes.ChallengeOpen && DeviceShowcase.Race(menu,room.game))
+                {
+                    attempt=room.code;playing=true;usedAssist=false;sendAt=0;Changed?.Invoke();
+                }
+            }
+        }
+        internal bool Racing=>playing && State!=null && State.code==attempt;
+        internal void Progress(int score,bool assist)
+        {
+            if(!Racing)return;
+            usedAssist|=assist;
+            if(Time.unscaledTime<sendAt || queue.Count>1)return;
+            sendAt=Time.unscaledTime+1;
+            Command("progress",score:score,assisted:usedAssist);
+        }
+        void Game(MiniGameResult result)
+        {
+            if(result.mode=="campaign"){device=result.outcome=="started"?result.gameId:"";return;}
+            if(!Racing || result.gameId!=State.game || result.outcome=="started")return;
+            if(result.outcome is "completed" or "failed" or "cancelled" or "interrupted")
+            {
+                Command(result.outcome=="completed"?"finish":"fail",score:result.score,assisted:usedAssist);
+                playing=false;
+                Changed?.Invoke();
+            }
+        }
+    }
+}

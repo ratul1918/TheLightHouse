@@ -192,7 +192,7 @@ namespace TheLightHouse
                 SetButton(powerSwitch,null);
             }
             if (Session.Kind is DeviceKind.Fuel or DeviceKind.Tape) Voice.VoiceDatabase.Preload();
-            challenge = definition.Create(Session.Owner is CrankStation crank ? crank.Cadence : .85f);
+            challenge = definition.Create(showcase && showcase.Ranked ? .85f : Session.Owner is CrankStation crank ? crank.Cadence : .85f);
             previousContact = challenge.Contact;
             if (challenge is LostMemories memories) memories.Inspect = InspectFragment;
             board.gameObject.SetActive(true);
@@ -225,10 +225,10 @@ namespace TheLightHouse
             if (closing || paused || technical || reward.Status == MiniGameRewards.State.Repairing) return;
             if (!started) { StartChallenge(); return; }
             if (reward.Status == MiniGameRewards.State.Committed) { LeaveResult(); return; }
-            if (Session.Phase == DevicePhase.Failure) { Prepare(); return; }
+            if (Session.Phase == DevicePhase.Failure) { if(showcase && showcase.Ranked) showcase.BackToLibrary(); else Prepare(); return; }
             if (reward.Status == MiniGameRewards.State.Pouring) { reward.StopPour(); return; }
             if (reward.Status == MiniGameRewards.State.Playback) { reward.StopTape(true); return; }
-            if (challenge is PowerRush) { reward.FinishPower(); return; }
+            if (challenge is PowerRush) { if(!showcase || !showcase.Ranked) reward.FinishPower(); return; }
             challenge.Act(ChallengeAction.Test);
             Focus(null);
         }
@@ -252,7 +252,7 @@ namespace TheLightHouse
             status.text = challenge.Status ?? definition.Summary;
             Publish("started");
             board.AcceptInput = true;
-            SetButton(primary, challenge is PowerRush ? "Finish" : challenge.PrimaryAction);
+            SetButton(primary, challenge is PowerRush ? (showcase && showcase.Ranked ? null : "Finish") : challenge.PrimaryAction);
             ContextLabel();
             Focus(null);
         }
@@ -355,6 +355,7 @@ namespace TheLightHouse
                 if (Session.Owner is FusePanel { IsOpen: false }) Session.Operate(0);
                 canvas.gameObject.SetActive(true);
                 Focus(primary);
+                if(showcase && showcase.Ranked && Session.Kind is not (DeviceKind.Fuse or DeviceKind.Padlock)) StartChallenge();
             }
             if (cover.interactable && cover.alpha < 1f)
                 cover.alpha = Mathf.SmoothStep(0, 1, (Time.unscaledTime - shownAt) / fadeSeconds);
@@ -403,6 +404,8 @@ namespace TheLightHouse
         {
             float dt = Mathf.Min(Time.deltaTime, .1f);
             playedSeconds += dt;
+            if(showcase && showcase.Ranked)
+                CoastClient.Current?.Progress(challenge.Score,challenge is PowerRush && (input.HoldingInteract || assist && assist.Held));
             if (challenge is PowerRush power)
             {
                 power.Assisted = input.HoldingInteract || assist && assist.Held;
@@ -512,18 +515,19 @@ namespace TheLightHouse
             detail.resizeTextForBestFit = true;
             detail.resizeTextMinSize = 15;
             detail.resizeTextMaxSize = 22;
-            controls.text = success ? (showcase ? "Continue returns to the station list." : "Continue to return to the island.") :
+            bool ranked = showcase && showcase.Ranked;
+            controls.text = ranked ? "Return to the room for server standings." : success ? (showcase ? "Continue returns to the station list." : "Continue to return to the island.") :
                 Session.Kind is DeviceKind.Fuel or DeviceKind.Dynamo
                     ? "Retry keeps fuel and charge already delivered."
                     : "Retry this task or exit the station.";
             Label(Rect(notice,"Elapsed time",new(.08f,.09f),new(.92f,.34f)),
-                showcase ? $"Practice   ·   {playedSeconds:0.0} s" :
+                ranked ? $"Challenge   ·   {playedSeconds:0.0} s" : showcase ? $"Practice   ·   {playedSeconds:0.0} s" :
                 !success ? "Retry when ready" : IslandChart.NextTask is string task ? "Next   ·   " + task : "Return to the island",
                 18,Brass,TextAnchor.MiddleCenter);
-            status.text = success ? (showcase ? "Practice complete" : "Service recorded") : "Retry when ready";
+            status.text = ranked ? (success ? "Attempt complete" : "Attempt ended") : success ? (showcase ? "Practice complete" : "Service recorded") : "Retry when ready";
             SetButton(contextual,null);
             if (powerSwitch) SetButton(powerSwitch,null);
-            SetButton(primary, success ? "Continue" : "Retry");
+            SetButton(primary, ranked ? "Standings" : success ? "Continue" : "Retry");
             Focus(primary);
         }
 
@@ -687,7 +691,7 @@ namespace TheLightHouse
             GameEvents.CatchRequested -= Interrupted;
             if (paused && showcase) Time.timeScale = 1;
             reward?.Interrupt();
-            if (!resultPublished && started)
+            if (!resultPublished && (started || showcase && showcase.Ranked))
             {
                 if (reward.Status == MiniGameRewards.State.Committed || reward.ChargeGenerated > .001f) Publish("reward_committed");
                 if (!showcase)

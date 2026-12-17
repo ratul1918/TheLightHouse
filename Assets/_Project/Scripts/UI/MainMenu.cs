@@ -93,6 +93,7 @@ namespace TheLightHouse
             Cursor.lockState = CursorLockMode.None;
             Cursor.visible = true;
             DeviceShowcase.InstallEntry(this, continueStatus);
+            gameObject.AddComponent<ConnectedMenu>();
             var column = transform.Find("Left Horizontal Gradient Panel");
             if (column)
                 foreach (Transform child in column)

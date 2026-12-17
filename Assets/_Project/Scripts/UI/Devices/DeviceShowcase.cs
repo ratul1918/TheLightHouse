@@ -72,6 +72,21 @@ namespace TheLightHouse
             button.onClick.AddListener(() => Open(menu));
         }
 
+        internal static bool Race(MainMenu menu,string gameId)
+        {
+            int index=System.Array.FindIndex(MiniGameDefinition.All,g=>g.Id==gameId);
+            if(host || index<0)return false;
+            Open(menu);
+            if(!host)return false;
+            host.ranked=true;
+            host.StartDevice(index);
+            if(host.popup)return true;
+            host.ReturnToMenu();
+            return false;
+        }
+
+        bool ranked;
+        internal bool Ranked=>ranked;
         static void Open(MainMenu menu)
         {
             if (host || SceneManager.GetActiveScene().name != "MainMenu") return;
@@ -84,8 +99,24 @@ namespace TheLightHouse
             host.StartCoroutine(host.PrepareLibrary());
         }
 
+        Text raceStatus;
+        float nextRefresh;
         void Update()
         {
+            if (ranked && raceStatus && Time.unscaledTime>=nextRefresh)
+            {
+                nextRefresh=Time.unscaledTime+.5f;
+                var client=CoastClient.Current;
+                var r=client?.State;
+                if(r?.entries!=null)
+                {
+                    var line=new System.Text.StringBuilder();
+                    line.Append(System.Math.Max(0,(r.deadline-client.ServerNow)/1000)).Append("s");
+                    foreach(var entry in r.entries)
+                        line.Append("   ·   ").Append(entry.name).Append(" ").Append(entry.outcome=="waiting"?entry.score.ToString():entry.outcome);
+                    raceStatus.text=client.Error??line.ToString();
+                }
+            }
             if (Keyboard.current?.escapeKey.wasPressedThisFrame != true) return;
             if (stage.IsValid() && popup && !popup.ReadyForNavigation) BackToLibrary();
             else if (stage.IsValid()) popup?.TogglePause();
@@ -181,6 +212,13 @@ namespace TheLightHouse
 
         internal void AttachArcadeNavigation(MiniGameScreen screen, RectTransform area)
         {
+            if(ranked)
+            {
+                raceStatus=Label(Rect(area,"Race progress",new(.24f,0),new(1,1)),"",15,Bone);
+                raceStatus.supportRichText=false;
+                Action(Rect(area,"Race exit",new(0,0),new(.22f,1)),"Leave challenge",ReturnToMenu,16);
+                return;
+            }
             Action(Rect(area,"Previous mini-game",new(0,0),new(.10f,1)),"Previous",() => Navigate(-1),15);
             Action(Rect(area,"Next mini-game",new(.108f,0),new(.183f,1)),"Next",() => Navigate(1),15);
             Action(Rect(area,"Pause mini-game",new(.191f,0),new(.29f,1)),"Pause / Play",screen.TogglePause,14);
@@ -197,6 +235,7 @@ namespace TheLightHouse
 
         internal void BackToLibrary()
         {
+            if(ranked){ReturnToMenu();return;}
             TearDownStation();
             if (library) library.gameObject.SetActive(true);
             if (library && EventSystem.current)

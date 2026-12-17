@@ -36,7 +36,8 @@ namespace TheLightHouse
             StartCoroutine(Request("/save?slot=" + slot, UnityWebRequest.kHttpVerbGET, null, completed));
         public void PutSave(CloudSavePayload payload, Action<CloudSavePayload, string> completed) =>
             StartCoroutine(Request("/save?slot=" + Mathf.Clamp(payload.slotIndex, 1, 3), UnityWebRequest.kHttpVerbPUT, JsonUtility.ToJson(payload), completed));
-        public void StartRun(Action<string> completed) => StartCoroutine(RunRequest("/runs/start", null, value => completed?.Invoke(value)));
+        public void StartRun(Action<string> completed, bool ranked=false) => StartCoroutine(RunRequest("/runs/start" +
+            (ranked ? "?difficulty="+KeeperProfile.Current.difficulty+"&assisted="+(CoastClient.Current?.Assisted==true?"true":"false") : ""), null, value => completed?.Invoke(value)));
         public void EndRun(string id, string outcome, int deaths, int duration) {
             if (string.IsNullOrEmpty(id)) return;
             StartCoroutine(RunRequest("/runs/" + id + "/end", JsonUtility.ToJson(new RunEnd { outcome=outcome, deaths=deaths, durationSeconds=duration }), null));
