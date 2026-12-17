@@ -1,0 +1,13 @@
+clip,cue,event_s,waveform_match_s,delta_ms,normalized_correlation
+01-Boatman-after.mp4,A1_BOAT_001,1.2083,1.2021,-6.27,0.9608
+01-Boatman-after.mp4,A1_BOAT_002,7.1667,7.1464,-20.29,0.9633
+01-Boatman-before.mp4,A1_BOAT_001,1.2083,1.2021,-6.27,0.9517
+01-Boatman-before.mp4,A1_BOAT_002,7.1667,7.1464,-20.29,0.9634
+04-Crane-memory-after.mp4,A4_DAN_FATHER_REVEAL,1.25,1.2431,-6.92,0.9359
+04-Crane-memory-before.mp4,A4_DAN_FATHER_REVEAL,1.25,1.2431,-6.92,0.9373
+06-Crane-farewell-after.mp4,A5_DAN_SHORE_001,0.0,0.0,0.0,0.8748
+06-Crane-farewell-after.mp4,CRANE_HUM_04,2.375,2.3684,-6.56,0.9286
+06-Crane-farewell-after.mp4,Voice_Crane_ShorelineFarewell,7.25,7.2446,-5.37,0.6501
+06-Crane-farewell-before.mp4,A5_DAN_SHORE_001,0.0,0.0,0.0,0.8657
+06-Crane-farewell-before.mp4,CRANE_HUM_04,2.375,2.3684,-6.56,0.9256
+06-Crane-farewell-before.mp4,Voice_Crane_ShorelineFarewell,7.25,7.2446,-5.37,0.6796

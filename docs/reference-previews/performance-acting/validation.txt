@@ -1,0 +1,290 @@
+
+== checkrig ==
+FACE RIG Crane Boss LOD0 vertices=22296 shapes=8 bones=52
+FACE RIG Crane Boss LOD1 vertices=13441 shapes=8 bones=52
+FACE RIG Boatman Skin vertices=9822 shapes=9 bones=23
+FACE RIG tripo_node_6ac9dd3c vertices=15709 shapes=8 bones=52
+FACE RIG Boatman Skin vertices=9822 shapes=9 bones=23
+FACE RIG tripo_node_6ac9dd3c vertices=15709 shapes=8 bones=52
+FACE RIG Crane Boss LOD0 vertices=22296 shapes=8 bones=52
+FACE RIG Crane Boss LOD1 vertices=13441 shapes=8 bones=52
+
+== baselineBoat ==
+SUBJECTIVE PASS New Game starts the ferry
+SUBJECTIVE PASS voyage clock started
+SUBJECTIVE PASS production character animator
+SUBJECTIVE RIG RiggedModel human=True jaw=False
+SUBJECTIVE SKIN Boatman Skin shapes=3
+TAKE begin opening fps=24 rate=44100
+TAKE opening start A1_BOAT_001 frame=203
+TAKE opening end A1_BOAT_001 frame=329
+TAKE opening start A1_BOAT_002 frame=346
+TAKE opening end A1_BOAT_002 frame=460
+SUBJECTIVE PASS voice moves Boatman mouth peak 0.989
+TAKE finish opening frames=480 samples=881664 peak=0.30779 rate=44100 drift=-0.0076s
+
+== after-opening ==
+SUBJECTIVE PASS New Game starts the ferry
+SUBJECTIVE PASS voyage clock started
+SUBJECTIVE PASS production character animator
+SUBJECTIVE RIG RiggedModel human=True jaw=False
+SUBJECTIVE SKIN Boatman Skin shapes=9
+TAKE begin opening fps=24 rate=44100
+SPEECH 0 0.0000
+SPEECH 6 0.0000
+SPEECH 12 0.0000
+SPEECH 18 0.0000
+SPEECH 24 0.0000
+SPEECH 30 0.0000
+SPEECH 36 0.0000
+SPEECH 42 0.0000
+SPEECH 48 0.0000
+SPEECH 54 0.0000
+SPEECH 60 0.0000
+SPEECH 66 0.0000
+SPEECH 72 0.0000
+SPEECH 78 0.0000
+SPEECH 84 0.0000
+SPEECH 90 0.0000
+SPEECH 96 0.0000
+SPEECH 102 0.0000
+SPEECH 108 0.0000
+SPEECH 114 0.0000
+SPEECH 120 0.0000
+SPEECH 126 0.0000
+SPEECH 132 0.0000
+SPEECH 138 0.0000
+SPEECH 144 0.0000
+SPEECH 150 0.0000
+SPEECH 156 0.0000
+SPEECH 162 0.0000
+SPEECH 168 0.0000
+SPEECH 174 0.0000
+SPEECH 180 0.0000
+SPEECH 186 0.0000
+SPEECH 192 0.0000
+SPEECH 198 0.0000
+TAKE opening start A1_BOAT_001 frame=203
+SPEECH 204 0.2600
+SPEECH 210 0.5000
+SPEECH 216 0.1230
+SPEECH 222 0.1500
+SPEECH 228 0.3599
+SPEECH 234 0.3427
+SPEECH 240 0.1716
+SPEECH 246 0.2701
+SPEECH 252 0.3600
+SPEECH 258 0.1500
+SPEECH 264 0.0000
+SPEECH 270 0.3404
+SPEECH 276 0.3482
+SPEECH 282 0.3359
+SPEECH 288 0.2600
+SPEECH 294 0.0000
+SPEECH 300 0.2600
+SPEECH 306 0.3600
+SPEECH 312 0.3200
+SPEECH 318 0.1500
+SPEECH 324 0.0000
+TAKE opening end A1_BOAT_001 frame=329
+SPEECH 330 0.0000
+SPEECH 336 0.0000
+SPEECH 342 0.0000
+TAKE opening start A1_BOAT_002 frame=346
+SPEECH 348 0.3600
+SPEECH 354 0.2884
+SPEECH 360 0.4525
+SPEECH 366 0.0000
+SPEECH 372 0.3431
+SPEECH 378 0.3059
+SPEECH 384 0.6876
+SPEECH 390 0.1138
+SPEECH 396 0.0000
+SPEECH 402 0.1427
+SPEECH 408 0.2982
+SPEECH 414 0.1926
+SPEECH 420 0.2600
+SPEECH 426 0.0051
+SPEECH 432 0.2793
+SPEECH 438 0.1590
+SPEECH 444 0.3022
+SPEECH 450 0.2407
+SPEECH 456 0.0000
+TAKE opening end A1_BOAT_002 frame=460
+SPEECH 462 0.0000
+SPEECH 468 0.0000
+SPEECH 474 0.0000
+SUBJECTIVE PASS voice moves Boatman mouth peak 0.880
+TAKE finish opening frames=480 samples=881664 peak=0.30815 rate=44100 drift=-0.0076s
+
+== before-takes ==
+TAKE finish encounter frames=144 samples=264192 peak=0.31849 rate=44100 drift=-0.0093s
+TAKE finish change frames=213 samples=391168 peak=0.38570 rate=44100 drift=-0.0050s
+TAKE memory start A4_DAN_PHOTO_REACT frame=43
+TAKE memory end A4_DAN_PHOTO_REACT frame=101
+TAKE memory start A4_DAN_FATHER_REVEAL frame=198
+TAKE memory end A4_DAN_FATHER_REVEAL frame=304
+TAKE memory start A4_DAN_HERDING_REVEAL frame=386
+TAKE memory end A4_DAN_HERDING_REVEAL frame=492
+TAKE finish memory frames=530 samples=973824 peak=0.43955 rate=44100 drift=-0.0012s
+TAKE finish protect frames=198 samples=363520 peak=0.38561 rate=44100 drift=-0.0069s
+TAKE shore start A5_DAN_SHORE_001 frame=0
+TAKE shore end A5_DAN_SHORE_001 frame=57
+TAKE shore start CRANE_HUM_04 frame=57
+TAKE shore end CRANE_HUM_04 frame=174
+TAKE shore start A5_CRANE_LULLABY frame=174
+TAKE shore end A5_CRANE_LULLABY frame=269
+TAKE finish shore frames=345 samples=633856 peak=0.49363 rate=44100 drift=-0.0018s
+
+== after-takes ==
+TAKE finish encounter frames=144 samples=264192 peak=0.35603 rate=44100 drift=-0.0093s
+TAKE finish change frames=213 samples=391168 peak=0.38167 rate=44100 drift=-0.0050s
+SUBJECTIVE PASS recorded supernatural form
+TAKE memory start A4_DAN_PHOTO_REACT frame=43
+TAKE memory end A4_DAN_PHOTO_REACT frame=101
+TAKE memory start A4_DAN_FATHER_REVEAL frame=198
+TAKE memory end A4_DAN_FATHER_REVEAL frame=304
+TAKE memory start A4_DAN_HERDING_REVEAL frame=386
+TAKE memory end A4_DAN_HERDING_REVEAL frame=492
+TAKE finish memory frames=530 samples=973824 peak=0.43973 rate=44100 drift=-0.0012s
+SUBJECTIVE PASS recorded protection
+TAKE finish protect frames=198 samples=363520 peak=0.37870 rate=44100 drift=-0.0069s
+
+== takesEnd ==
+TAKE shore start A5_DAN_SHORE_001 frame=0
+TAKE shore end A5_DAN_SHORE_001 frame=57
+TAKE shore start CRANE_HUM_04 frame=57
+TAKE shore end CRANE_HUM_04 frame=174
+TAKE shore start A5_CRANE_LULLABY frame=174
+TAKE shore end A5_CRANE_LULLABY frame=269
+TAKE finish shore frames=345 samples=633856 peak=0.50207 rate=44100 drift=-0.0018s
+SUBJECTIVE PASS recorded farewell
+
+== crane ==
+CRANE ENCOUNTER PASS Act 1 has no active Crane
+CRANE ENCOUNTER PASS Act 2 uses normal Crane
+CRANE ENCOUNTER PASS the carried axe starts holstered against normal Crane
+CRANE ENCOUNTER PASS player can act against normal Crane
+CRANE ENCOUNTER PASS 2 equips the carried axe against normal Crane
+CRANE ENCOUNTER PASS 2 holsters the carried axe against normal Crane
+CRANE ENCOUNTER PASS the failed generator commits the normal-form checkpoint
+CRANE ENCOUNTER PASS Main Menu Continue loads Act3
+CRANE ENCOUNTER PASS Act3 releases its finished Continue transition
+CRANE ENCOUNTER PASS Main Menu Continue into Act3 does not replay the reveal
+CRANE ENCOUNTER PASS Continue from the generator failure restores normal Crane
+CRANE ENCOUNTER PASS Act 3 generator fails through its own authority
+CRANE ENCOUNTER PASS one AI and one agent start in normal form
+CRANE ENCOUNTER PASS generator failure commits the pre-reveal checkpoint
+CRANE ENCOUNTER PASS the shared production asset enables A3-B04
+CRANE ENCOUNTER PASS disabled configuration suppresses the darkness cue
+CRANE ENCOUNTER PASS authorized darkness cues one positional hum before the swap
+CRANE ENCOUNTER PASS authorized darkness swaps the production visual
+CRANE ENCOUNTER PASS reduced flashing suppresses the eye flare
+CRANE ENCOUNTER PASS darkness commits the post-reveal checkpoint
+CRANE ENCOUNTER PASS darkness checkpoint restores silently
+CRANE ENCOUNTER PASS only one animator is active and the agent is retained
+CRANE ENCOUNTER PASS alternate form selects the routed supernatural breath
+CRANE ENCOUNTER PASS preview camera comparison uses the courtyard floor
+CRANE ENCOUNTER PASS the supernatural rig plays the accepted heavy stagger
+CRANE ENCOUNTER PASS a repeated hit and an appearance swap preserve the existing stagger deadline
+CRANE ENCOUNTER PASS restoration clears reveal FX without replaying sound
+CRANE ENCOUNTER PASS normal recovery timer owns stagger release
+CRANE ENCOUNTER PASS normal form restores the routed human breath
+CRANE ENCOUNTER PASS normal Crane accepts the existing light stagger
+CRANE ENCOUNTER PASS normal Crane returns to live behavior after the light stagger
+CRANE ENCOUNTER PASS both visual captures share the courtyard comparison floor
+CRANE ENCOUNTER PASS full presentation preview starts
+CRANE ENCOUNTER PASS preview shows supernatural form in gameplay
+CRANE ENCOUNTER PASS ordinary preview allows the brief eye flare
+CRANE ENCOUNTER PASS live door probe starts at the closed, unlocked balcony
+CRANE ENCOUNTER PASS supernatural Crane opens the balcony door and walks through
+CRANE ENCOUNTER PASS disabled profile restores normal even with a stored darkness beat
+CRANE ENCOUNTER PASS Main Menu Continue loads Act3
+CRANE ENCOUNTER PASS Act3 releases its finished Continue transition
+CRANE ENCOUNTER PASS Main Menu Continue into Act3 does not replay the reveal
+CRANE ENCOUNTER PASS Continue restores supernatural Crane and the failed generator without mist
+CRANE ENCOUNTER PASS the carried axe starts holstered against supernatural Crane
+CRANE ENCOUNTER PASS player can act against supernatural Crane
+CRANE ENCOUNTER PASS 2 equips the carried axe against supernatural Crane
+CRANE ENCOUNTER PASS 2 holsters the carried axe against supernatural Crane
+CRANE ENCOUNTER PASS Act 4 loads the committed supernatural visual on the same actor
+CRANE ENCOUNTER PASS the photograph ends an active hostile pursuit
+CRANE ENCOUNTER PASS photo protection prevents a hostile catch in supernatural form
+CRANE ENCOUNTER PASS the photograph commits its protective checkpoint
+CRANE ENCOUNTER PASS Main Menu Continue loads Act4
+CRANE ENCOUNTER PASS Act4 releases its finished Continue transition
+CRANE ENCOUNTER PASS Main Menu Continue into Act4 does not replay the reveal
+CRANE ENCOUNTER PASS Continue restores the photograph's protection and the supernatural form
+CRANE ENCOUNTER PASS the finale restores the supernatural protector with all fourteen Drowned
+CRANE ENCOUNTER PASS protective intervention moves the same agent and publishes a Drowned lure
+CRANE ENCOUNTER PASS dawn releases the finale agent to the ending
+CRANE ENCOUNTER PASS the shoreline trigger requests the authored kneel on the same actor
+CRANE ENCOUNTER PASS the supernatural rig plays the kneeling clip
+CRANE ENCOUNTER PASS Daniel's gameplay camera frames the shoreline kneel ((0.50, 0.49, 4.20))
+CRANE ENCOUNTER PASS doorway releases Crane before the shoreline owns the kneel
+CRANE ENCOUNTER PASS the farewell root rests on the actual dock deck
+CRANE ENCOUNTER PASS Daniel's camera stays above the sea at the farewell
+CRANE ENCOUNTER PASS the same supernatural actor reaches the authored sinking position
+CRANE ENCOUNTER PASS authored lullaby finishes and the actor is retired
+CRANE ENCOUNTER PASS the farewell clears the local sea mask
+CRANE ENCOUNTER PASS all fourteen Drowned retire at dawn
+CRANE ENCOUNTER PASS dawn commits the escape checkpoint
+CRANE ENCOUNTER PASS Main Menu Continue loads Act5
+CRANE ENCOUNTER PASS Act5 releases its finished Continue transition
+CRANE ENCOUNTER PASS Main Menu Continue into Act5 does not replay the reveal
+CRANE ENCOUNTER PASS Continue after dawn restores the supernatural farewell and completed Drowned retreat
+CRANE ENCOUNTER PASS the completed ending commits its final checkpoint
+CRANE ENCOUNTER PASS Main Menu Continue loads Act5
+CRANE ENCOUNTER PASS Act5 releases its finished Continue transition
+CRANE ENCOUNTER PASS Main Menu Continue into Act5 does not replay the reveal
+CRANE ENCOUNTER PASS Continue from the completed ending keeps Crane retired
+CRANE ENCOUNTER FIXTURE PASSED
+
+== skip ==
+SUBJECTIVE PASS New Game starts the ferry
+SUBJECTIVE PASS reduced motion passage
+SUBJECTIVE PASS reduced motion applied
+SUBJECTIVE PASS production character animator
+SUBJECTIVE PASS hold skips voyage
+SUBJECTIVE PASS dock checkpoint
+SUBJECTIVE PASS skip restores original spawn early
+SUBJECTIVE PASS customization and difficulty preserved
+SUBJECTIVE PASS unrecorded line queued
+SUBJECTIVE PASS missing voice completed
+SUBJECTIVE PASS Continue loads dock gameplay
+SUBJECTIVE PASS Continue bypasses voyage and lids
+
+== shallows ==
+SHALLOWS PASS 14 unique authored shore spawns
+SHALLOWS PASS active humanoid visual on every figure
+SHALLOWS PASS direct gaze blocks advance
+Exception: unseen approach reaches door
+
+== shallows2 ==
+SHALLOWS PASS 14 unique authored shore spawns
+SHALLOWS PASS active humanoid visual on every figure
+SHALLOWS ROUTES side=Finale Drowned 13 door=Finale Drowned 10
+SHALLOWS PASS direct gaze blocks advance
+SHALLOWS PASS side route advances unseen
+SHALLOWS PASS side route advances unseen
+SHALLOWS PASS side route advances unseen
+SHALLOWS PASS side route advances unseen
+SHALLOWS PASS side route advances unseen
+SHALLOWS PASS side route ends without door pressure
+SHALLOWS PASS unseen approach reaches door
+SHALLOWS PASS door reach plays
+SHALLOWS PASS diversion removes pressure
+SHALLOWS PASS can rejoin door
+SHALLOWS PASS repel cancels attack
+SHALLOWS PASS dawn rejects advances
+SHALLOWS PASS submerged after dawn
+
+== reviewFinalCheck ==
+SUBJECTIVE PASS campaign 34 beats 6 transitions
+SUBJECTIVE PASS movement and AI
+
+== Editor startup issue ==
+ArgumentOutOfRangeException: Index was out of range. Must be non-negative and less than the size of the collection.
+Parameter name: index
+  at System.Collections.Generic.List`1[T].get_Item (System.Int32 index) [0x00009] in <0e19fd8bd8e94908bba2ee4f803bc6a7>:0 
+  at UnityEditor.Search.SearchDatabase+<EnumerateAll>d__78.MoveNext () [0x00089] in /Users/bokken/build/output/unity/unity/Modules/QuickSearch/Editor/Indexing/SearchDatabase.cs:351 
