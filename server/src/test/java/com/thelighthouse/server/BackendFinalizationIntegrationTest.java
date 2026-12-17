@@ -26,6 +26,31 @@ class BackendFinalizationIntegrationTest {
     @Autowired ObjectMapper json;
     @LocalServerPort int port;
 
+    @Test void watchApprovalAndCommandReplay() {
+        String owner = account(), candidate = account(), outsider = account();
+        var post = HttpMethod.POST;
+        String path = "/v2/rooms/" + call("/v2/rooms", post, owner, Map.of("kind","companion")).getBody().path("code").asText();
+        var join = Map.of("action","join","requestId",UUID.randomUUID());
+        assertThat(call(path,post,candidate,join).getBody().has("messages")).isFalse();
+        assertThat(call(path,HttpMethod.GET,outsider,null).getStatusCode()).isEqualTo(HttpStatus.FORBIDDEN);
+        var pending = call(path,HttpMethod.GET,owner,null).getBody().path("pending").asText();
+        var approve = Map.of("action","approve","target",pending,"requestId",UUID.randomUUID());
+        assertThat(call(path,post,candidate,approve).getStatusCode()).isEqualTo(HttpStatus.FORBIDDEN);
+        assertThat(call(path,post,owner,approve).getBody().path("operator").asText()).isEqualTo(pending);
+        var radio = Map.of("action","radio","text","Stand by","requestId",UUID.randomUUID());
+        call(path,post,candidate,radio);
+        assertThat(call(path,post,candidate,radio).getBody().path("messages").size()).isOne();
+    }
+
+    @Test void rankedBeatSequenceCannotSkipOrDoubleCount() {
+        String owner=account();
+        var post=HttpMethod.POST;
+        String path="/v2/runs/"+call("/runs/start?difficulty=1",post,owner,null).getBody().path("id").asText();
+        assertThat(call(path,post,owner,Map.of("beat","A1-B06")).getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
+        for(int i=0;i<2;i++)
+            assertThat(call(path,post,owner,Map.of("beat","A1-B01")).getBody().path("beats").asInt()).isOne();
+    }
+
     @Test void concurrentRunCompletionHasOneOwnerAndOneOutcome() throws Exception {
         String owner = account(), other = account();
         String id = call("/runs/start", HttpMethod.POST, owner, null).getBody().path("id").asText();

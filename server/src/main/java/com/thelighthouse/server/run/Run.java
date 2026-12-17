@@ -19,5 +19,7 @@ public class Run {
     public UUID getId(){return id;} public Player getPlayer(){return player;} public Instant getStartedAt(){return startedAt;}
     public Instant getEndedAt(){return endedAt;} public String getOutcome(){return outcome;} public int getDeaths(){return deaths;}
     public Integer getDurationSeconds(){return durationSeconds;}
+    public void recordDeaths(int value){ deaths=Math.max(deaths,value); }
+    public void serverDuration(long elapsed){durationSeconds=(int)Math.max(0,elapsed/1000);}
     public void end(String outcome,int deaths,int duration){this.endedAt=Instant.now();this.outcome=outcome;this.deaths=deaths;this.durationSeconds=duration;}
 }
