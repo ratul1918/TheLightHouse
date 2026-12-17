@@ -404,6 +404,7 @@ namespace TheLightHouse
         {
             float dt = Mathf.Min(Time.deltaTime, .1f);
             playedSeconds += dt;
+            CoastClient.Current?.Monitor(challenge.Score,challenge.Mistakes);
             if(showcase && showcase.Ranked)
                 CoastClient.Current?.Progress(challenge is PowerRush crankRace
                     ? Mathf.RoundToInt(100f * Mathf.Clamp01(crankRace.Charge / ShowcaseChargeTarget))

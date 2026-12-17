@@ -11,6 +11,7 @@ namespace TheLightHouse
         string feedback;
         internal string Status { get => feedback ?? LiveStatus; private protected set => feedback = value; }
         protected virtual string LiveStatus => null;
+        internal virtual int Mistakes => 0;
         internal virtual int Score => 0;
         internal virtual int Contact => Score;
         internal virtual string PrimaryAction => null;

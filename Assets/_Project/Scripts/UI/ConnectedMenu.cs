@@ -16,7 +16,13 @@ namespace TheLightHouse
         InputField input;
         string tab="Story Mode";
         int game,category,difficulty=1;
-        bool assisted;
+        bool assisted,weekly,legacy;
+        int connectionNumber=-1,fetchId;
+        [Serializable] class Record { public string category;public int total;public long best; }
+        [Serializable] class Profile { public Record[] records; }
+        Text[] podium;
+        static readonly string[] BoardTabs={"Full Story","Chapters","Mini-games","Survival"};
+        static readonly string[] Difficulty={"Easy","Standard","Hard"};
         int lastRevision=-1;
         string lastCode,lastPhase;
         long second;
@@ -27,10 +33,10 @@ namespace TheLightHouse
         void Start()
         {
             menu=GetComponent<MainMenu>();client=CoastClient.Current;
-            categories=new string[7+MiniGameDefinition.All.Length];
-            categories[0]="story";categories[6]="daily";
+            categories=new string[8+MiniGameDefinition.All.Length];
+            categories[0]="story";categories[6]="daily";categories[^1]="survival";
             for(int i=1;i<=5;i++)categories[i]="act"+i;
-            for(int i=7;i<categories.Length;i++)categories[i]=MiniGameDefinition.All[i-7].Id;
+            for(int i=7;i<categories.Length-1;i++)categories[i]=MiniGameDefinition.All[i-7].Id;
             launcher=DeviceSkin.Action(Rect(transform,"Connected Survival",new(1,.5f),new(1,.5f),new(-326,-150),new(-48,-96)),
                 "Modes  /  Leaderboards",()=>Open("Story Mode"),19);
             if(client){client.Changed+=Changed;client.BoardChanged+=Board;}
@@ -55,6 +61,7 @@ namespace TheLightHouse
             second=tick;dirty=false;
             connection.text=!client||!client.Signed?"OFFLINE  /  Sign in for connected modes":
                 client.Error??(client.GetComponent<NetworkClient>().IsConnected?"LIVE  /  "+client.User:"Reconnecting  /  "+client.User);
+            if(tab=="Leaderboards" && client && client.Live && connectionNumber!=NetworkRuntimeState.ConnectionNumber)Fetch();
             if(tab is "Coastguard" or "Online Challenge")
             {
                 if(lastCode!=r?.code||lastPhase!=r?.phase||lastRevision!=(r?.revision??-1))Draw();
@@ -103,6 +110,22 @@ namespace TheLightHouse
             if(tab=="Profile"){
                 var p=KeeperProfile.Current;
                 detail.text=(client && client.Signed?client.User:"Local keeper")+"\n\nJacket · "+KeeperProfile.Colors[p.jacket]+"     Boots · "+KeeperProfile.Colors[p.boots]+"\nDifficulty · "+p.difficulty+"\nCloud · "+NetworkRuntimeState.CloudStatus;
+                if(client && client.Signed){
+                    var profile=detail;
+                    client.Request("/v2/profile",null,json=>{
+                        if(!profile||json==null)return;
+                        var records=JsonUtility.FromJson<Profile>(json).records;
+                        int chapters=0,games=0;
+                        var times=new StringBuilder();
+                        foreach(var r in records){
+                            if(r.category.StartsWith("act")){chapters+=r.total;times.Append($" A{r.category[3]} {r.best/1000f:F1}s");}
+                            else if(r.category is "story" or "survival")profile.text+=$"\n{r.category} × {r.total}   PB {r.best/1000f:F2}s";
+                            else games+=r.total;
+                        }
+                        profile.resizeTextForBestFit=true;profile.resizeTextMinSize=13;profile.resizeTextMaxSize=18;
+                        profile.text+=$"\nChapters × {chapters}   Devices × {games}\n{times}";
+                    });
+                }
                 ButtonAt("Account",0,0,()=>{Close();menu.ShowLogin();});return;
             }
             if(!client||!client.Signed){
@@ -110,10 +133,33 @@ namespace TheLightHouse
                 ButtonAt("Sign in",0,0,()=>{Close();menu.ShowLogin();});return;
             }
             if(tab=="Leaderboards"){
-                ButtonAt("Board · "+categories[category],0,0,()=>{category=(category+1)%categories.Length;Draw();});
+                for(int i=0;i<4;i++){
+                    int chosen=i;
+                    DeviceSkin.Action(Rect(body,BoardTabs[i],new(i*.25f,.89f),new(i*.25f+.24f,1)),BoardTabs[i],()=>{
+                        category=chosen switch{0=>0,1=>1,2=>7,_=>categories.Length-1};Draw();
+                    },15);
+                }
+                podium=new Text[3];
+                for(int i=0;i<3;i++){
+                    var cell=Rect(body,"Place "+(i+1),new(i*.334f,.67f),new(i*.334f+.32f,.86f));
+                    Plate(cell,Slate);
+                    podium[i]=Label(Rect(cell,"Record",Vector2.zero,Vector2.one),$"#{i+1}   —",16,i==0?Brass:Bone,TextAnchor.MiddleCenter);
+                    podium[i].supportRichText=false;
+                }
+                detail.rectTransform.anchorMax=new(1,.655f);
+                detail.fontSize=15;
+                bool device=category>=6 && category<categories.Length-1;
+                ButtonAt(categories[category]+(device||category is >=1 and <=5?"   ›":""),0,0,()=>{
+                    if(device)category=category==categories.Length-2?6:category+1;
+                    else if(category is >=1 and <=5)category=category%5+1;
+                    Draw();
+                });
                 ButtonAt(assisted?"Assisted":"Unassisted",1,0,()=>{assisted=!assisted;Draw();});
-                if(category<6)ButtonAt("Difficulty · "+difficulty,0,1,()=>{difficulty=(difficulty+1)%3;Draw();});
-                ButtonAt("Refresh",1,1,Fetch);Fetch();return;
+                if(!device)ButtonAt(Difficulty[difficulty],0,1,()=>{difficulty=(difficulty+1)%3;Draw();});
+                else ButtonAt("Standard",0,1,Fetch);
+                ButtonAt(weekly?"UTC week":"All time",1,1,()=>{weekly=!weekly;Draw();});
+                ButtonAt(legacy?"Legacy":"Version 2.1",0,2,()=>{legacy=!legacy;Draw();});
+                ButtonAt("Refresh",1,2,Fetch);Fetch();return;
             }
             var r=client.State;
             lastCode=r?.code;lastPhase=r?.phase;lastRevision=r?.revision??-1;
@@ -125,6 +171,7 @@ namespace TheLightHouse
                         ButtonAt("Approve",0,0,()=>client.Command("approve",target:r.pending));
                         ButtonAt("Deny",1,0,()=>client.Command("deny",target:r.pending));
                     }
+                    if(client.Assisted)ButtonAt("Disconnect operator",0,0,()=>client.Command("disconnect"));
                     ButtonAt("Return to story",0,1,Close);
                     ButtonAt("Operator page",1,1,Dashboard);
                 }
@@ -186,13 +233,22 @@ namespace TheLightHouse
         {
             var current=detail;
             int index=category;
-            client.Request("/v2/boards?category="+categories[index]+"&difficulty="+(index<6?difficulty:1)+"&assisted="+(assisted?"true":"false"),null,json=>{
-                if(!current||json==null)return;
+            int request=++fetchId;
+            int level=index<6||index==categories.Length-1?difficulty:1;
+            string board=categories[index];
+            connectionNumber=NetworkRuntimeState.ConnectionNumber;
+            client.Subscribe(board,level);
+            client.Request($"/v2/boards?category={board}&difficulty={level}&assisted={assisted}&weekly={weekly}&edition={(legacy?"legacy":"2.1")}",null,json=>{
+                if(!current||json==null||request!=fetchId)return;
                 var data=JsonUtility.FromJson<CoastClient.Ranking>(json);
-                var s=new StringBuilder("SERVER TIMED   /   Client-reported gameplay");
-                foreach(var row in data.rows)
-                    if(row.place<=6 || row.username==data.me)s.Append("\n").Append(row.place).Append("    ").Append(row.username).Append("    ").Append((row.elapsed/1000f).ToString("F3")).Append(" s").Append(row.username==data.me?"    PB":"");
-                current.text=s.ToString();
+                var s=new StringBuilder("SERVER TIMED   /   Client-reported play");
+                string personal="No personal finish";
+                foreach(var row in data.rows){
+                    string metric=index==0||board=="survival"?row.deaths+" deaths":index<6?row.retries+" retries":row.mistakes+" errors";
+                    if(row.place<=3)podium[row.place-1].text=$"#{row.place}   {row.username}\n{row.elapsed/1000f:F3}s   {metric}";
+                    if(row.username==data.me)personal=$"#{row.place}  {row.username}   PB {row.elapsed/1000f:F3}s · {metric}";
+                }
+                current.text=s.Append("\n").Append(personal).ToString();
             });
         }
     }

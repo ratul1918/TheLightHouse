@@ -6,6 +6,7 @@ namespace TheLightHouse
     public sealed class RunTracker : MonoBehaviour
     {
         [SerializeField] CloudSaveClient cloud;
+        [Serializable] class Recovery { public int deaths,retries,difficulty; }
         int deaths, retries;
         bool ranked;
         readonly System.Collections.Generic.List<string> pending=new();
@@ -26,12 +27,11 @@ namespace TheLightHouse
         float startedAt;
         internal string ActiveRunId { get; private set; }
         int generation;
-        string previousId, owner;
+        string owner;
         int slot;
-        float suspendedAt;
         void Awake() { DontDestroyOnLoad(gameObject); if (!cloud) cloud = FindAnyObjectByType<CloudSaveClient>(); }
-        void OnEnable() { GameEvents.StoryBeatTriggered+=Beat; GameEvents.PlayerRespawned+=Retry; GameEvents.CatchRequested += Death; GameEvents.GameStateChanged += State; Application.quitting += Quit; if (TryGetComponent<AuthClient>(out var auth)) auth.TokenAccepted += AccountChanged; }
-        void OnDisable() { GameEvents.StoryBeatTriggered-=Beat; GameEvents.PlayerRespawned-=Retry; GameEvents.CatchRequested -= Death; GameEvents.GameStateChanged -= State; Application.quitting -= Quit; if (TryGetComponent<AuthClient>(out var auth)) auth.TokenAccepted -= AccountChanged; }
+        void OnEnable() { GameEvents.StoryBeatTriggered+=Beat; GameEvents.PlayerRespawned+=Retry; GameEvents.PlayerDeath += Death; GameEvents.GameStateChanged += State; Application.quitting += Quit; if (TryGetComponent<AuthClient>(out var auth)) auth.TokenAccepted += AccountChanged; }
+        void OnDisable() { GameEvents.StoryBeatTriggered-=Beat; GameEvents.PlayerRespawned-=Retry; GameEvents.PlayerDeath -= Death; GameEvents.GameStateChanged -= State; Application.quitting -= Quit; if (TryGetComponent<AuthClient>(out var auth)) auth.TokenAccepted -= AccountChanged; }
         public void StartRun()=>Begin(true);
         void Begin(bool fresh)
         {
@@ -39,7 +39,7 @@ namespace TheLightHouse
             pending.Clear();
             retries=0;
             generation++;
-            previousId = ActiveRunId = null;
+            ActiveRunId = null;
             owner = cloud ? cloud.Username : null;
             slot = FindAnyObjectByType<SaveSystem>()?.CurrentSlot ?? 1;
             deaths = 0;
@@ -51,6 +51,8 @@ namespace TheLightHouse
                 ActiveRunId = value;
                 if(!string.IsNullOrEmpty(value))
                 {
+                    var save=FindAnyObjectByType<SaveSystem>();
+                    if(ranked && save && save.CurrentSlot==slot)save.Data.rankedRunId=value;
                     foreach(var beat in pending)Report(beat);
                     pending.Clear();
                 }
@@ -62,8 +64,6 @@ namespace TheLightHouse
             generation++;
             if (!string.IsNullOrEmpty(ActiveRunId))
             {
-                previousId = ActiveRunId;
-                suspendedAt = Time.realtimeSinceStartup;
                 ActiveRunId = null;
             }
         }
@@ -71,23 +71,31 @@ namespace TheLightHouse
         internal void ContinueRun(int requestedSlot)
         {
             if (!cloud || string.IsNullOrEmpty(cloud.SessionToken)) return;
-            if (slot != requestedSlot || owner != cloud.Username ||
-                string.IsNullOrEmpty(ActiveRunId) && string.IsNullOrEmpty(previousId))
-            {
-                Begin(false);
-                return;
-            }
-            if (string.IsNullOrEmpty(ActiveRunId))
-            {
-                startedAt += Time.realtimeSinceStartup - suspendedAt;
-                ActiveRunId = previousId;
-                previousId = null;
-            }
-            GetComponent<ServerEventBridge>()?.PublishContext();
+            var save=FindAnyObjectByType<SaveSystem>();
+            string stored=save?save.Data.rankedRunId:null;
+            if(owner==cloud.Username && slot==requestedSlot && ActiveRunId!=null && (!ranked||stored==ActiveRunId))return;
+            var client=CoastClient.Current;
+            if(!client || !client.Signed || !Guid.TryParse(stored,out _)){Begin(false);return;}
+            int request=++generation;
+            owner=cloud.Username;slot=requestedSlot;
+            ActiveRunId=null;
+            ranked=true;pending.Clear();deaths=retries=0;
+            client.Request("/v2/runs/"+stored,null,json=>{
+                if(request!=generation)return;
+                if(json==null){Begin(false);return;}
+                var state=JsonUtility.FromJson<Recovery>(json);
+                if(state.difficulty!=KeeperProfile.Current.difficulty){Begin(false);return;}
+                ActiveRunId=stored;
+                deaths+=state.deaths;retries+=state.retries;
+                foreach(var beat in pending)Report(beat);
+                pending.Clear();
+                GetComponent<ServerEventBridge>()?.PublishContext();
+            });
+
         }
-        void Death() { if (!string.IsNullOrEmpty(ActiveRunId)) {deaths++;Report("");} }
+        void Death() { if (ranked || !string.IsNullOrEmpty(ActiveRunId)) {deaths++;Report("");} }
         void State(GameStateChangedEvent e) { if (e.Current == GameState.Ending) End("completed"); }
-        void Quit() { if (!string.IsNullOrEmpty(ActiveRunId)) End("quit"); }
+        void Quit() { if (!ranked && !string.IsNullOrEmpty(ActiveRunId)) End("quit"); }
         void End(string outcome)
         {
             int duration = Mathf.Max(0, Mathf.RoundToInt(Time.realtimeSinceStartup - startedAt));

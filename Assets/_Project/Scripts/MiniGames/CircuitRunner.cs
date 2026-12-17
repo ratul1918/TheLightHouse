@@ -32,6 +32,7 @@ namespace TheLightHouse
         float time, moveAt, immunityUntil;
         int nodes, lives = 3;
         protected override string LiveStatus => $"{Mathf.CeilToInt(TimeLimit - time)}s   ·   {Score}/3 nodes   ·   {lives} attempts   ·   {(time < immunityUntil ? "Short cleared. Resume at the input." : Score == 3 ? "Output live. Reach the right square." : "Follow the copper traces.")}";
+        internal override int Mistakes => 3-lives;
         internal override int Score => PopCount(nodes);
 
         internal CircuitRunner()

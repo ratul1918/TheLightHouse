@@ -15,12 +15,14 @@ namespace TheLightHouse
         {
             public int health, stamina, fuel, charge;
             public float noise;
-            public string generator, mission, device, act;
+            public string generator, mission, device, act, location;
+            public int storm,progress;
         }
         [Serializable] internal class Operation
         {
             public string action, requestId, text, target, kind, game, beat;
-            public int score, deaths, retries;
+            public int score, deaths, retries,mistakes;
+            public string code;
             public bool assisted;
             public Vitals vitals;
         }
@@ -38,14 +40,14 @@ namespace TheLightHouse
         }
         [Serializable] internal class Room
         {
-            public string code, owner, kind, phase, game, pending, @operator, distress;
+            public string code, owner, kind, phase, game, pending, @operator, distress,incident,response;
             public long now,start,deadline;
             public int revision,count;
             public Entry[] entries;
             public Radio[] messages;
         }
         [Serializable] internal class ListReply { public Room[] rooms; }
-        [Serializable] internal class Row { public int place; public long elapsed; public string username; }
+        [Serializable] internal class Row { public int place,score,deaths,retries,mistakes; public long elapsed; public string username; }
         [Serializable] internal class Ranking { public Row[] rows; public string me; }
         [Serializable] class ErrorReply { public string message; }
 
@@ -59,6 +61,17 @@ namespace TheLightHouse
         internal long ServerNow => clock + (long)((Time.realtimeSinceStartupAsDouble-sampled)*1000);
         long clock;
         double sampled;
+        [SerializeField,Range(.25f,.5f)] float interval=.33f;
+        NetworkClient socket;
+        StormController storm;
+        string location="";
+        int deviceScore, mistakes;
+        float lastSample;
+        internal bool Live=>socket && socket.IsConnected;
+        internal void Subscribe(string category,int difficulty)
+        {
+            if(Live)socket.Send("SUBSCRIBE_V2","{\"category\":\""+category+"\",\"difficulty\":"+difficulty+"}");
+        }
         float poll, sendAt, noise, noiseAt;
         string objective="", attempt, device="";
         bool refreshing, playing, usedAssist;
@@ -73,11 +86,12 @@ namespace TheLightHouse
 
         void Awake()
         {
-            Current=this;
+            Current=this;socket=GetComponent<NetworkClient>();
             auth=GetComponent<AuthClient>();
             config=Resources.Load<NetworkConfig>("NetworkConfig");
             auth.TokenAccepted+=ResetSession;
             NetworkRuntimeState.DirectorMessage+=Signal;
+            GameEvents.RoomEntered+=Enter;
             GameEvents.NoiseHeard+=Sound;
             GameEvents.ObjectiveChanged+=Mission;
             GameEvents.MiniGameLifecycle+=Game;
@@ -85,9 +99,11 @@ namespace TheLightHouse
         }
         void OnDestroy()
         {
+            if(health)health.HealthChanged-=VitalsChanged;
             if(Current==this) Current=null;
             auth.TokenAccepted-=ResetSession;
             NetworkRuntimeState.DirectorMessage-=Signal;
+            GameEvents.RoomEntered-=Enter;
             GameEvents.NoiseHeard-=Sound;
             GameEvents.ObjectiveChanged-=Mission;
             GameEvents.MiniGameLifecycle-=Game;
@@ -108,17 +124,28 @@ namespace TheLightHouse
         void Loaded(Scene scene,LoadSceneMode mode)
         {
             if(mode==LoadSceneMode.Additive)return;
+            location=scene.name;storm=FindAnyObjectByType<StormController>();
             player=FindAnyObjectByType<FirstPersonController>();
+            if(health)health.HealthChanged-=VitalsChanged;
             health=player?player.GetComponent<PlayerHealthState>():null;
+            if(health)health.HealthChanged+=VitalsChanged;
             lamp=FindAnyObjectByType<LampController>();
             generator=FindAnyObjectByType<Generator>();
             device="";noise=0;
             objective="";
         }
-        void Mission(string value)=>objective=value??"";
+        void VitalsChanged(float current,float maximum)=>sendAt=0;
+        void Enter(RoomEnteredEvent room){location=room.DisplayName??room.RoomId;sendAt=0;}
+        void Mission(string value){objective=value??"";sendAt=0;}
+        internal void Monitor(int score,int errors)
+        {
+            if(!string.IsNullOrEmpty(device) && deviceScore!=score){deviceScore=score;sendAt=0;}
+            if(Racing)mistakes=errors;
+        }
         void Sound(NoiseEmittedEvent sound)
         {
             if(!sound.PlayerAction)return;
+            if(sound.Loudness>noise || Time.time-noiseAt>.5f)sendAt=0;
             noise=sound.Loudness;noiseAt=Time.time;
         }
         internal void Request(string path,Operation op,Action<string> done=null)
@@ -182,14 +209,14 @@ namespace TheLightHouse
         internal void Create(string kind,string game=null)=>Request("/v2/rooms",new(){kind=kind,game=game},Receive);
         internal void Join(string code,bool restore=false)
         {
-            if(string.IsNullOrEmpty(code)||code.Length!=10)return;
+            if(string.IsNullOrEmpty(code)||(code.Length!=10 && code.Length!=6))return;
             Request("/v2/rooms/"+UnityWebRequest.EscapeURL(code.ToUpperInvariant()),restore?null:new(){action="join"},Receive);
         }
         internal void Command(string action,string text=null,string target=null,int score=0,bool assisted=false)
         {
             if(State==null)return;
             string code=State.code;
-            Request("/v2/rooms/"+code,new(){action=action,text=text,target=target,score=score,assisted=assisted},
+            Request("/v2/rooms/"+code,new(){action=action,text=text,target=target,score=score,assisted=assisted,mistakes=mistakes},
                 json=>{if(State?.code==code)Receive(json);});
         }
         internal void Leave()
@@ -223,17 +250,22 @@ namespace TheLightHouse
             }
             if(room.kind=="companion")
             {
-                if(player && health && Assisted && room.owner==User && now>=sendAt && queue.Count==0 && Time.timeScale>0)
+                if(player && health && Assisted && room.owner==User && now>=sendAt && now-lastSample>=.16f && Time.timeScale>0)
                 {
-                    sendAt=now+1;
+                    lastSample=now;sendAt=now+interval;
                     int Percent(float v)=>Mathf.RoundToInt(Mathf.Clamp01(v)*100);
                     var data=new Vitals{
                         health=Percent(health.NormalizedHealth),stamina=player.Stamina?Percent(player.Stamina.Normalized):0,
                         fuel=lamp?Percent(lamp.CurrentFuel/Mathf.Max(.001f,lamp.FuelCapacity)):0,charge=lamp?Percent(lamp.Charge):0,
+                        location=location,storm=storm?Percent(storm.Intensity):0,progress=deviceScore,
                         noise=Time.time-noiseAt<1?noise:0,mission=objective.Length>200?objective.Substring(0,200):objective,
                         device=device,act=SceneManager.GetActiveScene().name,
                         generator=generator?generator.IsDead?"Offline":"Running":"Unavailable"};
-                    if(data.act.StartsWith("Act"))Request("/v2/rooms/"+room.code,new(){action="telemetry",vitals=data});
+                    if(data.act.StartsWith("Act")){
+                        var sample=new Operation{code=room.code,action="telemetry",vitals=data};
+                        if(!socket.Send("WATCH_V2",JsonUtility.ToJson(sample)) && queue.Count==0)
+                            Request("/v2/rooms/"+room.code,sample);
+                    }
                 }
                 return;
             }
@@ -244,7 +276,7 @@ namespace TheLightHouse
                 var menu=FindAnyObjectByType<MainMenu>();
                 if(menu && menu.TryGetComponent<ConnectedMenu>(out var modes) && modes.ChallengeOpen && DeviceShowcase.Race(menu,room.game))
                 {
-                    attempt=room.code;playing=true;usedAssist=false;sendAt=0;Changed?.Invoke();
+                    attempt=room.code;playing=true;usedAssist=false;mistakes=0;sendAt=0;Changed?.Invoke();
                 }
             }
         }
@@ -259,7 +291,7 @@ namespace TheLightHouse
         }
         void Game(MiniGameResult result)
         {
-            if(result.mode=="campaign"){device=result.outcome=="started"?result.gameId:"";return;}
+            if(result.mode=="campaign"){sendAt=0;deviceScore=0;device=result.outcome=="started"?result.gameId:"";return;}
             if(!Racing || result.gameId!=State.game || result.outcome=="started")return;
             if(result.outcome is "completed" or "failed" or "cancelled" or "interrupted")
             {

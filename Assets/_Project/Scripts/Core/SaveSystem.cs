@@ -90,6 +90,7 @@ namespace TheLightHouse
     {
         public string act = "Act1";
         public string checkpointId = "start";
+        public string rankedRunId;
         public Vector3 checkpoint;
         public bool checkpointUsesTallTower;
         public List<string> items = new();
@@ -884,6 +885,7 @@ namespace TheLightHouse
 
             data.act = remote.act;
             data.mission = remoteMission;
+            data.rankedRunId=null;
             data.checkpointId = remote.checkpoint;
             data.version = Math.Max(0, data.version + 1);
             data.slotIndex = currentSlot;

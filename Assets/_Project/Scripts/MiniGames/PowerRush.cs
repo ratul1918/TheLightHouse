@@ -11,7 +11,7 @@ namespace TheLightHouse
         static readonly Color[] LaneColors = { new(.45f,.80f,.85f), new(.62f,.85f,.68f), new(.77f,.68f,.98f), new(.94f,.70f,.44f) };
         readonly float cadence;
         float time, feedbackUntil, assistSeconds;
-        int judgedLane, noteIndex, combo, attempts, points;
+        int judgedLane, noteIndex, combo, attempts, points, errors;
         string judgement;
         internal bool Assisted { get; set; }
         internal bool Stroke { get; private set; }
@@ -20,6 +20,7 @@ namespace TheLightHouse
         internal float Charge { get; set; }
         internal float Stamina { get; set; } = 1;
         protected override string LiveStatus => Assisted ? "Assisted cranking" : $"{(time < feedbackUntil ? judgement : "Timing line")}   ·   {combo} steady strokes   ·   {(attempts == 0 ? 100 : 50 * points / attempts)}% accuracy";
+        internal override int Mistakes => errors;
         internal override int Score => points;
 
         internal PowerRush(float cadence) => this.cadence = cadence;
@@ -66,6 +67,7 @@ namespace TheLightHouse
             feedbackUntil = time + .65f;
             points += value;
             attempts++;
+            if(value==0)errors++;
             combo = value == 0 ? 0 : combo + 1;
         }
 
