@@ -1,0 +1,65 @@
+ENVIRONMENT PASS New Game opened Act 1
+ENVIRONMENT PASS New Game starts at 06:00
+ENVIRONMENT PASS opening ferry is dry
+ENVIRONMENT PASS ferry dock beat authorizes morning
+SURVEY 01-dock (-3.2000, 1.8500, -33.5000) (357.5000, 6.0000, 0.0000) FOV=65 hour=6.00004 wet=0.05099975 Mac
+SURVEY 02-planks (-3.3800, 1.5000, -33.5000) (51.0127, 337.2176, 0.0000) FOV=65 hour=6.00004 wet=0.05099975 Mac
+SAMPLE dock 1280x720 Apple M3 Mac texture=69742912 allocated=393891816 materials=248 16.6007,16.5962,0.0000,4067,0,145,0,5,0
+ENVIRONMENT PASS daylight blends from the current sky
+ENVIRONMENT PASS environment blend settled
+SURVEY 03-tower (0.6800, 1.8500, -23.6000) (337.9770, 358.3495, 0.0000) FOV=65 hour=12.50000 wet=0.0425 Mac
+SURVEY 04-entry (1.6500, 1.6800, -10.2500) (0.8947, 341.2114, 0.0000) FOV=65 hour=12.50000 wet=0.0425 Mac
+SURVEY 05-house (-6.0000, 1.8200, -15.2000) (357.2109, 337.3801, 0.0000) FOV=65 hour=12.50000 wet=0.0425 Mac
+SURVEY 06-interior (-8.4300, 1.6800, -8.1400) (12.7432, 310.4139, 0.0000) FOV=65 hour=12.50000 wet=0.0425 Mac
+SURVEY 07-shed (2.9600, 1.8500, -18.8000) (0.0000, 47.5094, 0.0000) FOV=65 hour=12.50000 wet=0.0425 Mac
+SURVEY 08-trail (-20.0000, 2.9088, 4.0000) (2.8545, 342.3499, 0.0000) FOV=65 hour=12.50000 wet=0.0425 Mac
+SURVEY 09-pine (-22.6000, 3.1838, 7.5000) (333.8887, 284.7083, 0.0000) FOV=65 hour=12.50000 wet=0.0425 Mac
+SURVEY 10-shore (11.5347, 1.0985, -32.5638) (32.1450, 128.2338, 0.0000) FOV=65 hour=12.50000 wet=0.0425 Mac
+SURVEY 11-ground (-0.4400, 1.6500, -24.5000) (34.2754, 56.6593, 0.0000) FOV=65 hour=12.50000 wet=0.0425 Mac
+SURVEY 13-court (3.8000, 1.8500, -11.1800) (7.0389, 285.6150, 0.0000) FOV=65 hour=12.50000 wet=0.0425 Mac
+ENVIRONMENT PASS exploration time alone does not select a new phase
+ENVIRONMENT PASS Act 2 begins fading towards sunset
+ENVIRONMENT PASS sunset progresses without entering the cellar
+ENVIRONMENT PASS environment blend settled
+ENVIRONMENT PASS night arrives independently of cellar clues
+ENVIRONMENT PASS twilight begins dry
+ENVIRONMENT PASS environment blend settled
+ENVIRONMENT PASS footprint milestone authorizes drizzle
+ENVIRONMENT PASS live generator failure authorizes peak storm
+ENVIRONMENT PASS generator authority commits failure
+ENVIRONMENT PASS generator electric lights are off
+ENVIRONMENT PASS weather leaves beacon power with the lamp controller
+ENVIRONMENT PASS environment blend settled
+ENVIRONMENT PASS Act 3 reaches peak rain
+SURVEY 12-generator (4.4500, 1.8000, -10.0000) (10.9482, 10.3889, 0.0000) FOV=65 hour=0.00000 wet=0.85 Mac
+SURVEY 14-storm (-5.2500, 2.5500, -35.6000) (349.0687, 8.3891, 0.0000) FOV=65 hour=0.00000 wet=0.85 Mac
+SAMPLE storm 1280x720 Apple M3 Mac texture=78834719 allocated=414187069 materials=246 16.6105,16.6927,0.0000,4042,0,153,0,5,0
+ENVIRONMENT PASS peak weather feeds the window material
+ENVIRONMENT PASS the lantern deck has authored rain glass
+ENVIRONMENT PASS the diesel art retains the original interaction collider
+ENVIRONMENT PASS exposed masonry uses the existing wetness drive
+ENVIRONMENT PASS outdoor storm emits local rain
+ENVIRONMENT PASS the storm produces a lightning flash
+ENVIRONMENT PASS thunder travel delay precedes noise masking
+ENVIRONMENT PASS reduced flashing lowers the same strike
+ENVIRONMENT PASS audible thunder still activates the gameplay noise mask
+ENVIRONMENT PASS low quality and accessibility reduce rain density
+ENVIRONMENT PASS sheltered generator room suppresses rain
+ENVIRONMENT PASS the new diesel roof shelters the restart stance
+ENVIRONMENT PASS generator checkpoint immediately restores the storm
+ENVIRONMENT PASS remote weather stays inside the locally authorized phase
+ENVIRONMENT PASS Act 4 loads the eased, foggy investigation night
+SURVEY 15-torch (1.3000, 1.8100, -10.1800) (4.5414, 340.5437, 0.0000) FOV=65 hour=3.00000 wet=0.6035 Low
+ENVIRONMENT PASS Act 5 starts dark before dawn
+ENVIRONMENT PASS the finale keeps its fourteen authored Drowned
+ENVIRONMENT PASS environment blend settled
+ENVIRONMENT PASS the countdown milestone still leaves the sun below the horizon
+ENVIRONMENT PASS the existing countdown commits first light and publishes the Drowned retreat
+ENVIRONMENT PASS environment blend settled
+ENVIRONMENT PASS authorized sunrise clears the storm
+ENVIRONMENT PASS window streaks clear at authorized sunrise
+SURVEY 16-dawn (-3.2000, 1.8500, -33.5000) (354.6525, 5.4565, 0.0000) FOV=65 hour=6.00000 wet=0.476 Low
+ENVIRONMENT PASS the shoreline farewell authorizes boarding
+ENVIRONMENT PASS the morning ferry seats the player for departure
+ENVIRONMENT PASS first-light checkpoint restores sunrise immediately
+ENVIRONMENT FIXTURE PASSED

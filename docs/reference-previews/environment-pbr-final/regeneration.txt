@@ -1,0 +1,22 @@
+Final environment Act1: 35 new renderers, 45204 triangles including LODs, 101 exposed surface bindings
+Island surfaces Act1: 1421 bindings, 23 shared finishes.
+Final environment Act2: 37 new renderers, 45420 triangles including LODs, 101 exposed surface bindings
+Island surfaces Act2: 1421 bindings, 23 shared finishes.
+Final environment Act3: 53 new renderers, 51768 triangles including LODs, 101 exposed surface bindings
+Island surfaces Act3: 1434 bindings, 25 shared finishes.
+Final environment Act4: 35 new renderers, 45204 triangles including LODs, 101 exposed surface bindings
+Island surfaces Act4: 1422 bindings, 23 shared finishes.
+Final environment Act5: 36 new renderers, 45206 triangles including LODs, 101 exposed surface bindings
+Island surfaces Act5: 1422 bindings, 23 shared finishes.
+Full game scenes built and added to Build Settings. MainMenu is scene zero.
+Island surfaces Act1: 0 bindings, 0 shared finishes.
+SURFACE PASS Act1: 1421 assignments, 1098 active, 2975 mesh renderers inspected.
+Island surfaces Act2: 0 bindings, 0 shared finishes.
+SURFACE PASS Act2: 1421 assignments, 1098 active, 2966 mesh renderers inspected.
+Island surfaces Act3: 0 bindings, 0 shared finishes.
+SURFACE PASS Act3: 1434 assignments, 1111 active, 2994 mesh renderers inspected.
+Island surfaces Act4: 0 bindings, 0 shared finishes.
+SURFACE PASS Act4: 1422 assignments, 1099 active, 3010 mesh renderers inspected.
+Island surfaces Act5: 0 bindings, 0 shared finishes.
+SURFACE PASS Act5: 1422 assignments, 1099 active, 3047 mesh renderers inspected.
+SURFACE LIBRARY PASS 25 shared materials.

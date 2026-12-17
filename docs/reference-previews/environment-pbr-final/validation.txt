@@ -1,0 +1,141 @@
+All 25 interior route checks passed.
+<color=#44FF88>[Scripted Campaign Verification Complete]</color> Success: True, Beats Checked: 34/34, Objectives Checked: 29, Scripted transition checks: 6, Death & Retry probe: True, Ending & Epilogue: True
+<color=#44FF88>[SaveSystem Hardening Test Complete]</color> Success: True
+Slots (1,2,3): True, True, True
+Corrupted Recovery: True
+Fallback Recovery: True
+Checkpoint & Restart: True, True
+Offline & Cloud Race: True, True
+GAMEPLAY PROP VALIDATION PASS
+<color=#44FF88>[Scripted Campaign Verification Complete]</color> Success: True, Beats Checked: 34/34, Objectives Checked: 29, Scripted transition checks: 6, Death & Retry probe: True, Ending & Epilogue: True
+<color=#44FF88>[SaveSystem Hardening Test Complete]</color> Success: True
+Slots (1,2,3): True, True, True
+Corrupted Recovery: True
+Fallback Recovery: True
+Checkpoint & Restart: True, True
+Offline & Cloud Race: True, True
+SUMMARY campaign=True beats=34 objectives=29 retry=True ending=True movement=51/51 saves=True
+SURFACE MAP Walkway _BumpMap Larch_Normal 1024x1024 DXT5 11 mips
+SURFACE MAP Walkway _BaseMap Larch_Base 1024x1024 DXT1 11 mips
+SURFACE MAP Walkway _Mask Larch_Mask 512x512 DXT5 10 mips
+SURFACE MAP Walkway _Deposit Gneiss_Base 1024x1024 DXT1 11 mips
+SURFACE MAP Boulders _BumpMap Outcrop_Normal 1024x1024 DXT5 11 mips
+SURFACE MAP Boulders _BaseMap coast_rocks_01_diff_1k 1024x1024 DXT1 11 mips
+SURFACE MAP Boulders _Mask Outcrop_Mask 512x512 DXT5 10 mips
+SURFACE MAP Boulders _Deposit Gneiss_Base 1024x1024 DXT1 11 mips
+SURFACE MAP Beams _BumpMap Larch_Normal 1024x1024 DXT5 11 mips
+SURFACE MAP Beams _BaseMap Larch_Base 1024x1024 DXT1 11 mips
+SURFACE MAP Beams _Mask Larch_Mask 512x512 DXT5 10 mips
+SURFACE MAP Beams _Deposit Gneiss_Base 1024x1024 DXT1 11 mips
+SURFACE MAP Walls _BumpMap LighthouseStone_nor 1024x1024 DXT5 11 mips
+SURFACE MAP Walls _BaseMap LighthouseStone_diff 1024x1024 DXT1 11 mips
+SURFACE MAP Walls _Mask Masonry_Mask 512x512 DXT5 10 mips
+SURFACE MAP Walls _Deposit Gneiss_Base 1024x1024 DXT1 11 mips
+SURFACE MAP Cladding _BumpMap Distemper_Normal 1024x1024 DXT5 11 mips
+SURFACE MAP Cladding _BaseMap Distemper_Base 1024x1024 DXT1 11 mips
+SURFACE MAP Cladding _Mask Distemper_Mask 512x512 DXT5 10 mips
+SURFACE MAP Cladding _Deposit Gneiss_Base 1024x1024 DXT1 11 mips
+SURFACE MAP Bands _BumpMap RustedIron_nor 1024x1024 DXT5 11 mips
+SURFACE MAP Bands _BaseMap RustedIron_diff 1024x1024 DXT1 11 mips
+SURFACE MAP Bands _Mask Sheet_Mask 512x512 DXT5 10 mips
+SURFACE MAP Bands _Deposit Gneiss_Base 1024x1024 DXT1 11 mips
+SURFACE MAP Steps _BumpMap Iron_Normal 512x512 DXT5 10 mips
+SURFACE MAP Steps _BaseMap Iron_Base 512x512 DXT1 10 mips
+SURFACE MAP Steps _Mask Iron_Mask 512x512 DXT5 10 mips
+SURFACE MAP Steps _Deposit Gneiss_Base 1024x1024 DXT1 11 mips
+SURFACE MAP Pier _BumpMap Larch_Normal 1024x1024 DXT5 11 mips
+SURFACE MAP Pier _BaseMap Larch_Base 1024x1024 DXT1 11 mips
+SURFACE MAP Pier _Mask Larch_Mask 512x512 DXT5 10 mips
+SURFACE MAP Pier _Deposit Gneiss_Base 1024x1024 DXT1 11 mips
+SURFACE MAP SaltIron _BumpMap Iron_Normal 512x512 DXT5 10 mips
+SURFACE MAP SaltIron _BaseMap Iron_Base 512x512 DXT1 10 mips
+SURFACE MAP SaltIron _Mask Iron_Mask 512x512 DXT5 10 mips
+SURFACE MAP SaltIron _Deposit Gneiss_Base 1024x1024 DXT1 11 mips
+SURFACE MAP Posts _BumpMap Larch_Normal 1024x1024 DXT5 11 mips
+SURFACE MAP Posts _BaseMap Larch_Base 1024x1024 DXT1 11 mips
+SURFACE MAP Posts _Mask Larch_Mask 512x512 DXT5 10 mips
+SURFACE MAP Posts _Deposit Gneiss_Base 1024x1024 DXT1 11 mips
+SURFACE MAP Vault _BumpMap LighthouseStone_nor 1024x1024 DXT5 11 mips
+SURFACE MAP Vault _BaseMap LighthouseStone_diff 1024x1024 DXT1 11 mips
+SURFACE MAP Vault _Mask Masonry_Mask 512x512 DXT5 10 mips
+SURFACE MAP Vault _Deposit Gneiss_Base 1024x1024 DXT1 11 mips
+SURFACE MAP Slab _BumpMap Aggregate_Normal 1024x1024 DXT5 11 mips
+SURFACE MAP Slab _BaseMap Aggregate_Base 1024x1024 DXT1 11 mips
+SURFACE MAP Slab _Mask Aggregate_Mask 512x512 DXT5 10 mips
+SURFACE MAP Slab _Deposit Gneiss_Base 1024x1024 DXT1 11 mips
+SURFACE MAP Trunk _BumpMap Bark_Normal 1024x1024 DXT5 11 mips
+SURFACE MAP Trunk _BaseMap Bark_Base 1024x1024 DXT1 11 mips
+SURFACE MAP Trunk _Mask Bark_Mask 512x512 DXT5 10 mips
+SURFACE MAP Trunk _Deposit Gneiss_Base 1024x1024 DXT1 11 mips
+SURFACE MAP Court _BumpMap Aggregate_Normal 1024x1024 DXT5 11 mips
+SURFACE MAP Court _BaseMap Aggregate_Base 1024x1024 DXT1 11 mips
+SURFACE MAP Court _Mask Aggregate_Mask 512x512 DXT5 10 mips
+SURFACE MAP Court _Deposit Gneiss_Base 1024x1024 DXT1 11 mips
+SURFACE MAP Interior _BumpMap WeatheredPlanks_nor 1024x1024 DXT5 11 mips
+SURFACE MAP Interior _BaseMap WeatheredPlanks_diff 1024x1024 DXT1 11 mips
+SURFACE MAP Interior _Mask Boards_Mask 512x512 DXT5 10 mips
+SURFACE MAP Interior _Deposit Gneiss_Base 1024x1024 DXT1 11 mips
+SURFACE MAP Needles _BaseMap Spray_Base 512x512 DXT5 10 mips
+SURFACE MAP Needles _BumpMap Spray_Normal 512x512 DXT5 10 mips
+SURFACE MAP Needles _MetallicGlossMap Spray_Mask 512x512 DXT5 10 mips
+SURFACE MAP Needles _OcclusionMap Spray_Mask 512x512 DXT5 10 mips
+SURFACE MAP Tidal _BumpMap Gneiss_Normal 1024x1024 DXT5 11 mips
+SURFACE MAP Tidal _BaseMap Gneiss_Base 1024x1024 DXT1 11 mips
+SURFACE MAP Tidal _Mask Gneiss_Mask 512x512 DXT5 10 mips
+SURFACE MAP Tidal _Deposit Gneiss_Base 1024x1024 DXT1 11 mips
+SURFACE MAP Limewash _BumpMap WeatheredPlaster_nor 1024x1024 DXT5 11 mips
+SURFACE MAP Limewash _BaseMap WeatheredPlaster_diff 1024x1024 DXT1 11 mips
+SURFACE MAP Limewash _Mask Lime_Mask 512x512 DXT5 10 mips
+SURFACE MAP Limewash _Deposit Gneiss_Base 1024x1024 DXT1 11 mips
+SURFACE MAP Hawser _BumpMap Hemp_Normal 512x512 DXT5 10 mips
+SURFACE MAP Hawser _BaseMap Hemp_Base 512x512 DXT1 10 mips
+SURFACE MAP Hawser _Mask Hemp_Mask 512x512 DXT5 10 mips
+SURFACE MAP Hawser _Deposit Gneiss_Base 1024x1024 DXT1 11 mips
+SURFACE MAP Joinery _BumpMap Distemper_Normal 1024x1024 DXT5 11 mips
+SURFACE MAP Joinery _BaseMap Distemper_Base 1024x1024 DXT1 11 mips
+SURFACE MAP Joinery _Mask Distemper_Mask 512x512 DXT5 10 mips
+SURFACE MAP Joinery _Deposit Gneiss_Base 1024x1024 DXT1 11 mips
+SURFACE MAP Island _Habitat Habitat 512x512 DXT1 10 mips
+SURFACE MAP Island _Soil CoastalRock_diff 1024x1024 DXT1 11 mips
+SURFACE MAP Island _SoilN CoastalRock_nor 1024x1024 DXT5 11 mips
+SURFACE MAP Island _SoilM Soil_Mask 512x512 DXT5 10 mips
+SURFACE MAP Island _Litter Litter_Base 1024x1024 DXT1 11 mips
+SURFACE MAP Island _LitterN Litter_Normal 1024x1024 DXT5 11 mips
+SURFACE MAP Island _LitterM Litter_Mask 512x512 DXT5 10 mips
+SURFACE MAP Island _Moss Moss_Base 1024x1024 DXT1 11 mips
+SURFACE MAP Island _MossN Moss_Normal 1024x1024 DXT5 11 mips
+SURFACE MAP Island _MossM Moss_Mask 512x512 DXT5 10 mips
+SURFACE MAP Island _Verge Verge_Base 512x512 DXT1 10 mips
+SURFACE MAP Island _VergeN Verge_Normal 512x512 DXT5 10 mips
+SURFACE MAP Island _VergeM Verge_Mask 512x512 DXT5 10 mips
+SURFACE MAP Island _Trail Trail_Base 1024x1024 DXT1 11 mips
+SURFACE MAP Island _TrailN Trail_Normal 1024x1024 DXT5 11 mips
+SURFACE MAP Island _TrailM Trail_Mask 512x512 DXT5 10 mips
+SURFACE MAP Island _Strand Strand_Base 512x512 DXT1 10 mips
+SURFACE MAP Island _StrandN Strand_Normal 512x512 DXT5 10 mips
+SURFACE MAP Island _StrandM Strand_Mask 512x512 DXT5 10 mips
+SURFACE MAP Island _Gneiss Gneiss_Base 1024x1024 DXT1 11 mips
+SURFACE MAP Island _GneissN Gneiss_Normal 1024x1024 DXT5 11 mips
+SURFACE MAP Island _GneissM Gneiss_Mask 512x512 DXT5 10 mips
+SURFACE MAP Roof _BumpMap Slate_Normal 1024x1024 DXT5 11 mips
+SURFACE MAP Roof _BaseMap Slate_Base 1024x1024 DXT1 11 mips
+SURFACE MAP Roof _Mask Slate_Mask 512x512 DXT5 10 mips
+SURFACE MAP Roof _Deposit Gneiss_Base 1024x1024 DXT1 11 mips
+SURFACE MAP Tower _BumpMap LighthouseStone_nor 1024x1024 DXT5 11 mips
+SURFACE MAP Tower _BaseMap LighthouseStone_diff 1024x1024 DXT1 11 mips
+SURFACE MAP Tower _Mask Masonry_Mask 512x512 DXT5 10 mips
+SURFACE MAP Tower _Deposit Gneiss_Base 1024x1024 DXT1 11 mips
+SURFACE PASS Act1: 1421 assignments, 1098 active, 2988 mesh renderers inspected.
+SURFACE PASS Act2: 1421 assignments, 1098 active, 2979 mesh renderers inspected.
+SURFACE MAP Canopy _BumpMap RustedIron_nor 1024x1024 DXT5 11 mips
+SURFACE MAP Canopy _BaseMap RustedIron_diff 1024x1024 DXT1 11 mips
+SURFACE MAP Canopy _Mask Sheet_Mask 512x512 DXT5 10 mips
+SURFACE MAP Canopy _Deposit Gneiss_Base 1024x1024 DXT1 11 mips
+SURFACE MAP Diesel _BumpMap Enamel_Normal 512x512 DXT5 10 mips
+SURFACE MAP Diesel _BaseMap Enamel_Base 512x512 DXT1 10 mips
+SURFACE MAP Diesel _Mask Enamel_Mask 512x512 DXT5 10 mips
+SURFACE MAP Diesel _Deposit Gneiss_Base 1024x1024 DXT1 11 mips
+SURFACE PASS Act3: 1434 assignments, 1111 active, 3007 mesh renderers inspected.
+SURFACE PASS Act4: 1422 assignments, 1099 active, 3023 mesh renderers inspected.
+SURFACE PASS Act5: 1422 assignments, 1099 active, 3060 mesh renderers inspected.
+SURFACE LIBRARY PASS 25 shared materials.
