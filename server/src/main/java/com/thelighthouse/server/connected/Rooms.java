@@ -93,6 +93,9 @@ public class Rooms {
         if(!yes)throw new ResponseStatusException(HttpStatus.FORBIDDEN,"Room unavailable or unauthorized");
     }
     private Room load(String code,boolean lock){
+        return load(code,lock,false);
+    }
+    private Room load(String code,boolean lock,boolean allowClosed){
         allowed(code!=null && code.matches("[A-F0-9]{6}([A-F0-9]{4})?"));
         var rows=db.queryForList("select state from coast_rooms where code=?"+(lock?" for update":""),String.class,code);
         allowed(!rows.isEmpty());
@@ -100,7 +103,7 @@ public class Rooms {
         boolean counting="countdown".equals(r.phase);
         r.advance(System.currentTimeMillis());
         if(lock && counting && "running".equals(r.phase))broadcast(r,"STARTED");
-        allowed(r.now<r.opened+21600000 && !"closed".equals(r.phase));
+        allowed(r.now<r.opened+21600000 && (allowClosed || !"closed".equals(r.phase)));
         return r;
     }
     private void notifyRoom(Room r){
@@ -216,13 +219,17 @@ public class Rooms {
 
     @PostMapping("/{code}") @Transactional
     public Object command(Authentication auth,@PathVariable String code,@RequestBody Command c){
-        Room r=load(code,true);
+        Room r=load(code,true,true);
         String user=auth.getName();
         long pid=players.findByUsername(user).orElseThrow().getId();
         require(c.action!=null && c.requestId!=null,"Request ID required");
         boolean keeper=r.owner.equals(user);
-        if(db.queryForObject("select count(*) from coast_commands where code=? and player_id=? and request_id=?",Integer.class,code,pid,c.requestId)>0)
+        if(db.queryForObject("select count(*) from coast_commands where code=? and player_id=? and request_id=?",Integer.class,code,pid,c.requestId)>0){
+            if(!r.member(user) && !user.equals(r.pending) || "closed".equals(r.phase))
+                return Map.of("phase","closed");
             return view(r,user);
+        }
+        allowed(!"closed".equals(r.phase));
         if(!r.companion() && c.action.equals("leave") && r.lobby()){
             allowed(r.member(user));
             r.entries.remove(r.entry(user));
@@ -275,6 +282,17 @@ public class Rooms {
         if(c.action.equals("depart")||c.action.equals("leave"))return Map.of("phase","closed");
         return view(r,user);
     }
+    private void markAssistance(String owner,boolean answered){
+        db.update("""
+            update ranked_runs set assisted=true,
+              answered_at=case when ? then coalesce(answered_at,beats) else answered_at end
+            where run_id=(
+              select r.id from runs r join ranked_runs q on q.run_id=r.id
+              join players p on p.id=r.player_id
+              where r.ended_at is null and q.eligible and p.username=?
+              order by r.started_at desc,r.id desc limit 1)
+            """,answered,owner);
+    }
     private void watch(Room r,Command c,String user,boolean keeper){
         require(c.target==null || c.target.length()<=80,"Invalid target");
         require(c.text==null || c.text.length()<=160 && !c.text.matches("(?s).*[<>\\p{Cntrl}].*"),"Use plain text");
@@ -284,7 +302,7 @@ public class Rooms {
                 if(c.action.equals("approve")){
                     allowed(r.now-r.opened<600000);
                     r.operator=r.pending;
-                    db.update("update ranked_runs set assisted=true where run_id in (select id from runs where ended_at is null and player_id=(select id from players where username=?))",user);
+                    markAssistance(user,false);
                     db.update("insert into coast_members select ?,id from players where username=?",r.code,r.operator);
                 }
                 r.pending=null;
@@ -336,12 +354,7 @@ public class Rooms {
             case "resolve" -> {
                 allowed(!r.distress.equals("clear") && (keeper || r.distress.equals("responding")));
                 if(keeper && r.operator!=null && r.distress.equals("responding") && !r.response.isBlank())
-                    db.update("""
-                        update ranked_runs set answered_at=beats,assisted=true
-                        where answered_at is null and eligible and run_id=(
-                          select id from runs where ended_at is null and player_id=(
-                            select id from players where username=?) order by started_at desc limit 1)
-                        """,r.owner);
+                    markAssistance(r.owner,true);
                 r.distress="clear";
             }
             default -> require(false,"Unknown watch operation");
@@ -408,7 +421,13 @@ public class Rooms {
         long now=System.currentTimeMillis();
         for(String state:db.queryForList("select state from coast_rooms where due<=? order by due limit 32 for update skip locked",String.class,now)){
             Room r=decode(state);
-            if(now>=r.opened+21600000) db.update("delete from coast_rooms where code=?",r.code);
+            if(now>=r.opened+21600000){
+                if(r.start>0 && !"finished".equals(r.phase)){
+                    r.advance(now);
+                    save(r);
+                }
+                db.update("delete from coast_rooms where code=?",r.code);
+            }
             else {
                 r.advance(now);save(r);
                 broadcast(r,r.phase.equals("running")?"STARTED":r.phase.equals("cancelled")?"CANCELLED":"RESULT");

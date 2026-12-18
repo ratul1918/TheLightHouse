@@ -19,7 +19,7 @@ public class Competitions {
     }
     public record Daily(String day,String game,int difficulty,String config,long resets){}
     private volatile Daily today;
-    synchronized Daily daily(){
+    Daily daily(){
         LocalDate date=LocalDate.now(ZoneOffset.UTC);
         if(today!=null && today.day.equals(date.toString()))return today;
         int n=Math.floorMod(date.toEpochDay(),Boards.games.size());
@@ -27,8 +27,9 @@ public class Competitions {
         var rows=db.queryForList("select * from daily_competitions where day_id=?",date.toString());
         if(rows.isEmpty()){
             var d=new Daily(date.toString(),Boards.games.get(n),1,"fixed-v3",reset);
-            db.update("insert into daily_competitions values(?,?,?,?,?)",d.day,d.game,d.difficulty,d.config,d.resets);
-            return d;
+            if(db.update("insert into daily_competitions values(?,?,?,?,?) on conflict do nothing",
+                    d.day,d.game,d.difficulty,d.config,d.resets)==1)return d;
+            rows=db.queryForList("select * from daily_competitions where day_id=?",date.toString());
         }
         var row=rows.getFirst();
         return today=new Daily(date.toString(),(String)row.get("game"),(int)row.get("difficulty"),(String)row.get("config"),(long)row.get("resets"));
@@ -52,20 +53,24 @@ public class Competitions {
     void progress(Room r,Entry e,int score,boolean assisted,int mistakes){
         require(score>=0 && score<=r.maximum && mistakes>=0 && mistakes<=1000,"Invalid progress");
         require(r.now-e.last>=150,"Progress too frequent");
-        if(r.timed()){
-            long delta=e.last==0?0:Math.clamp(Math.min(r.end,r.now)-e.last,0,1250);
-            e.coverage+=delta;
-            e.integral+=delta*e.progress;
-            if(e.progress>=r.target)e.healthy+=delta;
-            e.score=(int)(e.integral/(r.seconds*10L));
-        }else e.score=score;
+        if(r.timed()) integrate(r,e);
+        else e.score=score;
         e.last=r.now;e.progress=score;e.assisted|=assisted;e.mistakes=Math.max(mistakes,e.mistakes);
+    }
+    private void integrate(Room r,Entry e){
+        long delta=e.last==0?0:Math.clamp(Math.min(r.end,r.now)-e.last,0,1250);
+        e.coverage+=delta;
+        e.integral+=delta*e.progress;
+        if(e.progress>=r.target)e.healthy+=delta;
+        e.score=(int)(e.integral/(r.seconds*10L));
     }
     void validate(Room r,Entry e,Command c){
         long elapsed=r.now-r.start;
         require(elapsed>=r.earliest && c.score()!=null && c.mistakes()>=0 && c.mistakes()<=1000,"Invalid finish");
         if(r.timed()){
-            require(r.now>=r.end && e.coverage>=r.seconds*650L && r.now-e.last<2500 && e.score>0,"Missing charge samples");
+            require(r.now>=r.end,"Invalid timed finish");
+            integrate(r,e);
+            require(e.coverage>=r.seconds*650L && r.now-e.last<2500 && e.score>0,"Missing charge samples");
             if(r.rule.equals("survival"))require(e.healthy>=r.seconds*750L,"Insufficient healthy charge");
             e.elapsed=r.seconds*1000L;
         }else{

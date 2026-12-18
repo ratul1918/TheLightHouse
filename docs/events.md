@@ -729,3 +729,6 @@ During A2-B01 the existing objective strip may display current litres and the la
 The shoreline camera eases to the seated eyeline. The lighthouse sweep retains its authored timing. Editor evidence composites the device panel in front of the overlay arms, matching the runtime screen overlay.
 
 After A5-B02 the dynamo reflects the intervention, dawn countdown and escape phases. No completed hold should be displayed as a new zero-percent objective.
+
+### Connected backend recovery
+Daily rooms share one persisted UTC configuration even across concurrent requests. A timed finish closes the last charge interval at the server deadline with the same 1.25 second gap limit as a sample. The finish payload cannot provide charge. On restart, expired rooms settle outstanding attempts at the original deadline and preserve completed places before removal. Repeated exit commands with the same account and request ID return a closed receipt without restoring access. Operator approval and answered distress apply to the keeper's newest open eligible ranked campaign. Older unfinished campaigns retain their original assistance status.
