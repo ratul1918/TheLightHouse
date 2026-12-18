@@ -146,6 +146,8 @@ Phase 8B verified the full native arm64 Metal campaign and the connected Act 3 p
 
 ## Run the optional backend
 
+For a background server on macOS, run `./scripts/keeper-demo.sh start`. Wait for the health check, then open [Coastguard](http://127.0.0.1:8080/coastguard.html) or connect Unity. Run `./scripts/keeper-demo.sh stop` to stop the managed service and database. The packaged server and log live under `~/Library/Application Support/TheLightHouse-Demo`. Run `./scripts/keeper-demo.sh test` for Maven verification using isolated test data.
+
 For the local macOS faculty demonstration with Java 21, Maven and Homebrew PostgreSQL 16, run `./scripts/keeper-demo.sh` from the project root. In another terminal, run `./scripts/keeper-demo.sh records` after boarding. This uses a dedicated loopback database on port 55438. Stop Spring with Ctrl+C and then run `./scripts/keeper-demo.sh stop`. Use one backend at a time on port 8080.
 
 The server uses **Java 21**, **Maven 3.9+**, **Spring Boot 3.4.5**, and **PostgreSQL 16**. Copy `.env.example` to `.env`, choose a local database password, and set `JWT_SECRET` to the output of `openssl rand -hex 32`. Export the settings before launching Maven.
