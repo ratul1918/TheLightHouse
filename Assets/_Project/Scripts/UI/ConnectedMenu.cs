@@ -19,7 +19,7 @@ namespace TheLightHouse
         bool assisted,weekly,legacy;
         int connectionNumber=-1,fetchId;
         [Serializable] class Record { public string category;public int total;public long best; }
-        [Serializable] class Profile { public int wins,deaths,retries; public Record[] records; }
+        [Serializable] class Profile { public int wins,deaths,retries; public bool crew; public int[] badges; public Record[] records; }
         [Serializable] class History { public CoastClient.Entry[] entries; }
         Text[] podium;
         static readonly string[] BoardTabs={"Full Story","Chapters","Mini-games","Survival"};
@@ -96,6 +96,49 @@ namespace TheLightHouse
             float x=col*.502f,y=.31f-row*.15f;
             DeviceSkin.Action(Rect(body,title,new(x,y),new(x+.488f,y+.128f)),title,action,17);
         }
+        void WatchRecords()
+        {
+            var log=WatchLog.Current;
+            for(int i=1;i<=5;i++){
+                int n=i;
+                ButtonAt("Act "+i,(i-1)%2,(i-1)/2,()=>{
+                    string report=log.Summary(n);
+                    detail.text=report.Length>0?report:"No report in this checkpoint.";
+                    if(!client || !client.Signed)return;
+                    var target=detail;
+                    int request=++fetchId;
+                    int level=KeeperProfile.Current.difficulty;
+                    foreach(bool guided in new[]{false,true})
+                        client.Request($"/v2/boards?category=act{n}&difficulty={level}&assisted={guided}&edition=2.2",null,json=>{
+                            if(!target || json==null || request!=fetchId)return;
+                            var board=JsonUtility.FromJson<CoastClient.Ranking>(json);
+                            foreach(var row in board.rows)
+                                if(row.username==board.me)target.text+="\n"+Difficulty[level]+(guided?" assisted":" solo")+$"   #{row.place}   PB {row.elapsed/1000f:F1}s";
+                        });
+                });
+            }
+            ButtonAt("Distinctions",1,2,WatchRecordsPage);
+            WatchRecordsPage();
+        }
+        void WatchRecordsPage()
+        {
+            var target=detail;
+            int request=++fetchId;
+            target.text=WatchLog.Current.Honors()+"\nOnline records require sign-in";
+            if(!client || !client.Signed)return;
+            client.Request("/v2/profile",null,json=>{
+                if(!target || json==null || request!=fetchId)return;
+                var stats=JsonUtility.FromJson<Profile>(json);
+                var list=new StringBuilder();
+                for(int i=0;i<WatchLog.Awards.Length;i++){
+                    bool earned=Array.IndexOf(stats.badges??Array.Empty<int>(),i)>=0 || WatchLog.Current.Has("watch/award/"+i);
+                    list.AppendLine((earned?"Earned   ":"—   ")+WatchLog.Awards[i]);
+                }
+                bool ranked=Array.Exists(stats.records,r=>r.category=="story");
+                target.text=list.AppendLine((ranked?"Earned   ":"—   ")+"Harrow Rock Record")
+                    .Append((stats.crew?"Earned   ":"—   ")+"Coastguard Crew").ToString();
+            });
+        }
         void Draw()
         {
             heading.text=tab;
@@ -115,7 +158,9 @@ namespace TheLightHouse
                 ButtonAt("Back to title",1,0,Close);return;
             }
             if(tab=="Settings"){Close();menu.ShowSettings();return;}
+            if(tab=="Watch records"){WatchRecords();return;}
             if(tab=="Profile"){
+                if(WatchLog.Current)ButtonAt("Watch records",0,1,()=>Open("Watch records"));
                 var p=KeeperProfile.Current;
                 detail.text=(client && client.Signed?client.User:"Local keeper")+"\n\nJacket · "+KeeperProfile.Colors[p.jacket]+"     Boots · "+KeeperProfile.Colors[p.boots]+"\nDifficulty · "+p.difficulty+"\nCloud · "+NetworkRuntimeState.CloudStatus;
                 var save=FindAnyObjectByType<SaveSystem>();
@@ -171,7 +216,7 @@ namespace TheLightHouse
                 ButtonAt(Difficulty[difficulty],0,1,()=>{difficulty=(difficulty+1)%3;Draw();});
 
                 ButtonAt(weekly?"UTC week":"All time",1,1,()=>{weekly=!weekly;Draw();});
-                ButtonAt(legacy?"Legacy":device?"Version 3.0":"Version 2.1",0,2,()=>{legacy=!legacy;Draw();});
+                ButtonAt(legacy?"Legacy":device?"Version 3.0":"Version 2.2",0,2,()=>{legacy=!legacy;Draw();});
                 ButtonAt("Refresh",1,2,Fetch);Fetch();return;
             }
             var r=client.State;
@@ -322,7 +367,7 @@ namespace TheLightHouse
             int index=category;
             int request=++fetchId;
             int level=difficulty;
-            string version=legacy?"legacy":index>=6 && index<categories.Length-1?"3.0":"2.1";
+            string version=legacy?"legacy":index>=6 && index<categories.Length-1?"3.0":"2.2";
             string board=categories[index];
             connectionNumber=NetworkRuntimeState.ConnectionNumber;
             client.Subscribe(board,level);

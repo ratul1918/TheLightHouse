@@ -32,6 +32,23 @@ class CloudSaveIntegrationTest {
         assertThat(rest.exchange("/save",HttpMethod.GET,request(token,null),Map.class).getStatusCode()).isEqualTo(HttpStatus.OK);
         assertThat(rest.exchange("/save",HttpMethod.PUT,request(token,save(0)),Map.class).getStatusCode()).isEqualTo(HttpStatus.CONFLICT);
     }
+    @Test void watchBadgesArePrivateIdempotentAndCannotClaimRank() {
+        var owner=token("log-"+UUID.randomUUID());
+        var other=token("other-"+UUID.randomUUID());
+        for(int version=0;version<2;version++){
+            var body=new java.util.HashMap<>(save(version));
+            body.put("flagsJson","""
+                {"values":["watch/award/0","watch/award/0","watch/award/8","watch/award/9"]}
+                """);
+            assertThat(rest.exchange("/save",HttpMethod.PUT,request(owner,body),Map.class).getStatusCode()).isEqualTo(HttpStatus.OK);
+        }
+        var result=rest.exchange("/v2/profile",HttpMethod.GET,request(owner,null),Map.class).getBody();
+        assertThat(result.get("badges")).isEqualTo(java.util.List.of(0));
+        assertThat(result.get("crew")).isEqualTo(false);
+        assertThat(result.get("records")).isEqualTo(java.util.List.of());
+        assertThat(rest.exchange("/v2/profile",HttpMethod.GET,request(other,null),Map.class)
+            .getBody().get("badges")).isEqualTo(java.util.List.of());
+    }
     @Test void unauthorizedAccessIsDenied() {
         assertThat(rest.getForEntity("/save",Map.class).getStatusCode()).isEqualTo(HttpStatus.UNAUTHORIZED);
     }

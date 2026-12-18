@@ -5,6 +5,6 @@ import jakarta.validation.Valid; import java.util.UUID; import org.springframewo
  @GetMapping("/runs") public java.util.List<RunResponse> history(Authentication auth, @RequestParam(defaultValue="0") int page) {
   return service.history(auth.getName(), page);
  }
- @PostMapping("/runs/start") public RunResponse start(Authentication auth,@RequestParam(required=false) Integer difficulty,@RequestParam(defaultValue="false") boolean assisted){return service.start(auth.getName(),difficulty,assisted);}
+ @PostMapping("/runs/start") public RunResponse start(Authentication auth,@RequestParam(required=false) Integer difficulty,@RequestParam(defaultValue="false") boolean assisted,@RequestParam(defaultValue="2.1") String edition){return service.start(auth.getName(),difficulty,assisted,edition);}
  @PostMapping("/runs/{id}/end") public RunResponse end(Authentication auth,@PathVariable UUID id,@Valid @RequestBody RunRequest request){return service.end(auth.getName(),id,request);}
 }

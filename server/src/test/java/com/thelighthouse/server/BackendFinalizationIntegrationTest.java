@@ -88,6 +88,21 @@ class BackendFinalizationIntegrationTest {
         assertThat(call(path,HttpMethod.GET,candidate,null).getStatusCode()).isEqualTo(HttpStatus.FORBIDDEN);
     }
 
+    @Test void campaignEditionAndRetryRemainBoundToRun() {
+        var owner=account();
+        assertThat(call("/runs/start?difficulty=1&edition=3.0",HttpMethod.POST,owner,null).getStatusCode())
+            .isEqualTo(HttpStatus.BAD_REQUEST);
+        for(String edition:java.util.List.of("2.1","2.2")){
+            String path="/v2/runs/"+call("/runs/start?difficulty=1&edition="+edition,HttpMethod.POST,owner,null)
+                .getBody().path("id").asText();
+            for(int retry:new int[]{1,1,0})
+                call(path,HttpMethod.POST,owner,Map.of("beat","A1-B01","retries",retry,"deaths",1));
+            var saved=call(path,HttpMethod.GET,owner,null).getBody();
+            assertThat(saved.path("retries").asInt()).isOne();
+            assertThat(saved.path("beats").asInt()).isOne();
+        }
+    }
+
     @Test void rankedBeatSequenceCannotSkipOrDoubleCount() {
         String owner=account();
         var post=HttpMethod.POST;

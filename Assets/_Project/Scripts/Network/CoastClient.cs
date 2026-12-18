@@ -16,7 +16,7 @@ namespace TheLightHouse
             public int health, stamina, fuel, charge;
             public float noise;
             public string generator, mission, device, act, location;
-            public int storm,progress;
+            public int storm,progress,optional,evidence;
         }
         [Serializable] internal class Operation
         {
@@ -285,7 +285,9 @@ namespace TheLightHouse
                 {
                     lastSample=now;sendAt=now+interval;
                     int Percent(float v)=>Mathf.RoundToInt(Mathf.Clamp01(v)*100);
+                    WatchLog.Current?.Assisted();
                     var data=new Vitals{
+                        optional=WatchLog.Current?.Goals??0,evidence=WatchLog.Current?.Found??0,
                         health=Percent(health.NormalizedHealth),stamina=player.Stamina?Percent(player.Stamina.Normalized):0,
                         fuel=lamp?Percent(lamp.CurrentFuel/Mathf.Max(.001f,lamp.FuelCapacity)):0,charge=lamp?Percent(lamp.Charge):0,
                         location=location,storm=storm?Percent(storm.Intensity):0,progress=deviceScore,

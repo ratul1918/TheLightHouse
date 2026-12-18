@@ -10,8 +10,8 @@ import org.springframework.http.HttpStatus; import org.springframework.stereotyp
   return runs.findByPlayerUsernameOrderByStartedAtDesc(username, org.springframework.data.domain.PageRequest.of(page, 25))
       .map(RunResponse::from).getContent();
  }
- @Transactional public RunResponse start(String username,Integer difficulty,boolean assisted){var p=players.findByUsername(username).orElseThrow(()->new ResponseStatusException(HttpStatus.UNAUTHORIZED,"Unknown player"));var run=runs.saveAndFlush(new Run(p));
- if(difficulty!=null) boards.begin(run,difficulty,assisted);
+ @Transactional public RunResponse start(String username,Integer difficulty,boolean assisted,String edition){var p=players.findByUsername(username).orElseThrow(()->new ResponseStatusException(HttpStatus.UNAUTHORIZED,"Unknown player"));var run=runs.saveAndFlush(new Run(p));
+ if(difficulty!=null) boards.begin(run,difficulty,assisted,edition);
  return RunResponse.from(run);}
  @Transactional
  public RunResponse end(String username, UUID id, RunRequest request) {

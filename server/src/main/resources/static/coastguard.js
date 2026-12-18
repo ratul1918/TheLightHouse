@@ -58,7 +58,11 @@ async function command(action,target,text){
  const data=await api("/v2/rooms/"+code,{action,target,text,requestId:crypto.randomUUID()});
  if(active===code)render(data);
 }
-$("respond").onclick=guard(()=>command("respond"));
+$("respond").onclick=guard(async()=>{
+ const advice=$("text").value.trim();
+ await command("respond",null,advice||"Standing by on this channel.");
+ $("text").value="";
+});
 $("send").onsubmit=guard(async e=>{
  await command(e.submitter.value||"radio",room.vitals?.device,$("text").value);$("text").value="";
 });
@@ -77,7 +81,7 @@ function render(data){
  notice("Keeper · "+room.owner+"   /   Channel "+active);
  $("age").textContent=v? v.act+" · "+Math.floor((room.now-room.updated)/1000)+"s since signal":"Waiting for campaign signal";
  $("position").textContent=v?(v.location||v.act)+"   /   Storm intensity "+(v.storm??0)+"%":"";
- $("mission").textContent=v?.mission||"Standing by";
+ $("mission").textContent=v ? v.mission+" · Optional "+(v.optional||0)+"/2 · Evidence "+(v.evidence||0) : "Standing by";
  $("gauges").replaceChildren();
  if(v)for(const key of ["health","stamina","noise","fuel","charge"]){
   const el=node($("gauges"),"div","");
@@ -113,7 +117,15 @@ const tips={
  "mechanical-labyrinth":"Slow the ball as you approach each catch.",
  "lost-memories":"Listen to adjacent pieces before joining the tape."
 };
-$("guide").onclick=()=>{$("text").value=(tips[room.vitals?.device]||room.vitals?.mission||"Standing by").slice(0,160)};
+function contextHint(v){
+ if(!v)return "";
+ if(v.health<=40)return "Break contact. Recover somewhere safe before moving again.";
+ if(v.act==="Act4"&&v.evidence>=2)return "Compare the sources you have already found on the journal board.";
+ if(v.generator==="Offline" && v.charge<35 && ["Act3","Act5"].includes(v.act))
+   return "Charge is low. Use short strokes and listen between bursts.";
+ return "";
+}
+$("guide").onclick=()=>{$("text").value=(tips[room.vitals?.device]||contextHint(room.vitals)||room.vitals?.mission||"Standing by").slice(0,160)};
 for(const id of ["story","survival","act1","act2","act3","act4","act5","daily","circuit-runner","fuel-flow","gear-factory","power-rush","signal-escape","mechanical-labyrinth","lost-memories","beacon-survival"])
  node($("category"),"option",id.replaceAll("-"," ")).value=id;
 const rank=guard(async()=>{
@@ -123,7 +135,7 @@ const rank=guard(async()=>{
  const device=!/^(story|survival|act[1-5])$/.test(category);
  if(ws?.readyState===1)ws.send(JSON.stringify({type:"SUBSCRIBE_V2",seq:++seq,payload:{category,difficulty}}));
  const data=await api("/v2/boards?"+new URLSearchParams({category,difficulty,assisted:$("assisted").checked,
-   edition:$("edition").value||(device?"3.0":"2.1"),weekly:$("weekly").checked,page}));
+   edition:$("edition").value||(device?"3.0":"2.2"),weekly:$("weekly").checked,page}));
  if(ticket!==rankRequest)return;
  $("rows").replaceChildren();
  for(const r of data.rows){

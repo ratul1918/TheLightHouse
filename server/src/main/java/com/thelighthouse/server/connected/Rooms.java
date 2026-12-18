@@ -19,7 +19,7 @@ import static com.thelighthouse.server.connected.Boards.*;
 public class Rooms {
     public record Changed(String code,int revision,Set<String> members) {}
     public record Signal(String user,Room room) {}
-    public record Vitals(int health,int stamina,float noise,int fuel,int charge,String generator,String mission,String device,String act,String location,int storm,int progress) {}
+    public record Vitals(int health,int stamina,float noise,int fuel,int charge,String generator,String mission,String device,String act,String location,int storm,int progress,int optional,int evidence) {}
     public record Command(String action,UUID requestId,String text,String target,Vitals vitals,Integer score,boolean assisted,int mistakes,double amount) {}
     public record Create(String kind,String game,Integer difficulty) {}
     public record Radio(int id,String sender,String text,boolean acknowledged) {}
@@ -292,7 +292,7 @@ public class Rooms {
             case "telemetry" -> {
                 allowed(keeper);
                 Vitals v=c.vitals;
-                require(v!=null && (v.location==null || v.location.length()<=80) && v.progress>=0 && v.progress<=1000 && v.storm>=0 && v.storm<=100 && v.noise>=0 && v.noise<=1000 && v.act!=null && v.act.matches("Act[1-5]") &&
+                require(v!=null && v.optional>=0 && v.optional<=2 && v.evidence>=0 && v.evidence<=7 && (v.location==null || v.location.length()<=80) && v.progress>=0 && v.progress<=1000 && v.storm>=0 && v.storm<=100 && v.noise>=0 && v.noise<=1000 && v.act!=null && v.act.matches("Act[1-5]") &&
                     v.mission!=null && v.mission.length()<=200 && v.device!=null && (v.device.isEmpty()||games.contains(v.device)) &&
                     v.generator!=null && v.generator.length()<=24,"Invalid telemetry");
                 for(int percent:new int[]{v.health,v.stamina,v.fuel,v.charge}) require(percent>=0 && percent<=100,"Invalid percentage");
@@ -333,7 +333,17 @@ public class Rooms {
                 r.response=c.text==null?"":c.text;
                 r.distress="responding";
             }
-            case "resolve" -> {allowed(!r.distress.equals("clear") && (keeper || r.distress.equals("responding")));r.distress="clear";}
+            case "resolve" -> {
+                allowed(!r.distress.equals("clear") && (keeper || r.distress.equals("responding")));
+                if(keeper && r.operator!=null && r.distress.equals("responding") && !r.response.isBlank())
+                    db.update("""
+                        update ranked_runs set answered_at=beats,assisted=true
+                        where answered_at is null and eligible and run_id=(
+                          select id from runs where ended_at is null and player_id=(
+                            select id from players where username=?) order by started_at desc limit 1)
+                        """,r.owner);
+                r.distress="clear";
+            }
             default -> require(false,"Unknown watch operation");
         }
     }

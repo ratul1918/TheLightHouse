@@ -14,7 +14,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 @RestController
 public class Boards {
-    static final String EDITION="2.1";
+    static final String EDITION="2.2";
     public record Changed(String category,int difficulty) {}
     static final List<String> games=List.of("circuit-runner","fuel-flow","gear-factory","power-rush",
         "signal-escape","mechanical-labyrinth","lost-memories","beacon-survival");
@@ -33,10 +33,11 @@ public class Boards {
     static void require(boolean valid,String reason) {
         if(!valid) throw new ResponseStatusException(HttpStatus.BAD_REQUEST,reason);
     }
-    public void begin(Run run,int difficulty,boolean assisted) {
+    public void begin(Run run,int difficulty,boolean assisted,String edition) {
+        require(Set.of("2.1",EDITION).contains(edition),"Unsupported campaign edition");
         require(difficulty>=0 && difficulty<=2,"Invalid difficulty");
         long start=run.getStartedAt().toEpochMilli();
-        db.update("insert into ranked_runs(run_id,difficulty,assisted,beats,retries,split_at,edition) values(?,?,?,0,0,?,?)",run.getId(),difficulty,assisted,start,EDITION);
+        db.update("insert into ranked_runs(run_id,difficulty,assisted,beats,retries,split_at,edition) values(?,?,?,0,0,?,?)",run.getId(),difficulty,assisted,start,edition);
         db.update("insert into act_times(run_id,act,started) values(?,1,?)",run.getId(),start);
     }
     record Progress(String beat,int deaths,int retries,boolean assisted) {}
@@ -48,7 +49,7 @@ public class Boards {
         var rows=db.queryForList("select * from ranked_runs where run_id=? for update",id);
         require(!rows.isEmpty(),"Unranked run");
         var row=rows.getFirst();
-        require(EDITION.equals(row.get("edition")) && (boolean)row.get("eligible"),"Run unavailable");
+        require(Set.of("2.1",EDITION).contains(row.get("edition")) && (boolean)row.get("eligible"),"Run unavailable");
         int retries=Math.max((int)row.get("retries"),p.retries);
         int n=(int)row.get("beats");
         boolean assisted=(boolean)row.get("assisted") || p.assisted;
@@ -66,7 +67,7 @@ public class Boards {
                     db.update("update act_times set completed=?,retries=? where run_id=? and act=?",now,count,id,act);
                     if(act<5)db.update("insert into act_times(run_id,act,started) values(?,?,?)",id,act+1,now);
                     db.update("update ranked_runs set split_retries=? where run_id=?",retries,id);
-                    result("act"+act,id.toString(),run.getPlayer().getId(),(int)row.get("difficulty"),assisted,now-split,0,EDITION,Math.max(p.deaths,run.getDeaths()),count,0);
+                    result("act"+act,id.toString(),run.getPlayer().getId(),(int)row.get("difficulty"),assisted,now-split,0,(String)row.get("edition"),Math.max(p.deaths,run.getDeaths()),count,0);
                     split=now;
                 }
             }
@@ -81,12 +82,12 @@ public class Boards {
         var row=rows.getFirst();
         long elapsed=run.getEndedAt().toEpochMilli()-run.getStartedAt().toEpochMilli();
         run.serverDuration(elapsed);
-        if("completed".equals(run.getOutcome()) && EDITION.equals(row.get("edition"))){
+        if("completed".equals(run.getOutcome()) && Set.of("2.1",EDITION).contains(row.get("edition"))){
             require((int)row.get("beats")==beats.size() && (boolean)row.get("eligible") &&
                 db.queryForObject("select count(*) from act_times where run_id=? and completed is not null",Integer.class,run.getId())==5,"Incomplete campaign");
             for(String category:List.of("story","survival"))
                 result(category,run.getId().toString(),run.getPlayer().getId(),(int)row.get("difficulty"),
-                    (boolean)row.get("assisted"),elapsed,0,EDITION,run.getDeaths(),(int)row.get("retries"),0);
+                    (boolean)row.get("assisted"),elapsed,0,(String)row.get("edition"),run.getDeaths(),(int)row.get("retries"),0);
         }
     }
     @GetMapping("/v2/runs/{id}")
@@ -94,7 +95,7 @@ public class Boards {
         var rows=db.queryForList("""
             select q.beats,q.retries,q.difficulty,q.assisted,r.deaths from ranked_runs q
             join runs r on r.id=q.run_id join players p on p.id=r.player_id
-            where r.id=? and p.username=? and r.ended_at is null and q.edition=? and q.eligible
+            where r.id=? and p.username=? and r.ended_at is null and q.edition in ('2.1',?) and q.eligible
             """,id,auth.getName(),EDITION);
         if(rows.isEmpty())throw new ResponseStatusException(HttpStatus.NOT_FOUND);
         return rows.getFirst();
@@ -130,7 +131,19 @@ public class Boards {
             join players p on p.id=r.player_id left join ranked_runs q on r.id=q.run_id where p.username=?
             """,auth.getName());
         int wins=db.queryForObject("select count(*) from race_attempts a join players p on p.id=a.player_id where username=? and place=1 and entrants>1",Integer.class,auth.getName());
-        return Map.of("records",rows,"deaths",totals.get("deaths"),"retries",totals.get("retries"),"wins",wins);
+        var badges=db.queryForList("""
+            select badge from watch_badges b join players p on p.id=b.player_id
+            where p.username=? order by badge
+            """,Integer.class,auth.getName());
+        boolean crew=db.queryForObject("""
+            select count(*) from ranked_runs q join runs r on q.run_id=r.id
+            join players p on p.id=r.player_id
+            where p.username=? and q.edition=? and q.eligible and q.assisted and
+            q.beats >= case when q.answered_at<6 then 6 when q.answered_at<13 then 13
+            when q.answered_at<18 then 18 when q.answered_at<24 then 24
+            when q.answered_at<30 then 30 else 31 end
+            """,Integer.class,auth.getName(),EDITION)>0;
+        return Map.of("badges",badges,"crew",crew,"records",rows,"deaths",totals.get("deaths"),"retries",totals.get("retries"),"wins",wins);
     }
     @GetMapping("/v2/boards")
     public Map<String,Object> board(Authentication auth,@RequestParam String category,
@@ -138,7 +151,7 @@ public class Boards {
             @RequestParam(defaultValue=EDITION) String edition,@RequestParam(defaultValue="false") boolean weekly,
             @RequestParam(defaultValue="0") int page,@RequestParam(defaultValue="20") int size) {
         require(difficulty>=0 && difficulty<=2 && page>=0 && page<=100000 && size>=1 && size<=50
-            && Set.of(EDITION,"legacy",Competitions.VERSION).contains(edition),"Invalid filter");
+            && Set.of(EDITION,"2.1","legacy",Competitions.VERSION).contains(edition),"Invalid filter");
         if(category.equals("daily")) category+=":"+LocalDate.now(ZoneOffset.UTC);
         require(category.matches("story|survival|act[1-5]|daily:[0-9]{4}-[0-9]{2}-[0-9]{2}") || games.contains(category),"Unknown board");
         long since=weekly?LocalDate.now(ZoneOffset.UTC).with(java.time.DayOfWeek.MONDAY).atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli():0;
