@@ -100,7 +100,10 @@ namespace TheLightHouse
                     if (child.TryGetComponent<Button>(out _)) child.gameObject.AddComponent<MenuFocus>();
             menuColumn = column ? column.gameObject : null;
             ConfigureGate();
-            StudioIntroduction.ShowOnce();
+            var oldFooter = column ? column.Find("Team_depressed Text") : null;
+            if (oldFooter) oldFooter.gameObject.SetActive(false);
+            var heading = column ? column.Find("Title Block/THE LIGHTHOUSE Text") : null;
+            StudioIntroduction.ShowOnce(heading ? heading.GetComponent<Text>()?.font : null);
             if (!KeeperProfile.Ready)
             {
                 ShowLogin();

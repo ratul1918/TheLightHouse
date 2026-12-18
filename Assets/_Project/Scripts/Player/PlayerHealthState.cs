@@ -146,14 +146,16 @@ namespace TheLightHouse
                 GetComponent<CameraEffects>()?.Land(controller.Settings.minimumLandingSpeed, controller.Settings);
                 GameEvents.RequestDialogue(new("Daniel", "(sharp choked gasp)") { duration = 1.2f });
             }
-            Lose(damage);
+            Lose(damage, attacker);
         }
 
-        void Lose(float damage)
+        void Lose(float damage, Transform attacker = null)
         {
             currentHealth = Mathf.Max(0, currentHealth - damage);
             HealthChanged?.Invoke(currentHealth, maxHealth);
-            if (currentHealth <= 0) Die();
+            if (currentHealth > 0) return;
+            if (attacker && FindAnyObjectByType<CatchSequence>() is { } sequence && sequence.TryFatalHit(this, attacker)) return;
+            Die();
         }
 
         public void Heal(float amount)

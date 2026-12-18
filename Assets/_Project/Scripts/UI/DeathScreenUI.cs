@@ -49,6 +49,7 @@ namespace TheLightHouse
 
         private void Awake()
         {
+            GameEvents.PlayerRespawned += Dismiss;
             if (!panel) BuildDefaultUI();
             if (panel) panel.SetActive(false);
             if (canvasGroup) canvasGroup.alpha = 0f;
@@ -56,6 +57,17 @@ namespace TheLightHouse
             if (retryButton) retryButton.onClick.AddListener(OnRetry);
             if (loadButton) loadButton.onClick.AddListener(OnLoad);
             if (mainMenuButton) mainMenuButton.onClick.AddListener(OnMainMenu);
+        }
+
+        private void OnDestroy() => GameEvents.PlayerRespawned -= Dismiss;
+
+        private void Dismiss()
+        {
+            if (!panel || !panel.activeSelf) return;
+            StopAllCoroutines();
+            panel.SetActive(false);
+            Cursor.lockState = CursorLockMode.Locked;
+            Cursor.visible = false;
         }
 
         private void BuildDefaultUI()
@@ -69,7 +81,7 @@ namespace TheLightHouse
             canvasGroup = GetComponent<CanvasGroup>() ?? gameObject.AddComponent<CanvasGroup>();
 
             var bgImg = GetComponent<Image>() ?? gameObject.AddComponent<Image>();
-            bgImg.color = new Color(0.02f, 0.03f, 0.04f, 0.95f);
+            bgImg.color = new Color(.24f, .006f, .012f, .73f);
 
             var quoteObj = new GameObject("QuoteText", typeof(RectTransform), typeof(Text));
             quoteObj.transform.SetParent(transform, false);
@@ -119,6 +131,7 @@ namespace TheLightHouse
         {
             if (!panel) return;
             panel.SetActive(true);
+            panel.transform.SetAsLastSibling();
             if (quoteText)
             {
                 int idx = UnityEngine.Random.Range(0, DeathQuotes.Length);
@@ -137,11 +150,11 @@ namespace TheLightHouse
         private IEnumerator FadeInRoutine()
         {
             float elapsed = 0f;
-            const float duration = 1.5f;
+            const float duration = .48f;
             while (elapsed < duration)
             {
                 elapsed += Time.unscaledDeltaTime;
-                if (canvasGroup) canvasGroup.alpha = Mathf.Clamp01(elapsed / duration);
+                if (canvasGroup) canvasGroup.alpha = Mathf.Lerp(.52f, 1, elapsed / duration);
                 yield return null;
             }
             if (canvasGroup) canvasGroup.alpha = 1f;
@@ -150,7 +163,7 @@ namespace TheLightHouse
         private void OnRetry()
         {
             Time.timeScale = 1f;
-            if (panel) panel.SetActive(false);
+            Dismiss();
             if (FindAnyObjectByType<ActFlowController>()?.TryRetryCheckpoint() == true) return;
             var health = FindAnyObjectByType<PlayerHealthState>();
             if (health)

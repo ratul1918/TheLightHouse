@@ -1370,8 +1370,6 @@ namespace TheLightHouse.Editor
             var saveStatus = Label("", gradientObj.transform, new Vector2(85f,-246f), new Vector2(575f, 30f), 16, TextAnchor.MiddleLeft);
             SetAnchorLeft(saveStatus.rectTransform);
             Set(menu, "continueStatus", saveStatus);
-            var branding = Label("Team_depressed", gradientObj.transform, new Vector2(85f,-440f), new Vector2(600f, 30f), 16, TextAnchor.MiddleLeft);
-            SetAnchorLeft(branding.rectTransform);
 
             // Submenus
             BuildSubmenus(canvasObject.transform, menu, flow);
