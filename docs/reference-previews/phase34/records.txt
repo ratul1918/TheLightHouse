@@ -1,0 +1,5 @@
+   username   |    game    |    started    |  outcome  | score | place | assisted | edition
+--------------+------------+---------------+-----------+-------+-------+----------+---------
+ Keeper2543de | power-rush | 1797581498755 | completed |  5605 |     1 | t        | 3.0
+ Keeperd84134 | power-rush | 1797581498755 | completed |  5527 |     2 | t        | 3.0
+(2 rows)

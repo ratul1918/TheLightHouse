@@ -1,0 +1,129 @@
+2026-12-18T14:16:00.078+06:00  INFO 95763 --- [  watch-samples] c.t.server.ws.SessionRegistry            : Watch sample committed revision 5
+2026-12-18T14:16:00.926+06:00  INFO 95763 --- [      lh-send-6] c.thelighthouse.server.ws.GameSession    : Director storm sequence 12, intensity 0.7936626031552585
+2026-12-18T14:16:00.928+06:00  INFO 95763 --- [      lh-send-7] c.thelighthouse.server.ws.GameSession    : Director storm sequence 6, intensity 0.7936626031552585
+2026-12-18T14:16:00.930+06:00  INFO 95763 --- [      lh-send-5] c.thelighthouse.server.ws.GameSession    : Director storm sequence 11, intensity 0.79384467739923
+2026-12-18T14:16:00.930+06:00  INFO 95763 --- [      lh-send-4] c.thelighthouse.server.ws.GameSession    : Director storm sequence 10, intensity 0.79384467739923
+2026-12-18T14:16:00.929+06:00  INFO 95763 --- [      lh-send-3] c.thelighthouse.server.ws.GameSession    : Director storm sequence 9, intensity 0.79384467739923
+2026-12-18T14:16:02.944+06:00  INFO 95763 --- [coast-deadlines] c.t.server.ws.SessionRegistry            : CHALLENGE_STARTED revision 5 serverMs 1797581762936
+2026-12-18T14:16:03.112+06:00  INFO 95763 --- [race-progress-3] c.t.server.ws.SessionRegistry            : CHALLENGE_PROGRESS revision 6 serverMs 1797581763107
+2026-12-18T14:16:03.116+06:00  INFO 95763 --- [race-progress-1] c.t.server.ws.SessionRegistry            : CHALLENGE_PROGRESS revision 7 serverMs 1797581763112
+2026-12-18T14:16:06.685+06:00  INFO 95763 --- [.1-18127-exec-4] c.t.server.ws.SessionRegistry            : CHALLENGE_PLAYER_LEFT revision 20 serverMs 1797581766680
+2026-12-18T14:16:06.694+06:00  INFO 95763 --- [.1-18127-exec-5] c.t.server.ws.SessionRegistry            : CHALLENGE_PLAYER_LEFT revision 21 serverMs 1797581766691
+2026-12-18T14:16:07.677+06:00  INFO 95763 --- [.1-18127-exec-3] c.t.server.ws.SessionRegistry            : CHALLENGE_ROOM_CREATED revision 0 serverMs 1797581767675
+2026-12-18T14:16:07.682+06:00  INFO 95763 --- [.1-18127-exec-2] c.t.server.ws.SessionRegistry            : CHALLENGE_PLAYER_JOINED revision 1 serverMs 1797581767680
+2026-12-18T14:16:07.686+06:00  INFO 95763 --- [.1-18127-exec-7] c.t.server.ws.SessionRegistry            : CHALLENGE_READY revision 2 serverMs 1797581767685
+2026-12-18T14:16:07.709+06:00  INFO 95763 --- [1-18127-exec-10] c.t.server.ws.SessionRegistry            : CHALLENGE_ROOM_CREATED revision 0 serverMs 1797581767708
+2026-12-18T14:16:07.714+06:00  INFO 95763 --- [.1-18127-exec-8] c.t.server.ws.SessionRegistry            : CHALLENGE_PLAYER_JOINED revision 1 serverMs 1797581767712
+2026-12-18T14:16:07.739+06:00  INFO 95763 --- [.1-18127-exec-6] c.t.server.ws.SessionRegistry            : CHALLENGE_ROOM_CREATED revision 0 serverMs 1797581767738
+2026-12-18T14:16:07.743+06:00  INFO 95763 --- [.1-18127-exec-1] c.t.server.ws.SessionRegistry            : CHALLENGE_PLAYER_JOINED revision 1 serverMs 1797581767741
+2026-12-18T14:16:07.956+06:00  INFO 95763 --- [     lh-send-13] c.thelighthouse.server.ws.GameSession    : Director storm sequence 6, intensity 0.5637261972493576
+2026-12-18T14:16:07.957+06:00  INFO 95763 --- [     lh-send-15] c.thelighthouse.server.ws.GameSession    : Director storm sequence 5, intensity 0.5635030257495826
+2026-12-18T14:16:07.957+06:00  INFO 95763 --- [      lh-send-9] c.thelighthouse.server.ws.GameSession    : Director storm sequence 7, intensity 0.5639493558445778
+2026-12-18T14:16:07.956+06:00  INFO 95763 --- [     lh-send-11] c.thelighthouse.server.ws.GameSession    : Director storm sequence 7, intensity 0.5637261972493576
+2026-12-18T14:16:07.957+06:00  INFO 95763 --- [     lh-send-16] c.thelighthouse.server.ws.GameSession    : Director storm sequence 6, intensity 0.5635030257495826
+2026-12-18T14:16:07.956+06:00  INFO 95763 --- [     lh-send-17] c.thelighthouse.server.ws.GameSession    : Director storm sequence 6, intensity 0.5635030257495826
+2026-12-18T14:16:07.956+06:00  INFO 95763 --- [      lh-send-8] c.thelighthouse.server.ws.GameSession    : Director storm sequence 5, intensity 0.5639493558445778
+2026-12-18T14:16:07.957+06:00  INFO 95763 --- [     lh-send-10] c.thelighthouse.server.ws.GameSession    : Director storm sequence 7, intensity 0.5637261972493576
+2026-12-18T14:16:07.957+06:00  INFO 95763 --- [     lh-send-14] c.thelighthouse.server.ws.GameSession    : Director storm sequence 6, intensity 0.5637261972493576
+2026-12-18T14:16:07.957+06:00  INFO 95763 --- [     lh-send-12] c.thelighthouse.server.ws.GameSession    : Director storm sequence 6, intensity 0.5637261972493576
+2026-12-18T14:16:11.304+06:00  INFO 95763 --- [race-progress-0] c.t.server.ws.SessionRegistry            : CHALLENGE_PROGRESS revision 6 serverMs 1797581771300
+2026-12-18T14:16:11.304+06:00  INFO 95763 --- [race-progress-2] c.t.server.ws.SessionRegistry            : CHALLENGE_PROGRESS revision 6 serverMs 1797581771302
+2026-12-18T14:16:14.883+06:00  INFO 95763 --- [1-18127-exec-12] c.t.server.ws.SessionRegistry            : CHALLENGE_PLAYER_LEFT revision 20 serverMs 1797581774882
+2026-12-18T14:16:14.897+06:00  INFO 95763 --- [.1-18127-exec-9] c.t.server.ws.SessionRegistry            : CHALLENGE_PLAYER_LEFT revision 20 serverMs 1797581774895
+2026-12-18T14:16:16.189+06:00  INFO 95763 --- [1-18127-exec-15] c.t.server.ws.SessionRegistry            : CHALLENGE_ROOM_CREATED revision 0 serverMs 1797581776188
+2026-12-18T14:16:16.203+06:00  INFO 95763 --- [1-18127-exec-14] c.t.server.ws.SessionRegistry            : CHALLENGE_READY revision 2 serverMs 1797581776201
+2026-12-18T14:16:16.204+06:00  INFO 95763 --- [1-18127-exec-13] c.t.server.ws.SessionRegistry            : CHALLENGE_READY revision 3 serverMs 1797581776202
+2026-12-18T14:16:16.255+06:00  INFO 95763 --- [1-18127-exec-17] c.t.server.ws.SessionRegistry            : CHALLENGE_ROOM_CREATED revision 0 serverMs 1797581776254
+2026-12-18T14:16:16.280+06:00  INFO 95763 --- [1-18127-exec-11] c.t.server.ws.SessionRegistry            : CHALLENGE_ROOM_CREATED revision 0 serverMs 1797581776279
+2026-12-18T14:16:16.304+06:00  INFO 95763 --- [1-18127-exec-16] c.t.server.ws.SessionRegistry            : CHALLENGE_ROOM_CREATED revision 0 serverMs 1797581776303
+2026-12-18T14:16:16.997+06:00  INFO 95763 --- [     lh-send-28] c.thelighthouse.server.ws.GameSession    : Director storm sequence 8, intensity 0.6799216791792287
+2026-12-18T14:16:16.997+06:00  INFO 95763 --- [     lh-send-21] c.thelighthouse.server.ws.GameSession    : Director storm sequence 8, intensity 0.6801315888196982
+2026-12-18T14:16:16.997+06:00  INFO 95763 --- [     lh-send-31] c.thelighthouse.server.ws.GameSession    : Director storm sequence 8, intensity 0.67971173310462
+2026-12-18T14:16:16.997+06:00  INFO 95763 --- [     lh-send-24] c.thelighthouse.server.ws.GameSession    : Director storm sequence 7, intensity 0.6799216791792287
+2026-12-18T14:16:16.997+06:00  INFO 95763 --- [     lh-send-22] c.thelighthouse.server.ws.GameSession    : Director storm sequence 6, intensity 0.6801315888196982
+2026-12-18T14:16:16.997+06:00  INFO 95763 --- [     lh-send-36] c.thelighthouse.server.ws.GameSession    : Director storm sequence 8, intensity 0.6788715853151825
+2026-12-18T14:16:16.997+06:00  INFO 95763 --- [     lh-send-30] c.thelighthouse.server.ws.GameSession    : Director storm sequence 6, intensity 0.67971173310462
+2026-12-18T14:16:16.997+06:00  INFO 95763 --- [     lh-send-33] c.thelighthouse.server.ws.GameSession    : Director storm sequence 6, intensity 0.6795017506383858
+2026-12-18T14:16:16.997+06:00  INFO 95763 --- [     lh-send-27] c.thelighthouse.server.ws.GameSession    : Director storm sequence 8, intensity 0.6799216791792287
+2026-12-18T14:16:16.997+06:00  INFO 95763 --- [     lh-send-34] c.thelighthouse.server.ws.GameSession    : Director storm sequence 7, intensity 0.6795017506383858
+2026-12-18T14:16:16.997+06:00  INFO 95763 --- [     lh-send-23] c.thelighthouse.server.ws.GameSession    : Director storm sequence 7, intensity 0.6801315888196982
+2026-12-18T14:16:16.997+06:00  INFO 95763 --- [     lh-send-20] c.thelighthouse.server.ws.GameSession    : Director storm sequence 8, intensity 0.6803414619835214
+2026-12-18T14:16:16.997+06:00  INFO 95763 --- [     lh-send-25] c.thelighthouse.server.ws.GameSession    : Director storm sequence 6, intensity 0.6799216791792287
+2026-12-18T14:16:16.997+06:00  INFO 95763 --- [     lh-send-26] c.thelighthouse.server.ws.GameSession    : Director storm sequence 8, intensity 0.6799216791792287
+2026-12-18T14:16:16.997+06:00  INFO 95763 --- [     lh-send-19] c.thelighthouse.server.ws.GameSession    : Director storm sequence 8, intensity 0.6803414619835214
+2026-12-18T14:16:16.997+06:00  INFO 95763 --- [     lh-send-18] c.thelighthouse.server.ws.GameSession    : Director storm sequence 7, intensity 0.6803414619835214
+2026-12-18T14:16:16.997+06:00  INFO 95763 --- [     lh-send-29] c.thelighthouse.server.ws.GameSession    : Director storm sequence 7, intensity 0.6799216791792287
+2026-12-18T14:16:16.997+06:00  INFO 95763 --- [     lh-send-35] c.thelighthouse.server.ws.GameSession    : Director storm sequence 8, intensity 0.6795017506383858
+2026-12-18T14:16:16.997+06:00  INFO 95763 --- [     lh-send-37] c.thelighthouse.server.ws.GameSession    : Director storm sequence 6, intensity 0.6786614577077351
+2026-12-18T14:16:16.997+06:00  INFO 95763 --- [     lh-send-32] c.thelighthouse.server.ws.GameSession    : Director storm sequence 8, intensity 0.67971173310462
+2026-12-18T14:16:23.450+06:00  INFO 95763 --- [1-18127-exec-20] c.t.server.ws.SessionRegistry            : CHALLENGE_PLAYER_LEFT revision 19 serverMs 1797581783447
+2026-12-18T14:16:23.462+06:00  INFO 95763 --- [1-18127-exec-21] c.t.server.ws.SessionRegistry            : CHALLENGE_PLAYER_LEFT revision 20 serverMs 1797581783461
+2026-12-18T14:16:26.451+06:00  INFO 95763 --- [1-18127-exec-28] c.t.server.ws.SessionRegistry            : CHALLENGE_ROOM_CREATED revision 0 serverMs 1797581786450
+2026-12-18T14:16:26.463+06:00  INFO 95763 --- [1-18127-exec-19] c.t.server.ws.SessionRegistry            : CHALLENGE_READY revision 2 serverMs 1797581786459
+2026-12-18T14:16:26.465+06:00  INFO 95763 --- [1-18127-exec-27] c.t.server.ws.SessionRegistry            : CHALLENGE_READY revision 3 serverMs 1797581786463
+2026-12-18T14:16:26.494+06:00  INFO 95763 --- [1-18127-exec-18] c.t.server.ws.SessionRegistry            : CHALLENGE_PLAYER_JOINED revision 1 serverMs 1797581786492
+2026-12-18T14:16:26.498+06:00  INFO 95763 --- [1-18127-exec-26] c.t.server.ws.SessionRegistry            : CHALLENGE_READY revision 2 serverMs 1797581786496
+2026-12-18T14:16:26.530+06:00  INFO 95763 --- [1-18127-exec-24] c.t.server.ws.SessionRegistry            : CHALLENGE_READY revision 3 serverMs 1797581786529
+2026-12-18T14:16:26.561+06:00  INFO 95763 --- [1-18127-exec-29] c.t.server.ws.SessionRegistry            : CHALLENGE_READY revision 2 serverMs 1797581786560
+2026-12-18T14:16:26.588+06:00  INFO 95763 --- [1-18127-exec-25] c.t.server.ws.SessionRegistry            : CHALLENGE_READY revision 2 serverMs 1797581786587
+2026-12-18T14:16:26.589+06:00  INFO 95763 --- [1-18127-exec-22] c.t.server.ws.SessionRegistry            : CHALLENGE_READY revision 3 serverMs 1797581786588
+2026-12-18T14:16:26.610+06:00  INFO 95763 --- [1-18127-exec-23] c.t.server.ws.SessionRegistry            : CHALLENGE_READY revision 2 serverMs 1797581786609
+2026-12-18T14:16:27.038+06:00  INFO 95763 --- [     lh-send-48] c.thelighthouse.server.ws.GameSession    : Director storm sequence 5, intensity 0.6407226685673437
+2026-12-18T14:16:27.038+06:00  INFO 95763 --- [     lh-send-75] c.thelighthouse.server.ws.GameSession    : Director storm sequence 6, intensity 0.638994521344241
+2026-12-18T14:16:27.038+06:00  INFO 95763 --- [     lh-send-46] c.thelighthouse.server.ws.GameSession    : Director storm sequence 7, intensity 0.6409385591958907
+2026-12-18T14:16:27.038+06:00  INFO 95763 --- [     lh-send-59] c.thelighthouse.server.ws.GameSession    : Director storm sequence 6, intensity 0.6400748258785638
+2026-12-18T14:16:27.038+06:00  INFO 95763 --- [     lh-send-41] c.thelighthouse.server.ws.GameSession    : Director storm sequence 5, intensity 0.6413702547890991
+2026-12-18T14:16:27.038+06:00  INFO 95763 --- [     lh-send-40] c.thelighthouse.server.ws.GameSession    : Director storm sequence 7, intensity 0.6413702547890991
+2026-12-18T14:16:27.038+06:00  INFO 95763 --- [     lh-send-52] c.thelighthouse.server.ws.GameSession    : Director storm sequence 6, intensity 0.640506749442457
+2026-12-18T14:16:27.038+06:00  INFO 95763 --- [     lh-send-86] c.thelighthouse.server.ws.GameSession    : Director storm sequence 5, intensity 0.6381297708193323
+2026-12-18T14:16:27.038+06:00  INFO 95763 --- [     lh-send-67] c.thelighthouse.server.ws.GameSession    : Director storm sequence 7, intensity 0.6394267279034525
+2026-12-18T14:16:27.038+06:00  INFO 95763 --- [     lh-send-60] c.thelighthouse.server.ws.GameSession    : Director storm sequence 6, intensity 0.6400748258785638
+2026-12-18T14:16:27.038+06:00  INFO 95763 --- [     lh-send-49] c.thelighthouse.server.ws.GameSession    : Director storm sequence 6, intensity 0.6407226685673437
+2026-12-18T14:16:27.038+06:00  INFO 95763 --- [     lh-send-63] c.thelighthouse.server.ws.GameSession    : Director storm sequence 7, intensity 0.6398588215270221
+2026-12-18T14:16:27.038+06:00  INFO 95763 --- [     lh-send-76] c.thelighthouse.server.ws.GameSession    : Director storm sequence 6, intensity 0.6387783758231682
+2026-12-18T14:16:27.038+06:00  INFO 95763 --- [     lh-send-72] c.thelighthouse.server.ws.GameSession    : Director storm sequence 6, intensity 0.6392106387189237
+2026-12-18T14:16:27.038+06:00  INFO 95763 --- [     lh-send-47] c.thelighthouse.server.ws.GameSession    : Director storm sequence 6, intensity 0.6409385591958907
+2026-12-18T14:16:27.038+06:00  INFO 95763 --- [     lh-send-44] c.thelighthouse.server.ws.GameSession    : Director storm sequence 6, intensity 0.6411544212843798
+2026-12-18T14:16:27.038+06:00  INFO 95763 --- [     lh-send-77] c.thelighthouse.server.ws.GameSession    : Director storm sequence 7, intensity 0.6387783758231682
+2026-12-18T14:16:27.039+06:00  INFO 95763 --- [     lh-send-55] c.thelighthouse.server.ws.GameSession    : Director storm sequence 5, intensity 0.6402908018649538
+2026-12-18T14:16:27.038+06:00  INFO 95763 --- [     lh-send-74] c.thelighthouse.server.ws.GameSession    : Director storm sequence 7, intensity 0.638994521344241
+2026-12-18T14:16:27.038+06:00  INFO 95763 --- [     lh-send-54] c.thelighthouse.server.ws.GameSession    : Director storm sequence 7, intensity 0.640506749442457
+2026-12-18T14:16:27.038+06:00  INFO 95763 --- [     lh-send-42] c.thelighthouse.server.ws.GameSession    : Director storm sequence 6, intensity 0.6411544212843798
+2026-12-18T14:16:27.038+06:00  INFO 95763 --- [     lh-send-71] c.thelighthouse.server.ws.GameSession    : Director storm sequence 6, intensity 0.6392106387189237
+2026-12-18T14:16:27.038+06:00  INFO 95763 --- [     lh-send-82] c.thelighthouse.server.ws.GameSession    : Director storm sequence 7, intensity 0.6383460005169358
+2026-12-18T14:16:27.039+06:00  INFO 95763 --- [     lh-send-69] c.thelighthouse.server.ws.GameSession    : Director storm sequence 7, intensity 0.6392106387189237
+2026-12-18T14:16:27.039+06:00  INFO 95763 --- [     lh-send-50] c.thelighthouse.server.ws.GameSession    : Director storm sequence 6, intensity 0.640506749442457
+2026-12-18T14:16:27.039+06:00  INFO 95763 --- [     lh-send-64] c.thelighthouse.server.ws.GameSession    : Director storm sequence 6, intensity 0.6396427888540694
+2026-12-18T14:16:27.039+06:00  INFO 95763 --- [     lh-send-70] c.thelighthouse.server.ws.GameSession    : Director storm sequence 7, intensity 0.6392106387189237
+2026-12-18T14:16:27.039+06:00  INFO 95763 --- [     lh-send-56] c.thelighthouse.server.ws.GameSession    : Director storm sequence 6, intensity 0.6402908018649538
+2026-12-18T14:16:27.039+06:00  INFO 95763 --- [     lh-send-84] c.thelighthouse.server.ws.GameSession    : Director storm sequence 6, intensity 0.6381297708193323
+2026-12-18T14:16:27.039+06:00  INFO 95763 --- [     lh-send-79] c.thelighthouse.server.ws.GameSession    : Director storm sequence 5, intensity 0.6383460005169358
+2026-12-18T14:16:27.039+06:00  INFO 95763 --- [     lh-send-53] c.thelighthouse.server.ws.GameSession    : Director storm sequence 5, intensity 0.640506749442457
+2026-12-18T14:16:27.039+06:00  INFO 95763 --- [     lh-send-78] c.thelighthouse.server.ws.GameSession    : Director storm sequence 5, intensity 0.6385622021994748
+2026-12-18T14:16:27.039+06:00  INFO 95763 --- [     lh-send-68] c.thelighthouse.server.ws.GameSession    : Director storm sequence 6, intensity 0.6394267279034525
+2026-12-18T14:16:27.039+06:00  INFO 95763 --- [     lh-send-83] c.thelighthouse.server.ws.GameSession    : Director storm sequence 7, intensity 0.6383460005169358
+2026-12-18T14:16:27.039+06:00  INFO 95763 --- [     lh-send-39] c.thelighthouse.server.ws.GameSession    : Director storm sequence 5, intensity 0.6413702547890991
+2026-12-18T14:16:27.039+06:00  INFO 95763 --- [     lh-send-58] c.thelighthouse.server.ws.GameSession    : Director storm sequence 7, intensity 0.6400748258785638
+2026-12-18T14:16:27.039+06:00  INFO 95763 --- [     lh-send-38] c.thelighthouse.server.ws.GameSession    : Director storm sequence 7, intensity 0.6413702547890991
+2026-12-18T14:16:27.039+06:00  INFO 95763 --- [     lh-send-80] c.thelighthouse.server.ws.GameSession    : Director storm sequence 5, intensity 0.6383460005169358
+2026-12-18T14:16:27.039+06:00  INFO 95763 --- [     lh-send-45] c.thelighthouse.server.ws.GameSession    : Director storm sequence 6, intensity 0.6411544212843798
+2026-12-18T14:16:27.039+06:00  INFO 95763 --- [     lh-send-81] c.thelighthouse.server.ws.GameSession    : Director storm sequence 5, intensity 0.6383460005169358
+2026-12-18T14:16:27.039+06:00  INFO 95763 --- [     lh-send-85] c.thelighthouse.server.ws.GameSession    : Director storm sequence 5, intensity 0.6381297708193323
+2026-12-18T14:16:27.039+06:00  INFO 95763 --- [     lh-send-61] c.thelighthouse.server.ws.GameSession    : Director storm sequence 6, intensity 0.6400748258785638
+2026-12-18T14:16:27.039+06:00  INFO 95763 --- [     lh-send-62] c.thelighthouse.server.ws.GameSession    : Director storm sequence 6, intensity 0.6398588215270221
+2026-12-18T14:16:27.039+06:00  INFO 95763 --- [     lh-send-66] c.thelighthouse.server.ws.GameSession    : Director storm sequence 6, intensity 0.6394267279034525
+2026-12-18T14:16:27.039+06:00  INFO 95763 --- [     lh-send-87] c.thelighthouse.server.ws.GameSession    : Director storm sequence 6, intensity 0.6381297708193323
+2026-12-18T14:16:27.039+06:00  INFO 95763 --- [     lh-send-65] c.thelighthouse.server.ws.GameSession    : Director storm sequence 6, intensity 0.6394267279034525
+2026-12-18T14:16:27.039+06:00  INFO 95763 --- [     lh-send-73] c.thelighthouse.server.ws.GameSession    : Director storm sequence 6, intensity 0.638994521344241
+2026-12-18T14:16:27.039+06:00  INFO 95763 --- [     lh-send-57] c.thelighthouse.server.ws.GameSession    : Director storm sequence 5, intensity 0.6402908018649538
+2026-12-18T14:16:27.039+06:00  INFO 95763 --- [     lh-send-51] c.thelighthouse.server.ws.GameSession    : Director storm sequence 6, intensity 0.640506749442457
+2026-12-18T14:16:27.038+06:00  INFO 95763 --- [     lh-send-43] c.thelighthouse.server.ws.GameSession    : Director storm sequence 6, intensity 0.6411544212843798
+2026-12-18T14:16:34.275+06:00  INFO 95763 --- [1-18127-exec-35] c.t.server.ws.SessionRegistry            : CHALLENGE_PLAYER_LEFT revision 21 serverMs 1797581794273
+2026-12-18T14:16:34.316+06:00  INFO 95763 --- [1-18127-exec-30] c.t.server.ws.SessionRegistry            : CHALLENGE_PLAYER_LEFT revision 20 serverMs 1797581794315
+2026-12-18T14:16:34.321+06:00  INFO 95763 --- [1-18127-exec-38] c.t.server.ws.SessionRegistry            : CHALLENGE_PLAYER_LEFT revision 21 serverMs 1797581794318
+2026-12-18T14:16:34.328+06:00  INFO 95763 --- [1-18127-exec-37] c.t.server.ws.SessionRegistry            : CHALLENGE_PLAYER_LEFT revision 20 serverMs 1797581794326
+2026-12-18T14:16:34.350+06:00  INFO 95763 --- [1-18127-exec-34] c.t.server.ws.SessionRegistry            : CHALLENGE_PLAYER_LEFT revision 20 serverMs 1797581794348
+2026-12-18T14:16:34.365+06:00  INFO 95763 --- [1-18127-exec-31] c.t.server.ws.SessionRegistry            : CHALLENGE_PLAYER_LEFT revision 21 serverMs 1797581794364
+2026-12-18T14:16:34.372+06:00  INFO 95763 --- [1-18127-exec-32] c.t.server.ws.SessionRegistry            : CHALLENGE_PLAYER_LEFT revision 20 serverMs 1797581794370
+2026-12-18T14:16:34.409+06:00  INFO 95763 --- [1-18127-exec-33] c.t.server.ws.SessionRegistry            : CHALLENGE_PLAYER_LEFT revision 21 serverMs 1797581794408
+2026-12-18T14:16:57.147+06:00  INFO 95763 --- [     lh-send-89] c.thelighthouse.server.ws.GameSession    : Director storm sequence 1, intensity 0.5498669578656495

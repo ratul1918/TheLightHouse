@@ -1,0 +1,90 @@
+2026-12-18T14:11:20.677+06:00  INFO 83918 --- [.1-18127-exec-1] c.t.server.ws.SessionRegistry            : CHALLENGE_ROOM_CREATED revision 0 serverMs 1797581480625
+2026-12-18T14:11:20.804+06:00  INFO 83918 --- [1-18127-exec-15] c.t.server.ws.SessionRegistry            : CHALLENGE_RECONNECTED revision 1 serverMs 1797581480756
+2026-12-18T14:11:35.590+06:00  INFO 83918 --- [.1-18127-exec-7] c.t.server.ws.SessionRegistry            : CHALLENGE_PLAYER_JOINED revision 2 serverMs 1797581495521
+2026-12-18T14:11:35.638+06:00  INFO 83918 --- [1-18127-exec-13] c.t.server.ws.SessionRegistry            : CHALLENGE_RECONNECTED revision 3 serverMs 1797581495623
+2026-12-18T14:11:35.692+06:00  INFO 83918 --- [1-18127-exec-16] c.t.server.ws.SessionRegistry            : CHALLENGE_READY revision 4 serverMs 1797581495676
+2026-12-18T14:11:35.704+06:00  INFO 83918 --- [1-18127-exec-10] c.t.server.ws.SessionRegistry            : CHALLENGE_READY revision 5 serverMs 1797581495696
+2026-12-18T14:11:35.777+06:00  INFO 83918 --- [1-18127-exec-17] c.t.server.ws.SessionRegistry            : CHALLENGE_COUNTDOWN revision 6 serverMs 1797581495755
+2026-12-18T14:11:39.010+06:00  INFO 83918 --- [coast-deadlines] c.t.server.ws.SessionRegistry            : CHALLENGE_STARTED revision 7 serverMs 1797581499009
+2026-12-18T14:11:39.041+06:00  INFO 83918 --- [race-progress-1] c.t.server.ws.SessionRegistry            : CHALLENGE_PROGRESS revision 8 serverMs 1797581499040
+2026-12-18T14:11:39.456+06:00  INFO 83918 --- [race-progress-2] c.t.server.ws.SessionRegistry            : CHALLENGE_PROGRESS revision 9 serverMs 1797581499451
+2026-12-18T14:11:39.480+06:00  INFO 83918 --- [race-progress-3] c.t.server.ws.SessionRegistry            : CHALLENGE_PROGRESS revision 10 serverMs 1797581499480
+2026-12-18T14:11:39.856+06:00  INFO 83918 --- [race-progress-4] c.t.server.ws.SessionRegistry            : CHALLENGE_PROGRESS revision 11 serverMs 1797581499855
+2026-12-18T14:11:45.084+06:00  INFO 83918 --- [race-progress-1] c.t.server.ws.SessionRegistry            : CHALLENGE_PROGRESS revision 12 serverMs 1797581505081
+2026-12-18T14:11:45.087+06:00  INFO 83918 --- [race-progress-2] c.t.server.ws.SessionRegistry            : CHALLENGE_PROGRESS revision 13 serverMs 1797581505085
+2026-12-18T14:11:45.518+06:00  INFO 83918 --- [race-progress-3] c.t.server.ws.SessionRegistry            : CHALLENGE_PROGRESS revision 14 serverMs 1797581505517
+2026-12-18T14:11:45.534+06:00  INFO 83918 --- [race-progress-4] c.t.server.ws.SessionRegistry            : CHALLENGE_PROGRESS revision 15 serverMs 1797581505533
+2026-12-18T14:11:46.034+06:00  INFO 83918 --- [race-progress-1] c.t.server.ws.SessionRegistry            : CHALLENGE_PROGRESS revision 16 serverMs 1797581506033
+2026-12-18T14:11:46.047+06:00  INFO 83918 --- [race-progress-2] c.t.server.ws.SessionRegistry            : CHALLENGE_PROGRESS revision 17 serverMs 1797581506046
+2026-12-18T14:11:46.535+06:00  INFO 83918 --- [race-progress-3] c.t.server.ws.SessionRegistry            : CHALLENGE_PROGRESS revision 18 serverMs 1797581506535
+2026-12-18T14:11:46.558+06:00  INFO 83918 --- [race-progress-4] c.t.server.ws.SessionRegistry            : CHALLENGE_PROGRESS revision 19 serverMs 1797581506557
+2026-12-18T14:11:47.052+06:00  INFO 83918 --- [race-progress-1] c.t.server.ws.SessionRegistry            : CHALLENGE_PROGRESS revision 20 serverMs 1797581507051
+2026-12-18T14:11:47.067+06:00  INFO 83918 --- [race-progress-2] c.t.server.ws.SessionRegistry            : CHALLENGE_PROGRESS revision 21 serverMs 1797581507064
+2026-12-18T14:11:48.611+06:00  INFO 83918 --- [race-progress-3] c.t.server.ws.SessionRegistry            : CHALLENGE_PROGRESS revision 22 serverMs 1797581508610
+2026-12-18T14:11:48.612+06:00  INFO 83918 --- [race-progress-4] c.t.server.ws.SessionRegistry            : CHALLENGE_PROGRESS revision 23 serverMs 1797581508611
+2026-12-18T14:11:51.124+06:00  INFO 83918 --- [race-progress-1] c.t.server.ws.SessionRegistry            : CHALLENGE_PROGRESS revision 24 serverMs 1797581511107
+2026-12-18T14:11:51.252+06:00  INFO 83918 --- [race-progress-2] c.t.server.ws.SessionRegistry            : CHALLENGE_PROGRESS revision 25 serverMs 1797581511251
+2026-12-18T14:11:51.610+06:00  INFO 83918 --- [race-progress-3] c.t.server.ws.SessionRegistry            : CHALLENGE_PROGRESS revision 26 serverMs 1797581511610
+2026-12-18T14:11:51.654+06:00  INFO 83918 --- [race-progress-4] c.t.server.ws.SessionRegistry            : CHALLENGE_PROGRESS revision 27 serverMs 1797581511654
+2026-12-18T14:11:52.118+06:00  INFO 83918 --- [race-progress-1] c.t.server.ws.SessionRegistry            : CHALLENGE_PROGRESS revision 28 serverMs 1797581512118
+2026-12-18T14:11:52.142+06:00  INFO 83918 --- [race-progress-2] c.t.server.ws.SessionRegistry            : CHALLENGE_PROGRESS revision 29 serverMs 1797581512140
+2026-12-18T14:11:52.625+06:00  INFO 83918 --- [race-progress-3] c.t.server.ws.SessionRegistry            : CHALLENGE_PROGRESS revision 30 serverMs 1797581512619
+2026-12-18T14:11:52.653+06:00  INFO 83918 --- [race-progress-4] c.t.server.ws.SessionRegistry            : CHALLENGE_PROGRESS revision 31 serverMs 1797581512652
+2026-12-18T14:11:53.155+06:00  INFO 83918 --- [race-progress-1] c.t.server.ws.SessionRegistry            : CHALLENGE_PROGRESS revision 32 serverMs 1797581513138
+2026-12-18T14:11:53.173+06:00  INFO 83918 --- [race-progress-2] c.t.server.ws.SessionRegistry            : CHALLENGE_PROGRESS revision 33 serverMs 1797581513166
+2026-12-18T14:11:53.652+06:00  INFO 83918 --- [race-progress-3] c.t.server.ws.SessionRegistry            : CHALLENGE_PROGRESS revision 34 serverMs 1797581513642
+2026-12-18T14:11:53.675+06:00  INFO 83918 --- [race-progress-4] c.t.server.ws.SessionRegistry            : CHALLENGE_PROGRESS revision 35 serverMs 1797581513672
+2026-12-18T14:11:54.156+06:00  INFO 83918 --- [race-progress-1] c.t.server.ws.SessionRegistry            : CHALLENGE_PROGRESS revision 36 serverMs 1797581514155
+2026-12-18T14:11:54.174+06:00  INFO 83918 --- [race-progress-2] c.t.server.ws.SessionRegistry            : CHALLENGE_PROGRESS revision 37 serverMs 1797581514173
+2026-12-18T14:11:54.673+06:00  INFO 83918 --- [race-progress-3] c.t.server.ws.SessionRegistry            : CHALLENGE_PROGRESS revision 38 serverMs 1797581514670
+2026-12-18T14:11:54.700+06:00  INFO 83918 --- [race-progress-4] c.t.server.ws.SessionRegistry            : CHALLENGE_PROGRESS revision 39 serverMs 1797581514689
+2026-12-18T14:11:55.173+06:00  INFO 83918 --- [race-progress-1] c.t.server.ws.SessionRegistry            : CHALLENGE_PROGRESS revision 40 serverMs 1797581515173
+2026-12-18T14:11:55.217+06:00  INFO 83918 --- [race-progress-2] c.t.server.ws.SessionRegistry            : CHALLENGE_PROGRESS revision 41 serverMs 1797581515201
+2026-12-18T14:11:55.687+06:00  INFO 83918 --- [race-progress-3] c.t.server.ws.SessionRegistry            : CHALLENGE_PROGRESS revision 42 serverMs 1797581515686
+2026-12-18T14:11:55.704+06:00  INFO 83918 --- [race-progress-4] c.t.server.ws.SessionRegistry            : CHALLENGE_PROGRESS revision 43 serverMs 1797581515703
+2026-12-18T14:11:56.202+06:00  INFO 83918 --- [race-progress-1] c.t.server.ws.SessionRegistry            : CHALLENGE_PROGRESS revision 44 serverMs 1797581516200
+2026-12-18T14:11:56.211+06:00  INFO 83918 --- [race-progress-2] c.t.server.ws.SessionRegistry            : CHALLENGE_PROGRESS revision 45 serverMs 1797581516210
+2026-12-18T14:11:56.715+06:00  INFO 83918 --- [race-progress-3] c.t.server.ws.SessionRegistry            : CHALLENGE_PROGRESS revision 46 serverMs 1797581516711
+2026-12-18T14:11:56.723+06:00  INFO 83918 --- [race-progress-4] c.t.server.ws.SessionRegistry            : CHALLENGE_PROGRESS revision 47 serverMs 1797581516717
+2026-12-18T14:11:57.226+06:00  INFO 83918 --- [race-progress-1] c.t.server.ws.SessionRegistry            : CHALLENGE_PROGRESS revision 48 serverMs 1797581517220
+2026-12-18T14:11:57.238+06:00  INFO 83918 --- [race-progress-2] c.t.server.ws.SessionRegistry            : CHALLENGE_PROGRESS revision 49 serverMs 1797581517226
+2026-12-18T14:11:57.736+06:00  INFO 83918 --- [race-progress-4] c.t.server.ws.SessionRegistry            : CHALLENGE_PROGRESS revision 51 serverMs 1797581517731
+2026-12-18T14:11:57.736+06:00  INFO 83918 --- [race-progress-3] c.t.server.ws.SessionRegistry            : CHALLENGE_PROGRESS revision 50 serverMs 1797581517728
+2026-12-18T14:11:58.261+06:00  INFO 83918 --- [race-progress-1] c.t.server.ws.SessionRegistry            : CHALLENGE_PROGRESS revision 52 serverMs 1797581518240
+2026-12-18T14:11:58.267+06:00  INFO 83918 --- [race-progress-2] c.t.server.ws.SessionRegistry            : CHALLENGE_PROGRESS revision 53 serverMs 1797581518267
+2026-12-18T14:11:58.751+06:00  INFO 83918 --- [race-progress-4] c.t.server.ws.SessionRegistry            : CHALLENGE_PROGRESS revision 54 serverMs 1797581518747
+2026-12-18T14:11:58.751+06:00  INFO 83918 --- [race-progress-3] c.t.server.ws.SessionRegistry            : CHALLENGE_PROGRESS revision 55 serverMs 1797581518751
+2026-12-18T14:11:58.857+06:00  INFO 83918 --- [1-18127-exec-16] c.t.server.ws.SessionRegistry            : CHALLENGE_FINISHED revision 56 serverMs 1797581518790
+2026-12-18T14:11:58.860+06:00  INFO 83918 --- [.1-18127-exec-3] c.t.server.ws.SessionRegistry            : CHALLENGE_FINISHED revision 57 serverMs 1797581518845
+2026-12-18T14:11:58.860+06:00  INFO 83918 --- [.1-18127-exec-3] c.t.server.ws.SessionRegistry            : CHALLENGE_RESULT revision 57 serverMs 1797581518845
+Unity first
+QA auth Success
+SUBJECTIVE PASS sign in
+SUBJECTIVE PASS modes
+SUBJECTIVE PASS host created
+SUBJECTIVE PASS joined
+SUBJECTIVE PASS ready
+SUBJECTIVE PASS countdown
+QA start 1797581498755
+SUBJECTIVE PASS race
+QA entered 1797581499251
+SUBJECTIVE PASS rank
+QA result Keeper2543de completed 20000
+QA result Keeperd84134 completed 20000
+SUBJECTIVE PASS double finish
+Unity second
+QA auth Success
+SUBJECTIVE PASS sign in
+SUBJECTIVE PASS modes
+SUBJECTIVE PASS host
+SUBJECTIVE PASS two
+SUBJECTIVE PASS countdown
+QA start 1797581498755
+SUBJECTIVE PASS race
+QA entered 1797581498909
+QA BOARD_V2 1797581518846
+QA BOARD_V2 1797581518873
+SUBJECTIVE PASS rank
+QA result Keeper2543de completed 20000
+QA result Keeperd84134 completed 20000
+SUBJECTIVE PASS double finish

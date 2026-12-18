@@ -1,0 +1,25 @@
+2026-12-18T08:16:56.649Z socket 1 ROOM_V2 1 1
+2026-12-18T08:16:56.709Z socket 1 ROOM_V2 2 2
+2026-12-18T08:16:56.718Z socket 1 ROOM_V2 3 3
+2026-12-18T08:16:56.740Z approved, radio received
+2026-12-18T08:16:57.026Z PASS browser reload and login
+2026-12-18T08:16:57.147Z socket 2 STORM_STATE 1 undefined
+2026-12-18T08:16:57.634Z closed 2
+2026-12-18T08:16:57.859Z reconnecting
+2026-12-18T08:17:10.245Z live again
+2026-12-18T08:17:10.290Z socket 3 ROOM_V2 1 4 39
+2026-12-18T08:17:10.310Z rendered message 1 ms 59
+2026-12-18T08:17:10.644Z socket 3 ROOM_V2 2 5 8
+2026-12-18T08:17:10.667Z rendered message 2 ms 31
+2026-12-18T08:17:10.997Z socket 3 ROOM_V2 5 6 9
+2026-12-18T08:17:11.020Z rendered message 3 ms 32
+2026-12-18T08:17:11.349Z socket 3 ROOM_V2 6 7 8
+2026-12-18T08:17:11.372Z rendered message 4 ms 31
+2026-12-18T08:17:11.703Z socket 3 ROOM_V2 7 8 10
+2026-12-18T08:17:11.726Z rendered message 5 ms 33
+2026-12-18T08:17:12.061Z socket 3 ROOM_V2 10 9 13
+2026-12-18T08:17:12.082Z rendered message 6 ms 34
+2026-12-18T08:17:12.405Z PASS old and new messages visible
+2026-12-18T08:17:12.421Z QA069f7c68a · 20.000 s · 7567 points · 0 mistakes
+Keeper2543de · 20.000 s · 5605 points · 0 mistakes
+Keeperd84134 · 20.000 s · 5527 points · 0 mistakes

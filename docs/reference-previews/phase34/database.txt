@@ -1,0 +1,13 @@
+Expected 200 probe while PostgreSQL was stopped before and after storage error mapping
+waiting for server to shut down.... done
+server stopped
+outage AssertionError (['v2', 'rooms'], 200, 401)
+waiting for server to start.... done
+server started
+recovered lobby
+waiting for server to shut down.... done
+server stopped
+outage AssertionError (['v2', 'rooms'], 200, 503)
+waiting for server to start.... done
+server started
+recovered lobby
