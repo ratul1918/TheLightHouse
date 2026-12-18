@@ -1,0 +1,65 @@
+{
+  active: 2,
+  duration: '7.02',
+  messages: 88,
+  perSec: 13,
+  expected: 28,
+  missed: 0,
+  closed: 0,
+  cpuRss: '7.4 374192',
+  ping: [ '2.91', '5.04', '5.68' ],
+  writes: 5,
+  http: [ '6.82', '10.18', '10.18' ]
+}
+{
+  active: 5,
+  duration: '7.08',
+  messages: 192,
+  perSec: 27,
+  expected: 70,
+  missed: 0,
+  closed: 0,
+  cpuRss: '17.8 379680',
+  ping: [ '3.46', '16.02', '16.26' ],
+  writes: 12,
+  http: [ '4.39', '22.85', '22.85' ]
+}
+{
+  active: 10,
+  duration: '7.07',
+  messages: 414,
+  perSec: 59,
+  expected: 140,
+  missed: 0,
+  closed: 0,
+  cpuRss: '3.2 385648',
+  ping: [ '3.71', '13.65', '13.77' ],
+  writes: 29,
+  http: [ '3.46', '20.01', '22.86' ]
+}
+{
+  active: 20,
+  duration: '7.08',
+  messages: 820,
+  perSec: 116,
+  expected: 280,
+  missed: 0,
+  closed: 0,
+  cpuRss: '1.7 278608',
+  ping: [ '4.37', '41.93', '42.24' ],
+  writes: 60,
+  http: [ '4.98', '19.60', '26.74' ]
+}
+{
+  active: 50,
+  duration: '7.10',
+  messages: 2056,
+  perSec: 290,
+  expected: 700,
+  missed: 0,
+  closed: 0,
+  cpuRss: '18.9 357968',
+  ping: [ '9.77', '23.62', '30.09' ],
+  writes: 149,
+  http: [ '2.86', '18.96', '25.91' ]
+}

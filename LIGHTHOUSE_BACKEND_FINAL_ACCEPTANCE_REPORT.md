@@ -1,5 +1,19 @@
 # The Lighthouse · Backend acceptance and device performance
 
+## Connected backend verification · 18 December 2026
+
+The macOS demo database was backed up before Flyway upgraded it from version 7 through 11. After a managed stop and restart the local health endpoint returned UP. Use `./scripts/keeper-demo.sh start` and `./scripts/keeper-demo.sh stop`. Keep the existing demo credentials private. The foreground command remains supported.
+
+The Java 21 Maven suite passed 22 tests including charge integration, concurrent daily reads and settlement after room expiry. Separate PostgreSQL 16 databases on loopback held the test accounts. The scripts below create data and should only target disposable services.
+
+- [Campaign and competition checks](docs/reference-previews/backend-connected/contract.txt) use `python3 tools/connected/check.py PORT`. The harness explicitly requests Unity's 2.2 campaign edition, submits 34 beat IDs, checks 30 mandatory beats and waits for each minimum interval. Two authenticated accounts complete eight challenge types and a daily room on edition 3.0. [Database totals](docs/reference-previews/backend-connected/database.txt) include the load test cancellations.
+- [Restart checks](docs/reference-previews/backend-connected/recovery.txt) use Node 22 with the ws package and `node tools/connected/recovery.cjs PORT --restart`. Restart the isolated JVM at the prompt using the same database and signing secret. Two simultaneous checkpoint writes produced one success and one conflict. The test verifies three slots, profile, revoked token, one-use browser ticket, operator approval, incident handling, live vitals, radio retry, acknowledgement and membership removal. No credentials are written to the trace.
+- [Concurrent clients](docs/reference-previews/backend-connected/load.txt) use `node tools/connected/stress.cjs PORT JAVA_PID` with the same Node dependency. Each stage ran about seven seconds. At 50 connections all 700 pings returned, with 23.62 ms P95 round trip and 18.96 ms P95 across 149 HTTP writes. The highest stage P95 ping was 41.93 ms at 20 clients. [Worker traces](docs/reference-previews/backend-connected/workers.txt) show deadlines, progress, vitals, outbound storm events and a committed act result.
+
+Timed scoring now includes the final sampled interval up to the deadline. Existing scores remain unchanged. Daily creation handles a conflicting insert. Expired rooms settle waiting attempts before deletion, and duplicate exits receive a closed receipt. Assistance uses the newest open eligible ranked campaign because the watch protocol lacks an explicit run ID. Concurrent campaigns on one account remain ambiguous.
+
+This pass tested HTTP and WebSocket clients on one host. It does not qualify internet latency, a public deployment, Unity rendering, independent verification of player inputs or a sustained load target. The earlier Unity evidence follows.
+
 17 December 2026 · Dhaka time · Unity Editor and local Spring Boot
 
 **The live academic route works on this host.** Registration, customization, New Game, cloud-only Continue, both conflict choices, an Act 3 outage during Power Rush, local saving and reconnection were exercised. The 60 FPS target remains open. Use the [viva guide](LIGHTHOUSE_JAVA_VIVA_GUIDE.md) with the [Unity event trace](docs/reference-previews/backend-final/unity.txt), [HTTP access log](docs/reference-previews/backend-final/http.txt) and [database results](docs/reference-previews/backend-final/database.txt).

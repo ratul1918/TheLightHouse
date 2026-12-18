@@ -1,0 +1,5 @@
+2026-12-18T22:20:08.890+06:00  INFO 80728 --- [coast-deadlines] c.t.server.ws.SessionRegistry            : CHALLENGE_STARTED revision 5 serverMs 1797610808888
+2026-12-18T22:19:44.553+06:00  INFO 80728 --- [race-progress-1] c.t.server.ws.SessionRegistry            : CHALLENGE_PROGRESS revision 5 serverMs 1797610784551
+2026-12-18T22:19:48.929+06:00  INFO 80728 --- [  watch-samples] c.t.server.ws.SessionRegistry            : Watch sample committed revision 4
+2026-12-18T22:19:41.774+06:00  INFO 80728 --- [      lh-send-2] c.thelighthouse.server.ws.GameSession    : Director storm sequence 8, intensity 0.6683217215427197
+2026-12-18T22:21:53.453+06:00  INFO 80728 --- [.1-18138-exec-5] c.t.server.ws.SessionRegistry            : Board committed act4

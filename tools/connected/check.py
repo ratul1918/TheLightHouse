@@ -108,7 +108,7 @@ for game in [*scores, "daily"]:
         rows = call(host, "/v2/boards?edition=3.0&category=" + game + "&assisted=" + flag)["rows"]
         assert sum(r["username"] == user for r in rows) == 1
 
-run = call(host, "/runs/start?difficulty=2", {})["id"]
+run = call(host, "/runs/start?difficulty=2&edition=2.2", {})["id"]
 progress = "/v2/runs/" + run
 call(guest, progress, dict(beat="A1-B01"), 404)
 call(host, progress, dict(beat="A5-B06"), 400)
