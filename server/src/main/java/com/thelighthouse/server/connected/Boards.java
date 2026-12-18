@@ -17,7 +17,7 @@ public class Boards {
     static final String EDITION="2.1";
     public record Changed(String category,int difficulty) {}
     static final List<String> games=List.of("circuit-runner","fuel-flow","gear-factory","power-rush",
-        "signal-escape","mechanical-labyrinth","lost-memories");
+        "signal-escape","mechanical-labyrinth","lost-memories","beacon-survival");
     static final int[] counts={6,7,9,6,6};
     static final List<String> beats=new ArrayList<>();
     static {
@@ -105,14 +105,32 @@ public class Boards {
             elapsed,score,System.currentTimeMillis(),edition,deaths,retries,mistakes);
         events.publishEvent(new Changed(category,difficulty));
     }
+    int[] position(String game,int level,boolean assisted,String version,long pid,String source){
+        String order=game.equals("power-rush")||game.equals("beacon-survival")?"score desc,elapsed,mistakes":"elapsed,mistakes";
+        var rows=db.queryForList("""
+            with best as (
+              select *,row_number() over(partition by player_id order by %s,recorded,source_id) n
+              from coast_results where category=? and difficulty=? and assisted=? and edition=?
+            ), ranked as (
+              select player_id,source_id,row_number() over(order by %s,player_id) pos from best where n=1
+            ) select * from ranked where player_id=?
+            """.formatted(order,order),game,level,assisted,version,pid);
+        if(rows.isEmpty())return new int[2];
+        return new int[]{((Number)rows.getFirst().get("pos")).intValue(),source.equals(rows.getFirst().get("source_id"))?1:0};
+    }
     @GetMapping("/v2/profile")
     public Map<String,Object> profile(Authentication auth){
         var rows=db.queryForList("""
             select category,count(*) as total,min(elapsed) as best from coast_results c
-            join players p on p.id=c.player_id where p.username=? and edition=? and category not like 'daily:%'
+            join players p on p.id=c.player_id where p.username=? and edition in (?,?) and category not like 'daily:%'
             group by category order by category
-            """,auth.getName(),EDITION);
-        return Map.of("records",rows);
+            """,auth.getName(),EDITION,Competitions.VERSION);
+        var totals=db.queryForMap("""
+            select coalesce(sum(r.deaths),0) deaths,coalesce(sum(q.retries),0) retries from runs r
+            join players p on p.id=r.player_id left join ranked_runs q on r.id=q.run_id where p.username=?
+            """,auth.getName());
+        int wins=db.queryForObject("select count(*) from race_attempts a join players p on p.id=a.player_id where username=? and place=1 and entrants>1",Integer.class,auth.getName());
+        return Map.of("records",rows,"deaths",totals.get("deaths"),"retries",totals.get("retries"),"wins",wins);
     }
     @GetMapping("/v2/boards")
     public Map<String,Object> board(Authentication auth,@RequestParam String category,
@@ -120,16 +138,20 @@ public class Boards {
             @RequestParam(defaultValue=EDITION) String edition,@RequestParam(defaultValue="false") boolean weekly,
             @RequestParam(defaultValue="0") int page,@RequestParam(defaultValue="20") int size) {
         require(difficulty>=0 && difficulty<=2 && page>=0 && page<=100000 && size>=1 && size<=50
-            && Set.of(EDITION,"legacy").contains(edition),"Invalid filter");
+            && Set.of(EDITION,"legacy",Competitions.VERSION).contains(edition),"Invalid filter");
         if(category.equals("daily")) category+=":"+LocalDate.now(ZoneOffset.UTC);
         require(category.matches("story|survival|act[1-5]|daily:[0-9]{4}-[0-9]{2}-[0-9]{2}") || games.contains(category),"Unknown board");
         long since=weekly?LocalDate.now(ZoneOffset.UTC).with(java.time.DayOfWeek.MONDAY).atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli():0;
         String order=switch(category){
             case "survival" -> "deaths,elapsed";
             case "story" -> "elapsed,deaths";
-            case "power-rush" -> "score desc,elapsed,mistakes";
+            case "power-rush","beacon-survival" -> Competitions.VERSION.equals(edition)?"score desc,elapsed,mistakes":"elapsed,mistakes";
             default -> category.startsWith("act")?"elapsed,retries":"elapsed,mistakes";
         };
+        if(category.startsWith("daily:") && Competitions.VERSION.equals(edition)){
+            var daily=db.queryForList("select game from daily_competitions where day_id=?",String.class,category.substring(6));
+            if(!daily.isEmpty() && Set.of("power-rush","beacon-survival").contains(daily.getFirst()))order="score desc,elapsed,mistakes";
+        }
         String query="""
             with attempts as (
                 select *,row_number() over(partition by player_id order by %s,recorded,source_id) as pick

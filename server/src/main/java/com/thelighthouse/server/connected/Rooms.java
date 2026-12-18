@@ -20,15 +20,17 @@ public class Rooms {
     public record Changed(String code,int revision,Set<String> members) {}
     public record Signal(String user,Room room) {}
     public record Vitals(int health,int stamina,float noise,int fuel,int charge,String generator,String mission,String device,String act,String location,int storm,int progress) {}
-    public record Command(String action,UUID requestId,String text,String target,Vitals vitals,Integer score,boolean assisted,int mistakes) {}
-    public record Create(String kind,String game,int difficulty) {}
+    public record Command(String action,UUID requestId,String text,String target,Vitals vitals,Integer score,boolean assisted,int mistakes,double amount) {}
+    public record Create(String kind,String game,Integer difficulty) {}
     public record Radio(int id,String sender,String text,boolean acknowledged) {}
     public static class Entry {
         public String name;
         public String outcome="waiting";
         public int score;
         public long elapsed;
-        public boolean assisted;
+        public boolean assisted,ready,online,personalBest;
+        public long last,coverage,integral,healthy;
+        public int progress,mistakes,rank,previousRank;
         public Entry(){}
         Entry(String name){this.name=name;}
     }
@@ -36,7 +38,17 @@ public class Rooms {
         public String code,kind,owner,game,day,operator,pending;
         public String incident="", response="", edition="legacy";
         public String distress="clear",phase="lobby";
-        public int revision,difficulty;
+        public String rule,config="fixed-v3";
+        public long resets,end;
+        public int revision,difficulty,capacity=8,seconds,minimum,maximum,earliest,target;
+        boolean timed(){return "charge".equals(rule)||"survival".equals(rule);}
+        boolean lobby(){return phase.equals("lobby")||phase.equals("ready");}
+        boolean eligible(){return entries.stream().allMatch(e->e.ready) && (!kind.equals("private")||entries.size()>1);}
+        void sort(){
+            entries.sort(Comparator.comparingInt((Entry e)->switch(e.outcome){case "completed"->0;case "waiting"->1;default->2;})
+                .thenComparingInt(e->timed()||e.elapsed==0?-e.score:0).thenComparingLong(e->e.elapsed)
+                .thenComparingInt(e->e.mistakes).thenComparing(e->e.name));
+        }
         public long opened,start,deadline,now,updated;
         public Vitals vitals;
         public long window;
@@ -46,17 +58,22 @@ public class Rooms {
         boolean companion(){return kind.equals("companion");}
         Entry entry(String user){return entries.stream().filter(e->user.equals(e.name)).findFirst().orElse(null);}
         boolean member(String user){return owner.equals(user)||user.equals(operator)||entry(user)!=null;}
-        long due(){return switch(phase){case "countdown"-> start;case "running"->deadline;default->opened+21600000;};}
+        long due(){return switch(phase){case "lobby","ready"->opened+600000;case "countdown"-> start;case "running"->deadline;default->opened+21600000;};}
         void advance(long time){
             now=time;
+            if(lobby())phase=time>=opened+600000?"cancelled":eligible()?"ready":"lobby";
+            if(phase.equals("cancelled")||phase.equals("closed"))return;
             if(start>0 && time>=start) phase="running";
             if(start>0 && (time>=deadline || entries.stream().noneMatch(e->e.outcome.equals("waiting")))){
                 phase="finished";
                 for(var e:entries) if(e.outcome.equals("waiting")) e.outcome="timeout";
-                entries.sort(Comparator.comparingLong(e->e.elapsed>0?e.elapsed:Long.MAX_VALUE));
+                sort();
             }
         }
     }
+    public record Match(String type,Room room,Set<String> members){}
+    @org.springframework.beans.factory.annotation.Autowired private Competitions competitions;
+    @org.springframework.beans.factory.annotation.Autowired private org.springframework.context.ApplicationContext context;
     private final JdbcTemplate db;
     private final PlayerRepository players;
     private final ObjectMapper json;
@@ -80,7 +97,9 @@ public class Rooms {
         var rows=db.queryForList("select state from coast_rooms where code=?"+(lock?" for update":""),String.class,code);
         allowed(!rows.isEmpty());
         Room r=decode(rows.getFirst());
+        boolean counting="countdown".equals(r.phase);
         r.advance(System.currentTimeMillis());
+        if(lock && counting && "running".equals(r.phase))broadcast(r,"STARTED");
         allowed(r.now<r.opened+21600000 && !"closed".equals(r.phase));
         return r;
     }
@@ -92,15 +111,31 @@ public class Rooms {
         r.entries.forEach(e->users.add(e.name));
         events.publishEvent(new Changed(r.code,r.revision,users));
     }
+    private void broadcast(Room r,String type){
+        if(r.companion())return;
+        Set<String> users=new HashSet<>();
+        r.entries.forEach(e->users.add(e.name));
+        events.publishEvent(new Match("CHALLENGE_"+type,r,users));
+    }
     private void save(Room r){
         r.revision++;
-        if("finished".equals(r.phase))
+        if("finished".equals(r.phase)){
+            int place=0;
+            for(var e:r.entries)if("completed".equals(e.outcome))
+                db.update("update race_attempts set place=? where source_id=? and player_id=(select id from players where username=?)",++place,r.code,e.name);
             db.update("update race_attempts set outcome='timeout',ended=? where source_id=? and outcome='waiting'",r.deadline,r.code);
+        }
         db.update("update coast_rooms set state=?,due=? where code=?",encode(r),r.due(),r.code);
-        notifyRoom(r);
+        if(r.companion())notifyRoom(r);
     }
     private Object view(Room r,String user){
-        if(r.member(user))return r;
+        if(r.member(user)){
+            if(!r.companion()){
+                var registry=context.getBean(com.thelighthouse.server.ws.SessionRegistry.class);
+                r.entries.forEach(e->e.online=registry.online(e.name));
+            }
+            return r;
+        }
         allowed(user.equals(r.pending));
         return Map.of("code",r.code,"phase","pending","now",r.now,"revision",r.revision);
     }
@@ -111,29 +146,54 @@ public class Rooms {
         var r=new Room();
         r.owner=a.getName();r.opened=r.now=System.currentTimeMillis();r.kind=c.kind;
         require(db.queryForObject("select count(*) from coast_rooms where owner_id=? and opened>?",Integer.class,p.getId(),r.now-60000)<10,"Wait before creating another room");
+        if(c.kind.equals("public")){
+            require(c.game!=null && games.contains(c.game),"Invalid game");
+            db.queryForMap("select game from competition_definitions where game=? for update",c.game);
+            for(String state:db.queryForList("select state from coast_rooms where kind='public' and opened>? order by opened desc limit 50",String.class,r.now-600000)){
+                Room room=decode(state);
+                if(room.lobby() && room.game.equals(c.game) && room.difficulty==(c.difficulty==null?1:c.difficulty) &&
+                    room.entries.size()<room.capacity && Competitions.VERSION.equals(room.edition)){
+                    room=load(room.code,true);
+                    if(!room.lobby()||room.entries.size()>=room.capacity)continue;
+                    if(!room.member(r.owner)){
+                        room.entries.add(new Entry(r.owner));room.advance(room.now);
+                        db.update("insert into coast_members values(?,?)",room.code,p.getId());
+                        save(room);broadcast(room,"PLAYER_JOINED");
+                    }
+                    return room;
+                }
+            }
+        }
         r.edition=Boards.EDITION;
         do {
             r.code=r.companion()?String.format("%06X",random.nextInt(1<<24)):String.format("%010X",random.nextLong(1L<<40));
         } while(db.queryForObject("select count(*) from coast_rooms where code=?",Integer.class,r.code)>0);
         if(!r.companion()){
-            LocalDate day=LocalDate.now(ZoneOffset.UTC);
-            boolean daily="daily".equals(c.kind);
-            r.day=day.toString();
-            r.game=daily?games.get(Math.floorMod(day.toEpochDay(),7)):c.game;
-            require(r.game!=null && games.contains(r.game),"Unknown game");
-            r.difficulty=1;
+            competitions.configure(r,c.game,c.difficulty);
             r.entries.add(new Entry(r.owner));
         }else r.phase="watch";
         db.update("insert into coast_rooms values(?,?,?,?,?,?)",r.code,p.getId(),r.kind,r.opened,r.due(),encode(r));
         db.update("insert into coast_members values(?,?)",r.code,p.getId());
+        broadcast(r,"ROOM_CREATED");
         return r;
+    }
+    @GetMapping("/daily") public Map<String,Object> daily(){
+        var d=competitions.daily();
+        return Map.of("day",d.day(),"game",d.game(),"difficulty",d.difficulty(),"config",d.config(),
+            "resets",d.resets(),"now",System.currentTimeMillis());
+    }
+    @GetMapping("/history") public Map<String,Object> history(Authentication auth){
+        return Map.of("entries",db.queryForList("""
+            select game,outcome,started,ended,place,score,difficulty,edition from race_attempts a
+            join players p on p.id=a.player_id where p.username=? order by started desc limit 20
+            """,auth.getName()));
     }
     @GetMapping
     public Map<String,Object> list(Authentication a){
         long now=System.currentTimeMillis();
         var open=db.queryForList("select state from coast_rooms where kind='public' and opened>? order by opened desc limit 50",String.class,now-600000);
-        return Map.of("rooms",open.stream().map(this::decode).filter(r->"lobby".equals(r.phase)&&r.entries.size()<8)
-            .map(r->Map.of("game",r.game,"code",r.code,"owner",r.owner,"count",r.entries.size())).toList());
+        return Map.of("rooms",open.stream().map(this::decode).filter(r->r.lobby()&&r.entries.size()<r.capacity)
+            .map(r->Map.of("game",r.game,"code",r.code,"owner",r.owner,"count",r.entries.size(),"difficulty",r.difficulty)).toList());
     }
     @GetMapping("/mine")
     public Map<String,Object> mine(Authentication a){
@@ -148,7 +208,7 @@ public class Rooms {
     public void sample(String username,String code,Vitals vitals){
         Room r=load(code,true);
         allowed(r.companion() && r.owner.equals(username) && r.operator!=null);
-        watch(r,new Command("telemetry",null,null,null,vitals,null,false,0),username,true);
+        watch(r,new Command("telemetry",null,null,null,vitals,null,false,0,0),username,true);
         r.revision++;
         db.update("update coast_rooms set state=? where code=?",encode(r),code);
         events.publishEvent(new Signal(r.operator,r));
@@ -163,14 +223,23 @@ public class Rooms {
         boolean keeper=r.owner.equals(user);
         if(db.queryForObject("select count(*) from coast_commands where code=? and player_id=? and request_id=?",Integer.class,code,pid,c.requestId)>0)
             return view(r,user);
-        if("join".equals(c.action)){
+        if(!r.companion() && c.action.equals("leave") && r.lobby()){
+            allowed(r.member(user));
+            r.entries.remove(r.entry(user));
+            db.update("delete from coast_members where code=? and player_id=?",code,pid);
+            if(r.entries.isEmpty())r.phase="cancelled";
+            else if(keeper){
+                r.owner=r.entries.getFirst().name;
+                db.update("update coast_rooms set owner_id=(select id from players where username=?) where code=?",r.owner,code);
+            }
+        }else if("join".equals(c.action)){
             if(r.member(user)||user.equals(r.pending))return view(r,user);
             allowed(r.now-r.opened<600000);
             if(r.companion()){
                 allowed(r.operator==null && r.pending==null);
                 r.pending=user;
             }else{
-                allowed(r.phase.equals("lobby")&&r.entries.size()<8);
+                allowed(r.lobby()&&r.entries.size()<r.capacity);
                 r.entries.add(new Entry(user));
                 db.update("insert into coast_members values(?,?)",code,pid);
             }
@@ -178,7 +247,7 @@ public class Rooms {
             allowed(r.member(user));
             if(c.action.equals("close")){
                 allowed(keeper && (r.companion() || r.start==0));
-                r.phase="closed";
+                r.phase=r.companion()?"closed":"cancelled";
             }else if(r.companion() && (c.action.equals("disconnect") || c.action.equals("depart"))){
                 allowed(r.operator!=null && keeper==c.action.equals("disconnect"));
                 db.update("delete from coast_members where code=? and player_id=(select id from players where username=?)",code,r.operator);
@@ -195,7 +264,15 @@ public class Rooms {
         db.update("insert into coast_commands values(?,?,?)",code,pid,c.requestId);
         r.advance(r.now);
         save(r);
-        if(c.action.equals("depart"))return Map.of("phase","closed");
+        if(!r.companion()){
+            broadcast(r,switch(c.action){
+                case "join"->"PLAYER_JOINED";case "leave"->"PLAYER_LEFT";case "ready","unready"->"READY";
+                case "start"->"COUNTDOWN";case "progress"->"PROGRESS";case "close"->"CANCELLED";
+                case "reconnect"->"RECONNECTED";default->"FINISHED";
+            });
+            if("finished".equals(r.phase))broadcast(r,"RESULT");
+        }
+        if(c.action.equals("depart")||c.action.equals("leave"))return Map.of("phase","closed");
         return view(r,user);
     }
     private void watch(Room r,Command c,String user,boolean keeper){
@@ -260,44 +337,67 @@ public class Rooms {
             default -> require(false,"Unknown watch operation");
         }
     }
+    @Transactional
+    public void progress(String user,String code,int score,boolean assisted,int mistakes){
+        Room r=load(code,true);
+        Entry e=r.entry(user);
+        allowed(e!=null && r.phase.equals("running") && e.outcome.equals("waiting"));
+        competitions.progress(r,e,score,assisted,mistakes);
+        r.sort();save(r);broadcast(r,"PROGRESS");
+    }
     private void race(Room r,Command c,String user,long pid,boolean host){
+        Entry e=r.entry(user);
+        allowed(e!=null && Competitions.VERSION.equals(r.edition));
+        if(c.action.equals("reconnect"))return;
+        if(r.lobby() && (c.action.equals("ready")||c.action.equals("unready"))){
+            e.ready=c.action.equals("ready");return;
+        }
         if(c.action.equals("start")){
-            allowed(host && r.start==0 && r.now-r.opened<600000);
-            require(r.entries.size()>=2 || r.kind.equals("daily"),"Waiting for a challenger");
-            require(!r.kind.equals("daily") || r.day.equals(LocalDate.now(ZoneOffset.UTC).toString()),"Daily challenge expired");
-            r.start=r.now+5000;r.deadline=r.start+180000;r.phase="countdown";
-            db.update("insert into race_attempts select ?,player_id,?,?,'waiting',null from coast_members where code=?",r.code,r.game,r.start,r.code);
+            allowed(host && r.lobby() && r.eligible());
+            r.start=r.now+3000;r.end=r.start+r.seconds*1000L;
+            r.deadline=r.end+(r.timed()?5000:0);
+            require(r.resets==0||r.deadline<=r.resets,"Daily window closing");
+            r.phase="countdown";
+            db.update("""
+                insert into race_attempts(source_id,player_id,game,started,outcome,edition,difficulty,rule,entrants)
+                select ?,player_id,?,?,'waiting',?,?,?,? from coast_members where code=?
+                """,r.code,r.game,r.start,r.edition,r.difficulty,r.rule,r.entries.size(),r.code);
             return;
         }
-        Entry e=r.entry(user);
-        allowed(e!=null && "running".equals(r.phase) && "waiting".equals(e.outcome));
-        int i=games.indexOf(r.game);
-        int[] maxima={3,20,1,450,6,3,4};
-        int[] minima={3,5,1,0,6,3,4};
-        require(c.mistakes>=0 && c.mistakes<=1000 && c.score!=null && c.score>=0 && c.score<=maxima[i],"Invalid score");
-        e.score=c.score;e.assisted|=c.assisted;
+        allowed(e.outcome.equals("waiting") && (r.phase.equals("running") || r.phase.equals("countdown") && c.action.equals("leave")));
         switch(c.action){
-            case "progress" -> {}
+            case "progress" -> {
+                require(c.score!=null,"Missing score");
+                competitions.progress(r,e,c.score,c.assisted,c.mistakes);
+                r.sort();return;
+            }
+            case "leave" -> e.outcome="cancelled";
             case "fail" -> e.outcome="failed";
             case "finish" -> {
-                long duration=r.now-r.start;
-                require(duration>=new int[]{2500,1500,1200,3000,2000,1500,2000}[i] && c.score>=minima[i] && (i!=3 || e.assisted || c.score>0) && (i!=3 || c.score<=2*(duration/850+1)),"Invalid completion");
-                e.outcome="completed";e.elapsed=duration;
-                boards.result(r.game,r.code,pid,1,e.assisted,duration,c.score,r.edition,0,0,c.mistakes);
-                if(r.kind.equals("daily"))boards.result("daily:"+r.day,r.code,pid,1,e.assisted,duration,c.score,r.edition,0,0,c.mistakes);
+                competitions.validate(r,e,c);
+                int[] prior=boards.position(r.game,r.difficulty,e.assisted,r.edition,pid,r.code);
+                boards.result(r.game,r.code,pid,r.difficulty,e.assisted,e.elapsed,e.score,r.edition,0,0,e.mistakes);
+                if(r.kind.equals("daily"))boards.result("daily:"+r.day,r.code,pid,r.difficulty,e.assisted,e.elapsed,e.score,r.edition,0,0,e.mistakes);
+                int[] current=boards.position(r.game,r.difficulty,e.assisted,r.edition,pid,r.code);
+                e.previousRank=prior[0];e.rank=current[0];e.personalBest=current[1]==1;
             }
             default -> require(false,"Unknown challenge operation");
         }
-        if(!e.outcome.equals("waiting"))
-            db.update("update race_attempts set outcome=?,ended=? where source_id=? and player_id=?",e.outcome,r.now,r.code,pid);
+        r.sort();
+        db.update("update race_attempts set outcome=?,ended=?,score=?,assisted=?,mistakes=? where source_id=? and player_id=? and outcome='waiting'",
+            e.outcome,r.now,e.score,e.assisted,e.mistakes,r.code,pid);
     }
     @Transactional
     public void sweep(){
+        competitions.daily();
         long now=System.currentTimeMillis();
-        for(String state:db.queryForList("select state from coast_rooms where due<=? order by due limit 32 for update",String.class,now)){
+        for(String state:db.queryForList("select state from coast_rooms where due<=? order by due limit 32 for update skip locked",String.class,now)){
             Room r=decode(state);
             if(now>=r.opened+21600000) db.update("delete from coast_rooms where code=?",r.code);
-            else {r.advance(now);save(r);}
+            else {
+                r.advance(now);save(r);
+                broadcast(r,r.phase.equals("running")?"STARTED":r.phase.equals("cancelled")?"CANCELLED":"RESULT");
+            }
         }
     }
 }

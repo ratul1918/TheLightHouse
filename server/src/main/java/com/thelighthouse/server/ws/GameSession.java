@@ -37,7 +37,7 @@ public final class GameSession {
     private long lastClientSequence;
     private volatile String subscription="";
     boolean subscribed(String category,int difficulty){return subscription.equals(category+"/"+difficulty);}
-    java.util.function.Consumer<JsonNode> samples;
+    java.util.function.Consumer<JsonNode> samples,progress;
 
     private java.util.UUID runId;
     public synchronized void accept(SocketEnvelope message){
@@ -45,10 +45,11 @@ public final class GameSession {
         if(inboundWindow.get()!=now){inboundWindow.set(now);inboundCount.set(0);}
         if (!running.get() || inboundCount.incrementAndGet() > 32 || message == null ||
             message.payload()==null) return;
-        if("WATCH_V2".equals(message.type()) || "SUBSCRIBE_V2".equals(message.type())){
+        if("CHALLENGE_PROGRESS".equals(message.type()) || "WATCH_V2".equals(message.type()) || "SUBSCRIBE_V2".equals(message.type())){
             if(message.seq()<=lastClientSequence)return;
             lastClientSequence=message.seq();
-            if("WATCH_V2".equals(message.type())) samples.accept(message.payload());
+            if("CHALLENGE_PROGRESS".equals(message.type()))progress.accept(message.payload());
+            else if("WATCH_V2".equals(message.type())) samples.accept(message.payload());
             else {
                 String key=message.payload().path("category").asText("");
                 int difficulty=message.payload().path("difficulty").asInt(-1);
@@ -60,6 +61,7 @@ public final class GameSession {
         if(!WorldDirector.valid(message))return;
         if (message.seq() > 0 && message.seq() <= lastClientSequence) return;
         if (message.seq() > 0) lastClientSequence = message.seq();
+        if ("PING".equals(message.type())) {metrics.messageIn();emit("PONG",message.payload());return;}
         if (!inbound.offer(message)) metrics.droppedMessage(); else metrics.messageIn();
     }
     public void tick() {

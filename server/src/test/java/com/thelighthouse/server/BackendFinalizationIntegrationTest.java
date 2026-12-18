@@ -26,6 +26,27 @@ class BackendFinalizationIntegrationTest {
     @Autowired ObjectMapper json;
     @LocalServerPort int port;
 
+    @Test void privateChallengeRequiresReadyMembersAndTransfersHost(){
+        var owner=account();
+        var guest=account();
+        var post=HttpMethod.POST;
+        var room=call("/v2/rooms",post,owner,Map.of("kind","private","game","power-rush","difficulty",2)).getBody();
+        var path="/v2/rooms/"+room.path("code").asText();
+        java.util.function.Function<String,Map<String,Object>> command=action->Map.of("action",action,"requestId",UUID.randomUUID());
+        assertThat(call(path,post,owner,command.apply("start")).getStatusCode()).isEqualTo(HttpStatus.FORBIDDEN);
+        var joined=call(path,post,guest,command.apply("join")).getBody();
+        assertThat(joined.path("entries").size()).isEqualTo(2);
+        assertThat(joined.path("difficulty").asInt()).isEqualTo(2);
+        call(path,post,owner,command.apply("ready"));
+        assertThat(call(path,post,guest,command.apply("ready")).getBody().path("phase").asText()).isEqualTo("ready");
+        assertThat(call(path,post,guest,command.apply("start")).getStatusCode()).isEqualTo(HttpStatus.FORBIDDEN);
+        call(path,post,owner,command.apply("leave"));
+        var remaining=call(path,HttpMethod.GET,guest,null).getBody();
+        assertThat(remaining.path("phase").asText()).isEqualTo("lobby");
+        assertThat(remaining.path("owner").asText()).isNotEqualTo(room.path("owner").asText());
+        assertThat(call(path,post,guest,command.apply("close")).getBody().path("phase").asText()).isEqualTo("cancelled");
+    }
+
     @Test void watchApprovalAndCommandReplay() {
         String owner = account(), candidate = account(), outsider = account();
         var post = HttpMethod.POST;

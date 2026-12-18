@@ -17,7 +17,27 @@ public class SessionRegistry {
     private com.thelighthouse.server.connected.Rooms rooms;
     private final ThreadPoolExecutor watches=new ThreadPoolExecutor(1,1,0,TimeUnit.SECONDS,
         new ArrayBlockingQueue<>(64),Thread.ofPlatform().name("watch-samples").factory(),new ThreadPoolExecutor.DiscardOldestPolicy());
-    @PreDestroy void stopWatches(){watches.shutdownNow();}
+    // Each socket stays on one FIFO worker, including under database contention.
+    private final java.util.List<ThreadPoolExecutor> races=java.util.stream.IntStream.range(0,4)
+        .mapToObj(i->new ThreadPoolExecutor(1,1,0,TimeUnit.SECONDS,
+            new ArrayBlockingQueue<Runnable>(32),Thread.ofPlatform().name("race-progress-"+i).factory(),
+            (task,pool)->metricsDropped())).toList();
+    private void metricsDropped(){metrics.droppedMessage();}
+    @PreDestroy void stopWatches(){watches.shutdownNow();races.forEach(ThreadPoolExecutor::shutdownNow);}
+    public boolean online(String user){
+        return sessions.values().stream().anyMatch(a->a.identity.username().equals(user)&&jwt.active(a.identity));
+    }
+    @org.springframework.transaction.event.TransactionalEventListener
+    public void competition(com.thelighthouse.server.connected.Rooms.Match event){
+        var room=event.room();
+        room.entries.forEach(e->e.online=online(e.name));
+        var snapshot=json.valueToTree(room);
+        if(trace)log.info("{} revision {} serverMs {}",event.type(),room.revision,room.now);
+        sessions.forEach((id,a)->{
+            if(event.members().contains(a.identity.username()) && jwt.active(a.identity))
+                a.game.emit(event.type(),snapshot);
+        });
+    }
     private record Active(JwtService.Session identity, GameSession game) {}
     private final ConcurrentHashMap<String,Active> sessions=new ConcurrentHashMap<>();private final ExecutorService senders=Executors.newThreadPerTaskExecutor(Thread.ofVirtual().name("lh-send-", 1).factory());private final ObjectMapper json;private final JwtService jwt;private final Semaphore capacity;private final TelemetryService telemetry;private final ServerMetrics metrics;private final int inboundCapacity,outboundCapacity;private final double stormRate,actRateStep,pressureMin,pressureMax,hideThreshold,weakLampThreshold,pressureStep,deathRelaxation,sendInterval,radioInterval;
     public SessionRegistry(ObjectMapper json, JwtService jwt, @Value("${app.websocket.max-connections:512}") int maximum,@Value("${app.websocket.inbound-capacity}") int inboundCapacity,@Value("${app.websocket.outbound-capacity}") int outboundCapacity,
@@ -28,6 +48,15 @@ public class SessionRegistry {
         var game = new GameSession(socket, identity.username(), json, inboundCapacity, outboundCapacity,
             stormRate, actRateStep, pressureMin, pressureMax, hideThreshold, weakLampThreshold, pressureStep,
             deathRelaxation, sendInterval, radioInterval, telemetry, metrics);
+        var worker=races.get(Math.floorMod(game.id().hashCode(),races.size()));
+        game.progress=payload->worker.execute(()->{
+            if(get(game.id())!=game || !payload.path("score").isInt() || !payload.path("mistakes").isInt()
+                || !payload.path("assisted").isBoolean())return;
+            try{
+                rooms.progress(game.username(),payload.path("code").asText(),payload.path("score").asInt(),
+                    payload.path("assisted").asBoolean(),payload.path("mistakes").asInt());
+            }catch(RuntimeException rejected){metrics.droppedMessage();}
+        });
         game.samples=payload->watches.execute(()->{
             if(get(game.id())!=game)return;
             try{

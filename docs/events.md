@@ -700,3 +700,6 @@ StoryDirector remains the sole beat authority. RunTracker submits ordered beat I
 
 ### Connected Survival phases 1 and 2
 Watch sessions use six-character invitations. Keeper telemetry publishes current vitals, room, weather, mission and active device progress over an authenticated socket. Only the approved operator receives live snapshots. Advice and incident replies never mutate gameplay. Ranked time includes loading, cinematics, retries and downtime. Story and device rankings use separate server records with version, assistance and UTC week filters. See LIGHTHOUSE_COMPANION_WEBSOCKET_PROTOCOL.md and LIGHTHOUSE_RANKING_AND_TIMING_RULES.md.
+
+### Connected Survival phases 3 and 4
+Competition is a server-timed practice session. Ready, start, leave, cancellation, terminal results and replay are authorized room commands. CHALLENGE_PROGRESS carries sampled device state and never grants campaign rewards. Room snapshots recover missed revisions. A completed device is provisional until the server records it. Power Rush measures sustained charge and Beacon Survival measures time at healthy charge. See LIGHTHOUSE_CHALLENGE_PROTOCOL_AND_RULES.md.

@@ -61,6 +61,7 @@ print("PASS isolation, approval, current device hint, receipt, distress lifecycl
 
 scores = {"circuit-runner": 3, "fuel-flow": 5, "gear-factory": 1, "power-rush": 2,
           "signal-escape": 6, "mechanical-labyrinth": 3, "lost-memories": 4}
+scores["beacon-survival"] = 80
 races = []
 for game in [*scores, "daily"]:
     kind = "daily" if game == "daily" else "public" if game == "fuel-flow" else "private"
@@ -70,32 +71,41 @@ for game in [*scores, "daily"]:
         assert any(r["code"] == room["code"] for r in call(guest, rooms)["rooms"])
     command(guest, path, "join")
     command(guest, path, "start", 403)
+    command(host, path, "start", 403)
+    command(host, path, "ready")
+    command(guest, path, "ready")
     started = command(host, path, "start")
     assert started["start"] == call(guest, path)["start"]
     command(host, path, "finish", 403, score=2)
-    races.append((path, scores[room["game"]]))
-time.sleep(8.3)
+    races.append((path, scores[room["game"]], started))
+time.sleep(3.3)
 
 
 def finish(args):
-    (path, score), player = args
+    (path, score, started), player = args
     command(player, path, "finish", 400, score=999)
-    command(player, path, "progress", score=0)
+    if started["rule"] in ("charge", "survival"):
+        while time.time()*1000 < started["end"]:
+            command(player,path,"progress",score=80,assisted=player==guest)
+            time.sleep(.52)
+    else:
+        command(player, path, "progress", score=0)
+        time.sleep(3)
     key = str(uuid.uuid4())
     for _ in range(2):
-        command(player, path, "finish", requestId=key, score=score, assisted=player == guest)
+        command(player, path, "finish", requestId=key, amount=2, score=score, assisted=player == guest)
     command(player, path, "finish", 403, score=score)
 
 
-with pool.ThreadPoolExecutor(8) as workers:
+with pool.ThreadPoolExecutor(18) as workers:
     list(workers.map(finish, [(race, player) for race in races for player in (host, guest)]))
-for path, score in races:
+for path, score, started in races:
     room = call(host, path)
     assert room["phase"] == "finished"
     print(room["kind"], room["game"], room["start"], [e["elapsed"] for e in room["entries"]])
 for game in [*scores, "daily"]:
     for user, flag in [(name, "false"), (operator, "true")]:
-        rows = call(host, "/v2/boards?category=" + game + "&assisted=" + flag)["rows"]
+        rows = call(host, "/v2/boards?edition=3.0&category=" + game + "&assisted=" + flag)["rows"]
         assert sum(r["username"] == user for r in rows) == 1
 
 run = call(host, "/runs/start?difficulty=2", {})["id"]
@@ -114,6 +124,6 @@ for category in ["story", "survival", "act1", "act2", "act3", "act4", "act5"]:
     path = "/v2/boards?category=" + category
     assert name in [r["username"] for r in call(host, path + "&difficulty=2")["rows"]]
     assert name not in [r["username"] for r in call(host, path)["rows"]]
-print("PASS 15 boards, retries, order, duplicate protection and difficulty filters")
+print("PASS 16 boards, retries, order, duplicate protection and difficulty filters")
 print("HTTP requests", len(timings), "median ms", round(statistics.median(timings), 2),
       "p95 ms", round(sorted(timings)[int(len(timings)*.95)], 2))
