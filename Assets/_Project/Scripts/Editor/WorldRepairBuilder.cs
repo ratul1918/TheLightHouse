@@ -30,6 +30,7 @@ namespace TheLightHouse.Editor
                 GameplayTowerHeight.ApplyCurrent();
                 WorldRoomsBuilder.FitLanternControl();
                 GameplayTowerExterior.ApplyCurrent();
+                IslandPassages.Apply(scene);
                 WorldCollisionLayers.ApplyCurrent();
                 BakeNavigation(scene);
                 EditorSceneManager.MarkSceneDirty(scene);

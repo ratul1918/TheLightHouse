@@ -12,6 +12,8 @@ namespace TheLightHouse
         [SerializeField] private Transform boat;
         [SerializeField] private Vector3 departureOffset = new(-5, 0, -35);
         [SerializeField] private float departureSeconds = 12f;
+        [SerializeField, Min(5f)] float offshoreSeconds = 18f;
+        bool beyondHorizon;
         [SerializeField] private AudioSource audioSource;
         [SerializeField] private AudioClip line1Clip;
         [SerializeField] private AudioClip line2Clip;
@@ -64,7 +66,7 @@ namespace TheLightHouse
 
         void LateUpdate()
         {
-            if(!boat) return;
+            if(!boat || beyondHorizon) return;
             var bow=boat.forward;
             var at=boat.position;
             Shader.SetGlobalVector(FerryKeel,new Vector4(at.x,at.z,bow.x,bow.z));
@@ -94,7 +96,7 @@ namespace TheLightHouse
         {
             if (finaleMode) yield break;
             if (!ArrivalRestored && !TryGetComponent<ArrivalEcho>(out _)) gameObject.AddComponent<ArrivalEcho>();
-            if (ArrivalRestored) { Depart(); yield break; }
+            if (ArrivalRestored) { departed = true; RetireFerry(); yield break; }
 
             IsPresenting = true;
             view = player ? player.GetComponent<CinematicView>() : null;
@@ -253,7 +255,7 @@ namespace TheLightHouse
                 elapsed += Time.deltaTime;
                 float progress = Mathf.Clamp01(elapsed / departureSeconds);
                 float turn = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(.13f, .52f, progress));
-                float travel = CinematicView.Ease(progress);
+                float travel = finaleMode ? CinematicView.Ease(progress) : progress * progress;
                 boat.SetPositionAndRotation(Vector3.Lerp(start, start + departureOffset, travel),
                     Quaternion.Slerp(facingAtDock, outbound, turn));
                 if (finaleMode && view && view.OwnedBy(this))
@@ -276,6 +278,27 @@ namespace TheLightHouse
                 eye.rotation = Quaternion.LookRotation(Vector3.up*11f-eye.position);
             }
             FerryAudio(0f, 0f);
+            if (finaleMode) yield break;
+
+            // Continue at the exit velocity of the dock manoeuvre.
+            var velocity = 2f * departureOffset / Mathf.Max(.1f, departureSeconds);
+            for (float t = 0; t < offshoreSeconds; t += Time.deltaTime)
+            {
+                boat.position = start + departureOffset + velocity * t;
+                yield return null;
+            }
+            RetireFerry();
+        }
+
+        void RetireFerry()
+        {
+            if (!boat || finaleMode) return;
+            beyondHorizon = true;
+            Shader.SetGlobalVector(FerryKeel, Vector4.zero);
+            // ArrivalEcho on the seated actor still listens for Daniel's first steps.
+            foreach (var part in boat.GetComponentsInChildren<Renderer>(true)) part.forceRenderingOff = true;
+            foreach (var hull in boat.GetComponentsInChildren<Collider>(true)) hull.enabled = false;
+            foreach (var lantern in boat.GetComponentsInChildren<Light>(true)) lantern.enabled = false;
         }
 
         void FerryAudio(float engine, float hull)
