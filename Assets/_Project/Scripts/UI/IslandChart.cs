@@ -91,6 +91,7 @@ namespace TheLightHouse
         string beat, hintKey, hintPath;
         int progress, mode = -1, attempts;
         float stalled, remaining, poll;
+        [SerializeField, Min(5)] float nightHintDelay = 24;
         bool suggested, dirty = true, detailed;
         string pendingNote;
 
@@ -106,9 +107,26 @@ namespace TheLightHouse
                 pendingNote = e.DoorId == "cellar-door" ? "Cellar unlocked" : "Door unlocked";
             Dirty();
         }
+        [SerializeField, Min(0)] float linkedFeedbackSeconds = 1.5f;
+        float heardAt = float.NegativeInfinity;
         void Completed(StoryBeatTriggeredEvent e)
         {
-            if (current.Task != null && beat == e.Id && !watch.Danger && current.Task is not ("Break sight and hide" or "Stay still and listen"))
+            if (e.Id.StartsWith("A2-"))
+            {
+                pendingNote = null;
+                if (e.Id == "A2-B04") heardAt = Time.unscaledTime;
+                if (Options.guidanceLevel != 2) hud.Feedback(e.Id switch
+                {
+                    "A2-B01" => "Low reserve · sound below",
+                    "A2-B02" => "Humming traced · wet tracks",
+                    "A2-B03" => "Print examined · footsteps nearby",
+                    "A2-B04" => "Your movement was heard",
+                    "A2-B05" => Time.unscaledTime - heardAt <= linkedFeedbackSeconds ? "Steps heard · the figure moved" : "The figure moved",
+                    "A2-B06" => "Knocking at the front door",
+                    _ => "Hidden safely · Night Watch complete"
+                });
+            }
+            else if (current.Task != null && beat == e.Id && !watch.Danger && current.Task is not ("Break sight and hide" or "Stay still and listen"))
                 pendingNote = "Complete   ·   " + current.Task;
             Dirty();
         }
@@ -124,7 +142,7 @@ namespace TheLightHouse
             var view = active.watch;
             Course task = view.Read();
             if (task.Task == null || view.Beat == null) return "Watch complete.";
-            string counter = view.Progress < 0 ? "" : "   ·   " + view.Progress + "%";
+            string counter = view.ReserveReading >= 0 ? "   ·   " + view.ReserveLabel : view.Progress < 0 ? "" : "   ·   " + view.Progress + "%";
             return "Act " + WatchCourse.Mission(view.Beat[1]) + counter + "\n\n" +
                 task.Task + "\n" + task.Place + "\n\n" + task.Hint;
         }
@@ -160,6 +178,9 @@ namespace TheLightHouse
             return text.Length == 0 ? "No completed objectives yet." : text.ToString();
         }
 
+        internal static string NightBrief => active && active.beat?.StartsWith("A2-") == true
+            ? $"{active.current.Task} · {active.current.Place}. {active.current.Hint}" : null;
+
         internal static string NextTask => active ? active.watch?.Read().Task : null;
         bool serviceInterrupted;
         internal static bool ServiceInterrupted => active && active.serviceInterrupted;
@@ -192,15 +213,17 @@ namespace TheLightHouse
                     pendingNote = null;
                 }
             }
+            float delay = beat?.StartsWith("A2-", System.StringComparison.Ordinal)==true ? nightHintDelay : hintDelay;
             bool automatic = free && options.guidanceLevel != 2 && options.objectiveAssistance &&
-                !suggested && !player.IsHidden && !watch.Danger && stalled >= (options.guidanceLevel == 1 ? hintDelay * .4f : hintDelay);
+                !suggested && !player.IsHidden && !watch.Danger && stalled >= (options.guidanceLevel == 1 ? delay * .4f : delay);
             if (manual || automatic) { remaining = hintDuration; suggested = true; }
             if (dirty || Time.unscaledTime >= poll || mode != options.guidanceLevel || manual || automatic || detailed != (remaining > 0))
             {
                 dirty = false;
                 poll = Time.unscaledTime + .35f;
                 var next = watch.Read();
-                bool changed = beat != watch.Beat || next.Task != current.Task;
+                bool refresh = current.Place != next.Place || current.Hint != next.Hint;
+                bool changed = beat != watch.Beat || next.Task != current.Task || next.Target != current.Target;
                 if (changed)
                 {
                     stalled = attempts = 0;
@@ -214,8 +237,9 @@ namespace TheLightHouse
                     SetObjective(next.Target);
                     route.Invalidate();
                 }
+                else current = next;
                 string path = hint != null && hint.bindings.Count > 0 ? hint.bindings[0].effectivePath : null;
-                if (changed || detailed != (remaining > 0) || hintPath != path || progress != watch.Progress || reserveReading != watch.ReserveReading || mode != options.guidanceLevel)
+                if (refresh || changed || detailed != (remaining > 0) || hintPath != path || progress != watch.Progress || reserveReading != watch.ReserveReading || mode != options.guidanceLevel)
                 {
                     mode = options.guidanceLevel;
                     detailed = remaining > 0;
@@ -228,7 +252,7 @@ namespace TheLightHouse
                         int count = act == '3' ? 5 : act == '2' ? 7 : 6;
                         reserveReading = watch.ReserveReading;
                         string counter = reserveReading >= 0 ? watch.ReserveLabel :
-                            progress >= 0 ? progress + "%" : "Step " + (act=='3' && step==9 ? count : step) + "/" + count;
+                            progress >= 0 ? (beat=="A2-B06" ? "Approach " : "") + progress + "%" : "Step " + (act=='3' && step==9 ? count : step) + "/" + count;
                         string help = string.IsNullOrEmpty(hintKey) ? "" : "    ·    [" + hintKey + "] Hint";
                         hud.CourseText("ACT " + WatchCourse.Mission(act) + "     /     " + counter,
                             current.Task, detailed ? current.Hint : current.Place + help);
@@ -337,6 +361,15 @@ namespace TheLightHouse
             if(save)save.DiscoverChartEntry(FloorKeys[i]);
         }
 
+        Transform Lookout()
+        {
+            if (!watch.Shore) return null;
+            var marker = new GameObject("Seaward yard lookout").transform;
+            marker.SetParent(watch.Shore.transform, false);
+            marker.position = watch.Shore.Lookout;
+            return marker;
+        }
+
         void SetObjective(string name)
         {
             objective=current.Task;
@@ -357,11 +390,12 @@ namespace TheLightHouse
                     "Crank Station"=>FindAnyObjectByType<CrankStation>()?.transform,
                     "Harbor board ledger"=>FindAnyObjectByType<Ledger>()?.transform,
                     "Crane's Room Door"=>FindAnyObjectByType<LockedRoomDoor>()?.transform,
+                    "lookout"=>Lookout(),
                     "hum"=>FindAnyObjectByType<CellarHum>()?.transform,
                     "Radio"=>FindAnyObjectByType<Radio>()?.transform,
                     "Hot Meal"=>FindAnyObjectByType<MealTable>()?.transform,
                     "Wet footprints (Act 2)"=>FindAnyObjectByType<WetFootprints>()?.LastPrint,
-                    "tower-front-door" or "cellar-door"=>System.Array.Find(FindObjectsByType<Door>(),door=>door.DoorId==name)?.transform,
+                    "keeper-tower-gate" or "tower-front-door" or "cellar-door"=>System.Array.Find(FindObjectsByType<Door>(),door=>door.DoorId==name)?.transform,
                     _=>GameObject.Find(name)?.transform
                 };
                 if(target)destinations.Add(name,target);
@@ -417,7 +451,7 @@ namespace TheLightHouse
             bool different=goalFloor!=selected;
             if(selected!=floor) mark=false;
             var destination=layer.Project(waypoint);
-            int distance = mark ? Mathf.CeilToInt(Vector3.Distance(player.transform.position,target.position)) : -1;
+            int distance = mark ? Mathf.CeilToInt(Vector3.Distance(player.transform.position,beat?.StartsWith("A2-")==true ? waypoint : target.position)) : -1;
             if (distance != metres)
             {
                 metres = distance;

@@ -41,6 +41,7 @@ namespace TheLightHouse
         }
         void Tried(){GameEvents.RequestDialogue(new("Daniel","Don't open it."));if(figure)figure.StepBack();}
         IEnumerator Knock(){int index=0;while(running&&Time.time<finishAt){GetComponent<NoiseEmitter>().Emit(loudness);float gain=Mathf.Lerp(.35f,1f,Mathf.Clamp01(index/(float)Mathf.Max(1,intervals.Length-1)));if(SpatialAudio.Instance&&SpatialAudio.Instance.HasClip("drowned.knock"))GameEvents.RaiseAudioCue(new("drowned.knock",transform.position,gain));else if(knock)GetComponent<AudioSource>().PlayOneShot(knock,gain);if(index==0)GameEvents.RequestDialogue(new("","(knocking)"){duration=subtitleDuration});yield return new WaitForSeconds(intervals[Mathf.Min(index++,intervals.Length-1)]);}Finish();}
+        internal int SecondsLeft => Mathf.Max(0, Mathf.CeilToInt(finishAt - Time.time));
         public bool IsKnocking=>running;
     }
 }

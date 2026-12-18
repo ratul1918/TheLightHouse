@@ -26,6 +26,11 @@ namespace TheLightHouse
         bool rearmed=true;
         bool actTwoReady, hideReported;
         float hiddenSinceKnock;
+        internal bool AfterKnocks => actTwoReady;
+        internal float QuietInterval => breathInterval;
+        internal float QuietElapsed => hiddenSinceKnock;
+        internal bool RecoveringBreath => Time.time < breathReadyAt;
+        internal bool HoldingBreath => hold != null && hold.IsPressed() && breath > 0 && !RecoveringBreath;
         InputAction interact,hold;
         public Transform Pose=>hidingPose?hidingPose:transform;
         public float PeekYaw=>peekYaw;
@@ -47,7 +52,7 @@ namespace TheLightHouse
             if(!player || player.IsCaught || player.CurrentSpot!=this){Exited();return;}
             if(interact!=null&&!interact.IsPressed())released=true;
             if(released && interact!=null && interact.WasPressedThisFrame()){GameEvents.RaiseHidingExited();return;}
-            bool holding=hold!=null&&hold.IsPressed()&&breath>0&&Time.time>=breathReadyAt;
+            bool holding=HoldingBreath;
             breath=Mathf.Clamp(breath+(holding?-breathDrainRate:breathRegen)*Time.deltaTime,0,breathCapacity);
             if(holding&&breath<=0)breathReadyAt=Time.time+breathRecoveryDelay;
             GameEvents.RaiseBreathChanged(breath/breathCapacity);

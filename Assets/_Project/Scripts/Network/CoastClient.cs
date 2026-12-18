@@ -286,12 +286,13 @@ namespace TheLightHouse
                     lastSample=now;sendAt=now+interval;
                     int Percent(float v)=>Mathf.RoundToInt(Mathf.Clamp01(v)*100);
                     WatchLog.Current?.Assisted();
+                    string task = IslandChart.NightBrief ?? objective;
                     var data=new Vitals{
                         optional=WatchLog.Current?.Goals??0,evidence=WatchLog.Current?.Found??0,
                         health=Percent(health.NormalizedHealth),stamina=player.Stamina?Percent(player.Stamina.Normalized):0,
                         fuel=lamp?Percent(lamp.CurrentFuel/Mathf.Max(.001f,lamp.FuelCapacity)):0,charge=lamp?Percent(lamp.Charge):0,
                         location=location,storm=storm?Percent(storm.Intensity):0,progress=deviceScore,
-                        noise=Time.time-noiseAt<1?noise:0,mission=objective.Length>200?objective.Substring(0,200):objective,
+                        noise=Time.time-noiseAt<1?noise:0,mission=task.Length>200?task.Substring(0,200):task,
                         device=device,act=SceneManager.GetActiveScene().name,
                         generator=generator?generator.IsDead?"Offline":"Running":"Unavailable"};
                     if(data.act.StartsWith("Act")){

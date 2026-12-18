@@ -15,7 +15,7 @@ MonoBehaviour:
   id: A2-B05
   trigger: 0
   triggerId: figure-advanced
-  objective: Keep the light alive
+  objective: Retreat to the generator locker. Keep the water out of sight.
   lines: []
   optionalAction:
     m_PersistentCalls:

@@ -4,12 +4,33 @@ using UnityEngine.Rendering;
 
 namespace TheLightHouse {
 public sealed class WetFootprints : MonoBehaviour, IInteractable {
-[SerializeField] string prompt="Inspect footprints";
+[SerializeField] string finalPrompt="Inspect final wet footprint";
+[SerializeField, Min(.5f)] float endRadius=1.8f;
 [SerializeField] Vector3 focusSize = new(.45f, .10f, .50f);
 BoxCollider focus;
 internal Transform LastPrint => focus ? focus.transform : transform;
 bool revealed;
-public string Prompt=>focus && focus.enabled ? prompt : null;
+public string Prompt=>focus && focus.enabled ? finalPrompt : null;
+internal bool NearEnd => eye && Vector3.ProjectOnPlane(eye.position - LastPrint.position, Vector3.up).sqrMagnitude < endRadius * endRadius;
+internal bool TorchOn => torch && torch.IsOn;
+[SerializeField, Range(0,1)] float glint = .24f;
+MaterialPropertyBlock sheen;
+bool[] highlighted;
+void Illuminate(int i, bool lit)
+{
+    if (highlighted[i] == lit) return;
+    highlighted[i] = lit;
+    var surface = prints[i];
+    if (!lit) { surface.SetPropertyBlock(null); return; }
+    if (!footprintMaterial) return;
+    sheen ??= new MaterialPropertyBlock();
+    var property = footprintMaterial.HasProperty("_BaseColor") ? "_BaseColor" : "_Color";
+    if (!footprintMaterial.HasProperty(property)) return;
+    var tint = footprintMaterial.GetColor(property);
+    var reflection = new Color(1.2f,1.7f,2f,tint.a);
+    sheen.SetColor(property, Color.Lerp(tint, reflection, i == count-1 ? glint * 2 : glint));
+    surface.SetPropertyBlock(sheen);
+}
 public bool RequiresHold=>false;
 void OnEnable()=>GameEvents.StoryBeatTriggered+=Beat;
 void OnDisable()
@@ -49,10 +70,11 @@ void Update()
     inspectAt=Time.time+.15f;
     if(!eye && Camera.main is {} camera)eye=camera.transform;
     if(!torch && eye)torch=eye.GetComponentInParent<FirstPersonController>()?.GetComponentInChildren<FlashlightController>(true);
-    if(!eye || !torch || !torch.IsOn)return;
-    Vector3 start=transform.TransformPoint(FootPosition(0));
-    if(Lit(start))WatchLog.Current?.Track(true);
-    else if(Lit(LastPrint.position))WatchLog.Current?.Track(false);
+    for (int i=0; i<prints.Length; i++)
+        Illuminate(i, eye && TorchOn && prints[i].enabled && Lit(prints[i].transform.position));
+    if(!eye || !TorchOn)return;
+    if(highlighted[0])WatchLog.Current?.Track(true);
+    else if(highlighted[^1])WatchLog.Current?.Track(false);
 }
 bool Lit(Vector3 point)
 {
@@ -66,6 +88,7 @@ public void Interact()
 {
     if (!focus || !focus.enabled) return;
     FinishTrail();
+    for (int i=0; i<prints.Length; i++) Illuminate(i,false);
     focus.enabled = false;
     GameEvents.RaiseStorySignal("footprints");
 }
@@ -122,6 +145,7 @@ public void Reveal()
 #endif
     }
 
+    highlighted = new bool[count];
     prints = new Renderer[count];
     for (int i = 0; i < count; i++)
     {

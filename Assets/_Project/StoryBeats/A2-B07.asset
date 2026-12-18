@@ -15,7 +15,7 @@ MonoBehaviour:
   id: A2-B07
   trigger: 0
   triggerId: hide-success
-  objective: You escaped notice. Keep the lamp fed.
+  objective: Night Watch complete. The storm is coming.
   lines: []
   optionalAction:
     m_PersistentCalls:

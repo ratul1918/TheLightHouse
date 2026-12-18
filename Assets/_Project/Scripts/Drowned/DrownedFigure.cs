@@ -52,6 +52,7 @@ namespace TheLightHouse
         int step;
         bool everSeen, diverted, returning;
         bool sidePressure;
+        internal float ApproachFraction => path is { Length: > 1 } ? (float)step / (path.Length - 1) : 0;
         public bool Seen { get; private set; }
         public bool HasBeenSeen=>everSeen;
         public Vector3 ShorePosition => path != null && path.Length > 0 ? path[0] : transform.position;

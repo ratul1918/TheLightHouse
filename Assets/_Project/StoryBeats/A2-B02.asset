@@ -15,7 +15,7 @@ MonoBehaviour:
   id: A2-B02
   trigger: 0
   triggerId: cellar-hum
-  objective: Inspect the wet footprints
+  objective: Follow the wet trail and inspect the final print
   lines: []
   optionalAction:
     m_PersistentCalls:

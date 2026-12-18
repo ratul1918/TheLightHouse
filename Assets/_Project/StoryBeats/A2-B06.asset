@@ -15,7 +15,7 @@ MonoBehaviour:
   id: A2-B06
   trigger: 0
   triggerId: knocking
-  objective: Do not open the front door
+  objective: Hide through the knocking and stay inside after it stops
   lines: []
   optionalAction:
     m_PersistentCalls:

@@ -32,6 +32,23 @@ namespace TheLightHouse
         [SerializeField,Min(.1f)] float dawnPace=1.67f;
         [SerializeField,Range(.04f,.3f)] float emergenceInterval=.18f;
 
+        [SerializeField] Vector3 nightLookout = new(3f, .16f, -5f);
+        internal Vector3 Lookout => nightLookout;
+        internal bool Observed => figures != null && System.Array.Exists(figures, f => f && f.isActiveAndEnabled && f.HasBeenSeen);
+        internal bool Watching => figures != null && System.Array.Exists(figures, f => f && f.isActiveAndEnabled && f.Seen);
+        internal int ApproachPercent
+        {
+            get
+            {
+                float progress = 0;
+                if (figures != null)
+                    foreach (var f in figures)
+                        if (f && f.isActiveAndEnabled && f.HasBeenSeen)
+                            progress = Mathf.Max(progress, f.ApproachFraction);
+                return Mathf.RoundToInt(progress * 100);
+            }
+        }
+
         internal bool Advancing => CanAdvance && !frozen && !dawnActive;
 
         void Start()

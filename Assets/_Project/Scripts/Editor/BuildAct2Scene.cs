@@ -34,7 +34,7 @@ namespace TheLightHouse.Editor
             var lamp=Object.FindAnyObjectByType<LampController>();
             Set(lamp,"startWarmButUnlit",false);Set(lamp,"enableNightDrain",true);
             Set(lamp,"startingFuel",StartingFuel);Set(lamp,"nightDrainRate",DrainRate);
-            Set(lamp.GetComponent<LanternInteract>(),"fuelObjective","Find more fuel in the storeroom");
+            Set(lamp.GetComponent<LanternInteract>(),"fuelObjective","Follow the sound down the cellar stairs in the keeper’s house");
             var stalker=GameObject.Find("Stalker");
             if(!stalker)foreach(var root in scene.GetRootGameObjects())if(root.name=="Stalker"){stalker=root;break;}
             ThomasCraneBinding.Apply(stalker);
@@ -133,13 +133,13 @@ namespace TheLightHouse.Editor
 
             Directory.CreateDirectory(BeatFolder);AssetDatabase.Refresh();
             var beats=new StoryBeat[7];
-            beats[0]=Beat("A2-B01","fuel-low","Find more fuel in the storeroom");
-            beats[1]=Beat("A2-B02","cellar-hum","Inspect the wet footprints");
-            beats[2]=Beat("A2-B03","footprints","Keep quiet. Find somewhere to hide.");
-            beats[3]=Beat("A2-B04","stalker-noise","Stay quiet; watch the shallows through the windows");
-            beats[4]=Beat("A2-B05","figure-advanced","Keep the light alive");
-            beats[5]=Beat("A2-B06","knocking","Do not open the front door");
-            beats[6]=Beat("A2-B07","hide-success","You escaped notice. Keep the lamp fed.");
+            beats[0]=Beat("A2-B01","fuel-low","Follow the sound down the cellar stairs in the keeper’s house");
+            beats[1]=Beat("A2-B02","cellar-hum","Follow the wet trail and inspect the final print");
+            beats[2]=Beat("A2-B03","footprints","Leave the cellar quietly. Loud steps carry.");
+            beats[3]=Beat("A2-B04","stalker-noise","Check the shallows, then turn away");
+            beats[4]=Beat("A2-B05","figure-advanced","Retreat to the generator locker. Keep the water out of sight.");
+            beats[5]=Beat("A2-B06","knocking","Hide through the knocking and stay inside after it stops");
+            beats[6]=Beat("A2-B07","hide-success","Night Watch complete. The storm is coming.");
             var director=Object.FindAnyObjectByType<StoryDirector>();SetArray(director,"beats",beats);Set(director,"allowPendingActTwoSignals",true);
             stalker.SetActive(false);
             LighthouseLayoutBuilder.BuildSharedLayout("Act2");

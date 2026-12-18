@@ -15,7 +15,7 @@ MonoBehaviour:
   id: A2-B01
   trigger: 0
   triggerId: fuel-low
-  objective: Find more fuel in the storeroom
+  objective: Follow the sound down the cellar stairs in the keeper’s house
   lines: []
   optionalAction:
     m_PersistentCalls:

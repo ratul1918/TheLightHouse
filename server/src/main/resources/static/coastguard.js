@@ -121,6 +121,7 @@ const tips={
 };
 function contextHint(v){
  if(!v)return "";
+ if(v.act==="Act2" && v.mission)return v.mission;
  if(v.health<=40)return "Break contact. Recover somewhere safe before moving again.";
  if(v.act==="Act4"&&v.evidence>=2)return "Compare the sources you have already found on the journal board.";
  if(v.generator==="Offline" && v.charge<35 && ["Act3","Act5"].includes(v.act))

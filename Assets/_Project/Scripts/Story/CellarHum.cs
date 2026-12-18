@@ -45,6 +45,18 @@ namespace TheLightHouse
             _played = played;
         }
 
+        [SerializeField, Min(1)] float soundRadius = 10;
+        [SerializeField, Range(0,1)] float approachVolume = .48f;
+        bool approachHeard;
+        void Update()
+        {
+            if (!enabledForActTwo || !_searching || _played || approachHeard || Time.timeScale == 0) return;
+            var view = Camera.main;
+            if (!view || (view.transform.position - transform.position).sqrMagnitude > soundRadius * soundRadius) return;
+            approachHeard = true;
+            GameEvents.RaiseAudioCue(new("footstep.water.walk.01", transform.position, approachVolume, .88f));
+        }
+
         private void OnTriggerStay(Collider other)
         {
             if (!enabledForActTwo || !_searching || _played) return;

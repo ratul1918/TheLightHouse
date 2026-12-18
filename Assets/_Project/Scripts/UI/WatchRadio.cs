@@ -8,6 +8,7 @@ namespace TheLightHouse
     internal sealed class WatchRadio : MonoBehaviour
     {
         static readonly string[] Calls={"Standing by","Request device guidance","Moving quietly","Returning to the tower"};
+        [SerializeField] Vector2 nightChannelSpan = new(.38f,.79f);
         CoastClient client;
         Text label;
         RectTransform panel;
@@ -70,12 +71,16 @@ namespace TheLightHouse
                     "COASTGUARD  /  "+incoming.text+(incoming.acknowledged?"  ✓":"   F7 acknowledge");
                 return;
             }
-            panel.sizeDelta=new Vector2(548,118);
+            bool night = SceneManager.GetActiveScene().name == "Act2";
+            float center = night ? (nightChannelSpan.x + nightChannelSpan.y) * .5f : .5f;
+            panel.anchorMin = panel.anchorMax = new Vector2(center, 1f);
+            float width = night ? ((RectTransform)panel.parent).rect.width * (nightChannelSpan.y - nightChannelSpan.x) : 548;
+            panel.sizeDelta=new Vector2(width,118);
             panel.anchoredPosition=new Vector2(0,-74);
             label.text=!string.IsNullOrEmpty(room.pending)?room.pending+" requests access   ·   F6 Approve    F7 Deny":
                 !client.Assisted?"Coastguard   /   "+room.code+"   ·   Waiting for operator":
                 $"{(client.Live?"LIVE":"RECONNECTING")} / {room.@operator}   F2 {(room.distress=="clear"?Needs[need]:room.incident)}   F8 {room.distress}\n"+
-                (incoming==null?room.response ?? "Radio clear":incoming.text+(incoming.acknowledged?"  ✓":"  [F7 Ack]"))+
+                (incoming==null?room.response ?? "Radio clear":night && incoming.acknowledged?"Message acknowledged":incoming.text+(incoming.acknowledged?"  ✓":"  [F7 Ack]"))+
                 "\nF9 Cycle   F3 Send · "+Calls[selected];
         }
     }

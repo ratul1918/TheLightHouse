@@ -15,7 +15,7 @@ MonoBehaviour:
   id: A2-B03
   trigger: 0
   triggerId: footprints
-  objective: Keep quiet. Find somewhere to hide.
+  objective: Leave the cellar quietly. Loud steps carry.
   lines: []
   optionalAction:
     m_PersistentCalls:

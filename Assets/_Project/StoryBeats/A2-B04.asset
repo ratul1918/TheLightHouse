@@ -15,7 +15,7 @@ MonoBehaviour:
   id: A2-B04
   trigger: 0
   triggerId: stalker-noise
-  objective: Stay quiet; watch the shallows through the windows
+  objective: Check the shallows, then turn away
   lines: []
   optionalAction:
     m_PersistentCalls:

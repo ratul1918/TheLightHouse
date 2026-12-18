@@ -177,37 +177,37 @@ namespace TheLightHouse.Editor
             // A2-B01: fuel-low
             GameEvents.RaiseStorySignal("fuel-low");
             CheckBeatRecorded("A2-B01", director, report);
-            CheckObjective("Find more fuel in the storeroom", report);
+            CheckObjective("Follow the sound down the cellar stairs in the keeper’s house", report);
 
             // A2-B02: cellar-hum
             GameEvents.RaiseStorySignal("cellar-hum");
             CheckBeatRecorded("A2-B02", director, report);
-            CheckObjective("Inspect the wet footprints", report);
+            CheckObjective("Follow the wet trail and inspect the final print", report);
 
             // A2-B03: footprints
             GameEvents.RaiseStorySignal("footprints");
             CheckBeatRecorded("A2-B03", director, report);
-            CheckObjective("Keep quiet. Find somewhere to hide.", report);
+            CheckObjective("Leave the cellar quietly. Loud steps carry.", report);
 
             // A2-B04: stalker-noise
             GameEvents.RaiseStorySignal("stalker-noise");
             CheckBeatRecorded("A2-B04", director, report);
-            CheckObjective("Stay quiet; watch the shallows through the windows", report);
+            CheckObjective("Check the shallows, then turn away", report);
 
             // A2-B05: figure-advanced
             GameEvents.RaiseStorySignal("figure-advanced");
             CheckBeatRecorded("A2-B05", director, report);
-            CheckObjective("Keep the light alive", report);
+            CheckObjective("Retreat to the generator locker. Keep the water out of sight.", report);
 
             // A2-B06: knocking
             GameEvents.RaiseStorySignal("knocking");
             CheckBeatRecorded("A2-B06", director, report);
-            CheckObjective("Do not open the front door", report);
+            CheckObjective("Hide through the knocking and stay inside after it stops", report);
 
             // A2-B07: hide-success
             GameEvents.RaiseStorySignal("hide-success");
             CheckBeatRecorded("A2-B07", director, report);
-            CheckObjective("You escaped notice. Keep the lamp fed.", report);
+            CheckObjective("Night Watch complete. The storm is coming.", report);
 
             report.TransitionLogs.Add("[Act 2 -> Act 3] A2-B07 triggers Act 3 transition via ActFlowController.");
             report.TotalTransitionsChecked++;

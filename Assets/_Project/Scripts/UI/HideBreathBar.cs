@@ -8,6 +8,7 @@ namespace TheLightHouse
     {
         [SerializeField] Rect area = new(20, 110, 260, 26);
         [SerializeField, Min(10)] int fontSize = 16;
+        [SerializeField, Range(.5f,1)] float nightAnchor = .79f;
         GameObject panel;
         Text label;
         int percent = 100;
@@ -49,14 +50,34 @@ namespace TheLightHouse
             panel.SetActive(false);
         }
 
-        string breathKey, exitKey;
+        string breathKey, exitKey, status;
+        PlayerHealthState health;
+        string Status()
+        {
+            var spot = health ? health.CurrentSpot : null;
+            if (!spot) return "";
+            if (spot.RecoveringBreath) return "Recovering";
+            return spot.HoldingBreath ? "Holding" : "In cover";
+        }
         void Hidden(PlayerHiddenEvent state)
         {
             if (state.IsHidden)
             {
-                var map = FindAnyObjectByType<FirstPersonController>()?.ChartInput?.actionMap;
-                breathKey = map?.FindAction("HoldBreath")?.GetBindingDisplayString(0) ?? "Hold breath";
-                exitKey = map?.FindAction("Interact")?.GetBindingDisplayString(0) ?? "Interact";
+                var owner = FindAnyObjectByType<FirstPersonController>();
+                var map = owner?.ChartInput?.actionMap;
+                health = owner && owner.gameObject.scene.name == "Act2" ? owner.GetComponent<PlayerHealthState>() : null;
+                status = Status();
+                var rect = (RectTransform)panel.transform;
+                rect.sizeDelta = health ? new Vector2(area.width * 1.35f, area.height * 2) : area.size;
+                rect.anchoredPosition = health ? Vector2.zero : new Vector2(area.x,-area.y);
+                rect.anchorMin = rect.anchorMax = health ? new Vector2(.5f,nightAnchor) : Vector2.up;
+                rect.pivot = health ? new Vector2(.5f,1) : Vector2.up;
+                var display = health ? InputBinding.DisplayStringOptions.DontIncludeInteractions : default;
+                label.resizeTextForBestFit = health;
+                label.resizeTextMinSize = 12;
+                label.resizeTextMaxSize = fontSize;
+                breathKey = map?.FindAction("HoldBreath")?.GetBindingDisplayString(0, display) ?? "Hold breath";
+                exitKey = map?.FindAction("Interact")?.GetBindingDisplayString(0, display) ?? "Interact";
                 RefreshLabel();
             }
             panel.SetActive(state.IsHidden);
@@ -65,11 +86,13 @@ namespace TheLightHouse
         void Changed(float breath)
         {
             int next = Mathf.RoundToInt(Mathf.Clamp01(breath) * 100f);
-            if (next == percent) return;
+            string current = Status();
+            if (next == percent && status == current) return;
+            status = current;
             percent = next;
             if (panel.activeSelf) RefreshLabel();
         }
 
-        void RefreshLabel() => label.text = $"Hold {breathKey}: breath {percent}% — {exitKey}: exit";
+        void RefreshLabel() => label.text = (health ? status + "\n" : "") + $"Hold {breathKey}: breath {percent}% — {exitKey}: exit";
     }
 }

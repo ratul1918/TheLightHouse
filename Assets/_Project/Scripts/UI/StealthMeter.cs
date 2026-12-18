@@ -97,7 +97,7 @@ namespace TheLightHouse
             if (Mathf.Abs(level-target) < .01f) level = target;
             bool warning = now < messageUntil;
             int nextBand = level >= dangerRadius - .01f ? 3 : level >= loudRadius - .01f ? 2 : level >= normalRadius - .01f ? 1 : 0;
-            float accent = warning ? Mathf.Clamp01(1 - (now + messageSeconds - messageUntil) * 2) : 0;
+            float accent = warning && detected && gameObject.scene.name == "Act2" ? 1f : warning ? Mathf.Clamp01(1 - (now + messageSeconds - messageUntil) * 2) : 0;
             if (level != displayed || accent != emphasis || band != nextBand)
             {
                 displayed = level;
@@ -117,7 +117,7 @@ namespace TheLightHouse
         {
             mesh.Clear();
             Rect r = rectTransform.rect;
-            Quad(mesh,r.xMin+4,r.yMin+2,r.width-4,r.height-4,new Color32(5,15,19,178));
+            Quad(mesh,r.xMin+4,r.yMin+2,r.width-4,r.height-4,new Color32(5,15,19,(byte)(178 + emphasis * 65)));
             Color32 ink = new(58,76,80,255);
             Color32 tint = Color.Lerp(Colors[band],Color.white,emphasis*.4f);
             float fill = Mathf.Clamp01(displayed/dangerRadius)*Segments;
