@@ -252,6 +252,11 @@ namespace TheLightHouse
             attemptAt = Time.unscaledTime;
             fragmentText = null;
             status.text = challenge.Status ?? definition.Summary;
+            if (!showcase && challenge is PowerRush)
+            {
+                stormWatch = FindAnyObjectByType<StormEndCondition>();
+                finalWatch = FindAnyObjectByType<FinaleDirector>();
+            }
             Publish("started");
             board.AcceptInput = true;
             SetButton(primary, challenge is PowerRush ? (showcase && showcase.Ranked ? null : "Finish") : challenge.PrimaryAction);
@@ -406,6 +411,8 @@ namespace TheLightHouse
             Focus(null);
         }
 
+        StormEndCondition stormWatch;
+        FinaleDirector finalWatch;
         int previousContact;
         [SerializeField,Range(0,1)] float handlingGain = .26f;
         string RaceObjective(CoastClient.Room r)=>r.rule switch{
@@ -425,6 +432,8 @@ namespace TheLightHouse
                     : challenge.Score,challenge is PowerRush && (input.HoldingInteract || assist && assist.Held));
             if (challenge is PowerRush power)
             {
+                power.Campaign = !showcase;
+                power.Healthy = Session.Owner is CrankStation source && source.HealthyLight;
                 power.Assisted = input.HoldingInteract || assist && assist.Held;
                 power.Update(dt, input.Direction, input.Step);
                 reward.RunCrank(power, power.Assisted);
@@ -440,6 +449,8 @@ namespace TheLightHouse
             if (Time.unscaledTime >= nextRefresh)
             {
                 string message = fragmentSource && fragmentSource.isPlaying ? fragmentText : challenge.Status;
+                if (!showcase && challenge is PowerRush { Assisted: true } && Session.Owner is CrankStation station)
+                    message = DynamoStatus(station);
                 if (!string.IsNullOrEmpty(message) && status.text != message) status.text = message;
             }
             if (challenge.Contact != previousContact)
@@ -567,6 +578,34 @@ namespace TheLightHouse
                 yield return null;
             }
             Close();
+        }
+
+        int lastHold = -1;
+        string holdMessage;
+        string DynamoStatus(CrankStation station)
+        {
+            if (finalWatch && finalWatch.CurrentPhase == FinalePhase.Escape)
+                return "First light   ·   Leave the crank and return to the pier";
+            if (station.Winded) return "Crank slipping   ·   Release and catch your breath";
+            if (station.StaminaFraction < .2f) return "Arms tiring   ·   Ease off between strokes";
+            if (!station.HealthyLight) return "Lamp below working charge   ·   Keep turning";
+            if (finalWatch && finalWatch.CurrentPhase == FinalePhase.CraneIntervenes)
+                return "The light is holding   ·   Listen to the courtyard";
+            if (finalWatch && finalWatch.CurrentPhase == FinalePhase.DawnCountdown)
+                return "Crane is drawing them away   ·   Hold until dawn";
+            float held = finalWatch && finalWatch.CurrentPhase == FinalePhase.Hold ? finalWatch.HoldProgress :
+                stormWatch ? stormWatch.Progress : -1;
+            if (held >= 1) return "Light steady   ·   Listen for a change in the storm";
+            if (held < 0) return "Lamp steady   ·   Release to listen";
+            int percent = Mathf.FloorToInt(held * 100);
+            if (percent != lastHold)
+            {
+                lastHold = percent;
+                holdMessage = finalWatch && finalWatch.CurrentPhase == FinalePhase.Hold
+                    ? $"Light held   {percent}%   ·   Keep the needle up until relief"
+                    : $"Light held   {percent}%   ·   The crank carries down the stairs";
+            }
+            return holdMessage;
         }
 
         void RefreshResource()

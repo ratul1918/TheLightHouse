@@ -17,6 +17,10 @@ namespace TheLightHouse
     // Read only. In particular, physical service can happen before the radio beat.
     internal sealed class WatchCourse
     {
+        readonly LampController beacon = Object.FindAnyObjectByType<LampController>();
+        readonly SaveSystem records = Object.FindAnyObjectByType<SaveSystem>();
+        internal int ReserveReading => Beat=="A2-B01" && beacon ? Mathf.CeilToInt(beacon.CurrentFuel) : -1;
+        internal string ReserveLabel => $"{ReserveReading} L   ·   Reserve {beacon.ReserveMark:0} L";
         readonly StoryDirector story = Object.FindAnyObjectByType<StoryDirector>();
         readonly Inventory inventory;
         readonly LanternInteract inlet = Object.FindAnyObjectByType<LanternInteract>();
@@ -117,7 +121,9 @@ namespace TheLightHouse
                 "A1-B04" => new("Inspect the warm meal","Keeper’s house","Enter the house beside the tower and check the table.","Hot Meal"),
                 "A1-B05" => new("Answer the radio","Keeper’s house","Use the radio near the meal.","Radio"),
                 "A1-B06" => FirstLight(),
-                "A2-B01" => new("Watch the fuel gauge","Night watch","Check the reserve. Use Notes to plan cover before leaving."),
+                "A2-B01" when records && records.KnowsChartEntry("chart/room/generator-room") =>
+                    new("Keep watch over the shallows","Cover charted","Check the water from a window. Listen for a change below."),
+                "A2-B01" => new("Keep watch as the fuel falls","Scout cover if you wish","Find the generator room locker while the lamp still burns."),
                 "A2-B02" => new("Follow the sound downstairs","Cellar stairs","Enter the cellar from the keeper’s house.","hum"),
                 "A2-B03" => new("Inspect the last wet print","Cellar","Sweep the torch from the first wet print to the last. Inspect the end.","Wet footprints (Act 2)"),
                 "A2-B04" => new("Listen for a response","Cellar stairs","Move along the passage. Your footsteps carry."),

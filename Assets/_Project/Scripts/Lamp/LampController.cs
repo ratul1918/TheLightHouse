@@ -92,6 +92,7 @@ namespace TheLightHouse
             return true;
         }
 
+        internal float ReserveMark => reserveFuelThreshold;
         public float CurrentFuel => currentFuel;
         public float FuelCapacity => fuelCapacity;
         public LampState CurrentState => currentState;

@@ -238,7 +238,7 @@ namespace TheLightHouse
                             waterPose.position.y + seatedViewHeight, down * .50f), entry.z));
                 }
                 else if (player && crane)
-                    player.FollowPeek(start + Vector3.up * Mathf.Lerp(kneelViewHeight, seatedViewHeight,
+                    player.FollowPeek(start + Vector3.up * Mathf.SmoothStep(kneelViewHeight, seatedViewHeight,
                         Mathf.InverseLerp(0f, kneelPortion, p)));
                 if (beam && !waiting) beam.Rotate(Vector3.up, (settings ? settings.finalBeamSweepDegrees : 360f) * Time.deltaTime / duration);
                 yield return null;

@@ -12,6 +12,7 @@ namespace TheLightHouse
         FinalePhase phase;float phaseTime,extinguishedTime;bool active;
         float crankApproachTime;
         bool restored;
+        internal FinalePhase CurrentPhase => phase;
         internal float HoldProgress => settings ? Mathf.Clamp01(phaseTime / settings.holdDuration) : 0;
         internal bool ThreatActive => active && phase is FinalePhase.Hold or FinalePhase.CraneIntervenes or FinalePhase.DawnCountdown;
         void OnEnable(){GameEvents.GameStateChanged+=State;GameEvents.StoryBeatTriggered+=Beat;GameEvents.LampStateChanged+=OnLampState;GameEvents.LampPulse+=Pulse;GameEvents.RoomEntered+=EnterRoom;GameEvents.StorySignal+=OnStorySignal;}

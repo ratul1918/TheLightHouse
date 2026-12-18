@@ -35,7 +35,11 @@ namespace TheLightHouse
         float pressStartedAt;
         float lastStroke = float.NegativeInfinity;
         float visualMomentum;
+        [SerializeField, Range(.04f,.25f)] float strokeResponse = .11f;
+        float strokeVelocity;
         float strokeAnglePending;
+        internal bool HealthyLight => lamp && lamp.CurrentState == LampState.CrankPowered;
+        internal bool Winded => Time.time < recoveryUntil;
         internal bool RecentStroke => rhythmEnabled && Time.time - lastStroke < .18f;
         float feedbackUntil;
         string rhythmFeedback;
@@ -63,8 +67,15 @@ namespace TheLightHouse
             UpdateCrankAudio(lamp.ChargeMode ? Mathf.Max(speed, visualMomentum) : isCranking ? 1f : 0f, lamp.Charge);
             if(!lamp.ChargeMode||!stormSettings)return;
             if(!isCranking)speed=Mathf.MoveTowards(speed,0,stormSettings.crankDeceleration*Time.deltaTime);
-            float strokeAngle = Mathf.Min(strokeAnglePending, 1250f * Time.deltaTime);
-            strokeAnglePending -= strokeAngle;
+            // Ease the remaining angular travel. Charge and noise still commit on the stroke.
+            float strokeAngle = 0;
+            if (strokeAnglePending > 0 && Time.deltaTime > 0)
+            {
+                float remaining = Mathf.SmoothDamp(strokeAnglePending, 0, ref strokeVelocity, strokeResponse);
+                if (remaining < .01f) { remaining = 0; strokeVelocity = 0; }
+                strokeAngle = strokeAnglePending - remaining;
+                strokeAnglePending = remaining;
+            }
             float turn = speed * stormSettings.handleDegreesPerSecond * Time.deltaTime + strokeAngle;
             PresentationAngle = Mathf.Repeat(PresentationAngle + turn, 360f);
             if (handle) handle.Rotate(Vector3.forward, turn);
@@ -175,6 +186,7 @@ namespace TheLightHouse
 
         private void OnDisable()
         {
+            strokeVelocity = strokeAnglePending = 0;
             StopInteract();
         }
 

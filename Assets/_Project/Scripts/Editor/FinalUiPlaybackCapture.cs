@@ -23,10 +23,10 @@ namespace TheLightHouse.Editor
             var scales = canvases.Where(item => item.scaler && item.scaler.uiScaleMode == CanvasScaler.ScaleMode.ScaleWithScreenSize)
                 .Select(item => (item.scaler, item.scaler.scaleFactor, canvasScale: item.canvas.scaleFactor)).ToArray();
             // A camera-space substitute for the overlay must render after the arms.
-            // Submit the arm layer in the base pass during an eyelid transition.
+            // Submit the arm layer in the base pass when an eyelid or full-screen device would mask it.
             var overlay = camera.transform.Find("First Person Overlay")?.GetComponent<Camera>();
             var lids = Object.FindAnyObjectByType<EyelidCurtain>();
-            bool combined = overlay && overlay.enabled && lids && lids.isActiveAndEnabled;
+            bool combined = overlay && overlay.enabled && ((lids && lids.isActiveAndEnabled) || Interactor.EditorDeviceInterfaceOpen);
             int mask = camera.cullingMask;
             var oldTarget = camera.targetTexture;
             var oldActive = RenderTexture.active;

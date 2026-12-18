@@ -8,11 +8,13 @@ namespace TheLightHouse
         const float LeadIn = 1.5f, PerfectWindow = .14f, GoodWindow = .26f, ScrollSpeed = 127;
         static readonly int[] Pattern = { 2, 1, 3, 0, 1, 2, 0, 3, 2, 0, 3, 1 };
         static readonly int[] LaneOrder = { 2, 3, 1, 0 };
-        static readonly Color[] LaneColors = { new(.45f,.80f,.85f), new(.62f,.85f,.68f), new(.77f,.68f,.98f), new(.94f,.70f,.44f) };
+        static readonly Color[] LaneColors = { new(.58f,.79f,.78f), new(.71f,.79f,.57f), new(.91f,.83f,.68f), new(.94f,.66f,.39f) };
         readonly float cadence;
         float time, feedbackUntil, assistSeconds;
         int judgedLane, noteIndex, combo, attempts, points, errors;
         string judgement;
+        internal bool Campaign { get; set; }
+        internal bool Healthy { get; set; }
         internal bool Assisted { get; set; }
         internal bool Stroke { get; private set; }
         internal bool Perfect { get; private set; }
@@ -77,12 +79,12 @@ namespace TheLightHouse
 
         internal override void Draw(ArcadeBoard b)
         {
-            b.Frame(new(.13f,.10f,.09f),new(.075f,.10f,.15f), 27);
+            b.Frame(new(.13f,.10f,.09f),new(.09f,.15f,.15f), 27);
             for (int i = 0; i < 4; i++)
             {
                 float x = LaneX(i);
-                b.Fill(x-45,100-GoodWindow*ScrollSpeed,90,GoodWindow*ScrollSpeed*2,new(.75f,.58f,.28f,.32f));
-                b.Box(new(x,199), new(86,337), new(.24f,.27f,.34f), new(.092f,.114f,.175f));
+                b.Box(new(x,199), new(86,337), Copper, new(.072f,.12f,.126f));
+                b.Fill(x-40,100-GoodWindow*ScrollSpeed,80,GoodWindow*ScrollSpeed*2,new(.75f,.58f,.28f,.18f));
                 b.Fill(x-40,100-PerfectWindow*ScrollSpeed,80,PerfectWindow*ScrollSpeed*2,new(.75f,.58f,.28f,.19f));
                 for (int n = 0; n < 7; n++) b.Line(new(x-39,48+n*47),new(x+39,48+n*47),1,new(.5f,.58f,.66f,.36f));
                 var p = new Vector2(x,100);
@@ -109,6 +111,11 @@ namespace TheLightHouse
                 b.Disc(p, 17, LaneColors[lane], 12);
                 b.Arrow(p, Directions[lane], 10, Ink);
             }
+            if (Campaign)
+            {
+                DrawInstrument(b);
+                return;
+            }
             Vector2 hub = new(720,214);
             b.Disc(hub, 127, Ink);
             b.Ring(hub, 124, 4, Copper, 50);
@@ -124,6 +131,52 @@ namespace TheLightHouse
             b.Disc(hub, 8, Charge > .35f ? Green : Red);
             b.Box(new(720,55), new(212,13), Copper, Ink);
             b.Fill(616,51,208*Stamina,8,Brass);
+        }
+
+        // The handwheel follows the physical handle. The needle reads actual lamp charge.
+        void DrawInstrument(ArcadeBoard b)
+        {
+            Vector2 centre = new(720,210);
+            Color patina = new(.28f,.55f,.48f);
+            Color enamel = new(.86f,.80f,.65f);
+            Color lamp = Healthy ? new(.56f,.85f,.65f) : new(.97f,.43f,.22f);
+            b.Disc(centre + Vector2.down*5,151,Ink,64);
+            b.Disc(centre,148,Copper,64);
+            b.Ring(centre,144,3,Brass,64);
+            b.Disc(centre,137,Ink,64);
+            b.Disc(centre,128,enamel,64);
+            for(int i=0;i<8;i++)
+            {
+                Vector2 screw=centre+Polar(i*45,140);
+                b.Disc(screw,4,Brass,10);
+                b.Line(screw-Polar(i*31,3),screw+Polar(i*31,3),1.5f,Ink);
+            }
+            for(int i=0;i<=40;i++)
+            {
+                float angle=205-i*5.75f;
+                bool major=i%5==0;
+                b.Line(centre+Polar(angle,major?98:109),centre+Polar(angle,121),major?3:1.5f,Ink);
+                if(i<Charge*40) b.Line(centre+Polar(angle,124),centre+Polar(angle,128),9,patina);
+            }
+            float reading=205-Mathf.Clamp01(Charge)*230;
+            b.Line(centre-Polar(reading,14),centre+Polar(reading,111),5,Ink);
+            b.Line(centre+Polar(reading,80),centre+Polar(reading,110),3,new(.71f,.16f,.06f));
+            b.Disc(centre,10,Copper);
+            b.Disc(centre,5,Brass);
+            Vector2 wheel=centre+Vector2.down*72;
+            b.Disc(wheel,54,Ink,40);
+            b.Ring(wheel,47,5,Copper,40);
+            for(int i=0;i<3;i++)b.Line(wheel,wheel+Polar(Rotor+i*120,45),7,Brass);
+            b.Disc(wheel,12,patina);
+            Vector2 knob=wheel+Polar(Rotor,45);
+            b.Disc(knob,10,Ink);
+            b.Disc(knob,7,Brass);
+            Vector2 pilot=new(883,210);
+            b.Disc(pilot,14,Copper);
+            b.Glow(pilot,30,lamp);
+            b.Disc(pilot,9,lamp);
+            b.Box(new(720,43),new(212,12),Copper,Ink);
+            b.Fill(616,40,208*Mathf.Clamp01(Stamina),6,Stamina<.2f?Red:Brass);
         }
     }
 }

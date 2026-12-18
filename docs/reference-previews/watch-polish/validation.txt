@@ -1,0 +1,6 @@
+FINAL UI CAPTURE power-rush-live 1280x720 camera=Player Camera
+MINIGAME THREAT PASS active popup preserves live crank noise and pursuit through 3.19 m. Staged CatchSequence closes it.
+MINIGAME LIVE PASS popup catch
+MINIGAME FIXTURE FINISHED 0 failure(s)
+<color=#44FF88>[Scripted Campaign Verification Complete]</color> Success: True, Beats Checked: 34/34, Objectives Checked: 29, Scripted transition checks: 6, Death & Retry probe: True, Ending & Epilogue: True
+Desktop release validation passed all nine checks.

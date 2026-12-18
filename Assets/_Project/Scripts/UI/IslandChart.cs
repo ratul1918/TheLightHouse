@@ -85,6 +85,7 @@ namespace TheLightHouse
         [SerializeField,Min(1)] float hintDuration = 9f;
         InputAction hint;
         WatchCourse watch;
+        int reserveReading = -1;
         HudRoot hud;
         Course current;
         string beat, hintKey, hintPath;
@@ -214,7 +215,7 @@ namespace TheLightHouse
                     route.Invalidate();
                 }
                 string path = hint != null && hint.bindings.Count > 0 ? hint.bindings[0].effectivePath : null;
-                if (changed || detailed != (remaining > 0) || hintPath != path || progress != watch.Progress || mode != options.guidanceLevel)
+                if (changed || detailed != (remaining > 0) || hintPath != path || progress != watch.Progress || reserveReading != watch.ReserveReading || mode != options.guidanceLevel)
                 {
                     mode = options.guidanceLevel;
                     detailed = remaining > 0;
@@ -225,7 +226,9 @@ namespace TheLightHouse
                         char act = beat[1];
                         int step = beat[5] - '0';
                         int count = act == '3' ? 5 : act == '2' ? 7 : 6;
-                        string counter = progress >= 0 ? progress + "%" : "Step " + step + "/" + count;
+                        reserveReading = watch.ReserveReading;
+                        string counter = reserveReading >= 0 ? watch.ReserveLabel :
+                            progress >= 0 ? progress + "%" : "Step " + (act=='3' && step==9 ? count : step) + "/" + count;
                         string help = string.IsNullOrEmpty(hintKey) ? "" : "    ·    [" + hintKey + "] Hint";
                         hud.CourseText("ACT " + WatchCourse.Mission(act) + "     /     " + counter,
                             current.Task, detailed ? current.Hint : current.Place + help);

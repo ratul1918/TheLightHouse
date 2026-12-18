@@ -721,3 +721,11 @@ Read-only goals use actual chart visits, illuminated tracks, completed campaign 
 Guidance reads the active stagger interval and low stamina directly. Displaying a retreat hint never extends the interval or changes the target. Chapter reports store local bests by keeper, difficulty, assistance and edition. Local times are excluded from competitive ranking.
 
 Power Rush is continuous. Its campaign reward_committed event counts once per act for work actually delivered, including earned charge retained when leaving for cover. A following cancelled event still records the exit. All six finite jobs require completed. The journal's condition check reports a snapshot of real vitals on request. It does not advance the safe timer.
+
+### Night watch and dynamo presentation
+
+During A2-B01 the existing objective strip may display current litres and the lamp's actual reserve mark. A charted generator room changes the optional route hint. This neither consumes fuel nor signals the cellar. During campaign Power Rush, the faceplate reads measured charge, effort, the authored hold and the generator state. Manual strokes and assisted input retain their timing, scoring and costs. Only handle presentation eases the available stroke travel. The ranked and practice boards keep the same cues.
+
+The shoreline camera eases to the seated eyeline. The lighthouse sweep retains its authored timing. Editor evidence composites the device panel in front of the overlay arms, matching the runtime screen overlay.
+
+After A5-B02 the dynamo reflects the intervention, dawn countdown and escape phases. No completed hold should be displayed as a new zero-percent objective.
