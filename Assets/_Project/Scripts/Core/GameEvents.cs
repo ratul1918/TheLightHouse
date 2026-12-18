@@ -231,6 +231,7 @@ namespace TheLightHouse
             MiniGameLifecycle = null;
             BreathChanged = null;
             PlayerRespawned = null;
+            CheckpointRetry = null;
             HidingEntered = null;
             HidingExited = null;
             ActTwoKnockingFinished = null;
@@ -302,6 +303,8 @@ namespace TheLightHouse
         public static event Action<float> BreathChanged;
         public static void RaiseBreathChanged(float normalized) => BreathChanged?.Invoke(normalized);
         public static event Action PlayerRespawned;
+        internal static event Action CheckpointRetry;
+        internal static void RaiseCheckpointRetry() => CheckpointRetry?.Invoke();
         public static event Action<HidingEnteredEvent> HidingEntered;
         public static event Action HidingExited;
         public static event Action ActTwoKnockingFinished;

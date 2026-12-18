@@ -114,6 +114,7 @@ namespace TheLightHouse
         {
             string act = saves?.CommittedAct;
             if (transitioning || continuing || act != SceneManager.GetActiveScene().name) return false;
+            GameEvents.RaiseCheckpointRetry();
             BeginTransition(act);
             return true;
         }

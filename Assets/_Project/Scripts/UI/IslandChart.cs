@@ -303,7 +303,10 @@ namespace TheLightHouse
                     floor=next;
                     Discover(floor);
                     if(room!=null && room.layer==floor && save && !save.KnowsChartEntry(landmarkKeys[System.Array.IndexOf(atlas.rooms,room)]))
+                    {
                         save.DiscoverChartEntry(landmarkKeys[System.Array.IndexOf(atlas.rooms,room)]);
+                        WatchLog.Current?.Landmark(room.id);
+                    }
                 }
             }
             if(visibility.alpha<.001f)return;

@@ -708,3 +708,11 @@ Competition is a server-timed practice session. Ready, start, leave, cancellatio
 A failed pressure test, failed drive test, rejected splice, lost ball, circuit life, lost signal integrity or missed crank stroke counts once. The final sample includes the action that ended play. Challenge failure preserves mistakes and assistance even if the next periodic sample has not been sent. These counters never grant or revoke campaign rewards.
 
 Ranked Fuel Flow caps each increment at the remaining assigned quantity. The tank delta is authoritative for the practice station. Ordinary campaign refuelling still stops on release, depletion or capacity.
+
+### Story gamification and watch records (campaign 2.2)
+
+Only active campaign scenes write watch progress. SaveSystem carries additive watch/ flags in its existing committed checkpoint. Absent flags are empty. Chapter times are local elapsed session seconds including Retry. Server splits remain authoritative for boards. CheckpointRetry is raised once on accepted scene reload. Respawn remains the fallback. Neither starts a new run.
+
+Read-only goals use actual chart visits, illuminated tracks, completed campaign devices, hiding, alarm events and story milestones. Links require both discovered endpoints. No optional event sends a story signal, changes inventory, alters a timer or grants a device reward. The last chapter is reviewed after departure. Player notes and personal distinctions are self-reported. Online records require persisted competitive results. Companion telemetry adds counts only. Challenge 3.0 stays isolated.
+
+Guidance reads the active stagger interval and low stamina directly. Displaying a retreat hint never extends the interval or changes the target. Chapter reports store local bests by keeper, difficulty, assistance and edition. Local times are excluded from competitive ranking.

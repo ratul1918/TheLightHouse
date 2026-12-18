@@ -108,6 +108,7 @@ namespace TheLightHouse
         public bool HearingEnabled { get; set; } = true;
 
         public StalkerState CurrentState => currentState;
+        internal bool Staggered => currentState==StalkerState.Retreat && retreatCause==RetreatCause.Stagger && Time.time<retreatUntil;
         public string StateName => currentState.ToString();
         internal void ResumeInvestigation()
         {

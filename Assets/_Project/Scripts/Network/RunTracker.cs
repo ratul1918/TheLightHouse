@@ -30,8 +30,8 @@ namespace TheLightHouse
         string owner;
         int slot;
         void Awake() { DontDestroyOnLoad(gameObject); if (!cloud) cloud = FindAnyObjectByType<CloudSaveClient>(); }
-        void OnEnable() { GameEvents.StoryBeatTriggered+=Beat; GameEvents.PlayerRespawned+=Retry; GameEvents.PlayerDeath += Death; GameEvents.GameStateChanged += State; Application.quitting += Quit; if (TryGetComponent<AuthClient>(out var auth)) auth.TokenAccepted += AccountChanged; }
-        void OnDisable() { GameEvents.StoryBeatTriggered-=Beat; GameEvents.PlayerRespawned-=Retry; GameEvents.PlayerDeath -= Death; GameEvents.GameStateChanged -= State; Application.quitting -= Quit; if (TryGetComponent<AuthClient>(out var auth)) auth.TokenAccepted -= AccountChanged; }
+        void OnEnable() { GameEvents.StoryBeatTriggered+=Beat; GameEvents.PlayerRespawned+=Retry; GameEvents.CheckpointRetry+=Retry; GameEvents.PlayerDeath += Death; GameEvents.GameStateChanged += State; Application.quitting += Quit; if (TryGetComponent<AuthClient>(out var auth)) auth.TokenAccepted += AccountChanged; }
+        void OnDisable() { GameEvents.StoryBeatTriggered-=Beat; GameEvents.PlayerRespawned-=Retry; GameEvents.CheckpointRetry-=Retry; GameEvents.PlayerDeath -= Death; GameEvents.GameStateChanged -= State; Application.quitting -= Quit; if (TryGetComponent<AuthClient>(out var auth)) auth.TokenAccepted -= AccountChanged; }
         public void StartRun()=>Begin(true);
         void Begin(bool fresh)
         {

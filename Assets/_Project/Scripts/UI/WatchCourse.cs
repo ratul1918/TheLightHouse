@@ -104,6 +104,8 @@ namespace TheLightHouse
 
         internal Course Read()
         {
+            if (stalker && stalker.Staggered && Beat!=null)
+                return new("Back away while he reels","Find cover","Break sight before he recovers. Save your stamina.");
             if (Danger && Beat != null)
                 return owner.IsHidden ? new("Stay still and listen", "Under cover", "Keep quiet until the search passes.") :
                     new("Break sight and hide", "Find cover", "Turn a corner before entering a locker or cabinet.");
@@ -115,9 +117,9 @@ namespace TheLightHouse
                 "A1-B04" => new("Inspect the warm meal","Keeper’s house","Enter the house beside the tower and check the table.","Hot Meal"),
                 "A1-B05" => new("Answer the radio","Keeper’s house","Use the radio near the meal.","Radio"),
                 "A1-B06" => FirstLight(),
-                "A2-B01" => new("Watch the fuel gauge","Night watch","Stay alert as the reserve drops."),
+                "A2-B01" => new("Watch the fuel gauge","Night watch","Check the reserve. Use Notes to plan cover before leaving."),
                 "A2-B02" => new("Follow the sound downstairs","Cellar stairs","Enter the cellar from the keeper’s house.","hum"),
-                "A2-B03" => new("Inspect the last wet print","Cellar","Follow the tracks to their end.","Wet footprints (Act 2)"),
+                "A2-B03" => new("Inspect the last wet print","Cellar","Sweep the torch from the first wet print to the last. Inspect the end.","Wet footprints (Act 2)"),
                 "A2-B04" => new("Listen for a response","Cellar stairs","Move along the passage. Your footsteps carry."),
                 "A2-B05" => new("Watch the shallows, then look away","Seaward view","Leave by the tower door and face the water.","tower-front-door"),
                 "A2-B06" when owner.IsHidden => new("Listen for the knocks","Under cover","Stay inside and keep quiet."),
@@ -128,7 +130,9 @@ namespace TheLightHouse
                 "A3-B02" => new("Watch the storm","Lantern room","Stand by the emergency crank.","Crank Station"),
                 "A3-B03" => new("Work the emergency crank","Lantern room","The generator is down. Complete a crank stroke.","Crank Station"),
                 "A3-B04" => new("Watch the windows as charge falls","Lantern room","Pause between strokes. Stay near cover.","Crank Station"),
-                "A3-B09" => new("Keep the beacon charged","Lantern room","Crank in bursts. Hide in the cabinet when threatened.","Crank Station"),
+                "A3-B09" or "A5-B02" when owner.Stamina && owner.Stamina.Normalized<.2f =>
+                    new("Ease off the crank","Lantern room","Catch your breath. Resume before the light fails.","Crank Station"),
+                "A3-B09" => new("Keep the beacon charged","Lantern room","Crank in bursts. Noise carries down the stairs. Use the cabinet to recover.","Crank Station"),
                 "A4-B01" => new("Read the Marguerite page","Keeper’s room","Search the keeper’s room for the logbook page.","marguerite-wreck"),
                 "A4-B02" => new("Read the lighthouse page","Storeroom","Find the second page in the storeroom.","lighthouse-leash"),
                 "A4-B03" => Transmission(),
@@ -137,7 +141,7 @@ namespace TheLightHouse
                 "A4-B06" => new("Read Crane’s final entry","Crane’s room","Check the last diary entry in the room.","Crane's final entry"),
                 "A5-B01" => new("Enter the flooded courtyard","Courtyard","Descend the tower and cross the yard.","Courtyard Trigger"),
                 "A5-B02" => new("Hold the light until dawn","Lantern room","Climb to the dynamo. Only healthy light counts.","Crank Station"),
-                "A5-B03" or "A5-B04" => new("Guard the light until first light","Lantern room","Maintain charge while Crane draws them away.","Crank Station"),
+                "A5-B03" or "A5-B04" => new("Guard the light until first light","Lantern room","Crane is covering you. Keep the light steady while he draws them away.","Crank Station"),
                 "A5-B05" => new("Return to the pier","Dock","Descend through the yard and follow the pier.","Dock Trigger"),
                 "A5-B06" => new("Board the morning boat","Pier","Use the boat and finish reading the ledger.","boat"),
                 _ => default

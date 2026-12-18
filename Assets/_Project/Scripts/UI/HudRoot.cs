@@ -199,6 +199,8 @@ namespace TheLightHouse
             string completed = previous != null && saves && saves.HasCommittedStoryFlag(previous) &&
                 !saves.HasCommittedStoryFlag("A" + gameObject.scene.name[3] + "-B01")
                 ? WatchCourse.Mission(previous[1]) + " complete    ·    " : "";
+            if(completed.Length>0 && WatchLog.Current is {} log && log.Summary(previous[1]-'0') is { Length: >0 } report)
+                completed=report.Split('\n')[0]+"    ·    ";
             var words = heading.Split(" · ");
             label.text = $"<size=50%><color=#E7BE75><cspace=.3em>{completed}{words[0]}</cspace></color></size>\n{words[1]}";
             label.fontSize = 45f;

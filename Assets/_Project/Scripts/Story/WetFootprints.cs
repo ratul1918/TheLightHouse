@@ -38,6 +38,29 @@ internal void RestoreFocus()
     focus.size = focusSize;
     focus.center = Vector3.up * (focusSize.y * .5f);
 }
+[SerializeField, Min(1)] float inspectionDistance=4;
+[SerializeField, Range(.5f,1)] float inspectionAlignment=.94f;
+FlashlightController torch;
+Transform eye;
+float inspectAt;
+void Update()
+{
+    if(!focus || !focus.enabled || Time.time<inspectAt || Time.timeScale==0)return;
+    inspectAt=Time.time+.15f;
+    if(!eye && Camera.main is {} camera)eye=camera.transform;
+    if(!torch && eye)torch=eye.GetComponentInParent<FirstPersonController>()?.GetComponentInChildren<FlashlightController>(true);
+    if(!eye || !torch || !torch.IsOn)return;
+    Vector3 start=transform.TransformPoint(FootPosition(0));
+    if(Lit(start))WatchLog.Current?.Track(true);
+    else if(Lit(LastPrint.position))WatchLog.Current?.Track(false);
+}
+bool Lit(Vector3 point)
+{
+    Vector3 ray=point-eye.position;
+    return ray.sqrMagnitude<=inspectionDistance*inspectionDistance &&
+        Vector3.Dot(eye.forward,ray.normalized)>=inspectionAlignment &&
+        !Physics.Linecast(eye.position,point,Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore);
+}
 internal bool OwnsFocus(Collider collider) => isActiveAndEnabled && focus == collider && focus.enabled;
 public void Interact()
 {

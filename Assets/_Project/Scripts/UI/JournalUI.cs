@@ -8,7 +8,7 @@ namespace TheLightHouse
 {
     public sealed class JournalUI : MonoBehaviour
     {
-        public enum Tab { Pages, Items, Notes }
+        public enum Tab { Pages, Items, Notes, Board }
 
         [SerializeField] LogbookJournal journal;
         [SerializeField] GameObject panel;
@@ -131,6 +131,29 @@ namespace TheLightHouse
         public void SelectItems() => SelectTab(Tab.Items);
         public void SelectNotes() => SelectTab(Tab.Notes);
 
+        int pinned=-1;
+        void Board(WatchLog log)
+        {
+            pinned=-1;
+            Entry("Return to evidence",SelectPages);
+            Entry("Charted places",()=>ShowDetail("Discovered locations",IslandChart.Discoveries()));
+            Entry("Established links",()=>ShowDetail("Connections",log.Leads.Length==0?"No links yet.":log.Leads));
+            for(int i=0;i<WatchLog.Evidence.Length;i++)
+            {
+                if(!log.Has(WatchLog.Evidence[i]))continue;
+                int clue=i;
+                Entry(WatchLog.Clues[i],()=>{
+                    if(pinned<0){
+                        pinned=clue;
+                        ShowDetail(WatchLog.Clues[clue],"Choose a related clue. Select this one again to release it.");
+                    }else{
+                        ShowDetail("Evidence board",pinned==clue?"Released.":log.Link(pinned,clue));
+                        pinned=-1;
+                    }
+                });
+            }
+            ShowDetail("Evidence board",log.Found<2?"More evidence required.":"Choose two related clues. Original documents remain in the evidence list.");
+        }
         public void SelectTab(Tab tab)
         {
             foreach (Transform child in entries)
@@ -139,8 +162,19 @@ namespace TheLightHouse
                 Destroy(child.gameObject);
             }
             selectedItem = null;
+            var log=WatchLog.Current;
+            if(log && tab==Tab.Board){Board(log);return;}
+            if(log && tab!=Tab.Items)Entry("Evidence board",()=>SelectTab(Tab.Board));
             if (tab == Tab.Notes)
             {
+                if(log){
+                    Entry("Optional fieldwork",()=>ShowDetail("Optional fieldwork",log.Tasks()));
+                    Entry("Distinctions",()=>ShowDetail("Distinctions",log.Honors()));
+                    for(int n=1;n<=5;n++){
+                        string report=log.Summary(n);
+                        if(report.Length>0)Entry("Act "+n+" report",()=>ShowDetail("Watch complete",report));
+                    }
+                }
                 Entry("Current task", () => ShowDetail("Current watch", IslandChart.CurrentWatch()));
                 Entry("Unresolved tasks", () => ShowDetail("Unresolved tasks", IslandChart.OpenWork()));
                 Entry("Completed objectives", () => ShowDetail("Completed objectives", IslandChart.History()));

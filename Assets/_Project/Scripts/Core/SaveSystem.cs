@@ -154,6 +154,19 @@ namespace TheLightHouse
             if (flags.Add(key) && data.mission != null && !data.mission.flags.Contains(key))
                 data.mission.flags.Add(key);
         }
+        WatchLog log;
+        internal string WatchRead(string key)
+        {
+            foreach(var flag in flags)
+                if(flag!=null && flag.StartsWith(key,StringComparison.Ordinal))return flag.Substring(key.Length);
+            return "";
+        }
+        internal void WatchValue(string key,string value)
+        {
+            flags.RemoveWhere(f=>f!=null && f.StartsWith(key,StringComparison.Ordinal));
+            data.mission?.flags.RemoveAll(f=>f!=null && f.StartsWith(key,StringComparison.Ordinal));
+            DiscoverChartEntry(key+value);
+        }
         internal string ChartObjective => objective;
         internal bool HasCommittedStoryFlag(string beatId) => data.mission?.flags?.Contains(beatId) == true;
         public int CurrentSlot => currentSlot;
@@ -233,6 +246,7 @@ namespace TheLightHouse
             var existing = FindObjectsByType<SaveSystem>();
             if (existing.Length > 1) { Destroy(gameObject); return; }
             DontDestroyOnLoad(gameObject);
+            log=gameObject.AddComponent<WatchLog>();
             cloud = FindAnyObjectByType<CloudSaveClient>();
         }
 
@@ -277,6 +291,7 @@ namespace TheLightHouse
         void Beat(StoryBeatTriggeredEvent e)
         {
             flags.Add(e.Id);
+            log?.Beat(e.Id);
             string act = SceneManager.GetActiveScene().name;
             if (Application.isPlaying && data.mission?.act == act && pendingActEntry == null && IsStableBeat(act, e.Id))
                 StartCoroutine(CommitBeat(act, e.Id));
@@ -448,7 +463,7 @@ namespace TheLightHouse
             {
                 ClearActFlags(destination);
                 // ActFlow may receive the event before our Beat listener.
-                if (completedBeat is { } beat) flags.Add(beat.Id);
+                if (completedBeat is { } beat) { flags.Add(beat.Id); log?.Beat(beat.Id); }
                 data.mission = Snapshot(destination, "start");
                 if (completedBeat?.Id == "A1-B06" && FindAnyObjectByType<LampController>() is
                     { FirstWatch: true, CurrentState: LampState.FuelLit } lamp)
@@ -548,6 +563,7 @@ namespace TheLightHouse
 
         private bool Save(bool captureDoors)
         {
+            log?.Snapshot();
             if (captureDoors && data.mission == null) CaptureDoors();
             data.items = new(data.mission?.items ?? (IEnumerable<string>)items);
             data.pages = new(data.mission?.pages ?? (IEnumerable<string>)pages);
