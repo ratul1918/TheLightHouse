@@ -1,0 +1,118 @@
+frame - | PHASE7 INPUT PASS studio completes naturally
+frame - | PHASE7 INPUT PASS authenticated socket
+frame - | PHASE7 INPUT PASS menu
+frame - | PHASE7 INPUT PASS watch opened
+frame - | PHASE7 INPUT PASS operator requesting access
+frame - | PHASE7 INPUT PASS operator approved
+frame - | PHASE7 INPUT PASS NEW GAME
+frame - | PHASE7 INPUT PASS Primary action
+frame - | PHASE7 INPUT PASS Choose Story
+frame - | PHASE7 INPUT PASS Primary action
+frame - | NATIVE QA SCENE state=activated act=Act1 realtime=15.374
+frame - | PHASE7 BEAT A1-B01 t=13.8s
+frame - | PHASE7 INPUT PASS normal New Game begins Act 1
+frame - | PHASE7 INPUT PASS ferry begins
+frame - | PHASE7 BEAT A1-B02 t=33.9s
+frame - | PHASE7 INPUT PASS dawn arrival hands off normal movement
+frame - | PHASE7 BEAT A1-B03 t=36.7s
+frame - | PHASE7 USED Tower Door at (0.09, 0.28, -8.60)
+frame - | PHASE7 INPUT PASS entrance commits the authored beat
+frame - | PHASE7 USED Keeper House Front Door at (-7.15, 0.23, -10.24)
+frame - | PHASE7 INPUT PASS cottage entrance opens
+frame - | PHASE7 BEAT A1-B04 t=38.4s
+frame - | PHASE7 USED Hot Meal at (-8.13, 0.23, -7.87)
+frame - | PHASE7 INPUT PASS hot meal inspected
+frame - | PHASE7 BEAT A1-B05 t=38.9s
+frame - | PHASE7 USED Radio at (-8.13, 0.23, -7.87)
+frame - | PHASE7 INPUT PASS Marta opens the lamp objective
+frame - | PHASE7 USED Keeper Room Tower Gate at (-6.42, 0.23, -4.39)
+frame - | PHASE7 INPUT PASS keeper tower gate opens
+frame - | PHASE7 INPUT PASS world Interact opens Fuse
+frame - | MINIGAME PASS Fuse real reward: Lamp circuit restored
+frame - | PHASE7 USED Lamp at (-0.02, 26.58, -2.24)
+frame - | PHASE7 USED Boat Shed Door Left at (4.39, 0.23, -11.70)
+frame - | PHASE7 INPUT PASS boat shed entrance opens
+frame - | PHASE7 USED Fuel Can at (6.89, 0.69, -15.23)
+frame - | PHASE7 INPUT PASS world Interact opens Fuel
+frame - | MINIGAME PASS Fuel real reward: 60.0 L transferred to the beacon tank. Close this panel and choose “Light lamp”.
+frame - | PHASE7 USED Lamp at (0.00, 26.58, -2.24)
+frame - | PHASE7 INPUT PASS Fuel Flow releases input
+frame - | PHASE7 BEAT A1-B06 t=85.4s
+frame - | PHASE7 USED Lamp at (0.00, 26.58, -2.24)
+frame - | PHASE7 INPUT PASS first light commits
+frame - | NATIVE QA SCENE state=activated act=Act2 realtime=90.799
+frame - | PHASE7 INPUT PASS transition to Act 2
+frame - | PHASE7 ACT2 ENTRY at (0.00, 26.58, -2.60) fuel=65.0
+frame 00003 | Wait for low fuel reserve · Lantern room · watch gauge. Fuel falls on its own. You can scout cover.
+frame 00035 | PHASE7B INPUT TAP F7 hold=0.12 sim=222.21
+frame 00037 | PHASE7B INPUT TAP H hold=0.12 sim=222.54
+frame 00419 | PHASE7 BEAT A2-B01 t=117.8s
+frame 00419 | PHASE7 INPUT PASS night fuel naturally reaches the reserve threshold
+frame 00423 | Enter the keeper’s house · Tower base · side gate. Descend the spiral. Use the west gate at its base.
+frame 00587 | PHASE7 USED Tower Door at (0.22, 0.23, -4.59)
+frame 00587 | PHASE7B FIRST VIEW route=6.19 stance=(3.00, 0.16, -5.00) target=(17.00, 0.00, -5.00)
+frame 00599 | PHASE7 INPUT PASS the camera observes a Drowned before approaching Crane
+frame 00625 | PHASE7 USED Keeper Room Tower Gate at (-2.37, 0.23, -3.22)
+frame 00627 | Open the cellar door · Keeper’s house. Go through the house to the door above the stairs.
+frame 00642 | PHASE7 USED Locked Cellar Door at (-6.58, 0.23, -6.09)
+frame 00643 | PHASE7 INPUT PASS cellar door opens
+frame 00645 | Follow the sound downstairs · Cellar stairs. Walk down the stairs inside the keeper’s house.
+frame 00651 | Follow the sound downstairs · Cellar stairs. Walk down to the humming at the foot of the stairs.
+frame 00653 | PHASE7 BEAT A2-B02 t=134.1s
+frame 00657 | Follow the wet trail · Cellar · use the torch. Sweep the floor with the torch. Inspect the last print.
+frame 00658 | PHASE7 INPUT PASS player enters the shanty trigger
+frame 00669 | Follow the wet trail · Cellar · follow the glints. Sweep the floor with the torch. Inspect the last print.
+frame 00685 | PHASE7 BEAT A2-B03 t=136.3s
+frame 00687 | Leave the cellar quietly · Stairs · loud steps carry. Walk up the stairs. Avoid sprinting.
+frame 00688 | PHASE7 USED Wet footprints (Act 2) at (-8.14, -4.27, 3.59)
+frame 00690 | PHASE7 INPUT PASS final footprint activates Crane
+frame 00690 | PHASE7B TRACKS sim=331.25s player=(-8.14, -4.27, 3.59) sprint=False crouch=False crane=(-6.04, 0.15, 6.10) ai=Patrol remaining=Infinity
+frame 00711 | Return through the side gate · Keeper’s house. Walk toward the tower. Loud steps carry.
+frame 00723 | Patrol near the locker · Tower base · walk quietly. Walk from the east view to the locker under the stairs.
+frame 00730 | PHASE7B LOCKER ESCAPE READY sim=338.04s player=(1.44, 0.23, -2.92) sprint=False crouch=False crane=(7.19, 0.16, -1.11) ai=Search remaining=1.36 ray=True
+frame 00741 | Return through the side gate · Keeper’s house. Walk toward the tower. Loud steps carry.
+frame 00747 | Patrol near the locker · Tower base · walk quietly. Walk from the east view to the locker under the stairs.
+frame 00760 | PHASE7 BEAT A2-B04 t=141.4s
+frame 00760 | PHASE7 BEAT A2-B05 t=141.5s
+frame 00763 | PHASE7 INPUT PASS player noise starts the stalker encounter
+frame 00764 | PHASE7B HIDE id=generator-locker sim=343.67s player=(1.62, 0.23, -2.24) sprint=False crouch=False crane=(2.38, 0.16, -3.29) ai=Hunt remaining=2.25
+frame 00765 | Stay hidden and listen · Approach · wait for knocks. Keep looking away. No need to close a door.
+frame 00766 | PHASE7 USED generator-locker at (0.50, 0.23, -1.50)
+frame 00766 | PHASE7 INPUT PASS player enters a normal hiding spot
+frame 00820 | PHASE7 BEAT A2-B06 t=145.7s
+frame 00821 | PHASE7 INPUT PASS unobserved figures advance into the knock
+frame 00821 | PHASE7B INPUT KEYS R sim=353.08
+frame 00825 | Stay hidden through knocks · In cover · 25 s left. Hold breath in bursts. Stay after the last knock.
+frame 00831 | Stay hidden through knocks · In cover · 24 s left. Hold breath in bursts. Stay after the last knock.
+frame 00837 | Stay hidden through knocks · In cover · 23 s left. Hold breath in bursts. Stay after the last knock.
+frame 00843 | Stay hidden through knocks · In cover · 22 s left. Hold breath in bursts. Stay after the last knock.
+frame 00849 | Stay hidden through knocks · In cover · 21 s left. Hold breath in bursts. Stay after the last knock.
+frame 00855 | Stay hidden through knocks · In cover · 20 s left. Hold breath in bursts. Stay after the last knock.
+frame 00861 | Stay hidden through knocks · In cover · 19 s left. Hold breath in bursts. Stay after the last knock.
+frame 00867 | Stay hidden through knocks · In cover · 18 s left. Hold breath in bursts. Stay after the last knock.
+frame 00873 | Stay hidden through knocks · In cover · 17 s left. Hold breath in bursts. Stay after the last knock.
+frame 00879 | Stay hidden through knocks · In cover · 16 s left. Hold breath in bursts. Stay after the last knock.
+frame 00885 | Stay hidden through knocks · In cover · 15 s left. Hold breath in bursts. Stay after the last knock.
+frame 00891 | Stay hidden through knocks · In cover · 14 s left. Hold breath in bursts. Stay after the last knock.
+frame 00897 | Stay hidden through knocks · In cover · 13 s left. Hold breath in bursts. Stay after the last knock.
+frame 00903 | Stay hidden through knocks · In cover · 12 s left. Hold breath in bursts. Stay after the last knock.
+frame 00909 | Stay hidden through knocks · In cover · 11 s left. Hold breath in bursts. Stay after the last knock.
+frame 00915 | Stay hidden through knocks · In cover · 10 s left. Hold breath in bursts. Stay after the last knock.
+frame 00921 | Stay hidden through knocks · In cover · 9 s left. Hold breath in bursts. Stay after the last knock.
+frame 00927 | Stay hidden through knocks · In cover · 8 s left. Hold breath in bursts. Stay after the last knock.
+frame 00933 | Stay hidden through knocks · In cover · 7 s left. Hold breath in bursts. Stay after the last knock.
+frame 00939 | Stay hidden through knocks · In cover · 6 s left. Hold breath in bursts. Stay after the last knock.
+frame 00945 | Stay hidden through knocks · In cover · 5 s left. Hold breath in bursts. Stay after the last knock.
+frame 00951 | Stay hidden through knocks · In cover · 4 s left. Hold breath in bursts. Stay after the last knock.
+frame 00957 | Stay hidden through knocks · In cover · 3 s left. Hold breath in bursts. Stay after the last knock.
+frame 00963 | Stay hidden through knocks · In cover · 2 s left. Hold breath in bursts. Stay after the last knock.
+frame 00969 | Stay hidden through knocks · In cover · 1 s left. Hold breath in bursts. Stay after the last knock.
+frame 00970 | PHASE7B KNOCK FINISHED sim=378.04s player=(0.50, 0.23, -1.50) sprint=False crouch=False crane=(0.46, 0.18, -9.76) ai=Search remaining=0.73
+frame 00975 | Stay hidden until safe · In cover   0.0 / 2 s. Stay inside. Leaving resets the interval.
+frame 00981 | Stay hidden until safe · In cover   1.7 / 2 s. Stay inside. Leaving resets the interval.
+frame 00982 | PHASE7 BEAT A2-B07 t=157.0s
+frame 00983 | PHASE7 INPUT PASS post-knock hide advances the campaign
+frame 00984 | NATIVE QA SCENE state=activated act=Act3 realtime=159.357
+frame 00984 | PHASE7 BEAT A3-B01 t=157.8s
+frame 00984 | PHASE7 INPUT PASS transition to Act 3
+frame 00984 | PHASE7 CONTINUOUS SUMMARY 158.6s, sim=382.33s, acts=Act3, deaths=0, retries=0, beats=A1-B01,A1-B02,A1-B03,A1-B04,A1-B05,A1-B06,A2-B01,A2-B02,A2-B03,A2-B04,A2-B05,A2-B06,A2-B07,A3-B01

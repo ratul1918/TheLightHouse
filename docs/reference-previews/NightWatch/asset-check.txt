@@ -1,0 +1,10 @@
+34 canonical IDs have matching assets
+A2-B01 fuel-low Follow the sound down the cellar stairs in the keeper’s house
+A2-B02 cellar-hum Follow the wet trail and inspect the final print
+A2-B03 footprints Leave the cellar quietly. Loud steps carry.
+A2-B04 stalker-noise Check the shallows, then turn away
+A2-B05 figure-advanced Retreat to the generator locker. Keep the water out of sight.
+A2-B06 knocking Hide through the knocking and stay inside after it stops
+A2-B07 hide-success Night Watch complete. The storm is coming.
+offline passed
+retry passed

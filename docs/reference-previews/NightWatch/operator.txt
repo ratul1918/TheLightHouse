@@ -1,0 +1,42 @@
+Operator joined
+Act 2 Wait for low fuel reserve · Lantern room · watch gauge. Fuel falls on its own. You can scout cover.
+Radio sent
+Radio ACK
+Act 2 Enter the keeper’s house · Tower base · side gate. Descend the spiral. Use the west gate at its base.
+Act 2 Open the cellar door · Keeper’s house. Go through the house to the door above the stairs.
+Act 2 Follow the sound downstairs · Cellar stairs. Walk down the stairs inside the keeper’s house.
+Act 2 Follow the wet trail · Cellar · use the torch. Sweep the floor with the torch. Inspect the last print.
+Act 2 Follow the wet trail · Cellar · follow the glints. Sweep the floor with the torch. Inspect the last print.
+Act 2 Inspect the last wet print · Cellar · aim at the floor. Step close and aim down at the final wet mark.
+Act 2 Leave the cellar quietly · Stairs · loud steps carry. Walk up the stairs. Avoid sprinting.
+Act 2 Return through the side gate · Keeper’s house. Walk toward the tower. Loud steps carry.
+Act 2 Patrol near the locker · Tower base · walk quietly. Walk from the east view to the locker under the stairs.
+Act 2 Return through the side gate · Keeper’s house. Walk toward the tower. Loud steps carry.
+Act 2 Patrol near the locker · Tower base · walk quietly. Walk from the east view to the locker under the stairs.
+Act 2 Stay hidden and listen · Approach · wait for knocks. Keep looking away. No need to close a door.
+Act 2 Stay hidden through knocks · In cover · 25 s left. Hold breath in bursts. Stay after the last knock.
+Act 2 Stay hidden through knocks · In cover · 23 s left. Hold breath in bursts. Stay after the last knock.
+Act 2 Stay hidden through knocks · In cover · 22 s left. Hold breath in bursts. Stay after the last knock.
+Act 2 Stay hidden through knocks · In cover · 21 s left. Hold breath in bursts. Stay after the last knock.
+Act 2 Stay hidden through knocks · In cover · 20 s left. Hold breath in bursts. Stay after the last knock.
+Act 2 Stay hidden through knocks · In cover · 19 s left. Hold breath in bursts. Stay after the last knock.
+Act 2 Stay hidden through knocks · In cover · 17 s left. Hold breath in bursts. Stay after the last knock.
+Act 2 Stay hidden through knocks · In cover · 16 s left. Hold breath in bursts. Stay after the last knock.
+Act 2 Stay hidden through knocks · In cover · 15 s left. Hold breath in bursts. Stay after the last knock.
+Act 2 Stay hidden through knocks · In cover · 14 s left. Hold breath in bursts. Stay after the last knock.
+Act 2 Stay hidden through knocks · In cover · 13 s left. Hold breath in bursts. Stay after the last knock.
+Act 2 Stay hidden through knocks · In cover · 12 s left. Hold breath in bursts. Stay after the last knock.
+Act 2 Stay hidden through knocks · In cover · 11 s left. Hold breath in bursts. Stay after the last knock.
+Act 2 Stay hidden through knocks · In cover · 10 s left. Hold breath in bursts. Stay after the last knock.
+Act 2 Stay hidden through knocks · In cover · 9 s left. Hold breath in bursts. Stay after the last knock.
+Act 2 Stay hidden through knocks · In cover · 8 s left. Hold breath in bursts. Stay after the last knock.
+Act 2 Stay hidden through knocks · In cover · 7 s left. Hold breath in bursts. Stay after the last knock.
+Act 2 Stay hidden through knocks · In cover · 6 s left. Hold breath in bursts. Stay after the last knock.
+Act 2 Stay hidden through knocks · In cover · 5 s left. Hold breath in bursts. Stay after the last knock.
+Act 2 Stay hidden through knocks · In cover · 4 s left. Hold breath in bursts. Stay after the last knock.
+Act 2 Stay hidden through knocks · In cover · 3 s left. Hold breath in bursts. Stay after the last knock.
+Act 2 Stay hidden through knocks · In cover · 2 s left. Hold breath in bursts. Stay after the last knock.
+Act 2 Stay hidden until safe · In cover   0.0 / 2 s. Stay inside. Leaving resets the interval.
+Act 2 Stay hidden until safe · In cover   0.9 / 2 s. Stay inside. Leaving resets the interval.
+Act 2 Night Watch complete. The storm is coming.
+Act 3 arrived

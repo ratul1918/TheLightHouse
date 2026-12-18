@@ -78,11 +78,11 @@ The Act 2 lantern room comparison shows the original grip on the left and Daniel
 
 ## Play
 
-Install Git LFS before cloning so Unity gets the full game assets.
+Use the `codex/harrow-rock-survival` branch for the latest [Night Watch improvements](LIGHTHOUSE_ACT2_REFINEMENT_REPORT.md) and [first-person hand assets](LIGHTHOUSE_PREPOSED_HAND_INTEGRATION_REPORT.md). Install Git LFS before cloning so Unity gets the full game assets.
 
 ```sh
 git lfs install
-git clone --branch main https://github.com/ratul1918/TheLightHouse.git
+git clone --branch codex/harrow-rock-survival https://github.com/ratul1918/TheLightHouse.git
 cd TheLightHouse
 git lfs pull
 ```
@@ -91,8 +91,8 @@ If you already cloned an older branch such as `phase-1`, save your local work fi
 
 ```sh
 git fetch origin
-git switch main
-git pull --ff-only origin main
+git switch codex/harrow-rock-survival
+git pull --ff-only origin codex/harrow-rock-survival
 git lfs pull
 ```
 

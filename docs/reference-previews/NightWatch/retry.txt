@@ -1,0 +1,25 @@
+frame - | PHASE7 INPUT PASS studio completes naturally
+frame - | PHASE7 INPUT PASS PLAY OFFLINE
+frame - | PHASE7B INPUT CLICK CONTINUE sim=8.75
+frame - | NATIVE QA SCENE state=activated act=Act2 realtime=5.473
+frame 00003 | Follow the wet trail · Cellar · use the torch. Sweep the floor with the torch. Inspect the last print.
+frame 00006 | PHASE7 INPUT PASS normal Continue restores the Act 2 checkpoint
+frame 00006 | PHASE7 ACT2 ENTRY at (0.00, 26.58, -2.60) fuel=9.3
+frame 00006 | PHASE7 INPUT PASS night fuel naturally reaches the reserve threshold
+frame 00015 | Follow the wet trail · Cellar · follow the glints. Sweep the floor with the torch. Inspect the last print.
+frame 00193 | PHASE7 BEAT A2-B03 t=18.5s
+frame 00195 | PHASE7 USED Wet footprints (Act 2) at (-8.13, -4.27, 3.65)
+frame 00195 | Leave the cellar quietly · Stairs · loud steps carry. Walk up the stairs. Avoid sprinting.
+frame 00197 | PHASE7 INPUT PASS final footprint activates Crane
+frame 00197 | PHASE7B TRACKS sim=42.13s player=(-8.13, -4.27, 3.65) sprint=False crouch=False crane=(-6.04, 0.15, 6.10) ai=Patrol remaining=Infinity
+frame 00219 | Move quietly to cover · Generator room · listen. Walk toward the locker. Listen for answering steps.
+frame 00237 | PHASE7B LOCKER ESCAPE READY sim=48.83s player=(1.45, 0.23, -2.92) sprint=False crouch=False crane=(7.13, 0.16, -0.93) ai=Search remaining=1.65 ray=True
+frame 00386 | PHASE7B CAUGHT sim=73.71s player=(1.45, 0.23, -2.92) sprint=False crouch=False crane=(0.79, 0.16, -2.82) ai=Retreat remaining=0.00
+frame 00386 | PHASE7 INPUT PASS Caught on patrol
+frame 00399 | PHASE7 INPUT PASS death screen shows normal checkpoint Retry
+frame 00399 | PHASE7B INPUT CLICK RetryButton sim=75.79
+frame 00401 | NATIVE QA SCENE state=activated act=Act2 realtime=34.098
+frame 00401 | PHASE7 INPUT PASS Act2 retry
+frame 00405 | Follow the wet trail · Cellar · use the torch. Sweep the floor with the torch. Inspect the last print.
+frame 00413 | RETRY OK sim=78.21s player=(0.00, 26.58, -2.60) sprint=False crouch=False crane=inactive ai= remaining=-1.00
+frame 00413 | PHASE7 CONTINUOUS SUMMARY 34.1s, sim=78.21s, acts=Act2, deaths=1, retries=1, beats=A2-B03

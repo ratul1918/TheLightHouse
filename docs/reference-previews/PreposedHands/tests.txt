@@ -1,0 +1,23 @@
+move.log:<color=#44FF88>[Scripted Campaign Verification Complete]</color> Success: True, Beats Checked: 34/34, Objectives Checked: 29, Scripted transition checks: 6, Death & Retry probe: True, Ending & Epilogue: True
+move.log:CASE axe
+move.log:LOCOMOTION 3.999996 (-5.00, 0.23, -15.33)
+move.log:LOCOMOTION 4.059259 (-4.93, 0.23, -9.54)
+move.log:LOCOMOTION 0 (-4.65, 0.23, -9.08)
+move.log:MINIGAME LIVE PASS axe
+move.log:MINIGAME FIXTURE FINISHED 0 failure(s)
+video.log:<color=#44FF88>[Scripted Campaign Verification Complete]</color> Success: True, Beats Checked: 34/34, Objectives Checked: 29, Scripted transition checks: 6, Death & Retry probe: True, Ending & Epilogue: True
+video.log:CASE fuse
+video.log:MINIGAME LIVE PASS fuse
+video.log:CASE door
+video.log:MINIGAME LIVE PASS door
+video.log:CASE axe
+video.log:LOCOMOTION 0 (-5.00, 1.00, -24.00)
+video.log:LOCOMOTION 0 (-5.00, 1.00, -24.00)
+video.log:LOCOMOTION 0 (-5.00, 1.00, -24.00)
+video.log:MINIGAME LIVE PASS axe
+video.log:CASE key
+video.log:MINIGAME LIVE PASS key
+video.log:MINIGAME FIXTURE FINISHED 0 failure(s)
+TOWER OPEN True -95
+MINIGAME LIVE PASS door
+MINIGAME FIXTURE FINISHED 0 failure(s)

@@ -1,0 +1,81 @@
+<color=#44FF88>[Scripted Campaign Verification Complete]</color> Success: True, Beats Checked: 34/34, Objectives Checked: 29, Scripted transition checks: 6, Death & Retry probe: True, Ending & Epilogue: True
+AXE GRIP PASS ready, right: 0.000 m from handle centre, 0.0° across the haft
+GRIP CONTACT PASS axe blocking palm: gap 0.000 m, sleeve 0.127 m, viewport (0.71, 0.24, 0.57)
+AXE GRIP PASS block, right: 0.000 m from handle centre, 0.0° across the haft
+AXE GRIP PASS block, left: 0.000 m from handle centre, 9.2° across the haft
+GRIP CONTACT PASS axe heavy swing palm: gap 0.000 m, sleeve 0.096 m, viewport (0.86, 0.31, 0.52)
+AXE GRIP PASS heavy swing, right: 0.000 m from handle centre, 0.0° across the haft
+AXE GRIP PASS heavy swing, left: 0.000 m from handle centre, 0.0° across the haft
+MINIGAME LIVE PASS axe
+MINIGAME LIVE PASS fuse
+MINIGAME LIVE PASS door
+MINIGAME LIVE PASS key
+MINIGAME FIXTURE FINISHED 0 failure(s)
+GRIP CONTACT PASS axe pickup handle: gap 0.000 m, sleeve 0.267 m, viewport (0.50, 0.50, 0.56)
+AXE GRIP PASS ready, right: 0.000 m from handle centre, 0.0° across the haft
+GRIP CONTACT PASS axe blocking palm: gap 0.000 m, sleeve 0.140 m, viewport (0.70, 0.26, 0.57)
+AXE GRIP PASS block, right: 0.000 m from handle centre, 0.0° across the haft
+AXE GRIP PASS block, left: 0.000 m from handle centre, 9.2° across the haft
+GRIP CONTACT PASS axe heavy swing palm: gap 0.000 m, sleeve 0.096 m, viewport (0.88, 0.32, 0.52)
+AXE GRIP PASS heavy swing, right: 0.000 m from handle centre, 0.0° across the haft
+AXE GRIP PASS heavy swing, left: 0.000 m from handle centre, 0.0° across the haft
+MINIGAME LIVE PASS torch and axe grips
+MINIGAME FIXTURE FINISHED 0 failure(s)
+GRIP CONTACT PASS Set switch A: gap 0.001 m, sleeve 0.162 m, viewport (0.50, 0.50, 0.56)
+GRIP CONTACT PASS Select fuse C: gap 0.002 m, sleeve 0.149 m, viewport (0.50, 0.47, 0.47)
+GRIP CONTACT PASS fuel cap: gap 0.000 m, sleeve 0.384 m, viewport (0.77, 0.24, 0.67)
+GRIP CONTACT PASS pour support: gap 0.000 m, sleeve 0.361 m, viewport (0.66, 0.25, 0.74)
+MINIGAME LIVE PASS fuse and fuel
+GRIP CONTACT PASS Dial 1: gap 0.000 m, sleeve 0.170 m, viewport (0.50, 0.50, 0.56)
+MINIGAME LIVE PASS reserve lock
+GRIP CONTACT PASS axe pickup handle: gap 0.000 m, sleeve 0.264 m, viewport (0.50, 0.50, 0.56)
+AXE GRIP PASS ready, right: 0.000 m from handle centre, 0.0° across the haft
+GRIP CONTACT PASS axe blocking palm: gap 0.000 m, sleeve 0.134 m, viewport (0.70, 0.26, 0.57)
+AXE GRIP PASS block, right: 0.000 m from handle centre, 0.0° across the haft
+AXE GRIP PASS block, left: 0.000 m from handle centre, 9.2° across the haft
+GRIP CONTACT PASS axe heavy swing palm: gap 0.000 m, sleeve 0.096 m, viewport (0.88, 0.32, 0.52)
+AXE GRIP PASS heavy swing, right: 0.000 m from handle centre, 0.0° across the haft
+AXE GRIP PASS heavy swing, left: 0.000 m from handle centre, 0.0° across the haft
+MINIGAME LIVE PASS torch and axe grips
+GRIP CONTACT PASS dynamo left grip: gap 0.000 m, sleeve 0.426 m, viewport (0.40, 0.57, 0.79)
+GRIP CONTACT PASS dynamo right grip: gap 0.000 m, sleeve 0.502 m, viewport (0.28, 0.79, 0.64)
+GRIP CONTACT PASS dynamo left grip: gap 0.000 m, sleeve 0.429 m, viewport (0.40, 0.57, 0.79)
+GRIP CONTACT PASS dynamo right grip: gap 0.000 m, sleeve 0.499 m, viewport (0.50, 0.91, 0.64)
+GRIP CONTACT PASS dynamo left grip: gap 0.000 m, sleeve 0.433 m, viewport (0.40, 0.57, 0.79)
+GRIP CONTACT PASS dynamo right grip: gap 0.000 m, sleeve 0.425 m, viewport (0.72, 0.79, 0.64)
+GRIP CONTACT PASS dynamo left grip: gap 0.000 m, sleeve 0.437 m, viewport (0.40, 0.57, 0.79)
+GRIP CONTACT PASS dynamo right grip: gap 0.000 m, sleeve 0.312 m, viewport (0.81, 0.50, 0.64)
+GRIP CONTACT PASS dynamo left grip: gap 0.000 m, sleeve 0.440 m, viewport (0.40, 0.57, 0.79)
+GRIP CONTACT PASS dynamo right grip: gap 0.000 m, sleeve 0.240 m, viewport (0.72, 0.21, 0.64)
+GRIP CONTACT PASS dynamo left grip: gap 0.000 m, sleeve 0.441 m, viewport (0.40, 0.57, 0.79)
+GRIP CONTACT PASS dynamo right grip: gap 0.000 m, sleeve 0.195 m, viewport (0.50, 0.09, 0.64)
+GRIP CONTACT PASS dynamo left grip: gap 0.000 m, sleeve 0.440 m, viewport (0.40, 0.57, 0.79)
+GRIP CONTACT PASS dynamo right grip: gap 0.000 m, sleeve 0.310 m, viewport (0.28, 0.21, 0.64)
+GRIP CONTACT PASS dynamo left grip: gap 0.000 m, sleeve 0.436 m, viewport (0.40, 0.57, 0.79)
+GRIP CONTACT PASS dynamo right grip: gap 0.000 m, sleeve 0.442 m, viewport (0.19, 0.50, 0.64)
+MINIGAME LIVE PASS rhythm and accessible crank
+GRIP CONTACT PASS dynamo left grip: gap 0.017 m, sleeve 0.394 m, viewport (0.39, 0.56, 0.78)
+GRIP CONTACT PASS dynamo right grip: gap 0.028 m, sleeve 0.452 m, viewport (0.23, 0.67, 0.64)
+GRIP CONTACT PASS dynamo left grip: gap 0.000 m, sleeve 0.433 m, viewport (0.39, 0.57, 0.79)
+GRIP CONTACT PASS dynamo right grip: gap 0.000 m, sleeve 0.500 m, viewport (0.41, 0.92, 0.64)
+GRIP CONTACT PASS dynamo left grip: gap 0.000 m, sleeve 0.427 m, viewport (0.39, 0.57, 0.79)
+GRIP CONTACT PASS dynamo right grip: gap 0.000 m, sleeve 0.450 m, viewport (0.66, 0.88, 0.64)
+GRIP CONTACT PASS dynamo left grip: gap 0.000 m, sleeve 0.423 m, viewport (0.39, 0.57, 0.79)
+GRIP CONTACT PASS dynamo right grip: gap 0.000 m, sleeve 0.340 m, viewport (0.81, 0.62, 0.64)
+GRIP CONTACT PASS dynamo left grip: gap 0.000 m, sleeve 0.433 m, viewport (0.39, 0.57, 0.79)
+GRIP CONTACT PASS dynamo right grip: gap 0.000 m, sleeve 0.251 m, viewport (0.79, 0.30, 0.64)
+GRIP CONTACT PASS dynamo left grip: gap 0.000 m, sleeve 0.410 m, viewport (0.39, 0.57, 0.79)
+GRIP CONTACT PASS dynamo right grip: gap 0.000 m, sleeve 0.195 m, viewport (0.60, 0.09, 0.64)
+GRIP CONTACT PASS dynamo left grip: gap 0.000 m, sleeve 0.426 m, viewport (0.39, 0.57, 0.79)
+GRIP CONTACT PASS dynamo right grip: gap 0.000 m, sleeve 0.252 m, viewport (0.34, 0.12, 0.64)
+GRIP CONTACT PASS dynamo left grip: gap 0.000 m, sleeve 0.437 m, viewport (0.39, 0.57, 0.79)
+GRIP CONTACT PASS dynamo right grip: gap 0.000 m, sleeve 0.383 m, viewport (0.19, 0.36, 0.64)
+MINIGAME LIVE PASS finale dynamo
+GRIP CONTACT PASS radio tuning knob: gap 0.000 m, sleeve 0.170 m, viewport (0.50, 0.50, 0.56)
+GRIP CONTACT PASS PLAY control: gap 0.000 m, sleeve 0.142 m, viewport (0.50, 0.50, 0.58)
+GRIP CONTACT PASS turning key bow: gap 0.000 m, sleeve 0.171 m, viewport (0.50, 0.50, 0.56)
+GRIP CONTACT PASS photo reach: gap 0.011 m, sleeve 0.194 m, viewport (0.50, 0.49, 0.55)
+GRIP CONTACT PASS diary reach: gap 0.000 m, sleeve 0.244 m, viewport (0.50, 0.50, 0.62)
+MINIGAME EVIDENCE PASS Act 4 input chain and authored diary
+MINIGAME LIVE PASS diary after photo checkpoint
+MINIGAME FIXTURE FINISHED 0 failure(s)

@@ -1,0 +1,14 @@
+Operator joined
+Act 2 Wait for low fuel reserve · Lantern room · watch gauge. Fuel falls on its own. You can scout cover.
+Radio sent
+Act 2 Enter the keeper’s house · Tower base · side gate. Descend the spiral. Use the west gate at its base.
+Act 2 Open the cellar door · Keeper’s house. Go through the house to the door above the stairs.
+Act 2 Follow the sound downstairs · Cellar stairs. Walk down the stairs inside the keeper’s house.
+Act 2 Follow the wet trail · Cellar · use the torch. Sweep the floor with the torch. Inspect the last print.
+Act 2 Follow the wet trail · Cellar · follow the glints. Sweep the floor with the torch. Inspect the last print.
+Act 2 Inspect the last wet print · Cellar · aim at the floor. Step close and aim down at the final wet mark.
+Act 2 Leave the cellar quietly · Stairs · loud steps carry. Walk up the stairs. Avoid sprinting.
+Act 2 Return through the side gate · Keeper’s house. Walk toward the tower. Loud steps carry.
+Act 2 Walk to the east lookout · Tower base · listen. Keep moving at a walk. Listen for a response.
+Act 2 Break sight and crouch · Pursuit · quiet your steps. Round a corner before hiding. Put the torch away.
+Act 2 Turn inland and retreat · Tower base. It only moves unseen. Face away and find cover.
