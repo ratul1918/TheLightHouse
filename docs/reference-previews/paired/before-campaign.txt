@@ -1,0 +1,136 @@
+ACTIVE ACCOUNT Test581a9612
+PHASE7 INPUT PASS studio completes naturally
+PHASE7 INPUT PASS NEW GAME
+PHASE7 INPUT PASS Primary action
+PHASE7 INPUT PASS Choose Story
+PHASE7 INPUT PASS Primary action
+PHASE7 INPUT PASS Skip intro
+NATIVE QA SCENE state=activated act=Act1 realtime=9.870
+PHASE7 BEAT A1-B01 t=8.9s
+PHASE7 INPUT PASS normal New Game begins Act 1
+PHASE7 INPUT PASS ferry begins
+PHASE7 BEAT A1-B02 t=57.6s
+PHASE7 INPUT PASS dawn arrival hands off normal movement
+PHASE7 BEAT A1-B03 t=64.2s
+DOOR tower-front-door open=True blocker=
+PHASE7 INPUT PASS entrance commits the authored beat
+DOOR Keeper House Front Door open=True blocker=
+PHASE7 INPUT PASS cottage entrance opens
+PHASE7 BEAT A1-B04 t=68.1s
+PHASE7 INPUT PASS hot meal inspected
+PHASE7 BEAT A1-B05 t=69.3s
+PHASE7 INPUT PASS Marta opens the lamp objective
+DOOR keeper-tower-gate open=True blocker=
+PHASE7 INPUT PASS keeper tower gate opens
+PHASE7 INPUT PASS world Interact opens Fuse
+MINIGAME PASS Fuse receives input
+MINIGAME PASS Context action button
+MINIGAME PASS Primary action button
+MINIGAME CAMPAIGN circuit-runner started score=0 time=0.00
+MINIGAME PASS Fuse starts: 50s   ·   0/3 nodes   ·   3 attempts   ·   Follow the copper traces.
+MINIGAME PASS pulse reaches terminal (5, 2)
+MINIGAME PASS pulse reaches terminal (9, 4)
+MINIGAME PASS pulse reaches terminal (3, 5)
+MINIGAME PASS pulse reaches terminal (12, 5)
+MINIGAME CAMPAIGN circuit-runner completed score=3 time=5.57
+MINIGAME CAMPAIGN circuit-runner reward_committed score=3 time=5.57
+MINIGAME PASS Fuse result
+MINIGAME PASS Fuse real reward: Lamp circuit restored
+MINIGAME PASS Primary action button
+DOOR boat-shed-door-left open=True blocker=
+PHASE7 INPUT PASS boat shed entrance opens
+PHASE7 INPUT PASS world Interact opens Fuel
+MINIGAME PASS Fuel receives input
+MINIGAME PASS Primary action button
+MINIGAME CAMPAIGN fuel-flow started score=0 time=0.00
+MINIGAME PASS Fuel starts: Connect the can to the tank.
+MINIGAME PASS Primary action button
+MINIGAME PASS fuel leaks with open supply
+MINIGAME PASS Primary action button
+MINIGAME CAMPAIGN fuel-flow completed score=6 time=6.54
+MINIGAME CAMPAIGN fuel-flow reward_committed score=6 time=6.54
+MINIGAME PASS Fuel result
+MINIGAME PASS Fuel real reward: 60.0 L transferred to the beacon tank. Close this panel and choose “Light lamp”.
+MINIGAME PASS Primary action button
+PHASE7 INPUT PASS Fuel Flow releases input
+PHASE7 BEAT A1-B06 t=169.8s
+PHASE7 INPUT PASS first light commits
+NATIVE QA SCENE state=activated act=Act2 realtime=176.557
+PHASE7 INPUT PASS transition to Act 2
+PHASE7 BEAT A2-B01 t=245.7s
+PHASE7 INPUT PASS night fuel naturally reaches the reserve threshold
+DOOR tower-front-door open=True blocker=
+PHASE7 INPUT PASS the camera observes a Drowned before approaching Crane
+DOOR cellar-door open=True blocker=
+PHASE7 INPUT PASS cellar door opens
+PHASE7 BEAT A2-B02 t=281.5s
+PHASE7 INPUT PASS player enters the shanty trigger
+PHASE7 BEAT A2-B03 t=282.8s
+PHASE7 INPUT PASS final footprint activates Crane
+PHASE7 INPUT PASS world Interact opens Padlock
+MINIGAME PASS Padlock receives input
+MINIGAME PASS Authorize labyrinth button
+MINIGAME PASS incorrect code cannot unlock
+MINIGAME PASS Reserve wheel 1 button
+MINIGAME PASS Reserve wheel 2 button
+MINIGAME PASS Reserve wheel 2 button
+MINIGAME PASS Reserve wheel 2 button
+MINIGAME PASS Reserve wheel 2 button
+MINIGAME PASS Reserve wheel 2 button
+MINIGAME PASS Reserve wheel 2 button
+MINIGAME PASS Reserve wheel 2 button
+MINIGAME PASS Reserve wheel 3 button
+MINIGAME PASS Reserve wheel 3 button
+MINIGAME PASS Reserve wheel 3 button
+MINIGAME PASS Reserve wheel 3 button
+MINIGAME PASS Reserve wheel 4 button
+MINIGAME PASS Reserve wheel 4 button
+MINIGAME PASS Reserve wheel 4 button
+MINIGAME PASS Reserve wheel 4 button
+MINIGAME PASS Reserve wheel 4 button
+MINIGAME PASS Reserve wheel 4 button
+MINIGAME PASS Authorize labyrinth button
+MINIGAME CAMPAIGN mechanical-labyrinth started score=0 time=0.00
+MINIGAME PASS Padlock starts: 0/3 catches   ·   3 balls   ·   tilt 0°
+MINIGAME PASS labyrinth chamber 1
+MINIGAME PASS labyrinth chamber 2
+MINIGAME PASS labyrinth chamber 3
+MINIGAME PASS labyrinth chamber 4
+MINIGAME PASS labyrinth chamber 5
+MINIGAME PASS labyrinth chamber 6
+MINIGAME CAMPAIGN mechanical-labyrinth completed score=3 time=5.68
+MINIGAME CAMPAIGN mechanical-labyrinth reward_committed score=3 time=5.68
+MINIGAME PASS labyrinth chamber 7
+MINIGAME PASS Padlock result
+MINIGAME PASS Padlock real reward: Reserve unlocked. Supplies are available to collect
+MINIGAME PASS Primary action button
+PHASE7 BEAT A2-B04 t=299.3s
+PHASE7 INPUT PASS player noise starts the stalker encounter
+PHASE7 BEAT A2-B05 t=299.3s
+PHASE7 INPUT PASS player enters a normal hiding spot
+PHASE7 BEAT A2-B06 t=310.5s
+PHASE7 INPUT PASS unobserved figures advance into the knock
+PHASE7 BEAT A2-B07 t=337.8s
+PHASE7 INPUT PASS post-knock hide advances the campaign
+NATIVE QA SCENE state=activated act=Act3 realtime=343.098
+PHASE7 BEAT A3-B01 t=342.2s
+PHASE7 INPUT PASS transition to Act 3
+PHASE7 INPUT PASS Act 3 hands off normal input
+PHASE7 BEAT A3-B02 t=348.1s
+PHASE7 INPUT PASS the authored storm stops the generator
+PHASE7B CAUGHT sim=366.22s player=(-0.40, 4.68, -3.62) sprint=False crouch=False crane=(0.36, 4.44, -3.67) ai=Retreat remaining=0.00
+PHASE7 INPUT PASS death screen shows normal checkpoint Retry
+NATIVE QA SCENE state=activated act=Act3 realtime=371.307
+PHASE7 INPUT PASS normal Retry returns to the saved Act 3 checkpoint
+PHASE7 INPUT PASS Act 3 hands off normal input
+PHASE7 INPUT PASS the authored storm stops the generator
+PHASE7B CAUGHT sim=390.39s player=(3.15, 3.72, -2.08) sprint=False crouch=False crane=(3.63, 3.52, -1.55) ai=Retreat remaining=0.00
+PHASE7 INPUT PASS death screen shows normal checkpoint Retry
+NATIVE QA SCENE state=activated act=Act3 realtime=395.470
+PHASE7 INPUT PASS normal Retry returns to the saved Act 3 checkpoint
+PHASE7 INPUT PASS Act 3 hands off normal input
+PHASE7 INPUT PASS the authored storm stops the generator
+PHASE7B CAUGHT sim=414.43s player=(3.10, 3.74, -2.13) sprint=False crouch=False crane=(3.64, 3.54, -1.60) ai=Retreat remaining=0.00
+InvalidOperationException: caught during ordinary player movement
+PHASE7 CONTINUOUS SUMMARY 416.2s, sim=414.43s, acts=Act3, deaths=3, retries=2, beats=A1-B01,A1-B02,A1-B03,A1-B04,A1-B05,A1-B06,A2-B01,A2-B02,A2-B03,A2-B04,A2-B05,A2-B06,A2-B07,A3-B01,A3-B02
+InvalidOperationException: Connected campaign failed

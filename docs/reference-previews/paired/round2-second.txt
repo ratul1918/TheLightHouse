@@ -1,0 +1,209 @@
+SUBJECTIVE PASS authenticated socket
+SUBJECTIVE PASS menu
+ACTIVE ACCOUNT Testcef2064c
+SUBJECTIVE PASS invitation
+SUBJECTIVE PASS paired circuit-runner
+Competition CHALLENGE_READY revision=5 server=1797584295382
+Competition CHALLENGE_COUNTDOWN revision=6 server=1797584295482
+SUBJECTIVE PASS countdown
+START circuit-runner 1797584298482 fixed-v3
+SUBJECTIVE PASS entered
+SUBJECTIVE PASS open
+MINIGAME PASS Fuse receives input
+MINIGAME PASS Context action button
+MINIGAME PASS Primary action button
+Competition CHALLENGE_STARTED revision=7 server=1797584299169
+MINIGAME PASS Fuse starts: 50s   ·   0/3 nodes   ·   3 attempts   ·   Follow the copper traces.
+MINIGAME PASS pulse reaches terminal (5, 2)
+MINIGAME PASS pulse reaches terminal (9, 4)
+MINIGAME PASS pulse reaches terminal (3, 5)
+MINIGAME PASS pulse reaches terminal (12, 5)
+MINIGAME PASS Fuse result
+MINIGAME PASS Fuse real reward: Lamp circuit restored
+Competition CHALLENGE_FINISHED revision=24 server=1797584304830
+Competition CHALLENGE_FINISHED revision=25 server=1797584304863
+Competition CHALLENGE_RESULT revision=25 server=1797584304863
+SUBJECTIVE PASS standings
+RESULT circuit-runner Testcef2064c completed 6348 3 0
+RESULT circuit-runner Test5eb559de completed 6381 3 0
+SUBJECTIVE PASS invitation
+SUBJECTIVE PASS paired fuel-flow
+Competition CHALLENGE_READY revision=2 server=1797584308094
+Competition CHALLENGE_READY revision=3 server=1797584308098
+Competition CHALLENGE_COUNTDOWN revision=4 server=1797584308144
+SUBJECTIVE PASS countdown
+START fuel-flow 1797584311144 fixed-v3
+SUBJECTIVE PASS entered
+SUBJECTIVE PASS open
+MINIGAME PASS Fuel receives input
+MINIGAME PASS Fuel starts: Connect the can to the tank.
+MINIGAME PASS Primary action button
+MINIGAME PASS fuel leaks with open supply
+MINIGAME PASS Primary action button
+Competition CHALLENGE_FINISHED revision=22 server=1797584315809
+MINIGAME PASS Fuel result
+MINIGAME PASS Fuel real reward: 10.4 L transferred to the beacon tank.
+Competition CHALLENGE_FINISHED revision=23 server=1797584316803
+Competition CHALLENGE_RESULT revision=23 server=1797584316803
+SUBJECTIVE PASS standings
+RESULT fuel-flow Test5eb559de completed 4665 6 1
+RESULT fuel-flow Testcef2064c completed 5659 6 1
+SUBJECTIVE PASS invitation
+SUBJECTIVE PASS paired gear-factory
+Competition CHALLENGE_READY revision=2 server=1797584319988
+Competition CHALLENGE_READY revision=3 server=1797584320019
+Competition CHALLENGE_COUNTDOWN revision=4 server=1797584320063
+SUBJECTIVE PASS countdown
+START gear-factory 1797584323063 fixed-v3
+SUBJECTIVE PASS entered
+SUBJECTIVE PASS open
+Competition CHALLENGE_STARTED revision=5 server=1797584323186
+MINIGAME PASS Generator receives input
+MINIGAME PASS Generator starts: Test the flooded starter.
+MINIGAME PASS Primary action button
+MINIGAME PASS empty gear train stalls
+MINIGAME PASS Primary action button
+MINIGAME PASS Generator result
+MINIGAME PASS Generator real reward: Generator flooded. Use the emergency crank.
+Competition CHALLENGE_FINISHED revision=23 server=1797584327770
+Competition CHALLENGE_FINISHED revision=25 server=1797584327914
+Competition CHALLENGE_RESULT revision=25 server=1797584327914
+SUBJECTIVE PASS standings
+RESULT gear-factory Testcef2064c completed 4707 1 1
+RESULT gear-factory Test5eb559de completed 4851 1 1
+SUBJECTIVE PASS invitation
+SUBJECTIVE PASS paired power-rush
+Competition CHALLENGE_READY revision=2 server=1797584331103
+Competition CHALLENGE_READY revision=3 server=1797584331118
+Competition CHALLENGE_COUNTDOWN revision=4 server=1797584331152
+SUBJECTIVE PASS countdown
+START power-rush 1797584334152 fixed-v3
+SUBJECTIVE PASS entered
+SUBJECTIVE PASS open
+Competition CHALLENGE_STARTED revision=5 server=1797584334317
+MINIGAME PASS Dynamo receives input
+MINIGAME PASS Dynamo starts: Timing line   ·   0 steady strokes   ·   100% accuracy
+MINIGAME PASS timed charge
+MINIGAME PASS Dynamo result
+MINIGAME PASS Dynamo real reward: 84.9% of beacon capacity generated during this run.
+Competition CHALLENGE_FINISHED revision=87 server=1797584354203
+Competition CHALLENGE_RESULT revision=87 server=1797584354203
+SUBJECTIVE PASS standings
+RESULT power-rush Test5eb559de completed 20000 9045 0
+RESULT power-rush Testcef2064c completed 20000 9042 0
+SUBJECTIVE PASS invitation
+SUBJECTIVE PASS paired signal-escape
+Competition CHALLENGE_READY revision=2 server=1797584357420
+Competition CHALLENGE_READY revision=3 server=1797584357424
+Competition CHALLENGE_COUNTDOWN revision=4 server=1797584357452
+SUBJECTIVE PASS countdown
+START signal-escape 1797584360452 fixed-v3
+SUBJECTIVE PASS entered
+SUBJECTIVE PASS open
+Competition CHALLENGE_STARTED revision=5 server=1797584360575
+MINIGAME PASS Radio receives input
+MINIGAME PASS Radio starts: 0/3 fragments   ·   0/3 relays   ·   integrity 3
+MINIGAME PASS visible signal encounter 0
+MINIGAME PASS visible signal encounter 1
+MINIGAME PASS visible signal encounter 2
+MINIGAME PASS visible signal encounter 3
+MINIGAME PASS visible signal encounter 4
+MINIGAME PASS Radio result
+MINIGAME PASS Radio real reward: Transmission recovered. Follow the signal into the cellar.
+Competition CHALLENGE_FINISHED revision=82 server=1797584379478
+Competition CHALLENGE_RESULT revision=82 server=1797584379478
+SUBJECTIVE PASS standings
+RESULT signal-escape Test5eb559de completed 19004 6 0
+RESULT signal-escape Testcef2064c completed 19026 6 0
+SUBJECTIVE PASS invitation
+SUBJECTIVE PASS paired mechanical-labyrinth
+Competition CHALLENGE_READY revision=3 server=1797584382677
+Competition CHALLENGE_COUNTDOWN revision=4 server=1797584382742
+SUBJECTIVE PASS countdown
+START mechanical-labyrinth 1797584385742 fixed-v3
+SUBJECTIVE PASS entered
+SUBJECTIVE PASS open
+MINIGAME PASS Padlock receives input
+MINIGAME PASS Authorize labyrinth button
+MINIGAME PASS incorrect code cannot unlock
+MINIGAME PASS Reserve wheel 1 button
+MINIGAME PASS Reserve wheel 2 button
+Competition CHALLENGE_STARTED revision=5 server=1797584386486
+MINIGAME PASS Reserve wheel 2 button
+MINIGAME PASS Reserve wheel 2 button
+MINIGAME PASS Reserve wheel 2 button
+MINIGAME PASS Reserve wheel 2 button
+MINIGAME PASS Reserve wheel 2 button
+MINIGAME PASS Reserve wheel 2 button
+MINIGAME PASS Reserve wheel 3 button
+MINIGAME PASS Reserve wheel 3 button
+MINIGAME PASS Reserve wheel 3 button
+MINIGAME PASS Reserve wheel 3 button
+MINIGAME PASS Reserve wheel 4 button
+MINIGAME PASS Reserve wheel 4 button
+MINIGAME PASS Reserve wheel 4 button
+MINIGAME PASS Reserve wheel 4 button
+MINIGAME PASS Reserve wheel 4 button
+MINIGAME PASS Reserve wheel 4 button
+MINIGAME PASS Authorize labyrinth button
+MINIGAME PASS Padlock starts: 0/3 catches   ·   3 balls   ·   tilt 0°
+MINIGAME PASS labyrinth chamber 1
+MINIGAME PASS labyrinth chamber 2
+MINIGAME PASS labyrinth chamber 3
+MINIGAME PASS labyrinth chamber 4
+MINIGAME PASS labyrinth chamber 5
+MINIGAME PASS labyrinth chamber 6
+MINIGAME PASS labyrinth chamber 7
+MINIGAME PASS Padlock result
+MINIGAME PASS Padlock real reward: Reserve unlocked. Supplies are available to collect
+Competition CHALLENGE_FINISHED revision=31 server=1797584394893
+Competition CHALLENGE_RESULT revision=31 server=1797584394893
+SUBJECTIVE PASS standings
+RESULT mechanical-labyrinth Test5eb559de completed 9135 3 0
+RESULT mechanical-labyrinth Testcef2064c completed 9151 3 0
+SUBJECTIVE PASS invitation
+SUBJECTIVE PASS paired lost-memories
+Competition CHALLENGE_READY revision=2 server=1797584398076
+Competition CHALLENGE_READY revision=3 server=1797584398082
+Competition CHALLENGE_COUNTDOWN revision=4 server=1797584398116
+SUBJECTIVE PASS countdown
+START lost-memories 1797584401116 fixed-v3
+SUBJECTIVE PASS entered
+SUBJECTIVE PASS open
+Competition CHALLENGE_STARTED revision=5 server=1797584401236
+MINIGAME PASS Tape receives input
+MINIGAME PASS Tape starts: Splice Marta’s original recording.
+MINIGAME PASS Context action button
+MINIGAME PASS Primary action button
+MINIGAME PASS original recording playing
+MINIGAME PASS playback reaches Stop authorization
+MINIGAME PASS Primary action button
+MINIGAME PASS Tape result
+MINIGAME PASS Tape real reward: Recording recovered
+Competition CHALLENGE_FINISHED revision=14 server=1797584410004
+Competition CHALLENGE_RESULT revision=14 server=1797584410004
+SUBJECTIVE PASS standings
+RESULT lost-memories Test5eb559de completed 8874 4 0
+RESULT lost-memories Testcef2064c completed 8888 4 0
+SUBJECTIVE PASS invitation
+SUBJECTIVE PASS paired beacon-survival
+Competition CHALLENGE_READY revision=2 server=1797584413239
+Competition CHALLENGE_READY revision=3 server=1797584413258
+Competition CHALLENGE_COUNTDOWN revision=4 server=1797584413290
+SUBJECTIVE PASS countdown
+START beacon-survival 1797584416290 fixed-v3
+SUBJECTIVE PASS entered
+SUBJECTIVE PASS open
+Competition CHALLENGE_STARTED revision=5 server=1797584416382
+MINIGAME PASS Dynamo receives input
+MINIGAME PASS Dynamo starts: Timing line   ·   0 steady strokes   ·   100% accuracy
+MINIGAME PASS timed charge
+MINIGAME PASS Dynamo result
+MINIGAME PASS Dynamo real reward: 109.8% of beacon capacity generated during this run.
+Competition CHALLENGE_FINISHED revision=125 server=1797584446322
+Competition CHALLENGE_FINISHED revision=126 server=1797584446337
+Competition CHALLENGE_RESULT revision=126 server=1797584446337
+SUBJECTIVE PASS standings
+RESULT beacon-survival Testcef2064c completed 30000 9436 0
+RESULT beacon-survival Test5eb559de completed 30000 9381 0
+SUBJECTIVE PASS campaign isolation

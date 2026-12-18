@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Harrow Rock • Connected Play</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0b171c;color:#eee7d3;font:16px/1.6 system-ui}main{max-width:1220px;padding:3vw;margin:auto}h1,h2{font-family:Georgia,serif;font-weight:400;margin:.5em 0}h1{font-size:clamp(2em,5vw,4em);line-height:1}header{padding-bottom:1em;border-bottom:1px solid #56676c}small{color:#ddbc7e;letter-spacing:.18em}p{max-width:78ch;color:#c8d5d4}video{width:100%;background:#030808;display:block}button{color:#f8eed2;border:1px solid #647577;background:#152a32;padding:.7em 1em;cursor:pointer;font:inherit}button[aria-pressed=true]{background:#dab678;color:#17272c}nav{display:flex;flex-wrap:wrap;gap:.45em;margin:1em 0}a{color:#edc784}#caption{margin:.7em 0 1.6em}label{display:block;font-size:1.4em}section{margin-top:1em}
+</style>
+<main>
+<header><small>THE LIGHTHOUSE &nbsp; / &nbsp; PLAY MODE EVIDENCE</small><h1>Harrow Rock</h1>
+<p>Two independent Unity Editors and one Spring Boot service. Automated keyboard and mouse input. Select a recording, then press play.</p></header>
+<section><nav aria-label="Recordings"></nav><label for="player"></label>
+<video id="player" preload="metadata" controls playsinline></video><p id="caption"></p></section>
+<p><strong>Solo</strong> is the uninterrupted ranked run. <strong>Campaign</strong> is the assisted finish. <strong>Before</strong> shows the generator detour and two retries. <strong>Route</strong> shows the cabinet route to the recorder. <strong>Offline</strong> and <strong>Continue</strong> follow the same guest save across a checkpoint reload. The paired Fuel Flow clip is the follow-up match.</p>
+<p><a href="board.jpg">Evidence board</a> · <a href="watch.png">Coastguard</a> · <a href="assistance.csv">Radio history</a> · <a href="timing.csv">Editor timings</a> · <a href="round3.csv">Fuel retest</a></p>
+<footer><a href="round2.csv">Paired database records</a> &nbsp; • &nbsp; <a href="round2-project.txt">Host log</a> &nbsp; • &nbsp; <a href="round2-second.txt">Rival log</a></footer>
+</main>
+<script>
+const films=['Solo','Campaign','Before','Route','Offline','Continue','Circuit Runner','Fuel Flow','Gear Factory','Power Rush','Signal Escape','Mechanical Labyrinth','Lost Memories','Beacon Survival'];
+const player=document.querySelector('video');
+for(const title of films){
+ const b=document.createElement('button');
+ b.textContent=title;
+ b.onclick=()=>{
+   for(const item of document.querySelectorAll('button'))item.setAttribute('aria-pressed',item===b);
+   const solo=films.indexOf(title)<6;
+   document.querySelector('label').textContent=title;
+   player.src=title.toLowerCase().replaceAll(' ','-')+'.mp4';
+   player.style.aspectRatio=solo?'16/9':'32/9';
+   document.querySelector('#caption').textContent=solo?'Campaign time-lapse. Six captured frames per second of playback. Silent.':'Host on the left, rival on the right. Shared host clock, four samples per second of playback. Silent.';
+ };
+ document.querySelector('nav').append(b);
+}
+document.querySelector('button').click();
+</script>
+</html>

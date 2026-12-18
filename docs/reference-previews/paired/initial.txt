@@ -1,0 +1,31 @@
+ACTIVE ACCOUNT Test3410803a
+START circuit-runner 1797584079567 fixed-v3
+PLAY ERROR circuit-runner System.InvalidOperationException: MINIGAME FAILED pulse reaches terminal (5, 2)
+RESULT circuit-runner Test3410803a failed 0 0 0
+RESULT circuit-runner Testbe43a1e5 failed 0 0 0
+START fuel-flow 1797584139224 fixed-v3
+PLAY ERROR fuel-flow System.InvalidOperationException: MINIGAME FAILED Fuel result
+RESULT fuel-flow Test3410803a failed 0 0 0
+RESULT fuel-flow Testbe43a1e5 failed 0 0 0
+START gear-factory 1797584167021 fixed-v3
+RESULT gear-factory Test3410803a completed 4644 1 0
+RESULT gear-factory Testbe43a1e5 completed 4670 1 0
+START power-rush 1797584177915 fixed-v3
+PLAY ERROR power-rush System.InvalidOperationException: MINIGAME FAILED Dynamo real reward: The dynamo missed eight strokes. Retry or use assisted cranking.
+RESULT power-rush Test3410803a failed 0 1965 7
+RESULT power-rush Testbe43a1e5 failed 0 1963 7
+START signal-escape 1797584191991 fixed-v3
+PLAY ERROR signal-escape System.InvalidOperationException: MINIGAME FAILED visible signal encounter 0
+RESULT signal-escape Test3410803a failed 0 0 0
+RESULT signal-escape Testbe43a1e5 failed 0 0 0
+START mechanical-labyrinth 1797584206775 fixed-v3
+RESULT mechanical-labyrinth Testbe43a1e5 completed 9077 3 0
+RESULT mechanical-labyrinth Test3410803a completed 9084 3 0
+START lost-memories 1797584222137 fixed-v3
+RESULT lost-memories Testbe43a1e5 completed 8830 4 0
+RESULT lost-memories Test3410803a completed 8855 4 0
+START beacon-survival 1797584237324 fixed-v3
+PLAY ERROR beacon-survival System.InvalidOperationException: MINIGAME FAILED Dynamo real reward: The dynamo missed eight strokes. Retry or use assisted cranking.
+RESULT beacon-survival Testbe43a1e5 failed 0 1315 7
+RESULT beacon-survival Test3410803a failed 0 1311 7
+SUBJECTIVE PASS campaign isolation

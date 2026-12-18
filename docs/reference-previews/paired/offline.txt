@@ -1,0 +1,59 @@
+PHASE7 INPUT PASS studio completes naturally
+PHASE7 INPUT PASS PLAY OFFLINE
+PHASE7 INPUT PASS normal Continue loads an earned checkpoint
+PHASE7 INPUT PASS Act 4 hands off normal input
+WATCH LINK True
+PHASE7 INPUT PASS recorder releases both hands
+LEDGER COMMIT True Harbor board ledger (TheLightHouse.Ledger)
+PHASE7 BEAT A4-B04 t=11.5s
+PHASE7 INPUT PASS the physical ledger opens
+PHASE7 INPUT PASS closing the reader returns normal input
+PHASE7 INPUT PASS reading the ledger reveals Daniel's entry
+PHASE7 INPUT PASS the paired shed leaves open from the clear exterior stance
+PHASE7B CAUGHT sim=50.03s player=(3.55, 3.43, 0.44) sprint=False crouch=True crane=(3.68, 3.36, -0.32) ai=Retreat remaining=0.00
+PHASE7 INPUT PASS Act 4 exposes the actual Retry action
+PHASE7 INPUT PASS Act 4 normal Retry restores the active checkpoint
+PHASE7 INPUT PASS Act 4 hands off normal input
+WATCH LINK True
+PHASE7 INPUT PASS recorder releases both hands
+LEDGER COMMIT True Harbor board ledger (TheLightHouse.Ledger)
+PHASE7 BEAT A4-B04 t=62.5s
+PHASE7 INPUT PASS the physical ledger opens
+PHASE7 INPUT PASS closing the reader returns normal input
+PHASE7 INPUT PASS reading the ledger reveals Daniel's entry
+PHASE7 INPUT PASS the paired shed leaves open from the clear exterior stance
+PHASE7 INPUT PASS world Interact opens the physical key
+PHASE7 INPUT PASS physical key turn restores input
+PHASE7 INPUT PASS physical key turns and unlocks Crane's room
+PHASE7 BEAT A4-B05 t=130.2s
+PHASE7 INPUT PASS family photograph restores input after the reveal
+WATCH REPORT IV   /   The keeper’s trail   ·   B   ·   3:49 Deaths 1   Retries 1 Devices 2   Evidence 6   Optional 1/2 Local PB 3:49   ·   solo
+PHASE7 BEAT A4-B06 t=130.5s
+PHASE7 INPUT PASS real document opens crane-final-entry
+PHASE7 INPUT PASS closing the reader returns normal input
+PHASE7 INPUT PASS diary advances to Act 5
+PHASE7 INPUT PASS Act 5 finishes loading
+PHASE7 BEAT A5-B01 t=176.6s
+PHASE7 INPUT PASS walking into the courtyard owns the flood beat
+PHASE7 INPUT PASS Power Rush instructions appear
+PHASE7 INPUT PASS Power Rush accepts input
+MINIGAME CAMPAIGN power-rush started score=0 time=0.00
+PHASE7 INPUT PASS Power Rush started before holding Interact
+PHASE7 BEAT A5-B02 t=287.1s
+NATIVE QA FINALE activeDrowned=14 protectionBeat=A5-B02
+PHASE7 BEAT A5-B03 t=294.7s
+PHASE7 BEAT A5-B04 t=340.4s
+MINIGAME CAMPAIGN power-rush reward_committed score=0 time=133.34
+MINIGAME CAMPAIGN power-rush cancelled score=0 time=133.34
+PHASE7 INPUT PASS Escape restores first-person control
+PHASE7 INPUT PASS normal approach enters the authorized shoreline trigger
+PHASE7 BEAT A5-B05 t=385.1s
+PHASE7 INPUT PASS the farewell plays through and the ferry becomes available
+PHASE7 INPUT PASS the morning departure presents the actual final ledger
+WATCH REPORT V   /   Until dawn   ·   S   ·   4:11 Deaths 0   Retries 0 Devices 1   Evidence 0   Optional 2/2 Local PB 4:11   ·   solo
+PHASE7 BEAT A5-B06 t=399.8s
+PHASE7 INPUT PASS ordinary input closes the final ledger
+PHASE7 INPUT PASS closing the final ledger commits the final beat
+PHASE7 INPUT PASS the credits offer a return to Main Menu
+PHASE7 INPUT PASS normal credits button returns to the real Main Menu
+PHASE7 CONTINUOUS SUMMARY 403.2s, sim=396.97s, acts=MainMenu, deaths=1, retries=1, beats=A4-B04,A4-B04,A4-B05,A4-B06,A5-B01,A5-B02,A5-B03,A5-B04,A5-B05,A5-B06

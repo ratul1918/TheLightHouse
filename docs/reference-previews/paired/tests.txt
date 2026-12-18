@@ -1,0 +1,18 @@
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 10.54 s -- in com.thelighthouse.server.BackendThinSliceIntegrationTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.453 s -- in com.thelighthouse.server.CloudSaveIntegrationTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.362 s -- in com.thelighthouse.server.KeeperProfileTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.017 s -- in com.thelighthouse.server.telemetry.TelemetryConcurrencyTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.006 s -- in com.thelighthouse.server.ws.WorldDirectorTest
+[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 8.368 s -- in com.thelighthouse.server.BackendFinalizationIntegrationTest
+[INFO] Tests run: 19, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+<color=#44FF88>[Scripted Campaign Verification Complete]</color> Success: True, Beats Checked: 34/34, Objectives Checked: 29, Scripted transition checks: 6, Death & Retry probe: True, Ending & Epilogue: True
+<color=#44FF88>[Scripted Campaign Verification Complete]</color> Success: True, Beats Checked: 34/34, Objectives Checked: 29, Scripted transition checks: 6, Death & Retry probe: True, Ending & Epilogue: True
+=== ALL MOVEMENT & ENEMY BEHAVIOUR TESTS PASSED ===
+=== ALL TESTS PASSED ===
+Desktop release validation passed all nine checks.
+<color=#44FF88>[Scripted Campaign Verification Complete]</color> Success: True, Beats Checked: 34/34, Objectives Checked: 29, Scripted transition checks: 6, Death & Retry probe: True, Ending & Epilogue: True
+<color=#44FF88>[Scripted Campaign Verification Complete]</color> Success: True, Beats Checked: 34/34, Objectives Checked: 29, Scripted transition checks: 6, Death & Retry probe: True, Ending & Epilogue: True
+=== ALL MOVEMENT & ENEMY BEHAVIOUR TESTS PASSED ===
+=== ALL TESTS PASSED ===
+Desktop release validation passed all nine checks.

@@ -1,0 +1,15 @@
+Fri Dec 18 09:30:52 UTC 2026
+"http-nio-127.0.0.1-18129-exec-1" #43 [37891] daemon prio=5 os_prio=31 cpu=363.14ms elapsed=230.97s
+"http-nio-127.0.0.1-18129-exec-2" #44 [38915] daemon prio=5 os_prio=31 cpu=227.61ms elapsed=230.97s
+"http-nio-127.0.0.1-18129-exec-3" #45 [38147] daemon prio=5 os_prio=31 cpu=177.66ms elapsed=230.97s
+"http-nio-127.0.0.1-18129-exec-4" #46 [43523] daemon prio=5 os_prio=31 cpu=159.00ms elapsed=230.97s
+"http-nio-127.0.0.1-18129-exec-5" #47 [44035] daemon prio=5 os_prio=31 cpu=430.00ms elapsed=230.97s
+"http-nio-127.0.0.1-18129-exec-6" #48 [65027] daemon prio=5 os_prio=31 cpu=193.11ms elapsed=230.97s
+"http-nio-127.0.0.1-18129-exec-7" #49 [64515] daemon prio=5 os_prio=31 cpu=311.16ms elapsed=230.97s
+"http-nio-127.0.0.1-18129-exec-8" #50 [44547] daemon prio=5 os_prio=31 cpu=192.53ms elapsed=230.97s
+"http-nio-127.0.0.1-18129-exec-9" #51 [44803] daemon prio=5 os_prio=31 cpu=148.09ms elapsed=230.97s
+"http-nio-127.0.0.1-18129-exec-10" #52 [45059] daemon prio=5 os_prio=31 cpu=186.99ms elapsed=230.97s
+"http-nio-127.0.0.1-18129-Poller" #53 [63747] daemon prio=5 os_prio=31 cpu=151.83ms elapsed=230.97s
+"http-nio-127.0.0.1-18129-Acceptor" #54 [45571] daemon prio=5 os_prio=31 cpu=34.64ms elapsed=230.96s
+"scheduling-1" #55 [62979] prio=5 os_prio=31 cpu=60.27ms elapsed=230.95s
+"watch-samples" #65 [46339] daemon prio=5 os_prio=31 cpu=847.06ms elapsed=170.50s

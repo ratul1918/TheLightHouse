@@ -1,0 +1,57 @@
+2026-12-18T15:27:00.005+06:00  INFO 601 --- [           main] o.f.core.internal.command.DbMigrate      : Successfully applied 1 migration to schema "public", now at version v11 (execution time 00:00.026s)
+2026-12-18T15:27:52.234+06:00  INFO 601 --- [.1-18129-exec-6] c.t.server.player.ProfileController      : Keeper profile committed player=12 difficulty=0 thread=http-nio-127.0.0.1-18129-exec-6
+2026-12-18T15:28:25.048+06:00  INFO 601 --- [      lh-send-1] c.thelighthouse.server.ws.GameSession    : Director storm sequence 175, intensity 0.05254010364913114
+2026-12-18T15:29:03.246+06:00  INFO 601 --- [  watch-samples] c.t.server.ws.SessionRegistry            : Watch sample committed revision 190
+2026-12-18T15:29:03.337+06:00  INFO 601 --- [      lh-send-2] c.thelighthouse.server.ws.GameSession    : Director storm sequence 174, intensity 0.4165765803162984
+2026-12-18T15:29:03.546+06:00  INFO 601 --- [  watch-samples] c.t.server.ws.SessionRegistry            : Watch sample committed revision 191
+2026-12-18T15:29:03.868+06:00  INFO 601 --- [  watch-samples] c.t.server.ws.SessionRegistry            : Watch sample committed revision 194
+2026-12-18T15:29:04.202+06:00  INFO 601 --- [  watch-samples] c.t.server.ws.SessionRegistry            : Watch sample committed revision 195
+2026-12-18T15:29:04.346+06:00  INFO 601 --- [      lh-send-2] c.thelighthouse.server.ws.GameSession    : Director storm sequence 178, intensity 0.20879884269456356
+2026-12-18T15:29:04.569+06:00  INFO 601 --- [  watch-samples] c.t.server.ws.SessionRegistry            : Watch sample committed revision 197
+2026-12-18T15:29:04.873+06:00  INFO 601 --- [  watch-samples] c.t.server.ws.SessionRegistry            : Watch sample committed revision 198
+2026-12-18T15:29:05.205+06:00  INFO 601 --- [  watch-samples] c.t.server.ws.SessionRegistry            : Watch sample committed revision 200
+2026-12-18T15:29:05.372+06:00  INFO 601 --- [  watch-samples] c.t.server.ws.SessionRegistry            : Watch sample committed revision 201
+2026-12-18T15:29:05.706+06:00  INFO 601 --- [  watch-samples] c.t.server.ws.SessionRegistry            : Watch sample committed revision 202
+2026-12-18T15:29:05.888+06:00  INFO 601 --- [  watch-samples] c.t.server.ws.SessionRegistry            : Watch sample committed revision 203
+2026-12-18T15:29:06.221+06:00  INFO 601 --- [  watch-samples] c.t.server.ws.SessionRegistry            : Watch sample committed revision 205
+2026-12-18T15:29:06.505+06:00  INFO 601 --- [  watch-samples] c.t.server.ws.SessionRegistry            : Watch sample committed revision 206
+2026-12-18T15:29:06.840+06:00  INFO 601 --- [  watch-samples] c.t.server.ws.SessionRegistry            : Watch sample committed revision 207
+2026-12-18T15:29:07.194+06:00  INFO 601 --- [  watch-samples] c.t.server.ws.SessionRegistry            : Watch sample committed revision 208
+2026-12-18T15:29:07.461+06:00  INFO 601 --- [  watch-samples] c.t.server.ws.SessionRegistry            : Watch sample committed revision 209
+2026-12-18T15:29:31.531+06:00  INFO 601 --- [      lh-send-1] c.thelighthouse.server.ws.GameSession    : Director storm sequence 530, intensity 0.6902445465796483
+2026-12-18T15:29:31.904+06:00  INFO 601 --- [  watch-samples] c.t.server.ws.SessionRegistry            : Watch sample committed revision 290
+2026-12-18T15:29:32.251+06:00  INFO 601 --- [  watch-samples] c.t.server.ws.SessionRegistry            : Watch sample committed revision 292
+2026-12-18T15:29:32.539+06:00  INFO 601 --- [      lh-send-1] c.thelighthouse.server.ws.GameSession    : Director storm sequence 536, intensity 0.4683836624879365
+2026-12-18T15:29:32.582+06:00  INFO 601 --- [  watch-samples] c.t.server.ws.SessionRegistry            : Watch sample committed revision 293
+2026-12-18T15:29:32.919+06:00  INFO 601 --- [  watch-samples] c.t.server.ws.SessionRegistry            : Watch sample committed revision 294
+2026-12-18T15:29:33.086+06:00  INFO 601 --- [  watch-samples] c.t.server.ws.SessionRegistry            : Watch sample committed revision 295
+2026-12-18T15:29:33.424+06:00  INFO 601 --- [  watch-samples] c.t.server.ws.SessionRegistry            : Watch sample committed revision 297
+2026-12-18T15:29:33.756+06:00  INFO 601 --- [  watch-samples] c.t.server.ws.SessionRegistry            : Watch sample committed revision 298
+2026-12-18T15:29:34.089+06:00  INFO 601 --- [  watch-samples] c.t.server.ws.SessionRegistry            : Watch sample committed revision 299
+2026-12-18T15:30:44.639+06:00  INFO 601 --- [.1-18129-exec-5] c.t.server.ws.SessionRegistry            : Board committed act1
+2026-12-18T15:31:40.490+06:00  INFO 601 --- [      lh-send-2] c.thelighthouse.server.ws.GameSession    : Director storm sequence 531, intensity 0.01007588662949821
+2026-12-18T15:31:41.498+06:00  INFO 601 --- [      lh-send-2] c.thelighthouse.server.ws.GameSession    : Director storm sequence 533, intensity 0.10338349395782431
+2026-12-18T15:31:42.503+06:00  INFO 601 --- [      lh-send-2] c.thelighthouse.server.ws.GameSession    : Director storm sequence 535, intensity 0.27610139245870163
+2026-12-18T15:31:43.505+06:00  INFO 601 --- [      lh-send-2] c.thelighthouse.server.ws.GameSession    : Director storm sequence 537, intensity 0.49330008949035337
+2026-12-18T15:31:44.514+06:00  INFO 601 --- [      lh-send-2] c.thelighthouse.server.ws.GameSession    : Director storm sequence 539, intensity 0.7134671166014234
+2026-12-18T15:33:34.886+06:00  INFO 601 --- [.1-18129-exec-8] c.t.server.ws.SessionRegistry            : Board committed act2
+2026-12-18T15:35:18.049+06:00  INFO 601 --- [1-18129-exec-10] c.t.server.ws.SessionRegistry            : Board committed act3
+2026-12-18T15:39:19.329+06:00  INFO 601 --- [.1-18129-exec-8] c.t.server.ws.SessionRegistry            : Board committed act4
+2026-12-18T15:41:13.841+06:00  INFO 601 --- [1-18129-exec-10] c.t.server.player.ProfileController      : Keeper profile committed player=13 difficulty=0 thread=http-nio-127.0.0.1-18129-exec-10
+2026-12-18T15:42:24.757+06:00  INFO 601 --- [      lh-send-3] c.thelighthouse.server.ws.GameSession    : Director storm sequence 172, intensity 0.2958774636001393
+2026-12-18T15:42:25.768+06:00  INFO 601 --- [      lh-send-3] c.thelighthouse.server.ws.GameSession    : Director storm sequence 174, intensity 0.11607419423398979
+2026-12-18T15:42:26.769+06:00  INFO 601 --- [      lh-send-3] c.thelighthouse.server.ws.GameSession    : Director storm sequence 177, intensity 0.01491503196206001
+2026-12-18T15:43:49.126+06:00  INFO 601 --- [.1-18129-exec-1] c.t.server.ws.SessionRegistry            : Board committed act5
+2026-12-18T15:43:49.184+06:00  INFO 601 --- [.1-18129-exec-4] c.t.server.ws.SessionRegistry            : Board committed story
+2026-12-18T15:43:49.184+06:00  INFO 601 --- [.1-18129-exec-4] c.t.server.ws.SessionRegistry            : Board committed survival
+2026-12-18T15:44:08.265+06:00  INFO 601 --- [.1-18129-exec-7] c.t.server.ws.SessionRegistry            : Board committed act1
+2026-12-18T15:45:05.676+06:00  INFO 601 --- [      lh-send-3] c.thelighthouse.server.ws.GameSession    : Director storm sequence 530, intensity 0.7718123946200253
+2026-12-18T15:45:06.673+06:00  INFO 601 --- [      lh-send-3] c.thelighthouse.server.ws.GameSession    : Director storm sequence 532, intensity 0.9276422829869002
+2026-12-18T15:45:07.676+06:00  INFO 601 --- [      lh-send-3] c.thelighthouse.server.ws.GameSession    : Director storm sequence 535, intensity 0.9978231867961135
+2026-12-18T15:45:08.677+06:00  INFO 601 --- [      lh-send-3] c.thelighthouse.server.ws.GameSession    : Director storm sequence 538, intensity 0.9683779389932442
+2026-12-18T15:46:58.262+06:00  INFO 601 --- [.1-18129-exec-6] c.t.server.ws.SessionRegistry            : Board committed act2
+2026-12-18T15:48:43.187+06:00  INFO 601 --- [.1-18129-exec-2] c.t.server.ws.SessionRegistry            : Board committed act3
+2026-12-18T15:51:49.250+06:00  INFO 601 --- [.1-18129-exec-1] c.t.server.ws.SessionRegistry            : Board committed act4
+2026-12-18T15:56:22.109+06:00  INFO 601 --- [.1-18129-exec-3] c.t.server.ws.SessionRegistry            : Board committed act5
+2026-12-18T15:56:22.165+06:00  INFO 601 --- [.1-18129-exec-6] c.t.server.ws.SessionRegistry            : Board committed story
+2026-12-18T15:56:22.166+06:00  INFO 601 --- [.1-18129-exec-6] c.t.server.ws.SessionRegistry            : Board committed survival

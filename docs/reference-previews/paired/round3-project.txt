@@ -1,0 +1,28 @@
+SUBJECTIVE PASS authenticated socket
+SUBJECTIVE PASS menu
+ACTIVE ACCOUNT Test4c5de417
+SUBJECTIVE PASS create
+SUBJECTIVE PASS paired fuel-flow
+Competition CHALLENGE_READY revision=4 server=1797585353514
+Competition CHALLENGE_READY revision=5 server=1797585353586
+SUBJECTIVE PASS ready
+SUBJECTIVE PASS countdown
+START fuel-flow 1797585356646 fixed-v3
+Competition CHALLENGE_COUNTDOWN revision=6 server=1797585353646
+SUBJECTIVE PASS entered
+SUBJECTIVE PASS open
+Competition CHALLENGE_STARTED revision=7 server=1797585356808
+MINIGAME PASS Fuel receives input
+MINIGAME PASS Fuel starts: Connect the can to the tank.
+MINIGAME PASS Primary action button
+MINIGAME PASS fuel leaks with open supply
+MINIGAME PASS Primary action button
+Competition CHALLENGE_FINISHED revision=25 server=1797585363329
+MINIGAME PASS Fuel result
+MINIGAME PASS Fuel real reward: 2.0 L transferred to the beacon tank.
+Competition CHALLENGE_FINISHED revision=26 server=1797585365984
+Competition CHALLENGE_RESULT revision=26 server=1797585365984
+SUBJECTIVE PASS standings
+RESULT fuel-flow Testf38fee36 completed 6683 6 1
+RESULT fuel-flow Test4c5de417 completed 9338 6 1
+SUBJECTIVE PASS campaign isolation
