@@ -690,6 +690,9 @@ After local profile selection, refresh Continue against the selected slot before
 PlayerHealthState owns HP, bleeding and safe recovery. Its HealthChanged event publishes values after mutations. Impact publishes a camera-local direction and HP lost for discrete hits only. PlayerDeath and the existing catch sequence remain mutually exclusive. The mission snapshot carries optional HP, bleeding time and meal consumption. Missing health data restores full HP. Recovery restarts after restoration and danger. Reduced Flashing suppresses blood.
 Daniel's exploration pose has no visible free hands. Interaction and cinematic owners retain their existing contact signals, rewards and Foley. The boat shed approach has no decorative primitive Drowned. Live Drowned remain gameplay entities.
 
+### Daniel FPV Tripo replacement
+The shared DanielHale_FPV prefab presents two independently skinned arms. Both follow the existing Motion hierarchy and cue and contact events. The right hand owns the ready axe. Block, swing and shove add the support hand. The flashlight lens follows the barrel. Posing is presentation-only and cannot issue interaction, inventory, audio or damage events. Exploration remains empty-handed. Jacket customization targets the sleeve submesh of each arm.
+
 ### Stealth meter
 NoiseEmittedEvent carries an optional PlayerAction flag for player-operated world objects. NoiseManager preserves source identity and existing masking rules, marking the routed NoiseHeard payload for player and crank sources as well. The meter displays the resulting radius in metres. Quiet is below 4 m, normal starts at 4 m, loud at 9 m and dangerous at 16 m. These are presentation thresholds only. Silence returns to quiet. The HUD may warn on a dangerous pulse.
 

@@ -1,0 +1,101 @@
+Act1.unity prefab instances 1 dangling overrides set()
+Act2.unity prefab instances 1 dangling overrides set()
+Act3.unity prefab instances 1 dangling overrides set()
+Act4.unity prefab instances 1 dangling overrides set()
+Act5.unity prefab instances 1 dangling overrides set()
+L max weight error 1.0000000016940902e-07 min normal length 0.9999999295994275 joint count 20 weighted bones 19
+R max weight error 1.0000000016940902e-07 min normal length 0.9999999283474074 joint count 20 weighted bones 19
+DANIEL TEXTURE 2048x2048 DXT1 12 mips
+DANIEL RIG generic=True sides=4985/3886
+Desktop release pass: voice and resource audio
+Desktop release pass: scene build
+Desktop release pass: interior routes
+Desktop release pass: gameplay props
+Desktop release pass: campaign
+Desktop release pass: movement and AI
+Desktop release pass: saves
+Desktop release pass: spatial audio
+Desktop release pass: controls and settings
+Desktop release validation passed all nine checks.
+MINIGAME LIVE PASS fuse and fuel
+MINIGAME LIVE PASS reserve lock
+MINIGAME LIVE PASS torch and axe grips
+MINIGAME LIVE PASS generator failure and restart
+MINIGAME LIVE PASS rhythm and accessible crank
+MINIGAME LIVE PASS finale dynamo
+MINIGAME LIVE PASS radio tuning
+MINIGAME LIVE PASS master audio routing
+MINIGAME THREAT PASS lower stair pursuit rises from 0.23 to 5.00 m without a catch. The separate lantern-deck contact catches at 0.79 m.
+MINIGAME LIVE PASS Crane pursuit, catch and Retry
+MINIGAME LIVE PASS Act 2 refuel under pursuit
+Story beat: A5-B01
+MINIGAME DROWNED PASS 14 live advances before or during beacon recovery
+MINIGAME LIVE PASS Drowned under weak beacon
+MINIGAME LIVE PASS photo framing
+MINIGAME EVIDENCE PASS Act 4 input chain and authored diary
+Story beat: A5-B01
+Story beat: A5-B02
+Story beat: A5-B03
+Story beat: A5-B04
+MINIGAME FINALE live Drowned advanced 12 times, peak pressure 1.00, peak at door 0
+Story beat: A5-B05
+Story beat: A5-B06
+MINIGAME LIVE PASS investigation through credits
+MINIGAME FIXTURE FINISHED 0 failure(s)
+GRIP CONTACT PASS axe pickup handle: gap 0.000 m, sleeve 0.267 m, viewport (0.50, 0.50, 0.56)
+AXE GRIP PASS ready, right: 0.000 m from handle centre, 0.0° across the haft
+GRIP CONTACT PASS axe blocking palm: gap 0.000 m, sleeve 0.141 m, viewport (0.70, 0.26, 0.57)
+AXE GRIP PASS block, right: 0.000 m from handle centre, 0.0° across the haft
+AXE GRIP PASS block, left: 0.000 m from handle centre, 9.2° across the haft
+GRIP CONTACT PASS axe heavy swing palm: gap 0.000 m, sleeve 0.096 m, viewport (0.88, 0.32, 0.52)
+AXE GRIP PASS heavy swing, right: 0.000 m from handle centre, 0.0° across the haft
+AXE GRIP PASS heavy swing, left: 0.000 m from handle centre, 0.0° across the haft
+MINIGAME LIVE PASS torch and axe grips
+MINIGAME FIXTURE FINISHED 0 failure(s)
+Story beat: A4-B01
+Story beat: A4-B02
+Story beat: A4-B03
+Story beat: A4-B04
+Story beat: A4-B05
+Story beat: A4-B06
+MINIGAME EVIDENCE PASS Act 4 input chain and authored diary
+MINIGAME LIVE PASS diary after photo checkpoint
+MINIGAME FIXTURE FINISHED 0 failure(s)
+BODY BEAM True
+TAKE finish torch frames=58 samples=106496 peak=0.27022 rate=44100 drift=-0.0018s
+BODY BLOCK True
+TAKE finish axe frames=115 samples=210944 peak=0.18202 rate=44100 drift=-0.0084s
+BODY ROUTE walk (-3.30, 0.24, -33.00) to (-2.73, 0.27, -25.93)
+TAKE finish walk frames=66 samples=120832 peak=0.09854 rate=44100 drift=-0.0100s
+BODY ROUTE run (-3.30, 0.24, -33.00) to (-2.41, 0.06, -21.90)
+TAKE finish run frames=62 samples=113664 peak=0.08775 rate=44100 drift=-0.0059s
+BODY CONTACT door Keeper House Front Door from (-8.64, 0.22, -10.22) to (-8.64, 1.23, -9.05)
+TAKE finish door frames=68 samples=124928 peak=0.16600 rate=44100 drift=-0.0005s
+BODY ROUTE stairs (-8.00, -0.20, -4.26) to (-8.00, -4.27, 4.50)
+TAKE finish stairs frames=84 samples=153600 peak=0.03638 rate=44100 drift=-0.0170s
+BODY CONTACT item Fuel Can from (6.91, 0.69, -16.36) to (8.08, 1.05, -15.99)
+TAKE finish item frames=66 samples=120832 peak=0.02549 rate=44100 drift=-0.0100s
+axe.mp4
+stream|codec_name=h264|width=1920|height=1080|avg_frame_rate=24/1|duration=4.791667|nb_frames=115
+stream|codec_name=aac|sample_rate=44100|avg_frame_rate=0/0|duration=4.782993|nb_frames=207
+device.mp4
+stream|codec_name=h264|width=1920|height=1080|avg_frame_rate=24/1|duration=10.458333|nb_frames=251
+door.mp4
+stream|codec_name=h264|width=1920|height=1080|avg_frame_rate=24/1|duration=2.833333|nb_frames=68
+stream|codec_name=aac|sample_rate=44100|avg_frame_rate=0/0|duration=2.832993|nb_frames=123
+item.mp4
+stream|codec_name=h264|width=1920|height=1080|avg_frame_rate=24/1|duration=2.750000|nb_frames=66
+stream|codec_name=aac|sample_rate=44100|avg_frame_rate=0/0|duration=2.740000|nb_frames=119
+key.mp4
+stream|codec_name=h264|width=1920|height=1080|avg_frame_rate=24/1|duration=4.375000|nb_frames=105
+photo.mp4
+stream|codec_name=h264|width=1920|height=1080|avg_frame_rate=24/1|duration=18.166667|nb_frames=436
+run.mp4
+stream|codec_name=h264|width=1920|height=1080|avg_frame_rate=24/1|duration=2.583333|nb_frames=62
+stream|codec_name=aac|sample_rate=44100|avg_frame_rate=0/0|duration=2.577007|nb_frames=112
+torch.mp4
+stream|codec_name=h264|width=1920|height=1080|avg_frame_rate=24/1|duration=2.416667|nb_frames=58
+stream|codec_name=aac|sample_rate=44100|avg_frame_rate=0/0|duration=2.415011|nb_frames=105
+walk.mp4
+stream|codec_name=h264|width=1920|height=1080|avg_frame_rate=24/1|duration=2.750000|nb_frames=66
+stream|codec_name=aac|sample_rate=44100|avg_frame_rate=0/0|duration=2.740000|nb_frames=119

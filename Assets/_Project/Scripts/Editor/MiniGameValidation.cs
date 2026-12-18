@@ -632,8 +632,18 @@ namespace TheLightHouse.Editor
                 "Act 2 loads with the production rig and the torch pocketed");
             Vector3 entry = player.transform.position;
             Quaternion entryFacing = player.transform.rotation;
-            var skin = daniel.GetComponentInChildren<SkinnedMeshRenderer>();
-            Check(!skin.enabled, "the empty idle viewmodel stays hidden");
+            var skin = ArmSkin(daniel, false);
+            var rightArm = ArmSkin(daniel, true);
+            Check(skin && rightArm && skin.sharedMesh && rightArm.sharedMesh && skin.sharedMesh != rightArm.sharedMesh,
+                "the left and right arms have independent meshes");
+            foreach (var arm in new[] { skin, rightArm })
+            {
+                var bones = arm.bones;
+                Check(bones.Length == 20 && bones.All(bone => bone) && bones.Distinct().Count() == 20 &&
+                    arm.sharedMesh.bindposes.Length == bones.Length && arm.sharedMesh.subMeshCount == 2,
+                    "each arm binds a sleeve, forearm, wrist, palm, guide and fifteen finger joints");
+            }
+            Check(!skin.enabled && !rightArm.enabled, "the empty idle viewmodel stays hidden");
             if (GripAudit)
             {
                 await CancelPickup(keyboard, player, pickup, skin);
@@ -655,7 +665,7 @@ namespace TheLightHouse.Editor
             daniel.GetComponentInParent<Camera>().transform.localRotation = Quaternion.identity;
             await EquipmentButton(keyboard, Key.F);
             Check(torch.IsEquipped && torch.IsOn, "F draws the production torch and turns on its beam");
-            Check(skin.enabled, "drawing the production torch reveals the hand");
+            Check(rightArm.enabled, "drawing the production torch reveals the right hand");
             var casing = daniel.RightHandSocket.Find("MaritimeTorch(Clone)");
             Check(casing, "the supplied torch is mounted to the right hand");
             var grip = casing.GetComponentsInChildren<Transform>(true);
@@ -1713,10 +1723,13 @@ namespace TheLightHouse.Editor
             return surface.TransformPoint(contact);
         }
 
+        static SkinnedMeshRenderer ArmSkin(DanielViewmodel rig, bool right) =>
+            (SkinnedMeshRenderer)new SerializedObject(rig).FindProperty(right ? "skin" : "leftSkin").objectReferenceValue;
+
         static void SampleGrip(Vector3 target, string label, bool right = false)
         {
             var rig = Object.FindAnyObjectByType<DanielViewmodel>();
-            var skin = rig.GetComponentInChildren<SkinnedMeshRenderer>();
+            var skin = ArmSkin(rig, right);
             var camera = rig.GetComponentInParent<Camera>();
             var socket = right ? rig.RightHandSocket : rig.LeftHandSocket;
             var forearm = (Transform)new SerializedObject(rig).FindProperty(right ? "rightForearm" : "leftForearm").objectReferenceValue;
@@ -1745,6 +1758,11 @@ namespace TheLightHouse.Editor
                 var little = (Transform)digits.GetArrayElementAtIndex(12).objectReferenceValue;
                 bool right = side == "right";
                 Vector3 socket = (right ? rig.RightHandSocket : rig.LeftHandSocket).position;
+                if (!right && pose=="ready")
+                {
+                    Check(Camera.main.WorldToViewportPoint(socket).y<0, "support hand is lowered at ready");
+                    continue;
+                }
                 float gap = Vector3.Distance(socket, right ? main : support);
                 float angle = Vector3.Angle(little.position - index.position, haft);
                 Check(gap <= .01f && angle <= 15f,

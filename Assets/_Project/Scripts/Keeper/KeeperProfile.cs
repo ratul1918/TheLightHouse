@@ -75,11 +75,7 @@ namespace TheLightHouse
         internal static void ApplySleeves(SkinnedMeshRenderer skin)
         {
             if (!skin || Current.jacket==0) return;
-            var mesh = Resources.Load<Mesh>("KeeperSleeves");
-            if (!mesh || skin.sharedMesh.vertexCount!=mesh.vertexCount) return;
-            var material=skin.sharedMaterial;
-            skin.sharedMesh=mesh;
-            skin.sharedMaterials=new[]{material,material};
+            if (!skin.sharedMesh || skin.sharedMesh.subMeshCount != 2) return;
             var dye=new MaterialPropertyBlock();
             dye.SetColor("_BaseColor",Current.Tint("Jacket"));
             skin.SetPropertyBlock(dye,1);

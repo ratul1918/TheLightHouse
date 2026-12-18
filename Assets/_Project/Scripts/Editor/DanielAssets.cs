@@ -11,7 +11,7 @@ namespace TheLightHouse.Editor
     public static class DanielAssets
     {
         private const string Art = "Assets/_Project/Art/Characters/DanielHale_FPV";
-        private const string Model = Art + "/Models/DanielHale_FPV_Rigged.fbx";
+        private const string Models = Art + "/Models/";
         private const string Clips = Art + "/Animations";
         internal const string Prefab = "Assets/_Project/Prefabs/Characters/DanielHale_FPV.prefab";
         private const string Digits = "Thumb Index Middle Ring Little";
@@ -19,25 +19,79 @@ namespace TheLightHouse.Editor
         [MenuItem("TheLightHouse/Characters/Reimport Daniel Hale FPV")]
         public static void Build()
         {
-            var importer = AssetImporter.GetAtPath(Model) as ModelImporter;
-            if (!importer) throw new InvalidOperationException("Daniel's derived FBX is missing.");
-            importer.animationType = ModelImporterAnimationType.Generic;
-            importer.avatarSetup = ModelImporterAvatarSetup.CreateFromThisModel;
-            importer.preserveHierarchy = true;
-            importer.optimizeGameObjects = false;
-            importer.materialImportMode = ModelImporterMaterialImportMode.None;
-            importer.importAnimation = false;
-            importer.importCameras = false;
-            importer.importLights = false;
-            importer.addCollider = false;
-            importer.isReadable = false;
-            importer.SaveAndReimport();
-            var model = AssetDatabase.LoadAssetAtPath<GameObject>(Model);
-            var avatar = AssetDatabase.LoadAllAssetsAtPath(Model).OfType<Avatar>().FirstOrDefault();
-            if (!avatar || !avatar.isValid || avatar.isHuman)
-                throw new InvalidOperationException("Daniel needs a valid Generic Avatar.");
-            var controller = BuildAnimations();
-            SavePrefab(model, avatar, controller, Material());
+            var recipe = JsonUtility.FromJson<Recipe>(System.IO.File.ReadAllText("tools/daniel-fpv/arms.json"));
+            SavePrefab(recipe, BuildAnimations(), Material());
+        }
+
+        [Serializable] sealed class Recipe { public Arm[] arms; }
+        [Serializable] sealed class Arm
+        {
+            public string side;
+            public string[] names;
+            public int[] indices, hand, sleeve;
+            public float[] joints, vertices, normals, weights, uv;
+        }
+
+        static T Store<T>(T value,string file) where T : Object
+        {
+            string path=Models+file+".asset";
+            value.name=file;
+            var existing=AssetDatabase.LoadAssetAtPath<T>(path);
+            if (!existing) { AssetDatabase.CreateAsset(value,path); return value; }
+            EditorUtility.CopySerialized(value,existing);
+            EditorUtility.SetDirty(existing);
+            Object.DestroyImmediate(value);
+            return existing;
+        }
+
+        static SkinnedMeshRenderer CreateArm(Transform root,Arm arm,Material material)
+        {
+            int sign=arm.side=="R" ? 1 : -1;
+            Vector3 Read(float[] data,int i)=>new(data[i*3],data[i*3+1],data[i*3+2]);
+            Vector3 wrist=new(.175f*sign,-.213f,.395f);
+            Quaternion orientation=Quaternion.Euler(-24,-8*sign,-21*sign);
+            Vector3 Place(Vector3 point)=>wrist+orientation*point;
+            var bones=new Transform[arm.names.Length];
+            for(int i=0;i<bones.Length;i++)
+            {
+                int parent=i<4 ? i-1 : i==4 || (i-5)%3==0 ? 3 : i-1;
+                bones[i]=Child(parent<0 ? root : bones[parent],arm.names[i]+"_"+arm.side,Vector3.zero);
+                bones[i].SetPositionAndRotation(Place(Read(arm.joints,i)),orientation);
+            }
+            int count=arm.vertices.Length/3;
+            var vertices=new Vector3[count];
+            var normals=new Vector3[count];
+            var uv=new Vector2[count];
+            var weights=new BoneWeight[count];
+            for(int i=0;i<count;i++)
+            {
+                vertices[i]=Place(Read(arm.vertices,i));
+                normals[i]=orientation*Read(arm.normals,i);
+                uv[i]=new Vector2(arm.uv[2*i],arm.uv[2*i+1]);
+                int b=4*i;
+                weights[i]=new BoneWeight {
+                    boneIndex0=arm.indices[b],boneIndex1=arm.indices[b+1],boneIndex2=arm.indices[b+2],boneIndex3=arm.indices[b+3],
+                    weight0=arm.weights[b],weight1=arm.weights[b+1],weight2=arm.weights[b+2],weight3=arm.weights[b+3]
+                };
+            }
+            var mesh=new Mesh { vertices=vertices,normals=normals,uv=uv,bindposes=bones.Select(t=>t.worldToLocalMatrix).ToArray(),
+                boneWeights=weights,subMeshCount=2 };
+            mesh.SetTriangles(arm.hand,0);
+            mesh.SetTriangles(arm.sleeve,1);
+            mesh.RecalculateTangents();
+            var skin=Child(root,"Daniel Arm "+arm.side,Vector3.zero).gameObject.AddComponent<SkinnedMeshRenderer>();
+            skin.bones=bones;
+            skin.rootBone=root;
+            skin.sharedMesh=Store(mesh,"DanielArm_"+arm.side);
+            skin.sharedMaterials=new[]{material,material};
+            skin.gameObject.layer=LayerMask.NameToLayer("Viewmodel");
+            skin.renderingLayerMask=3u;
+            skin.shadowCastingMode=ShadowCastingMode.Off;
+            skin.receiveShadows=false;
+            skin.skinnedMotionVectors=false;
+            skin.localBounds=new Bounds(new Vector3(0,-.2f,.4f),new Vector3(2,2,2));
+            skin.enabled=false;
+            return skin;
         }
 
         private static Material Material()
@@ -191,36 +245,28 @@ namespace TheLightHouse.Editor
             return clip;
         }
 
-        private static void SavePrefab(GameObject model,Avatar avatar,AnimatorController controller,Material material)
+        private static void SavePrefab(Recipe recipe,AnimatorController controller,Material material)
         {
             var root=new GameObject("DanielHale_FPV");
             try
             {
                 Transform motion=Child(root.transform,"Motion",Vector3.zero);
-                var rig=(GameObject)PrefabUtility.InstantiatePrefab(model,motion);
-                PrefabUtility.UnpackPrefabInstance(rig,PrefabUnpackMode.Completely,InteractionMode.AutomatedAction);
-                if(rig.TryGetComponent<Animator>(out var importerAnimator)) Object.DestroyImmediate(importerAnimator);
+                var rig=Child(motion,"ViewmodelRoot",Vector3.zero);
+                var left=CreateArm(rig,recipe.arms.Single(a=>a.side=="L"),material);
+                var skin=CreateArm(rig,recipe.arms.Single(a=>a.side=="R"),material);
+                var avatar=AvatarBuilder.BuildGenericAvatar(root,"");
+                if(!avatar || !avatar.isValid || avatar.isHuman) throw new InvalidOperationException("Invalid FPV avatar");
                 var animator=root.AddComponent<Animator>();
-                animator.avatar=avatar;
+                animator.avatar=Store(avatar,"DanielFPV");
                 animator.runtimeAnimatorController=controller;
                 animator.applyRootMotion=false;
                 animator.cullingMode=AnimatorCullingMode.AlwaysAnimate;
-                var skin=rig.GetComponentsInChildren<SkinnedMeshRenderer>().Single();
-                skin.gameObject.layer=LayerMask.NameToLayer("Viewmodel");
-                skin.renderingLayerMask=3u;
-                skin.shadowCastingMode=ShadowCastingMode.Off;
-                skin.receiveShadows=false;
-                skin.skinnedMotionVectors=false;
-                skin.updateWhenOffscreen=false;
-                skin.sharedMaterial=material;
-                var bounds=skin.localBounds;
-                bounds.Expand(bounds.size*.5f);
-                skin.localBounds=bounds;
                 var component=root.AddComponent<DanielViewmodel>();
                 var so=new SerializedObject(component);
                 var transforms=rig.GetComponentsInChildren<Transform>();
                 Put("animator",animator);
                 Put("skin",skin);
+                Put("leftSkin",left);
                 Put("leftForearm",Bone("Forearm_L"));
                 Put("rightForearm",Bone("Forearm_R"));
                 Put("leftHand",Bone("Hand_L"));
@@ -236,7 +282,7 @@ namespace TheLightHouse.Editor
                 so.ApplyModifiedPropertiesWithoutUndo();
                 PrefabUtility.SaveAsPrefabAsset(root,Prefab);
                 AssetDatabase.SaveAssets();
-                Debug.Log($"DANIEL RIG generic={avatar.isValid && !avatar.isHuman} bones=41, mesh={skin.sharedMesh.vertexCount}v {skin.sharedMesh.GetIndexCount(0)/3}t, hands={Bone("Hand_L").position:F3}/{Bone("Hand_R").position:F3}");
+                Debug.Log($"DANIEL RIG generic={animator.avatar.isValid} sides={left.sharedMesh.vertexCount}/{skin.sharedMesh.vertexCount}");
 
                 Transform Bone(string name)=>transforms.Single(t=>t.name==name);
                 void Put(string key,Object value)=>so.FindProperty(key).objectReferenceValue=value;

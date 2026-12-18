@@ -163,7 +163,7 @@ namespace TheLightHouse.Editor
                 var skin=(SkinnedMeshRenderer)typeof(DanielViewmodel).GetField("skin",System.Reflection.BindingFlags.NonPublic|System.Reflection.BindingFlags.Instance).GetValue(arms);
                 var dye=new MaterialPropertyBlock();
                 skin.GetPropertyBlock(dye,1);
-                if(skin.sharedMesh.name!="KeeperSleeves" || dye.GetColor("_BaseColor").b<1 || GameObject.Find("Turntable") ||
+                if(skin.sharedMesh.name!="DanielArm_R" || skin.sharedMesh.subMeshCount!=2 || dye.GetColor("_BaseColor").b<1 || GameObject.Find("Turntable") ||
                     GameSettingsManager.Instance.CurrentOptions.difficulty!=0) throw new Exception("Sleeve, difficulty or preview isolation");
                 Debug.Log("KEEPER PASS first person sleeve, difficulty and studio cleanup");
                 using var get=UnityWebRequest.Get(Resources.Load<NetworkConfig>("NetworkConfig").BaseUrl+"/profile");
