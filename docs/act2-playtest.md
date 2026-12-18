@@ -1,4 +1,4 @@
-# Act 2 greybox playtest
+# Act 2 Night Watch playtest
 
 Open the saved Act2 scene for an isolated test or start a campaign from MainMenu.
 Act 2 opens in the lantern room with 65 units. Night gameplay begins immediately while the sky fades from late afternoon through sunset and twilight over about 54 game seconds.
@@ -6,33 +6,16 @@ Crane stays disabled until the footprints beat. Act 1 still has the dusk/Boatman
 
 ## Expected sequence
 
-1. Walk down the staircase without jumping. The open upper-floor stairwell and controller grounding
-   must allow both ascent and descent. The boat-shed path stays walkable.
-2. Wait until fuel reaches 30 units (about 70 seconds at 0.5 units/second).
-   A2-B01 sets **Find more fuel in the storeroom** and unlocks the cellar. Complete the storage lock to access the reserve can.
-3. Descend the cellar stairs through the storeroom. A2-B02 displays **(distant humming)** and reveals
-   the wet footprints. Inspect the last print with E to fire A2-B03.
-4. Crane appears behind the storeroom, away from the locked door. Make a noise to fire A2-B04.
-   He reacts to sound, investigates its last position, searches, and may check a nearby hiding spot.
-5. Hide in the wardrobe, under the table or in the crate with E. Use the visible parts of the prop
-   as interaction targets. Look is limited to a gap; press E again after releasing it to leave.
-   Hold R to suppress breath noise for a finite reserve. Remaining hidden through a breathing interval
-   records hide success; StoryDirector waits for earlier beats before publishing A2-B07.
-6. Observe a figure through either east window. While the lamp is healthy it must remain still.
-   Allow fuel to drop into Failing (20 units), then look away and back: a previously observed figure
-   advancing completes A2-B05. Watching it freezes it. Extinguished lamps increase the advance rate.
-7. When a figure reaches the front door, A2-B06 starts escalating knocking. The subtitle is
-   **(knocking)**; each knock is a noise event. E at the front door warns **Don't open it**,
-   keeps it closed and sends that figure one pace back. Healthy light or timeout stops knocking.
-8. With the earlier beats complete, successful hiding publishes A2-B07.
-9. After A2-B04, singing can periodically display **(singing from the shore)**.
-   Moving toward a window/front door during the response window produces an alert noise and requests
-   an extra figure advance. Healthy-lamp and visibility protection still take precedence.
-10. Let Crane catch you outside hiding. PlayerSpotted precedes the brief look/fade/subtitle sequence.
-    You respawn at the checkpoint and Crane returns to Patrol. There is no combat or gore.
+1. Start in the lantern room. Check litres against the 30 L reserve. With no refuelling, allow 70 seconds. Scouting is optional.
+2. When the reserve unlocks the cellar, descend the spiral and open the side gate into the keeper’s house. Open the cellar door and walk down to the shanty. Leave the reserve can in place on one run.
+3. Sweep the trail with the torch. Only the last print should offer inspection. Repeat from a restored shanty checkpoint. Check that guidance starts from the restored floor.
+4. Follow the stairs up and walk through the gate. Listen for a response while crossing between the east opening and cover. Standing still may leave this task pending. Verify that accepted player noise advances B04 and sight alone cannot.
+5. Face east past the stone wall at the tower base. Watch a figure, then turn away. An earlier sighting also counts. When the light is weak and the encounter active, verify the first unseen advance and retreat to cover.
+6. Enter the generator locker beneath the stairs or another available hiding spot. Check the approach percentage and wait for the knocking. No door interaction is required.
+7. Check the displayed binding, hold breath briefly and release. After the knocking ends, remain hidden for the displayed interval. Leaving must reset that interval. Verify automatic Act 3 handoff.
+8. On separate runs check capture, Retry, Continue, an approved operator and a solo profile. Compare the live chart with operator guidance. Record manual observations separately from automated input evidence.
 
-All AudioClip slots are empty. Hear no voice, shanty, knock or singing recording until clips are assigned;
-subtitles and gameplay noise events provide the placeholders.
+See [Night Watch verification](../LIGHTHOUSE_ACT2_REFINEMENT_REPORT.md) for current input checks and video.
 
 ## Tuning
 
@@ -48,7 +31,7 @@ subtitles and gameplay noise events provide the placeholders.
 - SingingLure: interval, responseWindow, approachDistance and alertLoudness.
 - StalkerAwarenessHint: showHint is off by default. Enabling it shows only an approximate sound direction.
 
-## Validation boundaries
+## Earlier greybox validation boundaries
 
 The generated NavMesh includes a complete path from ground floor to the lantern room.
 Live Play Mode checks exercised the seven Act 2 beat IDs, NavMesh spawn, sound reaction, hiding entry/exit,

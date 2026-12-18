@@ -19,11 +19,11 @@ Implementation clarification: the low-fuel inspection and boat-shed fuel trip ar
 
 | ID | Beat | Trigger condition | Unlocks |
 |---|---|---|---|
-| A2-B01 | Fuel runs low | Lamp fuel crosses the low threshold during Night. | Cellar fuel objective; cellar door interaction. |
+| A2-B01 | Fuel runs low | Lamp fuel crosses the low threshold during Night. | Investigate the sound via the keeper’s house cellar door. |
 | A2-B02 | Shanty below | Player enters the cellar audio zone. | Shanty clue; deeper cellar route. |
-| A2-B03 | Footprints with no return | After A2-B02, the player focuses and inspects the final print. | Activate Crane at the baked spawn; shallows observation point. |
-| A2-B04 | Hunted by sound | After A2-B03, Crane accepts player-generated noise with a complete navigation path. | Full stalker patrol/investigation loop. |
-| A2-B05 | Figures in the shallows | Player observes a Drowned figure and then looks away long enough for one advance. | `DrownedManager`; Act 3 storm trigger. |
+| A2-B03 | Footprints with no return | After A2-B02, the player focuses and inspects the final print. | Activate Crane at the baked spawn. Leave via the cellar stairs. |
+| A2-B04 | Hunted by sound | After A2-B03, Crane accepts player-generated noise with a complete navigation path. | Track sightings in the shallows, including earlier ones. |
+| A2-B05 | Figures in the shallows | Player observes a Drowned figure and then looks away long enough for one advance. | Retreat to cover while the approach continues. |
 | A2-B06 | Knocking | A figure reaches the front door after A2-B05. | Escalating door-knock sequence; objective not to open the door. |
 | A2-B07 | Hide success | After the committed knock sequence ends, remain hidden and uncaught through a fresh breathing interval. | Act 3 transition. |
 

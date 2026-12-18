@@ -505,7 +505,7 @@ The recorder's control bank faces the secret-room entrance. A bank authored towa
 
 ### First-person grip and torch ownership
 
-In the production hand rig, drawing and pocketing use the same transition fraction for the palm and torch. The beam samples the resolved grip after the hand is posed. The existing button and pocket ownership are unchanged.
+In the production hand rig, drawing and pocketing use the same transition fraction for the palm and torch. Daniel holds the rear of the torch in his right palm with the fingers wrapping over the barrel and the cuff entering from the lower right. The beam samples the resolved grip after the hand is posed. The torch roll is independent of the axe and interaction poses. The existing button and pocket ownership are unchanged.
 
 The campaign starts with Daniel's hands empty and the pocket torch switched off, including after a scene reload. Empty hands rest below the normal horizon. Looking down, moving, taking cover or reacting to danger can reveal the relaxed bandaged hands. Equipped tools and accepted physical interactions show the hands. The existing Flashlight input draws and lights the torch, or switches it off and pockets it. The beam keeps publishing the existing flashlight event. The imported torch mesh supplies the primary grip and lens positions. The existing axe and fuel can use their authored primary and support grips. Two-handed actions free the occupied hand before taking the crank or can. Single-handed controls retain the free hand and use the active interaction's authored contact. Item, fuel, combat and story owners retain their existing authority.
 
@@ -585,7 +585,7 @@ HUD banners present the existing objective, room, page, checkpoint and item even
 
 ## Keeper setup
 
-Startup shows the studio card once, then the account gate until login, registration or explicit guest entry. Logout clears the live account. New Game opens the outfit editor followed by difficulty and the departure cinematic. Existing save confirmation still precedes any replacement. Only departure commits the draft and calls StartNew. Continue and chapter selection stay on their existing routes.
+Startup shows a skippable THE LIGHTHOUSE title once over a fogbound tower with a fading red beacon. Studio attribution stays in the credits. The title fades out, then the account gate until login, registration or explicit guest entry. Logout clears the live account. New Game opens the outfit editor followed by difficulty and the departure cinematic. Existing save confirmation still precedes any replacement. Only departure commits the draft and calls StartNew. Continue and chapter selection stay on their existing routes.
 
 Authenticated GET and PUT /profile use the JWT principal only. Jacket, sweater, trousers and boots are palette indices 0–5. Difficulty is 0–2. A missing row returns defaults. A committed write emits PROFILE_SAVED with status saved on the account's existing authenticated WebSocket. The REST response is authoritative. Clients cache non-secret preferences per account or guest and never silently substitute guest access for an authentication failure.
 
@@ -724,7 +724,7 @@ Power Rush is continuous. Its campaign reward_committed event counts once per ac
 
 ### Night watch and dynamo presentation
 
-During A2-B01 the existing objective strip may display current litres and the lamp's actual reserve mark. A charted generator room changes the optional route hint. This neither consumes fuel nor signals the cellar. During campaign Power Rush, the faceplate reads measured charge, effort, the authored hold and the generator state. Manual strokes and assisted input retain their timing, scoring and costs. Only handle presentation eases the available stroke travel. The ranked and practice boards keep the same cues.
+During A2-B01 the existing objective strip may display current litres and the lamp's actual reserve mark. The gauge watch allows optional scouting for cover. This neither consumes fuel nor signals the cellar. During campaign Power Rush, the faceplate reads measured charge, effort, the authored hold and the generator state. Manual strokes and assisted input retain their timing, scoring and costs. Only handle presentation eases the available stroke travel. The ranked and practice boards keep the same cues.
 
 The shoreline camera eases to the seated eyeline. The lighthouse sweep retains its authored timing. Editor evidence composites the device panel in front of the overlay arms, matching the runtime screen overlay.
 
@@ -732,3 +732,30 @@ After A5-B02 the dynamo reflects the intervention, dawn countdown and escape pha
 
 ### Connected backend recovery
 Daily rooms share one persisted UTC configuration even across concurrent requests. A timed finish closes the last charge interval at the server deadline with the same 1.25 second gap limit as a sample. The finish payload cannot provide charge. On restart, expired rooms settle outstanding attempts at the original deadline and preserve completed places before removal. Repeated exit commands with the same account and request ID return a closed receipt without restoring access. Operator approval and answered distress apply to the keeper's newest open eligible ranked campaign. Older unfinished campaigns retain their original assistance status.
+
+### Departure, passages and fatal contact
+After the Act 1 dock signal the ferry continues offshore and retires with its wake. Checkpoint restoration omits the departed ferry, and the dock stays empty through Acts 2–4. Arrival echoes remain bound to the player. The Act 5 boarding sequence keeps its own timing. The boat shed boardwalk interrupts the right cart fence. The tower entrances have continuous masonry returns and the exterior end of the cellar stair is enclosed above the underground passage. Keep the working doors and the underground route open to their existing story triggers.
+
+An unblocked lethal catch raises PlayerDeath once, locks controls and lowers Daniel's view under a translucent blood wash. Reduced motion suppresses the camera movement. The retry menu remains visible above the effect. PlayerRespawned clears the pose and overlay. Damage, blocking and checkpoint rules are unchanged.
+
+### Harrow Rock beacon and backyard
+
+In Acts 1–5 the rotating lantern shaft follows LampStateChanged. FuelChanged and LampChargeChanged modulate brightness only while the lamp burns. The optic turns at constant speed while powered and goes dark before ignition and during outages. The keeper’s backyard banyan is scenic cover with solid trunk collision and emits no mission, inventory or audio events.
+
+### Dedicated torch assembly
+
+The production FPV prefab uses a rigid hand, leather cuff and torch with a single optical origin at the lens. The equipment controller remains authoritative for draw, obstruction, toggle and inventory. Only the torch presentation replaces the right skin. Axe, cinematic and contact cues retain Daniel’s articulated rig and authored grips. A missing assembly falls back to the independent torch and skinned hand. Presentation never emits interactions or damage.
+
+### Four additional hand poses
+
+Daniel's presentation may replace each skinned arm independently with a rigid grip. The axe follows the original main and support anchors. The pinch and reach follow the same pickup, control and release timing as the articulated left hand. These visual substitutions never equip, interact, consume an item or cause damage. Cinematic, crank and other articulated cues retain the skinned rig. An absent pose library falls back to the rig.
+
+### Night Watch guidance
+
+Guidance and Coastguard read the same active Night Watch task. Reserve, trail light,
+prior sightings, lamp state, knocking and occupied cover refine instructions only.
+Optional discoveries never gate progress. Only reachable player sounds accepted by Crane
+count toward the first investigation. Rejected sounds never produce detection feedback.
+Only the original fuel-low, cellar hum, footprints, stalker-noise, figure-advanced,
+knocking and sustained hiding signals advance the chapter, in order. Never publish
+AI coordinates. The shore marker is a public lookout, independent of figure positions.
