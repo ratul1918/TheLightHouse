@@ -12,7 +12,7 @@ namespace TheLightHouse
         CoastClient client;
         RectTransform panel,body;
         Button launcher;
-        Text heading,connection,detail;
+        Text heading,connection,detail,countdown;
         InputField input;
         string tab="Story Mode";
         int game,category,difficulty=1;
@@ -178,6 +178,9 @@ namespace TheLightHouse
             lastCode=r?.code;lastPhase=r?.phase;lastRevision=r?.revision??-1;
             if(r!=null)
             {
+                if(r.phase=="countdown"){
+                    countdown=Label(Rect(body,"Start signal",new(0,.16f),new(1,.74f)),"",104,Brass,TextAnchor.MiddleCenter,title:true);
+                }
                 Status(r);
                 if(r.kind=="companion"){
                     if(!string.IsNullOrEmpty(r.pending)){
@@ -282,21 +285,34 @@ namespace TheLightHouse
                     "\n\nOpen the operator page using a second account.\nF6 Approve   F7 Acknowledge / deny   F8 Distress\nF9 Choose radio call   F3 Transmit";
                 return;
             }
-            var s=new StringBuilder(r.game).Append("   /   ").Append(r.code).Append("   ·   ").Append(r.phase);
-            s.Append("   /   ").Append(Difficulty[r.difficulty]).Append("   ").Append(r.seconds).Append("s");
+            string title=r.game=="beacon-survival"?"Beacon Survival":
+                Array.Find(MiniGameDefinition.All,g=>g.Id==r.game)?.Title??r.game;
+            var s=new StringBuilder(title).Append("   /   ").Append(Difficulty[r.difficulty]).Append("   ·   ").Append(r.seconds).Append("s");
+            detail.resizeTextMaxSize=23;
+            detail.lineSpacing=1.17f;
             if(r.phase=="countdown"){
                 long left=(r.start-client.ServerNow+999)/1000;
-                s.Append(left>0?"    "+left:"    GO");
-            }else if(r.phase is "lobby" or "ready"){
-                s.Append(r.kind=="private"?"\nTwo or more keepers must join. Everyone must be ready.":"\nWait for rivals or ready up to start solo.");
+                if(countdown)countdown.text=left>0?Math.Min(3,left).ToString():"GO";
+                detail.alignment=TextAnchor.UpperCenter;
+                detail.text=s.Append("\nStand by for the starting signal").ToString();
+                return;
             }
+            bool lobby=r.phase is "lobby" or "ready";
+            if(lobby){
+                s.Append("   /   ").Append(r.code);
+                s.Append(r.kind=="private"?"\nAt least two keepers must join. Everyone must be ready.":"\nWait for rivals or ready up to start solo.");
+            }else s.Append(r.phase=="finished"?"   /   Final standings":r.phase=="cancelled"?"   /   Room cancelled":"   /   In progress");
             int pos=0;
             if(r.entries!=null)foreach(var e in r.entries){
                 pos++;
-                s.Append("\n").Append(e.outcome=="completed"?"#"+pos+"  ":"").Append(e.name);
-                if(r.phase is "lobby" or "ready")s.Append(e.online?"   online":"   offline").Append(e.ready?"   Ready":"   Waiting");
-                else s.Append($"   {e.outcome}   {e.elapsed/1000f:F2}s   {e.score} pts   {e.mistakes} errors");
-                if(e.name==client.User && e.rank>0)s.Append($"   #{e.previousRank} → #{e.rank}").Append(e.personalBest?"   PB":"");
+                s.Append("\n").Append(e.outcome=="completed"?"#"+pos+"   ":"").Append(e.name);
+                if(lobby)s.Append(e.name==r.owner?"   Host":"").Append(e.online?"   online":"   offline").Append(e.ready?"   Ready":"   Waiting");
+                else if(e.outcome=="completed")s.Append($"   {e.elapsed/1000f:F2}s   {e.score} pts   {e.mistakes} errors");
+                else s.Append("   ").Append(e.outcome);
+                if(e.name==client.User && e.rank>0){
+                    s.Append(e.previousRank>0?$"   Global #{e.previousRank} → #{e.rank}":$"   Global #{e.rank}");
+                    if(e.personalBest)s.Append("   PB");
+                }
             }
             detail.text=s.ToString();
         }
