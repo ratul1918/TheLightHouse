@@ -53,7 +53,8 @@ if [[ "${1:-}" == start ]]; then
   if lsof -nP -iTCP:"${PORT:-8080}" -sTCP:LISTEN >/dev/null; then echo "Server port already in use."; exit 1; fi
   mvn -q -f server/pom.xml -DskipTests package
   cp server/target/lighthouse-server-0.1.0.jar "$store/game-server.jar"
-  nohup "$JAVA_HOME/bin/java" -jar "$store/game-server.jar" </dev/null >>"$store/game-server.log" 2>&1 &
+  # Detach from the launching terminal's process group while preserving the tracked PID.
+  /usr/bin/perl -MPOSIX -e 'POSIX::setsid() >= 0 or die $!; exec @ARGV or die $!' -- "$JAVA_HOME/bin/java" -jar "$store/game-server.jar" </dev/null >>"$store/game-server.log" 2>&1 &
   pid=$!
   echo "$pid" > "$store/server.pid"
   for i in {1..60}; do
