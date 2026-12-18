@@ -33,6 +33,13 @@ const clips=[
 ['13_Complete_Opening_Cinematic','Act I · Continuous take','','The complete crossing, including boarding and arrival transitions. The first conversation begins around 8.5 seconds.']
 ];
 const $=id=>document.getElementById(id),film=$('film'),buttons=clips.map(([key],i)=>{let b=document.createElement('button');b.innerHTML='<span>'+key.slice(0,2)+'</span>'+key.slice(3).replaceAll('_',' ');b.onclick=()=>choose(i);document.querySelector('nav').append(b);return b});
+const sharedClips={
+  "11_Drowned_Vocalizations-before.mp4": "../final-wake/08_Drowned_Water_Emergence-after.mp4",
+  "12_Final_Farewell-before.mp4": "../final-wake/11_Thomas_Final_Farewell-after.mp4",
+  "13_Complete_Opening_Cinematic-before.mp4": "../final-wake/01_Opening_Transition-after.mp4",
+  "07_Thomas_Normal_Voice-before.mp4": "../final-wake/14_Act_2_First_Encounter-after.mp4",
+  "08_Thomas_Supernatural_Voice-before.mp4": "../final-wake/05_Supernatural_Reveal-after.mp4"
+};
 let current=0,after=true,track='mix',version=0;
 const mark=(b,p)=>b.setAttribute('aria-pressed',p);
 function choose(i){current=i;track=i===4?'solo':'mix';history.replaceState(null,'','#'+(i+1));load(false)}
@@ -45,7 +52,8 @@ function load(resume){
  $('note').textContent=note;$('stage').classList.toggle('sound',sound);
  $('solo').hidden=!quote;$('mix').hidden=current===4;$('effort').hidden=current!==1;
  $('previous').hidden=$('next').hidden=sound;
- const url=(track==='effort'?'Effort':key)+(after?'-after':'-before')+(sound?'.wav':'.mp4');
+ const file=(track==='effort'?'Effort':key)+(after?'-after':'-before')+(sound?'.wav':'.mp4');
+ const url=sharedClips[file] || file;
  $('link').href=url;$('notice').textContent='';
  film.onloadedmetadata=()=>{if(version!==token)return;film.playbackRate=+$('speed').value;
  if(time<film.duration)film.currentTime=time;else $('notice').textContent='The alternate take ends earlier. Restarted at the beginning.';

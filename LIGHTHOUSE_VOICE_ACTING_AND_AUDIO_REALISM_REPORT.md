@@ -59,13 +59,13 @@ The [local player](docs/reference-previews/voice-realism/index.html) has 13 sele
 | 04 Boatman Final Warning | [Before](docs/reference-previews/voice-realism/04_Boatman_Final_Warning-before.mp4) | [After](docs/reference-previews/voice-realism/04_Boatman_Final_Warning-after.mp4) |
 | 05 Radio Operator Clean | [Before](docs/reference-previews/voice-realism/05_Radio_Operator_Clean-before.wav) | [After](docs/reference-previews/voice-realism/05_Radio_Operator_Clean-after.wav) |
 | 06 Radio Transmission And Tuning | [Before](docs/reference-previews/voice-realism/06_Radio_Transmission_And_Tuning-before.mp4) | [After](docs/reference-previews/voice-realism/06_Radio_Transmission_And_Tuning-after.mp4) |
-| 07 Thomas Normal Voice | [Before](docs/reference-previews/voice-realism/07_Thomas_Normal_Voice-before.mp4) | [After](docs/reference-previews/voice-realism/07_Thomas_Normal_Voice-after.mp4) |
-| 08 Thomas Supernatural Voice | [Before](docs/reference-previews/voice-realism/08_Thomas_Supernatural_Voice-before.mp4) | [After](docs/reference-previews/voice-realism/08_Thomas_Supernatural_Voice-after.mp4) |
+| 07 Thomas Normal Voice | [Before](docs/reference-previews/final-wake/14_Act_2_First_Encounter-after.mp4) | [After](docs/reference-previews/voice-realism/07_Thomas_Normal_Voice-after.mp4) |
+| 08 Thomas Supernatural Voice | [Before](docs/reference-previews/final-wake/05_Supernatural_Reveal-after.mp4) | [After](docs/reference-previews/voice-realism/08_Thomas_Supernatural_Voice-after.mp4) |
 | 09 Father Memory | [Before](docs/reference-previews/voice-realism/09_Father_Memory-before.mp4) | [After](docs/reference-previews/voice-realism/09_Father_Memory-after.mp4) |
 | 10 Father And Son Recognition | [Before](docs/reference-previews/voice-realism/10_Father_And_Son_Recognition-before.mp4) | [After](docs/reference-previews/voice-realism/10_Father_And_Son_Recognition-after.mp4) |
-| 11 Drowned Vocalizations | [Before](docs/reference-previews/voice-realism/11_Drowned_Vocalizations-before.mp4) | [After](docs/reference-previews/voice-realism/11_Drowned_Vocalizations-after.mp4) |
-| 12 Final Farewell | [Before](docs/reference-previews/voice-realism/12_Final_Farewell-before.mp4) | [After](docs/reference-previews/voice-realism/12_Final_Farewell-after.mp4) |
-| 13 Complete Opening Cinematic | [Before](docs/reference-previews/voice-realism/13_Complete_Opening_Cinematic-before.mp4) | [After](docs/reference-previews/voice-realism/13_Complete_Opening_Cinematic-after.mp4) |
+| 11 Drowned Vocalizations | [Before](docs/reference-previews/final-wake/08_Drowned_Water_Emergence-after.mp4) | [After](docs/reference-previews/voice-realism/11_Drowned_Vocalizations-after.mp4) |
+| 12 Final Farewell | [Before](docs/reference-previews/final-wake/11_Thomas_Final_Farewell-after.mp4) | [After](docs/reference-previews/voice-realism/12_Final_Farewell-after.mp4) |
+| 13 Complete Opening Cinematic | [Before](docs/reference-previews/final-wake/01_Opening_Transition-after.mp4) | [After](docs/reference-previews/voice-realism/13_Complete_Opening_Cinematic-after.mp4) |
 
 ### Evidence provenance
 

@@ -130,14 +130,6 @@ Open **Settings → Display** to choose **Auto, Low, Medium, High, or Ultra**. N
 
 Select **Keep settings** within 15 seconds to save a resolution or display mode change. The game restores the previous settings if the preview expires. Existing manual selections carry over. [Graphics presets and supported modes](docs/performance/QUALITY_PRESETS.md)
 
-## Windows x64 download
-
-[Download The LightHouse for Windows x64 (111 MiB ZIP)](https://github.com/ratul1918/TheLightHouse/raw/refs/heads/main/downloads/TheLightHouse-Windows-x64.zip)
-
-Extract the full ZIP and run `TheLightHouse.exe`. Keep `TheLightHouse_Data`, `UnityPlayer.dll`, and the bundled runtime files beside it. This DirectX 11 build was made from commit `f39e9f057`. Open the current source in Unity for keeper setup, the seven standalone mini-games and the first-night fixes. Native Windows runtime validation is pending.
-
-SHA-256 `6f703f7ceecebf38efdbbd315a1af38dce17101a0e357ea272011388d52f953b`
-
 ## Build desktop players
 
 Install the Unity Hub build support for the target platform. With Play Mode stopped, use the relevant **TheLightHouse** menu command.
