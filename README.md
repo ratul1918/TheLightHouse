@@ -6,45 +6,25 @@ The LightHouse is a first-person maritime horror game by **Team_depressed**. You
 
 [Start in Unity](#play) · [Faculty demo](docs/reference-previews/keeper-setup/README.md) · [Backend setup](#run-the-optional-backend)
 
-| Sign in or play offline | Customize Daniel Hale |
-| --- | --- |
-| ![Keeper’s Log with Thomas Crane in the fog](docs/reference-previews/keeper-setup/02-account.jpg) | ![Daniel’s outfit preview and colour controls](docs/reference-previews/keeper-setup/05-outfit.jpg) |
-
 Inspect the warm meal and operate the radio. Repair the circuit, collect fuel from the boat shed and solve Fuel Flow at the lamp. After the pour, select **Continue**, aim at the lamp and press **E** when **Light lamp** appears. If you light it early, the flame holds while you finish the meal and radio tasks. Once the first watch begins, daylight fades over roughly 54 seconds of game time, even if you stay upstairs.
 
-| Sunset | Twilight | Night |
-| --- | --- | --- |
-| ![Sunset at the tower](docs/reference-previews/first-night/sunset.jpg) | ![The tower at twilight](docs/reference-previews/first-night/twilight.jpg) | ![The tower after dark](docs/reference-previews/first-night/night.jpg) |
-
-At **30 fuel units**, follow the chart marker through the storeroom and down the [cellar stairs](docs/reference-previews/first-night/cellar.jpg). Open the storage lock for reserve fuel. If the lamp goes out, you can still follow the wet footprints and press **E** to inspect the last print.
+At **30 fuel units**, follow the chart marker through the keeper’s house and down the cellar stairs. Open the storage lock for reserve fuel. If the lamp goes out, you can still follow the wet footprints and press **E** to inspect the last print.
 
 [First-night Play Mode results](docs/reference-previews/first-night/play-mode.txt) · [Act 2 test route](docs/act2-playtest.md)
-
-## Screenshots
-
-| Harrow Rock in daylight | The Boatman’s warning |
-| --- | --- |
-| ![Daylight view of the lighthouse and cottages from the boardwalk](docs/reference-previews/dynamic-environment/02-daylight.jpg) | ![The Boatman beside the dock at dawn](docs/reference-previews/final-ui-cinematic/opening-warning.jpg) |
-| **Harrow Rock after dark** | **First beacon activation** |
-| ![Harrow Rock from the dock](docs/level-previews/dock-approach.png) | ![The first beacon activation](docs/reference-previews/final-ui-cinematic/first-beacon.jpg) |
-| **Hidden radio room** | **Flooded courtyard** |
-| ![An illuminated radio desk in the stone cellar](docs/level-previews/hidden-radio-room.png) | ![The flooded courtyard under storm light](docs/reference-previews/final-environment/after/17-flooded-courtyard.jpg) |
 
 ## Seven standalone mini-games
 
 Choose **Mini-game Showcase** from the Main Menu to play any of the seven challenges. Showcase runs use isolated resources and leave campaign saves untouched. **How it works** explains each game's rules and implementation. **Restart** resets the challenge.
 
-![The Mini-game Showcase selection screen with seven playable boards](docs/reference-previews/standalone-minigames/00-showcase.png)
-
 | Game | What you do | Campaign result |
 | --- | --- | --- |
-| [Circuit Runner](docs/reference-previews/standalone-minigames/circuit-runner.mp4) | Dodge moving shorts and energize three nodes. | Repair the auxiliary circuit with the spare fuse. |
-| [Fuel Flow](docs/reference-previews/standalone-minigames/fuel-flow.mp4) | Place and rotate a limited set of pipes, then pressure-test the route. | Transfer fuel from the can into the lamp. |
-| [Gear Factory](docs/reference-previews/standalone-minigames/gear-factory.mp4) | Mesh gears to drive the output shaft. | Run the restart procedure on the flooded generator. |
-| [Power Rush](docs/reference-previews/standalone-minigames/power-rush.mp4) | Match four directional notes or hold assisted crank. | Generate beacon charge while stamina, noise, and threats stay active. |
-| [Signal Escape](docs/reference-previews/standalone-minigames/signal-escape.mp4) | Steer through radio interference and recover signal fragments. | Locate the authored cellar signal. |
-| [Mechanical Labyrinth](docs/reference-previews/standalone-minigames/mechanical-labyrinth.mp4) | Enter the service combination and roll the ball through three catches. | Unlock the reserve cabinet so its supplies can be collected. |
-| [Lost Memories](docs/reference-previews/standalone-minigames/lost-memories.mp4) | Splice the original recording, play it, and confirm with Stop. | Recover Marta’s recording and add it to the evidence journal. |
+| Circuit Runner | Dodge moving shorts and energize three nodes. | Repair the auxiliary circuit with the spare fuse. |
+| Fuel Flow | Place and rotate a limited set of pipes, then pressure-test the route. | Transfer fuel from the can into the lamp. |
+| Gear Factory | Mesh gears to drive the output shaft. | Run the restart procedure on the flooded generator. |
+| Power Rush | Match four directional notes or hold assisted crank. | Generate beacon charge while stamina, noise, and threats stay active. |
+| Signal Escape | Steer through radio interference and recover signal fragments. | Locate the authored cellar signal. |
+| Mechanical Labyrinth | Enter the service combination and roll the ball through three catches. | Unlock the reserve cabinet so its supplies can be collected. |
+| Lost Memories | Splice the original recording, play it, and confirm with Stop. | Recover Marta’s recording and add it to the evidence journal. |
 
 [Gameplay evidence and validation](docs/reference-previews/standalone-minigames/README.md) · [Academic demo runbook](docs/demo/MINIGAME_ACADEMIC_DEMO_RUNBOOK.md)
 
@@ -52,37 +32,17 @@ Choose **Mini-game Showcase** from the Main Menu to play any of the seven challe
 
 Press **M** to open the full Harrow Rock chart. Use **← / →** to browse discovered floors and **M** or **Escape** to close it. **Settings → Gameplay** controls mini-map visibility, size, and opacity. **Settings → Controls** lets you rebind the map key.
 
-| Dock and active objective | Expanded island chart |
-| --- | --- |
-| ![The mini-map and tower objective seen from the ferry dock](docs/reference-previews/minimap-production/hud-1280x720.jpg) | ![The expanded Harrow Rock chart showing the dock, tower, and current objective](docs/reference-previews/minimap-production/expanded.jpg) |
-| **Upper landing** | **Lantern room** |
-| ![The upper landing with its floor chart in the top-right corner](docs/reference-previews/minimap-production/upper-landing.jpg) | ![The lantern room with its own floor chart](docs/reference-previews/minimap-production/lantern-room.jpg) |
-
-[Watch the mini-map switch floors during the tower ascent](docs/reference-previews/minimap-production/tower-ascent.mp4) · [Read the mini-map integration report](LIGHTHOUSE_MINIMAP_INTEGRATION_REPORT.md)
-
-## Character screenshots
-
-| Thomas Crane | The Boatman | The Drowned |
-| --- | --- | --- |
-| ![Thomas Crane in his keeper’s coat and cap](docs/reference-previews/thomas-crane/idle.png) | ![The Boatman holding an oil lantern](docs/reference-previews/boatman/lantern-hold.png) | ![A Drowned figure in tattered clothes](docs/reference-previews/shallows/door-reach.jpg) |
-
-**Daniel Hale · first-person view**
-
-<img src="docs/reference-previews/daniel-fpv/act2-production-torch.jpg" alt="Daniel Hale holding his pocket torch in the lantern room in first person" width="600">
-
-**Fire axe grip and length**
-
-The Act 2 lantern room comparison shows the original grip on the left and Daniel’s corrected two-handed grip on the right. The fire axe is now 60 cm long, down from 74 cm.
-
-![Unity screenshots of Daniel holding the fire axe before and after the grip and length changes](docs/reference-previews/daniel-fpv/act2-axe-grip-before-after.jpg)
+[Read the mini-map integration report](LIGHTHOUSE_MINIMAP_INTEGRATION_REPORT.md)
 
 ## Play
+
+The shallow clone below skips older commits containing screenshots and recordings. Unity assets are included. Historical QA reports may describe captures that are no longer bundled.
 
 Use the `codex/harrow-rock-survival` branch for the latest [Night Watch improvements](LIGHTHOUSE_ACT2_REFINEMENT_REPORT.md) and [first-person hand assets](LIGHTHOUSE_PREPOSED_HAND_INTEGRATION_REPORT.md). Install Git LFS before cloning so Unity gets the full game assets.
 
 ```sh
 git lfs install
-git clone --branch codex/harrow-rock-survival https://github.com/ratul1918/TheLightHouse.git
+git clone --depth 1 --single-branch --branch codex/harrow-rock-survival https://github.com/ratul1918/TheLightHouse.git
 cd TheLightHouse
 git lfs pull
 ```
@@ -105,7 +65,7 @@ git lfs pull
 
 Drag Daniel to rotate him, select **Close-up** to inspect the fabrics, and pick a colour for each item. The jacket tint carries into first-person sleeves. Difficulty changes sprint drain and recovery. **Board the ferry** saves the choices to the signed-in profile or locally for guests.
 
-[Setup screenshots and faculty walkthrough](docs/reference-previews/keeper-setup/README.md)
+[Faculty walkthrough](docs/reference-previews/keeper-setup/README.md)
 
 The five-act campaign and local saves work offline. The **Account** menu connects to the optional backend for cloud checkpoints, run history, and live storm variation.
 

@@ -27,24 +27,24 @@ The HUD names the **pending** beat. Each StoryBeat asset publishes the **next** 
 
 The runs used an isolated Unity 6000.6.6f1 Editor copy on Metal. The existing campaign driver used synthetic keyboard and mouse input, menu buttons, the real player controller, focus rays and production mini-game controls. It used scene data to plan walks and aim. No teleport, injected story signal, checkpoint edit or forced beat completion was used. These are automated gameplay checks. A person playing blind still needs to judge whether the clues feel intuitive.
 
-[Uninterrupted offline gameplay](docs/reference-previews/NightWatch/First-Light-to-Storm.mp4) · [Frame-indexed trace](docs/reference-previews/NightWatch/offline.txt)
+Uninterrupted offline gameplay · [Frame-indexed trace](docs/reference-previews/NightWatch/offline.txt)
 
 The fresh offline run completed all six Act 1 beats, including the fuse puzzle, Fuel Flow and separate ignition, then all seven Night Watch beats, then A3-B01. Zero deaths and zero retries. Use the video offsets below. Editor log timestamps use wall time, while the recording uses simulation time.
 
 | Video | Observation |
 |---|---|
-| 03:04 | [Lantern room and live fuel](docs/reference-previews/NightWatch/Gauge.jpg) |
+| 03:04 | Lantern room and live fuel |
 | 04:14 | Reserve signal, gate and cellar route |
 | 04:44 | Early sighting from the east opening near (3, 0.16, −5) |
 | 04:53 | Shanty and trail reveal |
-| 04:58 | [Flashlight and print inspection](docs/reference-previews/NightWatch/Trail.jpg), then Crane activation |
+| 04:58 | Flashlight and print inspection, then Crane activation |
 | 05:05 | A normal walking sound was accepted. The earlier sighting let the unseen figure move almost immediately. |
 | 05:06 | Entered generator-locker beneath the stairs |
-| 05:17 | [Knocking and breath input](docs/reference-previews/NightWatch/Breath.jpg). Logged breath noise fell from 1.0 to 0.1 while holding. |
-| 05:42 | [Fresh two-second cover interval](docs/reference-previews/NightWatch/Interval.jpg) |
+| 05:17 | Knocking and breath input. Logged breath noise fell from 1.0 to 0.1 while holding. |
+| 05:42 | Fresh two-second cover interval |
 | 05:44 | Hide success and the storm handoff |
 
-[Continue, death and Retry](docs/reference-previews/NightWatch/Continue-Retry.mp4) · [Retry trace](docs/reference-previews/NightWatch/retry.txt)
+Continue, death and Retry · [Retry trace](docs/reference-previews/NightWatch/retry.txt)
 
 Continue recovered earned B01 and B02 checkpoints in separate runs. In the B02 run the final print worked again. Standing exposed near the locker led to a catch. The Retry button returned Daniel to the lantern room with B02 retained and Crane inactive. The route now guides a restored player down through the gate again. Earlier attempts also found that a straight route across a tower corner can snag. The successful approach went through the keeper’s side gate.
 
@@ -54,11 +54,11 @@ The silent recordings sample the active player camera and HUD every fourth simul
 
 ## Coastguard and follow-up corrections
 
-The second client was an independent authenticated HTTP operator against a disposable loopback Spring service on port 18997, backed by the test H2 database. Unity authenticated its socket, opened a room, approved the join and published telemetry. The operator read that room and sent the live reserve instruction. Unity displayed it, the driver pressed F7 and the operator observed acknowledgement. H then displayed the [contextual hint](docs/reference-previews/NightWatch/Hint.jpg). The existing service on port 8080 was left running.
+The second client was an independent authenticated HTTP operator against a disposable loopback Spring service on port 18997, backed by the test H2 database. Unity authenticated its socket, opened a room, approved the join and published telemetry. The operator read that room and sent the live reserve instruction. Unity displayed it, the driver pressed F7 and the operator observed acknowledgement. H then displayed the contextual hint. The existing service on port 8080 was left running.
 
-The first assisted attempt reached A2-B05 and ended in a catch near the east view. Its [operator trace](docs/reference-previews/NightWatch/firstOperator.txt) includes the final-print instruction and pursuit. Stopping during the catch exposed a teardown exception when the overlay had already lost its canvas. A null guard now protects that path. Compare the radio placement [before](docs/reference-previews/NightWatch/Coastguard-before.jpg) and [after](docs/reference-previews/NightWatch/Coastguard-after.jpg). The revised panel leaves the objective and chart visible. Breath status sits below the radio and the binding label excludes interaction modifiers. Closely spaced hearing and movement notices now share a single message.
+The first assisted attempt reached A2-B05 and ended in a catch near the east view. Its [operator trace](docs/reference-previews/NightWatch/firstOperator.txt) includes the final-print instruction and pursuit. Stopping during the catch exposed a teardown exception when the overlay had already lost its canvas. A null guard now protects that path. Compare the radio placement before and after. The revised panel leaves the objective and chart visible. Breath status sits below the radio and the binding label excludes interaction modifiers. Closely spaced hearing and movement notices now share a single message.
 
-[Connected Night Watch footage](docs/reference-previews/NightWatch/Connected-Night-Watch.mp4) · [Input trace](docs/reference-previews/NightWatch/connected.txt) · [Operator telemetry](docs/reference-previews/NightWatch/operator.txt) · [Radio and breathing layout](docs/reference-previews/NightWatch/Connected-cover.jpg)
+Connected Night Watch footage · [Input trace](docs/reference-previews/NightWatch/connected.txt) · [Operator telemetry](docs/reference-previews/NightWatch/operator.txt) · Radio and breathing layout
 
 A second fresh assisted run completed A1-B01 through A3-B01 with zero deaths and retries. Its separate recording covers Act 2 only. The operator observed the transition to Act 3. The dashboard’s actual contextHint function returned matching text for [50 live samples](docs/reference-previews/NightWatch/guide-check.txt) from both runs within the radio limit.
 

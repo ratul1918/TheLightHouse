@@ -12,30 +12,30 @@ Each MP4 contains 1280 × 720 H.264 video at 24 fps and the game's stereo 44.1 k
 
 | Clip | Seconds | What to inspect |
 | --- | ---: | --- |
-| [01 Opening Boat](docs/reference-previews/cinematic-polish/01_Opening_Boat.mp4) | 48.00 | [Face and lantern](docs/reference-previews/cinematic-polish/boat-face.jpg) and [warning](docs/reference-previews/cinematic-polish/boat-warning.jpg), 20° inspection views. [Daniel's reply](docs/reference-previews/cinematic-polish/bandage.jpg) |
-| [02 Island Arrival](docs/reference-previews/cinematic-polish/02_Island_Arrival.mp4) | 12.50 | The end of the same crossing from 38.5 s through [playable dock](docs/reference-previews/cinematic-polish/arrival.jpg) |
-| [03 First Ignition](docs/reference-previews/cinematic-polish/03_First_Ignition.mp4) | 5.21 | [Right arm and lamp](docs/reference-previews/cinematic-polish/ignition.jpg) after actual repair, fuel and switch input |
-| [04 Crane First Encounter](docs/reference-previews/cinematic-polish/04_Crane_First_Encounter.mp4) | 6.00 | [Human Crane](docs/reference-previews/cinematic-polish/presence.jpg) approaching a retreating player |
-| [05 Supernatural Transformation](docs/reference-previews/cinematic-polish/05_Supernatural_Transformation.mp4) | 5.75 | [Approach](docs/reference-previews/cinematic-polish/before-mist.jpg), [concealment](docs/reference-previews/cinematic-polish/mist.jpg) and [changed form](docs/reference-previews/cinematic-polish/after-mist.jpg). Step through 1.6–2.2 s |
-| [06 Family Photograph](docs/reference-previews/cinematic-polish/06_Family_Photograph.mp4) | 16.00 | [Physical frame](docs/reference-previews/cinematic-polish/photograph.jpg) and [30° inspection view](docs/reference-previews/cinematic-polish/print-detail.jpg) |
-| [07 Father Recognition](docs/reference-previews/cinematic-polish/07_Father_Recognition.mp4) | 16.46 | Same Act 4 performance from 5.625 s through [the memory](docs/reference-previews/cinematic-polish/recognition.jpg) and Daniel's explanation |
-| [08 Protective Intervention](docs/reference-previews/cinematic-polish/08_Protective_Intervention.mp4) | 8.25 | [Crane crosses the courtyard](docs/reference-previews/cinematic-polish/intervention.jpg) and completes the lure. The building briefly obscures him |
-| [09 Final Farewell](docs/reference-previews/cinematic-polish/09_Final_Farewell.mp4) | 14.38 | [Kneel at 26°](docs/reference-previews/cinematic-polish/shore-kneel.jpg), hum, last line, [water entry](docs/reference-previews/cinematic-polish/sinking.jpg) and silence |
-| [10 Departure](docs/reference-previews/cinematic-polish/10_Departure.mp4) | 23.71 | Boarding line, blink, [look back](docs/reference-previews/cinematic-polish/departure.jpg), ledger and credits |
+| 01 Opening Boat | 48.00 | Face and lantern and warning, 20° inspection views. Daniel's reply |
+| 02 Island Arrival | 12.50 | The end of the same crossing from 38.5 s through playable dock |
+| 03 First Ignition | 5.21 | Right arm and lamp after actual repair, fuel and switch input |
+| 04 Crane First Encounter | 6.00 | Human Crane approaching a retreating player |
+| 05 Supernatural Transformation | 5.75 | Approach, concealment and changed form. Step through 1.6–2.2 s |
+| 06 Family Photograph | 16.00 | Physical frame and 30° inspection view |
+| 07 Father Recognition | 16.46 | Same Act 4 performance from 5.625 s through the memory and Daniel's explanation |
+| 08 Protective Intervention | 8.25 | Crane crosses the courtyard and completes the lure. The building briefly obscures him |
+| 09 Final Farewell | 14.38 | Kneel at 26°, hum, last line, water entry and silence |
+| 10 Departure | 23.71 | Boarding line, blink, look back, ledger and credits |
 
 ## Before and after
 
-I reviewed the [previous report](LIGHTHOUSE_CINEMATIC_STORYTELLING_REPORT.md), [original evidence](docs/reference-previews/subjective/) and complete [opening](docs/reference-previews/subjective/arrival.mp4) before editing. I checked the opening at playback speed and sampled the rendered sequences, including adjacent frames at eye closures and the form change. The old opening was silent. Its audio cannot serve as a listening baseline.
+I reviewed the [previous report](LIGHTHOUSE_CINEMATIC_STORYTELLING_REPORT.md), [original evidence](docs/reference-previews/subjective/) and complete opening before editing. I checked the opening at playback speed and sampled the rendered sequences, including adjacent frames at eye closures and the form change. The old opening was silent. Its audio cannot serve as a listening baseline.
 
 | Earlier evidence | Change visible or audible in this pass |
 | --- | --- |
-| [Boatman before](docs/reference-previews/cinematic-polish/boat-face-before.jpg) had only the seated coat corrective | [Speaking close-up](docs/reference-previews/cinematic-polish/boat-face.jpg). Two lower-face correctives, restrained gaze, nods and chest motion. Speech amplitude reached 0.988 on a 0–1 scale |
-| [Both hands lifted](docs/reference-previews/subjective/06-answer.jpg) | [One hand answers](docs/reference-previews/cinematic-polish/bandage.jpg). The other drops toward the lap. Lower seated eye, damped hull movement and a delayed island glance keep the warning in view |
-| [First light](docs/reference-previews/subjective/first-light-hands.jpg) | [New reach](docs/reference-previews/cinematic-polish/ignition.jpg). A remote early commit cannot make Daniel reach for an absent lamp. The nearby follow-through checks camera clearance |
-| [Previous switch](docs/reference-previews/subjective/13-mist.jpg) | [New motion](docs/reference-previews/cinematic-polish/05_Supernatural_Transformation.mp4). Crane dips his head under the existing mist, carries the animation phase and recovers his gaze on the same agent |
-| [Earlier print](docs/reference-previews/subjective/15-family.jpg) and [memory](docs/reference-previews/subjective/16-memory.jpg) | [Revised study](docs/reference-previews/cinematic-polish/photograph.jpg) settles in Daniel's hands, then a blink leads to human Crane at child height. Breath and head motion support the recognition. The relationship first becomes explicit in Act 4 |
-| [Earlier shore](docs/reference-previews/subjective/19-farewell.jpg) | [Revised farewell](docs/reference-previews/cinematic-polish/09_Final_Farewell.mp4). Crane pauses before kneeling, waits through the hum and sinks during the final vocal. The storm's 0.65 pitch previously persisted into dawn. The 4.60 s hum now plays at source speed. The last line is followed by a quiet hold |
-| [Earlier departure](docs/reference-previews/subjective/22-departure.jpg) | [Boarding](docs/reference-previews/cinematic-polish/10_Departure.mp4) moves the passenger during eye closure. The ledger still owns the final transition |
+| Boatman before had only the seated coat corrective | Speaking close-up. Two lower-face correctives, restrained gaze, nods and chest motion. Speech amplitude reached 0.988 on a 0–1 scale |
+| Both hands lifted | One hand answers. The other drops toward the lap. Lower seated eye, damped hull movement and a delayed island glance keep the warning in view |
+| First light | New reach. A remote early commit cannot make Daniel reach for an absent lamp. The nearby follow-through checks camera clearance |
+| Previous switch | New motion. Crane dips his head under the existing mist, carries the animation phase and recovers his gaze on the same agent |
+| Earlier print and memory | Revised study settles in Daniel's hands, then a blink leads to human Crane at child height. Breath and head motion support the recognition. The relationship first becomes explicit in Act 4 |
+| Earlier shore | Revised farewell. Crane pauses before kneeling, waits through the hum and sinks during the final vocal. The storm's 0.65 pitch previously persisted into dawn. The 4.60 s hum now plays at source speed. The last line is followed by a quiet hold |
+| Earlier departure | Boarding moves the passenger during eye closure. The ledger still owns the final transition |
 
 ## Rig, likeness and contact limits
 

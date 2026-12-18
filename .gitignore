@@ -119,3 +119,16 @@ target/
 !.env.example
 *.local
 
+
+# Local QA captures and preview exports
+/docs/final-qa/**/*.png
+/docs/level-previews/**/*.png
+/docs/performance/**/*.jpg
+/docs/reference-previews/**/*.jpg
+/docs/reference-previews/**/*.m4a
+/docs/reference-previews/**/*.mp4
+/docs/reference-previews/**/*.png
+/docs/reference-previews/**/*.wav
+/docs/screenshots/**/*.png
+/docs/stair-validation/**/*.png
+/docs/ui-previews/**/*.png

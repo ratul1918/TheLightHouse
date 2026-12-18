@@ -25,25 +25,25 @@ These are direct listener mixes from the original workspace snapshot and revised
 
 | Take | Before | After | Integrated LUFS before → after | Peak active sources sampled before → after |
 | --- | --- | --- | ---: | ---: |
-| [01 Dock Ambience](docs/reference-previews/soundscape/index.html#1) | [A](docs/reference-previews/soundscape/01_Dock_Ambience-before.wav) | [B](docs/reference-previews/soundscape/01_Dock_Ambience-after.wav) | -35.54 → -34.96 | 6 → 7 |
-| [02 Forest Ambience](docs/reference-previews/soundscape/index.html#2) | [A](docs/reference-previews/soundscape/02_Forest_Ambience-before.wav) | [B](docs/reference-previews/soundscape/02_Forest_Ambience-after.wav) | -33.48 → -38.05 | 8 → 5 |
-| [03 House Interior](docs/reference-previews/soundscape/index.html#3) | [A](docs/reference-previews/soundscape/03_House_Interior-before.wav) | [B](docs/reference-previews/soundscape/03_House_Interior-after.wav) | -30.42 → -46.71 | 2 → 2 |
-| [04 Lighthouse Atmosphere](docs/reference-previews/soundscape/index.html#4) | [A](docs/reference-previews/soundscape/04_Lighthouse_Atmosphere-before.wav) | [B](docs/reference-previews/soundscape/04_Lighthouse_Atmosphere-after.wav) | -42.89 → -45.74 | 5 → 3 |
-| [05 Item Pickups](docs/reference-previews/soundscape/index.html#5) | [A](docs/reference-previews/soundscape/05_Item_Pickups-before.wav) | [B](docs/reference-previews/soundscape/05_Item_Pickups-after.wav) | -35.78 → -35.99 | 20 → 9 |
-| [06 Door And Key Interactions](docs/reference-previews/soundscape/index.html#6) | [A](docs/reference-previews/soundscape/06_Door_And_Key_Interactions-before.wav) | [B](docs/reference-previews/soundscape/06_Door_And_Key_Interactions-after.wav) | -34.26 → -32.95 | 13 → 9 |
-| [07 Footsteps](docs/reference-previews/soundscape/index.html#7) | [A](docs/reference-previews/soundscape/07_Footsteps-before.wav) | [B](docs/reference-previews/soundscape/07_Footsteps-after.wav) | -32.8 → -33.44 | 9 → 6 |
-| [08 MiniGame Sounds](docs/reference-previews/soundscape/index.html#8) | [A](docs/reference-previews/soundscape/08_MiniGame_Sounds-before.wav) | [B](docs/reference-previews/soundscape/08_MiniGame_Sounds-after.wav) | -33.88 → -38.35 | 9 → 5 |
-| [09 Rain And Storm](docs/reference-previews/soundscape/index.html#9) | [A](docs/reference-previews/soundscape/09_Rain_And_Storm-before.wav) | [B](docs/reference-previews/soundscape/09_Rain_And_Storm-after.wav) | -30.13 → -29.39 | 15 → 13 |
-| [10 Crane Pursuit](docs/reference-previews/soundscape/index.html#10) | [A](docs/reference-previews/soundscape/10_Crane_Pursuit-before.wav) | [B](docs/reference-previews/soundscape/10_Crane_Pursuit-after.wav) | -31.23 → -33.11 | 13 → 8 |
-| [11 Drowned Emergence](docs/reference-previews/soundscape/index.html#11) | [A](docs/reference-previews/soundscape/11_Drowned_Emergence-before.wav) | [B](docs/reference-previews/soundscape/11_Drowned_Emergence-after.wav) | -29.5 → -32.56 | 20 → 12 |
-| [12 Final Water Retreat](docs/reference-previews/soundscape/index.html#12) | [A](docs/reference-previews/soundscape/12_Final_Water_Retreat-before.wav) | [B](docs/reference-previews/soundscape/12_Final_Water_Retreat-after.wav) | -29.58 → -35.45 | 24 → 14 |
-| [13 Complete Emotional Ending](docs/reference-previews/soundscape/index.html#13) | [A](docs/reference-previews/soundscape/13_Complete_Emotional_Ending-before.wav) | [B](docs/reference-previews/soundscape/13_Complete_Emotional_Ending-after.wav) | -28.57 → -29.29 | 15 → 9 |
+| [01 Dock Ambience](docs/reference-previews/soundscape/index.html#1) | A | B | -35.54 → -34.96 | 6 → 7 |
+| [02 Forest Ambience](docs/reference-previews/soundscape/index.html#2) | A | B | -33.48 → -38.05 | 8 → 5 |
+| [03 House Interior](docs/reference-previews/soundscape/index.html#3) | A | B | -30.42 → -46.71 | 2 → 2 |
+| [04 Lighthouse Atmosphere](docs/reference-previews/soundscape/index.html#4) | A | B | -42.89 → -45.74 | 5 → 3 |
+| [05 Item Pickups](docs/reference-previews/soundscape/index.html#5) | A | B | -35.78 → -35.99 | 20 → 9 |
+| [06 Door And Key Interactions](docs/reference-previews/soundscape/index.html#6) | A | B | -34.26 → -32.95 | 13 → 9 |
+| [07 Footsteps](docs/reference-previews/soundscape/index.html#7) | A | B | -32.8 → -33.44 | 9 → 6 |
+| [08 MiniGame Sounds](docs/reference-previews/soundscape/index.html#8) | A | B | -33.88 → -38.35 | 9 → 5 |
+| [09 Rain And Storm](docs/reference-previews/soundscape/index.html#9) | A | B | -30.13 → -29.39 | 15 → 13 |
+| [10 Crane Pursuit](docs/reference-previews/soundscape/index.html#10) | A | B | -31.23 → -33.11 | 13 → 8 |
+| [11 Drowned Emergence](docs/reference-previews/soundscape/index.html#11) | A | B | -29.5 → -32.56 | 20 → 12 |
+| [12 Final Water Retreat](docs/reference-previews/soundscape/index.html#12) | A | B | -29.58 → -35.45 | 24 → 14 |
+| [13 Complete Emotional Ending](docs/reference-previews/soundscape/index.html#13) | A | B | -28.57 → -29.29 | 15 → 9 |
 
 Take 08 joins seven seconds at the Act 1 panel to six seconds at the Act 2 lock. A 20 ms fade on each side of that single edit prevents a click. The baseline panel was repeated directly after the dock handoff to capture all controls. Its scripted relocation also triggered six old trailing steps. In the revised route the panel follows the keeper’s room. The controls occur on the same frames. This pair illustrates the devices in context and cannot isolate the level change of the relay alone. Take 05 moves the listener between the can and key. Take 10 uses the footprints encounter and moving Crane. Take 13 starts at the shoreline trigger, includes the departure and ledger, then runs into the quiet credits.
 
 [Measured loudness and sample peaks](docs/reference-previews/soundscape/measurements.csv) · [Capture events and voice frames](docs/reference-previews/soundscape/captures.txt) · [Scene sources and listeners](docs/reference-previews/soundscape/scene-audit.csv) · [Selected regression output](docs/reference-previews/soundscape/regression.txt)
 
-Additional real-time Play Mode listener checks captured the [morning ferry](docs/reference-previews/soundscape/live/01-morning-ferry.wav), [generator restart in the storm](docs/reference-previews/soundscape/live/02-storm-and-generator.wav) and [Marta’s tape](docs/reference-previews/soundscape/live/03-investigation-tape.wav).
+Additional real-time Play Mode listener checks captured the morning ferry, generator restart in the storm and Marta’s tape.
 
 ### Listening findings
 

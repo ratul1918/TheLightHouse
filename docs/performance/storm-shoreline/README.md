@@ -63,7 +63,7 @@ These 1280 × 720 frames use matched camera poses from the campaign runs. Water,
 
 | Camera | Before | After | Mean difference |
 |---|---|---|---:|
-| Pier | [Before](before/01-dock.jpg) | [After](after/01-dock.jpg) | 0.674 |
-| Deck | [Before](before/02-planks.jpg) | [After](after/02-planks.jpg) | 0.853 |
-| Shore | [Before](before/10-shore.jpg) | [After](after/10-shore.jpg) | 1.913 |
-| Storm | [Before](before/14-storm.jpg) | [After](after/14-storm.jpg) | 0.558 |
+| Pier | Before | After | 0.674 |
+| Deck | Before | After | 0.853 |
+| Shore | Before | After | 1.913 |
+| Storm | Before | After | 0.558 |

@@ -22,4 +22,4 @@ ORDER BY started DESC, place
 LIMIT 12;
 ```
 
-Use [the test record](LIGHTHOUSE_CONNECTED_SURVIVAL_FINAL_ACCEPTANCE.md) to distinguish what was measured from what the audience is seeing live. Scores are server timed and based on client input reports. Use the [earlier watch recording](docs/reference-previews/phase12/watch.mp4) as a labelled fallback if a second machine is unavailable. Never substitute simulated clients for a live human demonstration.
+Use [the test record](LIGHTHOUSE_CONNECTED_SURVIVAL_FINAL_ACCEPTANCE.md) to distinguish what was measured from what the audience is seeing live. Scores are server timed and based on client input reports. Use the earlier watch recording as a labelled fallback if a second machine is unavailable. Never substitute simulated clients for a live human demonstration.

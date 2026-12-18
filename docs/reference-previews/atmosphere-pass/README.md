@@ -4,11 +4,11 @@ The Act 1 views use the level preview camera during Unity Play Mode, with no HUD
 
 | Arrival | Lantern room |
 | --- | --- |
-| ![Distant coast from the ferry](shoreline.png) | ![Dynamo beside the Fresnel lens](lantern-room.png) |
-| ![Dock approach](dock-approach.png) | ![Circuit Runner](circuit-runner.png) |
-| ![Fuel Flow](fuel-flow.png) | ![Gear Factory](gear-factory.png) |
-| ![Power Rush](power-rush.png) | ![Signal Escape](signal-escape.png) |
-| ![Mechanical Labyrinth](mechanical-labyrinth.png) | ![Lost Memories](lost-memories.png) |
+| Distant coast from the ferry | Dynamo beside the Fresnel lens |
+| Dock approach | Circuit Runner |
+| Fuel Flow | Gear Factory |
+| Power Rush | Signal Escape |
+| Mechanical Labyrinth | Lost Memories |
 
 ## Play Mode checks
 

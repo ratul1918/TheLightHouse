@@ -52,16 +52,16 @@ Captured using the production scenes and the in-game camera in an isolated Unity
 
 | Capture | Scene |
 | --- | --- |
-| [Opening dawn](docs/reference-previews/dynamic-environment/01-opening-dawn.jpg) | New Game ferry entrance |
-| [Daylight](docs/reference-previews/dynamic-environment/02-daylight.jpg) | Island approach |
-| [Sunset](docs/reference-previews/dynamic-environment/03-sunset.jpg) | Act 2 coast |
-| [Night rain](docs/reference-previews/dynamic-environment/04-night-rain.jpg) | First drizzle after the footprints |
-| [Midnight storm](docs/reference-previews/dynamic-environment/05-midnight-storm.jpg) | Peak storm during a lightning strike |
-| [Generator failure](docs/reference-previews/dynamic-environment/06-generator-failure.jpg) | The existing generator housing after its electrical lights go out |
-| [Quiet investigation](docs/reference-previews/dynamic-environment/07-quiet-investigation.jpg) | The *Marguerite* evidence reader in Act 4 |
-| [Predawn](docs/reference-previews/dynamic-environment/08-predawn-finale.jpg) | Act 5 courtyard approach |
-| [Final sunrise](docs/reference-previews/dynamic-environment/09-final-sunrise.jpg) | Coastal view after A5-B04 |
-| [Morning ferry](docs/reference-previews/dynamic-environment/10-morning-ferry.jpg) | Departure after the shoreline farewell |
+| Opening dawn | New Game ferry entrance |
+| Daylight | Island approach |
+| Sunset | Act 2 coast |
+| Night rain | First drizzle after the footprints |
+| Midnight storm | Peak storm during a lightning strike |
+| Generator failure | The existing generator housing after its electrical lights go out |
+| Quiet investigation | The *Marguerite* evidence reader in Act 4 |
+| Predawn | Act 5 courtyard approach |
+| Final sunrise | Coastal view after A5-B04 |
+| Morning ferry | Departure after the shoreline farewell |
 
 ## Performance and validation
 

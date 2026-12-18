@@ -23,7 +23,7 @@ ConnectedMenu offers quick, private, join, daily, active room discovery, history
 
 ## Recorded match
 
-[Two Unity Editors playing Power Rush](docs/reference-previews/phase34/power.mp4) · [Spring events and client observations](docs/reference-previews/phase34/power-trace.txt) · [PostgreSQL rows](docs/reference-previews/phase34/records.txt)
+Two Unity Editors playing Power Rush · [Spring events and client observations](docs/reference-previews/phase34/power-trace.txt) · [PostgreSQL rows](docs/reference-previews/phase34/records.txt)
 
 Both Editors used distinct temporary accounts and automated Unity Input System key holds. Both received start 1797581498755. Their estimated entry offsets were 496 and 154 ms. The 342 ms difference includes polling, rendering and initialization. These are measurements of entry into the client race state, not frame synchronization. Both attempts recorded 20 seconds. Keeper2543de won with 5605 points over Keeperd84134 with 5527. Both used assisted cranking. The first finish reached Spring 35 ms after the scoring interval and the second 90 ms after it.
 

@@ -2,7 +2,7 @@
 
 The keeper’s table now holds vegetable stew, bread, an enamel mug, the original spoon and a kettle. The visible meal sits on the same table as its existing inspection target. A single chair marks the place setting. The other rooms share the same authored arrangement across all five production acts.
 
-![The served meal in the authored Act 1 scene](docs/reference-previews/living-environment-props/after/01-meal.jpg)
+The served meal in the authored Act 1 scene
 
 ## Source, processing and organization
 
@@ -29,26 +29,26 @@ The paired 1280 × 720 images use the same camera positions, lens and production
 
 | Room or detail | Original | Integrated |
 |---|---|---|
-| Meal | [Before](docs/reference-previews/living-environment-props/before/01-meal.jpg) | [After](docs/reference-previews/living-environment-props/after/01-meal.jpg) |
-| Dining | [Before](docs/reference-previews/living-environment-props/before/02-dining.jpg) | [After](docs/reference-previews/living-environment-props/after/02-dining.jpg) |
-| Kitchen | [Before](docs/reference-previews/living-environment-props/before/03-kitchen.jpg) | [After](docs/reference-previews/living-environment-props/after/03-kitchen.jpg) |
-| Quarters | [Before](docs/reference-previews/living-environment-props/before/04-quarters.jpg) | [After](docs/reference-previews/living-environment-props/after/04-quarters.jpg) |
-| Personal belongings | [Before](docs/reference-previews/living-environment-props/before/05-personal-belongings.jpg) | [After](docs/reference-previews/living-environment-props/after/05-personal-belongings.jpg) |
-| Storage | [Before](docs/reference-previews/living-environment-props/before/06-storage.jpg) | [After](docs/reference-previews/living-environment-props/after/06-storage.jpg) |
-| Maintenance | [Before](docs/reference-previews/living-environment-props/before/07-maintenance.jpg) | [After](docs/reference-previews/living-environment-props/after/07-maintenance.jpg) |
-| Boat shed | [Before](docs/reference-previews/living-environment-props/before/08-boat-shed.jpg) | [After](docs/reference-previews/living-environment-props/after/08-boat-shed.jpg) |
-| Dock | [Before](docs/reference-previews/living-environment-props/before/09-dock.jpg) | [After](docs/reference-previews/living-environment-props/after/09-dock.jpg) |
-| Chair | [Before](docs/reference-previews/living-environment-props/before/10-chair.jpg) | [After](docs/reference-previews/living-environment-props/after/10-chair.jpg) |
-| Storm interior | [Before](docs/reference-previews/living-environment-props/before/11-storm-interior.jpg) | [After](docs/reference-previews/living-environment-props/after/11-storm-interior.jpg) |
-| Hot Meal in the player | [Before clip](docs/reference-previews/living-environment-props/before-meal.mp4) | [After clip](docs/reference-previews/living-environment-props/after-meal.mp4) |
-| Investigation | [Before](docs/reference-previews/living-environment-props/before/12-investigation.jpg) | [After](docs/reference-previews/living-environment-props/after/12-investigation.jpg) |
-| Photograph in the player | [Before](docs/reference-previews/living-environment-props/before/17-runtime-photo.jpg) | [After](docs/reference-previews/living-environment-props/after/17-runtime-photo.jpg) |
-| Dynamo under storm pressure | [Before](docs/reference-previews/living-environment-props/before/13-runtime-storm.jpg) | [After](docs/reference-previews/living-environment-props/after/13-runtime-storm.jpg) |
-| First light in Act 5 | [Before](docs/reference-previews/living-environment-props/before/14-runtime-dawn.jpg) | [After](docs/reference-previews/living-environment-props/after/14-runtime-dawn.jpg) |
-| Shoreline farewell | [Before](docs/reference-previews/living-environment-props/before/15-runtime-farewell.jpg) | [After](docs/reference-previews/living-environment-props/after/15-runtime-farewell.jpg) |
-| Ferry ledger | [Before](docs/reference-previews/living-environment-props/before/18-runtime-ledger.jpg) | [After](docs/reference-previews/living-environment-props/after/18-runtime-ledger.jpg) |
+| Meal | Before | After |
+| Dining | Before | After |
+| Kitchen | Before | After |
+| Quarters | Before | After |
+| Personal belongings | Before | After |
+| Storage | Before | After |
+| Maintenance | Before | After |
+| Boat shed | Before | After |
+| Dock | Before | After |
+| Chair | Before | After |
+| Storm interior | Before | After |
+| Hot Meal in the player | Before clip | After clip |
+| Investigation | Before | After |
+| Photograph in the player | Before | After |
+| Dynamo under storm pressure | Before | After |
+| First light in Act 5 | Before | After |
+| Shoreline farewell | Before | After |
+| Ferry ledger | Before | After |
 
-An early player capture exposed opaque white billboards from the steam emitter’s fallback material. The room builder now assigns the project’s existing textured transparent material and tunes the bowl emitter for a short plume. The corrected player frame shows the meal and the radio objective after inspection. [Corrected first-person frame](docs/reference-previews/living-environment-props/after/16-runtime-meal.jpg)
+An early player capture exposed opaque white billboards from the steam emitter’s fallback material. The room builder now assigns the project’s existing textured transparent material and tunes the bowl emitter for a short plume. The corrected player frame shows the meal and the radio objective after inspection. Corrected first-person frame
 
 ## Modified files and reproduction
 

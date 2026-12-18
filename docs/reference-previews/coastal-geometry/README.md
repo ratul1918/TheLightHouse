@@ -4,10 +4,10 @@
 
 | View | Before | After |
 |---|---|---|
-| West headland | [Pine tiers](before/west-1280x720.jpg) | [Wind-bent crowns](after/west-1280x720.jpg) |
-| Dock bank | [Bare approach](before/bank-1280x720.jpg) | [Fitted stones](after/bank-1280x720.jpg) |
-| Arrival | [Old skyline](before/01-dock-1280x720.jpg) | [New skyline](after/01-dock-1280x720.jpg) |
-| Inlet | [Open water](before/inlet-1280x720.jpg) | [Waterline rocks](after/inlet-1280x720.jpg) |
+| West headland | Pine tiers | Wind-bent crowns |
+| Dock bank | Bare approach | Fitted stones |
+| Arrival | Old skyline | New skyline |
+| Inlet | Open water | Waterline rocks |
 
 ## What changed
 

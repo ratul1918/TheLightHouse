@@ -6,11 +6,11 @@
 
 Daniel can now use the watch log to plan around a dangerous descent, check his condition, track two optional goals in each chapter and review past watches. The evidence board adds a second use for material already found. In the cellar, an optional flashlight survey follows the direction of the prints. The same final interaction still activates the encounter. The lamp, food, axe, hiding, breath control, health recovery and enemy investigation keep their existing costs and timing. No scene, prefab, performance preset, voice, hand asset, cinematic or soundtrack was replaced.
 
-The new prompts prioritize retreat after an actual stagger, warn when stamina is too low to sustain cranking, and direct the player to use cover between strokes. Goals are informational. There is no new inventory grant, alternate ending or competition bonus. The player can let the generator remain flooded and finish the storm from the cabinet. The first three failed descents in the [original recording](docs/reference-previews/paired/before.mp4) are why the field notes warn about the stairs.
+The new prompts prioritize retreat after an actual stagger, warn when stamina is too low to sustain cranking, and direct the player to use cover between strokes. Goals are informational. There is no new inventory grant, alternate ending or competition bonus. The player can let the generator remain flooded and finish the storm from the cabinet. The first three failed descents in the original recording are why the field notes warn about the stairs.
 
 ## Investigation
 
-![Journal deduction during play](docs/reference-previews/paired/board.jpg)
+Journal deduction during play
 
 The board uses the radio greeting, Marguerite record, lighthouse warning, recording, harbor ledger, existing photograph and last diary. It reads committed story knowledge. Original pages, the recording transcript and the photograph remain in the evidence list. Charted places are available without revealing unvisited rooms.
 
@@ -40,7 +40,7 @@ SaveSystem attaches the log once. Chart discoveries, board associations, per-act
 
 V11 adds a unique player/badge pair and records the milestone count at the first resolved operator answer on a ranked run. SaveService only accepts the eight personal badge IDs from save flags. The profile derives the two online distinctions separately. The browser receives two bounded counts over the existing telemetry stream. It receives no clue text from the board. The same authenticated room membership and hint checks apply.
 
-![Approved browser station during Circuit Runner](docs/reference-previews/paired/watch.png)
+Approved browser station during Circuit Runner
 
 ## Human review
 

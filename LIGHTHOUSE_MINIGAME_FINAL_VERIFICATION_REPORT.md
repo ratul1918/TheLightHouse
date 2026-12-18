@@ -48,11 +48,11 @@ A focused Act 5 run entered the authored courtyard with weak light and observed 
 
 These stills use the Act camera during staged Play Mode. The evidence captures bring the existing UI canvas into the camera temporarily to include the text. They do not reproduce a recorded walkthrough.
 
-- [Fuse panel](docs/reference-previews/mini-game-final/Act1-fuse-service.jpg), [fuel pour](docs/reference-previews/mini-game-final/Act1-fuel-pour.jpg), [torch](docs/reference-previews/mini-game-final/Act2-production-torch.jpg), [padlock](docs/reference-previews/mini-game-final/Act2-reserve-padlock.jpg), [dynamo](docs/reference-previews/mini-game-final/Act3-dynamo.jpg) and [radio](docs/reference-previews/mini-game-final/Act4-radio.jpg).
-- [Marguerite logbook](docs/reference-previews/mini-game-final/Act4-marguerite-wreck.jpg), [leash logbook](docs/reference-previews/mini-game-final/Act4-lighthouse-leash.jpg), [wreckers’ tally](docs/reference-previews/mini-game-final/Act4-wrecker-tally.jpg), [keeper selection](docs/reference-previews/mini-game-final/Act4-keeper-selection.jpg), [Crane’s observation](docs/reference-previews/mini-game-final/Act4-crane-observation.jpg) and [Crane’s final entry](docs/reference-previews/mini-game-final/Act4-crane-final-entry.jpg).
-- [Tape deck reach](docs/reference-previews/mini-game-final/Act4-tape.jpg) and [key turn reach](docs/reference-previews/mini-game-final/Act4-key-turn.jpg). These angles are limited for fine contact review.
-- [Repaired family photo framing](docs/reference-previews/mini-game-final/Act4-family-photo-repaired.jpg) and [Act 5 final ledger](docs/reference-previews/mini-game-final/Act5-final-ledger.jpg).
-- [Axe grip](docs/reference-previews/mini-game-final/Act2-axe-grip.jpg) and [light swing](docs/reference-previews/mini-game-final/Act2-axe-swing.jpg).
+- Fuse panel, fuel pour, torch, padlock, dynamo and radio.
+- Marguerite logbook, leash logbook, wreckers’ tally, keeper selection, Crane’s observation and Crane’s final entry.
+- Tape deck reach and key turn reach. These angles are limited for fine contact review.
+- Repaired family photo framing and Act 5 final ledger.
+- Axe grip and light swing.
 
 ## Modified files
 
@@ -86,10 +86,10 @@ The final dynamo fit passed a complete turn in both Acts 3 and 5. The fixture ch
 
 In batch mode, the fixture completes normal Play Mode teardown before returning its test result as the process exit code.
 
-- [Fuse](docs/reference-previews/mini-game-final/hand-fit-Grip-Act1-fuse.jpg) · [Fuel cap](docs/reference-previews/mini-game-final/hand-fit-Act1-fuel-cap.jpg) · [Pour](docs/reference-previews/mini-game-final/hand-fit-Act1-fuel-pour.jpg)
-- [Axe pickup](docs/reference-previews/mini-game-final/hand-fit-Grip-Act2-axe-pickup.jpg) · [Axe block](docs/reference-previews/mini-game-final/hand-fit-Grip-Act2-axe-block.jpg) · [Heavy swing](docs/reference-previews/mini-game-final/hand-fit-Grip-Act2-axe-heavy.jpg) · [Padlock dial](docs/reference-previews/mini-game-final/hand-fit-Grip-Act2-dial.jpg)
-- [Act 3 dynamo](docs/reference-previews/mini-game-final/hand-fit-Act3-dynamo.jpg) · [Act 5 dynamo](docs/reference-previews/mini-game-final/hand-fit-Act5-dynamo.jpg)
-- [Radio](docs/reference-previews/mini-game-final/hand-fit-Act4-radio.jpg) · [Tape recorder](docs/reference-previews/mini-game-final/hand-fit-Grip-Act4-tape.jpg) · [Key turn](docs/reference-previews/mini-game-final/hand-fit-Act4-key-turn.jpg) · [Photograph](docs/reference-previews/mini-game-final/hand-fit-Grip-Act4-photo.jpg) · [Diary](docs/reference-previews/mini-game-final/hand-fit-Grip-Act4-diary.jpg)
+- Fuse · Fuel cap · Pour
+- Axe pickup · Axe block · Heavy swing · Padlock dial
+- Act 3 dynamo · Act 5 dynamo
+- Radio · Tape recorder · Key turn · Photograph · Diary
 
 ## Acceptance checklist
 

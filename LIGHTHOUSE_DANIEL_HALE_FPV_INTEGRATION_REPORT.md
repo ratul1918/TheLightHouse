@@ -74,7 +74,7 @@ The viewmodel uses one 8,000-triangle skin and one 2048 material. It adds no cam
 
 ## 12. First-person screenshots
 
-The Play Mode camera captures include [Act 2 flashlight](docs/reference-previews/daniel-fpv/act2-flashlight.png), [Act 2 empty hands](docs/reference-previews/daniel-fpv/act2-empty.png), [Act 3 crank cue](docs/reference-previews/daniel-fpv/act3-hand-crank.png) and the [optional axe staged on a test platform](docs/reference-previews/daniel-fpv/act2-axe-staged.png). The first three show the loaded campaign scenes with their existing lights.
+The Play Mode camera captures include Act 2 flashlight, Act 2 empty hands, Act 3 crank cue and the optional axe staged on a test platform. The first three show the loaded campaign scenes with their existing lights.
 
 ## 13. Remaining issues and blockers
 

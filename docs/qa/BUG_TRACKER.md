@@ -51,7 +51,7 @@ Phase 8B adds native timing and foreground evidence for the remaining performanc
 | LH7C-006 | Crane’s knee and ankle penetrated the deck during the Act 5 farewell. | P2 | Corrected the visible kneel support and verified both contact rays from an ordinary dock approach. Waterward occlusion and coat sign-off remain open. [Dock evidence](../../docs/reference-previews/phase7c-interaction-polish/final-visual-acceptance/README.md#farewell) |
 | LH7C-007 | Crane’s stance foot slid through the contact phase on the courtyard and stairs. | P2 | Nearby visual foot planting reduces the measured drift in sampled strides. Full clip and deformation sign-off is open. [Motion evidence](../../docs/reference-previews/phase7c-interaction-polish/final-visual-acceptance/README.md#characters) |
 | LH7C-008 | Crane’s coat bunched behind the knees and his right palm slipped from his chest in the farewell. | P2 | Local rear-coat weight edit and a bounded farewell-only arm correction. Fine finger contact and all-pose hem clearance still need direct visual sign-off. [Follow-up evidence](../reference-previews/phase7c-interaction-polish/contact-and-waterline/) |
-| LH7C-009 | The original waterward path placed Crane behind the dock post and island terrain. | P2 | Routed around the west end of the rail into visible water. Daniel’s camera stays above water, and the mooring line can still cross the low silhouette from some approaches. [Live farewell](../reference-previews/phase7c-interaction-polish/contact-and-waterline/live-farewell.mp4) |
+| LH7C-009 | The original waterward path placed Crane behind the dock post and island terrain. | P2 | Routed around the west end of the rail into visible water. Daniel’s camera stays above water, and the mooring line can still cross the low silhouette from some approaches. Live farewell |
 
 ## LH7-001 · Concealed recorder emitted gameplay noise
 
@@ -78,7 +78,7 @@ Phase 8B adds native timing and foreground evidence for the remaining performanc
 
 **Cause and fix.** The label expanded to its unconstrained preferred width. The background also used a stretched anchor with a width added to it. The subtitle now wraps within the center of the canvas. The background fits the measured two-line label and uses the same anchor.
 
-**Verification.** In the regenerated Act 4 outage fixture, the actual recording subtitle wrapped before the right-side meter and remained visible while offline. [Before](../reference-previews/phase7-qa/act4-investigation-offline.jpg) · [After](../reference-previews/phase7-qa/act4-subtitles-after.jpg)
+**Verification.** In the regenerated Act 4 outage fixture, the actual recording subtitle wrapped before the right-side meter and remained visible while offline. Before · After
 
 ## LH7-004 · Legacy audio sources warn when the scene loads
 
@@ -114,14 +114,14 @@ The Input System showed the current mouse reporting a pressed left button while 
 
 ## LH7-008 · Crane began the farewell outside Daniel's view
 
-The normal approach pointed Daniel down the shore while Crane began the kneel behind him at the doorway fallback position. The shoreline sequence now stages the same actor on the navigable shoreline and frames Daniel's limited look around the kneel. The gameplay camera assertion and a normal dawn Continue both show Crane in the frame. [Before](../reference-previews/phase7b-closure/real-act5-shoreline.jpg) · [After](../reference-previews/phase7b-closure/real-act5-shoreline-framed.jpg) · [Camera regression](../reference-previews/phase7b-closure/shoreline-framing-regression.txt)
+The normal approach pointed Daniel down the shore while Crane began the kneel behind him at the doorway fallback position. The shoreline sequence now stages the same actor on the navigable shoreline and frames Daniel's limited look around the kneel. The gameplay camera assertion and a normal dawn Continue both show Crane in the frame. Before · After · [Camera regression](../reference-previews/phase7b-closure/shoreline-framing-regression.txt)
 
 ## Final human acceptance observations
 
 | ID | Location and reproduction | Priority | Evidence and disposition |
 | --- | --- | --- | --- |
-| LHHA-001 | Act 4, inspect the photo from the authored view. The bedside light and foreground glass lower contrast over part of the father’s face. | P2 | Confirmed in the interim picture’s [inspection frame](../reference-previews/phase7c-interaction-polish/contact-and-waterline/temporary-photo-inspection.jpg). The matching [journal view](../reference-previews/phase7c-interaction-polish/contact-and-waterline/temporary-photo-journal.jpg) remains readable. A Unity camera offset shifted the glass, and a separate material probe reduced the wash. Neither resolved the complete view. [Diagnostic frames](../reference-previews/final-human-acceptance/04-evidence-and-photograph/README.md#inspection-lighting-diagnosis). Human acceptance is open. |
-| LHHA-002 | Act 5, approach the shoreline from the normal dock path. The mooring line can cross Crane’s lower silhouette during descent. | P3 | The [live recording](../reference-previews/phase7c-interaction-polish/contact-and-waterline/live-farewell.mp4) shows gradual sinking and retirement. View-dependent obstruction remains open for human review. |
+| LHHA-001 | Act 4, inspect the photo from the authored view. The bedside light and foreground glass lower contrast over part of the father’s face. | P2 | Confirmed in the interim picture’s inspection frame. The matching journal view remains readable. A Unity camera offset shifted the glass, and a separate material probe reduced the wash. Neither resolved the complete view. [Diagnostic frames](../reference-previews/final-human-acceptance/04-evidence-and-photograph/README.md#inspection-lighting-diagnosis). Human acceptance is open. |
+| LHHA-002 | Act 5, approach the shoreline from the normal dock path. The mooring line can cross Crane’s lower silhouette during descent. | P3 | The live recording shows gradual sinking and retirement. View-dependent obstruction remains open for human review. |
 
 ## Navigation chart verification
 
@@ -134,8 +134,8 @@ The native navigation driver initially missed the keyway from the stair edge. Ap
 | Location | Finding and disposition |
 |---|---|
 | A1-B04, cottage | The old bread and breadboard extended past the repaired tabletop. The new setting uses the actual tabletop bounds. The existing tap target contains the served bowl. [Meal comparison](../../LIGHTHOUSE_LIVING_ENVIRONMENT_PROPS_INTEGRATION_REPORT.md#rendered-evidence) |
-| Cellar storage | The first sack placement was hidden behind the existing cabinet. The final placement rests on the visible coal-bin lid and leaves the interaction and pose intact. [Unity still](../reference-previews/living-environment-props/after/06-storage.jpg) |
-| A1-B04, steam | The runtime emitter created opaque white squares using its fallback material. The authored kitchen emitters now use the existing transparent smoke material. The first-person clip shows the corrected bowl during the actual inspection. [Gameplay capture](../reference-previews/living-environment-props/after-meal.mp4) |
+| Cellar storage | The first sack placement was hidden behind the existing cabinet. The final placement rests on the visible coal-bin lid and leaves the interaction and pose intact. Unity still |
+| A1-B04, steam | The runtime emitter created opaque white squares using its fallback material. The authored kitchen emitters now use the existing transparent smoke material. The first-person clip shows the corrected bowl during the actual inspection. Gameplay capture |
 | Native finale QA | A pause counted against the test driver's wall-clock deadline. The real Resume button restored input. Normal Continue from the earned A5-B03 save completed the finale on the same profile. A single-session completion remains open. [Finale Continue](../reference-previews/living-environment-props/finale-continue.txt) |
 
 ## Academic device showcase

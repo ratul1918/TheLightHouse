@@ -4,10 +4,10 @@ These images were captured in Unity Play Mode. The campaign and menu use the pro
 
 | Campaign | Devices |
 | --- | --- |
-| ![Menu with Continue selected](new-menu.jpg) | ![Seven selectable devices](new-showcase.jpg) |
-| ![Arrival title and inventory notification](new-title.jpg) | ![Fuel Flow instructions](new-challenge.jpg) |
-| ![Objective at the dock](new-dock.jpg) | ![Fuel Flow in play](new-active.jpg) |
-| ![Lantern HUD at 1280 × 720](new-action.jpg) | ![Lantern HUD at 1024 × 768](new-action-small.jpg) |
+| Menu with Continue selected | Seven selectable devices |
+| Arrival title and inventory notification | Fuel Flow instructions |
+| Objective at the dock | Fuel Flow in play |
+| Lantern HUD at 1280 × 720 | Lantern HUD at 1024 × 768 |
 
 ## Checks
 

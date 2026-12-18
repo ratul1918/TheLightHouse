@@ -14,21 +14,21 @@ Open the local HTML with its sibling files in place. Choose a scene and press Pl
 
 | Scene | Coverage | Original | Revised |
 |---|---|---|---|
-| [01 Opening Transition](docs/reference-previews/final-wake/index.html#01) | Full 48 s crossing plus control return | [Before](docs/reference-previews/final-wake/01_Opening_Transition-before.mp4) | [After](docs/reference-previews/final-wake/01_Opening_Transition-after.mp4) |
-| [02 Realistic Eye Blinks](docs/reference-previews/final-wake/index.html#02) | Initial opening, excerpt of 01 | [Before](docs/reference-previews/final-wake/02_Realistic_Eye_Blinks-before.mp4) | [After](docs/reference-previews/final-wake/02_Realistic_Eye_Blinks-after.mp4) |
-| [03 Dock Arrival](docs/reference-previews/final-wake/index.html#03) | Approach and dock, excerpt of 01 | [Before](docs/reference-previews/final-wake/03_Dock_Arrival-before.mp4) | [After](docs/reference-previews/final-wake/03_Dock_Arrival-after.mp4) |
-| [04 Father Memory Transition](docs/reference-previews/final-wake/index.html#04) | Photo, memory, recognition and return | [Before](docs/reference-previews/final-wake/04_Father_Memory_Transition-before.mp4) | [After](docs/reference-previews/final-wake/04_Father_Memory_Transition-after.mp4) |
-| [05 Supernatural Reveal](docs/reference-previews/final-wake/index.html#05) | Act 3 mist and shock response | [Before](docs/reference-previews/final-wake/05_Supernatural_Reveal-before.mp4) | [After](docs/reference-previews/final-wake/05_Supernatural_Reveal-after.mp4) |
-| [06 Drowned Individual Movement](docs/reference-previews/final-wake/index.html#06) | Tracking view of finale-10 | [Before](docs/reference-previews/final-wake/06_Drowned_Individual_Movement-before.mp4) | [After](docs/reference-previews/final-wake/06_Drowned_Individual_Movement-after.mp4) |
-| [07 Multi Directional Drowned Approach](docs/reference-previews/final-wake/index.html#07) | Elevated observer, west to east | [Before](docs/reference-previews/final-wake/07_Multi_Directional_Drowned_Approach-before.mp4) | [After](docs/reference-previews/final-wake/07_Multi_Directional_Drowned_Approach-after.mp4) |
-| [08 Drowned Water Emergence](docs/reference-previews/final-wake/index.html#08) | Surface crossing, overlaps 06 | [Before](docs/reference-previews/final-wake/08_Drowned_Water_Emergence-before.mp4) | [After](docs/reference-previews/final-wake/08_Drowned_Water_Emergence-after.mp4) |
-| [09 Thomas Protective Intervention](docs/reference-previews/final-wake/index.html#09) | Follower view of protective pass | [Before](docs/reference-previews/final-wake/09_Thomas_Protective_Intervention-before.mp4) | [After](docs/reference-previews/final-wake/09_Thomas_Protective_Intervention-after.mp4) |
-| [10 All Drowned Return To Sea](docs/reference-previews/final-wake/index.html#10) | Elevated observer, live dawn and all retirements | [Before](docs/reference-previews/final-wake/10_All_Drowned_Return_To_Sea-before.mp4) | [After](docs/reference-previews/final-wake/10_All_Drowned_Return_To_Sea-after.mp4) |
-| [11 Thomas Final Farewell](docs/reference-previews/final-wake/index.html#11) | Daniel’s view of the kneel, lullaby and sinking | [Before](docs/reference-previews/final-wake/11_Thomas_Final_Farewell-before.mp4) | [After](docs/reference-previews/final-wake/11_Thomas_Final_Farewell-after.mp4) |
-| [12 Final Departure And Credits](docs/reference-previews/final-wake/index.html#12) | Boarding, ledger and credits | [Before](docs/reference-previews/final-wake/12_Final_Departure_And_Credits-before.mp4) | [After](docs/reference-previews/final-wake/12_Final_Departure_And_Credits-after.mp4) |
-| [13 Daniels View At Dawn](docs/reference-previews/final-wake/index.html#13) | Additional first-person courtyard take | [Before](docs/reference-previews/final-wake/13_Daniels_View_At_Dawn-before.mp4) | [After](docs/reference-previews/final-wake/13_Daniels_View_At_Dawn-after.mp4) |
-| [14 Act 2 First Encounter](docs/reference-previews/final-wake/index.html#14) | Additional Act 2 footprint encounter | [Before](docs/reference-previews/final-wake/14_Act_2_First_Encounter-before.mp4) | [After](docs/reference-previews/final-wake/14_Act_2_First_Encounter-after.mp4) |
-| [15 Close Return](docs/reference-previews/final-wake/index.html#15) | Additional close observer, turn through concealment | [Before](docs/reference-previews/final-wake/15_Close_Return-before.mp4) | [After](docs/reference-previews/final-wake/15_Close_Return-after.mp4) |
+| [01 Opening Transition](docs/reference-previews/final-wake/index.html#01) | Full 48 s crossing plus control return | Before | After |
+| [02 Realistic Eye Blinks](docs/reference-previews/final-wake/index.html#02) | Initial opening, excerpt of 01 | Before | After |
+| [03 Dock Arrival](docs/reference-previews/final-wake/index.html#03) | Approach and dock, excerpt of 01 | Before | After |
+| [04 Father Memory Transition](docs/reference-previews/final-wake/index.html#04) | Photo, memory, recognition and return | Before | After |
+| [05 Supernatural Reveal](docs/reference-previews/final-wake/index.html#05) | Act 3 mist and shock response | Before | After |
+| [06 Drowned Individual Movement](docs/reference-previews/final-wake/index.html#06) | Tracking view of finale-10 | Before | After |
+| [07 Multi Directional Drowned Approach](docs/reference-previews/final-wake/index.html#07) | Elevated observer, west to east | Before | After |
+| [08 Drowned Water Emergence](docs/reference-previews/final-wake/index.html#08) | Surface crossing, overlaps 06 | Before | After |
+| [09 Thomas Protective Intervention](docs/reference-previews/final-wake/index.html#09) | Follower view of protective pass | Before | After |
+| [10 All Drowned Return To Sea](docs/reference-previews/final-wake/index.html#10) | Elevated observer, live dawn and all retirements | Before | After |
+| [11 Thomas Final Farewell](docs/reference-previews/final-wake/index.html#11) | Daniel’s view of the kneel, lullaby and sinking | Before | After |
+| [12 Final Departure And Credits](docs/reference-previews/final-wake/index.html#12) | Boarding, ledger and credits | Before | After |
+| [13 Daniels View At Dawn](docs/reference-previews/final-wake/index.html#13) | Additional first-person courtyard take | Before | After |
+| [14 Act 2 First Encounter](docs/reference-previews/final-wake/index.html#14) | Additional Act 2 footprint encounter | Before | After |
+| [15 Close Return](docs/reference-previews/final-wake/index.html#15) | Additional close observer, turn through concealment | Before | After |
 
 ### How to interpret the footage
 

@@ -35,9 +35,9 @@ The tests used an isolated project copy, Java 21, PostgreSQL 16 and Spring Boot 
 | Check | Finding |
 |---|---|
 | Spring tests | [16 passed](docs/reference-previews/phase34/regression.txt) including cloud conflicts, duplicate receipts, account isolation, logout revocation, private readiness and host transfer. The Maven suite uses a test database. |
-| Independent Unity instances | Power Rush countdown, practice input, dual assisted completion and PostgreSQL places recorded. See the [clip](docs/reference-previews/phase34/power.mp4). |
+| Independent Unity instances | Power Rush countdown, practice input, dual assisted completion and PostgreSQL places recorded. See the clip. |
 | HTTP integration | [Scripted PostgreSQL exercise](docs/reference-previews/phase34/integration.txt) covers companion authorization, assistance, distress, retries, duplicate IDs, ordering and 16 board categories. It submits device reports and ordered campaign IDs programmatically. |
-| Browser | [Headless Chrome](docs/reference-previews/phase34/browser.txt) reauthenticated after reload and reconnected after a real Spring restart. The live indicator returned 12.6 seconds after close. Earlier and six new messages appeared. The keeper in this test was an HTTP client. [Earlier Unity and browser evidence](docs/reference-previews/phase12/watch.mp4) predates this revision. |
+| Browser | [Headless Chrome](docs/reference-previews/phase34/browser.txt) reauthenticated after reload and reconnected after a real Spring restart. The live indicator returned 12.6 seconds after close. Earlier and six new messages appeared. The keeper in this test was an HTTP client. Earlier Unity and browser evidence predates this revision. |
 | Database outage | A fresh authenticated room read during shutdown initially returned a misleading 401. ApiExceptionHandler now maps resource and transaction startup failures to 503. [Repeating the test](docs/reference-previews/phase34/database.txt) returned 503 and recovered the existing lobby with the same credentials. |
 | Concurrency | [Simulated load](LIGHTHOUSE_ONLINE_STRESS_TEST_REPORT.md) exercised 2, 5, 10, 20 and 50 sockets. Ping latency is separate from gameplay, telemetry and database latency. |
 | Unity | [Release and physical interaction checks](docs/reference-previews/phase34/regression.txt) used automated Editor fixtures. The campaign validator checks the canonical beat contract. The live cases use staged scenes and automated input. |
@@ -52,7 +52,7 @@ The broader health, fall, regeneration, stealth feedback, mission guidance, hand
 
 All nine release groups and 13 staged live cases passed, including the courtyard defence, dawn, boat, final ledger and credits. The release test explicitly requires 34 beats. The staged Play Mode log alone emitted 23 distinct beat IDs. The Editor also logged a QuickSearch indexing exception during startup. It did not abort the fixtures. A second paired Editor test for Beacon Survival was stopped during severe disk pressure. Its replacement used a scripted rival.
 
-[Countdown](docs/reference-previews/phase34/countdown.jpg) · [Beacon Survival](docs/reference-previews/phase34/beacon.jpg) · [Results](docs/reference-previews/phase34/results.jpg) · [Client events](docs/reference-previews/phase34/beacon-trace.txt)
+Countdown · Beacon Survival · Results · [Client events](docs/reference-previews/phase34/beacon-trace.txt)
 
 One Unity 6000.6.6f1 Metal Editor and one scripted account used Easy Beacon Survival on the real service. The repeat run used a live rival socket and scripted HTTP progress. A temporary QA harness redirected the camera and overlay canvases to each render texture sequentially for approximately nine seconds, after a short warmup. No quality preset changed. These are Editor frame intervals. The low column uses the reciprocal of P99 frame time. Allocations use the Unity GC Allocated In Frame counter.
 

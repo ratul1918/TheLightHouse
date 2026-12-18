@@ -116,7 +116,7 @@ Unity rendered the production prefab under controlled lighting.
 
 | Neutral idle | Farewell excerpt |
 |---|---|
-| ![Crane in the neutral idle](docs/reference-previews/thomas-crane/idle.png) | ![Crane in the start of the farewell pose](docs/reference-previews/thomas-crane/farewell.png) |
+| Crane in the neutral idle | Crane in the start of the farewell pose |
 
 ## 11. Remaining visual and animation work
 

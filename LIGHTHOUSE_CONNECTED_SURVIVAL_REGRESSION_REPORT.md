@@ -34,7 +34,7 @@ The generator detour, courtyard crowd milestone, illuminated trail and all seven
 
 ## Final unassisted acceptance
 
-The [fresh ranked run](docs/reference-previews/paired/solo.mp4) went from New Game to the credits and back to the menu in one session. The database recorded **900.690 seconds, zero deaths and zero retries** on Easy with no companion. The profile returned crew=false and separate personal bests. It reached all 30 required beats plus A3-B06 and A3-B07. Comparing the two playthroughs does not isolate the effect of assistance. See solo-acts.csv, solo-boards.csv and solo-campaign.txt.
+The fresh ranked run went from New Game to the credits and back to the menu in one session. The database recorded **900.690 seconds, zero deaths and zero retries** on Easy with no companion. The profile returned crew=false and separate personal bests. It reached all 30 required beats plus A3-B06 and A3-B07. Comparing the two playthroughs does not isolate the effect of assistance. See solo-acts.csv, solo-boards.csv and solo-campaign.txt.
 
 | Act | Solo report | Device count | Optional | 720p FPS / P95 ms | 1080p FPS / P95 ms |
 |---|---|---:|---:|---:|---:|

@@ -37,7 +37,7 @@ Defensive mechanics retain the existing axe pickup/equip, stamina, hit ownership
 
 ## Gameplay camera evidence
 
-The same actor and first-person camera were staged in the Act 3 courtyard. A QA-only fill light isolates the change in model and eye presentation. [Normal form](docs/reference-previews/crane-encounter/01-act3-normal.png) · [Supernatural form](docs/reference-previews/crane-encounter/02-act3-supernatural.png)
+The same actor and first-person camera were staged in the Act 3 courtyard. A QA-only fill light isolates the change in model and eye presentation. Normal form · Supernatural form
 
 ## Manual verification
 

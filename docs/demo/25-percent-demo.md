@@ -24,7 +24,7 @@ Show **Profile loaded** and the menu. **New Game** opens character setup. **Cont
 
 In [MainMenu.cs](../../Assets/_Project/Scripts/UI/MainMenu.cs), show `Start`, `Authenticate`, `LoadProfile` and `CheckContinueState`. [AuthClient.SignIn](../../Assets/_Project/Scripts/Network/AuthClient.cs) selects the registration or login URL and starts a coroutine. Unity can keep drawing the menu while the HTTP request runs. The client sends only the username and password. Confirmation stays in the UI.
 
-[Sign-in screen](../reference-previews/keeper-setup/02-account.jpg) · [Confirmation error](../reference-previews/keeper-setup/03-mismatch.jpg) · [Main menu](../reference-previews/keeper-setup/04-menu.jpg)
+Sign-in screen · Confirmation error · Main menu
 
 ## 2. The moment the profile changes
 
@@ -54,7 +54,7 @@ Content-Type: application/json
 
 **Profile saved** means the HTTP write succeeded. **Profile synced** means Unity also received the WebSocket message `PROFILE_SAVED`. REST success is enough to depart. A failed signed-in save offers a retry or a return to Account. A guest skips the network write and sees **Saved locally**. [KeeperProfile.Commit](../../Assets/_Project/Scripts/Keeper/KeeperProfile.cs) caches preferences in PlayerPrefs under a guest or account key.
 
-[Selected colors](../reference-previews/keeper-setup/06-turned.jpg) · [Difficulty](../reference-previews/keeper-setup/08-difficulty.jpg) · [The crossing](../reference-previews/keeper-setup/09-intro.jpg)
+Selected colors · Difficulty · The crossing
 
 ## 3. Spring Boot code logic
 

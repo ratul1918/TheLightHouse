@@ -124,9 +124,9 @@ The broad input suite initially recorded one crank timing failure. The isolated 
 
 ## Rendered gameplay evidence and performance
 
-The gameplay camera captured the dock handoff and the end of the walking test at the tower. [Dock handoff](docs/reference-previews/campaign-polish-v2/act1-dock-handoff.jpg) · [Walked tower approach](docs/reference-previews/campaign-polish-v2/act1-walked-tower-approach.jpg)
+The gameplay camera captured the dock handoff and the end of the walking test at the tower. Dock handoff · Walked tower approach
 
-The cap image shows when the prop appears. The staged camera crops the fingers. The final ledger image shows the visible strike-through on Daniel's name and the next keeper, Elias Ward. [Cap preparation](docs/reference-previews/campaign-polish-v2/act1-cap-staged.jpg) · [Final ledger](docs/reference-previews/campaign-polish-v2/act5-final-ledger.jpg) · [Earlier gameplay screenshots](LIGHTHOUSE_MINIGAME_FINAL_VERIFICATION_REPORT.md#gameplay-screenshots)
+The cap image shows when the prop appears. The staged camera crops the fingers. The final ledger image shows the visible strike-through on Daniel's name and the next keeper, Elias Ward. Cap preparation · Final ledger · [Earlier gameplay screenshots](LIGHTHOUSE_MINIGAME_FINAL_VERIFICATION_REPORT.md#gameplay-screenshots)
 
 The quality probe reported the active `URP_Mac` asset with MSAA 1×, one shadow cascade, a 40 m shadow distance and render scale 1.00. The historical M3 Editor fixture for fourteen Drowned averaged 51.16 ms, had a p95 frame interval of 73.28 ms and reported 19.5 FPS on the PC preset at 1280 × 720. Standalone CPU, GPU, memory and frame pacing remain open, as does the 30 FPS minimum. [Shallows profiling](LIGHTHOUSE_SHALLOWS_INTEGRATION_REPORT.md)
 

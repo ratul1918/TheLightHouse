@@ -2,7 +2,7 @@
 
 16 December 2026 · Unity 6000.6.6f1 · URP 17.6.0 · Harrow Rock, Acts 1–5
 
-[Compare the 16 camera positions](docs/reference-previews/environment-pbr-final/index.html) · [Opening dock before](docs/reference-previews/environment-pbr-final/before/01-dock-1280x720.jpg) · [Opening dock after](docs/reference-previews/environment-pbr-final/after/01-dock-1280x720.jpg)
+[Compare the 16 camera positions](docs/reference-previews/environment-pbr-final/index.html) · Opening dock before · Opening dock after
 
 ## Production result
 
@@ -91,22 +91,22 @@ The [capture ledger](docs/reference-previews/environment-pbr-final/cameras.csv) 
 
 | View | 1280 × 720 | 1920 × 1080 |
 |---|---|---|
-| 01 Starting dock at dawn | [Before](docs/reference-previews/environment-pbr-final/before/01-dock-1280x720.jpg) · [After](docs/reference-previews/environment-pbr-final/after/01-dock-1280x720.jpg) | [Before](docs/reference-previews/environment-pbr-final/before/01-dock-1920x1080.jpg) · [After](docs/reference-previews/environment-pbr-final/after/01-dock-1920x1080.jpg) |
-| 02 Dock planks | [Before](docs/reference-previews/environment-pbr-final/before/02-planks-1280x720.jpg) · [After](docs/reference-previews/environment-pbr-final/after/02-planks-1280x720.jpg) | [Before](docs/reference-previews/environment-pbr-final/before/02-planks-1920x1080.jpg) · [After](docs/reference-previews/environment-pbr-final/after/02-planks-1920x1080.jpg) |
-| 03 Lighthouse exterior | [Before](docs/reference-previews/environment-pbr-final/before/03-tower-1280x720.jpg) · [After](docs/reference-previews/environment-pbr-final/after/03-tower-1280x720.jpg) | [Before](docs/reference-previews/environment-pbr-final/before/03-tower-1920x1080.jpg) · [After](docs/reference-previews/environment-pbr-final/after/03-tower-1920x1080.jpg) |
-| 04 Tower entrance | [Before](docs/reference-previews/environment-pbr-final/before/04-entry-1280x720.jpg) · [After](docs/reference-previews/environment-pbr-final/after/04-entry-1280x720.jpg) | [Before](docs/reference-previews/environment-pbr-final/before/04-entry-1920x1080.jpg) · [After](docs/reference-previews/environment-pbr-final/after/04-entry-1920x1080.jpg) |
-| 05 Keeper’s house | [Before](docs/reference-previews/environment-pbr-final/before/05-house-1280x720.jpg) · [After](docs/reference-previews/environment-pbr-final/after/05-house-1280x720.jpg) | [Before](docs/reference-previews/environment-pbr-final/before/05-house-1920x1080.jpg) · [After](docs/reference-previews/environment-pbr-final/after/05-house-1920x1080.jpg) |
-| 06 Kitchen interior | [Before](docs/reference-previews/environment-pbr-final/before/06-interior-1280x720.jpg) · [After](docs/reference-previews/environment-pbr-final/after/06-interior-1280x720.jpg) | [Before](docs/reference-previews/environment-pbr-final/before/06-interior-1920x1080.jpg) · [After](docs/reference-previews/environment-pbr-final/after/06-interior-1920x1080.jpg) |
-| 07 Boat shed | [Before](docs/reference-previews/environment-pbr-final/before/07-shed-1280x720.jpg) · [After](docs/reference-previews/environment-pbr-final/after/07-shed-1280x720.jpg) | [Before](docs/reference-previews/environment-pbr-final/before/07-shed-1920x1080.jpg) · [After](docs/reference-previews/environment-pbr-final/after/07-shed-1920x1080.jpg) |
-| 08 Forest trail | [Before](docs/reference-previews/environment-pbr-final/before/08-trail-1280x720.jpg) · [After](docs/reference-previews/environment-pbr-final/after/08-trail-1280x720.jpg) | [Before](docs/reference-previews/environment-pbr-final/before/08-trail-1920x1080.jpg) · [After](docs/reference-previews/environment-pbr-final/after/08-trail-1920x1080.jpg) |
-| 09 Bark and crown | [Before](docs/reference-previews/environment-pbr-final/before/09-pine-1280x720.jpg) · [After](docs/reference-previews/environment-pbr-final/after/09-pine-1280x720.jpg) | [Before](docs/reference-previews/environment-pbr-final/before/09-pine-1920x1080.jpg) · [After](docs/reference-previews/environment-pbr-final/after/09-pine-1920x1080.jpg) |
-| 10 Rocky shore | [Before](docs/reference-previews/environment-pbr-final/before/10-shore-1280x720.jpg) · [After](docs/reference-previews/environment-pbr-final/after/10-shore-1280x720.jpg) | [Before](docs/reference-previews/environment-pbr-final/before/10-shore-1920x1080.jpg) · [After](docs/reference-previews/environment-pbr-final/after/10-shore-1920x1080.jpg) |
-| 11 Cart road and earth | [Before](docs/reference-previews/environment-pbr-final/before/11-ground-1280x720.jpg) · [After](docs/reference-previews/environment-pbr-final/after/11-ground-1280x720.jpg) | [Before](docs/reference-previews/environment-pbr-final/before/11-ground-1920x1080.jpg) · [After](docs/reference-previews/environment-pbr-final/after/11-ground-1920x1080.jpg) |
-| 12 Generator shelter | [Before](docs/reference-previews/environment-pbr-final/before/12-generator-1280x720.jpg) · [After](docs/reference-previews/environment-pbr-final/after/12-generator-1280x720.jpg) | [Before](docs/reference-previews/environment-pbr-final/before/12-generator-1920x1080.jpg) · [After](docs/reference-previews/environment-pbr-final/after/12-generator-1920x1080.jpg) |
-| 13 Courtyard | [Before](docs/reference-previews/environment-pbr-final/before/13-court-1280x720.jpg) · [After](docs/reference-previews/environment-pbr-final/after/13-court-1280x720.jpg) | [Before](docs/reference-previews/environment-pbr-final/before/13-court-1920x1080.jpg) · [After](docs/reference-previews/environment-pbr-final/after/13-court-1920x1080.jpg) |
-| 14 Midnight storm | [Before](docs/reference-previews/environment-pbr-final/before/14-storm-1280x720.jpg) · [After](docs/reference-previews/environment-pbr-final/after/14-storm-1280x720.jpg) | [Before](docs/reference-previews/environment-pbr-final/before/14-storm-1920x1080.jpg) · [After](docs/reference-previews/environment-pbr-final/after/14-storm-1920x1080.jpg) |
-| 15 Night with torch | [Before](docs/reference-previews/environment-pbr-final/before/15-torch-1280x720.jpg) · [After](docs/reference-previews/environment-pbr-final/after/15-torch-1280x720.jpg) | [Before](docs/reference-previews/environment-pbr-final/before/15-torch-1920x1080.jpg) · [After](docs/reference-previews/environment-pbr-final/after/15-torch-1920x1080.jpg) |
-| 16 Final dawn | [Before](docs/reference-previews/environment-pbr-final/before/16-dawn-1280x720.jpg) · [After](docs/reference-previews/environment-pbr-final/after/16-dawn-1280x720.jpg) | [Before](docs/reference-previews/environment-pbr-final/before/16-dawn-1920x1080.jpg) · [After](docs/reference-previews/environment-pbr-final/after/16-dawn-1920x1080.jpg) |
+| 01 Starting dock at dawn | Before · After | Before · After |
+| 02 Dock planks | Before · After | Before · After |
+| 03 Lighthouse exterior | Before · After | Before · After |
+| 04 Tower entrance | Before · After | Before · After |
+| 05 Keeper’s house | Before · After | Before · After |
+| 06 Kitchen interior | Before · After | Before · After |
+| 07 Boat shed | Before · After | Before · After |
+| 08 Forest trail | Before · After | Before · After |
+| 09 Bark and crown | Before · After | Before · After |
+| 10 Rocky shore | Before · After | Before · After |
+| 11 Cart road and earth | Before · After | Before · After |
+| 12 Generator shelter | Before · After | Before · After |
+| 13 Courtyard | Before · After | Before · After |
+| 14 Midnight storm | Before · After | Before · After |
+| 15 Night with torch | Before · After | Before · After |
+| 16 Final dawn | Before · After | Before · After |
 
 ### Visual findings
 

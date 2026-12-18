@@ -53,19 +53,19 @@ The [local player](docs/reference-previews/voice-realism/index.html) has 13 sele
 
 | Selection | Original | Revised |
 | --- | --- | --- |
-| 01 Daniel Normal Dialogue | [Before](docs/reference-previews/voice-realism/01_Daniel_Normal_Dialogue-before.mp4) | [After](docs/reference-previews/voice-realism/01_Daniel_Normal_Dialogue-after.mp4) |
-| 02 Daniel Fear And Exhaustion | [Before](docs/reference-previews/voice-realism/02_Daniel_Fear_And_Exhaustion-before.mp4) | [After](docs/reference-previews/voice-realism/02_Daniel_Fear_And_Exhaustion-after.mp4) |
-| 03 Boatman Conversation | [Before](docs/reference-previews/voice-realism/03_Boatman_Conversation-before.mp4) | [After](docs/reference-previews/voice-realism/03_Boatman_Conversation-after.mp4) |
-| 04 Boatman Final Warning | [Before](docs/reference-previews/voice-realism/04_Boatman_Final_Warning-before.mp4) | [After](docs/reference-previews/voice-realism/04_Boatman_Final_Warning-after.mp4) |
-| 05 Radio Operator Clean | [Before](docs/reference-previews/voice-realism/05_Radio_Operator_Clean-before.wav) | [After](docs/reference-previews/voice-realism/05_Radio_Operator_Clean-after.wav) |
-| 06 Radio Transmission And Tuning | [Before](docs/reference-previews/voice-realism/06_Radio_Transmission_And_Tuning-before.mp4) | [After](docs/reference-previews/voice-realism/06_Radio_Transmission_And_Tuning-after.mp4) |
-| 07 Thomas Normal Voice | [Before](docs/reference-previews/final-wake/14_Act_2_First_Encounter-after.mp4) | [After](docs/reference-previews/voice-realism/07_Thomas_Normal_Voice-after.mp4) |
-| 08 Thomas Supernatural Voice | [Before](docs/reference-previews/final-wake/05_Supernatural_Reveal-after.mp4) | [After](docs/reference-previews/voice-realism/08_Thomas_Supernatural_Voice-after.mp4) |
-| 09 Father Memory | [Before](docs/reference-previews/voice-realism/09_Father_Memory-before.mp4) | [After](docs/reference-previews/voice-realism/09_Father_Memory-after.mp4) |
-| 10 Father And Son Recognition | [Before](docs/reference-previews/voice-realism/10_Father_And_Son_Recognition-before.mp4) | [After](docs/reference-previews/voice-realism/10_Father_And_Son_Recognition-after.mp4) |
-| 11 Drowned Vocalizations | [Before](docs/reference-previews/final-wake/08_Drowned_Water_Emergence-after.mp4) | [After](docs/reference-previews/voice-realism/11_Drowned_Vocalizations-after.mp4) |
-| 12 Final Farewell | [Before](docs/reference-previews/final-wake/11_Thomas_Final_Farewell-after.mp4) | [After](docs/reference-previews/voice-realism/12_Final_Farewell-after.mp4) |
-| 13 Complete Opening Cinematic | [Before](docs/reference-previews/final-wake/01_Opening_Transition-after.mp4) | [After](docs/reference-previews/voice-realism/13_Complete_Opening_Cinematic-after.mp4) |
+| 01 Daniel Normal Dialogue | Before | After |
+| 02 Daniel Fear And Exhaustion | Before | After |
+| 03 Boatman Conversation | Before | After |
+| 04 Boatman Final Warning | Before | After |
+| 05 Radio Operator Clean | Before | After |
+| 06 Radio Transmission And Tuning | Before | After |
+| 07 Thomas Normal Voice | Before | After |
+| 08 Thomas Supernatural Voice | Before | After |
+| 09 Father Memory | Before | After |
+| 10 Father And Son Recognition | Before | After |
+| 11 Drowned Vocalizations | Before | After |
+| 12 Final Farewell | Before | After |
+| 13 Complete Opening Cinematic | Before | After |
 
 ### Evidence provenance
 
@@ -75,7 +75,7 @@ The Bluetooth call route was providing 16 kHz mono, limiting reproducible freque
 
 - All 24 MP4s decoded at 1280 × 720, 24 fps, 44.1 kHz stereo. Largest audio/video duration difference was 21 ms. Highest decoded after sample was −8.26 dBFS. See [stream measurements](docs/reference-previews/voice-realism/streams.csv).
 - Across the 11 measured onsets, matching waveforms against the [Unity events](docs/reference-previews/voice-realism/voice-cues.csv) gave absolute offsets of 0.07–22.45 ms and correlations of 0.915–0.980, rounded. These cover the crossing, generator guidance, memory and farewell including the hum. The radio and dynamic creature effects are outside the dialogue correlation test. See [synchronization](docs/reference-previews/voice-realism/synchronization.csv).
-- The additional live listener WAVs are [ferry](docs/reference-previews/voice-realism/01-morning-ferry.wav), [storm and generator](docs/reference-previews/voice-realism/02-storm-and-generator.wav) and [Act 4 tape](docs/reference-previews/voice-realism/03-investigation-tape.wav). These came from the audio fixture before the last moving-source adjustments. It observed 7, 17 and 21 active sources respectively, with a configured 32 real voices. It reported file peaks of 0.153, 0.384 and 0.220. Source counts alone cannot establish frame time.
+- The additional live listener WAVs are ferry, storm and generator and Act 4 tape. These came from the audio fixture before the last moving-source adjustments. It observed 7, 17 and 21 active sources respectively, with a configured 32 real voices. It reported file peaks of 0.153, 0.384 and 0.220. Source counts alone cannot establish frame time.
 - Captured motion traces cover the [Boatman](docs/reference-previews/voice-realism/01-Boatman-controls.csv), [Crane in memory](docs/reference-previews/voice-realism/02-Crane-memory-controls.csv) and [Crane at the shore](docs/reference-previews/voice-realism/03-Crane-farewell-controls.csv). All 40 automated trace checks passed, including both eyelids, independent gaze, matching Crane skins, dental articulation, lip closure on “lamp,” and T, vowel and M in “Time.” Daniel’s speech did not open Crane’s mouth. These tests cannot certify likeness, emotional expression or the alignment of every phoneme.
 
 ### Automated validation

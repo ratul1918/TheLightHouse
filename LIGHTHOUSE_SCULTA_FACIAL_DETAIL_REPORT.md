@@ -6,9 +6,9 @@ The previous performance is on the left and the revision on the right. The playe
 
 | Unity Play Mode capture | Before | After | What to look for |
 |---|---|---|---|
-| [Boatman](docs/reference-previews/facial-detail/01-Boatman-compare.mp4) | [Original](docs/reference-previews/facial-detail/01-Boatman-before.mp4) | [Revised](docs/reference-previews/facial-detail/01-Boatman-after.mp4) | Tongue on “three” near 2.08 s, open vowel near 2.79 s, lip seal on “lamp” at 7.92 s, blink at 8.88 s |
-| [Thomas in the memory](docs/reference-previews/facial-detail/02-Crane-memory-compare.mp4) | [Original](docs/reference-previews/facial-detail/02-Crane-memory-before.mp4) | [Revised](docs/reference-previews/facial-detail/02-Crane-memory-after.mp4) | Eye line toward the child as Daniel speaks. The original light leaves one eye in deep shadow. |
-| [Thomas at the shore](docs/reference-previews/facial-detail/03-Crane-farewell-compare.mp4) | [Original](docs/reference-previews/facial-detail/03-Crane-farewell-before.mp4) | [Revised](docs/reference-previews/facial-detail/03-Crane-farewell-after.mp4) | The hum stays closed. “Time” begins at 7.25 s. Watch the tongue lift, the open vowel and the seal at 7.96 s. The rail briefly obscures the mouth. |
+| Boatman | Original | Revised | Tongue on “three” near 2.08 s, open vowel near 2.79 s, lip seal on “lamp” at 7.92 s, blink at 8.88 s |
+| Thomas in the memory | Original | Revised | Eye line toward the child as Daniel speaks. The original light leaves one eye in deep shadow. |
+| Thomas at the shore | Original | Revised | The hum stays closed. “Time” begins at 7.25 s. Watch the tongue lift, the open vowel and the seal at 7.96 s. The rail briefly obscures the mouth. |
 
 ## Rig and animation
 

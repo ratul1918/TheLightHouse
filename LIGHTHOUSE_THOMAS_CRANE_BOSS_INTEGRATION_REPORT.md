@@ -81,7 +81,7 @@ The LODs target 17.5k and 8.8k triangles. The two forms share animation assets, 
 
 ## 14. Screenshots
 
-The controlled Unity URP captures show the [normal form](docs/reference-previews/thomas-crane-boss/normal-idle.png), [boss idle](docs/reference-previews/thomas-crane-boss/boss-idle.png), [walk](docs/reference-previews/thomas-crane-boss/boss-walk.png), [run](docs/reference-previews/thomas-crane-boss/boss-run.png), [catch](docs/reference-previews/thomas-crane-boss/boss-catch.png), [heavy stagger](docs/reference-previews/thomas-crane-boss/boss-stagger.png), and [farewell](docs/reference-previews/thomas-crane-boss/boss-farewell.png). The dark close-up was captured with [emission enabled](docs/reference-previews/thomas-crane-boss/boss-eyes.png) and [the same material with emission disabled](docs/reference-previews/thomas-crane-boss/boss-eyes-off.png).
+The controlled Unity URP captures show the normal form, boss idle, walk, run, catch, heavy stagger, and farewell. The dark close-up was captured with emission enabled and the same material with emission disabled.
 
 ## 15. Remaining visual problems
 

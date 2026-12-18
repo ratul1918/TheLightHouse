@@ -14,9 +14,9 @@ The existing dark coat-and-skin material uses smoothness 0.42, up from 0.36. The
 
 The rendered Act 3 comparison shows a distinct silhouette. Under authored blackout lighting, the eyes and edge silhouette remain visible from the staged courtyard camera, while the coat front drops close to black. Full-speed foot contact, root travel, shoulder and finger weighting, coat clippings across locomotion, and close-range flashlight and beacon passes still need broader review.
 
-- [Act 3 normal Crane, comparison lighting](docs/reference-previews/crane-activation/01-act3-normal.png)
-- [Act 3 supernatural Crane, comparison lighting](docs/reference-previews/crane-activation/02-act3-supernatural.png)
-- [Act 3 supernatural Crane in authored blackout lighting](docs/reference-previews/crane-activation/03-act3-blackout.png)
+- Act 3 normal Crane, comparison lighting
+- Act 3 supernatural Crane, comparison lighting
+- Act 3 supernatural Crane in authored blackout lighting
 
 ## Pursuit and defensive combat
 
@@ -51,7 +51,7 @@ A fresh isolated profile reached the credits in one Unity Play Mode session. The
 
 ### Rendered continuation
 
-The graphics-enabled run loaded the actual A5-B04 save from the input run through Main Menu Continue and reached the credits again. The first-person camera used authored lighting. The pier stance puts Crane at a distance, so these frames document composition and timing. [Approach into the shoreline sequence](docs/reference-previews/crane-activation/07-live-shoreline.png) · [Farewell in progress](docs/reference-previews/crane-activation/08-live-farewell.png)
+The graphics-enabled run loaded the actual A5-B04 save from the input run through Main Menu Continue and reached the credits again. The first-person camera used authored lighting. The pier stance puts Crane at a distance, so these frames document composition and timing. Approach into the shoreline sequence · Farewell in progress
 
 ### Automated regression
 

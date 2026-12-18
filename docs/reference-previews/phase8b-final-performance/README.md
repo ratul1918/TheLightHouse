@@ -11,10 +11,10 @@ The evidence separates the uninterrupted normal-input campaign, earned-checkpoin
 - [Passed full native retest](full-retest/events.txt), [per-act and early/middle/late timings](full-retest/summary.csv) and [desktop samples](full-retest/host-process.csv)
 - [Native finale Continue](ending/events.txt), [timing](ending/summary.csv) and [macOS foreground samples](ending/host-process.csv)
 - [Native connected pursuit](pursuit/events.txt), [timing](pursuit/summary.csv) and [macOS foreground samples](pursuit/host-process.csv)
-- [Sunrise](ending/real-act5-first-light.jpg), [farewell](ending/real-act5-shoreline.jpg), [physical ledger](ending/real-act5-ledger.jpg) and [credits](ending/real-act5-credits.jpg)
+- Sunrise, farewell, physical ledger and credits
 - [Compromised checkpoint attempt](endurance/events.txt) and [desktop telemetry](endurance/host-process.csv)
 - [Medium render variants](medium-isolation/summary.csv), [staged dimensions and actors](medium-isolation/stages.csv) and [native recorder catalog](medium-isolation/profiler-counters.txt)
-- [Stock Act 5 stage showing pause](medium-isolation/Mac-Act5-round-01.jpg) and [Act 5 SSAO-off stage](medium-isolation/Mac-Act5-round-01-no-ssao.jpg)
+- Stock Act 5 stage showing pause and Act 5 SSAO-off stage
 - [Medium stock and downsample repeats](medium-half-repeat/summary.csv), [desktop state](medium-half-repeat/host-process.csv) and [residency](medium-half-repeat/runtime.txt)
 - [Matched baseline Editor measurements](editor-baseline/summary.csv) and [optimized Editor measurements](editor-optimized/summary.csv). Each directory includes its individual stage CSVs in a compressed frame archive.
 - [Regression logs](regression/)

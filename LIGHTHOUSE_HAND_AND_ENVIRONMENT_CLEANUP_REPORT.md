@@ -2,7 +2,7 @@
 
 ## Boat shed
 
-[Walk through the doors](docs/reference-previews/survival/path.mp4) · [Camera survey](docs/reference-previews/survival/road.mp4) · [Before](docs/reference-previews/survival/road008-before.jpg) · [After](docs/reference-previews/survival/road008-after.jpg)
+Walk through the doors · Camera survey · Before · After
 
 The objects were decorative primitive figures. Each of Act1.unity through Act5.unity contained the group `Drowned Figures in Flooded Water` with `Atmospheric Drowned Figure 1`, `Atmospheric Drowned Figure 2` and `Atmospheric Drowned Figure 3`. They stood at X/Z (3.2, −11.2), (4.8, −16.5) and (1.5, −15.8). Each used Submerged Legs, Torso, Chest Shawl, Head, Hair, Arm Left, Arm Right and Water Foam Ring. All 15 figures and their rings were removed. No replacement props were added.
 
@@ -22,10 +22,10 @@ Left shows the earlier hand or scene version and right shows the revision. The i
 
 | Interaction | Recording |
 |---|---|
-| Exploration and movement | [Walking](docs/reference-previews/survival/walk.mp4) · [Running](docs/reference-previews/survival/run.mp4) · [Stairs](docs/reference-previews/survival/stairs.mp4) |
-| Tools | [Flashlight draw and holster](docs/reference-previews/survival/torch.mp4) · [Axe equip and block](docs/reference-previews/survival/axe.mp4) |
-| Physical contact | [Door](docs/reference-previews/survival/door.mp4) · [Fuel can](docs/reference-previews/survival/item.mp4) · [Hiding](docs/reference-previews/survival/hide.mp4) |
-| Device and evidence | [Fuse and fuel](docs/reference-previews/survival/device.mp4) · [Key and door](docs/reference-previews/survival/key.mp4) · [Photograph](docs/reference-previews/survival/photo.mp4) |
+| Exploration and movement | Walking · Running · Stairs |
+| Tools | Flashlight draw and holster · Axe equip and block |
+| Physical contact | Door · Fuel can · Hiding |
+| Device and evidence | Fuse and fuel · Key and door · Photograph |
 
 The route and movement clips use 24 fps, 1280 × 720 per side and a stereo Unity mix. The device, key and photo comparisons use silent 960 × 540 samples at approximately 10 Hz. Timing can differ between runs. The road survey is a silent camera move. Some offscreen captures omit HUD text. The production HUD and guidance were not disabled. The axe clip stages ownership, while the separate grip validation performs the pickup.
 

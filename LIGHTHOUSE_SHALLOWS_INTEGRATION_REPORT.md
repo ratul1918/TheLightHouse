@@ -104,7 +104,7 @@ The timing covers the whole scene and Editor update with explicit camera renderi
 
 ## 14. Screenshots
 
-Unity URP studio samples show the retargeted [idle](docs/reference-previews/shallows/studio-idle.png), [walk](docs/reference-previews/shallows/studio-walk.png) and [submerge](docs/reference-previews/shallows/studio-submerge.png) poses. The studio camera and lighting are controlled fixtures. The [Act 5 courtyard screenshot](docs/reference-previews/shallows/act5-courtyard.png) uses the existing flooded courtyard with a staged formation to keep all fourteen rigs in frame.
+Unity URP studio samples show the retargeted idle, walk and submerge poses. The studio camera and lighting are controlled fixtures. The Act 5 courtyard screenshot uses the existing flooded courtyard with a staged formation to keep all fourteen rigs in frame.
 
 ## 15. Remaining problems and blockers
 

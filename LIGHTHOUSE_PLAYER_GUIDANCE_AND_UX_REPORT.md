@@ -2,7 +2,7 @@
 
 ## Final connected run
 
-**Automated campaign pass. Human acceptance and sustained 60 FPS remain open.** [Watch the continuous session](docs/reference-previews/guidance/through.mp4) · [Read the input and event trace](docs/reference-previews/guidance/validation/through.txt) · [Download frame data](docs/reference-previews/guidance/validation/through.csv.gz)
+**Automated campaign pass. Human acceptance and sustained 60 FPS remain open.** Watch the continuous session · [Read the input and event trace](docs/reference-previews/guidance/validation/through.txt) · [Download frame data](docs/reference-previews/guidance/validation/through.csv.gz)
 
 New Game → all five acts → credits → main menu in 1,118.6 seconds of Editor time. The run recorded 34 distinct canonical IDs and all seven production mini-games. It used real movement, interactions, device controls and menu input in one Play Mode session. No objective was forced and no reward was injected. The test switched the guidance preference to Guided at the dock. The recording contains 2,151 time-stamped samples over 18 minutes 33 seconds. See the capture limitations below.
 
@@ -20,7 +20,7 @@ There were two deaths, one during the storm and one near Crane’s room. Both re
 | Dawn and pier | 17:29 |
 | Final ledger closes | 18:28 |
 
-[Campaign stills](docs/reference-previews/guidance/campaign/) include the [lamp](docs/reference-previews/guidance/campaign/lamp-service.jpg), [fuel pickup](docs/reference-previews/guidance/campaign/fuel-acquired.jpg), [lantern cabinet](docs/reference-previews/guidance/campaign/act3-upper-cabinet.jpg), [photograph sequence](docs/reference-previews/guidance/campaign/real-act4-photo.jpg) and [credits](docs/reference-previews/guidance/campaign/real-act5-credits.jpg).
+[Campaign stills](docs/reference-previews/guidance/campaign/) include the lamp, fuel pickup, lantern cabinet, photograph sequence and credits.
 
 ## How the watch works
 
@@ -77,15 +77,15 @@ This section contains spoilers. Rows follow the ordered story gates unless a bra
 
 | Input or state | 1280 × 720 | 1920 × 1080 |
 |---|---|---|
-| Standard dock objective | [Dock](docs/reference-previews/guidance/course720/standard.jpg) | [Dock](docs/reference-previews/guidance/course1080/standard.jpg) |
-| Tower exit and completed step | [Approach](docs/reference-previews/guidance/course720/approach.jpg) | [Approach](docs/reference-previews/guidance/course1080/approach.jpg) |
-| Expanded chart | [Map](docs/reference-previews/guidance/course720/map.jpg) | [Map](docs/reference-previews/guidance/course1080/map.jpg) |
-| Immersive | [Minimal HUD](docs/reference-previews/guidance/course720/immersive.jpg) | [Minimal HUD](docs/reference-previews/guidance/course1080/immersive.jpg) |
-| Show Hint in Immersive | [On demand](docs/reference-previews/guidance/course720/on-demand.jpg) | [On demand](docs/reference-previews/guidance/course1080/on-demand.jpg) |
-| Journal | [Watch log](docs/reference-previews/guidance/course720/log.jpg) | [Watch log](docs/reference-previews/guidance/course1080/log.jpg) |
-| Earned history | [History](docs/reference-previews/guidance/course720/history.jpg) | [History](docs/reference-previews/guidance/course1080/history.jpg) |
+| Standard dock objective | Dock | Dock |
+| Tower exit and completed step | Approach | Approach |
+| Expanded chart | Map | Map |
+| Immersive | Minimal HUD | Minimal HUD |
+| Show Hint in Immersive | On demand | On demand |
+| Journal | Watch log | Watch log |
+| Earned history | History | History |
 
-Compare the [original tower handoff](docs/reference-previews/guidance/before/tower.jpg) to the [new handoff](docs/reference-previews/guidance/course720/approach.jpg). The earlier caption gave one sentence. The new card identifies the act, step, task, destination and hint binding. The watch log confirms the tower door was opened. The comparisons use the same milestone, with some variation in hand pose and timing. Additional captures show the [original radio objective](docs/reference-previews/guidance/before/radio.jpg), [updated radio objective](docs/reference-previews/guidance/after720/radio.jpg), [can pickup](docs/reference-previews/guidance/after720/fuel-acquired.jpg) and [fuel connection](docs/reference-previews/guidance/after720/fuel-ready.jpg).
+Compare the original tower handoff to the new handoff. The earlier caption gave one sentence. The new card identifies the act, step, task, destination and hint binding. The watch log confirms the tower door was opened. The comparisons use the same milestone, with some variation in hand pose and timing. Additional captures show the original radio objective, updated radio objective, can pickup and fuel connection.
 
 ## Mini-game feedback and reward boundaries
 
@@ -93,13 +93,13 @@ The instrument header carries the service purpose. The current objective, live p
 
 | Practice result | Input and feedback | Actual effect in campaign |
 |---|---|---|
-| [Circuit Runner](docs/reference-previews/guidance/games/circuit-runner-result.jpg) | Collect spare, light three rings, reach terminal. Missing cartridge blocks start | Fitted cartridge and switches restore the circuit |
-| [Fuel Flow](docs/reference-previews/guidance/games/fuel-flow-result.jpg) | Seal pipe outlets, pressure-test and pour. [Leak feedback](docs/reference-previews/guidance/games/fuel-flow-leak.jpg) | Actual litres delivered, remaining can retained until empty. Ignition stays separate |
-| [Gear Factory](docs/reference-previews/guidance/games/gear-factory-result.jpg) | Bridge both shafts and test. An empty train stalls | Confirms the flooded starter. Does not restore electrical power |
-| [Power Rush](docs/reference-previews/guidance/games/power-rush-result.jpg) | Time directional strokes or hold Assist. [No charge failure](docs/reference-previews/guidance/games/power-rush-failure.jpg) | Actual charge, stamina cost and noise during work |
-| [Signal Escape](docs/reference-previews/guidance/games/signal-escape-result.jpg) | Collect three signals and cross three relays | Receiver locks on. Next clue depends on pages already read |
-| [Mechanical Labyrinth](docs/reference-previews/guidance/games/mechanical-labyrinth-result.jpg) | Read the storage tag, set combination, tilt through three catches and exit | Reserve opens. Pick up supplies separately |
-| [Lost Memories](docs/reference-previews/guidance/games/lost-memories-result.jpg) | Join fragments, play the full line, then Stop | Recorded line becomes evidence and the ledger is available |
+| Circuit Runner | Collect spare, light three rings, reach terminal. Missing cartridge blocks start | Fitted cartridge and switches restore the circuit |
+| Fuel Flow | Seal pipe outlets, pressure-test and pour. Leak feedback | Actual litres delivered, remaining can retained until empty. Ignition stays separate |
+| Gear Factory | Bridge both shafts and test. An empty train stalls | Confirms the flooded starter. Does not restore electrical power |
+| Power Rush | Time directional strokes or hold Assist. No charge failure | Actual charge, stamina cost and noise during work |
+| Signal Escape | Collect three signals and cross three relays | Receiver locks on. Next clue depends on pages already read |
+| Mechanical Labyrinth | Read the storage tag, set combination, tilt through three catches and exit | Reserve opens. Pick up supplies separately |
+| Lost Memories | Join fragments, play the full line, then Stop | Recorded line becomes evidence and the ledger is available |
 
 The seven practice checks used input through the menu and station screens. The harness verified seven single commits, zero commits for cancelled attempts, no story or checkpoint advancement and unchanged save hashes. These are isolated practice transactions. Campaign progression is evaluated separately.
 
@@ -110,21 +110,21 @@ I used isolated Unity 6000.6.6f1 Editor Play Mode projects, Metal, the Mac quali
 - [Cursor checks](docs/reference-previews/guidance/validation/watch.txt) passed 34 restored positions, five completed-act clears, settings round trips, legacy settings and a hint override. Run the batch-only method `TheLightHouse.Editor.WatchCourseValidation.Run` in an isolated Editor session.
 - [Release regression](docs/reference-previews/guidance/validation/regression.txt) passed all nine existing groups including the campaign verifier, movement and AI, saves, props, routes, audio and settings. No standalone player was generated.
 - [Practice input checks](docs/reference-previews/guidance/validation/games2.txt) covered all seven stations at 1920 × 1080. [Station recovery](docs/reference-previews/guidance/validation/recovery.txt) passed fuse and partial fuel restoration, reserve lock, starter and radio reload, and live catch with the device open followed by Retry.
-- [Gameplay settings](docs/reference-previews/guidance/settings1.jpg) cycled through all three levels by mouse and verified each stored preference. The [menu test](docs/reference-previews/guidance/validation/menu.txt) found the Show Hint row. The [720p](docs/reference-previews/guidance/validation/nav1280.txt) and [1080p](docs/reference-previews/guidance/validation/nav1920.txt) dock checks exercised map, hints, history and the first door. The final chart captures include the explicit CanvasRenderer fix. Earlier recordings can lack those symbols.
+- Gameplay settings cycled through all three levels by mouse and verified each stored preference. The [menu test](docs/reference-previews/guidance/validation/menu.txt) found the Show Hint row. The [720p](docs/reference-previews/guidance/validation/nav1280.txt) and [1080p](docs/reference-previews/guidance/validation/nav1920.txt) dock checks exercised map, hints, history and the first door. The final chart captures include the explicit CanvasRenderer fix. Earlier recordings can lack those symbols.
 - The startup log included an Editor QuickSearch indexing exception in multiple runs. The reported passes require explicit test completion. A separate disposable copy lost its package manifest, which caused compilation to stop before gameplay. The copy was resynced from the project. No production package or scene edits were needed.
 
 ### Earlier attempts and capture limitations
 
 These are silent, timestamped gameplay samples at 768 × 432, roughly two source frames per second, encoded into H.264 with repeated frames for playback. They are suitable for following state changes. They do not establish full-motion smoothness. The Editor capture helper renders overlay canvases through a camera, so hands or props can obscure some labels in the recordings and practice stills. Use the separate full-resolution screenshots for typography.
 
-1. [720p test recording](docs/reference-previews/guidance/after.mp4) and [input log](docs/reference-previews/guidance/validation/after.txt). The unarmed route reproduced the [baseline](docs/reference-previews/guidance/validation/before.txt) Act 3 catches and two successful checkpoint retries before the driver exhausted its retry allowance.
-2. [1920 × 1080 session through A4-B03](docs/reference-previews/guidance/guided.mp4) and [event log](docs/reference-previews/guidance/validation/guided.txt). The player picked up the axe, tested the flooded generator, hid in the upper cabinet, died once, used Retry and cleared the storm. The driver asserted that the ledger had opened immediately after a 0.14 second tap. That assertion preceded the 0.24 second reach. The campaign retained its earned recording checkpoint.
-3. On [restart](docs/reference-previews/guidance/validation/continue.txt), Continue remained disabled after selecting guest play. The main menu now checks the newly selected profile's slot before setting focus. [Continue and finale](docs/reference-previews/guidance/restored.mp4) and [recovery log](docs/reference-previews/guidance/validation/restored.txt) show that same valid Act 4 slot loading. After allowing the reach to finish, the ledger opened, the key and photograph worked, and the player completed the diary, flood, hold, dawn, farewell, departure, final ledger and return to the main menu with zero further deaths. These two sessions together recorded all 34 distinct beat IDs. A3-B07 recurred after Retry.
+1. 720p test recording and [input log](docs/reference-previews/guidance/validation/after.txt). The unarmed route reproduced the [baseline](docs/reference-previews/guidance/validation/before.txt) Act 3 catches and two successful checkpoint retries before the driver exhausted its retry allowance.
+2. 1920 × 1080 session through A4-B03 and [event log](docs/reference-previews/guidance/validation/guided.txt). The player picked up the axe, tested the flooded generator, hid in the upper cabinet, died once, used Retry and cleared the storm. The driver asserted that the ledger had opened immediately after a 0.14 second tap. That assertion preceded the 0.24 second reach. The campaign retained its earned recording checkpoint.
+3. On [restart](docs/reference-previews/guidance/validation/continue.txt), Continue remained disabled after selecting guest play. The main menu now checks the newly selected profile's slot before setting focus. Continue and finale and [recovery log](docs/reference-previews/guidance/validation/restored.txt) show that same valid Act 4 slot loading. After allowing the reach to finish, the ledger opened, the key and photograph worked, and the player completed the diary, flood, hold, dawn, farewell, departure, final ledger and return to the main menu with zero further deaths. These two sessions together recorded all 34 distinct beat IDs. A3-B07 recurred after Retry.
 4. A [fresh 720p attempt](docs/reference-previews/guidance/validation/connected.txt) stalled near the tower exit while approaching the optional generator. The input driver was then given a more explicit route via the center of the front door. No doors, collision geometry, enemy settings or reward conditions were changed to make the run pass.
 
 5. The [next attempt](docs/reference-previews/guidance/validation/voyage.txt) uncovered a test driver error. After an Act 4 death it trusted the historical ledger event and tried to collect a key before rereading the ledger. The driver now uses the restored director in Act 4. The [subsequent attempt](docs/reference-previews/guidance/validation/watchrun.txt) reached the finale but held Interact while the dynamo was still on its Start screen. The staged input helper now verifies Playing after the click and retries the click only while Ready. The final run above exercised the corrected checks. A redundant Hold prefix was also removed from the live binding label. [Final regression results](docs/reference-previews/guidance/validation/finalcheck.txt) cover the production code after that text fix.
 
-[First light](docs/reference-previews/guidance/finale/real-act5-first-light.jpg) · [Shoreline](docs/reference-previews/guidance/finale/real-act5-shoreline.jpg) · [Ledger](docs/reference-previews/guidance/finale/real-act5-ledger.jpg) · [Credits](docs/reference-previews/guidance/finale/real-act5-credits.jpg)
+First light · Shoreline · Ledger · Credits
 
 ## Frame timing
 

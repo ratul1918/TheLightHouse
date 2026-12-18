@@ -34,21 +34,21 @@ Unity 6000.6.6f1 ran on Metal in an isolated project copy with a separate QA pro
 
 | Gameplay footage | Review notes |
 |---|---|
-| [Walk](docs/reference-previews/new-hands/walk.mp4) and [run](docs/reference-previews/new-hands/run.mp4) | Empty hands hidden on the dock. Keyboard movement with the normal controller. |
-| [Flashlight](docs/reference-previews/new-hands/torch.mp4) | F draws the torch, turns the beam on and pockets it. The first pass obscured the barrel with the sleeve. Rotating the whole sleeve around the palm exposed the grip. |
-| [Axe](docs/reference-previews/new-hands/axe.mp4) | One-handed ready, two-handed block, swing and holster. Combat input uses a virtual mouse. The head travels close to the camera during an attack. |
-| [Door](docs/reference-previews/new-hands/door.mp4) and [fuel can pickup](docs/reference-previews/new-hands/item.mp4) | Keeper house door and Act 2 fuel can. |
-| [Fuse panel and fuel handling](docs/reference-previews/new-hands/device.mp4) | Physical device test, including staged repositioning. The lamp fills much of the frame during the pour. |
-| [Ledger and key turn](docs/reference-previews/new-hands/key.mp4) | The lock is dark and partly obstructed from the scripted camera. |
-| [Family photograph](docs/reference-previews/new-hands/photo.mp4) | Act 4 inspection and memory transition. Contains story spoilers. |
+| Walk and run | Empty hands hidden on the dock. Keyboard movement with the normal controller. |
+| Flashlight | F draws the torch, turns the beam on and pockets it. The first pass obscured the barrel with the sleeve. Rotating the whole sleeve around the palm exposed the grip. |
+| Axe | One-handed ready, two-handed block, swing and holster. Combat input uses a virtual mouse. The head travels close to the camera during an attack. |
+| Door and fuel can pickup | Keeper house door and Act 2 fuel can. |
+| Fuse panel and fuel handling | Physical device test, including staged repositioning. The lamp fills much of the frame during the pour. |
+| Ledger and key turn | The lock is dark and partly obstructed from the scripted camera. |
+| Family photograph | Act 4 inspection and memory transition. Contains story spoilers. |
 
 The first four rows have synchronized 44.1 kHz stereo gameplay audio. The device, key and photograph captures are silent. See [validation extracts and stream metadata](docs/reference-previews/new-hands/validation.txt).
 
 ## Full-resolution frame review
 
-[Flashlight](docs/reference-previews/new-hands/torch-00027.jpg) · [Ready](docs/reference-previews/new-hands/axe-00022.jpg) · [Block](docs/reference-previews/new-hands/axe-00040.jpg) · [Swing](docs/reference-previews/new-hands/axe-00066.jpg) · [Walking](docs/reference-previews/new-hands/walk-00026.jpg) · [Running](docs/reference-previews/new-hands/run-00025.jpg) · [Door](docs/reference-previews/new-hands/door-00019.jpg) · [Fuel can](docs/reference-previews/new-hands/item-00019.jpg)
+Flashlight · Ready · Block · Swing · Walking · Running · Door · Fuel can
 
-The first photograph take showed a gap below the frame. Moving each palm target 26 mm inward and 28 mm upward brought both hands to the lower corners. Compare the [first take with the new rig](docs/reference-previews/new-hands/photo-before-seat-adjustment.jpg) and the [corrected take](docs/reference-previews/new-hands/photo-00177.jpg).
+The first photograph take showed a gap below the frame. Moving each palm target 26 mm inward and 28 mm upward brought both hands to the lower corners. Compare the first take with the new rig and the corrected take.
 
 ## Validation and limits
 

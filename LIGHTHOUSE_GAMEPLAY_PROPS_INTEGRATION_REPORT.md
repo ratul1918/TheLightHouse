@@ -93,7 +93,7 @@ Unity preserves face-corner and shading seams through vertex splits at import. T
 
 ### Rendered asset evidence
 
-[Blender production views](docs/reference-previews/lighthouse-gameplay-props-blender.jpg) and [Unity URP studio views](docs/reference-previews/lighthouse-gameplay-props-unity.jpg) show all six props. The contact sheets show shared materials and local decal replacements. [Act 1, 3 and 4 placement views](docs/reference-previews/lighthouse-gameplay-props-acts.jpg) show the mounted fuse box, the grounded dynamo and Fresnel assembly, and the radio at the desk. These are authored-scene Editor views. The Act 2 cellar camera was obstructed by scene geometry and is excluded. First-person palm and sleeve alignment remains open. The reimports confirmed the material slots, named controls, scale and hierarchy. Minor original decorative lettering remains on some backing plates and is outside the interaction readouts.
+Blender production views and Unity URP studio views show all six props. The contact sheets show shared materials and local decal replacements. Act 1, 3 and 4 placement views show the mounted fuse box, the grounded dynamo and Fresnel assembly, and the radio at the desk. These are authored-scene Editor views. The Act 2 cellar camera was obstructed by scene geometry and is excluded. First-person palm and sleeve alignment remains open. The reimports confirmed the material slots, named controls, scale and hierarchy. Minor original decorative lettering remains on some backing plates and is outside the interaction readouts.
 
 ### Performance scope
 

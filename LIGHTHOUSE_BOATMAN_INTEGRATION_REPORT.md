@@ -92,9 +92,9 @@ Unity rendered the production prefab under controlled lighting. The seated frame
 
 | Lantern hold | Seated idle |
 |---|---|
-| ![Boatman holding the lit lantern](docs/reference-previews/boatman/lantern-hold.png) | ![Boatman seated with the lantern](docs/reference-previews/boatman/seated.png) |
+| Boatman holding the lit lantern | Boatman seated with the lantern |
 
-[In-place walk sample](docs/reference-previews/boatman/walk.png)
+In-place walk sample
 
 ## Cuff, bench and boot polish
 

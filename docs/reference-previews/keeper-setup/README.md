@@ -19,7 +19,7 @@ Wait for **Started LighthouseServerApplication**. Leave the terminal open. The s
 
 The account screens use a [transparent portrait](../../../Assets/_Project/Resources/Interface/CranePortrait.png) of Thomas Crane in his boss form. The [Blender script](../../../tools/crane-boss/render_account.py) uses the original boss FBX, colour map and eye emission mask. Unity draws the portrait beneath the fog and excludes it from pointer input.
 
-[Studio](01-studio.jpg) · [Sign in](02-account.jpg) · [Register](02-register.jpg) · [Confirmation error](03-mismatch.jpg) · [Validation](03-validation.jpg) · [Menu](04-menu.jpg) · [Outfit](05-outfit.jpg) · [Rotation](06-turned.jpg) · [Close-up](07-closeup.jpg) · [Difficulty](08-difficulty.jpg) · [Crossing](09-intro.jpg) · [Campaign](10-ferry.jpg)
+Studio · Sign in · Register · Confirmation error · Validation · Menu · Outfit · Rotation · Close-up · Difficulty · Crossing · Campaign
 
 ## Implementation and verification
 

@@ -1,6 +1,6 @@
 # The LightHouse · First-person storytelling
 
-Unity 6000.6.6f1, macOS Editor, Metal, 16–17 December 2026. [Opening video](docs/reference-previews/subjective/arrival.mp4) · [Play Mode evidence](docs/reference-previews/subjective/) · [Selected test output](docs/reference-previews/subjective/validation.txt) · [Voice cue sheet](docs/audio/CINEMATIC_VOICE_RECORDING_SCRIPT.md)
+Unity 6000.6.6f1, macOS Editor, Metal, 16–17 December 2026. Opening video · [Play Mode evidence](docs/reference-previews/subjective/) · [Selected test output](docs/reference-previews/subjective/validation.txt) · [Voice cue sheet](docs/audio/CINEMATIC_VOICE_RECORDING_SCRIPT.md)
 
 **Status** — Integrated in all five acts. The campaign verifier passed all 34 beats and six transitions. Standalone performance, final art and human animation approval remain open. No standalone build, source scene edit, commit, merge or push was made.
 
@@ -75,16 +75,16 @@ CampaignPlaythroughVerifier reported **34 beats and 6 transitions**. MovementAnd
 
 ### VISUALLY VERIFIED
 
-The [48-second opening](docs/reference-previews/subjective/arrival.mp4) is a silent H.264 preview of 577 sampled Play Mode frames at 12 fps, 854 × 480. The video is documentation only. The game still plays its own audio. The preview sampling rate cannot be used for performance measurement. The MP4 decoded without errors. The transfer still measured minimum and maximum luma of zero. Stills are 1280 × 720 from the existing player camera. The Editor helper temporarily maps overlay UI for capture. Some HUD text is missing from these captures. Objective delivery was verified from the event log.
+The 48-second opening is a silent H.264 preview of 577 sampled Play Mode frames at 12 fps, 854 × 480. The video is documentation only. The game still plays its own audio. The preview sampling rate cannot be used for performance measurement. The MP4 decoded without errors. The transfer still measured minimum and maximum luma of zero. Stills are 1280 × 720 from the existing player camera. The Editor helper temporarily maps overlay UI for capture. Some HUD text is missing from these captures. Objective delivery was verified from the event log.
 
 | Moment | Captures and limits |
 | --- | --- |
-| Opening | [Curved lids](docs/reference-previews/subjective/01-open.jpg) · [Hands and hull](docs/reference-previews/subjective/02-hands.jpg) · [Conversation](docs/reference-previews/subjective/03-conversation.jpg) · [Warning](docs/reference-previews/subjective/04-warning.jpg) |
-| Island and handoff | [Island](docs/reference-previews/subjective/05-island.jpg) · [Reply](docs/reference-previews/subjective/06-answer.jpg) · [Approach](docs/reference-previews/subjective/07-approach.jpg) · [Full closure](docs/reference-previews/subjective/08-closed.jpg) · [Dock](docs/reference-previews/subjective/09-dock.jpg) |
-| First light and presence | [Ignition hand and lens](docs/reference-previews/subjective/first-light-hands.jpg) · [Human Crane](docs/reference-previews/subjective/10-presence.jpg) |
-| Storm | [Blackout](docs/reference-previews/subjective/11-blackout.jpg) · [Before](docs/reference-previews/subjective/12-before-darkness.jpg) · [Mist](docs/reference-previews/subjective/13-mist.jpg) · [After](docs/reference-previews/subjective/14-after-darkness.jpg). The dark silhouette is difficult to read. |
-| Recognition | [Held print](docs/reference-previews/subjective/15-family.jpg) · [Memory](docs/reference-previews/subjective/16-memory.jpg) · [Return](docs/reference-previews/subjective/17-return.jpg). Both hands frame the physical print. The old lamp obstruction is clear of the faces. |
-| Protection and departure | [Protector](docs/reference-previews/subjective/18-protector.jpg) · [Reach and kneel](docs/reference-previews/subjective/19-farewell.jpg) · [Water entry](docs/reference-previews/subjective/20-sinking.jpg) · [After retirement](docs/reference-previews/subjective/21-silence.jpg) · [Look back](docs/reference-previews/subjective/22-departure.jpg) · [Ledger](docs/reference-previews/subjective/23-ledger.jpg) · [Credits](docs/reference-previews/subjective/24-credits.jpg) |
+| Opening | Curved lids · Hands and hull · Conversation · Warning |
+| Island and handoff | Island · Reply · Approach · Full closure · Dock |
+| First light and presence | Ignition hand and lens · Human Crane |
+| Storm | Blackout · Before · Mist · After. The dark silhouette is difficult to read. |
+| Recognition | Held print · Memory · Return. Both hands frame the physical print. The old lamp obstruction is clear of the faces. |
+| Protection and departure | Protector · Reach and kneel · Water entry · After retirement · Look back · Ledger · Credits |
 
 The actor inspection views 10, 12–14 and 18 temporarily position the real player camera near the actor in the test only. They document the forms under scene lighting. They do not promise an identical natural sightline or show the complete protective route. The review seeds prerequisites and uses story events for later acts. It moves the player to the shoreline trigger and uses the actual sequence thereafter.
 

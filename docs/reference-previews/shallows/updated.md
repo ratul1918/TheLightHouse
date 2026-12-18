@@ -1,6 +1,6 @@
 # The Shallows · new character and door attack
 
-[Sign in](../keeper-setup/02-account.jpg) · [Registration](../keeper-setup/02-register.jpg) · [Attack pose](door-reach.jpg) · [Play Mode checks](checks.txt)
+Sign in · Registration · Attack pose · [Play Mode checks](checks.txt)
 
 The updated Tripo FBX and the matching JPG are stored in `Assets/_Project/Art/Characters/Drowned_Shallows`. Their source filenames were normalized for Unity. The original downloads are unchanged.
 

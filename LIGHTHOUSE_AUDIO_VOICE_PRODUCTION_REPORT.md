@@ -41,9 +41,9 @@ These are listener-output excerpts from offline Play Mode in a distinct Unity pr
 
 | Excerpt | Scenario |
 | --- | --- |
-| [Morning ferry](docs/reference-previews/audio-production/01-morning-ferry.wav) | Act 1 New Game, Boatman's warning and local ferry sounds |
-| [Storm and generator](docs/reference-previews/audio-production/02-storm-and-generator.wav) | Live Act 3 generator failure and failed restart |
-| [Investigation tape](docs/reference-previews/audio-production/03-investigation-tape.wav) | Act 4 device playback and transport cues |
+| Morning ferry | Act 1 New Game, Boatman's warning and local ferry sounds |
+| Storm and generator | Live Act 3 generator failure and failed restart |
+| Investigation tape | Act 4 device playback and transport cues |
 
 The delivered captures recorded normalized sample peaks of 0.2239, 0.4101 and 0.2924. They sampled up to 7, 16 and 19 playing sources respectively against a configured real-voice limit of 32. An earlier investigation take sampled 23 playing sources. The editor cue validator measured 2.95 MiB of imported clip objects. Streaming-buffer memory and audio DSP CPU remain open measurements.
 

@@ -41,17 +41,17 @@ Unity drove all eight stations through the actual UI and production device owner
 
 | Capture | Rendered evidence |
 |---|---|
-| Main Menu | [Showcase entry](docs/reference-previews/minigame-showcase/showcase/00-main-menu.jpg) |
-| Showcase selection | [720p](docs/reference-previews/minigame-showcase/showcase/01-selection.jpg) · [1080p](docs/reference-previews/minigame-showcase/showcase/01-selection-1080p.jpg) · [1440p](docs/reference-previews/minigame-showcase/showcase/01-selection-1440p.jpg) · [Ultrawide](docs/reference-previews/minigame-showcase/showcase/01-selection-ultrawide.jpg) |
-| Fuse | [Repair](docs/reference-previews/minigame-showcase/showcase/02-fuse.jpg) · [Rejected switch](docs/reference-previews/minigame-showcase/showcase/03-fuse-rejected.jpg) |
-| Fuel | [Partial transfer](docs/reference-previews/minigame-showcase/showcase/07-fuel-partial.jpg) |
-| Padlock | [Clue and wheels](docs/reference-previews/minigame-showcase/showcase/08-padlock.jpg) |
-| Generator | [Restart panel](docs/reference-previews/minigame-showcase/showcase/09-generator.jpg) |
-| Dynamo | [720p](docs/reference-previews/minigame-showcase/showcase/10-dynamo.jpg) · [1080p](docs/reference-previews/minigame-showcase/showcase/10-dynamo-1080p.jpg) · [1440p](docs/reference-previews/minigame-showcase/showcase/10-dynamo-1440p.jpg) · [Ultrawide](docs/reference-previews/minigame-showcase/showcase/10-dynamo-ultrawide.jpg) |
-| Radio | [Tuning](docs/reference-previews/minigame-showcase/showcase/11-radio.jpg) |
-| Tape | [Transport and caption](docs/reference-previews/minigame-showcase/showcase/12-tape.jpg) |
-| Key | [Unlocking](docs/reference-previews/minigame-showcase/showcase/13-key.jpg) |
-| Showcase flow | [How it works](docs/reference-previews/minigame-showcase/showcase/04-technical.jpg) · [Completion](docs/reference-previews/minigame-showcase/showcase/05-result.jpg) · [Restart](docs/reference-previews/minigame-showcase/showcase/06-restart.jpg) · [34-second native input recording](docs/reference-previews/minigame-showcase/showcase-native-playthrough.mp4) |
+| Main Menu | Showcase entry |
+| Showcase selection | 720p · 1080p · 1440p · Ultrawide |
+| Fuse | Repair · Rejected switch |
+| Fuel | Partial transfer |
+| Padlock | Clue and wheels |
+| Generator | Restart panel |
+| Dynamo | 720p · 1080p · 1440p · Ultrawide |
+| Radio | Tuning |
+| Tape | Transport and caption |
+| Key | Unlocking |
+| Showcase flow | How it works · Completion · Restart · 34-second native input recording |
 
 The layout images are live Unity camera renders at the listed dimensions. The clip is a silent native capture of the actual input-driven demonstrations.
 
@@ -67,7 +67,7 @@ The 52 panel-closed samples include menu startup and scene handoffs. Their 27.44
 
 ## Fresh campaign
 
-The second native run began at New Game with an empty disposable profile and finished at Main Menu after the credits in **812.7 seconds**, with **zero deaths and zero gameplay retries**. It used the normal Interact input from the world and the actual popup controls. Daniel repaired the fuse, transferred fuel, set the reserve combination, worked the dynamo under the live storm, left the device to hide from Crane, tuned the radio, stopped the tape, turned the room key and completed the finale with all fourteen Drowned active. It committed 32 beats. The separate scripted regression covered all 34, including the optional failed restart and courtyard pressure beats. [Native campaign trace](docs/reference-previews/minigame-showcase/native-campaign.txt) · [Campaign fuse clip](docs/reference-previews/minigame-showcase/campaign-fuse-repair.mp4) · [Live storm panel](docs/reference-previews/minigame-showcase/campaign/campaign-active-dynamo.jpg) · [Campaign radio](docs/reference-previews/minigame-showcase/campaign/real-act4-radio.jpg) · [Final ledger](docs/reference-previews/minigame-showcase/campaign/real-act5-ledger.jpg)
+The second native run began at New Game with an empty disposable profile and finished at Main Menu after the credits in **812.7 seconds**, with **zero deaths and zero gameplay retries**. It used the normal Interact input from the world and the actual popup controls. Daniel repaired the fuse, transferred fuel, set the reserve combination, worked the dynamo under the live storm, left the device to hide from Crane, tuned the radio, stopped the tape, turned the room key and completed the finale with all fourteen Drowned active. It committed 32 beats. The separate scripted regression covered all 34, including the optional failed restart and courtyard pressure beats. [Native campaign trace](docs/reference-previews/minigame-showcase/native-campaign.txt) · Campaign fuse clip · Live storm panel · Campaign radio · Final ledger
 
 On the first attempt the driver queued a pointer move to the next padlock wheel before Unity handled the previous release. The stored digits showed one missed click per wheel. The driver now waits for the visible wheel digit before advancing. The corrected run opened the lock and recovered movement. [Initial trace](docs/reference-previews/minigame-showcase/initial-native-attempt.txt)
 

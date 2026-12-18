@@ -10,21 +10,21 @@ Select Before, After or Compare. The left half is the previous game and the righ
 
 | Direct comparison | What to inspect |
 |---|---|
-| [01 Walking](docs/reference-previews/full-body/01_Daniel_Walking-compare.mp4) | Dock start, counter-swing and stopping at 4 m/s walking speed |
-| [02 Running](docs/reference-previews/full-body/02_Daniel_Running-compare.mp4) | 7 m/s sprint, raised wrists and recovery |
-| [03 Looking down](docs/reference-previews/full-body/03_Daniel_Looking_Down-compare.mp4) | Jacket edge, bandaged hands, trousers and boots |
-| [04 Stairs](docs/reference-previews/full-body/04_Daniel_Stairs-compare.mp4) | Descending to the cellar and landing |
-| [05 Door](docs/reference-previews/full-body/05_Daniel_Door_Interaction-compare.mp4) | Keeper house leaf, approach and release |
-| [06 Item](docs/reference-previews/full-body/06_Daniel_Item_Interaction-compare.mp4) | Fuel pickup and finger closure |
-| [07 Hiding](docs/reference-previews/full-body/07_Daniel_Hiding-compare.mp4) | Coal bin entry and compact resting hands |
-| [08 Photograph](docs/reference-previews/full-body/08_Daniel_Photograph-compare.mp4) | Daniel lifting the print and hesitating |
-| [09 Boatman](docs/reference-previews/full-body/09_Boatman_Conversation-compare.mp4) | Full 48-second crossing and handoff in a 51-second take |
-| [10 Thomas](docs/reference-previews/full-body/10_Thomas_Normal_Movement-compare.mp4) | Act 2 footprints encounter, approach and upper-body lead |
-| [11 Transformation](docs/reference-previews/full-body/11_Thomas_Supernatural_Movement-compare.mp4) | Act 3 form change, delayed turns and heavier carriage |
-| [12 Drowned](docs/reference-previews/full-body/12_Drowned_Group_Movement-compare.mp4) | Dawn retreat with fourteen actors in the scene |
-| [13 Recognition](docs/reference-previews/full-body/13_Father_Recognition-compare.mp4) | Thomas releasing shoulder tension while Daniel speaks |
-| [14 Farewell](docs/reference-previews/full-body/14_Final_Farewell-compare.mp4) | Approach, lullaby, Daniel's reach and Thomas's last line |
-| [15 Kneeling and sinking](docs/reference-previews/full-body/15_Kneeling_And_Sinking-compare.mp4) | Continuous excerpt from the farewell including the descent |
+| 01 Walking | Dock start, counter-swing and stopping at 4 m/s walking speed |
+| 02 Running | 7 m/s sprint, raised wrists and recovery |
+| 03 Looking down | Jacket edge, bandaged hands, trousers and boots |
+| 04 Stairs | Descending to the cellar and landing |
+| 05 Door | Keeper house leaf, approach and release |
+| 06 Item | Fuel pickup and finger closure |
+| 07 Hiding | Coal bin entry and compact resting hands |
+| 08 Photograph | Daniel lifting the print and hesitating |
+| 09 Boatman | Full 48-second crossing and handoff in a 51-second take |
+| 10 Thomas | Act 2 footprints encounter, approach and upper-body lead |
+| 11 Transformation | Act 3 form change, delayed turns and heavier carriage |
+| 12 Drowned | Dawn retreat with fourteen actors in the scene |
+| 13 Recognition | Thomas releasing shoulder tension while Daniel speaks |
+| 14 Farewell | Approach, lullaby, Daniel's reach and Thomas's last line |
+| 15 Kneeling and sinking | Continuous excerpt from the farewell including the descent |
 
 ### Capture conditions
 

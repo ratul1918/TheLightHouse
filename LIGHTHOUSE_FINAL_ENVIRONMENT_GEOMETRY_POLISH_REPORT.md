@@ -71,7 +71,7 @@ The affected scene files were copied from an isolated, art-only authoring run on
 
 ## Before-and-after camera review
 
-The comparison directory holds 20 before-and-after pairs from the live first-person camera at 1000 × 560. The pairs include the opening ferry and dock, the approach and tower, cellar and stairs, machinery, rain glass, reserve storage, radio and quarters, the midnight storm, flooded courtyard, farewell location and morning ferry. [Comparison directory](docs/reference-previews/final-environment/README.md) · [Views 01–10](docs/reference-previews/final-environment/comparison-01-10.jpg) · [Views 11–20](docs/reference-previews/final-environment/comparison-11-20.jpg)
+The comparison directory holds 20 before-and-after pairs from the live first-person camera at 1000 × 560. The pairs include the opening ferry and dock, the approach and tower, cellar and stairs, machinery, rain glass, reserve storage, radio and quarters, the midnight storm, flooded courtyard, farewell location and morning ferry. [Comparison directory](docs/reference-previews/final-environment/README.md) · Views 01–10 · Views 11–20
 
 The largest visible changes are at the diesel station, reserve cabinet, waterfront masonry, coastline and storm glass. The broad tower architecture, canonical rooms and most furnishings use their previous production art. The coastline retains some angular distant terrain profiles, and the darker finale lanes rely on environmental contrast and practical lights.
 

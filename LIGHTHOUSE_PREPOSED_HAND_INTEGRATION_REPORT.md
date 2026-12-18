@@ -2,20 +2,20 @@
 
 ## Delivered asset and limits
 
-The supplied `tripo_convert_6c4e71dc-4c5a-4c17-8fa1-e064849f4749.fbx` contains one mesh. Assimp returned 497,032 triangles. A shared-position connectivity check returned one component. [Two views of the source](docs/reference-previews/PreposedHands/Source.png) show one hand gripping a flashlight, with bare skin and a dark cuff. There are no separate axe, support, pinch or general poses or bandages in this export. The four additional poses below were constructed from this model using Sculta and Unity.
+The supplied `tripo_convert_6c4e71dc-4c5a-4c17-8fa1-e064849f4749.fbx` contains one mesh. Assimp returned 497,032 triangles. A shared-position connectivity check returned one component. Two views of the source show one hand gripping a flashlight, with bare skin and a dark cuff. There are no separate axe, support, pinch or general poses or bandages in this export. The four additional poses below were constructed from this model using Sculta and Unity.
 
 The original FBX and five JPEGs remain in Downloads. The production rig, original materials, animations and independent MaritimeTorch are retained. [Pre-change prefab](docs/reference-previews/PreposedHands/DanielHale_FPV.before.prefab) is a local backup. Clearing the new posedTorch reference selects the prior torch path. Keep the existing prefab meta file when restoring.
 
 ## Four Sculta poses
 
-[1080p Play Mode review](docs/reference-previews/ScultaHands/HandReview.mp4) · [Test excerpts](docs/reference-previews/ScultaHands/tests.txt)
+1080p Play Mode review · [Test excerpts](docs/reference-previews/ScultaHands/tests.txt)
 
 | Mesh | Presentation | Camera sample |
 | --- | --- | --- |
-| Haft | Right hand on the existing axe, including ready and strike | [Ready](docs/reference-previews/ScultaHands/Haft021.jpg) |
-| Brace | Left support during block and two-handed swings | [Block](docs/reference-previews/ScultaHands/Brace018.jpg) |
-| Pinch | Keys, fuses, small controls and radio cues | [Fuse switch](docs/reference-previews/ScultaHands/Pinch049.jpg) |
-| Reach | Door, pickup, paper and inspection gestures | [Tower door](docs/reference-previews/ScultaHands/Reach055.jpg) |
+| Haft | Right hand on the existing axe, including ready and strike | Ready |
+| Brace | Left support during block and two-handed swings | Block |
+| Pinch | Keys, fuses, small controls and radio cues | Fuse switch |
+| Reach | Door, pickup, paper and inspection gestures | Tower door |
 
 The new assemblies share a wrist and leather cuff cut behind the fused flashlight in DanielTorch. Sculta lofted replacement palms and the sleeve extensions and swept the fingers around each contact. The original flashlight and its fingers are absent from these four assemblies. The shapes were voxel joined, smoothed and reduced to 24,500 triangles per palm and finger mesh. They reuse the original material and a continuous skin patch from the new hand atlas. Finger creases and nails are less detailed than on the original torch scan. A small difference in skin tone remains at the wrist, especially in bright light.
 
@@ -36,16 +36,16 @@ The following section records the original flashlight integration. Its earlier v
 
 ## Evidence
 
-[Combined 1080p review](docs/reference-previews/PreposedHands/Review.mp4) · [Test excerpts](docs/reference-previews/PreposedHands/tests.txt)
+Combined 1080p review · [Test excerpts](docs/reference-previews/PreposedHands/tests.txt)
 
 | Unity Play Mode capture | Observation |
 | --- | --- |
-| [Draw, walk, sprint and holster](docs/reference-previews/PreposedHands/Walk.mp4) | Fingers wrap over the barrel, thumb sits beneath it and cuff exits lower right. Empty view after stowing. |
-| [Beam](docs/reference-previews/PreposedHands/Beam.mp4) | The surface inside the tower brightens in front of the lens. The source test checks direction dot product above 0.9999 and origin within 2 mm. |
-| [Axe](docs/reference-previews/PreposedHands/Axe.mp4) | Ready, attack and support during block. Some rigid finger curvature remains. |
-| [Key](docs/reference-previews/PreposedHands/Key.mp4) and [fuses](docs/reference-previews/PreposedHands/Fuse.mp4) | Existing reach and turn controls. The dark lock view obscures exact fingertip contact. |
-| [Door reach](docs/reference-previews/PreposedHands/Door.mp4) and [tower opening](docs/reference-previews/PreposedHands/Tower.mp4) | Two camera distances. Door reported open at −95 degrees. |
-| [Fuel](docs/reference-previews/PreposedHands/Fuel.mp4) | The can replaces the torch. Close framing crops part of the arm. |
+| Draw, walk, sprint and holster | Fingers wrap over the barrel, thumb sits beneath it and cuff exits lower right. Empty view after stowing. |
+| Beam | The surface inside the tower brightens in front of the lens. The source test checks direction dot product above 0.9999 and origin within 2 mm. |
+| Axe | Ready, attack and support during block. Some rigid finger curvature remains. |
+| Key and fuses | Existing reach and turn controls. The dark lock view obscures exact fingertip contact. |
+| Door reach and tower opening | Two camera distances. Door reported open at −95 degrees. |
+| Fuel | The can replaces the torch. Close framing crops part of the arm. |
 
 The silent clips are 1920 × 1080 Player Camera renders encoded at 30 fps from fixed simulation steps using an isolated Unity Editor copy. Test code supplied Input System events, positioned Daniel at targets and skipped intervening travel. The interaction harness disables locomotion while aiming. A separate pass re-enabled it and recorded W, then W with Shift, then release. Some HUD labels are absent in the camera renders. These are separate test excerpts, not a continuous human playthrough. Human visual approval is outstanding.
 

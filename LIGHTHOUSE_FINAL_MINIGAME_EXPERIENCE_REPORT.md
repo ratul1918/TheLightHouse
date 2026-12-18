@@ -10,13 +10,13 @@ Use the campaign locations below for story progression. For a short university d
 
 | Act and station | Demonstrate | Expected outcome and recorded result |
 |---|---|---|
-| I · [Circuit Runner](docs/reference-previews/device-review/circuit-runner.mp4) · lamp panel | Take the spare. Move along the wires to light three rings, avoid the moving shorts and reach the output. | The panel removes the burned cartridge, fits one spare and closes the three switches. Only a live circuit completes the task. Ignition remains separate. |
-| I and II · [Fuel Flow](docs/reference-previews/device-review/fuel-flow.mp4) · lamp with a can | Join arrows with the limited pipe rack. Rotate with R. Test for leaks, then watch the pour. | The actual can feeds the tank. Practice delivered 60.0 L. Stop retains the measured amount. Back in Act I, interact with the repaired, fueled lamp to light it. |
-| II · [Mechanical Labyrinth](docs/reference-previews/device-review/mechanical-labyrinth.mp4) · reserve store | Match the service tag, then drag or tilt and settle the ball through three catches. | The shackle unlocks. Collect the reserve supplies in the world. Opening the lock alone gives no fuel. |
-| III · [Gear Factory](docs/reference-previews/device-review/gear-factory.mp4) · flooded generator | Fit gears between the two shafts and engage the drive. | The restart attempt registers once. The flooded generator stays down by design. The result directs Daniel to emergency power. |
-| III and V · [Power Rush](docs/reference-previews/device-review/power-rush.mp4) · dynamo | Match the arrows on the brass line or hold Interact for assisted cranking. Finish after generating power. | The station owns noise, stamina and charge. The recorded timed strokes generated 31.8% of capacity. Further runs require more work. |
-| IV · [Signal Escape](docs/reference-previews/device-review/signal-escape.mp4) · radio | Steer between channels to catch three fragments and cross three relays. | The radio locates the signal. The practice hint leads to the cellar. Campaign clues still gate the investigation. |
-| IV · [Lost Memories](docs/reference-previews/device-review/lost-memories.mp4) · hidden recorder | Inspect fragments, align torn edges, join the tape, listen and press Stop. | The transmitter confirms recovered evidence after playback. The ledger and family photograph keep their separate gates. |
+| I · Circuit Runner · lamp panel | Take the spare. Move along the wires to light three rings, avoid the moving shorts and reach the output. | The panel removes the burned cartridge, fits one spare and closes the three switches. Only a live circuit completes the task. Ignition remains separate. |
+| I and II · Fuel Flow · lamp with a can | Join arrows with the limited pipe rack. Rotate with R. Test for leaks, then watch the pour. | The actual can feeds the tank. Practice delivered 60.0 L. Stop retains the measured amount. Back in Act I, interact with the repaired, fueled lamp to light it. |
+| II · Mechanical Labyrinth · reserve store | Match the service tag, then drag or tilt and settle the ball through three catches. | The shackle unlocks. Collect the reserve supplies in the world. Opening the lock alone gives no fuel. |
+| III · Gear Factory · flooded generator | Fit gears between the two shafts and engage the drive. | The restart attempt registers once. The flooded generator stays down by design. The result directs Daniel to emergency power. |
+| III and V · Power Rush · dynamo | Match the arrows on the brass line or hold Interact for assisted cranking. Finish after generating power. | The station owns noise, stamina and charge. The recorded timed strokes generated 31.8% of capacity. Further runs require more work. |
+| IV · Signal Escape · radio | Steer between channels to catch three fragments and cross three relays. | The radio locates the signal. The practice hint leads to the cellar. Campaign clues still gate the investigation. |
+| IV · Lost Memories · hidden recorder | Inspect fragments, align torn edges, join the tape, listen and press Stop. | The transmitter confirms recovered evidence after playback. The ledger and family photograph keep their separate gates. |
 
 ## What changed
 
@@ -28,7 +28,7 @@ DanielViewmodel curves the reach and starts recovery at the actual reach distanc
 
 ## Boatman listening comparison
 
-[Earlier game mix](docs/reference-previews/device-review/boatman-before.wav) · [Revised game mix](docs/reference-previews/device-review/boatman-after.wav)
+Earlier game mix · Revised game mix
 
 The original A5_BOAT_DEPARTURE recording was intelligible. In the earlier ending capture “Sit down” was clear, then “We leave Harrow Rock behind” lost consonants. The line crosses the moving boarding shot. The spatial occlusion path can apply a 900 Hz low-pass filter. The exact obstructing collider was not logged. Boatman.DepartInFinale now centers just this line on the existing source, bypasses its low-pass filter and restores blend, filter state, volume and distance in finally. No second voice, new take or global mixer edit was needed.
 

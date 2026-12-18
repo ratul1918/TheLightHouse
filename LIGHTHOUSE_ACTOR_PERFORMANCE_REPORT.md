@@ -6,12 +6,12 @@ The left half shows the previous performance. The right half shows the revision.
 
 | Act | Comparison | Review point |
 | --- | --- | --- |
-| 1 | [Boatman](docs/reference-previews/performance-acting/01-Boatman-compare.mp4) | Lip seal on “lamp” around 7.9 s, warning lean and off-centre blink |
-| 2 | [Pursuit](docs/reference-previews/performance-acting/02-Pursuit-compare.mp4) | Torso acceleration and Daniel's hand settling |
-| 3 | [Transformation](docs/reference-previews/performance-acting/03-Transformation-compare.mp4) | Stride, posture and head dip across the change |
-| 4 | [Memory](docs/reference-previews/performance-acting/04-Crane-memory-compare.mp4) | Human Crane bends toward the child while Daniel speaks |
-| 5 | [Intervention](docs/reference-previews/performance-acting/05-Intervention-compare.mp4) | Crane's turn and protective run |
-| 5 | [Farewell](docs/reference-previews/performance-acting/06-Crane-farewell-compare.mp4) | Kneel correction, closed-mouth hum and the start of “Time” at 7.25 s |
+| 1 | Boatman | Lip seal on “lamp” around 7.9 s, warning lean and off-centre blink |
+| 2 | Pursuit | Torso acceleration and Daniel's hand settling |
+| 3 | Transformation | Stride, posture and head dip across the change |
+| 4 | Memory | Human Crane bends toward the child while Daniel speaks |
+| 5 | Intervention | Crane's turn and protective run |
+| 5 | Farewell | Kneel correction, closed-mouth hum and the start of “Time” at 7.25 s |
 
 ## What changed
 

@@ -56,9 +56,9 @@ Changes are in server auth, saves, runs, telemetry, WebSocket, configuration, Fl
 
 | Actual capture | Evidence |
 | --- | --- |
-| Account registration and connected title | [Registration](docs/reference-previews/backend-production/account-registered.jpg) · [Signed in](docs/reference-previews/backend-production/account-connected.jpg) |
-| Cloud checkpoint flow | [Committed dock checkpoint](docs/reference-previews/backend-production/online-checkpoint.jpg) · [Cloud-only Continue](docs/reference-previews/backend-production/cloud-only-continue.jpg) · [Conflict choices](docs/reference-previews/backend-production/cloud-conflict.jpg) |
-| Authenticated storm and sign-out | [Act 3 live camera](docs/reference-previews/backend-production/live-storm.jpg) · [Account signed out](docs/reference-previews/backend-production/account-signed-out.jpg) |
+| Account registration and connected title | Registration · Signed in |
+| Cloud checkpoint flow | Committed dock checkpoint · Cloud-only Continue · Conflict choices |
+| Authenticated storm and sign-out | Act 3 live camera · Account signed out |
 
 Screenshots came from the actual Unity Play Mode camera and canvas. The trace pairs the applied storm frame with its server sequence and intensity. Cloud conflict verification exercised the normal button handlers. The separate pointer suite exercised the existing Unity input path. F3 in a development session shows the socket connection number, applied sequence, heartbeat latency, authored fallback, cloud revision and telemetry counts without credentials.
 

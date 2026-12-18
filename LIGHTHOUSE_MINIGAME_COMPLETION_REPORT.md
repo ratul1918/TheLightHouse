@@ -58,7 +58,7 @@ The [Play Mode fixture](Assets/_Project/Scripts/Editor/MiniGameValidation.cs) st
 
 ### Gameplay captures
 
-The screenshots came from the existing player camera during staged Play Mode. The fixture positioned the camera and temporarily disabled camera shadows for the still capture. [Act 1 fuse panel during service](docs/reference-previews/lighthouse-mini-games-fuse.jpg) · [Act 2 unlocked reserve cabinet and service tag](docs/reference-previews/lighthouse-mini-games-reserve.jpg)
+The screenshots came from the existing player camera during staged Play Mode. The fixture positioned the camera and temporarily disabled camera shadows for the still capture. Act 1 fuse panel during service · Act 2 unlocked reserve cabinet and service tag
 
 ### Remaining verification
 

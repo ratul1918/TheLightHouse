@@ -21,7 +21,7 @@ The baseline reports use the saved campaign captured by `pre-repair-backup`. The
 
 ## Boardwalk, keeper's room and stairwell
 
-The rebuilt boardwalk and clear cottage aisle connect both rooms to the dock in both directions in all five acts. The ground-floor keeper's room gained 0.6 m at the kitchen partition. The tower's exterior iron bands now leave the stairwell open. [Stairwell before](follow-up/stairwell-before.png) · [Stairwell after](follow-up/stairwell-after.png) · [Keeper's room](follow-up/keeper-room-after.png).
+The rebuilt boardwalk and clear cottage aisle connect both rooms to the dock in both directions in all five acts. The ground-floor keeper's room gained 0.6 m at the kitchen partition. The tower's exterior iron bands now leave the stairwell open. Stairwell before · Stairwell after · Keeper's room.
 
 The [open issues and manual checks](open-issues.md) cover the legacy cottage layout, wave elevation allowance, camera and flashlight feel, and the full live campaign.
 

@@ -1,8 +1,8 @@
 # Night watch and dynamo review
 
-The [earlier solo time-lapse](../paired/solo.mp4) shows a long stationary fuel watch around 00:24 and repeated dynamo use around 00:44 and 01:32. It samples gameplay too sparsely to judge frame pacing. The earlier [timing measurements](../paired/timing.csv) retain the unexplained 4.93-second interval after dawn.
+The earlier solo time-lapse shows a long stationary fuel watch around 00:24 and repeated dynamo use around 00:44 and 01:32. It samples gameplay too sparsely to judge frame pacing. The earlier [timing measurements](../paired/timing.csv) retain the unexplained 4.93-second interval after dawn.
 
-![Campaign dynamo during the Act III Play Mode test](power-rush-live.jpg)
+Campaign dynamo during the Act III Play Mode test
 
 The Editor frame shows the campaign panel under continuous input. The crank drives the wheel, charge drives the needle and the pilot light follows the actual working threshold. The two timing bands remain visible for manual control. The hold readout uses the current act objective. The night watch gives litres, the reserve mark and an optional cover check. The Act IV photograph and the finale dialogue retain their existing gates.
 

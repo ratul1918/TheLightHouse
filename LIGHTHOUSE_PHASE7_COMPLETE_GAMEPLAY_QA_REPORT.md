@@ -10,11 +10,11 @@ The previous phase reported 34 canonical beats, 29 objectives, six transitions, 
 
 A virtual keyboard and mouse selected New Game, walked the authored routes, opened blocking doors and operated physical controls. The driver read scene coordinates and the baked navigation path to aim and move. It did not reposition Daniel, send story signals, grant items, change timers or alter enemies.
 
-The instrumented run took **133.1 seconds from Play Mode entry to Act 2**, with **zero deaths and zero retries**. It waited for the studio card and natural ferry handoff, walked from the dock to the entrance, entered the cottage, inspected the meal, operated Marta's radio, climbed to the lantern, replaced the burned fuse, switched on A/B/C, descended to collect the real boat-shed can, climbed back and refueled the lamp. First light committed A1-B06 at 126.7 seconds and the normal transition opened Act 2. Earlier attempts stopped when the driver tried to walk through closed doors. The final run opened them through Interact. [Input and timing trace](docs/reference-previews/phase7-qa/fresh-offline-act1.txt) · [Dawn arrival](docs/reference-previews/phase7-qa/continuous-arrival.jpg) · [Dock](docs/reference-previews/phase7-qa/continuous-dock.jpg) · [First light](docs/reference-previews/phase7-qa/continuous-first-light.jpg)
+The instrumented run took **133.1 seconds from Play Mode entry to Act 2**, with **zero deaths and zero retries**. It waited for the studio card and natural ferry handoff, walked from the dock to the entrance, entered the cottage, inspected the meal, operated Marta's radio, climbed to the lantern, replaced the burned fuse, switched on A/B/C, descended to collect the real boat-shed can, climbed back and refueled the lamp. First light committed A1-B06 at 126.7 seconds and the normal transition opened Act 2. Earlier attempts stopped when the driver tried to walk through closed doors. The final run opened them through Interact. [Input and timing trace](docs/reference-previews/phase7-qa/fresh-offline-act1.txt) · Dawn arrival · Dock · First light
 
 A separate continuous run reached the natural low-fuel A2-B01 milestone at 201.8 seconds and opened the cellar door. Its navigation driver sampled the wrong floor for the shanty trigger. Continuing normally from the same QA save with the downstairs route reached A2-B02 and A2-B03, read the locker tag, attempted the shackle, dialed the correct code and collected the real reserve can. That 84.7-second continuation had zero deaths and no Retry. It stopped before the player-noise beat. [Fresh Act 2 extension](docs/reference-previews/phase7-qa/fresh-offline-act2.txt) · [Continued Act 2 trace](docs/reference-previews/phase7-qa/act2-continue.txt)
 
-A further Act 2 Continue used ordinary movement to produce a sound Crane accepted, then observed A2-B05 when the Drowned advanced and A2-B06 when they knocked. Crane caught Daniel at 52.9 seconds. This was one death with no Retry in that attempt. The separate Act 3 pursuit fixture verified the actual Retry flow. [Act 2 live pursuit trace](docs/reference-previews/phase7-qa/act2-live-pursuit.txt) · [Footprints](docs/reference-previews/phase7-qa/act2-tracks-after-continue.jpg)
+A further Act 2 Continue used ordinary movement to produce a sound Crane accepted, then observed A2-B05 when the Drowned advanced and A2-B06 when they knocked. Crane caught Daniel at 52.9 seconds. This was one death with no Retry in that attempt. The separate Act 3 pursuit fixture verified the actual Retry flow. [Act 2 live pursuit trace](docs/reference-previews/phase7-qa/act2-live-pursuit.txt) · Footprints
 
 A final Act 2 Continue selected the nearest navigable wardrobe as soon as the Drowned advanced. That 52.9-second attempt also ended in a real catch before the driver reached the wardrobe. Safe hiding and the following Act 3 transition remain unverified as part of normal traversal. [Act 2 hiding attempt](docs/reference-previews/phase7-qa/act2-hide-attempt.txt)
 
@@ -46,16 +46,16 @@ The hidden recorder emitted gameplay noise before it became accessible. The beac
 
 ## Visual and audio evidence
 
-[Eight-second recording from the live dawn ferry game camera](docs/reference-previews/phase7-qa/dawn-ferry.mp4). The clip contains 80 frames at 640 × 360 and has no audio track. The separate listener clip preserves the ferry sound.
+Eight-second recording from the live dawn ferry game camera. The clip contains 80 frames at 640 × 360 and has no audio track. The separate listener clip preserves the ferry sound.
 
 | Scene or system | Actual Unity evidence |
 | --- | --- |
-| Continuous Act 1 | [Ferry](docs/reference-previews/phase7-qa/continuous-arrival.jpg) · [Dock](docs/reference-previews/phase7-qa/continuous-dock.jpg) · [First light](docs/reference-previews/phase7-qa/continuous-first-light.jpg) · [Act 2 entry](docs/reference-previews/phase7-qa/continuous-act2-entry.jpg) |
-| Staged early survival | [Reserve lock](docs/reference-previews/phase7-qa/act2-reserve-padlock.jpg) · [Axe animation](docs/reference-previews/phase7-qa/act2-axe-swing.jpg) · [Storm](docs/reference-previews/phase7-qa/act3-storm.png) · [Crane form](docs/reference-previews/phase7-qa/act3-crane-reveal.png) · [Dynamo contact](docs/reference-previews/phase7-qa/act3-dynamo-contact.jpg) |
-| Staged investigation | [Radio](docs/reference-previews/phase7-qa/act4-radio.jpg) · [Family photograph](docs/reference-previews/phase7-qa/act4-photograph.jpg) · [Diary](docs/reference-previews/phase7-qa/act4-diary.jpg) |
-| Staged finale | [Predawn](docs/reference-previews/phase7-qa/act5-predawn.png) · [Crane protection](docs/reference-previews/phase7-qa/act5-crane-protection.png) · [Sunrise](docs/reference-previews/phase7-qa/act5-sunrise.png) · [Kneel](docs/reference-previews/phase7-qa/act5-crane-kneeling.png) · [Sink](docs/reference-previews/phase7-qa/act5-crane-sinking.png) · [Ferry](docs/reference-previews/phase7-qa/act5-ferry.png) · [Ledger](docs/reference-previews/phase7-qa/act5-ledger.jpg) · [Credits](docs/reference-previews/phase7-qa/act5-credits.jpg) |
-| Live network test with staged approach | [Online](docs/reference-previews/phase7-qa/act4-investigation-online.jpg) · [Corrected offline subtitle](docs/reference-previews/phase7-qa/act4-subtitles-after.jpg) · [Reconnected](docs/reference-previews/phase7-qa/act4-investigation-reconnected.jpg) |
-| Actual listener recordings | [Morning ferry](docs/reference-previews/phase7-qa/01-morning-ferry.m4a) · [Storm and restart](docs/reference-previews/phase7-qa/02-storm-and-generator.m4a) · [Investigation tape](docs/reference-previews/phase7-qa/03-investigation-tape.m4a) |
+| Continuous Act 1 | Ferry · Dock · First light · Act 2 entry |
+| Staged early survival | Reserve lock · Axe animation · Storm · Crane form · Dynamo contact |
+| Staged investigation | Radio · Family photograph · Diary |
+| Staged finale | Predawn · Crane protection · Sunrise · Kneel · Sink · Ferry · Ledger · Credits |
+| Live network test with staged approach | Online · Corrected offline subtitle · Reconnected |
+| Actual listener recordings | Morning ferry · Storm and restart · Investigation tape |
 
 ## Acceptance
 

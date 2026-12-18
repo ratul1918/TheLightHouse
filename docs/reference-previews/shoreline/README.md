@@ -4,12 +4,12 @@
 
 | Camera | Before | After |
 |---|---|---|
-| Pier looking across the cove | [Original](before/cove-1280x720.jpg) | [Revised](after/cove-1280x720.jpg) |
-| Approach from shore | [Original](before/return-1280x720.jpg) | [Revised](after/return-1280x720.jpg) |
-| West beach | [Original](before/beach-1280x720.jpg) | [Revised](after/beach-1280x720.jpg) |
-| Water-level view of piles | [Original](before/piles-1280x720.jpg) | [Revised](after/piles-1280x720.jpg) |
-| Act 3 storm | [Original](before/storm-bay-1280x720.jpg) | [Revised](after/storm-bay-1280x720.jpg) |
-| Act 5 dawn | [Original](before/16-dawn-1280x720.jpg) | [Revised](after/16-dawn-1280x720.jpg) |
+| Pier looking across the cove | Original | Revised |
+| Approach from shore | Original | Revised |
+| West beach | Original | Revised |
+| Water-level view of piles | Original | Revised |
+| Act 3 storm | Original | Revised |
+| Act 5 dawn | Original | Revised |
 
 The Play Mode captures use the game camera without the HUD. The [camera poses](camera-poses.txt), 65° field of view, time of day, wetness and quality preset match within each pair. Waves, rain and other moving elements can be at different points in their animation. Daylight comparisons use Act 1. Some cameras are offshore or elevated for inspection.
 
