@@ -59,12 +59,14 @@ async function command(action,target,text){
  if(active===code)render(data);
 }
 $("respond").onclick=guard(async()=>{
- const advice=$("text").value.trim();
+ const sent=$("text").value,advice=sent.trim();
  await command("respond",null,advice||"Standing by on this channel.");
- $("text").value="";
+ if($("text").value===sent)$("text").value="";
 });
 $("send").onsubmit=guard(async e=>{
- await command(e.submitter.value||"radio",room.vitals?.device,$("text").value);$("text").value="";
+ const sent=$("text").value;
+ await command(e.submitter?.value||"radio",room.vitals?.device,sent);
+ if($("text").value===sent)$("text").value="";
 });
 function node(parent,type,text){
  const n=document.createElement(type);n.textContent=text;parent.append(n);return n;

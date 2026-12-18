@@ -168,6 +168,7 @@ namespace TheLightHouse
             if (tab == Tab.Notes)
             {
                 if(log){
+                    Entry("Condition check",()=>ShowDetail("At last check",log.Condition(health,player)));
                     Entry("Optional fieldwork",()=>ShowDetail("Optional fieldwork",log.Tasks()));
                     Entry("Distinctions",()=>ShowDetail("Distinctions",log.Honors()));
                     for(int n=1;n<=5;n++){

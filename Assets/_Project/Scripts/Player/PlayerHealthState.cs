@@ -76,6 +76,7 @@ namespace TheLightHouse
         [SerializeField, Min(0)] float repeatHitGuard = .22f;
         float safeTime, bleedRemaining, nextHit;
         int dangerFrame = -2;
+        internal bool RecoveryUnsafe => isBleeding || dangerFrame>=Time.frameCount-1;
         internal bool Recovering { get; private set; }
         internal bool MealConsumed { get; private set; }
         internal event Action<Vector3,float> Impact;

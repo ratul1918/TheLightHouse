@@ -70,7 +70,7 @@ namespace TheLightHouse
             carried=act>0?Number("time"):0;
             dirty=false; healthy=0;
             finale=act==5 ? FindAnyObjectByType<FinaleDirector>() : null;
-            lamp=act==5 ? FindAnyObjectByType<LampController>() : null;
+            lamp=act>0 ? FindAnyObjectByType<LampController>() : null;
         }
         internal void Snapshot()
         {
@@ -119,7 +119,9 @@ namespace TheLightHouse
         }
         void Device(MiniGameResult e)
         {
-            if(e.mode!="campaign" || e.outcome!="completed" || !Active)return;
+            if(e.mode!="campaign" || !Active)return;
+            // Power Rush is continuous and may deliver charge before the player leaves for cover.
+            if(e.gameId=="power-rush" ? e.outcome!="reward_committed" : e.outcome!="completed")return;
             Mark(Prefix+"device/"+e.gameId);
             Mark("watch/tool/"+e.gameId);
             if(MiniGameDefinition.All.All(d=>Has("watch/tool/"+d.Id)))Award(3);
@@ -151,6 +153,27 @@ namespace TheLightHouse
         }
         internal string Leads => string.Join("\n\n",Links.Where((p,i)=>Has("watch/link/"+i) &&
             Has(Evidence[p.a]) && Has(Evidence[p.b])).Select(p=>p.lead));
+        internal string Condition(PlayerHealthState health,FirstPersonController player)
+        {
+            string note="";
+            if(health){
+                note+=$"Health   {health.CurrentHealth:0} / {health.MaxHealth:0}\n";
+                if(health.NormalizedHealth<.25f)note+="Critical. Use medical supplies if available.\n";
+                if(health.RecoveryUnsafe)note+="Recovery interrupted. Get clear of danger.\n";
+                else if(health.Recovering)note+="Recovering health.\n";
+            }
+            if(player && player.Stamina){
+                float reserve=player.Stamina.Normalized;
+                note+=$"Stamina   {reserve:P0}\n";
+                if(reserve<.2f)note+="Rest before sprinting or cranking.\n";
+            }
+            if(lamp){
+                note+=lamp.ChargeMode?$"Beacon   {lamp.Charge:P0}":$"Fuel   {lamp.CurrentFuel:0.0} / {lamp.FuelCapacity:0.0} L";
+                if(lamp.CurrentState is LampState.Failing or LampState.Extinguished)
+                    note+=lamp.ChargeMode?"\nLow charge. Crank in short bursts.":"\nCheck the fuel reserve.";
+            }
+            return note;
+        }
         internal string Tasks()
         {
             string[] notes=act switch {
@@ -158,7 +181,7 @@ namespace TheLightHouse
                 2=>new[]{"Shine the torch on both ends of the wet trail.","Enter cover after watching the shallows. Stay unheard through the knocks."},
                 3=>new[]{"Scout cover. The high cabinet saves a trip downstairs.","Inspect the flooded drive only if the stairs are clear. It cannot replace the crank."},
                 4=>new[]{"Compare the two logbook pages.","Connect a second source on the evidence board."},
-                5=>new[]{$"Hold healthy dynamo light for {healthySeconds}s without a break.","Complete a full dynamo cycle."},
+                5=>new[]{$"Hold healthy dynamo light for {healthySeconds}s without a break.","Deliver charge with the dynamo before taking cover."},
                 _=>Array.Empty<string>()};
             return string.Join("\n\n",notes.Select((t,i)=>(Has(Prefix+(i==0?"first":"second"))?"Done   ":"Open   ")+t));
         }
