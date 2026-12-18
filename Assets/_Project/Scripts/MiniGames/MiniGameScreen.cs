@@ -672,6 +672,8 @@ namespace TheLightHouse
 
         void Publish(string outcome)
         {
+            if (showcase && showcase.Ranked && challenge != null)
+                CoastClient.Current?.Monitor(challenge.Score, challenge.Mistakes);
             GameEvents.RaiseMiniGameLifecycle(new MiniGameResult
             {
                 sessionId = sessionId, gameId = definition.Id, mode = showcase ? "showcase" : "campaign",

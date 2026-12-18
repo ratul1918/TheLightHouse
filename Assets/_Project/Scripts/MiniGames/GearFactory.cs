@@ -21,6 +21,8 @@ namespace TheLightHouse
         int contacts;
         internal override int Contact => contacts;
         internal override string PrimaryAction => "Engage drive";
+        int failedTests;
+        internal override int Mistakes => failedTests;
         internal override int Score => rotation[Output] != 0 ? 1 : 0;
 
         internal override void Update(float dt, Vector2 direction, Vector2Int step)
@@ -34,8 +36,12 @@ namespace TheLightHouse
                 {
                     testing = false;
                     if (rotation[Output] == 1) Win();
-                    else Status = rotation[Output] == -1 ? "The output turns backward. Change the transmission." :
+                    else
+                    {
+                        failedTests++;
+                        Status = rotation[Output] == -1 ? "The output turns backward. Change the transmission." :
                         "Drive stops early. Check the pitch marks and bearing gaps.";
+                    }
                 }
                 return;
             }
@@ -70,7 +76,11 @@ namespace TheLightHouse
                     break;
                 case ChallengeAction.Test:
                     if (Propagate()) { testing = true; testClock = 0; Status = "Drive engaged…"; }
-                    else Status = "The gears bind. Change the loop or remove an extra gear.";
+                    else
+                    {
+                        failedTests++;
+                        Status = "The gears bind. Change the loop or remove an extra gear.";
+                    }
                     break;
             }
         }

@@ -703,3 +703,8 @@ Watch sessions use six-character invitations. Keeper telemetry publishes current
 
 ### Connected Survival phases 3 and 4
 Competition is a server-timed practice session. Ready, start, leave, cancellation, terminal results and replay are authorized room commands. CHALLENGE_PROGRESS carries sampled device state and never grants campaign rewards. Room snapshots recover missed revisions. A completed device is provisional until the server records it. Power Rush measures sustained charge and Beacon Survival measures time at healthy charge. See LIGHTHOUSE_CHALLENGE_PROTOCOL_AND_RULES.md.
+
+### Connected challenge mistake reporting
+A failed pressure test, failed drive test, rejected splice, lost ball, circuit life, lost signal integrity or missed crank stroke counts once. The final sample includes the action that ended play. Challenge failure preserves mistakes and assistance even if the next periodic sample has not been sent. These counters never grant or revoke campaign rewards.
+
+Ranked Fuel Flow caps each increment at the remaining assigned quantity. The tank delta is authoritative for the practice station. Ordinary campaign refuelling still stops on release, depletion or capacity.

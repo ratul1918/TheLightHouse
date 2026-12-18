@@ -26,6 +26,8 @@ namespace TheLightHouse
             changed = false;
             return redraw;
         }
+        int failedTests;
+        internal override int Mistakes => failedTests;
         internal override int Score => connected ? visitCount : 0;
         int contacts;
         internal override int Contact => contacts;
@@ -48,7 +50,11 @@ namespace TheLightHouse
                 {
                     testing = false;
                     if (connected) Win();
-                    else Status = "Pressure lost. Seal the flashing outlet and test again.";
+                    else
+                    {
+                        failedTests++;
+                        Status = "Pressure lost. Seal the flashing outlet and test again.";
+                    }
                 }
                 return;
             }

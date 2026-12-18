@@ -27,6 +27,7 @@ namespace TheLightHouse
         float pulse = LaneY(1);
         int lane = 1, encounter, fragments, relays, integrity = 3;
         protected override string LiveStatus => $"{fragments}/3 fragments   ·   {relays}/3 relays   ·   integrity {integrity}";
+        internal override int Mistakes => 3 - integrity;
         internal override int Score => fragments + relays;
 
         static float LaneY(int lane) => 104 + lane * LaneSpacing;

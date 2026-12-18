@@ -99,9 +99,14 @@ namespace TheLightHouse
         {
             if (Status != State.Pouring || session.Owner is not LanternInteract fuel) return;
             float before = fuel.ReceivingLamp.CurrentFuel;
-            if (fuel.CanTransferFuel || fuel.Pouring) fuel.Interact();
+            if (fuel.CanTransferFuel || fuel.Pouring)
+            {
+                if (RequiredLitres > 0) fuel.InteractUpTo(RequiredLitres - transferred);
+                else fuel.Interact();
+            }
             transferred += Mathf.Max(0f, fuel.ReceivingLamp.CurrentFuel - before);
             if(RequiredLitres>0){
+                if (Mathf.Abs(RequiredLitres - transferred) <= .001f) transferred = RequiredLitres;
                 CoastClient.Current.fuelTransferred=transferred;
                 if(transferred>=RequiredLitres){StopPour();return;}
             }

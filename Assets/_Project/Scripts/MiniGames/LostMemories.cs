@@ -18,6 +18,8 @@ namespace TheLightHouse
         internal override int Contact => contacts;
         internal override string PrimaryAction => "Join strips";
         internal override string InspectAction => "Inspect fragment";
+        int failedTests;
+        internal override int Mistakes => failedTests;
         internal override int Score
         {
             get
@@ -53,7 +55,11 @@ namespace TheLightHouse
                     break;
                 case ChallengeAction.Test:
                     if (Score == slots.Length) Win();
-                    else Status = "The splice breaks. Match the torn edge profiles from left to right.";
+                    else
+                    {
+                        failedTests++;
+                        Status = "The splice breaks. Match the torn edge profiles from left to right.";
+                    }
                     break;
             }
         }

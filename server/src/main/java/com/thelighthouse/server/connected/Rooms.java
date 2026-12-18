@@ -372,7 +372,12 @@ public class Rooms {
                 r.sort();return;
             }
             case "leave" -> e.outcome="cancelled";
-            case "fail" -> e.outcome="failed";
+            case "fail" -> {
+                require(c.mistakes>=0 && c.mistakes<=1000,"Invalid mistakes");
+                e.mistakes=Math.max(e.mistakes,c.mistakes);
+                e.assisted|=c.assisted;
+                e.outcome="failed";
+            }
             case "finish" -> {
                 competitions.validate(r,e,c);
                 int[] prior=boards.position(r.game,r.difficulty,e.assisted,r.edition,pid,r.code);

@@ -88,7 +88,9 @@ namespace TheLightHouse
             if (lamp && lamp.FirstWatch && HasFuel) GameEvents.RaiseStorySignal("lamp-service");
         }
 
-        public void Interact()
+        public void Interact() => InteractUpTo(float.PositiveInfinity);
+
+        internal void InteractUpTo(float limit)
         {
             if (!lamp || !inventory) return;
             if (!initialized) RestorePour();
@@ -127,8 +129,8 @@ namespace TheLightHouse
             PoseCan();
             if (elapsed <= prepareSeconds) return;
             if (!HasFuel || lamp.ChargeMode) { Finish(); return; }
-            float transfer = Mathf.Min(remaining, pourRate * Time.deltaTime,
-                lamp.FuelCapacity - lamp.CurrentFuel);
+            float transfer = Mathf.Min(Mathf.Min(remaining, pourRate * Time.deltaTime),
+                Mathf.Min(limit, lamp.FuelCapacity - lamp.CurrentFuel));
             if (transfer <= .001f) { Finish(); return; }
             ShowStream();
             if (!changed) GameEvents.RaiseAudioCue(new("device.pour", transform.position, .46f));

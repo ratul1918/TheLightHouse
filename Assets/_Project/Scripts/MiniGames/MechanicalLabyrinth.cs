@@ -20,6 +20,7 @@ namespace TheLightHouse
         int chamber, next = -1, catches, lives = 3;
         protected override string LiveStatus => $"{Score}/3 catches   ·   {lives} balls   ·   tilt {Mathf.RoundToInt(Mathf.DeltaAngle(0,angle))}°";
         internal override int Contact => Mathf.FloorToInt(angle/18f);
+        internal override int Mistakes => 3 - lives;
         internal override int Score => PopCount(catches);
 
         internal override void Update(float dt, Vector2 direction, Vector2Int step)

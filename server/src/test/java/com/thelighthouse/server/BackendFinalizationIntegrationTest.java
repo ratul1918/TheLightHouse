@@ -26,6 +26,27 @@ class BackendFinalizationIntegrationTest {
     @Autowired ObjectMapper json;
     @LocalServerPort int port;
 
+    @Test void failedAttemptKeepsLastMistakeWithoutAwardingARank() throws InterruptedException {
+        String player=account();
+        var post=HttpMethod.POST;
+        String code=call("/v2/rooms",post,player,Map.of("kind","public","game","power-rush","difficulty",0))
+            .getBody().path("code").asText();
+        String path="/v2/rooms/"+code;
+        call(path,post,player,Map.of("action","ready","requestId",UUID.randomUUID()));
+        var start=call(path,post,player,Map.of("action","start","requestId",UUID.randomUUID())).getBody();
+        assertThat(start.path("phase").asText()).isEqualTo("countdown");
+        Thread.sleep(Math.max(1,start.path("start").asLong()-System.currentTimeMillis()+30));
+        call(path,post,player,Map.of("action","progress","requestId",UUID.randomUUID(),"mistakes",7,"score",42));
+        var failure=Map.of("action","fail","requestId",UUID.randomUUID(),"mistakes",8,"assisted",true);
+        for(int i=0;i<2;i++){
+            var room=call(path,post,player,failure).getBody();
+            assertThat(room.path("phase").asText()).isEqualTo("finished");
+            assertThat(room.path("entries").get(0).path("mistakes").asInt()).isEqualTo(8);
+        }
+        assertThat(db.queryForObject("select count(*) from race_attempts where source_id=? and outcome='failed' and assisted and mistakes=8 and place is null",Integer.class,code)).isOne();
+        assertThat(db.queryForObject("select count(*) from coast_results where source_id=?",Integer.class,code)).isZero();
+    }
+
     @Test void privateChallengeRequiresReadyMembersAndTransfersHost(){
         var owner=account();
         var guest=account();
