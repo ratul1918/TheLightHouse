@@ -38,7 +38,9 @@ namespace TheLightHouse
         [SerializeField, Min(.1f)] private float dynamoSleeveSpan = .64f;
         [SerializeField, Range(0f, 1f)] private float torchCurl = .56f;
         [SerializeField] Vector3 photoSeat = new(.111f,-.107f,.51f);
-        [SerializeField] Vector3 torchSeat = new(.04f,.016f,-.015f);
+        [SerializeField] Vector3 torchSeat = new(.028f,.056f,-.181f);
+        [SerializeField, Range(-90f, 90f)] float torchRoll = -36f;
+        [SerializeField] Vector3 torchBarrelOffset = new(0f, -.002f, .026f);
         [SerializeField] Vector3 axeSeat = new(.052f,-.024f,.065f);
         [SerializeField] Vector3 readyAxis = new(-.12f,.32f,.94f);
         [SerializeField] Vector3 braceAxis = new(-.52f,.68f,.51f);
@@ -120,6 +122,10 @@ namespace TheLightHouse
         public Transform InteractionTarget => interactionTarget;
         public bool IsReady => animator && animator.runtimeAnimatorController && animator.avatar &&
             animator.avatar.isValid && skin && skin.sharedMesh && leftSkin && leftSkin.sharedMesh && leftHand && rightHand && rightSocket;
+        [SerializeField] GameObject posedTorch;
+        [SerializeField] DanielHandPoses handPoses;
+        DanielHandPoses poses;
+        internal GameObject PosedTorch => posedTorch;
         internal Material Fabric => skin ? skin.sharedMaterial : null;
         internal bool TorchVisible => visible && !EquipmentInteraction && !PresentingAxe && draw > .02f;
         internal bool UsesBothHands => EquipmentInteraction;
@@ -129,10 +135,13 @@ namespace TheLightHouse
         private bool AxeEquipped => axe && axe.isActiveAndEnabled && axe.IsEquipped;
         private bool PresentingAxe => AxeEquipped || (remaining > 0f && cue == DanielCue.AxeUnequip);
 
-        void SetSkins(bool show)
+        void SetSkins(bool show, bool replaceRight = false, bool replaceLeft = false)
         {
-            if (skin && skin.enabled != show) skin.enabled=show;
-            if (leftSkin && leftSkin.enabled != show) leftSkin.enabled=show;
+            bool showRight = show && !replaceRight;
+            if (skin && skin.enabled != showRight) skin.enabled = showRight;
+            bool showLeft = show && !replaceLeft;
+            if (leftSkin && leftSkin.enabled != showLeft) leftSkin.enabled = showLeft;
+            if (poses && !replaceLeft && !replaceRight) poses.Hide();
         }
 
         private void Awake()
@@ -143,6 +152,12 @@ namespace TheLightHouse
                 SetSkins(false);
                 enabled = false;
                 return;
+            }
+            if (handPoses)
+            {
+                poses = Instantiate(handPoses, transform, false);
+                UseViewmodelRendering(poses.transform);
+                poses.Hide();
             }
             KeeperProfile.ApplySleeves(skin);
             KeeperProfile.ApplySleeves(leftSkin);
@@ -290,7 +305,7 @@ namespace TheLightHouse
 
         private void LightSwitch(bool on)
         {
-            if (visible && !AxeEquipped && draw > .98f && remaining <= 0f) Play(DanielCue.SwitchToggle,.22f);
+            if (!posedTorch && visible && !AxeEquipped && draw > .98f && remaining <= 0f) Play(DanielCue.SwitchToggle,.22f);
         }
 
         private void Reading(ReadingStateChangedEvent change)
@@ -506,7 +521,7 @@ namespace TheLightHouse
             bool equipping = remaining > 0f && cue is DanielCue.FlashlightEquip or DanielCue.FlashlightUnequip or DanielCue.AxeEquip or DanielCue.AxeUnequip;
             visible = canPresent && (touching || carry || ((equipped || equipping) && wall < wallConcealment));
             unfold = visible ? Mathf.MoveTowards(unfold, 1f, dt / raiseSeconds) : 0f;
-            SetSkins(visible);
+            if (!visible) SetSkins(false);
             if (rightSocket.gameObject.activeSelf != visible) rightSocket.gameObject.SetActive(visible);
             if (leftSocket.gameObject.activeSelf != visible) leftSocket.gameObject.SetActive(visible);
 
@@ -582,7 +597,9 @@ namespace TheLightHouse
             }
             if (!PresentingAxe && equipped && !carry && !twoHandCrank)
             {
-                right.Seat(view, Vector3.forward, torchSeat, torchContact);
+                // Index toward the tail cap, fingertips over the barrel. The beam still faces forward.
+                right.Seat(view, Vector3.back, torchSeat, torchContact, torchRoll);
+                right.OffsetGrip(view.TransformVector(torchBarrelOffset) * torchContact);
                 right.LowerSleeveEdge(poseCamera,maximumSleeveSpan);
             }
             bool bracing = grippingAxe && !touching && remaining > 0f &&
@@ -655,6 +672,16 @@ namespace TheLightHouse
                 left.LowerSleeveEdge(poseCamera, sleeveSpan);
             }
             leftSocket.SetPositionAndRotation(left.Contact(leftGrip), leftHand.rotation);
+            bool rigidAxe = poses && showAxe && grippingAxe;
+            bool rigidBrace = rigidAxe && supportAxe;
+            bool contactPose = poses && touching && !carry && !twoHandCrank && leftGrip != Grip.Axe;
+            bool pinch = contactPose && (leftGrip == Grip.Pinch || cue is DanielCue.SwitchToggle or DanielCue.ButtonPress);
+            bool open = contactPose && !pinch && (pickingUp || cue is DanielCue.DoorOpen or DanielCue.Reach
+                or DanielCue.JournalInspect or DanielCue.ItemInspect or DanielCue.TapeRecorderInteract);
+            SetSkins(true, rigidAxe || (posedTorch && TorchVisible), rigidBrace || pinch || open);
+            if (poses)
+                poses.Present(view, axeMainGrip, axeSupportGrip, rigidAxe, rigidBrace, leftSocket.position,
+                    pinch, open, leftTarget, leftReach);
             if (collectedAxe && collectedGrip)
             {
                 float follow = 1f - Mathf.Exp(-poseResponse * dt);
@@ -746,6 +773,7 @@ namespace TheLightHouse
 
             Vector3 seatOffset;
             internal Vector3 GripPoint => guide.TransformPoint(seatOffset);
+            internal void OffsetGrip(Vector3 delta) => seatOffset += guide.InverseTransformVector(delta);
             internal Quaternion GripFrame => hand.rotation * Quaternion.Inverse(restInView);
             internal void Twist(Quaternion rotation) => hand.rotation = GripFrame * rotation * restInView;
             internal void Lower(Vector3 up, float weight = 1f) => forearm.parent.position -= .70f * weight * up;
@@ -753,7 +781,7 @@ namespace TheLightHouse
             internal Vector3 AcrossPalm => digits[12].position - digits[3].position;
 
             // Resolve roll around the tool separately so the cuff follows the elbow below the frame.
-            internal void Seat(Transform view, Vector3 axis, Vector3 offset, float weight)
+            internal void Seat(Transform view, Vector3 axis, Vector3 offset, float weight, float rollBias = 0f)
             {
                 Vector3 pivot = GripPoint;
                 Vector3 shaft = view.TransformDirection(axis).normalized;
@@ -761,7 +789,7 @@ namespace TheLightHouse
                 var sleeve = forearm.parent;
                 Vector3 reach = Vector3.ProjectOnPlane(turn * (pivot - sleeve.position),shaft);
                 Vector3 aim = Vector3.ProjectOnPlane(view.up - view.right*.68f,shaft);
-                float roll = Vector3.SignedAngle(reach,aim,shaft);
+                float roll = Vector3.SignedAngle(reach,aim,shaft) + rollBias;
                 turn = Quaternion.AngleAxis(roll,shaft)*turn;
                 sleeve.rotation = Quaternion.Slerp(Quaternion.identity,turn,weight)*sleeve.rotation;
                 sleeve.position += pivot - GripPoint + view.TransformVector(offset)*weight;

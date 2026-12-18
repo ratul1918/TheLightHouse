@@ -1084,7 +1084,9 @@ MonoBehaviour:
   maximumSleeveSpan: 0.49
   dynamoSleeveSpan: 0.64
   torchCurl: 0.56
-  torchSeat: {x: 0.04, y: 0.016, z: -0.015}
+  torchSeat: {x: 0.028, y: 0.056, z: -0.181}
+  torchRoll: -36
+  torchBarrelOffset: {x: 0, y: -0.002, z: 0.026}
   axeSeat: {x: 0.052, y: -0.024, z: 0.065}
   readyAxis: {x: -0.12, y: 0.32, z: 0.94}
   braceAxis: {x: -0.52, y: 0.68, z: 0.51}
@@ -1103,6 +1105,8 @@ MonoBehaviour:
   poseResponse: 13
   handInertia: 0.009
   contactArc: 0.032
+  posedTorch: {fileID: 1829583189114290870, guid: 5c5f6b22b86f9443a8118a0c5b6193fa, type: 3}
+  handPoses: {fileID: 4368579744539868104, guid: a380174c822dc40a6a32a3b797a60394, type: 3}
 --- !u!1 &7287044346854272135
 GameObject:
   m_ObjectHideFlags: 0

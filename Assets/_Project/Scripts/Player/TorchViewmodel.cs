@@ -19,6 +19,11 @@ namespace TheLightHouse
         [SerializeField] private float probeRadius = .16f;
         [SerializeField, Range(0f, 1f)] private float concealAtObstruction = .6f;
         [SerializeField] private LayerMask obstructionMask = ~0;
+        [SerializeField, Range(.6f, 1f)] float handleScale = .75f;
+        [SerializeField, Range(-180f, 180f)] float lanyardRoll = 95f;
+        [SerializeField] Vector3 lensSeat = new(.134f, -.103f, .44f);
+        [SerializeField] Vector3 lensAngles = new(-2.2f, -3f, -89f);
+        private bool _posed;
         private Transform _view;
         private Transform _grip;
         private Quaternion _lastRotation;
@@ -62,7 +67,14 @@ namespace TheLightHouse
                 TorchGripMesh.Build(_fallbackHand.transform, skin, wool, cuff);
             }
 
-            var source = Resources.Load<GameObject>("TorchVisual/MaritimeTorch");
+            _posed = _daniel && _daniel.PosedTorch;
+            if (_posed)
+            {
+                _casing = Instantiate(_daniel.PosedTorch, _grip, false).transform;
+                _lens = _casing.Find("Lens");
+                _casing.gameObject.SetActive(false);
+            }
+            var source = _posed ? null : Resources.Load<GameObject>("TorchVisual/MaritimeTorch");
             if (source)
             {
                 _casing = Instantiate(source, torch, false).transform;
@@ -78,7 +90,13 @@ namespace TheLightHouse
                 {
                     Vector3 barrel = _casing.InverseTransformDirection(_lens.position - _mainGrip.position);
                     Quaternion alignment = Quaternion.FromToRotation(barrel, Vector3.forward);
-                    if (_daniel) _daniel.AttachProp(_casing, _mainGrip, false, alignment);
+                    if (_daniel)
+                    {
+                        // The imported torch runs along local Y. Keep its length and lens anchor intact.
+                        _casing.localScale = Vector3.Scale(_casing.localScale, new Vector3(handleScale, 1, handleScale));
+                        alignment = Quaternion.AngleAxis(lanyardRoll, Vector3.forward) * alignment;
+                        _daniel.AttachProp(_casing, _mainGrip, false, alignment);
+                    }
                     else DanielViewmodel.AlignProp(_casing, _mainGrip, alignment);
                 }
                 _casing.gameObject.SetActive(false);
@@ -118,7 +136,7 @@ namespace TheLightHouse
             int vmLayer = LayerMask.NameToLayer("Viewmodel");
             if (vmLayer < 0) vmLayer = 2;
             SetupOverlay(_view.GetComponent<Camera>(), vmLayer);
-            ConfigureViewmodelHierarchy(_grip, vmLayer, 2u);
+            ConfigureViewmodelHierarchy(_grip, vmLayer, _posed ? 3u : 2u);
             if (spot) spot.cullingMask &= ~(1 << vmLayer);
             if (fill) fill.cullingMask &= ~(1 << vmLayer);
 
@@ -210,11 +228,12 @@ namespace TheLightHouse
             _obstruction = blocked > _obstruction ? blocked : Mathf.Lerp(_obstruction, blocked, 1f - Mathf.Exp(-followSpeed * dt));
             float lowered = Mathf.Max(1f - DrawAmount, _obstruction);
             _phase += dt * bobSpeed;
-            var position = gripPosition + pocketOffset * lowered;
-            position.y += Mathf.Sin(_phase) * bobAmount * (1f - lowered);
+            if (_posed) lowered = Mathf.Max(1f - DrawAmount, Mathf.SmoothStep(0, 1, _obstruction / Mathf.Max(.001f, concealAtObstruction)));
+            var position = (_posed ? lensSeat : gripPosition) + pocketOffset * lowered;
+            if (!_posed) position.y += Mathf.Sin(_phase) * bobAmount * (1f - lowered);
             _grip.position = _view.TransformPoint(position);
-            _grip.rotation = _view.rotation * Quaternion.Euler(gripAngles + pocketAngles * lowered
-                + new Vector3(_sway.x, _sway.y, 0f));
+            _grip.rotation = _view.rotation * Quaternion.Euler((_posed ? lensAngles : gripAngles) + pocketAngles * lowered
+                + new Vector3(_sway.x, _sway.y, 0f) * (_posed ? 0f : 1f));
             if (_daniel) _daniel.TorchPose(DrawAmount, _obstruction);
         }
 
@@ -225,7 +244,18 @@ namespace TheLightHouse
             bool drawn = DrawAmount > .02f && _obstruction < concealAtObstruction;
             if (_fallbackHand) _fallbackHand.SetActive(drawn);
             if (_casing) _casing.gameObject.SetActive(drawn && (!_daniel || _daniel.TorchVisible));
-            if (_lens && _mainGrip && _beam)
+            if (_posed && _lens && _beam)
+            {
+                if (_casing.gameObject.activeInHierarchy)
+                {
+                    // Reuse Daniel’s stride, breathing and reduced-motion settings without deforming the grip.
+                    _casing.position = _grip.position + _view.TransformVector(_daniel.transform.localPosition);
+                    _beam.SetPositionAndRotation(_lens.position, _lens.rotation);
+                }
+                else
+                    _beam.SetPositionAndRotation(_view.position, _view.rotation);
+            }
+            else if (_lens && _mainGrip && _beam)
             {
                 if (_obstruction < concealAtObstruction)
                     _beam.SetPositionAndRotation(_lens.position,

@@ -665,19 +665,16 @@ namespace TheLightHouse.Editor
             daniel.GetComponentInParent<Camera>().transform.localRotation = Quaternion.identity;
             await EquipmentButton(keyboard, Key.F);
             Check(torch.IsEquipped && torch.IsOn, "F draws the production torch and turns on its beam");
-            Check(rightArm.enabled, "drawing the production torch reveals the right hand");
-            var casing = daniel.RightHandSocket.Find("MaritimeTorch(Clone)");
-            Check(casing, "the supplied torch is mounted to the right hand");
-            var grip = casing.GetComponentsInChildren<Transform>(true);
-            var main = Array.Find(grip, part => part.name == "MainGrip");
-            var lens = Array.Find(grip, part => part.name == "Lens");
-            Check(main && lens && Vector3.Distance(main.position, daniel.RightHandSocket.position) < .002f,
-                "imported torch grip remains aligned to the palm socket");
-            var renderer = casing.GetComponentInChildren<MeshRenderer>();
-            Check(renderer && renderer.bounds.size.magnitude is > .15f and < .40f,
-                "the handheld torch is imported at player scale");
+            var casing = torch.GetComponentInChildren<TorchViewmodel>().transform.Find("RightHand_Torch_Grip/DanielTorch(Clone)");
+            Check(!rightArm.enabled && casing && casing.gameObject.activeInHierarchy,
+                "the posed torch replaces the articulated right arm");
+            Check(!daniel.RightHandSocket.Find("MaritimeTorch(Clone)"), "no duplicate independent torch");
+            var lens = casing.Find("Lens");
+            var renderer = casing.GetComponent<MeshRenderer>();
+            Check(lens && renderer && renderer.enabled && renderer.bounds.size.magnitude is > .28f and < .65f,
+                "fused torch and sleeve are at player scale");
             var spot = Array.Find(torch.GetComponentsInChildren<Light>(true), light => light.type == LightType.Spot && light.enabled);
-            Check(spot && Vector3.Distance(spot.transform.position, lens.position) < .002f,
+            Check(spot && Vector3.Dot(spot.transform.forward, lens.forward) > .9999f && Vector3.Distance(spot.transform.position, lens.position) < .002f,
                 "the player spotlight originates at the visible lens");
             var old = Array.Find(torch.GetComponentsInChildren<Transform>(true), part => part.name == "Flashlight_1940s_Ribbed_Mesh");
             Check(!old || !old.gameObject.activeInHierarchy, "legacy torch casing is hidden");
@@ -889,6 +886,8 @@ namespace TheLightHouse.Editor
             Check(reader.IsOpen && key.isActiveAndEnabled, "ledger opens the reader and authorizes the original key");
             Check(ReaderBody(reader).Contains("03 October 1911") && ReaderBody(reader).Contains("Daniel Hale"),
                 "the ledger names Daniel before his arrival");
+            // Let the ledger flashback finish before sending Escape to the reader.
+            await Awaitable.WaitForSecondsAsync(4f);
             await CloseReader(keyboard, reader);
             if (afterLedger != null) await afterLedger();
             await Press(keyboard, key);
@@ -1733,13 +1732,21 @@ namespace TheLightHouse.Editor
             var camera = rig.GetComponentInParent<Camera>();
             var socket = right ? rig.RightHandSocket : rig.LeftHandSocket;
             var forearm = (Transform)new SerializedObject(rig).FindProperty(right ? "rightForearm" : "leftForearm").objectReferenceValue;
-            Vector3 frame = camera.WorldToViewportPoint(socket.position);
-            float gap = Vector3.Distance(socket.position, target);
+            var poses = rig.GetComponentInChildren<DanielHandPoses>();
+            Vector3 contact = socket.position;
+            if (poses && poses.TryGetContact(right, out var point))
+            {
+                Check(!skin.enabled, label + " has no duplicate arm");
+                contact = point;
+            }
+            else Check(skin.enabled, label + " has a visible rig");
+            Vector3 frame = camera.WorldToViewportPoint(contact);
+            float gap = Vector3.Distance(contact, target);
             float sleeveSpan = Vector3.Distance(forearm.position, forearm.parent.position);
             bool dynamo = label.StartsWith("dynamo", StringComparison.Ordinal);
             Vector3 sleeveEdge = camera.WorldToViewportPoint(forearm.parent.position);
             bool connectedInFrame = !dynamo || sleeveEdge.z <= camera.nearClipPlane || sleeveEdge.y <= -.08f;
-            Check(skin.enabled && gap <= .09f && sleeveSpan < (dynamo ? .65f : .51f) && connectedInFrame &&
+            Check(gap <= .09f && sleeveSpan < (dynamo ? .65f : .51f) && connectedInFrame &&
                 frame.x is > .06f and < .94f && frame.y is > .06f and < .94f && frame.z > camera.nearClipPlane,
                 $"{label} contact is visible and reaches the prop (gap {gap:F3}, sleeve {sleeveSpan:F3}, edge {sleeveEdge:F2}, viewport {frame:F2})");
             Debug.Log($"GRIP CONTACT PASS {label}: gap {gap:F3} m, sleeve {sleeveSpan:F3} m, viewport {frame:F2}");
@@ -1763,6 +1770,10 @@ namespace TheLightHouse.Editor
                     Check(Camera.main.WorldToViewportPoint(socket).y<0, "support hand is lowered at ready");
                     continue;
                 }
+                var poses = rig.GetComponentInChildren<DanielHandPoses>();
+                Check(poses && poses.TryGetContact(right, out var centre) &&
+                    Vector3.Distance(centre, socket) < .002f && !ArmSkin(rig, right).enabled,
+                    $"the {side} rigid grip follows the socket without a duplicate arm in {pose}");
                 float gap = Vector3.Distance(socket, right ? main : support);
                 float angle = Vector3.Angle(little.position - index.position, haft);
                 Check(gap <= .01f && angle <= 15f,

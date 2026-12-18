@@ -266,6 +266,8 @@ namespace TheLightHouse.Editor
                 var transforms=rig.GetComponentsInChildren<Transform>();
                 Put("animator",animator);
                 Put("skin",skin);
+                Put("posedTorch",AssetDatabase.LoadAssetAtPath<GameObject>(Art + "/PosedTorch/DanielTorch.prefab"));
+                Put("handPoses", AssetDatabase.LoadAssetAtPath<GameObject>(Art + "/PosedHands/DanielHands.prefab")?.GetComponent<DanielHandPoses>());
                 Put("leftSkin",left);
                 Put("leftForearm",Bone("Forearm_L"));
                 Put("rightForearm",Bone("Forearm_R"));
