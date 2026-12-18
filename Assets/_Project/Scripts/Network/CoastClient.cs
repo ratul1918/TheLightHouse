@@ -21,7 +21,8 @@ namespace TheLightHouse
         [Serializable] internal class Operation
         {
             public string action, requestId, text, target, kind, game, beat;
-            public int score, deaths, retries,mistakes;
+            public int score, deaths, retries,mistakes,difficulty=1;
+            public float amount;
             public string code;
             public bool assisted;
             public Vitals vitals;
@@ -30,7 +31,10 @@ namespace TheLightHouse
         {
             public string name, outcome;
             public long elapsed;
-            public int score;
+            public int score,progress,rank,previousRank,mistakes,place,difficulty;
+            public string game;
+            public long started,ended;
+            public bool assisted,ready,online,personalBest;
         }
         [Serializable] internal class Radio
         {
@@ -41,7 +45,10 @@ namespace TheLightHouse
         [Serializable] internal class Room
         {
             public string code, owner, kind, phase, game, pending, @operator, distress,incident,response;
-            public long now,start,deadline;
+            public long now,start,deadline,end,resets;
+            public int difficulty,target,seconds,capacity;
+            public string rule,config,edition;
+            internal bool Timed=>rule=="charge" || rule=="survival";
             public int revision,count;
             public Entry[] entries;
             public Radio[] messages;
@@ -112,8 +119,18 @@ namespace TheLightHouse
         void ResetSession(string token)
         {
             if(worker!=null)StopCoroutine(worker);
-            worker=null;queue.Clear();refreshing=false;
+            joining=false;worker=null;queue.Clear();refreshing=false;
             State=null;attempt=null;playing=false;Error=null;
+            Changed?.Invoke();
+        }
+        int connection;
+        [SerializeField,Range(.25f,1f)] float raceInterval=.5f;
+        internal void Competition(string type,Room room)
+        {
+            if(room==null||room.code!=State?.code||room.revision<State.revision)return;
+            if(Application.isEditor && Environment.GetEnvironmentVariable("LIGHTHOUSE_NETWORK_TRACE")=="1")
+                Debug.Log($"Competition {type} revision={room.revision} server={room.now}");
+            State=room;
             Changed?.Invoke();
         }
         void Signal(string type,string payload,long sequence)
@@ -190,11 +207,11 @@ namespace TheLightHouse
                         }
                         break;
                     }
-                    Error="Connection lost · retrying";
+                    Error=n==2||body==null?"Server unavailable · check connection":"Connection lost · retrying";
                     if(req.responseCode>=400 && req.responseCode<500)
                     {
-                        Error="Request rejected";
-                        try { Error=JsonUtility.FromJson<ErrorReply>(req.downloadHandler.text)?.message??Error; }
+                        Error=req.responseCode switch {401=>"Session expired · sign in",403=>"Room unavailable or action denied",429=>"Slow down and retry",_=>"Check the room and try again"};
+                        try { var msg=JsonUtility.FromJson<ErrorReply>(req.downloadHandler.text)?.message;if(!string.IsNullOrWhiteSpace(msg))Error=msg; }
                         catch(ArgumentException){}
                         if(req.responseCode==403 && State!=null && path=="/v2/rooms/"+State.code && body==null)State=null;
                         break;
@@ -206,22 +223,31 @@ namespace TheLightHouse
             }
             worker=null;
         }
-        internal void Create(string kind,string game=null)=>Request("/v2/rooms",new(){kind=kind,game=game},Receive);
+        bool joining;
+        internal void Create(string kind,string game=null,int difficulty=1)
+        {
+            if(joining || State!=null)return;
+            joining=true;
+            Request("/v2/rooms",new(){kind=kind,game=game,difficulty=difficulty},json=>{joining=false;Receive(json);});
+        }
         internal void Join(string code,bool restore=false)
         {
-            if(string.IsNullOrEmpty(code)||(code.Length!=10 && code.Length!=6))return;
-            Request("/v2/rooms/"+UnityWebRequest.EscapeURL(code.ToUpperInvariant()),restore?null:new(){action="join"},Receive);
+            if(joining||State!=null)return;
+            if(string.IsNullOrEmpty(code)||(code.Length!=10 && code.Length!=6)){Error="Check invitation code";return;}
+            joining=true;
+            Request("/v2/rooms/"+UnityWebRequest.EscapeURL(code.ToUpperInvariant()),restore?null:new(){action="join"},json=>{joining=false;Receive(json);});
         }
-        internal void Command(string action,string text=null,string target=null,int score=0,bool assisted=false)
+        internal void Command(string action,string text=null,string target=null,int score=0,bool assisted=false,float amount=0)
         {
             if(State==null)return;
             string code=State.code;
-            Request("/v2/rooms/"+code,new(){action=action,text=text,target=target,score=score,assisted=assisted,mistakes=mistakes},
+            Request("/v2/rooms/"+code,new(){action=action,text=text,target=target,score=score,assisted=assisted,mistakes=mistakes,amount=amount},
                 json=>{if(State?.code==code)Receive(json);});
         }
         internal void Leave()
         {
-            if(State?.owner==User && (State.kind=="companion"||State.phase=="lobby"))Command("close");
+            if(State?.kind=="companion")Command("close");
+            else if(State!=null && State.phase is "lobby" or "ready" or "running" or "countdown")Command("leave");
             State=null;playing=false;Changed?.Invoke();
         }
         void Receive(string json)
@@ -239,6 +265,11 @@ namespace TheLightHouse
             if(!Signed||State==null)return;
             var room=State;
             float now=Time.unscaledTime;
+            if(Live && connection!=NetworkRuntimeState.ConnectionNumber){
+                connection=NetworkRuntimeState.ConnectionNumber;poll=0;
+                if(room.kind!="companion" && room.phase!="finished")Command("reconnect");
+            }
+            if(room.phase=="countdown" && ServerNow>=room.start && poll>now+.25f)poll=now;
             if(!refreshing && now>=poll && queue.Count<3)
             {
                 refreshing=true;poll=now+2;
@@ -274,28 +305,31 @@ namespace TheLightHouse
                 SceneManager.GetActiveScene().name=="MainMenu" && !DeviceShowcase.Active)
             {
                 var menu=FindAnyObjectByType<MainMenu>();
-                if(menu && menu.TryGetComponent<ConnectedMenu>(out var modes) && modes.ChallengeOpen && DeviceShowcase.Race(menu,room.game))
+                if(menu && menu.TryGetComponent<ConnectedMenu>(out var modes) && modes.ChallengeOpen && DeviceShowcase.Race(menu,room.game=="beacon-survival"?"power-rush":room.game))
                 {
-                    attempt=room.code;playing=true;usedAssist=false;mistakes=0;sendAt=0;Changed?.Invoke();
+                    attempt=room.code;playing=true;fuelTransferred=0;usedAssist=false;mistakes=0;sendAt=0;Changed?.Invoke();
                 }
             }
         }
+        internal float fuelTransferred;
         internal bool Racing=>playing && State!=null && State.code==attempt;
         internal void Progress(int score,bool assist)
         {
             if(!Racing)return;
             usedAssist|=assist;
             if(Time.unscaledTime<sendAt || queue.Count>1)return;
-            sendAt=Time.unscaledTime+1;
-            Command("progress",score:score,assisted:usedAssist);
+            sendAt=Time.unscaledTime+raceInterval;
+            if(!socket.Send("CHALLENGE_PROGRESS",JsonUtility.ToJson(new Operation{
+                code=State.code,score=score,assisted=usedAssist,mistakes=mistakes})) && queue.Count==0)
+                Command("progress",score:score,assisted:usedAssist);
         }
         void Game(MiniGameResult result)
         {
             if(result.mode=="campaign"){sendAt=0;deviceScore=0;device=result.outcome=="started"?result.gameId:"";return;}
-            if(!Racing || result.gameId!=State.game || result.outcome=="started")return;
+            if(!Racing || result.gameId!=(State.game=="beacon-survival"?"power-rush":State.game) || result.outcome=="started")return;
             if(result.outcome is "completed" or "failed" or "cancelled" or "interrupted")
             {
-                Command(result.outcome=="completed"?"finish":"fail",score:result.score,assisted:usedAssist);
+                Command(result.outcome=="completed"?"finish":"fail",score:result.score,assisted:usedAssist,amount:fuelTransferred);
                 playing=false;
                 Changed?.Invoke();
             }

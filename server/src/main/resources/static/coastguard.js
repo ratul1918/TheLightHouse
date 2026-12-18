@@ -114,17 +114,16 @@ const tips={
  "lost-memories":"Listen to adjacent pieces before joining the tape."
 };
 $("guide").onclick=()=>{$("text").value=(tips[room.vitals?.device]||room.vitals?.mission||"Standing by").slice(0,160)};
-for(const id of ["story","survival","act1","act2","act3","act4","act5","daily","circuit-runner","fuel-flow","gear-factory","power-rush","signal-escape","mechanical-labyrinth","lost-memories"])
+for(const id of ["story","survival","act1","act2","act3","act4","act5","daily","circuit-runner","fuel-flow","gear-factory","power-rush","signal-escape","mechanical-labyrinth","lost-memories","beacon-survival"])
  node($("category"),"option",id.replaceAll("-"," ")).value=id;
 const rank=guard(async()=>{
  const ticket=++rankRequest;
  const category=$("category").value;
- const difficulty=/^(story|survival|act[1-5])$/.test(category)?Number($("difficulty").value):1;
- $("difficulty").disabled=!/^(story|survival|act[1-5])$/.test(category);
- if($("difficulty").disabled)$("difficulty").value="1";
+ const difficulty=Number($("difficulty").value);
+ const device=!/^(story|survival|act[1-5])$/.test(category);
  if(ws?.readyState===1)ws.send(JSON.stringify({type:"SUBSCRIBE_V2",seq:++seq,payload:{category,difficulty}}));
  const data=await api("/v2/boards?"+new URLSearchParams({category,difficulty,assisted:$("assisted").checked,
-   edition:$("edition").value,weekly:$("weekly").checked,page}));
+   edition:$("edition").value||(device?"3.0":"2.1"),weekly:$("weekly").checked,page}));
  if(ticket!==rankRequest)return;
  $("rows").replaceChildren();
  for(const r of data.rows){
@@ -135,7 +134,7 @@ const rank=guard(async()=>{
  if(!data.rows.length)node($("rows"),"p","No recorded finishes");
  $("prev").disabled=!page;$("next").disabled=!data.rows.some(r=>r.place===(page+1)*20);
  const profile=await api("/v2/profile");
- $("stats").textContent="My records · 2.1   /   "+(profile.records.map(x=>x.category+" × "+x.total+" · "+(x.best/1000).toFixed(2)+" s").join("   /   ")||"No finishes yet");
+ $("stats").textContent="My records · wins "+profile.wins+" · deaths "+profile.deaths+" · retries "+profile.retries+"   /   "+(profile.records.map(x=>x.category+" × "+x.total+" · "+(x.best/1000).toFixed(2)+" s").join("   /   ")||"No finishes yet");
 });
 $("prev").onclick=()=>{page=Math.max(0,page-1);rank()};
 $("next").onclick=()=>{page++;rank()};

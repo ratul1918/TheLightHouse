@@ -136,11 +136,11 @@ namespace TheLightHouse
             int number = Array.IndexOf(MiniGameDefinition.All,definition)+1;
             Label(Rect(frame,"Station number",new(.122f,.914f),new(.175f,.99f)),number.ToString("00"),26,Brass,title:true);
             Plate(Rect(frame,"Separator",new(.167f,.927f),new(.167f,.974f),default,new(2,0)),Brass);
-            Label(Rect(frame, "Challenge title",new(.184f,.908f),new(.61f,.99f)),definition.Title,30,Bone,title:true);
+            Label(Rect(frame, "Challenge title",new(.184f,.908f),new(.61f,.99f)),showcase && showcase.Ranked && CoastClient.Current.State.game=="beacon-survival"?"Beacon Survival":definition.Title,30,Bone,title:true);
             Label(Rect(frame,"Station plate",new(.602f,.927f),new(.84f,.98f)),
                 showcase && showcase.Ranked ? "ONLINE CHALLENGE" : showcase ? "HARROW ROCK   /   PRACTICE" : definition.Summary,14,Brass,TextAnchor.MiddleRight);
             resource = Label(Rect(frame, "Device state",new(.66f,.859f),new(.968f,.919f)), "", 18,Brass,TextAnchor.MiddleRight);
-            Label(Rect(frame, "Objective",new(.035f,.858f),new(.64f,.918f)),definition.Objective,18,Bone);
+            Label(Rect(frame, "Objective",new(.035f,.858f),new(.64f,.918f)),showcase && showcase.Ranked ? RaceObjective(CoastClient.Current.State) : definition.Objective,18,Bone);
             Action(Rect(frame,"Close challenge",new(.86f,.929f),new(.969f,.983f)),showcase && showcase.Ranked ? "Leave" : showcase ? "Showcase" : "Exit  [Esc]",
                 () => { if (showcase) showcase.BackToLibrary(); else Close(); },16);
             var visual = Rect(frame, "Gameplay board", new(.035f,.217f), new(.965f,.851f));
@@ -186,6 +186,8 @@ namespace TheLightHouse
             playedSeconds = 0;
             Session.Phase = DevicePhase.Ready;
             reward = new(Session, definition, ShowPose);
+            if(showcase && showcase.Ranked && Session.Kind==DeviceKind.Fuel)
+                reward.RequiredLitres=CoastClient.Current.State.target;
             if (powerSwitch)
             {
                 contextual.GetComponent<RectTransform>().anchorMin = new(.666f,0);
@@ -344,6 +346,12 @@ namespace TheLightHouse
         void Update()
         {
             if (closing || !opened) return;
+            if(showcase && showcase.Ranked && !resultPublished){
+                var client=CoastClient.Current;
+                if(!client || client.State==null || !client.Signed || client.ServerNow>=client.State.deadline){
+                    showcase.BackToLibrary();return;
+                }
+            }
             if (!Session.Owner || !Session.Owner.isActiveAndEnabled || player && Time.timeScale <= 0)
             { Close(); return; }
             // Keep station instantiation and canvas layout on separate frames.
@@ -400,6 +408,12 @@ namespace TheLightHouse
 
         int previousContact;
         [SerializeField,Range(0,1)] float handlingGain = .26f;
+        string RaceObjective(CoastClient.Room r)=>r.rule switch{
+            "charge"=>"Sustain the highest average charge for "+r.seconds+" seconds",
+            "survival"=>"Hold "+r.target+"% charge for 75% of "+r.seconds+" seconds",
+            "transfer"=>"Connect the pipes and transfer "+r.target+" L",
+            _=>definition.Objective
+        };
         void RunChallenge()
         {
             float dt = Mathf.Min(Time.deltaTime, .1f);
@@ -407,14 +421,14 @@ namespace TheLightHouse
             CoastClient.Current?.Monitor(challenge.Score,challenge.Mistakes);
             if(showcase && showcase.Ranked)
                 CoastClient.Current?.Progress(challenge is PowerRush crankRace
-                    ? Mathf.RoundToInt(100f * Mathf.Clamp01(crankRace.Charge / ShowcaseChargeTarget))
+                    ? Mathf.RoundToInt(100f * Mathf.Clamp01(crankRace.Charge))
                     : challenge.Score,challenge is PowerRush && (input.HoldingInteract || assist && assist.Held));
             if (challenge is PowerRush power)
             {
                 power.Assisted = input.HoldingInteract || assist && assist.Held;
                 power.Update(dt, input.Direction, input.Step);
                 reward.RunCrank(power, power.Assisted);
-                if (showcase && power.Charge >= ShowcaseChargeTarget)
+                if (showcase && (showcase.Ranked ? CoastClient.Current.ServerNow>=CoastClient.Current.State.end : power.Charge >= ShowcaseChargeTarget))
                     reward.FinishPower();
             }
             else

@@ -110,10 +110,10 @@ namespace TheLightHouse
                 var r=client?.State;
                 if(r?.entries!=null)
                 {
-                    var line=new System.Text.StringBuilder();
-                    line.Append(System.Math.Max(0,(r.deadline-client.ServerNow)/1000)).Append("s");
+                    var line=new System.Text.StringBuilder(client.ServerNow-r.start<1600?"GO  ":""); int position=0;
+                    line.Append(System.Math.Max(0,(r.end-client.ServerNow)/1000)).Append("s");
                     foreach(var entry in r.entries)
-                        line.Append("   ·   ").Append(entry.name).Append(" ").Append(entry.outcome=="waiting"?entry.score.ToString()+(r.game=="power-rush"?"%":""):entry.outcome);
+                        if(++position<=3 || entry.name==client.User)line.Append("   #").Append(position).Append(" ").Append(entry.name).Append(entry.online?" ":" (offline) ").Append(entry.outcome=="waiting"?entry.progress+(r.Timed?"%":" pts"):entry.outcome);
                     raceStatus.text=client.Error??line.ToString();
                 }
             }
@@ -216,6 +216,7 @@ namespace TheLightHouse
             {
                 raceStatus=Label(Rect(area,"Race progress",new(.24f,0),new(1,1)),"",15,Bone);
                 raceStatus.supportRichText=false;
+                raceStatus.resizeTextForBestFit=true;raceStatus.resizeTextMinSize=11;raceStatus.resizeTextMaxSize=15;
                 Action(Rect(area,"Race exit",new(0,0),new(.22f,1)),"Leave challenge",ReturnToMenu,16);
                 return;
             }

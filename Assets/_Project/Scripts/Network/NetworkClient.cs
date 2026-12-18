@@ -24,6 +24,7 @@ namespace TheLightHouse
         readonly SemaphoreSlim sendGate = new(1);
         int queuedSends;
         long nextSequence;
+        [Serializable] sealed class CompetitionEnvelope{public CoastClient.Room payload;}
         long receivedSequence;
         const int MaxQueuedSends = 64;
         const int MaxMessageBytes = 16384;
@@ -194,6 +195,11 @@ namespace TheLightHouse
                 var envelope = JsonUtility.FromJson<SocketEnvelope>(json);
                 if (envelope == null || envelope.seq <= receivedSequence || string.IsNullOrEmpty(envelope.type)) return;
                 receivedSequence = envelope.seq;
+                if(envelope.type.StartsWith("CHALLENGE_",StringComparison.Ordinal)){
+                    var snapshot=JsonUtility.FromJson<CompetitionEnvelope>(json).payload;
+                    CoastClient.Current?.Competition(envelope.type,snapshot);
+                    return;
+                }
                 string payload = envelope.payload == null ? "{}" : JsonUtility.ToJson(envelope.payload);
                 NetworkRuntimeState.RaiseDirectorMessage(envelope.type, payload, envelope.seq);
                 if (envelope.type == "STORM_STATE" && envelope.payload != null)

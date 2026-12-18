@@ -11,6 +11,7 @@ namespace TheLightHouse
         readonly MiniGameDefinition definition;
         readonly float beginningChargeTotal;
         float transferred, audibleAt;
+        internal int RequiredLitres {get;set;}
         bool playing, crankHeld;
         internal State Status { get; private set; }
         internal string Detail { get; private set; }
@@ -100,6 +101,10 @@ namespace TheLightHouse
             float before = fuel.ReceivingLamp.CurrentFuel;
             if (fuel.CanTransferFuel || fuel.Pouring) fuel.Interact();
             transferred += Mathf.Max(0f, fuel.ReceivingLamp.CurrentFuel - before);
+            if(RequiredLitres>0){
+                CoastClient.Current.fuelTransferred=transferred;
+                if(transferred>=RequiredLitres){StopPour();return;}
+            }
             if (!fuel.CanTransferFuel && !fuel.Pouring) StopPour();
         }
 
@@ -107,6 +112,7 @@ namespace TheLightHouse
         {
             if (Status != State.Pouring || session.Owner is not LanternInteract fuel) return;
             if (fuel) fuel.StopInteract();
+            if (transferred<RequiredLitres){Reject("Transfer target missed.");return;}
             if (transferred <= .001f) { Reject("No fuel reached the tank."); return; }
             string next = fuel && fuel.ReceivingLamp.FirstWatch ? $" Close this panel and choose “{fuel.Prompt}”." : "";
             Commit($"{transferred:0.0} L transferred to the beacon tank.{next}");

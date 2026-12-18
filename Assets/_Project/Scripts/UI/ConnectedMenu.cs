@@ -19,24 +19,26 @@ namespace TheLightHouse
         bool assisted,weekly,legacy;
         int connectionNumber=-1,fetchId;
         [Serializable] class Record { public string category;public int total;public long best; }
-        [Serializable] class Profile { public Record[] records; }
+        [Serializable] class Profile { public int wins,deaths,retries; public Record[] records; }
+        [Serializable] class History { public CoastClient.Entry[] entries; }
         Text[] podium;
         static readonly string[] BoardTabs={"Full Story","Chapters","Mini-games","Survival"};
         static readonly string[] Difficulty={"Easy","Standard","Hard"};
         int lastRevision=-1;
         string lastCode,lastPhase;
         long second;
+        int listRequest;
         bool dirty;
         string[] categories;
-        static readonly string[] tabs={"Story Mode","Coastguard","Online Challenge","Leaderboards","Profile","Settings"};
+        static readonly string[] tabs={"Story Mode","Coastguard","Online Challenge","Leaderboards","Profile","Settings","Exit"};
 
         void Start()
         {
             menu=GetComponent<MainMenu>();client=CoastClient.Current;
-            categories=new string[8+MiniGameDefinition.All.Length];
-            categories[0]="story";categories[6]="daily";categories[^1]="survival";
+            categories=new string[9+MiniGameDefinition.All.Length];
+            categories[^2]="beacon-survival";categories[0]="story";categories[6]="daily";categories[^1]="survival";
             for(int i=1;i<=5;i++)categories[i]="act"+i;
-            for(int i=7;i<categories.Length-1;i++)categories[i]=MiniGameDefinition.All[i-7].Id;
+            for(int i=7;i<categories.Length-2;i++)categories[i]=MiniGameDefinition.All[i-7].Id;
             launcher=DeviceSkin.Action(Rect(transform,"Connected Survival",new(1,.5f),new(1,.5f),new(-326,-150),new(-48,-96)),
                 "Modes  /  Leaderboards",()=>Open("Story Mode"),19);
             if(client){client.Changed+=Changed;client.BoardChanged+=Board;}
@@ -56,7 +58,7 @@ namespace TheLightHouse
             if(!panel)return;
             if(UnityEngine.InputSystem.Keyboard.current?.escapeKey.wasPressedThisFrame==true && !DeviceShowcase.Active){Close();return;}
             var r=client?.State;
-            long tick=client?client.ServerNow/1000:0;
+            long tick=client?client.ServerNow/(r?.phase=="countdown"?100:1000):0;
             if(!dirty && second==tick)return;
             second=tick;dirty=false;
             connection.text=!client||!client.Signed?"OFFLINE  /  Sign in for connected modes":
@@ -64,8 +66,8 @@ namespace TheLightHouse
             if(tab=="Leaderboards" && client && client.Live && connectionNumber!=NetworkRuntimeState.ConnectionNumber)Fetch();
             if(tab is "Coastguard" or "Online Challenge")
             {
-                if(lastCode!=r?.code||lastPhase!=r?.phase||lastRevision!=(r?.revision??-1))Draw();
-                else if(r!=null && r.phase=="countdown")Status(r);
+                if(lastCode!=r?.code||lastPhase!=r?.phase||r?.kind=="companion" && lastRevision!=r.revision)Draw();
+                else if(r!=null)Status(r);
             }
         }
         internal void Open(string page)
@@ -81,7 +83,7 @@ namespace TheLightHouse
                 connection.supportRichText=false;
                 for(int i=0;i<tabs.Length;i++){
                     string label=tabs[i];
-                    DeviceSkin.Action(Rect(main,label,new(.04f,.715f-i*.105f),new(.30f,.805f-i*.105f)),label,()=>Open(label),18);
+                    DeviceSkin.Action(Rect(main,label,new(.04f,.726f-i*.093f),new(.30f,.807f-i*.093f)),label,()=>{if(label=="Exit")menu.Quit();else Open(label);},18);
                 }
                 DeviceSkin.Action(Rect(main,"Return",new(.04f,.055f),new(.30f,.145f)),"Back",Close);
             }
@@ -101,6 +103,12 @@ namespace TheLightHouse
             body=Rect(panel.GetChild(0),"Dispatch content",new(.345f,.055f),new(.95f,.805f));
             detail=Label(Rect(body,"Details",new(0,.46f),new(1,1)),"",19,Bone,TextAnchor.UpperLeft);
             detail.supportRichText=false;
+            detail.resizeTextForBestFit=true;detail.resizeTextMinSize=12;detail.resizeTextMaxSize=19;
+            if(tab=="Story Mode" && client && client.State!=null && client.State.kind!="companion"){
+                detail.text="Leave your challenge before starting a campaign.";
+                ButtonAt("Return to room",0,0,()=>Open("Online Challenge"));
+                ButtonAt("Leave challenge",1,0,()=>{client.Leave();Draw();});return;
+            }
             if(tab=="Story Mode"){
                 detail.text="HARROW ROCK   /   Five acts\n\nStart a new story or continue your keeper’s watch from the main menu. Local campaigns remain available offline.";
                 ButtonAt("New game",0,0,()=>{Close();menu.StartGame();});
@@ -110,11 +118,16 @@ namespace TheLightHouse
             if(tab=="Profile"){
                 var p=KeeperProfile.Current;
                 detail.text=(client && client.Signed?client.User:"Local keeper")+"\n\nJacket · "+KeeperProfile.Colors[p.jacket]+"     Boots · "+KeeperProfile.Colors[p.boots]+"\nDifficulty · "+p.difficulty+"\nCloud · "+NetworkRuntimeState.CloudStatus;
+                var save=FindAnyObjectByType<SaveSystem>();
+                if(save && save.TryPreviewSlot(save.CurrentSlot,out var data))detail.text+="\nCheckpoint · "+data.act;
+                ButtonAt("Personal rankings",1,0,()=>Open("Leaderboards"));
                 if(client && client.Signed){
                     var profile=detail;
                     client.Request("/v2/profile",null,json=>{
                         if(!profile||json==null)return;
-                        var records=JsonUtility.FromJson<Profile>(json).records;
+                        var stats=JsonUtility.FromJson<Profile>(json);
+                        profile.text+=$"\nWins {stats.wins}   Deaths {stats.deaths}   Retries {stats.retries}";
+                        var records=stats.records;
                         int chapters=0,games=0;
                         var times=new StringBuilder();
                         foreach(var r in records){
@@ -155,10 +168,10 @@ namespace TheLightHouse
                     Draw();
                 });
                 ButtonAt(assisted?"Assisted":"Unassisted",1,0,()=>{assisted=!assisted;Draw();});
-                if(!device)ButtonAt(Difficulty[difficulty],0,1,()=>{difficulty=(difficulty+1)%3;Draw();});
-                else ButtonAt("Standard",0,1,Fetch);
+                ButtonAt(Difficulty[difficulty],0,1,()=>{difficulty=(difficulty+1)%3;Draw();});
+
                 ButtonAt(weekly?"UTC week":"All time",1,1,()=>{weekly=!weekly;Draw();});
-                ButtonAt(legacy?"Legacy":"Version 2.1",0,2,()=>{legacy=!legacy;Draw();});
+                ButtonAt(legacy?"Legacy":device?"Version 3.0":"Version 2.1",0,2,()=>{legacy=!legacy;Draw();});
                 ButtonAt("Refresh",1,2,Fetch);Fetch();return;
             }
             var r=client.State;
@@ -176,7 +189,23 @@ namespace TheLightHouse
                     ButtonAt("Operator page",1,1,Dashboard);
                 }
                 else if(tab!="Online Challenge") ButtonAt("View challenge",0,0,()=>Open("Online Challenge"));
-                else if(r.phase=="lobby" && r.owner==client.User) ButtonAt("Start countdown",0,0,()=>client.Command("start"));
+                else if(r.phase is "lobby" or "ready"){
+                    var me=Array.Find(r.entries,e=>e.name==client.User);
+                    if(me!=null)ButtonAt(me.ready?"Unready":"Ready",0,0,()=>client.Command(me.ready?"unready":"ready"));
+                    if(r.phase=="ready" && r.owner==client.User)ButtonAt("Start countdown",1,0,()=>client.Command("start"));
+                    ButtonAt("Copy invite code",0,1,()=>GUIUtility.systemCopyBuffer=r.code);
+                    if(r.owner==client.User)ButtonAt("Cancel room",1,1,()=>client.Command("close"));
+                }
+                else if(r.phase is "finished" or "cancelled"){
+                    ButtonAt("Play again",0,0,()=>{client.Leave();client.Create(r.kind,r.game,r.difficulty);});
+                    ButtonAt("View leaderboard",1,0,()=>{
+                        difficulty=r.difficulty;category=r.kind=="daily"?6:Math.Max(0,Array.IndexOf(categories,r.game));
+                        assisted=Array.Exists(r.entries,e=>e.name==client.User && e.assisted);
+                        legacy=weekly=false;Open("Leaderboards");
+                    });
+                    ButtonAt("Return to room list",0,1,client.Leave);
+                    ButtonAt("Main menu",1,1,()=>{client.Leave();Close();});return;
+                }
                 ButtonAt("Leave room",1,2,client.Leave);return;
             }
             if(tab=="Coastguard"){
@@ -185,12 +214,30 @@ namespace TheLightHouse
                 ButtonAt("Open operator page",1,0,Dashboard);
                 ButtonAt("Recover last room",0,1,Recover);return;
             }
-            detail.text="Same equipment, one attempt. The clock includes loading and pauses. Practice items never enter your campaign.";
-            var def=MiniGameDefinition.All[game];
-            ButtonAt(def.Title+"  ›",0,0,()=>{game=(game+1)%7;Draw();});
-            ButtonAt("Public race",1,0,()=>client.Create("public",def.Id));
-            ButtonAt("Private race",0,1,()=>client.Create("private",def.Id));
-            ButtonAt("Daily challenge",1,1,()=>client.Create("daily"));
+            var id=categories[game+7];
+            string title=game==7?"Beacon Survival":MiniGameDefinition.All[game].Title;
+            detail.rectTransform.anchorMin=new(0,.76f);
+            detail.text="Same equipment for everyone. Pauses count toward your time.";
+            var current=detail;
+            int request=++listRequest;
+            client.Request("/v2/rooms/daily",null,json=>{
+                if(!current||json==null||request!=listRequest)return;
+                var d=JsonUtility.FromJson<CoastClient.Room>(json);
+                var left=TimeSpan.FromMilliseconds(Math.Max(0,d.resets-client.ServerNow));
+                current.text+=$"\nDaily · {d.game} · {Difficulty[d.difficulty]} · {left.Hours}h {left.Minutes}m left · 00:00 UTC";
+            });
+            void Choice(string label,int col,int row,UnityEngine.Events.UnityAction click){
+                float x=col*.502f,y=.61f-row*.15f;
+                DeviceSkin.Action(Rect(body,label,new(x,y),new(x+.488f,y+.128f)),label,click,17);
+            }
+            Choice(title+"   ›",0,0,()=>{game=(game+1)%8;Draw();});
+            Choice(Difficulty[difficulty]+"   ›",1,0,()=>{difficulty=(difficulty+1)%3;Draw();});
+            Choice("Quick challenge",0,1,()=>client.Create("public",id,difficulty));
+            Choice("Create private room",1,1,()=>client.Create("private",id,difficulty));
+            Choice("Daily challenge",0,2,()=>client.Create("daily"));
+            Choice("Active competitions",1,2,()=>ListRooms(false));
+            Choice("Challenge history",0,3,()=>ListRooms(true));
+            Choice("Leaderboards",1,3,()=>{category=game+7;legacy=false;Open("Leaderboards");});
             var field=Rect(body,"Access code",new(0,.012f),new(.315f,.137f));
             Plate(field,Slate,true);
             input=field.gameObject.AddComponent<InputField>();
@@ -199,14 +246,25 @@ namespace TheLightHouse
             input.characterLimit=10;
             DeviceSkin.Action(Rect(body,"Join",new(.32f,.012f),new(.49f,.137f)),"Join",()=>client.Join(input.text.Trim()),17);
             ButtonAt("Recover last room",1,2,Recover);
+        }
+        void ListRooms(bool history)
+        {
+            listRequest++;
+            foreach(Transform child in body)if(child!=detail.transform)child.gameObject.SetActive(false);
             var current=detail;
-            client.Request("/v2/rooms",null,json=>{
+            current.rectTransform.anchorMin=new(0,.16f);
+            current.text=history?"RECENT RESULTS":"PUBLIC ROOMS   /   Enter a code on the previous screen";
+            ButtonAt("Back",0,2,Draw);
+            ButtonAt("Refresh",1,2,()=>{Draw();ListRooms(history);});
+            client.Request(history?"/v2/rooms/history":"/v2/rooms",null,json=>{
                 if(!current||json==null)return;
-                current.text+="\n\nOPEN CHANNELS";
-                int shown=0;
-                foreach(var open in JsonUtility.FromJson<CoastClient.ListReply>(json).rooms)
-                    if(shown++<4)
-                    current.text+="\n"+open.code+"   ·   "+open.game+"   ·   "+open.count+"/8";
+                int n=0;
+                if(history){
+                    foreach(var e in JsonUtility.FromJson<History>(json).entries)
+                        if(n++<12)current.text+=$"\n{e.game}   {Difficulty[e.difficulty]}   {e.outcome}   #{e.place}   {e.score} pts";
+                }else foreach(var room in JsonUtility.FromJson<CoastClient.ListReply>(json).rooms)
+                    if(n++<12)current.text+=$"\n{room.code}   {room.game}   {Difficulty[room.difficulty]}   {room.count} joined";
+                if(n==0)current.text+="\nNo entries yet.";
             });
         }
         void Dashboard()=>Application.OpenURL(Resources.Load<NetworkConfig>("NetworkConfig").BaseUrl+"/coastguard.html");
@@ -225,8 +283,21 @@ namespace TheLightHouse
                 return;
             }
             var s=new StringBuilder(r.game).Append("   /   ").Append(r.code).Append("   ·   ").Append(r.phase);
-            if(r.phase=="countdown")s.Append("   ").Append(Math.Max(0,(r.start-client.ServerNow+999)/1000)).Append("s");
-            if(r.entries!=null)foreach(var e in r.entries)s.Append("\n").Append(e.name).Append("    ").Append(e.outcome).Append("    ").Append(e.elapsed>0?(e.elapsed/1000f).ToString("F3")+" s":e.score.ToString());
+            s.Append("   /   ").Append(Difficulty[r.difficulty]).Append("   ").Append(r.seconds).Append("s");
+            if(r.phase=="countdown"){
+                long left=(r.start-client.ServerNow+999)/1000;
+                s.Append(left>0?"    "+left:"    GO");
+            }else if(r.phase is "lobby" or "ready"){
+                s.Append(r.kind=="private"?"\nTwo or more keepers must join. Everyone must be ready.":"\nWait for rivals or ready up to start solo.");
+            }
+            int pos=0;
+            if(r.entries!=null)foreach(var e in r.entries){
+                pos++;
+                s.Append("\n").Append(e.outcome=="completed"?"#"+pos+"  ":"").Append(e.name);
+                if(r.phase is "lobby" or "ready")s.Append(e.online?"   online":"   offline").Append(e.ready?"   Ready":"   Waiting");
+                else s.Append($"   {e.outcome}   {e.elapsed/1000f:F2}s   {e.score} pts   {e.mistakes} errors");
+                if(e.name==client.User && e.rank>0)s.Append($"   #{e.previousRank} → #{e.rank}").Append(e.personalBest?"   PB":"");
+            }
             detail.text=s.ToString();
         }
         void Fetch()
@@ -234,17 +305,19 @@ namespace TheLightHouse
             var current=detail;
             int index=category;
             int request=++fetchId;
-            int level=index<6||index==categories.Length-1?difficulty:1;
+            int level=difficulty;
+            string version=legacy?"legacy":index>=6 && index<categories.Length-1?"3.0":"2.1";
             string board=categories[index];
             connectionNumber=NetworkRuntimeState.ConnectionNumber;
             client.Subscribe(board,level);
-            client.Request($"/v2/boards?category={board}&difficulty={level}&assisted={assisted}&weekly={weekly}&edition={(legacy?"legacy":"2.1")}",null,json=>{
+            client.Request($"/v2/boards?category={board}&difficulty={level}&assisted={assisted}&weekly={weekly}&edition={version}",null,json=>{
                 if(!current||json==null||request!=fetchId)return;
                 var data=JsonUtility.FromJson<CoastClient.Ranking>(json);
                 var s=new StringBuilder("SERVER TIMED   /   Client-reported play");
                 string personal="No personal finish";
                 foreach(var row in data.rows){
                     string metric=index==0||board=="survival"?row.deaths+" deaths":index<6?row.retries+" retries":row.mistakes+" errors";
+                    if(row.score>0 && index>=6 && board!="survival")metric=$"{row.score} pts";
                     if(row.place<=3)podium[row.place-1].text=$"#{row.place}   {row.username}\n{row.elapsed/1000f:F3}s   {metric}";
                     if(row.username==data.me)personal=$"#{row.place}  {row.username}   PB {row.elapsed/1000f:F3}s · {metric}";
                 }
