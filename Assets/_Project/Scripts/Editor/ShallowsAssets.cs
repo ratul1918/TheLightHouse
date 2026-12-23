@@ -146,6 +146,7 @@ namespace TheLightHouse.Editor
                 material = new Material(Shader.Find("Universal Render Pipeline/Lit"));
                 AssetDatabase.CreateAsset(material, path);
             }
+            material.shader = AssetDatabase.LoadAssetAtPath<Shader>("Assets/_Project/Resources/DrownedWake.shader");
             material.SetTexture("_BaseMap", texture);
             material.SetFloat("_Metallic", 0f);
             material.SetFloat("_Smoothness", .34f);

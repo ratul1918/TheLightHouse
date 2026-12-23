@@ -11,7 +11,8 @@ namespace TheLightHouse
         [SerializeField,Range(0,1)] float level=.38f;
         internal float Level { get; private set; }=-.55f;
         ParticleSystem rings,drops;
-        Material rim;
+        Material rim, ocean;
+        internal float Height(Vector3 point) => Level+(ocean ? FerrySwell.Field(point,ocean).y : 0);
         float nextWater,nextBreath,nextStep;
         int serial;
         Transform listener;
@@ -19,7 +20,10 @@ namespace TheLightHouse
         void Awake()
         {
             var sea=GameObject.Find("Open Sea");
-            if(sea && sea.TryGetComponent<Renderer>(out var r)) Level=r.bounds.center.y;
+            if(sea && sea.TryGetComponent<Renderer>(out var r)) {
+                Level=r.bounds.center.y;
+                if(r.sharedMaterial && r.sharedMaterial.HasProperty("_WaveHeight")) ocean=r.sharedMaterial;
+            }
             var shader=Resources.Load<Shader>("ShoreRing");
             if(shader)
             {
@@ -67,25 +71,39 @@ namespace TheLightHouse
             return ps;
         }
 
-        internal void Contact(Vector3 point,bool water,bool breaking,bool retreating)
+        internal void Contact(Vector3 point,bool water,bool breaking,bool retreating,Vector3 velocity=default,float depth=0)
         {
             if(!listener && CinematicView.Current) listener=CinematicView.Current.Eye.transform;
             if(!listener || (point-listener.position).sqrMagnitude>range*range) return;
             float now=Time.time;
             if(water)
             {
-                point.y=Level+.048f;
-                var p=new ParticleSystem.EmitParams { position=point };
-                if(rings) rings.Emit(p,1);
+                point.y=Height(point)+.048f;
+                Vector3 trail=-Vector3.ProjectOnPlane(velocity,Vector3.up);
+                float force=velocity==Vector3.zero ? .82f : Mathf.Clamp01(velocity.magnitude*.6f)*(1-.45f*depth);
+                var p=new ParticleSystem.EmitParams { position=point, velocity=trail*.16f,
+                    startSize=Mathf.Lerp(.72f,1.85f,force) };
+                if(rings)
+                {
+                    rings.Emit(p,1);
+                    if(force>.42f && trail.sqrMagnitude>.01f)
+                    {
+                        p.position+=trail*.11f;
+                        p.startSize*=.57f;
+                        p.startLifetime=.68f;
+                        rings.Emit(p,1);
+                    }
+                }
+                p=new ParticleSystem.EmitParams { position=point };
                 if(drops)
                 {
-                    for(int i=0;i<(breaking ? 9 : 4);i++)
+                    for(int i=0;i<(breaking ? 9 : 2+Mathf.RoundToInt(5*force));i++)
                     {
                         float angle=(i+serial)*2.4f;
-                        p.velocity=new Vector3(Mathf.Cos(angle),1.5f+.29f*(i%3),Mathf.Sin(angle))*.79f;
+                        p.velocity=new Vector3(Mathf.Cos(angle),1.5f+.29f*(i%3),Mathf.Sin(angle))*(.34f+.55f*force)+trail*.25f;
                         drops.Emit(p,1);
                     }
-                    p.position+=Vector3.up*.67f;
+                    p.position+=Vector3.up*Mathf.Lerp(.76f,.08f,depth);
                     p.velocity=Vector3.down*.64f;
                     drops.Emit(p,2);
                 }

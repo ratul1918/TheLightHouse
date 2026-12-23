@@ -21,7 +21,7 @@ namespace TheLightHouse
         [SerializeField] Renderer silhouetteRenderer;
         [SerializeField] ShallowsPresentation presentation;
         [SerializeField] Renderer placeholder;
-        bool presentationAllowed;
+        bool presentationAllowed, doorAnnounced;
         TidalPassage passage;
         bool InPassage => passage!=null && passage.Live;
 
@@ -44,7 +44,13 @@ namespace TheLightHouse
         void Update()
         {
             if(!InPassage || !isActiveAndEnabled) return;
+            bool wasAtDoor=AtDoor;
             passage.Tick(Time.deltaTime,presentationAllowed && !Seen);
+            if(!wasAtDoor && AtDoor && !doorAnnounced)
+            {
+                doorAnnounced=true;
+                GameEvents.RaiseFigureAtDoor(this);
+            }
             if(returning && passage.Concealed) gameObject.SetActive(false);
         }
         Plane[] standaloneFrustum;
@@ -57,7 +63,8 @@ namespace TheLightHouse
         public bool HasBeenSeen=>everSeen;
         public Vector3 ShorePosition => path != null && path.Length > 0 ? path[0] : transform.position;
         private bool AtPathEnd => path is {Length: > 1} && step >= path.Length - 1;
-        public bool AtDoor => !sidePressure && AtPathEnd && !diverted && !returning;
+        public bool AtDoor => DoorTarget && (!InPassage || passage.Arrived);
+        bool DoorTarget => !sidePressure && AtPathEnd && !diverted && !returning;
 
         internal void ApplyApproach(Approach approach)
         {
@@ -70,7 +77,7 @@ namespace TheLightHouse
         {
             if (path is not {Length: > 1} || returning) return;
             step=0;
-            Seen=everSeen=diverted=false;
+            Seen=everSeen=diverted=doorAnnounced=false;
             transform.position = path[0];
             Vector3 direction = path[1] - path[0];
             direction.y = 0f;
@@ -109,13 +116,17 @@ namespace TheLightHouse
             CheckVisibility(view.transform.position, view.transform.forward, standaloneFrustum);
         }
 
-        internal void CheckVisibility(Vector3 eye, Vector3 direction, Plane[] frustum)
+        internal void CheckVisibility(Vector3 eye, Vector3 direction, Plane[] frustum, float upperOffset = 0)
         {
             Vector3 point = transform.position + visibilityOffset;
-            Vector3 delta = point - eye;
-            Seen = Vector3.Angle(direction, delta) <= visibilityAngle * .5f &&
-                GeometryUtility.TestPlanesAABB(frustum, new Bounds(point, Vector3.one)) &&
-                !Obstructed(eye, delta);
+            bool Visible(Vector3 sample)
+            {
+                Vector3 delta = sample - eye;
+                return Vector3.Angle(direction, delta) <= visibilityAngle * .5f &&
+                    GeometryUtility.TestPlanesAABB(frustum, new Bounds(sample, Vector3.one)) &&
+                    !Obstructed(eye, delta);
+            }
+            Seen = Visible(point) || upperOffset > 0 && Visible(point + Vector3.up * upperOffset);
             everSeen|=Seen;
             RefreshPresentation();
         }
@@ -144,7 +155,7 @@ namespace TheLightHouse
             Vector3 from=transform.position;
             if(!rejoining) step++;
             diverted=false;
-            if(InPassage) passage.Target(step,AtDoor);
+            if(InPassage) passage.Target(step,DoorTarget);
             else
             {
                 transform.position=path[step];
@@ -153,7 +164,7 @@ namespace TheLightHouse
             if (rejoining) return true;
             GameEvents.RaiseFigureAdvanced(new(figureId,from,path[step],step));
             if(everSeen)GameEvents.RaiseStorySignal("figure-advanced");
-            if(AtDoor)GameEvents.RaiseFigureAtDoor(this);
+            if(!InPassage && AtDoor) GameEvents.RaiseFigureAtDoor(this);
             return true;
         }
         public void StepBack()

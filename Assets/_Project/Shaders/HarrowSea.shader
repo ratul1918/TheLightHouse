@@ -56,6 +56,7 @@ Shader "TheLightHouse/Harrow Sea"
                 float3 worldPos : TEXCOORD0;
                 float4 screenPos : TEXCOORD1;
                 half fogFactor : TEXCOORD2;
+                half3 swell : TEXCOORD3;
             };
 
             CBUFFER_START(UnityPerMaterial)
@@ -74,7 +75,8 @@ Shader "TheLightHouse/Harrow Sea"
                 TEXTURE2D(_Ripples);
                 SAMPLER(sampler_Ripples);
             #endif
-            float _CampaignSeaState;
+            float _CampaignSeaState, _FerrySpeed;
+            float4 _CoastalWind;
             float4 _FarewellSubmersion;
             float4 _FerryKeel; // World centre XZ and unit bow direction XZ
 
@@ -90,9 +92,9 @@ Shader "TheLightHouse/Harrow Sea"
                 offset.y += a * sin(f);
                 offset.z += d.y * (a * cos(f));
 
-                normal.x -= d.x * (steepness * sin(f));
-                normal.y -= steepness * cos(f);
-                normal.z -= d.y * (steepness * sin(f));
+                // Vertical slope and horizontal compression of this displaced wave.
+                normal.xz -= d * (steepness * cos(f));
+                normal.y -= steepness * sin(f);
             }
 
             Varyings vert(Attributes input)
@@ -119,7 +121,9 @@ Shader "TheLightHouse/Harrow Sea"
                 float cove = smoothstep(7, 18, length(worldPos.xz - float2(-4,-30)));
                 float energy = lerp(_Shelter, 1, cove * (1 - smoothstep(.04,.73,bed)));
                 waveOffset *= energy;
+                waveNormal = lerp(float3(0,1,0),waveNormal,energy);
                 #endif
+                output.swell = half3(waveNormal.xz,1-waveNormal.y);
                 worldPos += waveOffset;
                 output.worldPos = worldPos;
                 output.positionCS = TransformWorldToHClip(worldPos);
@@ -158,24 +162,17 @@ Shader "TheLightHouse/Harrow Sea"
 
                 // Surface normal from high-frequency wave ripple superposition
                 float t = _Time.y * _WaveSpeed;
-                float u1 = input.worldPos.x * 0.42 + input.worldPos.z * 0.26 + t * 0.70;
-                float v1 = input.worldPos.z * 0.52 - input.worldPos.x * 0.20 + t * 0.88;
-                float u2 = input.worldPos.x * 1.35 - input.worldPos.z * 0.85 - t * 1.15;
-                float v2 = input.worldPos.z * 1.55 + input.worldPos.x * 0.68 + t * 1.02;
-
-                float chop = 1.0 + _CampaignSeaState * 0.65;
-                float3 n = normalize(float3(
-                    -(sin(u1) * 0.10 + sin(u2) * 0.04) * chop,
-                    1.0,
-                    -(cos(v1) * 0.10 + cos(v2) * 0.04) * chop
-                ));
+                float chop = .72 + _CoastalWind.z * .82;
+                half horizon = smoothstep(10,95,surfaceDepth);
+                float3 n = normalize(float3(input.swell.x,1-input.swell.z,input.swell.y));
 
                 #if defined(_COASTAL_SURF)
                 float2 p = input.worldPos.xz;
-                half4 chopA = SAMPLE_TEXTURE2D(_Ripples, sampler_Ripples, p * float2(.072,.127) + t*float2(.014,-.027));
+                half4 chopA = SAMPLE_TEXTURE2D(_Ripples, sampler_Ripples, p * float2(.072,.127) - _CoastalWind.xy*.035);
                 half4 chopB = SAMPLE_TEXTURE2D(_Ripples, sampler_Ripples, p.yx * float2(.233,-.154) + t*float2(.019,.022));
-                half2 slope = chopA.rg + chopB.gr - 1;
-                n = normalize(n + float3(slope.x,0,slope.y) * (.31 * chop));
+
+                half2 slope = (chopA.rg-.5) + (chopB.gr-.5)*(1-.78*horizon);
+                n = normalize(n + float3(slope.x,0,slope.y) * (.42 * chop * (1-.88*horizon)));
                 float bed = SAMPLE_TEXTURE2D(_Bed, sampler_Bed, p / _BedSpan + .5).r;
                 float localDepth = input.worldPos.y - _MeanTide + 1.6 - 2 * bed;
                 float verticalDepth = lerp(2.2, max(0,localDepth),smoothstep(0,.25,bed));
@@ -190,7 +187,9 @@ Shader "TheLightHouse/Harrow Sea"
                 half fringe = 1 - smoothstep(.012, max(.09,wash), edge);
                 half lace = 1 - smoothstep(.004,.061,abs(edge - wash*.71));
                 half air = smoothstep(.34,.67,grain + .07*fringe + .095*lace + .2*bubblesMask - .14);
-                half shoreFoam = saturate((.79*fringe + .55*lace) * air + .074*fringe);
+                half backwash = smoothstep(.29,.71,grain) * (1 - smoothstep(.04,.24,abs(edge - wash*1.48)));
+                half shoreFoam = saturate((.88*fringe + .61*lace) * air + .105*fringe +
+                    backwash * (.11 + .19*_CampaignSeaState) * (1-surge));
                 float depthFade = .17 + .89*smoothstep(.005,.61, min(waterDepth,verticalDepth+.12));
                 #else
                 // The menu ocean has no island depth field.
@@ -215,12 +214,12 @@ Shader "TheLightHouse/Harrow Sea"
                 Light mainLight = GetMainLight();
 
                 float NdotV = saturate(dot(n, viewDir));
-                float fresnel = pow(1.0 - NdotV, 4.0);
+                float fresnel = .0204 + .9796 * pow(1.0 - NdotV, 5.0);
 
                 // Moonlight specular reflection
                 float3 halfDir = normalize(viewDir + mainLight.direction);
                 float NdotH = saturate(dot(n, halfDir));
-                float specular = pow(NdotH, 110.0) * _Smoothness;
+                float specular = pow(NdotH, lerp(165,58,_CoastalWind.z)) * _Smoothness;
 
                 // Optical depth absorption
                 #if defined(_COASTAL_SURF)
@@ -228,12 +227,34 @@ Shader "TheLightHouse/Harrow Sea"
                 half3 sky = max(0,SampleSH(half3(0,1,0)));
                 half3 shallow = _ShallowColor.rgb * half3(8.4,5.1,3.14) * (.16 + .84*day);
                 half3 deep = _DeepColor.rgb * half3(3.9,5.9,4.9) * (.21 + .72*day);
-                half3 waterColor = lerp(shallow,deep,smoothstep(.03,1.29,verticalDepth + .31*(chopA.a-.5)));
-                half3 reflection = min(sky,half3(.44,.58,.73)) * .5 + half3(.039,.073,.098)*(.27+.73*day);
-                half glint = pow(saturate(dot(n,halfDir)), 34) * .094;
-                waterColor += reflection * (.1 + .93*fresnel + .10*slope.y) + mainLight.color * (specular*.52 + glint);
-                waterColor *= .90 + .18 * chopB.b + .15 * (flecks.b - .5);
-                half3 bubbles = _FoamColor.rgb * (.095 + .99*day) * (.46 + .91*grain);
+                float path = min(waterDepth, verticalDepth / max(.32,NdotV));
+                half3 transmission = exp2(-max(.01,path)*float3(1.9,1.05,.83));
+                half3 waterColor = lerp(deep,shallow,transmission);
+                half3 reflected = reflect(-viewDir,n);
+                half3 reflection = lerp(unity_FogColor.rgb,sky,saturate(reflected.y*1.6));
+                reflection = max(reflection,half3(.025,.043,.056)*(.22+.78*day));
+                half glint = pow(saturate(dot(n,halfDir)), 28) * (.055+.09*_CoastalWind.z);
+                waterColor = lerp(waterColor,reflection,saturate(fresnel+.06*horizon));
+                waterColor += mainLight.color * (specular*.63 + glint);
+                waterColor *= 1 + (1-horizon)*(.18*(chopB.b-.5)+.15*(flecks.b-.5));
+                // Moonlit spray separates cross-sea crests even outside the beacon sweep.
+                half roughSea = smoothstep(.05,.78,_CampaignSeaState);
+                half breaker = smoothstep(.065-.036*roughSea,.195-.06*roughSea,input.swell.z+.095*(chopA.a-.5));
+                half crest = breaker * smoothstep(-.14,.69,_CampaignSeaState);
+                shoreFoam = saturate(shoreFoam + crest*(.19+.81*grain)*(1-.7*horizon));
+                // Resolve the bow fan and the two diverging shoulders of the stern trail.
+                if (_FerrySpeed > .005 && dot(keel,keel)<361)
+                {
+                    float astern = 2.4-dot(keel,_FerryKeel.zw);
+                    float beam = abs(dot(keel,float2(_FerryKeel.w,-_FerryKeel.z)));
+                    float band = abs(beam-.36-.31*astern+.36*(flecks.b-.5));
+                    half wing = 1-smoothstep(.055,.24+.047*max(0,astern),band);
+                    half churn = smoothstep(4.5,5.6,astern)*(1-smoothstep(.28,1.42,beam));
+                    half wake = saturate(wing+churn*.61)*smoothstep(-.26,.85,astern)*(1-smoothstep(4,16,astern));
+                    shoreFoam = saturate(shoreFoam + wake*_FerrySpeed*(.26+grain));
+                }
+                waterColor += roughSea * (1-day) * half3(.003,.009,.016) * (.7 + .3*n.y - .55*n.x);
+                half3 bubbles = _FoamColor.rgb * (.095 + .99*day + .17*roughSea*(1-day)) * (.46 + .91*grain);
                 half3 surfaceColor = lerp(waterColor, bubbles, shoreFoam*_Whitewater);
                 #else
                 float depthFactor = saturate(waterDepth / 2.8);

@@ -46,6 +46,16 @@ namespace TheLightHouse.Editor
                     f.GetComponentInChildren<Animator>().isHuman &&
                     f.GetComponentInChildren<SkinnedMeshRenderer>().sharedMesh),"active humanoid visual on every figure");
                 manager.enabled=false;
+                Time.timeScale=1;
+                Time.captureDeltaTime=1f/30;
+                Require(figures.All(f=>!f.GetComponentInChildren<Animator>().applyRootMotion &&
+                    !f.GetComponentInChildren<UnityEngine.AI.NavMeshAgent>() && f.transform.position.y < -2.65f),
+                    "submerged origin and one locomotion authority");
+                var emerge=typeof(DrownedFigure).GetMethod("Emerge",BindingFlags.Instance|BindingFlags.NonPublic);
+                foreach(var body in figures) emerge.Invoke(body,null);
+                await Awaitable.WaitForSecondsAsync(21);
+                Require(figures.All(f=>f.transform.position.y > -1.2f && f.transform.position.y < -.54f),
+                    "each unauthorised approach stops on a submerged shelf");
                 var sideField=typeof(DrownedFigure).GetField("sidePressure",BindingFlags.Instance|BindingFlags.NonPublic);
                 var routes=figures.Where(f=>f.name.StartsWith("Finale Drowned")).OrderBy(f=>f.name).ToArray();
                 var side=routes.First(f=>(bool)sideField.GetValue(f));
@@ -72,11 +82,16 @@ namespace TheLightHouse.Editor
                 typeof(DrownedFigure).GetMethod("SetPresentationAllowed",BindingFlags.Instance|BindingFlags.NonPublic)
                     .Invoke(figure,new object[]{true});
                 for(int i=1;i<((Vector3[])pathField.GetValue(figure)).Length;i++) figure.Advance();
+                Require(!figure.AtDoor && manager.FiguresAtDoor==0,"a scheduled step cannot reach through the courtyard");
+                int announcements=0;
+                void Reached(FigureAtDoorEvent e) { if(e.Figure==figure) announcements++; }
+                GameEvents.FigureAtDoor+=Reached;
+                float deadline=Time.time+48;
+                while(!figure.AtDoor && Time.time<deadline) await Awaitable.NextFrameAsync();
                 Require(figure.AtDoor && manager.FiguresAtDoor==1,"unseen approach reaches door");
-                Time.timeScale=1;
-                float start=Time.time;
-                float deadline=Time.realtimeSinceStartup+12;
-                while(Time.time-start<1.7f && Time.realtimeSinceStartup<deadline) await Awaitable.NextFrameAsync();
+                deadline=Time.realtimeSinceStartup+8;
+                while(!animator.GetCurrentAnimatorStateInfo(0).IsName("Base Layer.Door Reach") &&
+                    Time.realtimeSinceStartup<deadline) await Awaitable.NextFrameAsync();
                 Require(animator.GetCurrentAnimatorStateInfo(0).IsName("Base Layer.Door Reach"),"door reach plays");
                 while(animator.GetCurrentAnimatorStateInfo(0).normalizedTime<.4f && Time.realtimeSinceStartup<deadline)
                     await Awaitable.NextFrameAsync();
@@ -109,13 +124,35 @@ namespace TheLightHouse.Editor
                 Object.Destroy(shot);
                 figure.Divert(figure.transform.position+Vector3.right*3,2);
                 Require(manager.FiguresAtDoor==0,"diversion removes pressure");
-                Require(figure.Advance() && manager.FiguresAtDoor==1,"can rejoin door");
+                await Awaitable.WaitForSecondsAsync(3);
+                Require(figure.Advance(),"can rejoin door");
+                await Awaitable.WaitForSecondsAsync(6);
+                Require(manager.FiguresAtDoor==1,"pressure resumes on arrival");
+                GameEvents.FigureAtDoor-=Reached;
+                Require(announcements==1,"diversion never duplicates the first arrival signal");
                 figure.StepBack();
                 Require(!figure.AtDoor,"repel cancels attack");
-                figure.ReturnToWater(.4f,2);
+                foreach(var body in figures) body.ReturnToWater(.4f,2);
                 Require(!figure.Advance(),"dawn rejects advances");
                 await Awaitable.WaitForSecondsAsync(1);
-                Require(!figure.gameObject.activeSelf,"submerged after dawn");
+                Require(figure.gameObject.activeSelf,"no disappearance on the first turn");
+                deadline=Time.time+60;
+                var positions=figures.Select(f=>f.transform.position).ToArray();
+                while(figures.Any(f=>f.gameObject.activeSelf) && Time.time<deadline)
+                {
+                    await Awaitable.NextFrameAsync();
+                    for(int i=0;i<figures.Length;i++)
+                    {
+                        var current=figures[i].transform.position;
+                        if(Vector3.Distance(positions[i],current)>Time.deltaTime*3+.001f)
+                            throw new Exception("Discontinuous retreat "+figures[i].name);
+                        positions[i]=current;
+                    }
+                }
+                Require(figures.All(f=>!f.gameObject.activeSelf && f.transform.position.y < -2.65f),
+                    "all fourteen submerged after dawn");
+                await Awaitable.WaitForSecondsAsync(2);
+                Require(figures.All(f=>!f.gameObject.activeSelf),"retirement persists");
                 EditorApplication.Exit(0);
             }
             catch(Exception e){Debug.LogException(e); EditorApplication.Exit(1);}

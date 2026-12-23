@@ -32,7 +32,26 @@ namespace TheLightHouse
         [SerializeField,Min(.1f)] float dawnPace=1.67f;
         [SerializeField,Range(.04f,.3f)] float emergenceInterval=.18f;
 
-        [SerializeField] Vector3 nightLookout = new(3f, .16f, -5f);
+        [SerializeField] Vector3 nightLookout = new(5f, .16f, -7f);
+        [SerializeField, Min(.5f)] float lookoutRadius = 2.4f;
+        [SerializeField, Min(.1f)] float firstStepDelay = .75f;
+        [SerializeField, Range(0, .75f)] float shoulderHeight = .52f;
+        bool nightWatch, teaching;
+        float awaySince = -1;
+        internal bool AtLookout(Vector3 position) => (position - nightLookout).sqrMagnitude <= lookoutRadius * lookoutRadius;
+        internal string ScanDirection
+        {
+            get
+            {
+                if (!view) return "Face east";
+                var forward = view.transform.forward;
+                float angle = Vector3.SignedAngle(Vector3.ProjectOnPlane(forward, Vector3.up), Vector3.right, Vector3.up);
+                if (Mathf.Abs(angle) > 160) return "Turn around";
+                if (angle > 22) return "Turn right";
+                if (angle < -22) return "Turn left";
+                return forward.y > .2f ? "Look down" : forward.y < -.25f ? "Look up" : "Look along the waterline";
+            }
+        }
         internal Vector3 Lookout => nightLookout;
         internal bool Observed => figures != null && System.Array.Exists(figures, f => f && f.isActiveAndEnabled && f.HasBeenSeen);
         internal bool Watching => figures != null && System.Array.Exists(figures, f => f && f.isActiveAndEnabled && f.Seen);
@@ -54,6 +73,7 @@ namespace TheLightHouse
         void Start()
         {
             if (figures == null) return;
+            nightWatch = gameObject.scene.name == "Act2";
             var data=gameObject.scene.name=="Act5" ? Resources.Load<TextAsset>("HarrowTides") : null;
             var atlas=data ? JsonUtility.FromJson<TidalPassage.Atlas>(data.text) : null;
             var wake=atlas!=null ? gameObject.AddComponent<ShoreWake>() : null;
@@ -121,6 +141,7 @@ namespace TheLightHouse
         }
         public void SetFrozen(bool value)
         {
+            if (value) awaySince = -1;
             frozen = value;
             RefreshPresentationGate();
         }
@@ -146,14 +167,19 @@ namespace TheLightHouse
             return true;
         }
 
-        void CheckVisibility(DrownedFigure figure) => figure.CheckVisibility(sightOrigin, sightDirection, frustum);
+        void CheckVisibility(DrownedFigure figure) => figure.CheckVisibility(sightOrigin, sightDirection, frustum, nightWatch ? shoulderHeight : 0);
         void Lamp(LampStateChangedEvent e)
         {
             lamp = e.Current;
             RefreshPresentationGate();
         }
         void Missed()=>missedDusk=true;
-        void Beat(StoryBeatTriggeredEvent e){if(e.Id=="A2-B04")threat=true;if(e.Id=="A3-B09")threat=false;}
+        void Beat(StoryBeatTriggeredEvent e)
+        {
+            if (e.Id == "A2-B04") threat = teaching = true;
+            if (e.Id == "A2-B05") teaching = false;
+            if (e.Id == "A3-B09") threat = false;
+        }
         bool CanAdvance=>night&&threat&&(!finale||finaleStarted)&&(lamp==LampState.Failing||lamp==LampState.Extinguished||lamp==LampState.Unlit);
         void LateUpdate()
         {
@@ -171,8 +197,21 @@ namespace TheLightHouse
             foreach (var figure in figures) if (figure) CheckVisibility(figure);
             if (!CanAdvance)
             {
+                awaySince = -1;
                 approachingFigure = figures.Length;
                 return;
+            }
+            if (nightWatch && teaching && !storm)
+            {
+                if (!Observed || Watching)
+                {
+                    awaySince = -1;
+                    return;
+                }
+                if (awaySince < 0) awaySince = Time.time;
+                if (Time.time - awaySince < firstStepDelay) return;
+                nextAdvance = Time.time;
+                teaching = false;
             }
             if (Time.time >= nextAdvance) BeginApproachWave();
             while (approachingFigure < figures.Length &&

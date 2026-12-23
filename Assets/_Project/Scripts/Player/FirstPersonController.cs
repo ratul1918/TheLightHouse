@@ -85,6 +85,12 @@ namespace TheLightHouse
         internal bool IsHidden => hidden;
         internal float VerticalSpeed => verticalVelocity;
         public PlayerStamina Stamina => stamina;
+        internal float ViewPitch => pitch;
+        internal void RestorePitch(float value)
+        {
+            pitch = Mathf.Clamp(value, settings.minimumPitch, settings.maximumPitch);
+            if (cameraTransform) cameraTransform.localRotation = Quaternion.Euler(pitch,0,0);
+        }
         public FootstepSurface Surface => surface;
         public PlayerMovementSettings Settings => settings;
         private CharacterController characterController;
