@@ -12,11 +12,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c3d7aec807f5846d9bfb50a76d1aa455, type: 3}
   m_Name: KeeperAssets
   m_EditorClassIdentifier: Assembly-CSharp::TheLightHouse.KeeperAssets
-  model: {fileID: 919132149155446097, guid: 92393e140b4be44bfaf5cff6e7b5b5d0, type: 3}
+  model: {fileID: 7056925050291808616, guid: 9a709e47553d94fe6ace43468efb8e7b, type: 3}
+  watch: {fileID: 1418907727262727498, guid: 0cd24bd8304964a07a9b439ac76e3ffa, type: 3}
+  compass: {fileID: 3686308846537194988, guid: 2260295495eca44a8bc82c0a118dbf01, type: 3}
   idle: {fileID: -203655887218126122, guid: 3dbbac6e28c6a491aa1fc0d650410fda, type: 3}
   materials:
-  - {fileID: 2100000, guid: fb763ded841b5426f8bdae6aec9f1438, type: 2}
-  - {fileID: 2100000, guid: f511944ec1c94413f83ebf1f9afd46d3, type: 2}
-  - {fileID: 2100000, guid: 9ae2f8af7508a4cff9af9c17cc2e2fd3, type: 2}
-  - {fileID: 2100000, guid: 068d88c076c594392af842bcaf4e5f6d, type: 2}
-  - {fileID: 2100000, guid: 846eb95beb21048fab7f7ee9d10fcc7b, type: 2}
+  - {fileID: 2100000, guid: c494e0f1c14b847d3a780ab1a5bc9f22, type: 2}
+  - {fileID: 2100000, guid: f56fdb364b7764e43bba85a25578d6b5, type: 2}
+  - {fileID: 2100000, guid: a21c6ade4542840d4a33f82f4927b636, type: 2}
+  - {fileID: 2100000, guid: 5038d00439dd740bea9db421596ddfe0, type: 2}
+  - {fileID: 2100000, guid: 3ef7c89cd7b15429ebbb49c1d04065e9, type: 2}

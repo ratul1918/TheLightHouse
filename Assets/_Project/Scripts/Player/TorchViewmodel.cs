@@ -23,10 +23,12 @@ namespace TheLightHouse
         [SerializeField, Range(-180f, 180f)] float lanyardRoll = 95f;
         [SerializeField] Vector3 lensSeat = new(.134f, -.103f, .44f);
         [SerializeField] Vector3 lensAngles = new(-2.2f, -3f, -89f);
+        [SerializeField] Vector3 relaxedCarry = new(.022f,-.015f,0);
         private bool _posed;
         private Transform _view;
         private Transform _grip;
         private Quaternion _lastRotation;
+        [SerializeField, Range(0,.35f)] float posedInertia = .15f;
         private Vector2 _sway;
         private float _obstruction;
         private float _phase;
@@ -229,11 +231,11 @@ namespace TheLightHouse
             float lowered = Mathf.Max(1f - DrawAmount, _obstruction);
             _phase += dt * bobSpeed;
             if (_posed) lowered = Mathf.Max(1f - DrawAmount, Mathf.SmoothStep(0, 1, _obstruction / Mathf.Max(.001f, concealAtObstruction)));
-            var position = (_posed ? lensSeat : gripPosition) + pocketOffset * lowered;
+            var position = (_posed ? lensSeat + relaxedCarry : gripPosition) + pocketOffset * lowered;
             if (!_posed) position.y += Mathf.Sin(_phase) * bobAmount * (1f - lowered);
             _grip.position = _view.TransformPoint(position);
             _grip.rotation = _view.rotation * Quaternion.Euler((_posed ? lensAngles : gripAngles) + pocketAngles * lowered
-                + new Vector3(_sway.x, _sway.y, 0f) * (_posed ? 0f : 1f));
+                + new Vector3(_sway.x, _sway.y, 0f) * (_posed ? (CinematicView.Current && CinematicView.Current.Reduced ? 0f : posedInertia*(1-lowered)) : 1f));
             if (_daniel) _daniel.TorchPose(DrawAmount, _obstruction);
         }
 

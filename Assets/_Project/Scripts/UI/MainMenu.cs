@@ -117,13 +117,22 @@ namespace TheLightHouse
             if (first) EventSystem.current.SetSelectedGameObject(first.gameObject);
         }
 
+        static string CheckpointTitle(string act, string task)
+        {
+            if (!SaveSystem.IsAct(act)) return "Checkpoint";
+            string title = $"Act {act[3]}";
+            if (string.IsNullOrWhiteSpace(task)) return title;
+            string line = task.Replace('\n', ' ').Replace('\r', ' ').Replace('<', '‹').Replace('>', '›').Trim();
+            return title + " · " + (line.Length > 42 ? line.Substring(0, 41) + "…" : line);
+        }
+
         private void CheckContinueState()
         {
             var saveSystem = FindAnyObjectByType<SaveSystem>();
             bool localValid = saveSystem && saveSystem.TryPreviewSlot(saveSystem.CurrentSlot, out _);
             bool hasSave = localValid || cloudCheckpoint != null;
             if (continueStatus) continueStatus.text = localValid && cloudCheckpoint != null ? "Local and cloud checkpoints available" :
-                localValid ? "Local checkpoint available" : cloudCheckpoint != null ? $"Cloud · {cloudCheckpoint.act} · {cloudCheckpoint.checkpoint} · revision {cloudCheckpoint.version}" :
+                localValid ? "Local checkpoint available" : cloudCheckpoint != null ? $"Cloud · {CheckpointTitle(cloudCheckpoint.act, SaveSystem.CloudTask(cloudCheckpoint))}" :
                 saveSystem && saveSystem.HasSave ? "Local checkpoint could not be read" : string.Empty;
             if (continueButton)
             {
@@ -186,7 +195,7 @@ namespace TheLightHouse
             if (flow) flow.Continue(() =>
             {
                 CheckContinueState();
-                if (continueStatus) continueStatus.text = "No playable checkpoint is available.";
+                if (continueStatus) continueStatus.text = "Could not load the checkpoint. Check Load Game and try again.";
             }, ShowCloudConflict);
         }
 
@@ -214,10 +223,14 @@ namespace TheLightHouse
             description.font = Resources.Load<Font>("Interface/Inter") ?? Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             description.alignment = TextAnchor.MiddleCenter;
             description.fontSize = 25;
+            description.supportRichText = false;
+            description.resizeTextForBestFit = true;
+            description.resizeTextMinSize = 18;
+            description.resizeTextMaxSize = 25;
             description.raycastTarget = false;
             static string Date(string stamp) => DateTimeOffset.TryParse(stamp, out var value) ? value.ToLocalTime().ToString("g") : "Unknown time";
-            description.text = $"CHOOSE A CHECKPOINT\n\nLocal · {local.act} · {local.checkpointId} · {Date(local.updatedAt)}\n" +
-                $"Cloud · {remote.act} · {remote.checkpoint} · revision {remote.version} · {Date(remote.updatedAt)}";
+            description.text = $"CHOOSE A CHECKPOINT\n\nLocal · {CheckpointTitle(local.act, local.mission?.task)} · {Date(local.updatedAt)}\n" +
+                $"Cloud · {CheckpointTitle(remote.act, SaveSystem.CloudTask(remote))} · {Date(remote.updatedAt)}";
             Button Choice(string title, float x, bool useCloud)
             {
                 var node = DefaultControls.CreateButton(default);

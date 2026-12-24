@@ -60,10 +60,42 @@ namespace TheLightHouse
             left.SetPositionAndRotation(view.TransformPoint(tip) - turn * (precise ? pinchTip : reachTip), turn);
         }
 
+        internal void Climb(GalleryEscape ladder)
+        {
+            Select(brace,true);
+            Plant(haft,ladder,true);
+            Plant(brace,ladder,false);
+        }
+
+        [SerializeField,Min(.1f)] float upperLength=.34f, lowerLength=.36f;
+        [SerializeField] Vector3 shoulderOffset=new(.19f,1.4f,.04f);
+        void Plant(Transform hand, GalleryEscape ladder, bool right)
+        {
+            Vector3 offset=shoulderOffset;
+            if(!right)offset.x=-offset.x;
+            Vector3 shoulder=ladder.transform.TransformPoint(offset);
+            Vector3 grip=ladder.Contact(right,true);
+            Vector3 axis=(grip-shoulder).normalized;
+            float d=Mathf.Clamp(Vector3.Distance(shoulder,grip),Mathf.Abs(upperLength-lowerLength)+.001f,upperLength+lowerLength-.001f);
+            float along=(d*d+upperLength*upperLength-lowerLength*lowerLength)/(2*d);
+            Vector3 pole=Vector3.ProjectOnPlane(ladder.transform.right*(right?1:-1)-ladder.transform.up,axis).normalized;
+            Vector3 elbow=shoulder+axis*along+pole*Mathf.Sqrt(Mathf.Max(0,upperLength*upperLength-along*along));
+            Seat(hand,grip,ladder.transform.right,grip-elbow);
+        }
+
         static void Seat(Transform hand, Vector3 centre, Vector3 across, Vector3 approach)
         {
             // The bore is local X. Keep its roll independent of the axe head's bevel.
+            if (across.sqrMagnitude < .0001f) return;
             Vector3 forward = Vector3.ProjectOnPlane(approach, across);
+            // Near the end of a swing the shaft may line up with the forearm.
+            // Preserve roll on the shaft instead of snapping to an identity rotation.
+            if (forward.sqrMagnitude < .01f)
+            {
+                forward = Vector3.ProjectOnPlane(hand.forward, across);
+                if (forward.sqrMagnitude < .0001f)
+                    forward = Vector3.Cross(across, hand.up);
+            }
             hand.SetPositionAndRotation(centre, Quaternion.LookRotation(forward, Vector3.Cross(forward, across)));
         }
     }

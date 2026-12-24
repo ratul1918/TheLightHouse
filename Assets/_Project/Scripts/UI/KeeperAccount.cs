@@ -13,7 +13,7 @@ namespace TheLightHouse
         static readonly Color Muted=new Color32(168,188,186,255);
         const int Width=632;
         RectTransform form;
-        Text title,subtitle,status,confirmLabel,userLabel,passwordLabel;
+        Text status,confirmLabel,userLabel,passwordLabel;
         Button login,register,change,guest,back,logout;
         Toggle reveal;
         CanvasGroup group;
@@ -45,7 +45,7 @@ namespace TheLightHouse
             frame.anchorMax=Vector2.one;
             frame.offsetMin=frame.offsetMax=Vector2.zero;
             GetComponent<Image>().color=Color.clear;
-            form=Rect(frame,"Station register",new(.072f,.5f),new(.072f,.5f),new(0,-475),new(Width,475));
+            form=Rect(frame,"Station register",new(.26f,.5f),new(.26f,.5f),new(-316,-475),new(316,475));
             group=form.gameObject.AddComponent<CanvasGroup>();
             for(int i=frame.childCount-1;i>=0;i--)
             {
@@ -53,7 +53,7 @@ namespace TheLightHouse
                 if(child!=form) child.SetParent(form,false);
             }
             gameObject.AddComponent<AccountAtmosphere>().Build(frame);
-            title=form.Find("ACCOUNT Text").GetComponent<Text>();
+            var title=form.Find("ACCOUNT Text").GetComponent<Text>();
             userLabel=form.Find("Username Text").GetComponent<Text>();
             passwordLabel=form.Find("Password Text").GetComponent<Text>();
             reveal=form.Find("Show password").GetComponent<Toggle>();
@@ -66,43 +66,60 @@ namespace TheLightHouse
             confirmation.name="Confirm password field";
             confirmLabel=Instantiate(passwordLabel,form);
             confirmLabel.name="Confirm password label";
-            var station=Label(Box("Station",74,6,555,50),"H A R R O W   R O C K     /     S T A T I O N   0 6",20,Brass);
+            var serif=Resources.Load<ChartTypefaces>("Interface/EntrySerif").heading;
+            Label(Box("Article",0,0,Width,66),"T H E",45,Paper,TextAnchor.MiddleCenter,true);
             title.font=Resources.Load<ChartTypefaces>("Charts/typefaces").heading;
-            title.fontSize=79;
-            title.alignment=TextAnchor.MiddleLeft;
+            title.text="L I G H T H O U S E";
+            title.fontSize=72;
+            title.resizeTextForBestFit=true;
+            title.resizeTextMaxSize=72;
+            title.resizeTextMinSize=40;
+            title.alignment=TextAnchor.MiddleCenter;
             title.color=Paper;
-            Place(title.transform,-4,65,Width+60,112);
-            subtitle=Label(Box("Instruction",0,175,Width+48,49),"",25,Muted);
-            for(int i=0;i<4;i++)
-            {
-                var ray=Box("Bearing",29,i%2==0?1:10,2,i%2==0?60:42);
-                ray.pivot=Vector2.one*.5f;
-                ray.anchoredPosition=new(30,-31);
-                ray.localRotation=Quaternion.Euler(0,0,45*i);
-                Plate(ray,Brass);
-            }
-            var needle=Box("North",23,24,14,14);
-            needle.pivot=Vector2.one*.5f;
-            needle.anchoredPosition=new(30,-31);
-            needle.localRotation=Quaternion.Euler(0,0,45);
-            Plate(needle,new Color32(181,61,43,255));
-            Plate(Box("Rule",0,239,Width,1),new Color32(203,173,115,140));
-            Plate(Box("Index",0,237,82,4),Brass);
+            Place(title.transform,-12,51,Width+24,99);
+            for(int i=0;i<2;i++)
+                Plate(Box("Horizon",91+i*244,166,206,2),Paper);
+            var beacon=Box("Beacon",0,0,12,12);
+            beacon.pivot=Vector2.one*.5f;
+            beacon.anchoredPosition=new(316,-166);
+            beacon.localRotation=Quaternion.Euler(0,0,45);
+            Plate(beacon,Brass);
+            var motto=Label(Box("Motto",-18,177,Width+36,60),"Keep the light burning. Never answer the singing.",31,Paper,TextAnchor.MiddleCenter);
+            motto.font=serif;
             SetupField(user,userLabel,"USERNAME",266);
             SetupField(password,passwordLabel,"PASSWORD",398);
             SetupField(confirmation,confirmLabel,"CONFIRM PASSWORD",530);
             Place(reveal.transform,418,396,214,35);
-            status.font=station.font;
+            status.font=userLabel.font;
             status.fontSize=22;
             status.supportRichText=false;
-            status.alignment=TextAnchor.MiddleLeft;
-            login=Style("SIGN IN","S I G N   I N",true);
-            register=Style("REGISTER","C R E A T E   A C C O U N T",true);
-            guest=Style("PLAY OFFLINE","Offline guest");
+            status.alignment=TextAnchor.MiddleCenter;
+            login=Style("SIGN IN","Sign in",true);
+            register=Style("REGISTER","Create account",true);
+            guest=Style("PLAY OFFLINE","Play offline");
             back=Style("BACK","Back");
             logout=Style("SIGN OUT","Sign out");
             change=Action(Box("Switch account mode",0,0,Width,56),"",Switch,24);
-            change.GetComponentInChildren<Text>(true).color=Brass;
+            change.transform.Find("Top bevel").gameObject.SetActive(false);
+            change.transform.Find("Bottom bevel").gameObject.SetActive(false);
+            foreach(var button in new[]{login,register,change,guest,back,logout})
+            {
+                bool primary=button==login || button==register;
+                var text=button.GetComponentInChildren<Text>(true);
+                text.font=serif;
+                text.color=Paper;
+                text.fontSize=primary?37:32;
+                var colors=button.colors;
+                colors.normalColor=primary?new Color32(128,102,74,140):Color.clear;
+                colors.highlightedColor=colors.selectedColor=new Color32(155,121,85,180);
+                colors.pressedColor=new Color32(75,56,41,210);
+                button.colors=colors;
+                if(primary)
+                {
+                    Plate(Rect(button.transform,"Upper rule",Vector2.up,Vector2.one,new(0,-1)),Brass);
+                    Plate(Rect(button.transform,"Lower rule",Vector2.zero,Vector2.right,default,new(0,1)),Brass);
+                }
+            }
             Fit();
         }
 
@@ -123,8 +140,8 @@ namespace TheLightHouse
             Place(input.textComponent.transform,22,0,Width-44,68);
             input.image.color=Color.white;
             var c=input.colors;
-            c.normalColor=new Color32(21,36,42,238);
-            c.selectedColor=c.highlightedColor=new Color32(40,58,62,255);
+            c.normalColor=new Color32(8,16,27,171);
+            c.selectedColor=c.highlightedColor=new Color32(31,46,63,213);
             input.colors=c;
             Plate(Rect(input.transform,"Waterline",Vector2.zero,Vector2.right,default,new(0,2)),new Color32(192,161,107,190));
         }
@@ -133,14 +150,8 @@ namespace TheLightHouse
         {
             var button=form.Find(id).GetComponent<Button>();
             button.image.color=Color.white;
-            var c=button.colors;
-            c.normalColor=primary?Brass:new Color32(16,30,36,188);
-            c.selectedColor=c.highlightedColor=primary?Paper:new Color32(54,73,77,255);
-            button.colors=c;
             var text=button.GetComponentInChildren<Text>(true);
             text.text=label;
-            text.fontSize=primary?25:22;
-            text.color=primary?Midnight:Paper;
             text.fontStyle=primary?FontStyle.Bold:FontStyle.Normal;
             text.rectTransform.anchorMin=Vector2.zero;
             text.rectTransform.anchorMax=Vector2.one;
@@ -173,8 +184,6 @@ namespace TheLightHouse
         {
             Creating=create;
             ClearSecrets();
-            title.text=create?"New Keeper":signedIn?"On Watch":"Keeper’s Log";
-            subtitle.text=create?"Choose a username and a password.":signedIn?"Your watch is recorded in the station log.":"Sign in to resume your watch.";
             userLabel.text=create?"CHOOSE USERNAME":"USERNAME";
             userLabel.gameObject.SetActive(!signedIn);
             passwordLabel.gameObject.SetActive(!signedIn);
@@ -186,7 +195,7 @@ namespace TheLightHouse
             login.gameObject.SetActive(!create && !signedIn);
             register.gameObject.SetActive(create);
             change.gameObject.SetActive(!signedIn);
-            change.GetComponentInChildren<Text>(true).text=create?"Already registered?   Sign in":"New to Harrow Rock?   Create account";
+            change.GetComponentInChildren<Text>(true).text=create?"Already registered?   Sign in":"Create account";
             logout.gameObject.SetActive(signedIn);
             back.gameObject.SetActive(KeeperProfile.Ready);
             int y=signedIn?262:create?648:516;
@@ -206,7 +215,7 @@ namespace TheLightHouse
         {
             if(!form) return;
             var size=((RectTransform)transform).rect.size;
-            form.localScale=Vector3.one*Mathf.Min(1,Mathf.Min(size.y/1000,size.x/1240));
+            form.localScale=Vector3.one*Mathf.Min(size.y/1000,size.x/1330);
         }
         void OnRectTransformDimensionsChange()=>Fit();
 

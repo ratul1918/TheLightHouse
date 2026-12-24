@@ -23,6 +23,13 @@ namespace TheLightHouse
 
         internal void Release() { planted=false; contact=0; }
 
+        internal void Climb(GalleryEscape ladder)
+        {
+            Release();
+            thigh.rotation=Quaternion.AngleAxis(-24,ladder.transform.right)*thigh.rotation;
+            CraneFootPlant.SolveLimb(thigh,shin,foot,ladder.Contact(side>0,false));
+        }
+
         internal void Fit(Transform root,Vector3 travel,float phase,float moving,float sprint,float crouch,
             float height,bool grounded,float dt)
         {

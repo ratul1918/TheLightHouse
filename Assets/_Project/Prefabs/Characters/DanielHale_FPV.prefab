@@ -1088,7 +1088,7 @@ MonoBehaviour:
   torchRoll: -36
   torchBarrelOffset: {x: 0, y: -0.002, z: 0.026}
   axeSeat: {x: 0.052, y: -0.024, z: 0.065}
-  readyAxis: {x: -0.12, y: 0.32, z: 0.94}
+  readyAxis: {x: -0.18, y: 0.65, z: 0.74}
   braceAxis: {x: -0.52, y: 0.68, z: 0.51}
   braceSeconds: 0.12
   torchPocketDrop: 0.32

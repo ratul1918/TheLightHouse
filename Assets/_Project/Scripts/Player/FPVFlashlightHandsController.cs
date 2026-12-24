@@ -29,13 +29,16 @@ namespace TheLightHouse
         private Coroutine _transition;
         private Coroutine _flickerRoutine;
         private bool _switchOn;
+        bool? checkpointLight;
+
+        internal void RestoreCheckpoint(bool lightOn) => checkpointLight = lightOn;
         private bool _reading;
         private bool _started;
         private bool _enabledToggleAction;
         private InputAction _toggle;
         private FirstPersonController _player;
-        private PlayerHealthState _health;
         private CampaignAxeEquipment _axe;
+        private PlayerHealthState _health;
         private DanielViewmodel _daniel;
         private Interactor _interactor;
         public bool IsEquipped => isEquipped;
@@ -54,8 +57,8 @@ namespace TheLightHouse
         private void Start()
         {
             if (handsAnimator) handsAnimator.enabled = false;
+            _axe=_player?_player.GetComponent<CampaignAxeEquipment>():null;
             _health = _player ? _player.GetComponent<PlayerHealthState>() : null;
-            _axe = _player ? _player.GetComponent<CampaignAxeEquipment>() : null;
             _daniel = _player ? _player.GetComponentInChildren<DanielViewmodel>() : null;
             _interactor = _player ? _player.GetComponent<Interactor>() : null;
             if (!switchOnClip) switchOnClip = Resources.Load<AudioClip>("TorchAudio/Flashlight_Switch_On");
@@ -90,7 +93,8 @@ namespace TheLightHouse
             ApplyLight(false, false);
             _started = true;
             GameEvents.RaiseTorchEquippedChanged(isEquipped);
-            GameEvents.RaiseItemCollected(new ItemCollectedEvent("torch"));
+            if (!_player || !_player.TryGetComponent<Inventory>(out var inventory) || !inventory.Contains("torch"))
+                GameEvents.RaiseItemCollected(new ItemCollectedEvent("torch"));
         }
 
         private void OnEnable()
@@ -132,6 +136,13 @@ namespace TheLightHouse
 
         private void Update()
         {
+            if (checkpointLight.HasValue && _started && _player && !_player.InteractionBlocked)
+            {
+                bool light = checkpointLight.Value;
+                checkpointLight = null;
+                if (!isEquipped && !IsTransitioning && !(_axe && _axe.Carrying) && !(_health && _health.IsCaught))
+                    RestoreAfterPickup(light);
+            }
             if (_health && _health.IsCaught && (isEquipped || IsTransitioning)) HolsterForHands();
             if (_toggle == null && (Keyboard.current?.fKey.wasPressedThisFrame == true ||
                 Gamepad.current?.dpad.up.wasPressedThisFrame == true)) Toggle();
@@ -155,7 +166,7 @@ namespace TheLightHouse
                 BeginUnequip(journal);
                 return true;
             }
-            if (_axe && !_axe.TryHolster()) return false;
+            if(_axe && !_axe.TryHolster())return false;
             _switchOn = true;
             BeginEquip(journal);
             return true;
@@ -201,8 +212,9 @@ namespace TheLightHouse
             float from = _viewmodel.DrawAmount;
             for (float elapsed = 0f; elapsed < equipDuration; elapsed += unscaled ? Time.unscaledDeltaTime : Time.deltaTime)
             {
-                _viewmodel.DrawAmount = Mathf.Lerp(from, drawing ? 1f : 0f,
-                    Mathf.SmoothStep(0f, 1f, elapsed / equipDuration));
+                float t = Mathf.Clamp01(elapsed / equipDuration);
+                float ease = t*t*t*(t*(t*6-15)+10);
+                _viewmodel.DrawAmount = Mathf.Lerp(from, drawing ? 1f : 0f, ease);
                 yield return null;
             }
             _viewmodel.DrawAmount = drawing ? 1f : 0f;

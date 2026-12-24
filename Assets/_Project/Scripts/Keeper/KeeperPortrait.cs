@@ -14,9 +14,23 @@ namespace TheLightHouse
         [SerializeField,Range(.25f,.85f)] float closeHeight=.46f;
         [SerializeField] float facing=180;
         [SerializeField,Range(.05f,1)] float idleWeight=.17f;
+        [SerializeField,Range(.6f,1)] float outfitHeight=.542f;
+        [SerializeField] float outfitCentre=1.237f;
+        [SerializeField] float bodyAngle=5, cameraLift=6, idleYaw=20, idleRoll=7;
+        [SerializeField] float horizontalOffset=.025f;
+        WardrobeStance stance;
+        [SerializeField] Vector3 lapelOffset=new(-.092f,.207f,.15f);
+        Transform mount;
+        GameObject lapel;
+        int accessory;
+        bool outfit;
+        float crop, targetCrop, pose;
+        static readonly int Studio=Shader.PropertyToID("_Studio");
         Camera lens;
         GameObject studio;
         RenderTexture buffer;
+        [SerializeField,Range(.01f,.2f)] float wardrobeIdle=.055f;
+        AnimationMixerPlayable mix;
         PlayableGraph graph;
         SkinnedMeshRenderer skin;
         KeeperAssets assets;
@@ -47,13 +61,19 @@ namespace TheLightHouse
             var rest=AnimationClipPlayable.Create(graph,assets.idle);
             rest.SetSpeed(0);
             rest.SetApplyFootIK(false);
-            var mix=AnimationMixerPlayable.Create(graph,2);
+            mix=AnimationMixerPlayable.Create(graph,2);
             float weight=reduced?idleWeight*.4f:idleWeight;
             mix.ConnectInput(0,rest,0,1-weight);
             mix.ConnectInput(1,idle,0,weight);
             AnimationPlayableOutput.Create(graph,"Body",animator).SetSourcePlayable(mix);
             graph.Play();
             graph.Evaluate(0);
+            stance=new WardrobeStance(animator);
+            var chest=animator.GetBoneTransform(HumanBodyBones.Chest);
+            mount=new GameObject("Lapel").transform;
+            mount.SetParent(chest,true);
+            mount.position=chest.position+lapelOffset;
+            mount.rotation=Quaternion.Euler(82,-12,0);
             skin=model.GetComponentInChildren<SkinnedMeshRenderer>();
             skin.sharedMaterials=assets.materials;
             skin.updateWhenOffscreen=true;
@@ -80,13 +100,41 @@ namespace TheLightHouse
 
         internal void Dress(KeeperProfile profile)
         {
+            if(accessory!=profile.accessory)
+            {
+                accessory=profile.accessory;
+                if(lapel) Destroy(lapel);
+                if(accessory!=0)
+                {
+                    lapel=Instantiate(accessory==1?assets.watch:assets.compass,mount,false);
+                    lapel.layer=skin.gameObject.layer;
+                    var prop=lapel.GetComponent<MeshRenderer>();
+                    var atlas=prop.sharedMaterial.mainTexture;
+                    prop.sharedMaterial=assets.materials[0];
+                    block.Clear();
+                    block.SetTexture("_BaseMap",atlas);
+                    prop.SetPropertyBlock(block);
+                    block.Clear();
+                }
+            }
             for (int i=0;i<assets.materials.Length;i++)
             {
+                block.SetFloat(Studio,outfit?1:0);
                 block.SetVector(Dye,profile.Tint(assets.materials[i].name));
                 skin.SetPropertyBlock(block,i);
             }
         }
 
+        internal void SetWardrobe(bool active,KeeperProfile draft)
+        {
+            outfit=active;
+            float weight=(active?wardrobeIdle:idleWeight)*(reduced?.4f:1);
+            mix.SetInputWeight(0,1-weight);
+            mix.SetInputWeight(1,weight);
+            Dress(draft);
+        }
+
+        internal void FrameOutfit(bool upperBody) => targetCrop=upperBody?1:0;
         internal void FaceCamera() => target=yaw+Mathf.DeltaAngle(yaw,facing);
         internal void Turn(float degrees) => target+=degrees;
         internal void CloseUp(bool close) => targetZoom=close?1:0;
@@ -97,9 +145,14 @@ namespace TheLightHouse
             float blend=reduced?1:1-Mathf.Exp(-Time.unscaledDeltaTime*rotationResponse);
             yaw=Mathf.Lerp(yaw,target,blend);
             zoom=Mathf.Lerp(zoom,targetZoom,blend);
-            turntable.localRotation=Quaternion.Euler(0,yaw,0);
-            lens.orthographicSize=Mathf.Lerp(fullHeight,closeHeight,zoom);
-            lens.transform.localPosition=new(0,Mathf.Lerp(.855f,1.45f,zoom),-4);
+            pose=Mathf.Lerp(pose,outfit?1:0,blend);
+            turntable.localRotation=Quaternion.Euler(0,yaw+pose*bodyAngle,0);
+            if(pose>.001f) stance.Apply(Quaternion.Euler(0,yaw-facing+12f,0),pose,idleYaw,idleRoll);
+            crop=Mathf.Lerp(crop,targetCrop,blend);
+            lens.orthographicSize=Mathf.Lerp(Mathf.Lerp(fullHeight,outfitHeight,crop),closeHeight,zoom);
+            float centre=Mathf.Lerp(Mathf.Lerp(.855f,outfitCentre,crop),1.45f,zoom);
+            lens.transform.localRotation=Quaternion.Euler(-cameraLift*pose,0,0);
+            lens.transform.localPosition=Vector3.right*(horizontalOffset*pose)+Vector3.up*centre-lens.transform.localRotation*Vector3.forward*4;
         }
 
         void OnDestroy()

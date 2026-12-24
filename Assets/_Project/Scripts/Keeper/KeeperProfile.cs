@@ -6,6 +6,7 @@ namespace TheLightHouse
     [Serializable]
     public sealed class KeeperProfile
     {
+        [NonSerialized] internal int accessory;
         public int jacket, sweater, trousers, boots, difficulty = 1;
         internal static readonly string[] Colors = { "Original", "Atlantic", "Pine", "Oxblood", "Ochre", "Slate" };
         internal static readonly Color32[] Swatches =
@@ -41,7 +42,9 @@ namespace TheLightHouse
             var profile = remote;
             if (profile == null && !string.IsNullOrEmpty(cached))
                 try { profile = JsonUtility.FromJson<KeeperProfile>(cached); } catch (ArgumentException) { }
-            Commit(profile ?? new());
+            profile ??= new();
+            profile.accessory=Mathf.Clamp(PlayerPrefs.GetInt(Key+".lapel",0),0,2);
+            Commit(profile);
             GameEvents.RaiseKeeperProfileSelected();
         }
 
@@ -51,11 +54,12 @@ namespace TheLightHouse
             profile.difficulty = Mathf.Clamp(profile.difficulty,0,2);
             Current = profile;
             PlayerPrefs.SetString(Key,JsonUtility.ToJson(profile));
+            PlayerPrefs.SetInt(Key+".lapel",profile.accessory);
             PlayerPrefs.Save();
         }
 
         internal KeeperProfile Copy() => (KeeperProfile)MemberwiseClone();
-        internal int Get(int i) => i switch { 0=>jacket, 1=>sweater, 2=>trousers, _=>boots };
+        internal int Get(int i) => i switch { 0=>jacket, 1=>sweater, 2=>trousers, 3=>boots, _=>accessory };
         internal void Set(int i,int value)
         {
             switch (i)
@@ -64,6 +68,7 @@ namespace TheLightHouse
                 case 1: sweater=value; break;
                 case 2: trousers=value; break;
                 case 3: boots=value; break;
+                case 4: accessory=value; break;
             }
         }
 

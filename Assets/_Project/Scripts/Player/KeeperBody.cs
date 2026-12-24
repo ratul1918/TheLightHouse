@@ -137,6 +137,12 @@ namespace TheLightHouse
                 hips.position+=transform.right*(transfer*.017f-travel.x*.025f);
                 chest.rotation=Quaternion.AngleAxis(6*travel.z+lower*10,transform.right)*chest.rotation;
             }
+            if(player.Escape && player.Escape.OnRungs)
+            {
+                model.localPosition=new Vector3(0,-.16f,.14f);
+                left.Climb(player.Escape);right.Climb(player.Escape);
+                return;
+            }
             left.Fit(transform,travel,stride,weight,sprint,lower,ankleHeight,player.Grounded,dt);
             right.Fit(transform,travel,Mathf.Repeat(stride+.5f,1),weight,sprint,lower,ankleHeight,player.Grounded,dt);
         }

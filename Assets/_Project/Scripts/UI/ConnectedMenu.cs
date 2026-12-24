@@ -96,6 +96,12 @@ namespace TheLightHouse
             float x=col*.502f,y=.31f-row*.15f;
             DeviceSkin.Action(Rect(body,title,new(x,y),new(x+.488f,y+.128f)),title,action,17);
         }
+        static string RecordTime(long milliseconds)
+        {
+            var duration=TimeSpan.FromMilliseconds(milliseconds);
+            return $"{(int)duration.TotalMinutes}:{duration.Seconds:00}.{duration.Milliseconds:000}";
+        }
+
         void WatchRecords()
         {
             var log=WatchLog.Current;
@@ -109,11 +115,11 @@ namespace TheLightHouse
                     int request=++fetchId;
                     int level=KeeperProfile.Current.difficulty;
                     foreach(bool guided in new[]{false,true})
-                        client.Request($"/v2/boards?category=act{n}&difficulty={level}&assisted={guided}&edition=2.2",null,json=>{
+                        client.Request($"/v2/boards?category=act{n}&difficulty={level}&assisted={guided}&edition=2.3",null,json=>{
                             if(!target || json==null || request!=fetchId)return;
                             var board=JsonUtility.FromJson<CoastClient.Ranking>(json);
                             foreach(var row in board.rows)
-                                if(row.username==board.me)target.text+="\n"+Difficulty[level]+(guided?" assisted":" solo")+$"   #{row.place}   PB {row.elapsed/1000f:F1}s";
+                                if(row.username==board.me)target.text+="\n"+Difficulty[level]+(guided?" assisted":" solo")+$"   #{row.place}   PB {RecordTime(row.elapsed)}";
                         });
                 });
             }
@@ -367,7 +373,7 @@ namespace TheLightHouse
             int index=category;
             int request=++fetchId;
             int level=difficulty;
-            string version=legacy?"legacy":index>=6 && index<categories.Length-1?"3.0":"2.2";
+            string version=legacy?"legacy":index>=6 && index<categories.Length-1?"3.0":"2.3";
             string board=categories[index];
             connectionNumber=NetworkRuntimeState.ConnectionNumber;
             client.Subscribe(board,level);
@@ -379,8 +385,8 @@ namespace TheLightHouse
                 foreach(var row in data.rows){
                     string metric=index==0||board=="survival"?row.deaths+" deaths":index<6?row.retries+" retries":row.mistakes+" errors";
                     if(row.score>0 && index>=6 && board!="survival")metric=$"{row.score} pts";
-                    if(row.place<=3)podium[row.place-1].text=$"#{row.place}   {row.username}\n{row.elapsed/1000f:F3}s   {metric}";
-                    if(row.username==data.me)personal=$"#{row.place}  {row.username}   PB {row.elapsed/1000f:F3}s · {metric}";
+                    if(row.place<=3)podium[row.place-1].text=$"#{row.place}   {row.username}\n{RecordTime(row.elapsed)}   {metric}";
+                    if(row.username==data.me)personal=$"#{row.place}  {row.username}   PB {RecordTime(row.elapsed)} · {metric}";
                 }
                 current.text=s.Append("\n").Append(personal).ToString();
             });
