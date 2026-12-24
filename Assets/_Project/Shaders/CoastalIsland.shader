@@ -263,6 +263,8 @@ Shader "TheLightHouse/CoastalIsland"
                 // Night sky environmental reflection across wet shoreline / puddles
                 finalColor += half3(0.015, 0.024, 0.035) * smoothness;
 
+                half bank = 1-smoothstep(.08,1.12,abs(worldPos.y-_SeaLevel));
+                finalColor += half3(.018,.031,.043)*bank*saturate(worldNormal.y)*(.38+.62*rockAlbedo.g);
                 return half4(MixFog(finalColor, input.fogFactor), 1.0);
             }
             ENDHLSL

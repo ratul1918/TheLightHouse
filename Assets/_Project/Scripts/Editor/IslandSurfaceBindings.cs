@@ -32,6 +32,12 @@ namespace TheLightHouse.Editor
                 root.GetComponentsInChildren(true, renderers);
                 foreach (var renderer in renderers)
                 {
+                    if (renderer.name == "Pine needle crown")
+                    {
+                        var obj = renderer.gameObject;
+                        var flags = GameObjectUtility.GetStaticEditorFlags(obj);
+                        GameObjectUtility.SetStaticEditorFlags(obj, flags & ~(StaticEditorFlags.BatchingStatic | StaticEditorFlags.OccluderStatic));
+                    }
                     var source = renderer.sharedMaterial;
                     if (!source) continue;
                     if (source == steps)

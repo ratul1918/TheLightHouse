@@ -173,13 +173,22 @@ Shader "TheLightHouse/Harrow Ground"
                     ground = Blend(ground,rock,bedrock);
                 }
 
-                half3 detail = ground.perturbation;
+                float2 gustUV = float2(p.x*.78+p.z*.63,p.z*.78-p.x*.63);
+                half hollow = SAMPLE_TEXTURE2D(_Soil,sampler_Soil,gustUV * .063).g;
+                half pools = (1-smoothstep(.085,.26,hollow+breakup*.14)) * saturate(n.y);
+                half moisture = pools * saturate(.28 + track*.27 + _GlobalWetness*.58 + sand*.18);
+                ground.albedo *= lerp(half3(1.03,1.02,.98),half3(.61,.68,.70),moisture);
+                ground.albedo *= lerp(half3(1,1,1),half3(.78,.91,.70),duff*(1-track));
+                half farField = smoothstep(12,56,distance(p,GetCameraPositionWS()));
+                half3 detail = ground.perturbation * (1-.48*farField);
                 half3 normal = normalize(n + .66 * (detail - n * dot(n,detail)));
+                half film = smoothstep(.19,.69,moisture) * _GlobalWetness * smoothstep(.87,.99,n.y);
+                normal = normalize(lerp(normal,half3(0,1,0),.74*film));
                 half tide = 1 - smoothstep(.04,.35,height);
                 ground.albedo *= lerp(half3(1,1,1),half3(.66,.74,.77),tide);
                 ground.albedo *= (1 + breakup * .39) * (1 - .24 * tide - _Rain * _GlobalWetness);
                 half smoothness = min(.77, .07 + ground.aoGloss.y * .64 + .38 * tide + _GlobalWetSmoothnessBoost);
-                return IslandLight(i.positionCS,p,normal,ground.albedo,0,smoothness,lerp(1,ground.aoGloss.x,.4),i.fog);
+                return IslandLight(i.positionCS,p,normal,ground.albedo,0,min(.88,smoothness+.18*moisture+.12*film),lerp(1,ground.aoGloss.x,.4),i.fog);
             }
             ENDHLSL
         }

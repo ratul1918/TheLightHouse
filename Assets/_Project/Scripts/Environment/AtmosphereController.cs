@@ -14,6 +14,11 @@ namespace TheLightHouse
         [SerializeField] StormController stormController;
         [SerializeField] ReferenceRain rain;
         [SerializeField] WindZone wind;
+        [SerializeField, Range(0,1)] float skyBounce = .35f;
+        [SerializeField] Color overcast = new(.87f,.96f,1.10f);
+        [SerializeField] Color readingLight = new(1f,.78f,.54f);
+        [SerializeField] Color utilityLight = new(.76f,.87f,.92f);
+        [SerializeField] Color groundBounce = new(.78f,.72f,.65f);
         [SerializeField] bool enableFog = true;
         [SerializeField] bool limitPointShadowsOnLowerQuality = true;
 
@@ -43,12 +48,18 @@ namespace TheLightHouse
         int act;
         int lastQuality = -1;
         float elapsed, duration, cloudTravel;
+        static readonly int WindField = Shader.PropertyToID("_CoastalWind");
+        [SerializeField, Range(0,.4f)] float gustResponse = .19f;
+        [SerializeField, Range(0,.25f)] float squallMist = .09f;
+        Vector2 drift;
+        internal float Gust { get; private set; }
         bool fading, customSky, dryNight;
 
         public float FictionalHour => Mathf.Repeat(displayed.hour, 24f);
         internal CampaignEnvironmentPhase Phase => phase;
         static readonly int WindowRain = Shader.PropertyToID("_HarrowWindowRain");
 
+        internal float WindStrength => Mathf.Clamp01(displayed.wind);
         internal float RainIntensity => displayed.rain;
         internal float OceanIntensity => displayed.ocean;
         internal bool IsBlending => fading;
@@ -61,6 +72,26 @@ namespace TheLightHouse
             highQuality = System.Array.IndexOf(QualitySettings.names, "PC");
             ultraQuality = System.Array.IndexOf(QualitySettings.names, "Ultra");
             act = gameObject.scene.name switch { "Act1" => 1, "Act2" => 2, "Act3" => 3, "Act4" => 4, "Act5" => 5, _ => 0 };
+            if (act > 0)
+            {
+                if (!TryGetComponent<CoastalWind>(out _)) gameObject.AddComponent<CoastalWind>();
+                foreach (var fixture in FindObjectsByType<Light>(FindObjectsInactive.Include,FindObjectsSortMode.None))
+                {
+                    if (fixture.gameObject.scene != gameObject.scene || fixture.type != LightType.Point) continue;
+                    switch (fixture.name)
+                    {
+                        case "Living Room Bedside Light":
+                        case "Keeper Desk Lamp Light":
+                        case "Library Desk Light":
+                            fixture.color = readingLight;
+                            break;
+                        case "Archive Workshop Light":
+                        case "Secret Room Overhead Light":
+                            fixture.color = utilityLight;
+                            break;
+                    }
+                }
+            }
             volumes = new[] { duskVolume, nightVolume, stormVolume, finaleVolume, dawnVolume };
             wetLook = GetComponent<WetLookController>();
             originalSky = RenderSettings.skybox;
@@ -132,6 +163,7 @@ namespace TheLightHouse
             if (act != 0)
             {
                 Shader.SetGlobalFloat(SeaState, 0f);
+                Shader.SetGlobalVector(WindField, Vector4.zero);
                 Shader.SetGlobalFloat(WindowRain, 0f);
             }
             if (sky && RenderSettings.skybox == sky) RenderSettings.skybox = originalSky;
@@ -316,7 +348,13 @@ namespace TheLightHouse
             Quaternion rotation = Quaternion.Euler(weather.sunAngles.x, weather.sunAngles.y, 0f);
             if (directionalLight) directionalLight.transform.rotation = rotation;
             ApplyLight(weather.light, flash);
-            cloudTravel += weather.wind * dt * settings.cloudWindSpeed;
+            float gustCycle = .66f*Mathf.Sin(Time.time*.81f)+.34f*Mathf.Sin(Time.time*1.47f+.83f);
+            Gust = weather.wind * (1+gustResponse*gustCycle);
+            Vector2 axis = rain ? rain.Direction : new Vector2(-.88f,.47f);
+            drift += axis * (Gust * dt);
+            Shader.SetGlobalVector(WindField, new Vector4(drift.x,drift.y,Gust,weather.rain));
+            RenderSettings.fogDensity *= 1 + squallMist * weather.rain * Gust;
+            cloudTravel += Gust * dt * settings.cloudWindSpeed;
             if (customSky)
             {
                 var direction = rotation * Vector3.back;
@@ -330,11 +368,11 @@ namespace TheLightHouse
                 sky.SetFloat(MoonVisibility, 1f - weather.daylight);
             }
 
-            if (rain) rain.SetWeather(weather.rain, weather.wind);
-            if (wind) wind.windMain = weather.wind;
+            if (rain) rain.SetWeather(weather.rain, Gust);
+            if (wind) wind.windMain = Gust;
             if (wetLook) wetLook.ApplyWeather(weather.wetness, immediate);
             Shader.SetGlobalFloat(WindowRain, weather.rain);
-            Shader.SetGlobalFloat(SeaState, Mathf.Lerp(-.68f, .9f, weather.ocean));
+            Shader.SetGlobalFloat(SeaState, Mathf.Lerp(-.68f, .9f, weather.ocean + .12f*(Gust-displayed.wind)));
             GameEvents.RaiseStormAudioChanged(transform, weather.rain, weather.wind, weather.ocean, weather.daylight);
         }
 
@@ -344,10 +382,15 @@ namespace TheLightHouse
             RenderSettings.fogMode = FogMode.ExponentialSquared;
             RenderSettings.fogColor = preset.fogColor;
             RenderSettings.fogDensity = preset.fogDensity;
-            RenderSettings.ambientMode = AmbientMode.Flat;
+            RenderSettings.ambientMode = AmbientMode.Trilight;
             var options = GameSettingsManager.Instance ? GameSettingsManager.Instance.CurrentOptions : null;
             float brightness = options == null ? 1f : Mathf.Clamp(options.brightness, .2f, 2f);
-            RenderSettings.ambientLight = preset.ambientColor * brightness;
+            Color ambient = preset.ambientColor * brightness;
+            float cold = Mathf.Clamp01(displayed.rain + (1-displayed.daylight)*.55f);
+            Color tint = Color.Lerp(Color.white,overcast,cold);
+            RenderSettings.ambientSkyColor = ambient * tint * (1+skyBounce);
+            RenderSettings.ambientEquatorColor = ambient * Color.Lerp(Color.white,tint,.5f) * (1+skyBounce*.32f);
+            RenderSettings.ambientGroundColor = ambient * Color.Lerp(Color.white,groundBounce,skyBounce);
             if (directionalLight)
             {
                 directionalLight.color = Color.Lerp(preset.directionalLightColor, settings.lightningColor, Mathf.Clamp01(flash));

@@ -55,20 +55,24 @@ Shader "TheLightHouse/Storm Window"
             half4 Frag(Varyings input) : SV_Target
             {
                 float seed = floor(mul(GetObjectToWorldMatrix(), float4(0, 0, 0, 1)).x * 5.0);
-                float column = input.uv.x * 48.0;
+                // Thin moving rivulets on the outside of the pane. Break up vertical
+                // repetition independently from the faster falling rain outside.
+                float drift = input.uv.y * 1.44 + .09*sin(28*input.uv.y + seed + _Time.y*.39);
+                float column = input.uv.x * 39.0 + drift;
                 float row = floor(column);
                 float offset = lerp(0.13, 0.87, Hash(row + seed));
-                float width = max(0.028, fwidth(column) * 0.35);
+                float width = max(lerp(.012,.034,Hash(row+13)), fwidth(column)*.26);
                 float thread = 1.0 - smoothstep(width, width * 2.7, abs(frac(column) - offset));
                 float fall = frac(input.uv.y * 1.8 + _Time.y * lerp(0.16, 0.38, Hash(row)) + Hash(row * 2.4 + seed));
-                float stream = smoothstep(0.08, 0.26, fall) * (1.0 - smoothstep(0.30, 0.57, fall));
+                float stream = smoothstep(.14,.25,fall) * (1-smoothstep(.26,.28+.22*Hash(row+seed+7),fall));
+                stream *= .85*(1-saturate(fwidth(column)));
                 half rain = saturate(_HarrowWindowRain);
                 half trails = thread * stream * smoothstep(0.04, 0.86, rain) * _TrailStrength;
                 half grazing = 1.0 - abs(dot(normalize(input.normalWS), GetWorldSpaceNormalizeViewDir(input.positionWS)));
                 half2 frameDistance = min(input.uv, 1.0 - input.uv);
                 half border = 1.0 - smoothstep(0.0, 0.13, min(frameDistance.x, frameDistance.y));
                 half haze = _Reflectivity * (0.20 + grazing * grazing * 0.65 + border * (0.31 + rain * 0.6));
-                float2 grid = input.uv * float2(36, 54);
+                float2 grid = input.uv * float2(31, 45);
                 float2 cell = floor(grid);
                 float key = dot(cell, float2(1, 41)) + seed;
                 float2 center = 0.2 + 0.6 * float2(Hash(key), Hash(key + 71));

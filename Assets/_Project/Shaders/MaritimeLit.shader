@@ -116,7 +116,18 @@ Shader "TheLightHouse/Maritime Lit"
                 half crust = saturate(dot(stain, half3(2,5,1)));
                 if (_Mapping == 4)
                 {
-                    // Rein in pale mineral repeats on the shaft and vary the wash down each course.
+                    // Offset the second course horizontally. Keep the mortar level and use
+                    // the same mask for the mineral colour and its surface response.
+                    float2 course = i.uv + float2(.47,0);
+                    half3 spare = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, course).rgb;
+                    half3 alternate = UnpackNormal(SAMPLE_TEXTURE2D(_BumpMap, sampler_BaseMap, course));
+                    half3 wash = SAMPLE_TEXTURE2D(_Deposit, sampler_BaseMap,
+                        float2(i.pos.z - i.pos.x*.52, i.pos.y)*float2(.119,.16)).rgb;
+                    half band = smoothstep(.22,.81,saturate(dot(wash,half3(2,5,1))));
+                    albedo = lerp(albedo,spare,band);
+                    detail = lerp(detail,alternate,band);
+                    normalWS = normalize(n + (t * detail.x + b * detail.y) * orientation * _BumpScale);
+                    albedo *= lerp(half3(.74,.83,.84),half3(1.09,1.04,.94),band);
                     albedo = lerp(albedo, min(albedo, .39h), .74h);
                     albedo *= lerp(half3(.86,.9,.92), half3(1.09,1.08,1.02), crust);
                 }
@@ -128,10 +139,15 @@ Shader "TheLightHouse/Maritime Lit"
                 albedo *= 1 + _Patina * (crust - .5) + .14 * edge;
                 albedo *= lerp(half3(1,1,1),half3(.76,.91,.72),damp * crust);
                 albedo = lerp(albedo, half3(.45,.43,.36), _Patina * salt * .24);
-                albedo *= 1 - .23 * damp - .15 * wet;
+                half runnels = smoothstep(.22,.85,crust) * (1-abs(n.y));
+                albedo *= 1 - .23 * damp - .15 * wet - .14 * runnels * saturate(damp + wet);
+                albedo *= lerp(half3(1,1,1),half3(.73,.86,.62),damp * runnels * _Patina);
                 // The controller already raises _Smoothness on its explicit renderer list.
                 half rainGloss = max(_Smoothness - .3h, _Exposure * _GlobalWetSmoothnessBoost);
-                half gloss = clamp(mask.a * _Response + .045h + rainGloss + .12h * damp, .06h, .79h);
+                half streak = saturate(wet * runnels * 1.35) * smoothstep(.54,.89,
+                    .5+.5*sin(i.pos.y*7.1 + _Time.y*2.6 + crust*17));
+                albedo *= 1-.082*streak;
+                half gloss = clamp(.14*streak + mask.a * _Response + .045h + rainGloss + .12h * damp, .06h, .79h);
                 return IslandLight(i.positionCS, i.pos, normalWS, albedo, mask.r, gloss,
                                    lerp(1, mask.g, .42h), i.wear.x);
             }

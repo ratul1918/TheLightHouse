@@ -16,8 +16,8 @@ namespace TheLightHouse.Editor
             new(-10.4f, -10.65f), new(-14f, -10.5f), new(-16.3f, -7.5f), new(-18f, -1.5f),
             new(-21f, 7f), new(-24f, 16f), new(-23f, 24f), new(-17f, 30f),
             new(-7f, 34f), new(5f, 34f), new(16f, 31f), new(25f, 26f),
-            new(32f, 19f), new(34f, 11f), new(31f, 4f), new(25f, -1f),
-            new(17f, -2f), new(11f, -1.2f), new(7f, .25f)
+            new(32f, 19f), new(34f, 11f), new(31f, 7f), new(24f, 8.5f),
+            new(16f, 7.2f), new(11f, -1.2f), new(7f, .25f)
         };
 
         internal static void ApplyCurrent()
@@ -122,7 +122,7 @@ namespace TheLightHouse.Editor
             return supported;
         }
 
-        private static void DrawFootpath(Transform root, MeshCollider terrain, Vector3[] route, float width)
+        internal static void DrawFootpath(Transform root, MeshCollider terrain, Vector3[] route, float width)
         {
             var vertices = new List<Vector3>();
             var uvs = new List<Vector2>();

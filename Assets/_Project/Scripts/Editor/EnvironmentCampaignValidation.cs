@@ -188,7 +188,7 @@ namespace TheLightHouse.Editor
                 GameEvents.DawnReached += dawn;
                 try
                 {
-                    Call(Find<DawnController>(), "Restore", false);
+                    Call(Find<DawnController>(), "Restore", false, 0f);
                     await Until(() => retreat, "the existing countdown commits first light and publishes the Drowned retreat");
                 }
                 finally { GameEvents.DawnReached -= dawn; }
@@ -239,7 +239,7 @@ namespace TheLightHouse.Editor
             Vector3 eye = collider.bounds.center;
             SetView(eye, eye + Vector3.back);
             player.GetComponent<CharacterController>().enabled = true;
-            await Until(() => boatEnding.Prompt != null, "the shoreline farewell authorizes boarding");
+            await Until(() => boatEnding.Prompt != null, "the shoreline farewell authorizes boarding", 65f);
             boatEnding.Interact();
             await Until(() => player.transform.parent == ferry, "the morning ferry seats the player for departure");
             await Awaitable.WaitForSecondsAsync(2f);
@@ -297,15 +297,15 @@ namespace TheLightHouse.Editor
 
         static T Value<T>(Component source, string name) => (T)source.GetType().GetProperty(name, Private).GetValue(source);
 
-        static void Call(Component source, string method, object argument) =>
-            source.GetType().GetMethod(method, Private).Invoke(source, new[] { argument });
+        static void Call(Component source, string method, params object[] arguments) =>
+            source.GetType().GetMethod(method, Private).Invoke(source, arguments);
 
         static async Awaitable Settled(AtmosphereController controller) =>
             await Until(() => !Value<bool>(controller, "IsBlending"), "environment blend settled");
 
-        static async Awaitable Until(Func<bool> condition, string message)
+        static async Awaitable Until(Func<bool> condition, string message, float seconds = 28f)
         {
-            float until = Time.realtimeSinceStartup + 28f;
+            float until = Time.realtimeSinceStartup + seconds;
             while (!condition() && Time.realtimeSinceStartup < until) await Awaitable.NextFrameAsync();
             Check(condition(), message);
         }

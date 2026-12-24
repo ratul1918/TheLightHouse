@@ -47,6 +47,8 @@ Shader "TheLightHouse/Harrow Storm Sky"
                 float3 viewDir : TEXCOORD0;
             };
 
+            TEXTURE2D(_HarrowSkyDensity);
+            SAMPLER(sampler_HarrowSkyDensity);
             CBUFFER_START(UnityPerMaterial)
                 half4 _SkyZenithColor;
                 half4 _SkyHorizonColor;
@@ -122,6 +124,13 @@ Shader "TheLightHouse/Harrow Storm Sky"
                 float n1 = fbm(uv + windDir * timeOffset);
                 float n2 = fbm(uv * 1.8 - windDir * (timeOffset * 1.35) + float2(1.4, 2.7));
                 float cloudNoise = n1 * 0.65 + n2 * 0.35;
+                // The source contains only the upper hemisphere. Keep the authored sea and horizon.
+                float2 skyUV = float2(atan2(dir.x,dir.z)*0.159155 + .5 + timeOffset*.013,
+                    asin(saturate(dir.y))*.63662);
+                half3 skies = SAMPLE_TEXTURE2D_LOD(_HarrowSkyDensity,sampler_HarrowSkyDensity,
+                    float2(skyUV.x,clamp(skyUV.y,.005,.995)),0).rgb;
+                float density = lerp(lerp(skies.r,skies.b,_MoonVisibility),skies.g,smoothstep(.66,.96,_CloudCoverage));
+                cloudNoise += (density-.5)*.24*smoothstep(.015,.25,upFactor);
                 float cloudEdge = lerp(0.64, 0.16, _CloudCoverage);
                 float stormClouds = smoothstep(cloudEdge, cloudEdge + 0.30, cloudNoise);
 
@@ -146,6 +155,7 @@ Shader "TheLightHouse/Harrow Storm Sky"
 
                 // Horizon fog blend: smooth transition into sea-level dense fog
                 float horizonFog = pow(1.0 - abs(dir.y), 3.5);
+                finalColor *= 1 + (density-.5)*smoothstep(.02,.32,upFactor)*.31;
                 finalColor = lerp(finalColor, _SkyHorizonColor.rgb, horizonFog * 0.95);
                 finalColor += _SunGlowColor.rgb * (sunHalo + sunDisc * 1.6) *
                     (1.0 - stormClouds * 0.88) * smoothstep(-0.045, 0.035, dir.y);
@@ -160,6 +170,8 @@ Shader "TheLightHouse/Harrow Storm Sky"
                     float land = (1.0 - smoothstep(height - 0.002, height, dir.y))
                         * smoothstep(0.0, 0.017, height) * smoothstep(-0.04, 0.01, dir.y);
                     half3 slate = _SkyZenithColor.rgb * half3(0.40, 0.49, 0.59);
+                    float seaMist = 1 - smoothstep(-.008,.046,dir.y);
+                    slate = lerp(slate,_SkyHorizonColor.rgb,.34*seaMist+.11*_CloudCoverage);
                     finalColor = lerp(finalColor, slate, land * (0.47 + ridge * 0.36));
                 }
 

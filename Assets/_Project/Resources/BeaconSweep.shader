@@ -36,7 +36,8 @@ Shader "TheLightHouse/BeaconSweep"
                 float soft = saturate(1-i.uv.x*i.uv.x);
                 float mist = soft*soft*(1-i.uv.y)*(1-i.uv.y)/(1+6*i.uv.y);
                 float r2 = dot(i.uv.xy,i.uv.xy);
-                float lens = exp2(-8*r2) + 3*exp2(-75*r2);
+                float lens = .82*exp2(-8*r2) + 2.35*exp2(-75*r2);
+                lens += .16*exp2(-19*abs(i.uv.y)-4*i.uv.x*i.uv.x);
                 float energy = i.uv.z > .5 ? lens*(.8+3*i.fade.y) : mist*(.64+i.fade.y);
                 return half4(half3(1,.81,.51)*energy*i.fade.x*_BeamIntensity,0);
             }
