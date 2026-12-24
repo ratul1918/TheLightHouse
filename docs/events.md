@@ -585,6 +585,10 @@ HUD banners present the existing objective, room, page, checkpoint and item even
 
 ## Keeper setup
 
+The wardrobe alone uses the Sculta stance guide for Daniel’s portrait. The stock humanoid animation resumes for difficulty and departure.
+
+The account gate carries the lighthouse and the motto “Keep the light burning. Never answer the singing.” Outerwear, Shirt, Trousers and Footwear retain the four draft palettes. Accessories selects None, Pocket Watch or Compass for the portrait lapel, persisted on this device per profile on departure. The first-person body excludes the upper chest. The accessory never grants an inventory item or changes the server payload. A/D selects a garment, up/down changes the option, R resets the outfit only, Escape returns and Enter continues to difficulty. Left/right and drag rotate Daniel. Scroll to zoom.
+
 Startup shows a skippable THE LIGHTHOUSE title once over a fogbound tower with a fading red beacon. Studio attribution stays in the credits. The title fades out, then the account gate until login, registration or explicit guest entry. Logout clears the live account. New Game opens the outfit editor followed by difficulty and the departure cinematic. Existing save confirmation still precedes any replacement. Only departure commits the draft and calls StartNew. Continue and chapter selection stay on their existing routes.
 
 Authenticated GET and PUT /profile use the JWT principal only. Jacket, sweater, trousers and boots are palette indices 0–5. Difficulty is 0–2. A missing row returns defaults. A committed write emits PROFILE_SAVED with status saved on the account's existing authenticated WebSocket. The REST response is authoritative. Clients cache non-secret preferences per account or guest and never silently substitute guest access for an authentication failure.
@@ -648,7 +652,7 @@ Only the Act 4 investigation publishes its page, shelf and room prompts. Act 5 r
 ### Cinematic transfers and the last tide
 
 - CinematicView retains one player eye and listener. Mandatory changes of position pass through closed lids. Destination framing is established before opening. Pausing holds the current closure. Optional reactions respect reduced motion and flashing settings.
-- Act 5 maps each existing figure ID to a surveyed lane and a submerged start. The number of accepted advances, side pressure, door milestones, lure ownership and observation gate stay with DrownedManager and DrownedFigure. Emergence is a waterline presentation at the first point. It grants no steps or pressure.
+- Act 5 maps each existing figure ID to a surveyed lane and a submerged start. The number of accepted advances, side pressure, door milestones, lure ownership and observation gate stay with DrownedManager and DrownedFigure. Emergence runs from the submerged first point to the lane’s shallow shelf. It grants no steps or pressure.
 - On live DawnReached, each active figure turns at its own delay, reverses from the visible position along its lane and retires under open water. A restored dawn is already complete. Contact sounds and surface effects send no AI noise or story events. The existing four full-detail slots limit foot fitting.
 - Crane's existing agent owns the protective lure. The doorway hands off to the shore under the same checkpoint rules. The player retains the final gaze after the farewell. No new camera state or transient animation progress is saved.
 
@@ -759,3 +763,189 @@ count toward the first investigation. Rejected sounds never produce detection fe
 Only the original fuel-low, cellar hum, footprints, stalker-noise, figure-advanced,
 knocking and sustained hiding signals advance the chapter, in order. Never publish
 AI coordinates. The shore marker is a public lookout, independent of figure positions.
+
+### Watch HUD and durable checkpoints
+- The course follows confirmed story events and live device state. A broken cartridge, fuel transfer and physical ignition are distinct tasks. Storm diagnosis is an optional route. The original crank, darkness and healthy-charge conditions still gate progression. Companion guidance uses the same view.
+- SaveSystem publishes a scene-facing persistence receipt only after a local write attempt or acknowledgement of the matching cloud revision. CheckpointReached alone is never proof of persistence.
+- Schema 1 gains optional capture version, profile, slot, elapsed campaign and accumulated healthy-storm seconds. A safe manual save captures current doors, physical flags, inventory, vitals, pose and lamp together. Unsafe pursuit, scripted hiding and active finale intervals retain the last recoverable checkpoint. Entry snapshots belong to the destination. Continue initially chooses the latest valid local slot for the active profile. Explicit load and retry stay within the chosen slot. Ranked time stays server-owned.
+- Gameplay high contrast increases text outline strength without adding HUD plates. Acoustic levels remain driven by NoiseHeard and NoiseRegistered.
+- Safe footprint inspection commits A2-B03. Restore reconstructs Crane through his authored spawn without replaying the signal. Later knocking and hiding remain protected. Both clue pages commit independently in Act 4. A restored recorder is stopped only once its evidence is known.
+- Capture v2 stores pitch, stamina, exhaustion and the server-issued run reference. A restored run still requires the authenticated server recovery check. Retry does not start a timer. Manual save blocked during a device session. Stable device exits commit physical state.
+- Aiming at a hiding place during preparation identifies cover. In the storm, the chart can route a player short of breath to nearby cover. These route hints do not complete story or award challenges.
+- Spring Boot checks modern mission envelopes against the authenticated profile, requested slot, chapter, cursor, inventory, evidence and flags before any write. Legacy envelopes without a versioned mission retain their prior migration path. Malformed writes cannot advance the revision.
+- A4-B04 remains the story cursor when the shed key is acquired or the room lock opens. These two physical events refresh that checkpoint after dispatch. A new checkpoint must not mix an older episode with a later actor pose. The house front exit is the recommended route to the yard.
+- Slot cards use the chart room at the captured feet, the actionable task, and campaign playtime at capture. Profile changes invalidate pending Continue requests. Verified destinations use matching local and cloud mission lists. Legacy emergency files without embedded mission ownership are confined to their original path.
+- While the family photo exclusively owns the cinematic camera, Crane cannot initiate a catch. Cancellation releases protection immediately. Once the revelation commits, existing post-reveal behavior takes over. Saves are unavailable while that camera is leased.
+- The final watch uses the live hold and dawn clocks, saved independently of player options. Until dawn, Retry uses the committed hold or intervention boundary. After dawn the pier route is available. The Act 5 approach uses the main tower exit. Optional storm service stays available between crank bursts if the player reaches the generator with a healthy beam.
+- In Act 5 guide the descent to the main entrance before handing the chart off to the yard or pier. Use the actual tower door position. Save previews omit temporary pursuit instructions.
+- Save writes stage both primary and emergency replacements in their destination directory. A failed write to both destinations retains the previous files. Save verification operates in a disposable namespace and must not overwrite the active profile.
+- On scene entry the pocket torch is granted only if absent. Resuming an in-chapter checkpoint skips the chapter title and inventory acquisition replay.
+
+### Coastal presentation and recovery
+- A cloud read and its conflict decision belong to the original session, profile, selected slot and local snapshot version. A superseded reply must leave live data alone.
+- Crane's visual hierarchy maintains head clearance during contact. Camera recoil is collision limited. Neither can move the AI root, change hit eligibility or issue gameplay events.
+- Rain gusts, surface dampness, pine sway and light colour follow existing atmosphere state. These visual changes never modify the playable ground, navigation or weather timers.
+- Device result headings describe the station. The existing committed result owns the reward and next task. Camera fades, hand motion and Drowned pose offsets have no gameplay authority.
+
+## Phase 13 — checkpoint and interaction continuity
+
+- Each signed-in profile has one pending cloud snapshot per slot. Coalesce writes within a slot, serialize each slot independently and discard callbacks from previous profiles. Only the committed snapshot may advance its cloud revision. Dropping an upload must never erase local progress.
+- A cloud-only slot cannot inherit another slot's revision. A failed slot selection restores the previous selection and reports the failure. Preview responses belong to the session that requested them.
+- Focus checks reuse scratch storage and retain line-of-sight, physical reach and hold rules. Releasing a control or losing focus still ends the interaction once.
+- After Gear Factory records a flooded starter, focus provides directions to the lantern room. A repeated press on the failed starter emits no restart sound, acoustic stimulus or second reward. Restoring a failed generator stops any existing idle loop.
+- Companion transmissions expand the channel for unread messages, distress, pending requests and control input. An acknowledged message may collapse without changing its delivery state.
+- Stable in-act checkpoints record the held tool and torch switch independently from inventory ownership. Legacy snapshots and chapter starts default to empty hands. Only restore an owned tool, after initialization, without replaying pickup or attack events.
+- Night Watch uses the existing reserve countdown to guide a descent toward cover. The fuel threshold still owns the shanty trigger. Scouting is optional.
+- Cloud receipts update metadata against the committed local flags. Discoveries added while an upload is pending belong to the next save. For existing local capture-version-2 files only, a discrepancy confined to chart/ or watch/ metadata may use the committed outer list. Story, physical flags, items, pages, profile and slot must still match. Cloud payload validation remains strict.
+- The optional flooded-starter hint recommends crouching on the spiral. It does not alter acoustic detection, stair patrol or the dynamo objective.
+- A deliberate Use cloud decision must load the chosen valid remote checkpoint or return an unavailable result without changing local progress. Continue and the conflict picker identify the act and current task without exposing internal beat and database revision identifiers.
+- After the credits fade in, EndingUI displays the last watch's recorded grade and time above Main Menu when available. The report is local, including on restored completions. Its display neither submits results nor waits for network confirmation.
+
+### Phase 13B | Surface and instruction ownership
+
+- A campaign scene load may decorate existing render anchors with shared maritime materials and non-interactive visual children. Preserve roots, colliders, physics layers of gameplay objects, item identities, event order and navigation. Never persist dressing in a checkpoint. Weather remains the only owner of sky state.
+- The active WatchCourse task owns objective guidance. A first hint identifies a destination and the next hint gives the action. Reset this progression when the task changes. Only a committed story event can trigger a story completion cue. Modal views and cinematics retain exclusive input.
+- Hints use the active location and a scene clue for the first request and the existing task-specific procedure for a repeat. When danger interrupts, show safety guidance immediately. Failure coaching is presentation only. It cannot issue a retry, consume inventory, grant progress or submit a challenge result.
+- Inventory descriptions are based on acquired IDs only. Concealed story evidence stays gated. Eye motion and figure pose variation must not feed back into perception, dialogue timing or root motion.
+- Timed record labels use the server's integer milliseconds. Format long durations as minutes and seconds without changing leaderboard order, submission data or eligibility.
+- Brass and iron railings keep metal shading. The cellar uses a low, cool reflected-light floor on masonry, independent of enemy vision, blackout logic and torch power. Posed foliage, breathing and hand easing are visual only.
+- Hardware on a hiding spot is visual only. Hide this trim for the occupied spot on HidingEntered and restore it on HidingExited. The original pose, line of sight and interaction collider remain authoritative.
+- Refreshing a reserve or progress reading does not count as another hint request. Preserve the displayed clue level until the next request or task change.
+- The refrigerator shell is cosmetic. Retain its original body collider and latch. Act 2 scouting can discover the same cover entries as Act 1. Observation grants no items, progress or stealth immunity.
+- A companion room without an operator shows its invite briefly. F9 recalls it without cycling a radio call. Incoming membership requests and connectivity loss take precedence, including during device use. Do not display controls for an absent operator.
+
+## Phase 13C • Moving surfaces and actors
+
+- AtmosphereController's interpolated weather drives wind, surface detail, wetness, visibility and the ocean. The ferry reads the visual wave bands. Only Boatman owns the moving keel and wake. Checkpoints retain the original weather phase and voyage gates, never transient wave, foam or particle state.
+- Presentation may offset the existing hull during travel and ease it to the exact mooring. The camera shares the seat, with reduced roll under reduced motion. The ferry never writes the water trigger, flooded state or boat availability.
+- Rain impacts require an exposed surface and an unsheltered viewer. No impact emits an acoustic stimulus. Flash brightness uses the original storm strike and accessibility setting. Thunder and enemy masking remain owned by StormController.
+- Foot, face, posture, garment and cinematic offsets are visual. No change to root navigation, observer checks, interactions, story event ownership, skip, rewards, saved flags or voice playback.
+
+## Act 5 • Farewell on foot
+
+- A5-B04 authorizes one shoreline sequence. DoorwayBlock releases Crane before the shore takes over. His pursuit agent and root motion stay off. The existing opening eyelid transition masks initial staging. Only the shore stride controller may move him during the visible exit.
+- Keep Daniel, the hum and the approved final line in order. Wait for the line to end before turning. Grounded footsteps use planted feet, the island surface and local wave height. Only foot contacts create step cues. Ripples are presentation only. Kneeling starts after the last wading step.
+- Finishing or skipping retires Crane and publishes last-line once. A5-B05 commits a stable boarding checkpoint. Restoring it keeps Crane retired and restores BoatEnding availability without replaying the farewell or emitting another beat. A5-B04 saves still play the farewell. A5-B06 remains the completion gate.
+- If the current feet are too near a pier rail for a standing capsule at A5-B05, resolve the boarding pose against the dock deck with full standing clearance. Never deliberately return Daniel to the lantern room after a successful farewell.
+
+### 13E / 13F · Shore and watch
+Act 5 Hold starts a staggered submerged approach to the first shallow shelf on each surveyed lane. This carries no attack or objective credit. Beyond that shelf only the existing unseen, lamp-authorized advances are permitted. FigureAdvanced continues to describe a committed step. In Act 5 FigureAtDoor requires physical arrival, and diversion, recoil and dawn cancel pending contact. DawnReached supersedes pursuit, permitting a reaction, pivot and uninterrupted reverse traversal even under observation. Retire below the trough. Restored post-dawn checkpoints remain clear.
+
+Watch guidance derives optional detours, return routes and resource advice from live local state. Directions never grant discoveries, spend supplies, submit puzzles or commit beats. Pursuit and cover take precedence over optional investigations. Persisted mission flags remain authoritative on reload.
+
+### Drowned appearance
+The existing Shallows animator and surveyed movement remain authoritative. Salt growth, streaming wrack, facial damage and asymmetrical poses are cosmetic. No sight, hearing, advance, attack, reward or checkpoint events originate from them. Observation freezes the figures under the existing rules. Secondary motion respects reduced motion and pauses. Crane keeps his separate identity.
+
+### Night Watch sighting and lethal impact
+- A2-B05 guides Daniel to the east edge of the tower courtyard, then gives relative camera directions. A visible upper body counts when the waist is occluded. No interaction key, exact standing position or enemy map pin is required.
+- During the first Night Watch lesson a brief continuous look away can bring the first wave forward. All normal darkness, observation, freeze and movement gates still apply. Only a real advance may emit figure-advanced. Later waves keep their normal intervals.
+- PlayerDeath triggers one nonverbal death.undertow cue on the SFX bus. The lethal reaction does not request Daniel's spoken catch line or a startle gasp. Surviving an attack retains the hit reaction.
+
+### Tidal footing
+- The east pool and dock foreshore use the solid island mesh and the matching baked navigation surface. Open Sea supplies mean tide, never physical support. Submerged cellar floors and dry decking are excluded. Waves affect spray rather than locomotion.
+- Depth reduces travel speed and disables knee-deep sprinting. A wet boot replaces its surface on the ordinary FootstepSystem event, with one NoiseEmitter emission per contact. Particle wakes do not emit gameplay noise.
+- Follow shore navigation under the existing sight and light gates. Submerged emergence and dawn exits retain authored routes beyond navigable ground.
+- A loud wet footfall may divert one nearby, unobserved, eligible Drowned after masking. Respect cooldown, darkness, freeze, first-sighting lesson, solid occluders and finale scripting. Never award a story step from a sound.
+
+### Storm instructions and chapter handoffs
+- On A3-B02 guide the player to the lantern-room crank. Testing the generator is optional and never substitutes for the first effective stroke. After A3-B03 tell the player to leave the station, let the beam dip and turn away from the sea. Only the existing darkness advance releases A3-B04.
+- Display accumulated healthy seconds separately from current charge. Use StormSettings for both the threshold and duration. Time already counted survives a dip. Danger and occupied cover retain priority. The journal, HUD and live Power Rush screen must agree, including on checkpoint recovery. Guidance never emits a story signal.
+- For automatic adjacent-act handoffs, finish dialogue, ignition and any open final diary first. Fade to a single chapter card giving the last action, next chapter and destination. Do not replay a second title on entry. New Game, Continue, retries, cloud conflict handling and menu loads retain their own flow.
+
+### Phase 13H · Campaign guidance
+- StoryDirector and committed flags own advancement. WatchCourse derives the brief, purpose and actionable destination from live equipment, threat and evidence. Hide optional work during pursuit. Never expose future beats as pending work.
+- The journal opens on the current watch. Detailed help is opt-in. The Coastguard receives the same current task and place without the detailed puzzle hint. Range measures the displayed route waypoint.
+- Record completed work and named device outcomes from earned story flags and committed physical device results. Chapter reports stay in the journal. Local summaries confer no leaderboard eligibility.
+- Opening the journal with the Journal binding lands on the Watch log. Explicit inventory and evidence requests still open the selected tab. Refresh the open task and hint as the world changes. Completion of the finale hold is based on FinaleDirector healthy time. The separate dawn phase remains authoritative after intervention.
+- Compact chart headings identify the current room or floor. Destination instructions stay in the objective strip and on the expanded chart. A route turn and the final destination can be on different floors. Keep the text readable over open sky.
+- During inspection only, lift the family print’s reflected colour and settle Crane’s gaze toward the child in the remembered shot. Restore the original renderer override on cancellation, skip, normal completion and disable. No photo presentation change emits a story event or alters the dialogue.
+- Power Rush accuracy is undefined until a judged stroke. Assisted charge and the number of judged strokes are independent. Only show a percentage after an attempt. Resolve the finale clock before Start as well as during operation.
+- Frame the remembered portrait using the posed head once per recall, retaining the tower in view. A short-range, shadowless fill exists only for the recalled human visual. Restore removes it before gameplay resumes.
+- Dynamo guidance is exclusive to the owning scene. Act 3 uses the storm gate. Act 5 uses FinaleDirector even if an inherited StormEndCondition exists in the same scene. Practice and ranked sessions use their own definitions.
+- A restored hunter may still be navigating during recognition. Detach only the remembered human visual for the shot and restore its original parent, sibling, scale and local pose before returning the actor to gameplay. The AI root and path must remain untouched.
+- An elevated dawn checkpoint always routes down the spiral before the pier, regardless of the entrance door’s restored swing angle.
+
+### Campaign equipment and evidence integrity
+
+StoryDirector remains the authority for chapter boundaries. A3-B09 and A5-B04 may release an occupied dynamo without issuing a puzzle win. An assisted turn can supply real power. Only intentional manual input contributes to Story accuracy. Charge present at entry is never output for this turn. A voluntary exit with no work is cancellation. Partial physical output survives an exit or interruption without fabricating a completion. Only explicit, successful service publishes completed then reward_committed once. Challenge rules remain separate.
+
+Opening reserve storage shows wheel positions. A deliberate inspection of the attached service tag reveals the combination. Wrong tests give mechanical feedback without releasing the shackle. The archived tape may produce transport noise when accessible, but the full greeting and A4-B03 require reconstruction, playback and confirmation. Concealed devices must not report activity. Campaign navigation distinguishes distance along the route from a turn marker. Preparing the cellar route on night watch may request a reserve inspection before the automatic low-level warning. This uses the lamp's existing one-shot request, with no fuel loss or new story flag.
+
+Story device operations keep the seven existing IDs. A mounted cartridge, sealed hose, and aligned starter authorize the next physical step. The reserve wheels and shackle are the campaign lock. Story Signal Escape uses the actual receiver dial, interference and a sustained lock before committing signal-tuned. A failed or cancelled tuning attempt cannot publish the carrier. Online variants retain their own scoring and mechanics.
+
+On a manual save between A5-B02 and A5-B03, resume Crane's intervention and wait for his real arrival before starting dawn. The courtyard remains in Flood if A5-B01 is still outstanding. Dawn after A5-B03 advances with working light and pauses during a catch. The restored light and dawn clocks use their separate existing fields.
+
+The locked Act II cellar handle requests reserve-inspection through StorySignal before testing its lock. Only the night-draining lamp may answer this request through the existing reserve callback. Only A2-B01 unlocks this door. A1 and A4 gates are unaffected.
+
+Campaign telemetry extension. Keep the existing eight fields and IDs. In addition to cancelled (no work), the service may end as interrupted (damage or lost control), partial (measured fuel or charge already delivered), or watch_closed (A3-B09 or A5-B04). These three outcomes are campaign-only and never competitive finishes. They supersede the earlier generic cancelled encoding for unfinished work. Earned watch milestones remain owned by StoryDirector. The starter diagnosis and archive speaker identity belong after discovery.
+
+Stored charge is a percentage of the current battery. The dynamo work counter measures cumulative output across discharge cycles. Label gross output in battery equivalents once it reaches capacity and reserve percentage readouts for stored levels and fractional output.
+
+### Final player review
+
+The campaign fuse interface uses the existing cartridge and spare state on entry and after each action. A seated cartridge requires tracing the three contacts and reaching the terminal. Once the trace succeeds, contact closure is automatic. The HUD must not ask the player to repeat completed repairs. The fuel valve remains a separate manual action after the pressure test. No change to device authority, rewards or online controls.
+
+During A2-B05 after observation, when facing inland and safe, the existing reserve readout shows remaining fuel and the lamp's actual weakening threshold. Hide the reading under immediate threat. Floor directions may remain available on a known destination even when a route is temporarily unavailable. Only a valid route may supply a turn marker or distance.
+
+Character presentation uses actual ground travel for stride feedback. A stationary root must not keep stepping on residual navigation velocity. A planted boot releases smoothly as movement stops. A repeated conversational cue does not restart the same seated clip. These corrections do not move the actor root or change story timing.
+
+On the frame the room lock opens, the key control relinquishes the hand, hides the hold prompt and shows the existing unlocked confirmation. No second door action is sent. Pre-posed hands retain the shaft contact axis through near-parallel wrist orientations. A stationary flashlight keeps the authored grip and beam socket.
+
+During the final hold, the front door prompt applies only to a player outside at entrance height. An upstairs player beside the balcony door still needs the lantern dynamo.
+
+## Final watch • campaign presentation
+
+The seven device sessions keep their existing operation, cancel and reward owners. In Acts III and V a playing Power Rush docks below the live scene. Stored charge is bounded to 100 percent. Work over several discharges uses battery equivalents. Holding assist flags the timed story run separately from a manual run. Ranked practice continues to use its existing challenge rules.
+
+The storm needs 52 cumulative healthy seconds and the darkness advance. Act V needs 32 healthy seconds after the courtyard, a real lure arrival and 26 seconds of lit dawn. A brief live view follows Crane during his intervention while the controls stay available. The camera cannot complete a beat. In Night Watch a reserve inspection increases consumption only above the weak-beam threshold. The figures still require observation, broken sight and weak light. Knocking ends after one escalating phrase and a quiet interval in cover still completes the encounter. Cover narrows the view and nearby breathing follows the existing noise path.
+
+First Light recommends collecting the can on the way from Marta to the tower. The lamp still allows an earlier visit. First-watch service gives the circuit priority if Daniel already has fuel, then the hose, then ignition. All three require separate inputs. The keeper’s door is on the upper landing above the study. World lettering uses the existing lintels and never adds collision. Recognition holds the print again before lowering it. The final boarding step moves only the owned camera before the covered seat transfer.
+
+Campaign timing edition 2.3 separates the shorter watch from previous ranked records. Only this edition uses split lower bounds of 50 and 56 seconds for Acts III and V, allowing two seconds of transport variation. Older runs retain their original checks. Online challenges retain their own 3.0 edition.
+
+The borrowed human rig in the family memory eases its leading arm back toward the torso during recognition. This affects only the memory pose. The original animation supplies the fingers, and the camera, trigger and evidence stay with their existing owners.
+
+When the Act II locker has no serialized investigator, entry resolves the existing scene stalker once. Breathing stays on NoiseEmitter and uses the authored danger radius. The generator locker faces the approach across the tower, with the player retaining manual peek. The camera does not track or reveal hidden actors.
+
+Catch framing keeps the impact offset through the fall. A swept camera radius constrains both the low eye point and the setback against the level. These offsets never change the player capsule, damage result or Retry checkpoint.
+
+In Act III, direct pursuit contact now has a short shoulder anticipation before the existing catch and block checks. Breaking contact cancels it. Search, locker checks, the crank climb and the post-reveal pause keep their separate conditions.
+
+During an unreduced catch the gaze follows the attack through most of the fall. The landing view stays above low stair trim and the sweep includes solid prop colliders. Reduced motion continues to suppress the animated fall.
+
+The service tag beside the shackle is the source of the reserve combination. After inspection, the lock panel describes wheel order without copying the four digits into the status or header. The physical tag remains readable on return.
+
+At full cinematic eyelid closure, hand meshes stay masked even if their overlay camera renders after the eyelids. The grip continues to update under cover and is visible again on opening.
+
+The live courtyard angle has a short, local, shadowless fill to separate Crane’s coat from unlit ground. It exists only while the camera is active, follows the same exposure envelope and does not affect gameplay light, AI sensing or the beacon.
+
+On the Act V breach and dawn beats a brief live shoreline inset shows the west shallows while Daniel remains free to move. It never feeds observation, aim or gameplay input. It uses a fixed shot and closes before the farewell.
+
+The retreat shot waits for a returning figure to enter the west shallows, including after Continue. It expires without displaying a shot if no actor reaches the frame. It does not move any figure or affect the dawn clock.
+
+### Exterior escape and Daniel
+The courtyard ladder is a reversible traversal on the tower's south gallery. E mounts from a grounded landing after the tower has opened. W and S travel up and down. Climbing owns a player control lock and suppresses the torch until release. Each rung uses existing acoustic feedback. A checkpoint records the last safe landing during traversal. No story event, reward or chapter transition is issued by the ladder. The spiral remains available. FireAxe is a retired optional inventory ID, accepted only for legacy save compatibility. Daniel's supplied rig replaces the wardrobe body while first-person hand interactions retain their separate bindings.
+
+The ladder fits between existing gallery posts 10 and 11. Act 1 checks the committed tower-opening beat. During the Act 5 light defense, the downward prompt is withheld until the threat ends. Mounting requires grounded, standing, unlocked movement and a clear approach facing the ladder. The existing Interact and Move actions drive traversal. Landing restores the previously held light and its switch state. Death and checkpoint restore clear traversal ownership. Manual saves still follow the ordinary mission restrictions. An act-start restore in the same loaded scene uses the original entry transform.
+
+### Advanced encounters
+The optional Act II fire axe and its Act III carry supersede the retirement rule above. Restore a committed FireAxe item and held state without granting it on load. Holster both tools on the ladder. Evasion is physical during mounting.
+Crane owns perception, navigation and one pending strike. Hunt requires clear sight. A registered noise is an investigation lead, never proof of continuous sight. Hunt retains the last witnessed position. A witnessed locker entry or registered loud breath can justify inspecting that locker. Quiet concealment after the knocks requires a quiet breathing interval and no unresolved pursuit. Threat cues never disclose coordinates.
+A single attack clock drives the visible reach and the impact check. A miss still costs recovery time. Frontal guard spends stamina. PlayerHealthState.TakeDamage is the damage authority and only zero health permits the fatal sequence. Reveal, disable, death and restore invalidate pending contact. No attack can be started during checkpoint protection. The finale darkness grace event is a bounded damage pulse subject to the same health rules. No new checkpoint schema or network message is required.
+
+### Survival gameplay pass
+One Crane owns navigation. Committed strikes, witnessed cover inspection, recent visual pursuit and an accepted stair transit outrank repeated acoustic leads. Nearby repeats refresh a search without restarting the state. Loss of sight never updates the last witnessed point. Cabinet ejection gives a brief opportunity to move before another windup. Holding guard costs stamina, with a reduced impact cost for timing the raise. The noise band and temporary detection advice are independent of the mission destination.
+Campaign reserve-lock lifecycle timing begins at the first physical wheel, service tag or test action. Testing the right combination authorizes the shackle action. Only the existing transaction grants the reward. Ranked timings remain server owned.
+The campaign pause handler routes Escape to the active device first. A device that closed earlier in the same frame consumes that cancellation, even on enemy interruption. A later Escape can pause normally.
+
+Storm machinery uses the existing masked NoiseHeard signal exactly once. A fixed crank transmits vibration up and down the tower structure. Only for that source, weight vertical distance by 0.32 when testing audibility. The destination remains the physical station, never Daniel's hidden position. Ordinary steps keep their floor and obstruction rules. The gallery threshold is the final approach to the 26.5 m deck. Stair patrols below it are not gallery arrivals.
+
+### Final targeted corrections
+Retire FireAxe from campaign pickups, inventory and held tools. Validate old save envelopes before stripping that ID from both mirrors and clearing only the retired held tool. A close frontal shove costs stamina and staggers without granting items or damaging Crane. Maintain the same death, noise and checkpoint events.
+The three replacement bodies share the existing Drowned avatar, route owner and animation controller. The fourth supplied model carries an axe and stays out of play. The exterior ladder retains its landing coordinates and receives wall shoes at the base. Post-recognition cover is presentation only and must not publish Act V events.
+
+During the existing first-person dock recollection, only after Daniel finishes naming his father, cancel pending Crane contact and stage a defensive step and recoil. The apparition is a visual child with no simulation, reward or checkpoint authority. The photograph still commits A4-B05 through its existing completion path.
+
+During the existing Act V live lure view, include the nearest visible shoreline actor in the framing when the courtyard sightline is clear. Camera framing cannot advance or reposition an actor.
+
+On chapter completion, an active ladder traversal keeps its controls until dismount. Delay the chapter curtain so the hands cannot cover its text. Retry and explicit loading retain the current immediate release path.

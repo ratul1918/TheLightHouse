@@ -19,7 +19,7 @@ Implementation clarification: the low-fuel inspection and boat-shed fuel trip ar
 
 | ID | Beat | Trigger condition | Unlocks |
 |---|---|---|---|
-| A2-B01 | Fuel runs low | Lamp fuel crosses the low threshold during Night. | Investigate the sound via the keeper’s house cellar door. |
+| A2-B01 | Fuel runs low | Daniel checks the reserve cellar during Night or fuel reaches the low threshold. | Investigate the sound via the keeper’s house cellar door. |
 | A2-B02 | Shanty below | Player enters the cellar audio zone. | Shanty clue; deeper cellar route. |
 | A2-B03 | Footprints with no return | After A2-B02, the player focuses and inspects the final print. | Activate Crane at the baked spawn. Leave via the cellar stairs. |
 | A2-B04 | Hunted by sound | After A2-B03, Crane accepts player-generated noise with a complete navigation path. | Track sightings in the shallows, including earlier ones. |
@@ -28,7 +28,7 @@ Implementation clarification: the low-fuel inspection and boat-shed fuel trip ar
 | A2-B07 | Hide success | After the committed knock sequence ends, remain hidden and uncaught through a fresh breathing interval. | Act 3 transition. |
 
 Act 2 test scene starts directly at Night, with the Act 1 chain already bypassed for testing.
-A2-B01 uses a serialized low-fuel threshold (30 units by default) and unlocks the cellar. The reserve can becomes accessible once the storage lock opens.
+A2-B01 unlocks the cellar. The night lamp requests reserve inspection once, either on a deliberate handle check or at its serialized low-fuel threshold (30 units by default). Both paths use the legacy fuel-low signal. The handle does not remove fuel. The reserve can becomes accessible once the storage lock opens.
 A2-B02 reveals the final print's non-blocking focus target. It is available only until A2-B03.
 Each required beat is gated by the previous entry in the ordered Act 2 chain. Early Act 2 signals are not buffered.
 Each Act 2 figure stays within its initial observation route until seen once. Once observed it can advance when out
@@ -53,8 +53,8 @@ Act 3 primary order is A3-B01 → B02 → B03 → B04. B05–B09 are optional/co
 checked once by StoryDirector after their explicit prerequisiteId; they do not block the primary sequence.
 The test scene begins directly in Storm; StormBeats requests B01, and the generator fails after a delay.
 For an integrated Night sequence, StormBeats makes B01 eligible after A2-B05 and return to lantern height.
-The chosen end condition is accumulated healthy-lamp time (90 seconds by default), after the first darkness advance.
-Retry or Continue from the generator-failure checkpoint restores normal Crane and re-arms storm completion. The A3-B04 darkness checkpoint uses the authored Act 3 entry stance and restores supernatural Crane silently. Both checkpoints measure the existing 90 seconds of healthy-light time again. Committed A3-B04 carries into later acts, including the protective turn and farewell. Older saves without the darkness beat restore normal Crane.
+The chosen end condition is accumulated healthy-lamp time (52 seconds by default), after the first darkness advance.
+Retry or Continue from the generator-failure checkpoint restores normal Crane and re-arms storm completion. The A3-B04 darkness checkpoint uses the authored Act 3 entry stance and restores supernatural Crane silently. Both checkpoints measure the existing 52 seconds of healthy-light time again. Committed A3-B04 carries into later acts, including the protective turn and farewell. Older saves without the darkness beat restore normal Crane.
 The transition opens Act 4. The gameplay state starts in Storm and moves to Finale at A4-B06. The peak storm gives way to residual rain and fog. Pursuit and figure pressure ease, and the lamp is stabilized.
 Figures still freeze while observed, even when extinguished. Pulse pushes back only unobserved figures,
 preserving the existing observation contract.
@@ -99,7 +99,7 @@ The final entry is authored on the nightstand beside the photograph in Crane's q
 | ID | Beat | Trigger condition | Unlocks |
 |---|---|---|---|
 | A5-B01 | Courtyard floods | Player enters the authored courtyard volume in Act 5. | Finale pursuit; Drowned courtyard formation. |
-| A5-B02 | Hold the light | Beacon is healthy for 75 accumulated seconds after entering the courtyard. | Crane's protective route and door slams. |
+| A5-B02 | Hold the light | Beacon is healthy for 32 accumulated seconds after entering the courtyard. | Crane's protective route and door slams. |
 | A5-B03 | Crane remembers | Crane reaches a valid protective lure point and issues the lure. | Dawn countdown. |
 | A5-B04 | First light | Finale objective completes and dawn threshold is reached. | `DawnReached`; Drowned retreat; Crane doorway block. |
 | A5-B05 | Last line | Daniel reaches the dock trigger and Crane completes the lullaby. | Crane's rest; morning boat transition. |
@@ -107,14 +107,14 @@ The final entry is authored on the nightstand beside the photograph in Crane's q
 
 These six IDs already cover every requested Finale phase, so no additional IDs were added. `FinaleDirector`
 maps Flood to A5-B01, completion of the authored Hold duration to A5-B02, Crane's intervention/lullaby to
-A5-B03, DawnController's completed threshold to A5-B04, the shoreline sequence to A5-B05, and the boat-ledger
+A5-B03, DawnController's completed lit interval to A5-B04, the shoreline sequence to A5-B05, and the boat-ledger
 epilogue to A5-B06. `StoryDirector` publishes `DawnReached` only after committing A5-B04.
 
 The direct Act 5 scene starts in `Finale` with charge mode active at 0.18. Fourteen Drowned figures press the
 courtyard while Hold progress raises their advance cadence; observed figures still freeze. After A5-B01 the
 player has a 55-second approach window to climb to the crank. The first effective crank stroke or expiry of
 that window arms the ordinary extinguished-beacon failure rule. A courtyard checkpoint restore grants the
-same approach window. The Drowned advance throughout the approach and the 75-second hold remains in force.
+same approach window. The Drowned advance throughout the approach and the 32-second hold remains in force.
 Crane protects Daniel through his slams and lures, carrying forward `CraneHerding` and `PostRevealMode`.
 A5-B04 disables catch pressure and opens the dock route. A5-B05 resolves Crane at the
 shoreline, and A5-B06 transitions `Dawn` to `Ending`. Continue from A5-B04 resumes the

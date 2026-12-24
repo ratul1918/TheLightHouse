@@ -2,6 +2,8 @@
 
 The seven fullscreen boards use a shared instrument case and reuse the campaign’s keyboard movement bindings. Select **Start** after reading the objective. Escape releases the device immediately in the campaign. In Showcase it pauses or resumes the demonstration. Tab moves through screen controls. On placement boards, Enter selects or places, Space tests, X removes and I inspects a tape fragment. Fuel Flow also uses R for rotation.
 
+Story overrides for the shared boards apply before the arcade rules below. Replace C before testing. Open the valve after the pressure test. On the receiver, tune to the tallest peak, then allow a stable lock. Three failed tests require a retry. On the cabinet, read the metal tag, set the wheels, test and pull the shackle. At the dynamo only deliberate directional attempts contribute to Story accuracy. See [event semantics](../events.md) and [service authority](MINIGAME_REWARD_CONTRACT.md).
+
 | Challenge | Authored level | Success | Failure and recovery |
 |---|---|---|---|
 | Circuit Runner | A 13 × 7 copper grid, three junction nodes, a burned trace and three moving shorts. The next short position is shown as a ring. | Visit all three nodes and reach the output. | Contact costs a life and resets the pulse at the input. Activated nodes remain charged. Three attempts and 50 seconds per attempt. |
