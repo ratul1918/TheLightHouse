@@ -52,6 +52,7 @@ namespace TheLightHouse
             GameEvents.DrownedPressureChanged += Pressure;
             GameEvents.StormAudioChanged += Storm;
             GameEvents.DawnReached += Dawn;
+            GameEvents.PlayerDeath += Undertow;
             SceneManager.activeSceneChanged += ResetScene;
         }
 
@@ -66,6 +67,7 @@ namespace TheLightHouse
             GameEvents.DrownedPressureChanged -= Pressure;
             GameEvents.StormAudioChanged -= Storm;
             GameEvents.DawnReached -= Dawn;
+            GameEvents.PlayerDeath -= Undertow;
             SceneManager.activeSceneChanged -= ResetScene;
         }
 
@@ -163,6 +165,9 @@ namespace TheLightHouse
             drownedVoiceAt = Time.time + drownedVoiceInterval;
             Cue("drowned.exhale", value.To, effectsGain * .44f);
         }
+
+        [SerializeField, Range(0, 1)] float deathGain = .82f;
+        void Undertow() => Cue("death.undertow", Vector3.zero, deathGain);
 
         void Dawn(DawnReachedEvent value)
         {

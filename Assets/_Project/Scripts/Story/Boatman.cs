@@ -64,16 +64,47 @@ namespace TheLightHouse
 
         static readonly int FerryKeel=Shader.PropertyToID("_FerryKeel");
 
+        static readonly int FerrySpeed = Shader.PropertyToID("_FerrySpeed");
+        [SerializeField, Min(.1f)] float fullWakeSpeed = 2.2f;
+        [SerializeField, Range(0,.24f)] float departureHeave = .14f;
+        [SerializeField, Range(0,4)] float departureTilt = 1.9f;
+        Material surface;
+        Vector3 previousKeel;
+        float wake;
+        bool sampledKeel;
+
+        void ResolveSea()
+        {
+            var water = GameObject.Find("Open Sea");
+            if (water && water.TryGetComponent<Renderer>(out var renderer) &&
+                renderer.sharedMaterial && renderer.sharedMaterial.HasProperty("_Shelter"))
+                surface = renderer.sharedMaterial;
+        }
+
         void LateUpdate()
         {
             if(!boat || beyondHorizon) return;
             var bow=boat.forward;
             var at=boat.position;
+            if (Time.deltaTime > 0)
+            {
+                Vector3 step = at - previousKeel;
+                step.y = 0;
+                float target = sampledKeel && step.sqrMagnitude < 4 ?
+                    Mathf.Clamp01(step.magnitude/(Time.deltaTime*fullWakeSpeed)) : 0;
+                wake = Mathf.Lerp(wake,target,1-Mathf.Exp(-Time.deltaTime*4));
+                previousKeel = at;
+                sampledKeel = true;
+                Shader.SetGlobalFloat(FerrySpeed,wake);
+            }
             Shader.SetGlobalVector(FerryKeel,new Vector4(at.x,at.z,bow.x,bow.z));
         }
 
         private void OnDisable()
         {
+            sampledKeel = false;
+            wake = 0;
+            Shader.SetGlobalFloat(FerrySpeed,0);
             Shader.SetGlobalVector(FerryKeel,Vector4.zero);
             StopAllCoroutines();
             if (speaking != null && subtitles) subtitles.Skip(speaking);
@@ -106,6 +137,8 @@ namespace TheLightHouse
             {
                 view.Begin(this);
                 voyage = gameObject.AddComponent<FerryVoyage>();
+                ResolveSea();
+                voyage.Surface = surface;
                 voyage.StartPassage(view,boat,GetComponent<BoatmanPresentation>()?.Face);
                 float waitingUntil = Time.unscaledTime+loadingGrace;
                 while (LoadingScreenUI.Instance && LoadingScreenUI.Instance.IsVisible && !skip &&
@@ -195,6 +228,8 @@ namespace TheLightHouse
 
         internal bool CanDepartInFinale => finaleMode && boat && !departed;
 
+        [SerializeField,Min(.1f)] float boardSeconds=1.15f;
+        [SerializeField,Min(0)] float gunwaleLift=.15f;
         internal IEnumerator DepartInFinale(DialogueLine line)
         {
             if (!CanDepartInFinale) yield break;
@@ -223,6 +258,22 @@ namespace TheLightHouse
                 }
                 if (filter) filter.enabled = filtered;
             }
+            if (view && view.OwnedBy(this) && !view.Reduced && !skip)
+            {
+                var eye=view.Eye.transform;
+                var from=eye.position;
+                var startLook=eye.rotation;
+                for(float t=0;t<boardSeconds && !skip;t+=Time.deltaTime)
+                {
+                    float u=CinematicView.Ease(t/boardSeconds);
+                    var seat=boat.TransformPoint(new Vector3(.22f,1.37f,.73f));
+                    eye.position=Vector3.Lerp(from,seat,u)+Vector3.up*(gunwaleLift*Mathf.Sin(Mathf.PI*u));
+                    eye.rotation=Quaternion.Slerp(startLook,Quaternion.LookRotation(Vector3.up*11f-eye.position),u);
+                    view.Pose(HandMoment.Reach,.42f*Mathf.Sin(Mathf.PI*u));
+                    yield return null;
+                }
+                view.Pose(HandMoment.None,0);
+            }
             if (view) yield return view.MoveLids(this,true,skip ? .08f : .23f);
             if (player && player.TryGetComponent<CharacterController>(out var capsule))
             {
@@ -245,6 +296,7 @@ namespace TheLightHouse
         private IEnumerator MoveBoat()
         {
             if (!boat) yield break;
+            if (!surface) ResolveSea();
             Vector3 start = boat.position;
             Quaternion facingAtDock = boat.rotation;
             Vector3 direction = Vector3.ProjectOnPlane(departureOffset, Vector3.up);
@@ -256,8 +308,11 @@ namespace TheLightHouse
                 float progress = Mathf.Clamp01(elapsed / departureSeconds);
                 float turn = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(.13f, .52f, progress));
                 float travel = finaleMode ? CinematicView.Ease(progress) : progress * progress;
-                boat.SetPositionAndRotation(Vector3.Lerp(start, start + departureOffset, travel),
-                    Quaternion.Slerp(facingAtDock, outbound, turn));
+                float free = Mathf.SmoothStep(0,1,Mathf.InverseLerp(0,.34f,progress));
+                if (finaleMode)
+                    free *= (view && view.Reduced ? .14f : 1f) * (1-Mathf.SmoothStep(0,1,Mathf.InverseLerp(.83f,1,progress)));
+                FerrySwell.Float(boat,Vector3.Lerp(start,start+departureOffset,travel),
+                    Quaternion.Slerp(facingAtDock,outbound,turn),free,departureHeave,departureTilt,surface);
                 if (finaleMode && view && view.OwnedBy(this))
                 {
                     var eye = view.Eye.transform;
@@ -270,7 +325,7 @@ namespace TheLightHouse
                 FerryAudio(Mathf.Lerp(.23f,.43f,travel)*release, Mathf.Lerp(.31f,.51f,travel)*release);
                 yield return null;
             }
-            boat.SetPositionAndRotation(start + departureOffset, outbound);
+            if (finaleMode) boat.SetPositionAndRotation(start + departureOffset, outbound);
             if (finaleMode && view && view.OwnedBy(this))
             {
                 var eye = view.Eye.transform;
@@ -284,7 +339,7 @@ namespace TheLightHouse
             var velocity = 2f * departureOffset / Mathf.Max(.1f, departureSeconds);
             for (float t = 0; t < offshoreSeconds; t += Time.deltaTime)
             {
-                boat.position = start + departureOffset + velocity * t;
+                FerrySwell.Float(boat,start+departureOffset+velocity*t,outbound,1,departureHeave,departureTilt,surface);
                 yield return null;
             }
             RetireFerry();
@@ -294,6 +349,7 @@ namespace TheLightHouse
         {
             if (!boat || finaleMode) return;
             beyondHorizon = true;
+            Shader.SetGlobalFloat(FerrySpeed,0);
             Shader.SetGlobalVector(FerryKeel, Vector4.zero);
             // ArrivalEcho on the seated actor still listens for Daniel's first steps.
             foreach (var part in boat.GetComponentsInChildren<Renderer>(true)) part.forceRenderingOff = true;

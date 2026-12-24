@@ -46,10 +46,10 @@ namespace TheLightHouse.Editor
                 await Load("Act2");
                 Check(!Object.FindAnyObjectByType<CraneForms>(FindObjectsInactive.Include).IsBoss,
                     "Act 2 uses normal Crane");
-                Object.FindObjectsByType<Pickup>().Single(item => item.ItemId == CampaignAxeEquipment.ItemId).Interact();
+                Check(!Object.FindObjectsByType<Pickup>().Any(p=>p.IsFireAxe), "retired axe unavailable");
                 Object.FindAnyObjectByType<SaveSystem>().SaveActEntry("Act3");
                 await Load("Act3");
-                await VerifyCarriedAxe("normal");
+                await VerifyUnarmed("normal");
                 await Until(() => Object.FindAnyObjectByType<SaveSystem>().Data.checkpointId == "A3-B02",
                     "the failed generator commits the normal-form checkpoint");
                 await ContinueCheckpoint("Act3");
@@ -61,7 +61,7 @@ namespace TheLightHouse.Editor
                 Check(stormForm.IsBoss && ((ParticleSystem)Read(stormForm, "mist")).particleCount == 0 &&
                     Object.FindAnyObjectByType<Generator>().Prompt == "Try generator restart",
                     "Continue restores supernatural Crane and the failed generator without mist");
-                await VerifyCarriedAxe("supernatural");
+                await VerifyUnarmed("supernatural");
                 Object.FindAnyObjectByType<SaveSystem>().SaveActEntry("Act4");
                 await Load("Act4");
                 await VerifyProtection();
@@ -78,7 +78,8 @@ namespace TheLightHouse.Editor
                     ((DrownedFigure[])Read(Object.FindAnyObjectByType<DrownedManager>(), "figures"))
                         .All(figure => !figure || !figure.gameObject.activeSelf),
                     "Continue after dawn restores the supernatural farewell and completed Drowned retreat");
-                GameEvents.RaiseStoryBeatTriggered(new("A5-B06"));
+                await VerifyBoardingResume();
+                GameEvents.RaiseStorySignal("next-keeper");
                 await Until(() => Object.FindAnyObjectByType<SaveSystem>().Data.checkpointId == "A5-B06",
                     "the completed ending commits its final checkpoint");
                 await ContinueCheckpoint("Act5");
@@ -96,29 +97,13 @@ namespace TheLightHouse.Editor
             }
         }
 
-        static async Awaitable VerifyCarriedAxe(string form)
+        static async Awaitable VerifyUnarmed(string form)
         {
-            var player = Object.FindAnyObjectByType<FirstPersonController>();
-            var combat = player.GetComponent<AxeCombat>();
-            Check(player.GetComponent<Inventory>().Contains(CampaignAxeEquipment.ItemId) && combat && !combat.enabled,
-                "the carried axe starts holstered against " + form + " Crane");
-            var keyboard = InputSystem.AddDevice<Keyboard>();
-            try
-            {
-                await Until(() => !player.InteractionBlocked, "player can act against " + form + " Crane");
-                InputState.Change(keyboard, new KeyboardState(Key.Digit2), InputUpdateType.Dynamic);
-                await Until(() => combat.enabled, "2 equips the carried axe against " + form + " Crane");
-                InputState.Change(keyboard, new KeyboardState(), InputUpdateType.Dynamic);
-                await Awaitable.NextFrameAsync();
-                InputState.Change(keyboard, new KeyboardState(Key.Digit2), InputUpdateType.Dynamic);
-                await Until(() => !combat.enabled, "2 holsters the carried axe against " + form + " Crane");
-            }
-            finally
-            {
-                InputSystem.RemoveDevice(keyboard);
-            }
+            await Awaitable.NextFrameAsync();
+            var player=Object.FindAnyObjectByType<FirstPersonController>();
+            Check(!player.GetComponent<Inventory>().Contains(CampaignAxeEquipment.ItemId) &&
+                player.GetComponent<AxeCombat>() is not {isActiveAndEnabled:true}, "unarmed against "+form+" Crane");
         }
-
         static async Awaitable VerifyStorm()
         {
             var actor = Object.FindAnyObjectByType<StalkerAI>();
@@ -291,12 +276,13 @@ namespace TheLightHouse.Editor
             try
             {
                 var start = finale.transform.position;
-                GameEvents.RaiseStoryBeatTriggered(new("A5-B02"));
+                GameEvents.RaiseStorySignal("courtyard-floods");
+                GameEvents.RaiseStorySignal("hold-light");
                 await Until(() => lures > 0 && Vector3.Distance(finale.transform.position, start) > .35f,
                     "protective intervention moves the same agent and publishes a Drowned lure");
                 Capture(finale.transform, "04-act5-protective-lure", true);
-                GameEvents.RaiseStoryBeatTriggered(new("A5-B04"));
-                GameEvents.RaiseDawnReached(new(0f));
+                GameEvents.RaiseStorySignal("crane-remembers");
+                GameEvents.RaiseStorySignal("first-light");
                 await Until(() => !agent.enabled, "dawn releases the finale agent to the ending");
                 var shore = Object.FindAnyObjectByType<ShorelineEnding>();
                 var controller = player.GetComponent<CharacterController>();
@@ -304,7 +290,7 @@ namespace TheLightHouse.Editor
                 player.transform.position = shore.GetComponent<Collider>().bounds.center;
                 controller.enabled = true;
                 Physics.SyncTransforms();
-                await Until(() => knelt, "the shoreline trigger requests the authored kneel on the same actor");
+                await Until(() => knelt, "the shoreline trigger requests the authored kneel on the same actor", 60f);
                 var animator = finale.GetComponentInChildren<Animator>();
                 int kneel = Animator.StringToHash("Base Layer.Farewell");
                 await Until(() =>
@@ -323,14 +309,16 @@ namespace TheLightHouse.Editor
                 int groundMask = Physics.DefaultRaycastLayers & ~LayerMask.GetMask("Player", "Props", "Viewmodel", "Triggers");
                 Check(Physics.Raycast(kneelRoot + Vector3.up * .20f, Vector3.down, out var deck, .30f,
                     groundMask, QueryTriggerInteraction.Ignore) &&
-                    Mathf.Abs(deck.point.y - kneelRoot.y) <= .08f, "the farewell root rests on the actual dock deck");
+                    Mathf.Abs(deck.point.y - kneelRoot.y) <= .08f, "the farewell kneel rests on the actual island bed");
                 var sea = GameObject.Find("Open Sea")?.GetComponent<Renderer>();
                 Check(sea && gameplayCamera.transform.position.y > sea.bounds.center.y,
                     "Daniel's camera stays above the sea at the farewell");
                 Capture(finale.transform, "05-act5-shoreline-kneel", true);
-                var waterRest = (Transform)Read(shore, "waterPose");
-                await Until(() => Vector3.Distance(finale.transform.position, waterRest.position) < .1f && form.IsBoss,
-                    "the same supernatural actor reaches the authored sinking position");
+                Check(kneelRoot.y < sea.bounds.center.y && deck.collider.name == "Harrow Rock Island",
+                    "Crane has left the dock and entered the water before kneeling");
+                var head = animator.GetBoneTransform(HumanBodyBones.Head);
+                await Until(() => head.position.y < sea.bounds.center.y - .08f && form.IsBoss &&
+                    finale.gameObject.activeSelf, "the same visible actor's head passes beneath the sea");
                 Capture(finale.transform, "06-act5-shoreline-sinking", true);
                 await Until(() => !finale.gameObject.activeSelf, "authored lullaby finishes and the actor is retired", 55f);
                 Check(Shader.GetGlobalVector("_FarewellSubmersion") == Vector4.zero,
@@ -342,6 +330,43 @@ namespace TheLightHouse.Editor
             {
                 GameEvents.DrownedLureRequested -= Lure;
                 GameEvents.CraneAnimationRequested -= Animation;
+            }
+        }
+
+        static async Awaitable VerifyBoardingResume()
+        {
+            var shore = Object.FindAnyObjectByType<ShorelineEnding>();
+            var player = Object.FindAnyObjectByType<FirstPersonController>();
+            var capsule = player.GetComponent<CharacterController>();
+            var dock = shore.GetComponent<Collider>().bounds;
+            var active = typeof(ShorelineEnding).GetProperty("IsPresenting", Hidden);
+            var keys = InputSystem.AddDevice<Keyboard>();
+            int lastLines = 0;
+            void Count(StoryBeatTriggeredEvent e) { if (e.Id == "A5-B05") lastLines++; }
+            GameEvents.StoryBeatTriggered += Count;
+            try
+            {
+                capsule.enabled = false;
+                player.transform.position = new Vector3(dock.min.x + .06f, dock.min.y + .26f, dock.center.z);
+                capsule.enabled = true;
+                Physics.SyncTransforms();
+                await Until(() => (bool)active.GetValue(shore), "Continue at dawn allows the farewell");
+                await FinalUiCinematicValidation.HoldSkip(keys);
+                await Until(() => Object.FindAnyObjectByType<SaveSystem>().Data.checkpointId == "A5-B05",
+                    "skip commits the boarding checkpoint");
+                await ContinueCheckpoint("Act5");
+                await Awaitable.WaitForSecondsAsync(.5f);
+                var restored = Object.FindAnyObjectByType<FirstPersonController>().transform.position;
+                Check(dock.SqrDistance(restored) < 1f && Object.FindAnyObjectByType<BoatEnding>().Prompt != null,
+                    "Continue restores Daniel at the pier with boarding available");
+                Check(lastLines == 1 && !Object.FindAnyObjectByType<CraneFinale>() &&
+                    !(bool)active.GetValue(Object.FindAnyObjectByType<ShorelineEnding>()),
+                    "Continue cannot replay the last line or resurrect Crane");
+            }
+            finally
+            {
+                GameEvents.StoryBeatTriggered -= Count;
+                InputSystem.RemoveDevice(keys);
             }
         }
 

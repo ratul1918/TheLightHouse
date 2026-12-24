@@ -16,6 +16,7 @@ namespace TheLightHouse
         [SerializeField, TextArea] string creditsText;
         [SerializeField] float fadeDuration=3f;
         Button mainMenu;
+        Text finalWatch;
 
         void Awake()
         {
@@ -49,6 +50,14 @@ namespace TheLightHouse
                 Time.timeScale = 1f;
                 SceneManager.LoadScene("MainMenu");
             });
+            finalWatch = Instantiate(text, group.transform);
+            finalWatch.name = "Final watch result";
+            finalWatch.rectTransform.anchorMin = new Vector2(.08f, .195f);
+            finalWatch.rectTransform.anchorMax = new Vector2(.92f, .26f);
+            finalWatch.resizeTextForBestFit = true;
+            finalWatch.resizeTextMinSize = 12;
+            finalWatch.resizeTextMaxSize = text.fontSize;
+            finalWatch.text = "";
             node.SetActive(false);
         }
         FirstPersonController player;
@@ -95,6 +104,8 @@ namespace TheLightHouse
             Cursor.visible = true;
             if (mainMenu)
             {
+                if (WatchLog.Current is {} log && log.Summary(5) is { Length: > 0 } summary)
+                    finalWatch.text = summary.Split('\n')[0];
                 mainMenu.gameObject.SetActive(true);
                 if (EventSystem.current) EventSystem.current.SetSelectedGameObject(mainMenu.gameObject);
             }

@@ -274,7 +274,7 @@ namespace TheLightHouse
             {
                 label.horizontalOverflow = HorizontalWrapMode.Wrap;
                 label.verticalOverflow = VerticalWrapMode.Overflow;
-                float widthFraction = deviceSpace ? Mathf.Min(subtitleWidthFraction, .44f) : subtitleWidthFraction;
+                float widthFraction = deviceSpace ? Mathf.Min(subtitleWidthFraction, .44f) : Mathf.Min(subtitleWidthFraction, .49f);
                 float maxWidth = Mathf.Max(1f, area.rect.width * widthFraction - horizontalPadding);
                 float width = Mathf.Clamp(label.preferredWidth, 1f, maxWidth);
                 labelRect.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, width);

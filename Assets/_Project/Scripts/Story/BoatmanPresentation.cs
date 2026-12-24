@@ -56,6 +56,8 @@ namespace TheLightHouse
         [SerializeField,Range(0,1)] float eyeContact=.9f;
         [SerializeField,Range(0,1)] float islandCheck=.65f;
         float attention, warning, glance, silence, accent;
+        Quaternion headTurn = Quaternion.identity;
+        [SerializeField, Min(.01f)] float headFollow = .16f;
         void LateUpdate()
         {
             if (!animator || !owner || !CinematicView.Current || Time.timeScale == 0) return;
@@ -74,7 +76,7 @@ namespace TheLightHouse
             glance=Mathf.Lerp(glance,quiet ? 0 : islandCheck*timing,blend);
             attention = Mathf.Lerp(attention,owner.IsTalking ? 1 : Mathf.Lerp(.72f,.27f,timing),blend);
             warning = Mathf.Lerp(warning,owner.Warning ? 1 : 0,blend);
-            float breath=Mathf.Sin(Time.time*1.54f)+.19f*Mathf.Sin(Time.time*3.08f-.74f);
+            float breath=Mathf.Sin(Time.time*1.54f+.21f*Mathf.Sin(Time.time*.64f))+.19f*Mathf.Sin(Time.time*3.08f-.74f);
             if (animator.isActiveAndEnabled && !CinematicView.Current.Reduced)
                 balance.Seated(animator.transform,balanceStrength,warning,breath,expression.Aperture,glance);
             Vector3 gaze = CinematicView.Current.Eye.transform.position - head.position;
@@ -82,7 +84,9 @@ namespace TheLightHouse
             gaze = Vector3.Slerp(gaze.normalized,(Vector3.up*10-head.position).normalized,.46f*(1-attention));
             gaze=Vector3.Slerp(gaze.normalized,(Vector3.up*10-head.position).normalized,glance*.64f);
             var turn = Quaternion.FromToRotation(animator.transform.forward,gaze.normalized);
-            head.rotation = Quaternion.RotateTowards(Quaternion.identity,turn,12f+23f*attention)*head.rotation;
+            var directed = Quaternion.RotateTowards(Quaternion.identity,turn,12f+23f*attention);
+            headTurn = Quaternion.Slerp(headTurn,directed,1-Mathf.Exp(-Time.deltaTime/headFollow));
+            head.rotation = headTurn * head.rotation;
             float nod = Mathf.Sin(Mathf.PI*Mathf.SmoothStep(0,1,Mathf.Clamp01((Time.time-nodTime)/.83f)));
             head.rotation = Quaternion.AngleAxis((quiet ? 0 : accent*nod)+warning*(1.7f+breath),animator.transform.right)*head.rotation;
             expression.Look(CinematicView.Current.Eye.transform.position,eyeContact*attention);
@@ -118,7 +122,10 @@ namespace TheLightHouse
                 BoatmanPose.Waving => Waving,
                 _ => Idle
             };
-            if (animator.HasState(0,state)) animator.CrossFadeInFixedTime(state, blendSeconds);
+            if (!animator.HasState(0, state)) return;
+            var playing = animator.IsInTransition(0) ? animator.GetNextAnimatorStateInfo(0) : animator.GetCurrentAnimatorStateInfo(0);
+            if (playing.fullPathHash != state || (!playing.loop && playing.normalizedTime >= 1f))
+                animator.CrossFadeInFixedTime(state, blendSeconds);
         }
     }
 }

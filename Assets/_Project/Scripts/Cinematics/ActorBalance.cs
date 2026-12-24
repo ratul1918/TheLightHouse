@@ -39,7 +39,8 @@ namespace TheLightHouse
             lean=Mathf.Lerp(lean,gait*3.8f+acceleration*2.4f,ease);
             // Lead a human turn with the eyes and sternum. The heavier form trails its path.
             delayed=Mathf.Lerp(delayed,yaw,1-Mathf.Exp(-dt*3));
-            float intent=frail ? -delayed*8.5f : anticipation*7f-yaw*2.4f;
+            float strain = frail ? gait * (Mathf.Sin(breathTime*2.37f)+.38f*Mathf.Sin(breathTime*4.18f)) : 0;
+            float intent=frail ? -delayed*8.5f + 2.3f*strain : anticipation*7f-yaw*2.4f;
             turn=Mathf.Lerp(turn,intent,1-Mathf.Exp(-dt*(frail ? 3.3f : 7)));
             arriving=Mathf.Lerp(arriving,recognition,1-Mathf.Exp(-dt*2.7f));
             reserve=Mathf.Lerp(reserve,Mathf.Clamp01(-acceleration),ease);
@@ -49,6 +50,8 @@ namespace TheLightHouse
             float breath=Mathf.Sin(breathTime)+.22f*Mathf.Sin(2*breathTime-.8f);
             if(frail) breath=Mathf.Max(-.23f,breath)*(.35f+.65f*gait);
             float drop=farewell ? surrender*4.3f : 0;
+            float incline=Mathf.Clamp(velocity.y*.8f,-1,1);
+            drop += (incline>0 ? 3.8f : 1.7f)*incline*gait;
             float load=leftBoot && rightBoot ? Mathf.Clamp((leftBoot.position.y-rightBoot.position.y)*7,-1,1)*gait : 0;
             float fatigue=(1-arriving)*(2.9f+weight*1.7f);
             carriage=Mathf.Lerp(carriage,load,1-Mathf.Exp(-dt*10));
@@ -56,7 +59,8 @@ namespace TheLightHouse
                 bank+weight*3.4f-carriage*2.8f,breath-arriving*2);
             if(head && !farewell)
             {
-                float scan=frail ? -turn*.56f : anticipation*9.5f;
+                float search = (1-gait)*(1-arriving)*Mathf.Sin(.86f*breathTime)*3.1f;
+                float scan=frail ? -turn*.56f+strain : anticipation*9.5f+search;
                 head.rotation=Quaternion.AngleAxis(scan*scale,actor.up)*head.rotation;
             }
         }
@@ -103,7 +107,7 @@ namespace TheLightHouse
             float dt=Time.deltaTime;
             if(dt<=0 || !chest) return;
             float roll=Vector3.Dot(actor.right,Vector3.up)*Mathf.Rad2Deg;
-            bank=Mathf.Lerp(bank,-roll,1-Mathf.Exp(-dt*4));
+            bank=Mathf.Lerp(bank,-roll*.82f,1-Mathf.Exp(-dt*3.1f));
             pause=Mathf.Lerp(pause,spoken,1-Mathf.Exp(-dt*(spoken>pause ? 7 : 2.5f)));
             float pitch=Vector3.Dot(actor.forward,Vector3.up)*Mathf.Rad2Deg;
             lean=Mathf.Lerp(lean,warning*5.4f+pause*2.9f+pitch*.64f,1-Mathf.Exp(-dt*3));

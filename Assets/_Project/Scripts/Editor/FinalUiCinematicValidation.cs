@@ -171,7 +171,7 @@ namespace TheLightHouse.Editor
                 var reserve = GameObject.Find("Test shackle")?.GetComponent<PhysicalControl>();
                 await Focus(reserve);
                 FinalUiPlaybackCapture.Save("reserve-cabinet");
-                await VerifyAxe();
+                await VerifyRetirement();
 
                 await Load("Act3");
                 await Realtime(.60f);
@@ -315,25 +315,12 @@ namespace TheLightHouse.Editor
             Time.timeScale = 1f;
         }
 
-        static async Awaitable VerifyAxe()
+        static async Awaitable VerifyRetirement()
         {
-            var player = Find<FirstPersonController>();
-            var axe = player.GetComponent<AxeCombat>();
-            var pickup = FindObjects<Pickup>().Single(item => item.ItemId == CampaignAxeEquipment.ItemId);
-            pickup.Interact();
-            var pause = Find<PauseMenu>();
-            pause.Pause();
-            pause.OpenJournal();
             await Awaitable.NextFrameAsync();
-            await Awaitable.NextFrameAsync();
-            await ClickNamed("Fire axe");
-            await ClickNamed("Equip");
-            Check(axe && axe.enabled, "inventory equips the existing axe authority");
-            FinalUiPlaybackCapture.Save("inventory-axe");
-            await ClickNamed("Equip");
-            Check(!axe.enabled, "inventory holsters the same axe");
-            pause.Resume();
-            await Awaitable.NextFrameAsync();
+            Check(!FindObjects<Pickup>().Any(item=>item.IsFireAxe) &&
+                !Find<FirstPersonController>().GetComponent<Inventory>().Contains(CampaignAxeEquipment.ItemId),
+                "no active pickup or inventory entry for the retired weapon");
         }
 
         static async Awaitable Photograph(Keyboard keyboard)

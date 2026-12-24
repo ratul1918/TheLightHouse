@@ -30,16 +30,27 @@ namespace TheLightHouse
             right.Reset();
         }
 
+        internal void Release(float maximumCorrection, float delta)
+        {
+            left.Release(maximumCorrection, delta);
+            right.Release(maximumCorrection, delta);
+        }
+
         internal void Fit(Vector3 velocity, float contactHeight, float maximumCorrection, float delta)
         {
             velocity.y = 0f;
-            if (delta <= 0f || velocity.sqrMagnitude < .01f) return;
+            if (delta <= 0f) return;
+            if (velocity.sqrMagnitude < .01f)
+            {
+                Release(maximumCorrection, delta);
+                return;
+            }
             var localTravel = actor.InverseTransformDirection(velocity.normalized);
             left.Fit(actor, localTravel, contactHeight, maximumCorrection, delta);
             right.Fit(actor, localTravel, contactHeight, maximumCorrection, delta);
         }
 
-        internal static void SolveLimb(Transform upper, Transform lower, Transform end, Vector3 destination)
+        internal static void SolveLimb(Transform upper, Transform lower, Transform end, Vector3 destination, Vector3 kneePole = default)
         {
             Vector3 root = upper.position;
             Vector3 reach = destination - root;
@@ -51,7 +62,7 @@ namespace TheLightHouse
             Vector3 axis = reach.normalized;
             float length = Mathf.Clamp(reach.magnitude, Mathf.Abs(upperLength - lowerLength) + .002f,
                 upperLength + lowerLength - .002f);
-            Vector3 side = Vector3.ProjectOnPlane(joint, axis);
+            Vector3 side = Vector3.ProjectOnPlane(kneePole == Vector3.zero ? joint : kneePole, axis);
             if (side.sqrMagnitude < .0001f) return;
 
             float along = (upperLength * upperLength - lowerLength * lowerLength + length * length) / (2f * length);
@@ -75,6 +86,7 @@ namespace TheLightHouse
             private bool planted;
             private bool waitingForSwing;
             private float weight;
+            private Quaternion sole = Quaternion.identity;
 
             internal Foot(Transform upper, Transform lower, Transform ankle)
             {
@@ -87,6 +99,15 @@ namespace TheLightHouse
             {
                 hasSample = planted = waitingForSwing = false;
                 weight = 0f;
+                sole = Quaternion.identity;
+            }
+
+            internal void Release(float maxCorrection, float delta)
+            {
+                if (weight <= 0f || !ankle) { Reset(); return; }
+                hasSample = planted = waitingForSwing = false;
+                weight = Mathf.MoveTowards(weight, 0f, BlendSpeed * delta);
+                ApplyContact(anchor - ankle.position, maxCorrection);
             }
 
             internal void Fit(Transform actor, Vector3 localTravel, float contactHeight, float maxCorrection, float delta)
@@ -118,12 +139,24 @@ namespace TheLightHouse
                     // Correct a small hover or penetration at the start of stance.
                     anchor = animated;
                     anchor.y+=Mathf.Clamp(contactHeight-height,-.04f,.055f);
-                    correction = Vector3.zero;
+                    correction = anchor - animated;
+                    // Preserve the authored boot pitch and add only a bounded grade adjustment.
+                    sole = Quaternion.RotateTowards(Quaternion.identity,
+                        Quaternion.FromToRotation(Vector3.up,hit.normal),11f);
                 }
 
                 weight = Mathf.MoveTowards(weight, planted ? 1f : 0f, BlendSpeed * delta);
+                ApplyContact(correction, maxCorrection);
+            }
+
+            void ApplyContact(Vector3 correction, float maxCorrection)
+            {
                 if (weight > 0f)
-                    SolveLimb(upper, lower, ankle, animated + Vector3.ClampMagnitude(correction, maxCorrection) * weight);
+                {
+                    float settle = Mathf.SmoothStep(0,1,weight);
+                    SolveLimb(upper, lower, ankle, ankle.position + Vector3.ClampMagnitude(correction, maxCorrection) * settle);
+                    ankle.rotation = Quaternion.Slerp(Quaternion.identity,sole,settle) * ankle.rotation;
+                }
             }
         }
     }

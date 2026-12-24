@@ -8,9 +8,9 @@ namespace TheLightHouse
         [Header("Pacing")]
         [Min(.1f)] public float floodDelay=2f;
         [Min(0f)] public float crankApproachGrace=55f;
-        [Min(1f)] public float holdDuration=75f;
+        [Min(1f)] public float holdDuration=32f;
         [Min(.1f)] public float interventionDelay=4f;
-        [Min(1f)] public float dawnDuration=45f;
+        [Min(1f)] public float dawnDuration=26f;
         [Header("Lamp")]
         [Range(0f,1f)] public float initialCharge=.18f;
         [Min(1f)] public float chargeDecayFactor=1.8f;

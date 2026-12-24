@@ -30,6 +30,8 @@ namespace TheLightHouse
         }
         void Beat(StoryBeatTriggeredEvent e) { if (e.Id == "A5-B05") available = true; }
 
+        internal void RestoreBoarding() => available = !started;
+
         public void Interact()
         {
             if (!available || started || !boatman || !boatman.CanDepartInFinale || !reader) return;

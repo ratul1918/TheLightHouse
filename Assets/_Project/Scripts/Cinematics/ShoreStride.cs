@@ -1,0 +1,267 @@
+using UnityEngine;
+
+namespace TheLightHouse
+{
+    // Foot targets stay in world space between heel strikes, including during the pivot.
+    internal sealed class ShoreStride
+    {
+        sealed class Boot
+        {
+            internal readonly Transform thigh, knee, ankle;
+            internal readonly Quaternion rest;
+            internal Vector3 point;
+            internal Quaternion heading;
+
+            internal Boot(Animator rig, Transform actor, bool left)
+            {
+                thigh = rig.GetBoneTransform(left ? HumanBodyBones.LeftUpperLeg : HumanBodyBones.RightUpperLeg);
+                knee = rig.GetBoneTransform(left ? HumanBodyBones.LeftLowerLeg : HumanBodyBones.RightLowerLeg);
+                ankle = rig.GetBoneTransform(left ? HumanBodyBones.LeftFoot : HumanBodyBones.RightFoot);
+                rest = Quaternion.Inverse(actor.rotation) * ankle.rotation;
+            }
+
+            internal void Fit(Vector3 target, Quaternion facing, float weight)
+            {
+                var pole = facing * Vector3.forward;
+                CraneFootPlant.SolveLimb(thigh, knee, ankle, Vector3.Lerp(ankle.position, target, weight), pole);
+                ankle.rotation = Quaternion.Slerp(ankle.rotation, facing * rest, weight);
+            }
+        }
+
+        static readonly int Speed = Animator.StringToHash("Speed");
+        static readonly int Walk = Animator.StringToHash("Base Layer.Locomotion");
+        static readonly int Kneel = Animator.StringToHash("Base Layer.Farewell");
+        static readonly int Tint = Shader.PropertyToID("_BaseColor");
+        static readonly int Gloss = Shader.PropertyToID("_Smoothness");
+        readonly Transform actor, hips, chest, head;
+        readonly Animator rig;
+        readonly RuntimeAnimatorController original;
+        readonly CraneAnimation presentation;
+        readonly Boot left, right;
+        readonly ShoreWake wake;
+        readonly Material sea;
+        readonly float tide, ankleHeight, stance, stepHeight;
+        readonly Collider bed;
+        readonly SkinnedMeshRenderer[] skins;
+        readonly MaterialPropertyBlock[] previous;
+        readonly MaterialPropertyBlock block = new();
+        readonly Vector3 start, direction;
+        readonly Quaternion introduction, outbound, headRest;
+        readonly bool faceCalibrated;
+        readonly float distance, restLevel;
+        readonly int pivots, strides;
+        readonly float stepSeconds, turnSeconds;
+        int index;
+        float phase, load, wetness, kneeling, sink, look, lift, sway, gazeWeight = 1;
+        bool moving, retiring;
+        Vector3 last;
+        Quaternion lastHeading;
+        Boot swing;
+        float side;
+        internal bool LookingBack => index >= pivots && !AtRest && Depth > .18f && Depth < .37f;
+        internal bool AtRest => index >= pivots + strides + 1;
+        internal float Water => tide + FerrySwell.Field(actor.position, sea).y;
+        internal float Depth => Mathf.Max(0, Water - actor.position.y);
+
+        internal ShoreStride(Transform owner, Animator animator, Vector3 origin, Vector3 end, Vector3 eye,
+            Collider island, float restHeight, float pace, float length, float pivotSeconds, float width, float sole, float clearance)
+        {
+            actor = owner;
+            rig = animator;
+            original = rig.runtimeAnimatorController;
+            var shore = Resources.Load<AnimatorOverrideController>("CraneShore");
+            if (shore && shore.runtimeAnimatorController == original) rig.runtimeAnimatorController = shore;
+            bed = island;
+            presentation = owner.GetComponent<CraneAnimation>();
+            if (presentation) presentation.ShorePerformance = true;
+            wake = Object.FindAnyObjectByType<ShoreWake>();
+            var ocean = GameObject.Find("Open Sea");
+            var surface = ocean ? ocean.GetComponent<Renderer>() : null;
+            sea = surface ? surface.sharedMaterial : null;
+            tide = wake ? wake.Level : surface ? surface.bounds.center.y : -.55f;
+            hips = Bone(HumanBodyBones.Hips);
+            chest = Bone(HumanBodyBones.Chest);
+            head = Bone(HumanBodyBones.Head);
+            faceCalibrated = FacialGaze.Calibrate(rig, head, out headRest);
+            left = new Boot(rig, owner, true);
+            right = new Boot(rig, owner, false);
+            skins = rig.GetComponentsInChildren<SkinnedMeshRenderer>(true);
+            previous = new MaterialPropertyBlock[skins.Length];
+            for (int i = 0; i < skins.Length; i++)
+            {
+                previous[i] = new MaterialPropertyBlock();
+                skins[i].GetPropertyBlock(previous[i]);
+            }
+            stance = width;
+            ankleHeight = sole;
+            stepHeight = clearance;
+            start = Ground(origin);
+            direction = Vector3.ProjectOnPlane(end - start, Vector3.up).normalized;
+            distance = Vector3.ProjectOnPlane(end - start, Vector3.up).magnitude;
+            introduction = Quaternion.LookRotation(Vector3.ProjectOnPlane(eye - start, Vector3.up));
+            outbound = Quaternion.LookRotation(direction);
+            restLevel = Mathf.Min(restHeight, tide - 1.55f);
+            float turn = Quaternion.Angle(introduction, outbound);
+            pivots = Mathf.Max(2, Mathf.CeilToInt(turn / 38f));
+            strides = Mathf.Max(2, Mathf.CeilToInt(distance / length));
+            stepSeconds = distance / strides / pace;
+            turnSeconds = pivotSeconds;
+            side = Vector3.SignedAngle(introduction * Vector3.forward, direction, Vector3.up) >= 0 ? 1 : -1;
+            actor.SetPositionAndRotation(start, introduction);
+            left.heading = right.heading = introduction;
+            left.point = Target(start, introduction, -1);
+            right.point = Target(start, introduction, 1);
+            rig.applyRootMotion = false;
+            rig.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+            rig.speed = 1;
+            rig.SetFloat(Speed, 0);
+            rig.CrossFadeInFixedTime(Walk, .18f);
+        }
+
+        Transform Bone(HumanBodyBones bone) => rig.GetBoneTransform(bone);
+
+        Vector3 Ground(Vector3 p)
+        {
+            var ray = new Ray(new Vector3(p.x, tide + 4, p.z), Vector3.down);
+            return bed.Raycast(ray, out var hit, 10f) ? hit.point : p;
+        }
+
+        Vector3 Target(Vector3 p, Quaternion facing, float sign) =>
+            Ground(p + facing * Vector3.right * (sign * stance)) + Vector3.up * ankleHeight;
+
+        internal void BeginWalk()
+        {
+            moving = true;
+            rig.SetFloat(Speed, 1.6f, .09f, Time.deltaTime);
+            rig.CrossFadeInFixedTime(Walk, .24f, 0);
+            StartStep();
+        }
+
+        void StartStep()
+        {
+            swing = side > 0 ? right : left;
+            last = swing.point;
+            lastHeading = swing.heading;
+            load = Mathf.SmoothStep(0, 1, Mathf.Clamp01(Depth / .48f));
+        }
+
+        internal void Advance(float delta)
+        {
+            if (AtRest || delta <= 0) return;
+            bool pivot = index < pivots;
+            float duration = pivot ? turnSeconds : stepSeconds * (1 + load * .56f);
+            phase = Mathf.Min(1, phase + delta / duration);
+            float u = Mathf.SmoothStep(0, 1, phase);
+            float arc = Mathf.Sin(phase * Mathf.PI);
+            var targetHeading = pivot ? Quaternion.Slerp(introduction, outbound,
+                Mathf.Min(1, (index + 1f) / (pivots - 1))) : outbound;
+            var facing = pivot ? Quaternion.Slerp(introduction, outbound, (index + u) / pivots) : outbound;
+            int step = index - pivots;
+            float stride = distance / strides;
+            float station = Mathf.Clamp(step + 1, 0, strides) * stride;
+            // Move the pelvis between the stationary boot and the next contact.
+            float travel = step + phase - .5f;
+            if (step == 0) travel = .5f * phase * phase;
+            if (step == strides) travel = strides - .5f * (1 - phase) * (1 - phase);
+            var center = Ground(start + direction * (Mathf.Max(0, travel) * stride));
+            actor.SetPositionAndRotation(center, facing);
+            swing.point = Vector3.Lerp(last, Target(start + direction * station, targetHeading, side), u)
+                        + Vector3.up * (arc * stepHeight * (pivot ? .65f : 1 + .85f * load));
+            swing.heading = Quaternion.Slerp(lastHeading, targetHeading, u);
+            lift = arc * .028f;
+            sway = -side * arc * .034f;
+            // Short pivot steps and loaded wading steps must not play a full running stride.
+            rig.SetFloat(Speed, pivot ? .42f : Mathf.Clamp(stride/duration,.48f,1.6f), .08f, delta);
+            rig.speed = Mathf.Clamp(.625f / duration, .55f, 1.36f);
+            if (phase < 1) return;
+            var contact = swing.point - Vector3.up * ankleHeight;
+            if (wake && contact.y <= Water + .012f) wake.Contact(contact, true, false, true);
+            else GameEvents.RaiseAudioCue(new(side > 0 ? "footstep.wetstone.walk.01" : "footstep.wetstone.walk.02",
+                contact, pivot ? .09f : .18f));
+            index++;
+            phase = 0;
+            side = -side;
+            if (!AtRest) StartStep();
+            else
+            {
+                moving = false;
+                rig.speed = 1;
+                rig.SetFloat(Speed, 0, .12f, delta);
+                rig.CrossFadeInFixedTime(Walk, .34f);
+            }
+        }
+
+        internal void Kneeling(float amount, float immersion)
+        {
+            if (!retiring)
+            {
+                retiring = true;
+                rig.SetFloat(Speed, 0);
+                rig.CrossFadeInFixedTime(Kneel, .46f, 0);
+                if (wake) wake.Contact(actor.position, true, true, true);
+            }
+            kneeling = amount;
+            sink = immersion;
+            // Ease off the planted knees only after the body settles into the water.
+            var basePoint = Ground(start + direction * distance);
+            var drift = direction * (.66f * sink) + actor.right * (.11f * Mathf.Sin(Mathf.PI * sink));
+            basePoint.y += (Water - tide) * amount;
+            basePoint.y = Mathf.Lerp(basePoint.y, restLevel, sink);
+            actor.position = basePoint + drift;
+        }
+
+        internal void Pose(Vector3 eye, float attention)
+        {
+            if (Time.deltaTime <= 0) return;
+            if (!moving && !retiring) rig.SetFloat(Speed, 0);
+            float weight = 1 - Mathf.SmoothStep(0, 1, Mathf.Clamp01(kneeling * 2.8f));
+            if (weight > 0)
+            {
+                hips.position += (actor.right * sway + Vector3.up * (lift - .05f - .052f * load)) * weight;
+                left.Fit(left.point, left.heading, weight);
+                right.Fit(right.point, right.heading, weight);
+            }
+            float breathe = Mathf.Sin(Time.time * 1.54f) * (1 - sink);
+            Vector3 gaze = eye - head.position;
+            float yaw = Vector3.SignedAngle(actor.forward, Vector3.ProjectOnPlane(gaze, Vector3.up), Vector3.up);
+            look = Mathf.MoveTowardsAngle(look, Mathf.Clamp(yaw, -105, 105) * attention, 85 * Time.deltaTime);
+            chest.rotation = Quaternion.AngleAxis(look * .38f, Vector3.up) *
+                Quaternion.AngleAxis(breathe + load * 5 + sink * 20, actor.right) * chest.rotation;
+            float pitch = -Mathf.Atan2(gaze.y, Vector3.ProjectOnPlane(gaze,Vector3.up).magnitude) * Mathf.Rad2Deg;
+            head.rotation = Quaternion.AngleAxis(look * .62f, Vector3.up) *
+                Quaternion.AngleAxis(Mathf.Clamp(pitch, -18, 15) * attention + 12 * sink, head.right) * head.rotation;
+            gazeWeight = Mathf.MoveTowards(gazeWeight, attention, Time.deltaTime * 3.2f);
+            if (faceCalibrated && !retiring && gazeWeight > 0 && !AtRest)
+            {
+                float response = Mathf.SmoothStep(0, 1, gazeWeight) * (1 - Mathf.SmoothStep(0, 1, Mathf.Abs(look) / 25f));
+                var target = Quaternion.LookRotation(gaze) * headRest;
+                head.rotation = Quaternion.Slerp(head.rotation, target, .84f * response);
+            }
+            presentation?.FocusEyes(eye, gazeWeight);
+            float damp = Mathf.Clamp01(Depth / 1.15f);
+            if (damp <= wetness + .015f) return;
+            wetness = damp;
+            foreach (var skin in skins)
+            {
+                var mat = skin.sharedMaterial;
+                if (!mat || !mat.HasProperty(Tint)) continue;
+                skin.GetPropertyBlock(block);
+                var c = mat.GetColor(Tint);
+                block.SetColor(Tint, Color.Lerp(c, new Color(c.r * .70f, c.g * .76f, c.b * .82f, c.a), damp));
+                if (mat.HasProperty(Gloss)) block.SetFloat(Gloss, Mathf.Lerp(mat.GetFloat(Gloss), .58f, damp));
+                skin.SetPropertyBlock(block);
+            }
+        }
+
+        internal void Release()
+        {
+            if (presentation) presentation.ShorePerformance = false;
+            if (rig)
+            {
+                rig.speed = 1;
+                rig.runtimeAnimatorController = original;
+            }
+            for (int i = 0; i < skins.Length; i++) if (skins[i]) skins[i].SetPropertyBlock(previous[i]);
+        }
+    }
+}

@@ -11,10 +11,16 @@ namespace TheLightHouse
         [SerializeField] Transform inspectionPose;
         [SerializeField] float moveDuration=1.2f;
         [SerializeField] float inspectDuration=4f;
+        [SerializeField,Min(.1f)] float recognitionPause=.85f;
         [SerializeField, Range(.65f,1f)] float inspectionFovFactor = .83f;
         [SerializeField, Min(2f)] float recollectionSeconds = 4.4f;
         [SerializeField] Vector3 liftInView = new(.24f,.185f,-.045f);
         [SerializeField] Transform photoPrint;
+        [SerializeField, Range(1f,2f)] float inspectionReflectance = 1.45f;
+        static readonly int PrintTint = Shader.PropertyToID("_BaseColor");
+        Renderer printSurface;
+        MaterialPropertyBlock originalBlock, inspectionBlock;
+        Color paper;
         Vector3 frameRest, printRest, lift;
         bool held,revealed,inspecting,available;
         CinematicView story;
@@ -30,11 +36,33 @@ namespace TheLightHouse
             if (face && (face.position-transform.position).sqrMagnitude<.01f) photoPrint = face;
         }
 
+        void PreparePrint()
+        {
+            if (!photoPrint || !photoPrint.TryGetComponent<Renderer>(out var surface) ||
+                !surface.sharedMaterial || !surface.sharedMaterial.HasProperty(PrintTint)) return;
+            printSurface = surface;
+            originalBlock ??= new MaterialPropertyBlock();
+            inspectionBlock ??= new MaterialPropertyBlock();
+            surface.GetPropertyBlock(originalBlock);
+            surface.GetPropertyBlock(inspectionBlock);
+            paper = originalBlock.HasColor(PrintTint) ? originalBlock.GetColor(PrintTint) : surface.sharedMaterial.GetColor(PrintTint);
+        }
+
         void HoldPrint(float amount)
         {
             if (!photoPrint) return;
             transform.position = frameRest + lift*amount;
             photoPrint.position = printRest + lift*amount;
+            if (!printSurface) return;
+            if (amount <= 0)
+            {
+                printSurface.SetPropertyBlock(originalBlock.isEmpty ? null : originalBlock);
+                return;
+            }
+            var tint = paper * Mathf.Lerp(1, inspectionReflectance, amount);
+            tint.a = paper.a;
+            inspectionBlock.SetColor(PrintTint,tint);
+            printSurface.SetPropertyBlock(inspectionBlock);
         }
 
         DialogueLine recognition;
@@ -104,6 +132,7 @@ namespace TheLightHouse
             if (!inspecting) return;
             inspecting = false;
             HoldPrint(0);
+            printSurface = null;
             if (memory) memory.Restore();
             if (story) story.End(this);
             if (view)
@@ -142,6 +171,7 @@ namespace TheLightHouse
             var rotation = view.transform.rotation;
             // Look past the glass bedside lamp, keeping the print centered.
             GameEvents.RaiseAudioCue(new("item.photo",transform.position,.31f));
+            PreparePrint();
             frameRest = transform.position;
             if (photoPrint) printRest = photoPrint.position;
             lift = photoPrint ? inspectionPose.rotation*liftInView : Vector3.zero;
@@ -188,12 +218,20 @@ namespace TheLightHouse
                 float hold = portrait ? recollectionSeconds : inspectDuration;
                 for (float t=0; t<hold; t+=Time.deltaTime) yield return null;
                 while (SubtitleUI.Instance && SubtitleUI.Instance.IsPending(revelation)) yield return null;
+                if (portrait) yield return memory.Intercept();
                 yield return story.MoveLids(this,true,.21f);
                 if (memory) memory.Restore();
                 view.transform.SetPositionAndRotation(study,aim);
                 story.Pose(HandMoment.Photograph,1);
                 yield return null;
                 yield return story.MoveLids(this,false,.46f);
+                // Let the player see the same photograph with the new context.
+                for(float t=0;t<recognitionPause;t+=Time.deltaTime)
+                {
+                    if(!reduceMotion)
+                        view.transform.rotation=aim*Quaternion.Euler(.85f*Mathf.Sin(Mathf.PI*t/recognitionPause),0,0);
+                    yield return null;
+                }
                 for (float t=0;t<moveDuration;t+=Time.deltaTime)
                 {
                     float blend = CinematicView.Ease(t/moveDuration);

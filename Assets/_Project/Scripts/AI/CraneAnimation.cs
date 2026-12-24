@@ -33,7 +33,20 @@ namespace TheLightHouse
         [SerializeField, Range(0,1)] float kneelingBalance=.92f;
         ActorBalance balance;
         SpeechExpression expression;
-        private Transform head;
+        private Transform head,upper,elbow,hand;
+        [SerializeField,Range(.2f,1)] float reachStrength=.95f;
+        void StrikePose(float amount)
+        {
+            if(!upper || !hand || !elbow || !gameplayCamera || amount<=0)return;
+            Vector3 direction=(gameplayCamera.transform.position-Vector3.up*.31f-upper.position).normalized;
+            float length=Vector3.Distance(upper.position,elbow.position)+Vector3.Distance(elbow.position,hand.position);
+            float draw=Mathf.Sin(Mathf.PI*amount);
+            if(upper.parent)upper.parent.rotation=Quaternion.AngleAxis(-draw*6+amount*4,transform.up)*upper.parent.rotation;
+            var goal=upper.position+direction*(length*.965f)-transform.right*(amount*.065f);
+            goal+=transform.up*(draw*.29f)+transform.right*(draw*.22f);
+            CraneFootPlant.SolveLimb(upper,elbow,hand,Vector3.Lerp(hand.position,goal,reachStrength*amount),
+                transform.right-Vector3.up*.45f);
+        }
         private float recognitionAt = float.NegativeInfinity;
         private Animator animator;
         private NavMeshAgent agent;
@@ -51,8 +64,48 @@ namespace TheLightHouse
         [SerializeField, Range(0,15)] float concealmentNod = 8f;
         [SerializeField, Min(.05f)] float releaseNodSeconds = .62f;
         float lowered;
+        [SerializeField, Min(4)] float footPlantRange = 21;
+        [SerializeField, Range(0,1)] float strideTracking = .64f;
         private CraneFootPlant footPlant;
         private Camera gameplayCamera;
+        [SerializeField, Min(.32f)] float contactClearance = .68f;
+        [SerializeField, Min(.1f)] float releaseSpeed = 2.2f;
+        Vector3 presentationShift;
+        Vector3 lastLocal;
+        float separation;
+
+        void RemoveClearance()
+        {
+            if (activeVisual && presentationShift != Vector3.zero && activeVisual.transform.localPosition == lastLocal)
+                activeVisual.transform.localPosition -= presentationShift;
+            presentationShift = Vector3.zero;
+        }
+
+        void ProtectCamera()
+        {
+            RemoveClearance();
+            if (!head || !activeVisual || !stalker || activeVisual.transform == transform || Remembering) return;
+            if (!gameplayCamera) gameplayCamera = CinematicView.Current ? CinematicView.Current.Eye : Camera.main;
+            if (!gameplayCamera) return;
+            // A collapsing eye passes below the head on the stairs. Protect the whole torso.
+            Vector3 eye=gameplayCamera.transform.position;
+            var basePoint=transform.position+Vector3.up*.27f;
+            var axisBody=head.position-basePoint;
+            float along=Mathf.Clamp01(Vector3.Dot(eye-basePoint,axisBody)/Mathf.Max(.001f,axisBody.sqrMagnitude));
+            Vector3 away = basePoint+axisBody*along-eye;
+            float gap = Mathf.Max(contactClearance, gameplayCamera.nearClipPlane + .36f);
+            float required = Mathf.Sqrt(Mathf.Max(0,gap*gap-away.y*away.y));
+            away.y = 0;
+            float distance = away.magnitude;
+            separation = Mathf.Max(required-distance, Mathf.MoveTowards(separation,0,releaseSpeed*Time.deltaTime));
+            if (separation <= 0) return;
+            Vector3 axis = distance > .06f ? away / distance : -transform.forward;
+            var root = activeVisual.transform;
+            var original = root.localPosition;
+            root.position += axis * separation;
+            lastLocal = root.localPosition;
+            presentationShift = lastLocal - original;
+        }
         private SkinnedMeshRenderer activeSkin;
         private bool alternateRig;
         internal GameObject PresentedVisual => activeVisual;
@@ -96,6 +149,8 @@ namespace TheLightHouse
                 animator.speed = 1f;
             }
             expression?.Clear();
+            RemoveClearance();
+            separation = 0;
             if (activeVisual) activeVisual.SetActive(false);
             if (visual && visual != selected) visual.SetActive(false);
             valid = IsValidVisual(selected);
@@ -106,6 +161,9 @@ namespace TheLightHouse
             balance=animator ? new ActorBalance(animator) : null;
             expression = animator ? new SpeechExpression(animator,Voice.SpeakerId.ThomasCrane) : null;
             head = animator ? animator.GetBoneTransform(HumanBodyBones.Head) : null;
+            upper=animator?animator.GetBoneTransform(HumanBodyBones.RightUpperArm):null;
+            elbow=animator?animator.GetBoneTransform(HumanBodyBones.RightLowerArm):null;
+            hand=animator?animator.GetBoneTransform(HumanBodyBones.RightHand):null;
             activeSkin = animator ? selected.GetComponentInChildren<SkinnedMeshRenderer>() : null;
             footPlant = animator ? new CraneFootPlant(transform, animator) : null;
             alternateRig = useAlternate;
@@ -140,6 +198,8 @@ namespace TheLightHouse
 
         private void OnDisable()
         {
+            RemoveClearance();
+            separation = 0;
             GameEvents.CraneAnimationRequested -= Animate;
             GameEvents.StoryBeatTriggered -= Story;
             expression?.Clear();
@@ -178,15 +238,23 @@ namespace TheLightHouse
 
         private void Animate(Transform owner, CraneAnimationCue requested)
         {
-            if (!valid || owner != transform) return;
+            if (!valid || owner != transform || ShorePerformance) return;
             if (requested == CraneAnimationCue.Farewell) recognitionAt = Time.time;
             cue = requested;
             pose = 0;
         }
 
+        internal bool ShorePerformance { get; set; }
+
         private void LateUpdate()
         {
             if (!valid) return;
+            if (ShorePerformance)
+            {
+                expression?.Apply(articulation, blinkInterval, .48f);
+                return;
+            }
+            ProtectCamera();
             expression?.Apply(articulation,blinkInterval,Remembering ? .35f : cue==CraneAnimationCue.Farewell ? .45f : .04f);
             if (Remembering) return;
             var state = stalker && stalker.isActiveAndEnabled ? stalker.CurrentState : StalkerAI.StalkerState.Idle;
@@ -194,10 +262,16 @@ namespace TheLightHouse
                 cue = null;
 
             Vector3 velocity = agent && agent.enabled && agent.isOnNavMesh ? agent.velocity : Vector3.zero;
-            if(finale && !agent.enabled && !cue.HasValue && Time.deltaTime>0)
+            Vector3 displacement = transform.position - previousGuardPosition;
+            if (agent && agent.enabled && agent.isOnNavMesh && Time.deltaTime>0 && displacement.sqrMagnitude<.36f)
             {
-                Vector3 move=transform.position-previousGuardPosition;
-                if(move.sqrMagnitude<.36f) velocity=move/Time.deltaTime;
+                var travel = Vector3.ClampMagnitude(displacement / Time.deltaTime, agent.speed);
+                velocity = travel.sqrMagnitude < movementThreshold * movementThreshold
+                    ? travel : Vector3.Lerp(velocity, travel, strideTracking);
+            }
+            if(finale && (!agent || !agent.enabled) && !cue.HasValue && Time.deltaTime>0)
+            {
+                if(displacement.sqrMagnitude<.36f) velocity=displacement/Time.deltaTime;
             }
             previousGuardPosition=transform.position;
             float speed = new Vector2(velocity.x, velocity.z).magnitude;
@@ -235,6 +309,8 @@ namespace TheLightHouse
                 float anticipation=path.sqrMagnitude>.1f ? Mathf.Clamp(Vector3.SignedAngle(transform.forward,path,Vector3.up)/52,-1,1) : 0;
                 float acknowledge=Mathf.SmoothStep(0,1,Mathf.InverseLerp(.15f,1.6f,Time.time-recognitionAt))*(1-release);
                 balance.Move(transform,velocity,balanceStrength,alternateRig,pose==Farewell,release,acknowledge,anticipation);
+                if(stalker && stalker.ReachWeight>0 && gameplayCamera)
+                    balance.Shield(transform,gameplayCamera.transform.position,Mathf.SmoothStep(0,1,stalker.ReachWeight),speed);
                 if(guardian && gameplayCamera && !cue.HasValue)
                 {
                     float goal=guardian.Guarding ? guardWeight : 0;
@@ -250,12 +326,16 @@ namespace TheLightHouse
             LookAtDaniel();
             if(gameplayCamera && activeSkin && activeSkin.isVisible)
                 FocusEyes(gameplayCamera.transform.position,pose==Farewell || pose==Threat ? 1 : .55f);
+            if(stalker && !protective && !cue.HasValue)StrikePose(stalker.ReachWeight);
             if (footPlant == null) return;
-            if ((pose == Locomotion || pose == Threat) && speed >= movementThreshold && !animator.IsInTransition(0) &&
+            if (gameplayCamera && (gameplayCamera.transform.position-transform.position).sqrMagnitude <= footPlantRange*footPlantRange &&
+                (pose == Locomotion || pose == Threat) && speed >= movementThreshold && !animator.IsInTransition(0) &&
                 activeSkin && activeSkin.isVisible && gameplayCamera &&
                 (gameplayCamera.transform.position - transform.position).sqrMagnitude <= footFitRange * footFitRange)
                 footPlant.Fit(velocity, footContactHeight + (alternateRig ? alternateAnkleAllowance : 0f),
                     maximumFootCorrection, Time.deltaTime);
+            else if (activeSkin && activeSkin.isVisible && (pose == Locomotion || pose == Threat))
+                footPlant.Release(maximumFootCorrection, Time.deltaTime);
             else footPlant.Clear();
         }
     }

@@ -14,9 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::TheLightHouse.FinaleSettings
   floodDelay: 2
   crankApproachGrace: 55
-  holdDuration: 75
+  holdDuration: 32
   interventionDelay: 4
-  dawnDuration: 45
+  dawnDuration: 26
   initialCharge: 0.18
   chargeDecayFactor: 1.8
   extinguishedGrace: 5

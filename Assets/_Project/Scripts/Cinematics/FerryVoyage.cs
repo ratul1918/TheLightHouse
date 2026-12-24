@@ -10,7 +10,10 @@ namespace TheLightHouse
         [SerializeField, Range(0,.12f)] float heave = .042f;
         [SerializeField, Range(0,2)] float roll = .69f;
         [SerializeField] Vector3 skyline = new(0,12,0);
-        static readonly int SeaState = Shader.PropertyToID("_CampaignSeaState");
+        internal Material Surface { get; set; }
+        [SerializeField, Range(0,1)] float horizonStability = .82f;
+        [SerializeField,Min(.2f)] float stepSeconds=1.45f;
+        [SerializeField,Min(0)] float boardingStep=.42f;
         Transform hull, face;
         [SerializeField, Range(.1f,.45f)] float landingClosure=.195f;
         [SerializeField, Range(.2f,1)] float landingRecovery=.48f;
@@ -50,19 +53,16 @@ namespace TheLightHouse
             float t = Seconds;
             float travel = Mathf.Clamp01(Fraction/.92f);
             float swell = (view.Reduced ? .12f : 1f) * (1-Smooth(.8f,.91f));
-            float sea = Mathf.Clamp01(.74f + .35f*Shader.GetGlobalFloat(SeaState));
-            float phase = t*1.44f + dock.x*.36f;
             float transfer = crossingSeconds*.92f;
             float distance = (1-travel)*(1-travel)*(1+.55f*travel);
             Vector3 offset = bearing * Vector3.back * (approachMetres * distance);
-            offset.y = swell * sea * heave * (Mathf.Sin(phase)+.41f*Mathf.Sin(t*2.13f));
-            hull.SetPositionAndRotation(dock+offset,bearing*Quaternion.Euler(
-                swell*.37f*Mathf.Cos(phase),0,swell*roll*Mathf.Sin(t*1.1f)));
+            FerrySwell.Float(hull,dock+offset,bearing,swell,heave*3,roll*2,Surface);
             var eye = view.Eye.transform;
             float breathe = view.Reduced ? 0 : Mathf.Sin(t*1.53f);
             if(t < transfer)
             {
-                Vector3 seat = hull.TransformPoint(seatedEye);
+                float stand=view.Reduced?0:Smooth(.875f,.92f);
+                Vector3 seat = hull.TransformPoint(seatedEye + new Vector3(-.09f,.27f,.14f)*stand);
                 Vector3 subject = face ? face.position + Vector3.down*.08f : hull.TransformPoint(new(0,1.22f,-1.2f));
                 float Turn(float a,float b) => CinematicView.Ease(Mathf.InverseLerp(a,b,Fraction));
                 float glance = Turn(.398f,.514f) - Turn(.537f,.65f) + Turn(.795f,.912f);
@@ -77,7 +77,7 @@ namespace TheLightHouse
                 float nod = view.Reduced ? 0 : response*Mathf.Sin((Fraction-.654f)*crossingSeconds*3.2f)*.82f;
                 if (!view.Reduced) view.Eye.fieldOfView = lens-5.5f*Smooth(.08f,.19f)*(1-glance);
                 eye.SetPositionAndRotation(seat+Vector3.up*(breathe*.0035f-lift*.0017f+(view.Reduced ? 0 : .12f*Smooth(.879f,.92f))),
-                    look*Quaternion.Euler(lift+.23f*breathe+nod,0,swell*.32f*Mathf.Sin(t*1.1f)));
+                    look*Quaternion.Euler(lift+.23f*breathe+nod,0,(1-horizonStability)*Mathf.DeltaAngle(0,hull.localEulerAngles.z)));
                 float rest = Smooth(.004f,.028f)*(1-.91f*Smooth(.085f,.19f))*(1-Smooth(.80f,.86f));
                 view.Pose(response>0 ? HandMoment.Answer : HandMoment.Rest,
                     rest+.76f*response, response);
@@ -89,14 +89,16 @@ namespace TheLightHouse
                 if (!view.Reduced)
                 {
                     float settling=1-CinematicView.Ease(Mathf.InverseLerp(.04f,1.36f,t-transfer));
-                    eye.localPosition += Vector3.down*(.074f*settling);
+                    float stride=Mathf.Clamp01((t-transfer)/stepSeconds);
+                    float foot=Mathf.Sin(stride*Mathf.PI);
+                    eye.localPosition += new Vector3(.036f*foot,-.074f*settling+.065f*foot,-boardingStep*(1-CinematicView.Ease(stride)));
                     eye.localRotation *= Quaternion.Euler(3.2f*settling,0,.43f*settling);
                 }
                 view.Pose(HandMoment.None,0);
             }
             // At low frame rates keep the first frame at the mooring fully covered.
             if (t >= transfer && t-Time.deltaTime < transfer) view.Close(1);
-            else view.Close(Mathf.Max(1-Mathf.InverseLerp(.08f,.08f+wakingSeconds,t),
+            else view.Close(Mathf.Max(1-CinematicView.Ease(Mathf.InverseLerp(.08f,.08f+wakingSeconds,t)),
                 CinematicView.Pulse(t,transfer-.042f,landingClosure,.115f,landingRecovery)));
         }
     }

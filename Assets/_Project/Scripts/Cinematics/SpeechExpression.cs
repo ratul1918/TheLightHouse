@@ -56,18 +56,22 @@ namespace TheLightHouse
                 blinkTime=0;
                 nextBlink=interval*Mathf.Lerp(.68f,1.36f,(float)blinkSequence.NextDouble());
             }
-            Aperture=pose.open*articulation*(1-Mathf.SmoothStep(0,1,pose.press));
+            float seal = hum ? 1 : Mathf.SmoothStep(0,1,pose.press);
+            float target = pose.open*articulation*(1-seal);
+            float response = target>Aperture ? 38f : 52f;
+            Aperture = seal>.9f ? 0 : Mathf.Lerp(Aperture,target,1-Mathf.Exp(-dt*response));
+            if (Aperture < .002f) Aperture = 0;
             brow=Mathf.Lerp(brow,concern+pose.open*.15f,1-Mathf.Exp(-dt*4));
             Set(0,Aperture);
-            Set(1,pose.round);
-            Set(2,pose.wide);
+            Set(1,pose.round*(1-seal));
+            Set(2,pose.wide*(1-seal));
             Set(3,hum ? .44f : pose.press);
             Set(4,pose.bite);
             Set(5,brow);
             Set(6,Lid(blinkTime));
             Set(7,Lid(blinkTime-.012f));
             Set(8,Mathf.SmoothStep(0,1,Mathf.InverseLerp(.03f,.14f,Aperture)));
-            Set(9,pose.teeth*articulation);
+            Set(9,pose.teeth*articulation*(1-seal));
             Set(10,pose.lift*Aperture);
             Set(11,pose.forward*Mathf.Clamp01(Aperture*3));
         }

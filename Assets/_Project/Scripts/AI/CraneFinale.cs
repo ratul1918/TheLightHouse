@@ -35,7 +35,15 @@ namespace TheLightHouse
         }
         void OnEnable(){GameEvents.StoryBeatTriggered+=Beat;GameEvents.LampStateChanged+=Lamp;}
         void OnDisable(){GameEvents.StoryBeatTriggered-=Beat;GameEvents.LampStateChanged-=Lamp;}
-        void Beat(StoryBeatTriggeredEvent e){if(e.Id=="A5-B02")Activate();if(e.Id=="A5-B04")EndIntervention();}
+        void Beat(StoryBeatTriggeredEvent e)
+        {
+            if(e.Id=="A5-B02")
+            {
+                Activate();
+                // Keep the existing eye-level intervention during the occupied dynamo view.
+                gameObject.AddComponent<CourtyardIntervention>().Follow(transform);
+            }
+            if(e.Id=="A5-B04")EndIntervention();}
         void Activate()
         {
             // Finale payoff for CraneHerding and PostRevealMode: Crane now uses that protective intent openly.
@@ -43,9 +51,9 @@ namespace TheLightHouse
             if(lullabyHum){source.clip=lullabyHum;source.loop=true;source.spatialBlend=1;source.Play();}
         }
         void Lamp(LampStateChangedEvent e){if(!active||!source)return;source.pitch=e.Current==LampState.Extinguished?.65f:1f;}
-        internal void RestoreIntervention()
+        internal void RestoreIntervention(bool reported = true)
         {
-            reportedIntervention = true;
+            reportedIntervention = reported;
             Activate();
         }
 

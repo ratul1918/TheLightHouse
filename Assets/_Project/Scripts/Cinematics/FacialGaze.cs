@@ -62,7 +62,9 @@ namespace TheLightHouse
                 var ray=local-new Vector3(side*.0315f,.085f,.083f);
                 float distance=Mathf.Max(.48f,ray.z);
                 var turn=new Vector2(ray.x*2.8f,ray.y*4.1f)/distance;
-                return Vector2.ClampMagnitude(turn,.83f)*focus+(reduced ? Vector2.zero : fixation);
+                // Suppress saccades when disengaged and keep combined eye travel inside the socket.
+                Vector2 offset = reduced ? Vector2.zero : fixation * focus;
+                return Vector2.ClampMagnitude(Vector2.ClampMagnitude(turn,.83f)*focus + offset,.90f);
             }
             Left=Vector2.Lerp(Left,Aim(-1),1-Mathf.Exp(-dt*29));
             Right=Vector2.Lerp(Right,Aim(1),1-Mathf.Exp(-dt*26));

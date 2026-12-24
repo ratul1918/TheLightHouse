@@ -11,8 +11,14 @@ namespace TheLightHouse
         [SerializeField] PlayerHealthState player;
         FinalePhase phase;float phaseTime,extinguishedTime;bool active;
         float crankApproachTime;
+        [SerializeField,Min(1)] float darknessDamage=25;
         bool restored;
         internal FinalePhase CurrentPhase => phase;
+        internal bool DawnCanAdvance => active && phase == FinalePhase.DawnCountdown && HoldingLight && player && !player.IsCaught;
+        internal float HealthySeconds => phaseTime;
+        internal float ApproachRemaining => crankApproachTime;
+        internal bool HoldingLight => lamp && lamp.CurrentState is LampState.CrankPowered or LampState.FuelLit;
+        internal string HoldTime => settings ? $"Light {Mathf.FloorToInt(phaseTime)}/{Mathf.CeilToInt(settings.holdDuration)} s" : "";
         internal float HoldProgress => settings ? Mathf.Clamp01(phaseTime / settings.holdDuration) : 0;
         internal bool ThreatActive => active && phase is FinalePhase.Hold or FinalePhase.CraneIntervenes or FinalePhase.DawnCountdown;
         void OnEnable(){GameEvents.GameStateChanged+=State;GameEvents.StoryBeatTriggered+=Beat;GameEvents.LampStateChanged+=OnLampState;GameEvents.LampPulse+=Pulse;GameEvents.RoomEntered+=EnterRoom;GameEvents.StorySignal+=OnStorySignal;}
@@ -45,11 +51,16 @@ namespace TheLightHouse
                 GameEvents.RaiseStorySignal("courtyard-floods");
         }
 
-        internal void Restore(FinalePhase savedPhase)
+        internal void Restore(FinalePhase savedPhase, float healthySeconds = 0, float approachRemaining = -1)
         {
             restored = true;
             active = true;
             SetPhase(savedPhase);
+            if (settings && savedPhase == FinalePhase.Hold)
+            {
+                phaseTime = Mathf.Min(healthySeconds, settings.holdDuration);
+                if (approachRemaining >= 0) crankApproachTime = Mathf.Min(settings.crankApproachGrace, approachRemaining);
+            }
         }
         void Update()
         {
@@ -58,12 +69,16 @@ namespace TheLightHouse
             crankApproachTime = Mathf.Max(0f, crankApproachTime - Time.deltaTime);
             if(!player.IsRecoveringFromCheckpoint&&crankApproachTime<=0f&&lamp&&lamp.CurrentState==TheLightHouse.LampState.Extinguished&&drowned&&drowned.FiguresAtDoor>=settings.figuresAtDoorForFailure)
             {
-                extinguishedTime+=Time.deltaTime;if(extinguishedTime>=settings.extinguishedGrace){extinguishedTime=0;if(player)GameEvents.RaisePlayerSpotted(new("drowned-at-door",player.transform.position));GameEvents.RaiseCatchRequested();}
+                extinguishedTime+=Time.deltaTime;if(extinguishedTime>=settings.extinguishedGrace){extinguishedTime=0;if(player && !player.IsRecoveringFromCheckpoint && !player.Suspended)
+                    {
+                        GameEvents.RaisePlayerSpotted(new("drowned-at-door",player.transform.position));
+                        player.TakeDamage(darknessDamage);
+                    }}
             }
             else extinguishedTime=0f;
             if(phase==FinalePhase.Hold)
             {
-                if (lamp && lamp.CurrentState is LampState.CrankPowered or LampState.FuelLit)
+                if (HoldingLight)
                     phaseTime += Time.deltaTime;
                 float progress=Mathf.Clamp01(phaseTime/settings.holdDuration);GameEvents.RaiseFinalePhaseChanged(new(phase,progress));
                 if(progress>=1)GameEvents.RaiseStorySignal("hold-light");

@@ -132,7 +132,7 @@ namespace TheLightHouse
             float to = close ? 1 : 0;
             for (float t=0;t<seconds && OwnedBy(source);t+=Time.deltaTime)
             {
-                Close(Mathf.Lerp(from,to,t/seconds));
+                Close(Mathf.Lerp(from,to,Ease(t/seconds)));
                 yield return null;
             }
             if (OwnedBy(source)) Close(to);
@@ -141,8 +141,8 @@ namespace TheLightHouse
 
         internal static float Pulse(float t,float center,float close,float stay,float open)
         {
-            return Mathf.InverseLerp(center-close,center,t) *
-                (1 - Mathf.InverseLerp(center+stay,center+stay+open,t));
+            return Ease(Mathf.InverseLerp(center-close,center,t)) *
+                (1 - Ease(Mathf.InverseLerp(center+stay,center+stay+open,t)));
         }
 
         void Beat(StoryBeatTriggeredEvent beat)
@@ -232,9 +232,8 @@ namespace TheLightHouse
                 eye.localRotation *= Quaternion.Euler(weight*Mathf.Sin(p*6.28f)*.52f,0,0);
             if (!Reduced && GameSettingsManager.Instance?.CurrentOptions.reducedFlashing != true)
             {
-                if (reaction=="A3-B04") Close(.92f*Pulse(reactionTime,.35f,.081f,.018f,.19f));
-                if (reaction=="A2-B03") Close(.52f*Pulse(reactionTime,.85f,.068f,.008f,.135f));
-                if (ignition) Close(Pulse(reactionTime,firstLightSeconds*.72f,.076f,.014f,.145f));
+                if (reaction=="A3-B04") Close(.38f*Pulse(reactionTime,.35f,.09f,.018f,.24f));
+                if (ignition) Close(.18f*Pulse(reactionTime,firstLightSeconds*.72f,.12f,.014f,.22f));
             }
             bool atLamp = ignition && focus && Vector3.Distance(focus.position,eye.position)<3.2f;
             Pose(atLamp ? HandMoment.Ignite : ignition ? HandMoment.None : HandMoment.Flinch,
