@@ -15,6 +15,7 @@ namespace TheLightHouse
         SaveSystem saves;
         bool transitioning;
         bool continuing;
+        internal bool CanContinue => !continuing && !transitioning;
         string queuedAct;
         void Awake()
         {
@@ -52,7 +53,7 @@ namespace TheLightHouse
 
         internal void Continue(System.Action onUnavailable, System.Action<GameSaveData, CloudSavePayload, System.Action<bool>> chooseConflict = null)
         {
-            if (continuing || transitioning) return;
+            if (!CanContinue) return;
             if (saves == null) saves = GetComponent<SaveSystem>() ?? gameObject.AddComponent<SaveSystem>();
             StartCoroutine(ContinueRoutine(onUnavailable, chooseConflict));
         }
@@ -66,6 +67,8 @@ namespace TheLightHouse
             bool timedOut = false;
             bool awaitingChoice = false;
 
+            int requestedSlot = saves.CurrentSlot;
+            string requestedAccount = KeeperProfile.Account;
             bool localLoaded = saves.LoadWithCloudSync(success =>
             {
                 if (awaitingChoice)
@@ -91,7 +94,8 @@ namespace TheLightHouse
 
             if (awaitingChoice) yield break;
             timedOut = !syncDone;
-            FinishContinue(timedOut ? localLoaded : loadSuccess, onUnavailable);
+            bool stillSelected = requestedSlot == saves.CurrentSlot && requestedAccount == KeeperProfile.Account;
+            FinishContinue(stillSelected && (timedOut ? localLoaded : loadSuccess), onUnavailable);
         }
 
         void FinishContinue(bool loaded, System.Action onUnavailable)
@@ -121,6 +125,7 @@ namespace TheLightHouse
 
         public void ApplyOptions(GameOptionsData options)=>saves?.SetOptions(options);
         void BeginTransition(string sceneName, bool waitForDialogue = false){if(!transitioning)StartCoroutine(Transition(sceneName, waitForDialogue));}
+        [SerializeField, Min(0)] float chapterReadSeconds = 3.4f;
         IEnumerator Transition(string sceneName, bool waitForDialogue)
         {
             transitioning = true;
@@ -137,14 +142,26 @@ namespace TheLightHouse
                 while (SubtitleUI.Instance && SubtitleUI.Instance.Busy && Time.unscaledTime < deadline)
                     yield return null;
             }
+            if (waitForDialogue)
+            {
+                var ladder = FindAnyObjectByType<GalleryEscape>();
+                while (ladder && ladder.Active) yield return null;
+            }
             var loading = LoadingScreenUI.EnsureInstance();
-            loading.Show(sceneName == "Act1" ? "Approaching Harrow Rock…" : "Returning to Harrow Rock…", showProgress: true);
+            if (waitForDialogue) yield return loading.FadeToChapter(sceneName);
+            else loading.Show(sceneName == "Act1" ? "Approaching Harrow Rock…" : "Returning to Harrow Rock…", showProgress: true);
             AsyncOperation load = SceneManager.LoadSceneAsync(sceneName, LoadSceneMode.Single);
             if (load == null)
             {
                 transitioning = false;
                 LoadingScreenUI.Instance?.Hide();
                 yield break;
+            }
+            if (waitForDialogue)
+            {
+                load.allowSceneActivation = false;
+                yield return new WaitForSecondsRealtime(chapterReadSeconds);
+                load.allowSceneActivation = true;
             }
             while (!load.isDone)
             {

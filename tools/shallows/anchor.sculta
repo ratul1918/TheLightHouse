@@ -1,0 +1,1 @@
+shoe = box(0.24,0.19,1.0) | bevel(all,0.018,segs=2)

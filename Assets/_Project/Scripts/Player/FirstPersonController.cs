@@ -80,6 +80,7 @@ namespace TheLightHouse
         public bool InteractionBlocked => hidden || LookLocked || Time.timeScale == 0f;
         public float Speed { get; private set; }
         public bool Grounded { get; private set; }
+        TidalFooting tide;
         internal bool IsSprinting => sprinting;
         internal bool IsCrouching => crouching;
         internal bool IsHidden => hidden;
@@ -144,6 +145,7 @@ namespace TheLightHouse
 
         public void ResetControlLocks()
         {
+            if(Escape && Escape.Active)Escape.Release(false);
             controlLocks.Clear();
             MovementEnabled = true;
             lookLocked = false;
@@ -152,7 +154,7 @@ namespace TheLightHouse
 
         public bool TryUnstuck()
         {
-            if (!characterController || !characterController.enabled || hidden ||
+            if (Escape && Escape.Active || !characterController || !characterController.enabled || hidden ||
                 GetComponent<PlayerHealthState>() is { IsCaught: true }) return false;
             safety.Unstuck(characterController, settings);
             ResetMotion();
@@ -184,6 +186,7 @@ namespace TheLightHouse
             if (!settings) settings = ScriptableObject.CreateInstance<PlayerMovementSettings>();
             stamina = Ensure<PlayerStamina>();
             stamina.Initialize(settings);
+            tide = Ensure<TidalFooting>();
             surface = Ensure<FootstepSurface>();
             footsteps = Ensure<FootstepSystem>();
             footsteps.Initialize();
@@ -214,8 +217,10 @@ namespace TheLightHouse
             ResolveActions();
         }
 
+        internal GalleryEscape Escape {get;private set;}
         private void Start()
         {
+            Escape=GalleryEscape.Install(this);
             var settingsMgr = GameSettingsManager.Instance;
             if (settingsMgr != null && settingsMgr.CurrentOptions != null)
             {
@@ -276,6 +281,13 @@ namespace TheLightHouse
         private void Update()
         {
             controlLocks.Refresh();
+            if(Escape && Escape.Active)
+            {
+                Grounded=false; Speed=0; sprinting=false;
+                Escape.Tick(moveAction?.ReadValue<Vector2>().y ?? 0);
+                if(!Escape.Active)ResetMotion();
+                return;
+            }
             if (Keyboard.current?.f10Key.wasPressedThisFrame == true)
             {
                 if (hidden) GameEvents.RaiseHidingExited();
@@ -377,10 +389,11 @@ namespace TheLightHouse
             // controller's below-contact so that stepOffset stays enabled for stair climbing.
             bool groundBefore = (characterController.isGrounded || walkableProbe) && verticalVelocity <= 0f;
             surface.Detect(groundHit, settings);
+            tide.Sample(groundHit,surface);
             if (groundBefore) lastGroundedTime = Time.time;
             sprinting = canMove && !crouching && groundBefore && input.sqrMagnitude > MovementInputThreshold
-                && sprintAction != null && sprintAction.IsPressed() && stamina.CanSprint;
-            float speed = (crouching ? settings.crouchSpeed : sprinting ? settings.sprintSpeed : settings.walkSpeed) * MoveSpeedMultiplier;
+                && sprintAction != null && sprintAction.IsPressed() && stamina.CanSprint && !tide.Deep;
+            float speed = (crouching ? settings.crouchSpeed : sprinting ? settings.sprintSpeed : settings.walkSpeed) * MoveSpeedMultiplier * tide.Pace;
             Vector3 target = (transform.right * input.x + transform.forward * input.y) * speed;
             float rate = input.sqrMagnitude > MovementInputThreshold ? settings.acceleration : settings.deceleration;
             horizontalVelocity = canMove ? Vector3.MoveTowards(horizontalVelocity, target,
@@ -400,13 +413,17 @@ namespace TheLightHouse
             float impactSpeed = Mathf.Max(incomingFallSpeed, -verticalVelocity);
             characterController.stepOffset = groundBefore ? Mathf.Min(settings.stepOffset, characterController.height) : 0f;
             Vector3 previousPosition = transform.position;
-            CollisionFlags flags = characterController.Move((horizontalVelocity + Vector3.up * verticalVelocity) * dt);
+            CollisionFlags flags = characterController.Move(tide.Limit(horizontalVelocity * dt) + Vector3.up * (verticalVelocity * dt));
             if (groundBefore && verticalVelocity <= 0f && (flags & CollisionFlags.Below) == 0)
                 flags |= ControllerGrounding.Snap(characterController, settings);
             if ((flags & CollisionFlags.Above) != 0 && verticalVelocity > 0f) verticalVelocity = 0f;
             Grounded = verticalVelocity <= 0f && ((flags & CollisionFlags.Below) != 0 || ProbeGround(out groundHit));
             safety.TrackLanding(previousPosition.y, Grounded, canMove, impactSpeed);
-            if (Grounded) surface.Detect(groundHit, settings);
+            if (Grounded && ProbeGround(out groundHit))
+            {
+                surface.Detect(groundHit, settings);
+                tide.Sample(groundHit,surface);
+            }
             if (Grounded && !wasGrounded && impactSpeed >= settings.minimumLandingSpeed)
             {
                 footsteps.Land(impactSpeed, settings);
