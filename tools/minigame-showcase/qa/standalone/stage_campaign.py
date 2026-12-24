@@ -198,6 +198,10 @@ replace(
     '            await Interact(Object.FindAnyObjectByType<LanternInteract>(), 3.4f);',
     '''            var lamp = Object.FindAnyObjectByType<LampController>();
             float expected = Mathf.Min(lamp.FuelCapacity, lamp.CurrentFuel + inlet.FuelRemaining);
+            // The return wall blocks the baked diagonal. Walk through the open cottage and gate.
+            await WalkTo(new Vector3(-7.14f, .23f, -10.24f));
+            await WalkTo(new Vector3(-8.13f, .23f, -7.77f));
+            await WalkTo(new Vector3(-6.42f, .23f, -4.43f));
             await Interact(inlet);
             await Until(() => !MiniGameScreen.IsOpen && !Player.InteractionBlocked, "Fuel Flow releases input");
             Require(Mathf.Abs(lamp.CurrentFuel - expected) < .01f && lamp.CurrentState == LampState.Unlit &&

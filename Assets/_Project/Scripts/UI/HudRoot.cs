@@ -81,13 +81,13 @@ namespace TheLightHouse
             rect.sizeDelta = size;
         }
 
-        static void Notice(CanvasGroup group, TMP_Text label, string caption, float y)
+        static void Notice(CanvasGroup group, TMP_Text label, float y)
         {
             if (!group || !label) return;
-            Place(group.gameObject, new(0,1), new(0,1), new(48,y), new(440,70));
+            Place(group.gameObject, new(0,1), new(0,1), new(48,y), new(628,62));
             KeeperBanner.Mount(group.transform, KeeperBanner.Style.Notice);
-            KeeperBanner.Caption(group.transform,label,caption,new(.05f,.57f),new(.83f,.95f));
-            KeeperBanner.Fit(label,new(.05f,.05f),new(.82f,.58f),23);
+
+            KeeperBanner.Fit(label,new(0,.18f),new(1,.9f),21);
         }
 
         void StyleHud()
@@ -96,19 +96,21 @@ namespace TheLightHouse
             {
                 Place(objectiveRoot, new(0,1), new(0,1),new(48,-42),new(670,112));
                 KeeperBanner.Mount(objectiveRoot.transform, KeeperBanner.Style.Course);
-                courseHeader = KeeperBanner.Caption(objectiveRoot.transform,objectiveText,"CURRENT OBJECTIVE",new(.16f,.66f),new(.92f,.94f));
-                KeeperBanner.Fit(objectiveText,new(.16f,.34f),new(.92f,.69f),25);
-                courseFooter = KeeperBanner.Caption(objectiveRoot.transform,objectiveText,"Destination",new(.16f,.07f),new(.92f,.35f));
+                courseHeader = KeeperBanner.Caption(objectiveRoot.transform,objectiveText,"CURRENT OBJECTIVE",new(0,.66f),new(.92f,.94f));
+                KeeperBanner.Fit(objectiveText,new(0,.34f),new(.92f,.69f),25);
+                courseFooter = KeeperBanner.Caption(objectiveRoot.transform,objectiveText,"Destination",new(0,.07f),new(.92f,.35f));
                 courseFooter.characterSpacing = 0;
+                courseHeader.fontSizeMax = 19;
+                courseFooter.fontSizeMax = 19;
             }
-            Notice(roomToast,roomText,"LOCATION",-158);
-            Notice(checkpointToast,checkpointText,"CHECKPOINT",-239);
-            Notice(pageToast,pageText,"WATCH LOG",-320);
+            Notice(roomToast,roomText,-150);
+            Notice(checkpointToast,checkpointText,-214);
+            Notice(pageToast,pageText,-150);
             if (inventoryRoot && inventoryText)
             {
                 Place(inventoryRoot,new(0,0),Vector2.zero,new(48,209),new(540,78));
                 KeeperBanner.Mount(inventoryRoot.transform,KeeperBanner.Style.Notice);
-                KeeperBanner.Caption(inventoryRoot.transform,inventoryText,"COLLECTED",new(.05f,.56f),new(.88f,.96f));
+
                 KeeperBanner.Fit(inventoryText,new(.05f,.07f),new(.85f,.58f),23);
             }
             if (noiseRoot)
@@ -122,13 +124,15 @@ namespace TheLightHouse
             }
             if(staminaRoot)
             {
-                Place(staminaRoot, Vector2.zero,Vector2.zero,new(305,136),new(245,40));
+                Place(staminaRoot, Vector2.zero,Vector2.zero,new(294,150),new(218,40));
                 KeeperBanner.Mount(staminaRoot.transform,KeeperBanner.Style.Instrument);
-                KeeperBanner.Caption(staminaRoot.transform,objectiveText,"STAMINA",new(.06f,0),new(.52f,1));
+                staminaName = KeeperBanner.Caption(staminaRoot.transform,objectiveText,"STAMINA",new(.06f,.32f),new(1,1));
                 if(staminaFill)
                 {
                     var r=staminaFill.rectTransform;
-                    r.anchorMin=new(.52f,.39f); r.anchorMax=new(.87f,.61f);
+                    r.anchorMin=new(.06f,.13f); r.anchorMax=new(.96f,.28f);
+                    DeviceSkin.Plate(DeviceSkin.Rect(staminaRoot.transform,"Endurance",r.anchorMin,r.anchorMax),DeviceSkin.Slate).transform.SetAsFirstSibling();
+                    r.SetAsLastSibling();
                     r.offsetMin=r.offsetMax=Vector2.zero;
                 }
             }
@@ -167,16 +171,19 @@ namespace TheLightHouse
         void Start()
         {
             if (!scalableRoot || !theme) return;
+            if (LoadingScreenUI.Instance && LoadingScreenUI.Instance.ChapterDestination == gameObject.scene.name) return;
             string heading = gameObject.scene.name switch
             {
-                "Act1" => "ACT I · ARRIVAL",
-                "Act2" => "ACT II · NIGHTFALL",
+                "Act1" => "ACT I · FIRST LIGHT",
+                "Act2" => "ACT II · NIGHT WATCH",
                 "Act3" => "ACT III · THE STORM",
-                "Act4" => "ACT IV · THE KEEPER",
-                "Act5" => "ACT V · FIRST LIGHT",
+                "Act4" => "ACT IV · THE KEEPER’S TRAIL",
+                "Act5" => "ACT V · UNTIL DAWN",
                 _ => null
             };
             if (heading == null) return;
+            var checkpoint = FindAnyObjectByType<SaveSystem>()?.Data.mission;
+            if (checkpoint != null && checkpoint.act == gameObject.scene.name && checkpoint.id != "start") return;
 
             var title = new GameObject("Act title", typeof(RectTransform), typeof(CanvasGroup), typeof(TextMeshProUGUI));
             var rect = (RectTransform)title.transform;
@@ -202,7 +209,7 @@ namespace TheLightHouse
             if(completed.Length>0 && WatchLog.Current is {} log && log.Summary(previous[1]-'0') is { Length: >0 } report)
                 completed=report.Split('\n')[0]+"    ·    ";
             var words = heading.Split(" · ");
-            label.text = $"<size=50%><color=#E7BE75><cspace=.3em>{completed}{words[0]}</cspace></color></size>\n{words[1]}";
+            label.text = $"<size=50%><color=#E7BE75><cspace=.3em>{completed}{words[0]}</cspace></color></size>\n{words[1]}\n<size=50%>{WatchCourse.Context(gameObject.scene.name[3])}</size>";
             label.fontSize = 45f;
             label.enableAutoSizing = true;
             label.fontSizeMin = 24f;
@@ -240,7 +247,7 @@ namespace TheLightHouse
             GameEvents.LampChargeChanged+=Charge;
             GameEvents.ItemConsumed+=Consumed;
             GameEvents.ItemCollected+=Item;
-            GameEvents.CheckpointReached+=Checkpoint;
+            SaveSystem.PersistenceReceipt+=Checkpoint;
             GameEvents.PageRead+=Page;
             GameEvents.RoomEntered+=Room;
             GameEvents.GameStateChanged += OnGameState;
@@ -254,7 +261,7 @@ namespace TheLightHouse
             GameEvents.LampChargeChanged-=Charge;
             GameEvents.ItemConsumed-=Consumed;
             GameEvents.ItemCollected-=Item;
-            GameEvents.CheckpointReached-=Checkpoint;
+            SaveSystem.PersistenceReceipt-=Checkpoint;
             GameEvents.PageRead-=Page;
             GameEvents.RoomEntered-=Room;
             GameEvents.GameStateChanged -= OnGameState;
@@ -274,8 +281,39 @@ namespace TheLightHouse
                 scalableRoot.gameObject.SetActive(false);
         }
 
+        float staminaTarget = 1;
+        TMP_Text staminaName;
+        bool? contrast;
+        [SerializeField, Min(.1f)] float staminaEase = 4;
         void Update()
         {
+            bool high = GameSettingsManager.Instance?.CurrentOptions?.highContrastHud == true;
+            if (contrast != high && scalableRoot)
+            {
+                contrast = high;
+                foreach (var label in scalableRoot.GetComponentsInChildren<TMP_Text>(true))
+                {
+                    label.outlineColor = Color.black;
+                    label.outlineWidth = high ? .48f : .36f;
+                    var ink = label.fontMaterial;
+                    if (ink && ink.HasProperty("_UnderlayColor"))
+                    {
+                        ink.EnableKeyword("UNDERLAY_ON");
+                        ink.SetColor("_UnderlayColor", Color.black);
+                        ink.SetFloat("_UnderlayOffsetY", -.28f);
+                        ink.SetFloat("_UnderlayDilate", high ? .72f : .52f);
+                        ink.SetFloat("_UnderlaySoftness", .18f);
+                        label.UpdateMeshPadding();
+                    }
+                }
+            }
+            if (staminaFill && staminaName && controller && controller.Stamina)
+            {
+                staminaFill.fillAmount = Mathf.MoveTowards(staminaFill.fillAmount,staminaTarget,Time.unscaledDeltaTime * staminaEase);
+                bool tired = !controller.Stamina.CanSprint;
+                staminaName.text = tired ? "EXHAUSTED" : "STAMINA";
+                staminaFill.color = tired ? KeeperBanner.Gold : KeeperBanner.Ivory;
+            }
 
             UpdateGaugeFade(staminaGroup, staminaFadeAt);
             UpdateGaugeFade(lampGroup, lampFadeAt);
@@ -322,7 +360,7 @@ namespace TheLightHouse
 
         void Stamina(StaminaChangedEvent value)
         {
-            if (staminaFill) staminaFill.fillAmount = value.Capacity > 0f ? value.Current / value.Capacity : 0f;
+            staminaTarget = value.Capacity > 0f ? value.Current / value.Capacity : 0f;
             ShowGroup(staminaGroup);
             staminaFadeAt = Time.unscaledTime + (value.Capacity > 0f && value.Current >= value.Capacity - .01f ? 0f : gaugeIdleSeconds);
         }
@@ -365,6 +403,7 @@ namespace TheLightHouse
         {
             if (!courseHeader) return;
             courseHeader.text = heading;
+            if (objectiveText.text != task && objectiveGroup) objectiveGroup.alpha = 0;
             objectiveText.text = task;
             courseFooter.text = destination;
         }
@@ -373,28 +412,33 @@ namespace TheLightHouse
             if (objectiveGroup)
                 objectiveGroup.alpha = Mathf.MoveTowards(objectiveGroup.alpha,show ? 1 : 0,Time.unscaledDeltaTime * 6);
         }
-        internal void Feedback(string message) => ShowToast(ref pageRoutine,pageToast,pageText,message);
+        internal void Feedback(string message)
+        {
+            if (roomRoutine != null) StopCoroutine(roomRoutine);
+            SetAlpha(roomToast,0);
+            ShowToast(ref pageRoutine,pageToast,pageText,message);
+        }
         void Consumed(string id) => Feedback(JournalUI.ItemName(id) + " used");
         void Item(ItemCollectedEvent value)
         {
             if(!inventoryText || logbook && logbook.HasRead(value.Id))return;
             inventoryText.text = value.Id switch
             {
-                "FuelCan" => "Fuel can acquired · Refuel the lamp",
+                "FuelCan" => gameObject.scene.name == "Act1" ? "Fuel secured · return up the spiral" : "Reserve fuel secured",
                 "CraneRoomKey" or "CraneKey" => "Key acquired · Opens Crane’s room",
                 _ => JournalUI.ItemName(value.Id) + " acquired"
             };
             ShowGroup(inventoryGroup);
             RestartFade(ref inventoryRoutine,inventoryGroup,toastDuration);
         }
-        void Checkpoint(CheckpointReachedEvent value){ShowToast(ref checkpointRoutine,checkpointToast,checkpointText,"Progress saved");}
+        void Checkpoint(string value) => ShowToast(ref checkpointRoutine,checkpointToast,checkpointText,value);
         void Page(PageReadEvent value)
         {
             if (seenPages.Add(value.Id)) Feedback("Evidence added to journal");
         }
-        void Room(RoomEnteredEvent value){if(settings&&settings.ShowRoomNames)ShowToast(ref roomRoutine,roomToast,roomText,$"{value.DisplayName}   ·   Floor {value.FloorLevel}",false);}
+        void Room(RoomEnteredEvent value){if(settings&&settings.ShowRoomNames&&(!pageToast || pageToast.alpha<=0))ShowToast(ref roomRoutine,roomToast,roomText,$"{value.DisplayName}   ·   Floor {value.FloorLevel}",false);}
         void ShowToast(ref Coroutine routine,CanvasGroup group,TMP_Text label,string value,bool respectToastSetting=true){if(!settings||(respectToastSetting&&!settings.ShowToasts)||!group)return;if(routine!=null)StopCoroutine(routine);routine=StartCoroutine(FadeToast(group,label,value));}
-        IEnumerator FadeToast(CanvasGroup group,TMP_Text label,string value){if(label)label.text=value;RectTransform rect=group.transform as RectTransform;Vector2 end=new(48,group==roomToast?-158:group==checkpointToast?-239:-320);if(rect)rect.anchoredPosition=end+Vector2.up*12f;SetAlpha(group,0);float start=Time.unscaledTime;while(Time.unscaledTime-start<.18f){float t=(Time.unscaledTime-start)/.18f;SetAlpha(group,t);if(rect)rect.anchoredPosition=Vector2.Lerp(end+Vector2.up*12f,end,t);yield return null;}yield return new WaitForSecondsRealtime(toastDuration);start=Time.unscaledTime;while(Time.unscaledTime-start<.35f){SetAlpha(group,1f-(Time.unscaledTime-start)/.35f);yield return null;}SetAlpha(group,0);}
+        IEnumerator FadeToast(CanvasGroup group,TMP_Text label,string value){if(label)label.text=value;RectTransform rect=group.transform as RectTransform;Vector2 end=new(48,group==checkpointToast?-214:-150);if(rect)rect.anchoredPosition=end+Vector2.up*12f;SetAlpha(group,0);float start=Time.unscaledTime;while(Time.unscaledTime-start<.18f){float t=(Time.unscaledTime-start)/.18f;SetAlpha(group,t);if(rect)rect.anchoredPosition=Vector2.Lerp(end+Vector2.up*12f,end,t);yield return null;}yield return new WaitForSecondsRealtime(toastDuration);start=Time.unscaledTime;while(Time.unscaledTime-start<.35f){SetAlpha(group,1f-(Time.unscaledTime-start)/.35f);yield return null;}SetAlpha(group,0);}
         void ShowGroup(CanvasGroup group){if(group)group.alpha=1f;}
         void RestartFade(ref Coroutine routine,CanvasGroup group,float delay){if(routine!=null)StopCoroutine(routine);routine=delay<=0f?StartCoroutine(FadeGroup(group,0f)):StartCoroutine(FadeGroup(group,delay));}
         IEnumerator FadeGroup(CanvasGroup group,float delay){if(!group)yield break;if(delay>0f)yield return new WaitForSecondsRealtime(delay);float start=Time.unscaledTime;while(Time.unscaledTime-start<fadeSeconds){group.alpha=1f-(Time.unscaledTime-start)/fadeSeconds;yield return null;}group.alpha=0f;}

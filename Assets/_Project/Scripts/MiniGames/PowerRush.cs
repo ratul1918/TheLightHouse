@@ -16,12 +16,18 @@ namespace TheLightHouse
         internal bool Campaign { get; set; }
         internal bool Healthy { get; set; }
         internal bool Assisted { get; set; }
+        internal bool UsedAssist => assistSeconds > 0;
+        internal int ManualAttempts => attempts;
+        internal string Source => UsedAssist ? attempts > 0 ? "Mixed" : "Assisted" : attempts > 0 ? "Manual" : "Stored";
+        internal string ManualReading => attempts == 0 ? "No manual input" :
+            $"{attempts-errors}/{attempts} manual   ·   {50 * points / attempts}% timing";
         internal bool Stroke { get; private set; }
         internal bool Perfect { get; private set; }
         internal float Rotor { get; set; }
         internal float Charge { get; set; }
         internal float Stamina { get; set; } = 1;
-        protected override string LiveStatus => Assisted ? "Assisted cranking" : $"{(time < feedbackUntil ? judgement : "Timing line")}   ·   {combo} steady strokes   ·   {(attempts == 0 ? 100 : 50 * points / attempts)}% accuracy";
+        protected override string LiveStatus => Assisted ? "Assisted cranking" :
+            attempts == 0 ? "Match the arrow when it crosses the brass line" : $"{(time < feedbackUntil ? judgement : "Timing line")}   ·   {combo} steady strokes   ·   {50 * points / attempts}% accuracy";
         internal override int Mistakes => errors;
         internal override int Score => points;
 
@@ -40,7 +46,8 @@ namespace TheLightHouse
             }
             if (offset > GoodWindow)
             {
-                do { Judge("Miss", 0); noteIndex++; }
+                // In the live watch the operator can rest or listen between turns.
+                do { if (!Campaign) Judge("Miss", 0); noteIndex++; }
                 while (time - NoteTime(noteIndex) > GoodWindow);
             }
             if (step != Vector2Int.zero)
@@ -59,7 +66,7 @@ namespace TheLightHouse
                 }
                 else Judge("Off beat", 0);
             }
-            if (attempts >= 8 && points == 0 && assistSeconds < .5f) Fail("The dynamo missed eight strokes. Retry or use assisted cranking.");
+            if (attempts >= 8 && points == 0 && (Campaign ? !UsedAssist : assistSeconds < .5f)) Fail("The dynamo missed eight strokes. Retry or use assisted cranking.");
         }
 
         void Judge(string text, int value)

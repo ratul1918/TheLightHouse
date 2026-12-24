@@ -39,6 +39,15 @@ namespace TheLightHouse.Editor
                 var story = Object.FindAnyObjectByType<StoryDirector>();
                 var player = Object.FindAnyObjectByType<FirstPersonController>();
                 Require(story && player, "campaign anchors");
+                // Edit Mode skips Awake, where the controller normally resolves its movement profile.
+                if (!player.Settings)
+                {
+                    var serialized = new UnityEditor.SerializedObject(player);
+                    serialized.FindProperty("settings").objectReferenceValue =
+                        Resources.Load<PlayerMovementSettings>("PlayerMovementSettings");
+                    serialized.ApplyModifiedPropertiesWithoutUndo();
+                }
+                Require(player.Settings, "movement profile");
                 var watch = new WatchCourse(player);
                 var flags = new HashSet<string>();
                 int count = act == 2 ? 7 : act == 3 ? 9 : 6;
@@ -51,7 +60,12 @@ namespace TheLightHouse.Editor
                     Require(watch.Beat == expected && !watch.Done(expected), id + " cursor");
                     Require(!string.IsNullOrWhiteSpace(course.Task) && !string.IsNullOrWhiteSpace(course.Hint) &&
                         !string.IsNullOrWhiteSpace(course.Place), id + " copy");
-                    Require(!course.Task.Contains("father",StringComparison.OrdinalIgnoreCase), id + " disclosure");
+                    var clue = watch.Clue(course);
+                    Require(!string.IsNullOrWhiteSpace(clue), id + " first hint");
+                    if (id is "A1-B04" or "A1-B05" or "A4-B01" or "A4-B04")
+                        Require(clue != course.Hint && clue.Contains(course.Place), id + " clue before procedure");
+                    Require(!course.Task.Contains("father",StringComparison.OrdinalIgnoreCase) &&
+                        !clue.Contains("father",StringComparison.OrdinalIgnoreCase), id + " disclosure");
                     Debug.Log($"Watch validation {id} -> {expected} / {course.Task}");
                     flags.Add(id);
                     checkedBeats++;

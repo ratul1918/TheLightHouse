@@ -15,9 +15,10 @@ namespace TheLightHouse
   internal void RestoreDead()
   {
       dead = true;
+      if (SpatialAudio.Instance) SpatialAudio.Instance.StopLoop("device.generator.hum", this);
       foreach (var light in electricLights) if (light) light.enabled = false;
   }
-  public string Prompt=>dead?"Try generator restart":"Inspect generator";
+  public string Prompt=>failureReported?"Starter flooded · crank beside the lamp":dead?"Try generator restart":"Inspect generator";
   public bool RequiresHold=>false;
   void Start(){
       var save = FindAnyObjectByType<SaveSystem>();
@@ -30,7 +31,7 @@ namespace TheLightHouse
   IEnumerator Fail(){yield return new WaitForSeconds(settings.generatorDelay);if(SpatialAudio.Instance&&SpatialAudio.Instance.HasClip("device.generator.sputter"))GameEvents.RaiseAudioCue(new("device.generator.sputter",transform.position,.8f));else if(sputter)GetComponent<AudioSource>().PlayOneShot(sputter);for(int i=0;i<settings.generatorFlickers;i++){foreach(var bulb in electricLights)if(bulb)bulb.enabled=false;yield return new WaitForSeconds(settings.flickerInterval);foreach(var bulb in electricLights)if(bulb)bulb.enabled=true;yield return new WaitForSeconds(settings.flickerInterval);}foreach(var light in electricLights)if(light)light.enabled=false;dead=true;if(SpatialAudio.Instance)SpatialAudio.Instance.Loop("device.generator.hum",this,transform.position,0f);GameEvents.RaiseAudioCue(new("device.generator.death",transform.position,.85f));GetComponent<NoiseEmitter>().Emit(settings.generatorNoise);GameEvents.RequestDialogue(new("","(generator sputters and dies)"));GameEvents.RaiseStorySignal("generator-dies");}
   public void Interact()
   {
-      if (held) return;
+      if (held || failureReported) return;
       held = true;
       if (!dead)
       {
@@ -39,7 +40,6 @@ namespace TheLightHouse
       }
       GetComponent<NoiseEmitter>().EmitAt(transform.position, settings.restartNoise, true);
       GameEvents.RaiseAudioCue(new("device.generator.restart", transform.position, .62f));
-      if (failureReported) return;
       failureReported = true;
       GameEvents.RequestDialogue(new("Daniel", "Flooded. It won't start. Back to the emergency crank."));
       GameEvents.RaiseStorySignal("generator-restart-fails");

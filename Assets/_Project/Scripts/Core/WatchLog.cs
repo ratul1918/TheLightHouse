@@ -194,7 +194,14 @@ namespace TheLightHouse
             PlayerPrefs.SetInt(key,best);
             return $"Local PB {best/60}:{best%60:00}   ·   {bracket}";
         }
-        internal string Summary(int n)=>save.WatchRead($"watch/{n}/report=");
+        internal string Summary(int n)
+        {
+            string report = save.WatchRead($"watch/{n}/report=");
+            if (report.Length == 0) return report;
+            var completed = MiniGameDefinition.All.Where(d => Has($"watch/{n}/device/{d.Id}")).Select(d => d.Title);
+            string devices = string.Join("   ·   ", completed);
+            return devices.Length == 0 ? report : report + "\nServiced   ·   " + devices;
+        }
         internal string Honors()=>string.Join("\n",Awards.Select((name,i)=>(Has("watch/award/"+i)?"Earned   ":"—   ")+name));
         internal void Beat(string id)
         {

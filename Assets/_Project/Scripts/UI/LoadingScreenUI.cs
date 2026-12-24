@@ -16,6 +16,10 @@ namespace TheLightHouse
         [SerializeField, Min(.1f)] private float fadeSeconds = .5f;
         [SerializeField, Min(.02f)] private float maximumFadeStep = .10f;
 
+        internal string ChapterDestination { get; private set; }
+        [SerializeField, Min(.1f)] float chapterFade = .42f;
+        GameObject chapter;
+        Text previous, heading, bridge, direction;
         Coroutine fade;
         RectTransform progressFill;
 
@@ -51,11 +55,67 @@ namespace TheLightHouse
             if (!panel) return;
             if (fade != null) StopCoroutine(fade);
             fade = null;
+            ChapterDestination = null;
+            if (chapter) chapter.SetActive(false);
             panel.SetActive(true);
             if (tipText) tipText.text = status;
             if (progressBar) progressBar.transform.parent.gameObject.SetActive(showProgress);
             UpdateProgress(0f);
             if (canvasGroup) canvasGroup.alpha = 1f;
+        }
+
+        internal IEnumerator FadeToChapter(string scene)
+        {
+            Show("", false);
+            ChapterDestination = scene;
+            if (!chapter)
+            {
+                var root = new GameObject("Change of watch", typeof(RectTransform)).GetComponent<RectTransform>();
+                root.SetParent(panel.transform,false);
+                Place(root, Vector2.zero, Vector2.one);
+                chapter = root.gameObject;
+                Color brass = new Color32(211,176,109,255);
+                previous = Line(root, .666f, 23, brass);
+                heading = Line(root, .567f, 58, new Color32(246,239,218,255));
+                Surface("West",root,new(.32f,.499f),new(.485f,.501f),brass);
+                Surface("East",root,new(.515f,.499f),new(.68f,.501f),brass);
+                var mark = Surface("Bearing",root,new(.5f,.5f),new(.5f,.5f),brass).rectTransform;
+                mark.sizeDelta = new Vector2(12,12);
+                mark.localRotation = Quaternion.Euler(0,0,45);
+                bridge = Line(root, .432f, 31, new Color32(214,220,220,255));
+                direction = Line(root, .353f, 26, brass);
+            }
+            chapter.SetActive(true);
+            (previous.text, heading.text, bridge.text, direction.text) = scene switch
+            {
+                "Act2" => ("FIRST LIGHT   /   COMPLETE", "II   ·   NIGHT WATCH",
+                    "The lamp is burning. The island falls quiet.", "Follow the spiral down to the locker beside the generator."),
+                "Act3" => ("NIGHT WATCH   /   COMPLETE", "III   ·   THE STORM",
+                    "The knocking stops. A storm closes over Harrow Rock.", "Stay upstairs. Find the hand crank beside the lamp."),
+                "Act4" => ("THE STORM   /   COMPLETE", "IV   ·   THE KEEPER’S TRAIL",
+                    "The beam holds. Crane’s logbook may explain why.", "Find the Marguerite page in the keeper’s room."),
+                _ => ("THE KEEPER’S TRAIL   /   COMPLETE", "V   ·   UNTIL DAWN",
+                    "Water is rising below the tower.", "Take the spiral down and leave through the front door into the courtyard.")
+            };
+            if (!canvasGroup) yield break;
+            for (float elapsed = 0; elapsed < chapterFade; elapsed += Mathf.Min(Time.unscaledDeltaTime, maximumFadeStep))
+            {
+                canvasGroup.alpha = Mathf.SmoothStep(0,1,elapsed / chapterFade);
+                yield return null;
+            }
+            canvasGroup.alpha = 1;
+        }
+
+        Text Line(Transform parent, float y, int size, Color color)
+        {
+            var label = Instantiate(tipText, parent, false);
+            Place(label.rectTransform,new(.04f,y-.046f),new(.96f,y+.046f));
+            label.alignment = TextAnchor.MiddleCenter;
+            label.color = color;
+            label.fontSize = label.resizeTextMaxSize = size;
+            label.resizeTextMinSize = 16;
+            label.resizeTextForBestFit = true;
+            return label;
         }
 
         public void UpdateProgress(float progress)
@@ -115,6 +175,7 @@ namespace TheLightHouse
             }
             if (canvasGroup) canvasGroup.alpha = 0f;
             if (panel) panel.SetActive(false);
+            ChapterDestination = null;
             fade = null;
         }
     }

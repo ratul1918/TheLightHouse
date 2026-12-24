@@ -18,8 +18,8 @@ namespace TheLightHouse
   public float staminaDrain=6, exhaustionRecovery=3, exhaustedSpeedCap=.25f;
   public float beamDegreesPerSecond=90;
   public float pulseThreshold=.85f,pulseHold=3,pulseCooldown=15;
-  public float stairPause=3, stairY=1.2f, lanternY=2.7f, lanternSearchTime=8, lanternHidingCheckChance=.4f;
-  public float failingAdvanceInterval=5, extinguishedAdvanceInterval=1.5f, stormHealthyTime=90;
+  public float stairPause=3, stairY=1.2f, lanternY=LighthouseLayoutSettings.LanternDeckHeight-1.4f, lanternSearchTime=8, lanternHidingCheckChance=.4f;
+  public float failingAdvanceInterval=5, extinguishedAdvanceInterval=1.5f, stormHealthyTime=52;
   public int courtyardCount=3;
   [SerializeField] internal DrownedFigure.Approach[] drownedApproaches;
   public float rainReduction=.2f;

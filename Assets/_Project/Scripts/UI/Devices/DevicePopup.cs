@@ -87,11 +87,7 @@ namespace TheLightHouse
             if (!door || !door.isActiveAndEnabled || Time.timeScale <= 0) { Close(); return; }
             if (!door.IsLocked)
             {
-                Stop();
-                gauge.rectTransform.anchorMax = Vector2.one;
-                status.text = "Key turned · door unlocked";
-                if (closeAt <= 0) closeAt = Time.unscaledTime + 1.25f;
-                if (Time.unscaledTime >= closeAt) Close();
+                ConfirmUnlock();
                 return;
             }
 
@@ -106,10 +102,23 @@ namespace TheLightHouse
                 door.InteractFrom(player.transform.position);
             }
             else Stop();
+            if (!door.IsLocked) { ConfirmUnlock(); return; }
             gauge.rectTransform.anchorMax = new(((IInteractionProgress)door).Progress?.Fraction ?? 0,1);
-            status.text = !door.IsLocked ? "Key turned · door unlocked" :
-                !door.CanStartKeyTurn ? "Find Crane’s room key" :
+            status.text = !door.CanStartKeyTurn ? "Find Crane’s room key" :
                 holding ? (gauge.rectTransform.anchorMax.x < .5f ? "Inserting key…" : "Turning key…") : "Hold to insert and turn";
+        }
+
+        void ConfirmUnlock()
+        {
+            if (closeAt <= 0)
+            {
+                Stop();
+                handle.gameObject.SetActive(false);
+                gauge.rectTransform.anchorMax = Vector2.one;
+                status.text = "Key turned · door unlocked";
+                closeAt = Time.unscaledTime + 1.25f;
+            }
+            if (Time.unscaledTime >= closeAt) Close();
         }
 
         void Stop()

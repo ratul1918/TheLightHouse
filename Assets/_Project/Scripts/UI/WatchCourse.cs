@@ -21,24 +21,70 @@ namespace TheLightHouse
         readonly DrownedManager shore;
         readonly DoorKnocker knocks;
         readonly WetFootprints trail;
-        readonly Door stairs, gate;
+        readonly Door stairs, gate, mainDoor;
         readonly PlayerHealthState health;
         internal DrownedManager Shore => shore;
-        internal int ReserveReading => Beat=="A2-B01" && beacon ? Mathf.CeilToInt(beacon.CurrentFuel) : -1;
-        internal string ReserveLabel => $"{ReserveReading} L   ·   Reserve {beacon.ReserveMark:0} L";
+        bool WaitingForDimLight => Beat == "A2-B05" && shore && shore.Observed && !shore.Watching &&
+            !Danger && beacon && beacon.CurrentState == LampState.FuelLit;
+        internal int ReserveReading => beacon && (Beat == "A2-B01" || WaitingForDimLight)
+            ? Mathf.CeilToInt(beacon.CurrentFuel) : -1;
+        internal string ReserveLabel => WaitingForDimLight
+            ? $"{ReserveReading} L   ·   Beam dims at {beacon.WeakBeamMark:0.#} L"
+            : $"{ReserveReading} L   ·   Reserve {beacon.ReserveMark:0} L";
         readonly StoryDirector story = Object.FindAnyObjectByType<StoryDirector>();
         readonly Inventory inventory;
         readonly LanternInteract inlet = Object.FindAnyObjectByType<LanternInteract>();
         readonly RadioSignalTracker radio = Object.FindAnyObjectByType<RadioSignalTracker>();
         readonly HiddenCellarRoom cellar = Object.FindAnyObjectByType<HiddenCellarRoom>();
         readonly LockedRoomDoor quarters = Object.FindAnyObjectByType<LockedRoomDoor>();
+        readonly Generator generator = Object.FindAnyObjectByType<Generator>();
         readonly StormEndCondition storm = Object.FindAnyObjectByType<StormEndCondition>();
+        readonly DawnController dawn = Object.FindAnyObjectByType<DawnController>();
         readonly FinaleDirector finale = Object.FindAnyObjectByType<FinaleDirector>();
-        readonly StalkerAI stalker = Object.FindAnyObjectByType<StalkerAI>();
+        readonly StalkerAI stalker = Object.FindAnyObjectByType<StalkerAI>(FindObjectsInactive.Include);
+        readonly FuelStorageLock cabinet = Object.FindAnyObjectByType<FuelStorageLock>();
+        readonly HidingSpot[] shelters = Object.FindObjectsByType<HidingSpot>();
+        readonly Interactor interactor;
+        readonly SaveSystem chart=Object.FindAnyObjectByType<SaveSystem>();
+        bool Scouted(string id) => chart && chart.KnowsChartEntry("chart/cover/"+id);
+
+        internal bool InspectCover(out string key)
+        {
+            key = null;
+            if (Beat is not ("A1-B06" or "A2-B01" or "A3-B03" or "A3-B04" or "A3-B09") || Danger || !interactor || owner.IsHidden) return false;
+            foreach (var spot in shelters)
+                if (spot && interactor.IsFocusedOn(spot))
+                {
+                    key = "chart/cover/" + spot.Id;
+                    return true;
+                }
+            return false;
+        }
+
+        internal Transform NearestCover()
+        {
+            float best = float.PositiveInfinity;
+            Transform result = null;
+            foreach (var spot in shelters)
+            {
+                if (!spot || !spot.isActiveAndEnabled || spot.Occupied) continue;
+                Vector3 offset=spot.transform.position-owner.transform.position;
+                // Avoid steering a chase to a locker directly through the ceiling.
+                float distance=offset.sqrMagnitude+offset.y*offset.y*4;
+                if(Scouted(spot.Id)) distance*=.72f;
+                if (distance >= best) continue;
+                result = spot.transform;
+                best = distance;
+            }
+            return result;
+        }
         readonly FirstPersonController owner;
         internal WatchCourse(FirstPersonController player)
         {
             owner = player;
+            if (player.gameObject.scene.name is "Act1" or "Act5")
+                mainDoor = System.Array.Find(Object.FindObjectsByType<Door>(), door => door.DoorId == "tower-front-door");
+            interactor = player.GetComponent<Interactor>();
             if (player.gameObject.scene.name == "Act2")
             {
                 health = player.GetComponent<PlayerHealthState>();
@@ -61,8 +107,9 @@ namespace TheLightHouse
         internal int Progress => Beat switch
         {
             "A2-B06" when shore && !Danger => shore.ApproachPercent,
-            "A3-B09" when storm => Mathf.FloorToInt(storm.Progress * 100),
-            "A5-B02" when finale => Mathf.FloorToInt(finale.HoldProgress * 100),
+            "A3-B09" when storm => storm.SecondsHeld,
+            "A5-B04" when dawn => Mathf.FloorToInt(dawn.Progress * 100),
+            "A5-B02" when finale => Mathf.FloorToInt(finale.HealthySeconds),
             _ => -1
         };
         internal static string Mission(char act) => act switch
@@ -72,11 +119,109 @@ namespace TheLightHouse
             _ => "V   /   Until dawn"
         };
 
+        internal static string Goal(char act) => act switch
+        {
+            '1' => "Restore the lighthouse",
+            '2' => "Investigate the disturbance",
+            '3' => "Keep the beacon alive through the blackout",
+            '4' => "Find out what happened to the keeper",
+            _ => "Keep the light burning until dawn"
+        };
+
+        internal static string Context(char act) => act switch
+        {
+            '1' => "The keeper has been silent for three weeks.",
+            '2' => "The lamp is burning, but the reserve is falling.",
+            '3' => "The storm threatens the tower’s power.",
+            '4' => "The beam held. The keeper left a trail of entries.",
+            _ => "Water is rising below the tower."
+        };
+
+        bool CollectOnWay => inlet && inlet.ReceivingLamp && inlet.ReceivingLamp.NeedsIgnitionFuel &&
+            !inlet.ReceivingLamp.CircuitReady && inlet.FuelRemaining<=0 && mainDoor &&
+            owner.transform.position.y<=mainDoor.transform.position.y+owner.Settings.standingHeight;
+        internal string Reason => Beat switch
+        {
+            "A1-B06" when CollectOnWay => "Take fuel now so you can repair and light the lamp in one climb.",
+            "A1-B06" when inlet && inlet.ReceivingLamp && !inlet.ReceivingLamp.CircuitReady => "The starter needs a working circuit before it can ignite the fuel.",
+            "A1-B06" when inlet && inlet.ReceivingLamp && inlet.ReceivingLamp.NeedsIgnitionFuel => "The circuit is live. The burner still needs fuel.",
+            "A1-B06" => "Fuel and current are ready. The burner needs a spark.",
+            "A2-B02" => "The humming comes from below the keeper’s house.",
+            "A2-B03" => "The trail runs into the cellar. Find where it ends.",
+            "A2-B04" => "Something is answering your steps. Crouch to make less noise.",
+            "A2-B05" => "Check the water for the source of the movement.",
+            "A2-B06" or "A2-B07" => "The figures move when unseen. Stay out of reach.",
+            "A3-B03" when generator && generator.RestartAttempted => "The flooded starter cannot turn the engine. The dynamo bypasses it.",
+            "A3-B03" => "The dynamo powers the lamp directly. Testing the starter downstairs is optional.",
+            "A3-B04" => "The failing beam changes how the figures move.",
+            "A3-B09" => "A steady beam holds them back. Lost charge pauses the clock.",
+            "A4-B02" => "The wreck account leaves the purpose of the light unexplained.",
+            "A4-B03" => "Trace the voice to its source before trusting it.",
+            "A4-B04" => "The recording leaves one question. Who chose you?",
+            "A4-B05" => "The ledger names you. Search the keeper’s private effects for a connection.",
+            "A4-B06" => "The photograph connects you to Crane. Find out why he stayed.",
+            "A5-B02" or "A5-B03" or "A5-B04" => "The flooded yard is exposed. Keep the Drowned at bay with the beam.",
+            "A5-B05" or "A5-B06" => "Daylight has opened the way to the pier.",
+            _ => Beat == null ? "" : Context(Beat[1])
+        };
+
+        internal string Counter => ReserveReading >= 0 ? ReserveLabel : Beat switch
+        {
+            "A3-B09" => StormTime,
+            "A5-B02" when finale => finale.HoldTime,
+            "A5-B04" when dawn => $"Dawn {Progress}%",
+            "A2-B06" when Progress >= 0 => $"Approach {Progress}%",
+            _ => ""
+        };
+
+        internal string StormTime => storm ? storm.LightTime : "";
+
+        Course StormCourse(string beat)
+        {
+            const string crank = "Crank Station";
+            const string room = "Lantern room";
+            bool upstairs = !generator || owner.transform.position.y > generator.transform.position.y + owner.Settings.standingHeight;
+            if (beat is "A3-B01" or "A3-B02")
+                return new("Find the hand crank", "Beside the lamp · top floor",
+                    "Stand by the dynamo beside the lamp. It unlocks when the generator fails.", crank);
+            if (owner.IsHidden)
+                return new("Listen for the stairs to clear", "Stay quiet",
+                    "Leave cover when the footsteps fade. Return to the crank at the top of the tower.");
+            if (beat=="A3-B03" && generator && generator.RestartAttempted && !upstairs)
+                return new("Starter flooded · use the crank", "Top floor · follow the spiral",
+                    "The gears turn but the engine is flooded. The hand crank beside the lamp bypasses it.",crank);
+            if (beat=="A3-B03")
+                return upstairs
+                    ? new("Turn the crank once", "Dynamo beside the lamp",
+                        "Hold Assist for one burst, then exit. The crank is loud. The generator test downstairs is optional.",crank)
+                    : new("Climb to the hand crank", "Top floor · follow the spiral",
+                        "Leave the generator. Use the dynamo beside the lantern at the top of the tower.",crank);
+            if (!storm) return new("Return to the hand crank",room,"Use the dynamo beside the lamp.",crank);
+            if (beat=="A3-B04")
+                return storm.Counting
+                    ? new("Let the beam dim once", $"Stop cranking · below {storm.MinimumCharge}%",
+                        "Exit the crank. Watch the stairs and listen for a wet step. The timer pauses while the lamp is dim.")
+                    : new("Turn away from the windows", "Face the stairs · listen",
+                        "Leave the crank alone until a Drowned moves. Then restore the light.");
+            if (owner.Stamina && owner.Stamina.Normalized<.2f)
+                return new("Rest your arms", "Release the crank",
+                    "Recover stamina. If the light dips, your accumulated time is safe.",crank);
+            if (!upstairs)
+                return new("Return to the dynamo", "Top floor · follow the spiral",
+                    "The generator cannot restart. Use the crank beside the lamp.",crank);
+            return storm.Counting
+                ? new($"Keep charge at {storm.MinimumCharge}% or higher", "Light holding · rest between turns",
+                    $"Keep the beam steady for {storm.RequiredSeconds} seconds in total. Use short bursts and hide if Crane climbs.",crank)
+                : new("Restore the beam", $"Crank to {storm.MinimumCharge}% · timer paused",
+                    $"Use the dynamo to reach {storm.MinimumCharge}%. The timer resumes where it stopped.",crank);
+        }
+
         internal string OpenWork()
         {
             var now = Read();
             if (now.Task == null) return "No unresolved tasks.";
             string text = now.Task + "\n" + now.Hint;
+            if (Counter.Length > 0) return text + "\n\n" + Counter;
             if (Danger || Beat != "A1-B06" || !inlet || !inlet.ReceivingLamp) return text;
             var lamp = inlet.ReceivingLamp;
             text += lamp.CircuitReady ? "\n\nCircuit restored" : "\n\nCircuit incomplete";
@@ -89,25 +234,35 @@ namespace TheLightHouse
         Course FirstLight()
         {
             var lamp = inlet ? inlet.ReceivingLamp : null;
+            if (CollectOnWay)
+                return new("Take fuel before climbing","Boat shed · left door","Leave by the house front door. Cross the yard for fuel, then climb to repair the lamp.","Fuel Can");
+            if (lamp && !lamp.CircuitReady && lamp.IgnitionCircuit)
+            {
+                var panel = lamp.IgnitionCircuit;
+                if (panel.Cartridge == 0)
+                    return new("Inspect the lamp’s failed circuit","Lantern room","Climb past the study and quarters. Inspect the fuse panel and replace the burnt cartridge.","Lamp");
+                if (panel.Cartridge == 1 && !panel.HasSpare)
+                    return new("Take the spare inside the cover","Lantern room","Check the inside of the fuse box lid.","Lamp");
+                if (panel.Cartridge == 1)
+                    return new("Fit the spare in slot C","Lantern room","Seat the cartridge before closing the circuit.","Lamp");
+                return new("Restore the electrical circuit","Lantern room","Select Test circuit. Trace all three contacts and finish at the square on the right.","Lamp");
+            }
             if (inlet && inlet.CanTransferFuel)
-                return new("Connect the fuel line", "Lantern room", "Align the pipes and transfer fuel into the tank.", "Lamp");
-            if (lamp && !lamp.CircuitReady)
-                return new("Repair the lamp circuit", "Lantern room",
-                    lamp.IgnitionCircuit.Cartridge < 2 && !lamp.IgnitionCircuit.HasSpare
-                        ? "Climb to the lamp. Take the spare inside the cover."
-                        : "Connect all three rings to the square terminal.", "Lamp");
+                return new(inlet.PartlyTransferred ? "Finish transferring fuel" : "Connect the fuel line", "Lantern room", "Join the can to the inlet. Test the hose, then select Open valve.", "Lamp");
+            if (lamp && lamp.NeedsIgnitionFuel && mainDoor && owner.transform.position.y>mainDoor.transform.position.y+owner.Settings.standingHeight)
+                return new("Descend for fuel","Tower · front door","The circuit holds. Take the spiral down and cross the yard to the boat shed.","tower-front-door");
             if (lamp && lamp.NeedsIgnitionFuel)
-                return new("Collect the fuel can", "Boat shed", "Descend to the yard. Open the left shed door.", "Fuel Can");
-            return new("Light the lamp", "Lantern room", "Use the lamp itself after disconnecting the line.", "Lamp");
+                return new("Collect the fuel can", "Boat shed", "Cross the yard to the wooden shed. Open the left door and take the can.", "Fuel Can");
+            return new("Ignite the lamp by hand", "Lantern room", "Use the lamp itself. Check the cabinet for cover before nightfall.", "Lamp");
         }
 
         Course Transmission()
         {
             if (radio && !radio.SignalLocated)
-                return new("Trace the radio signal", "Receiver", "Tune the receiver before searching below.", "receiver");
+                return new("Trace the radio signal", "Keeper’s house · radio desk", "Tune to the highest peak, hold steady and follow the carrier downstairs.", "receiver");
             if (cellar && !cellar.IsRevealed)
                 return new("Search the cellar shelves", "Cellar", "Descend the cellar stairs and inspect the shelving.", "shelf");
-            return new("Recover the original line", "Cellar", "Rebuild the tape, listen and press Stop.", "recorder");
+            return new("Reconstruct the recording", "Behind the cellar shelves", "Rebuild the tape, listen and press Stop.", "recorder");
         }
 
         Course Quarters()
@@ -115,23 +270,20 @@ namespace TheLightHouse
             if (quarters && quarters.IsLocked)
             {
                 if (!inventory || !inventory.Contains("CraneRoomKey"))
-                    return new("Collect Crane’s room key", "Boat shed", "Return through the yard and search the shed.", "Crane Room Key");
-                return new("Unlock Crane’s room", "Tower landing", "Climb one floor and turn the key in the lock.", "Crane's Room Door");
+                    return new("Collect Crane’s room key", "Boat shed", "Leave through the house front door. Cross the yard to the shed.", "Crane Room Key");
+                return new("Unlock Crane’s room", "Tower landing", "Climb past the study to the upper landing. Turn the key at the quarters.", "Crane's Room Door");
             }
             if (quarters && !quarters.IsOpen)
-                return new("Open Crane’s room", "Tower landing", "Open the unlocked door on the first landing.", "Crane's Room Door");
-            return new("Inspect the photograph", "Crane’s room", "Examine the picture inside the room.", "photograph");
+                return new("Open Crane’s room", "Tower landing", "Open the unlocked door above the study.", "Crane's Room Door");
+            return new("Inspect the photograph", "Crane’s room", "Take the photograph beside the bed. Look closely at the child.", "photograph");
         }
 
         Course NightWatch(string beat)
         {
             var spot = health ? health.CurrentSpot : null;
             if (spot && beat == "A2-B07" && spot.AfterKnocks)
-                return new("Stay hidden until safe", $"In cover   {spot.QuietElapsed:0.0} / {spot.QuietInterval:0.#} s",
-                    "Stay inside. Leaving resets the interval.");
-            if (Danger)
-                return spot ? new("Stay still during the search", "In cover · control breathing", "Hold your breath in short bursts.") :
-                    new("Break sight and crouch", "Pursuit · quiet your steps", "Round a corner before hiding. Put the torch away.", "cover");
+                return new("Stay hidden until safe", spot.CloseBreathing ? "Footsteps close · hold your breath" : "Listen for retreating steps",
+                    "Stay quiet. Let your breath recover between passes.");
             var here = owner.transform.position;
             bool below = stairs && here.y < stairs.transform.position.y - 1;
             bool towerSide = stairs && gate && here.x > gate.transform.position.x && here.z > stairs.transform.position.z - 2;
@@ -149,8 +301,19 @@ namespace TheLightHouse
             switch (beat)
             {
                 case "A2-B01":
-                    return new("Wait for low fuel reserve", "Lantern room · watch gauge",
-                        "Fuel falls on its own. You can scout cover.", "Lamp");
+                    if (spot) return new("Listen for the low-fuel warning", "In cover",
+                        "When the steps fade, go through the west gate and open the cellar door.");
+                    if (stairs && here.y > stairs.transform.position.y + owner.Settings.standingHeight)
+                        return new("Prepare the cellar route", "Tower base · below the spiral",
+                            "Descend the spiral. Note the generator locker and open the west gate to the house.", "cover");
+                    if (gate && !gate.IsOpen)
+                        return new("Prepare a way out", "Tower base · west gate",
+                            "Open the gate to the house while the light holds. The locker is behind you if trouble starts.", "keeper-tower-gate");
+                    if (gate && gate.IsOpen && stairs && !stairs.IsOpen)
+                        return new("Check the cellar approach","Keeper’s house",
+                            "Open the door beyond the meal to check the reserve route. Listen for the hum.", "cellar-door");
+                    return new("Keep watch near cover", "Tower base · generator locker",
+                        "Note the locker and west gate. The reserve falls automatically.", "cover");
                 case "A2-B02":
                     return new("Follow the sound downstairs", "Cellar stairs", "Walk down to the humming at the foot of the stairs.", "hum");
                 case "A2-B03":
@@ -162,26 +325,38 @@ namespace TheLightHouse
                 case "A2-B04":
                     if (spot) return new("Leave cover when clear", "Move quietly", "Walk back toward the stairs. Listen for steps.");
                     if (below)
-                        return new("Leave the cellar quietly", "Stairs · loud steps carry", "Walk up the stairs. Avoid sprinting.", "cellar-door");
+                        return new("Leave the cellar quietly", "Stairs · loud steps carry",
+                            cabinet && inventory && !inventory.Contains("FuelCan")
+                                ? cabinet.Unlocked ? "Optional reserve can inside the open cabinet. Crouch back to the stairs."
+                                    : "Optional reserve in the cellar cabinet. Read its service tag if safe. Crouch to leave."
+                                : "Walk up the stairs. Avoid sprinting.", "cellar-door");
                     if (gate && here.x < gate.transform.position.x)
                         return new("Return through the side gate", "Keeper’s house", "Walk toward the tower. Loud steps carry.", "keeper-tower-gate");
-                    if (shore && (here - shore.Lookout).sqrMagnitude > 4 && !shore.Observed)
+                    if (shore && !shore.AtLookout(here) && !shore.Observed)
                         return new("Walk to the east lookout", "Tower base · listen", "Keep moving at a walk. Listen for a response.", "lookout");
                     return new("Patrol near the locker", "Tower base · walk quietly", "Walk from the east view to the locker under the stairs.", "cover");
                 case "A2-B05":
                     if (!shore || !shore.Observed)
-                        return new("Scan the shallows", "Tower base · face east", "Look east through the gap beside the stone wall.", "lookout");
+                    {
+                        if (spot) return new("Leave cover when clear", "East courtyard", "Walk to the gold marker outside the tower.", "lookout");
+                        if (below) return new("Climb out of the cellar", "Keeper’s house", "Take the stairs back to the house.", "cellar-door");
+                        if (gate && here.x < gate.transform.position.x)
+                            return new("Return through the side gate", "Tower base", "Walk through the house toward the tower.", "keeper-tower-gate");
+                        if (!shore || !shore.AtLookout(here))
+                            return new("Walk to the east courtyard", "Follow the gold marker", "Go outside at the tower base. Stop at the marker.", "lookout");
+                        return new("Find a pale figure", shore.ScanDirection, "Face east at eye level. Just look, no button needed.");
+                    }
                     if (shore.Watching)
-                        return new("Turn away from the water", "Figure spotted", "It stays still while watched. Turn inland.", "cover");
+                        return new("Turn your back to the sea", "Figure spotted", "Face inland toward the locker. Watching keeps them still.", "cover");
                     if (!shore.Advancing)
-                        return new("Wait for the lamp to fade", "Figure spotted · take cover", "Stay turned away. Bright light holds it back.", spot ? null : "cover");
-                    return new("Keep the shore out of sight", spot ? "Stay in cover" : "Retreat inland", "Listen for movement while facing away.", spot ? null : "cover");
+                        return new("Stay facing inland", "The lamp holds them back", "Face away from the water. As fuel falls, listen for the first wet step.", spot ? null : "cover");
+                    return new("Listen for a wet step", "Keep facing inland", "Stay turned away until you hear it move.", spot ? null : "cover");
                 case "A2-B06":
                     if (shore && shore.Watching)
                         return new("Turn inland and retreat", "Tower base", "It only moves unseen. Face away and find cover.", "cover");
                     if (shore && !shore.Advancing)
-                        return new("Wait for the light to fade", "Stay in cover", "The bright lamp stops its approach.", spot ? null : "cover");
-                    return spot ? new("Stay hidden and listen", "Approach · wait for knocks", "Keep looking away. No need to close a door.") :
+                        return new("Keep the shore out of sight", "Stay in cover", "The light holds it back. Listen for footsteps and save your breath.", spot ? null : "cover");
+                    return spot ? new("Stay hidden and listen", "Look through the slats", "Pan toward the stairs. Hold your breath when the footsteps get close.") :
                         new("Hide in the generator locker", "Approach · turn inland", "Use the locker or other cover. Wait for knocking.", "cover");
                 default:
                     if (!spot) return new("Hide in the generator locker", "Tower base · use cover",
@@ -191,40 +366,60 @@ namespace TheLightHouse
             }
         }
 
-        internal Course Read()
+        internal string Clue(Course course)
+        {
+            if (Beat is "A3-B03" or "A3-B04" or "A3-B09") return course.Hint;
+            string clue = course.Target switch
+            {
+                "Hot Meal" => "Look for the kettle and the two bowls.",
+                "Radio" => "Follow the glow on the writing desk.",
+                "Wet footprints (Act 2)" => "Wet stone catches the torchlight.",
+                "Crank Station" => "The brass handle is beside the lens.",
+                "marguerite-wreck" => "Look by the window.",
+                "Harbor board ledger" => "Check the desk by the recorder.",
+                "Dock Trigger" when Beat=="A5-B05" => "Follow the pier lights to the water.",
+                _ => null
+            };
+            return clue == null ? course.Hint : course.Place + "   ·   " + clue;
+        }
+
+        internal Course Read(bool preview = false)
         {
             if (Beat is string id && id.StartsWith("A2-", System.StringComparison.Ordinal)) return NightWatch(id);
-            if (stalker && stalker.Staggered && Beat!=null)
-                return new("Back away while he reels","Find cover","Break sight before he recovers. Save your stamina.");
-            if (Danger && Beat != null)
-                return owner.IsHidden ? new("Stay still and listen", "Under cover", "Keep quiet until the search passes.") :
-                    new("Break sight and hide", "Find cover", "Turn a corner before entering a locker or cabinet.");
+            if (!preview && stalker && stalker.Staggered && Beat!=null)
+                return new("Back away while he reels","Find cover","Break sight before he recovers. Save your stamina.","near-cover");
             return Beat switch
             {
-                "A1-B01" => new("Listen to the boatman","Ferry","Wait for the crossing."),
+                "A1-B01" => new("Listen to the boatman","Ferry","Listen for the rule that keeps the island safe after dark."),
                 "A1-B02" => new("Step onto the dock","Pier","Follow the planks toward the island.","Dock Trigger"),
                 "A1-B03" => new("Open the tower door","Tower entrance","Cross the pier to the round stone tower.","tower-front-door"),
                 "A1-B04" => new("Inspect the warm meal","Keeper’s house","Enter the house beside the tower and check the table.","Hot Meal"),
-                "A1-B05" => new("Answer the radio","Keeper’s house","Use the radio near the meal.","Radio"),
+                "A1-B05" => new("Answer the radio","Keeper’s house","Check the desk beside the dining area.","Radio"),
                 "A1-B06" => FirstLight(),
-                "A3-B01" => new("Check the light","Lantern room","Use the tower spiral to reach the lamp.","Lamp"),
-                "A3-B02" => new("Watch the storm","Lantern room","Stand by the emergency crank.","Crank Station"),
-                "A3-B03" => new("Work the emergency crank","Lantern room","The generator is down. Complete a crank stroke.","Crank Station"),
-                "A3-B04" => new("Watch the windows as charge falls","Lantern room","Pause between strokes. Stay near cover.","Crank Station"),
-                "A3-B09" or "A5-B02" when owner.Stamina && owner.Stamina.Normalized<.2f =>
+                "A3-B01" or "A3-B02" or "A3-B03" or "A3-B04" or "A3-B09" => StormCourse(Beat),
+                "A5-B02" when owner.Stamina && owner.Stamina.Normalized<.2f =>
                     new("Ease off the crank","Lantern room","Catch your breath. Resume before the light fails.","Crank Station"),
-                "A3-B09" => new("Keep the beacon charged","Lantern room","Crank in bursts. Noise carries down the stairs. Use the cabinet to recover.","Crank Station"),
-                "A4-B01" => new("Read the Marguerite page","Keeper’s room","Search the keeper’s room for the logbook page.","marguerite-wreck"),
-                "A4-B02" => new("Read the lighthouse page","Storeroom","Find the second page in the storeroom.","lighthouse-leash"),
+                "A4-B01" => new("Read the Marguerite page","Keeper’s room · ground floor","Descend the tower. Search the window bench in the keeper’s house.","marguerite-wreck"),
+                "A4-B02" => new("Read the lighthouse page","Storeroom · ground floor","Check the floor in the storeroom for the page about the beam.","lighthouse-leash"),
                 "A4-B03" => Transmission(),
                 "A4-B04" => new("Read the harbor ledger","Hidden room","Inspect the ledger beside the recording.","Harbor board ledger"),
                 "A4-B05" => Quarters(),
                 "A4-B06" => new("Read Crane’s final entry","Crane’s room","Check the last diary entry in the room.","Crane's final entry"),
-                "A5-B01" => new("Enter the flooded courtyard","Courtyard","Descend the tower and cross the yard.","Courtyard Trigger"),
-                "A5-B02" => new("Hold the light until dawn","Lantern room","Climb to the dynamo. Only healthy light counts.","Crank Station"),
-                "A5-B03" or "A5-B04" => new("Guard the light until first light","Lantern room","Crane is covering you. Keep the light steady while he draws them away.","Crank Station"),
+                "A5-B01" or "A5-B05" when owner.transform.position.y > owner.Settings.standingHeight ||
+                    (mainDoor && !mainDoor.IsOpen && owner.transform.position.z > mainDoor.transform.position.z) =>
+                    new(Beat == "A5-B01" ? "Descend to the courtyard" : "Take the spiral down to the pier",
+                        "Tower entrance","Leave through the tower front door. Avoid the side gate.","tower-front-door"),
+                "A5-B01" => new("Enter the flooded courtyard","Courtyard","Take the spiral down and go through the tower front door.","Courtyard Trigger"),
+                "A5-B02" when mainDoor && !mainDoor.IsOpen &&
+                    owner.transform.position.y <= owner.Settings.standingHeight &&
+                    owner.transform.position.z < mainDoor.transform.position.z =>
+                    new("Return through the tower door","Courtyard · front entrance","Go inside and climb the spiral to the crank beside the lamp.","tower-front-door"),
+                "A5-B02" when finale && !finale.HoldingLight =>
+                    new("Restore the beam","Lantern room · timer paused","Use the crank upstairs. The hold resumes as soon as the beam is steady.","Crank Station"),
+                "A5-B02" => new("Keep the light steady","Lantern room · hand crank","Crank in short bursts. Only time with a steady light counts.","Crank Station"),
+                "A5-B03" or "A5-B04" => new("Keep the beam steady until dawn","Lantern room","Crane is covering you. Keep the light steady while he draws them away.","Crank Station"),
                 "A5-B05" => new("Return to the pier","Dock","Descend through the yard and follow the pier.","Dock Trigger"),
-                "A5-B06" => new("Board the morning boat","Pier","Use the boat and finish reading the ledger.","boat"),
+                "A5-B06" => new("Board the morning boat","Pier","Approach the boat at the end of the pier.","boat"),
                 _ => default
             };
         }

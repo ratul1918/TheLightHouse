@@ -20,7 +20,10 @@ namespace TheLightHouse
             health = source;
             shown = source.NormalizedHealth;
             KeeperBanner.Mount(transform, KeeperBanner.Style.Instrument);
-            label = KeeperBanner.Caption(transform,font,"Health",new(.04f,.44f),new(.96f,.97f));
+            var cross = DeviceSkin.Rect(transform,"Health cross",new(.052f,.59f),new(.12f,.85f));
+            DeviceSkin.Plate(DeviceSkin.Rect(cross,"Stem",new(.34f,0),new(.66f,1)),KeeperBanner.Ivory);
+            DeviceSkin.Plate(DeviceSkin.Rect(cross,"Bar",new(0,.34f),new(1,.66f)),KeeperBanner.Ivory);
+            label = KeeperBanner.Caption(transform,font,"Health",new(.15f,.44f),new(.96f,.97f));
             status = KeeperBanner.Caption(transform,font,"",new(.04f,.01f),new(.96f,.43f));
             var track = DeviceSkin.Rect(transform,"Vital signs",new(.05f,.39f),new(.95f,.47f));
             DeviceSkin.Plate(track,DeviceSkin.Slate);
@@ -61,7 +64,7 @@ namespace TheLightHouse
             if (lastHp != value)
             {
                 lastHp = value;
-                label.SetText("HEALTH   {0} / {1}",value,health.MaxHealth);
+                label.SetText("HEALTH   {0}",value);
             }
             string message = Time.time < noticeUntil ? notice : health.IsBleeding ? "Bleeding" :
                 health.Recovering ? "Recovering health" : hp < .15f ? "CRITICAL" : "";

@@ -28,7 +28,7 @@ namespace TheLightHouse
         static readonly int[] FloorOrder={0,1,2,3,4,6,7,5};
         Texture2D exploredCellar;
         CanvasGroup visibility;
-        RectTransform frame, arrow, diamond, stair;
+        RectTransform frame, arrow, diamond, stair, escape;
         RawImage paper;
         Text title, instruction, arrowLevel;
         Font bodyFont, headingFont;
@@ -55,6 +55,7 @@ namespace TheLightHouse
             for(int i=0;i<sheets.Length;i++) sheets[i]=Resources.Load<Texture2D>("Charts/floor"+i);
             player=owner; exploredCellar=Resources.Load<Texture2D>("Charts/cellar-explored");
             bodyFont=Resources.Load<Font>("Interface/Inter");
+            TowerLettering.Install(bodyFont);
             headingFont=Resources.Load<ChartTypefaces>("Charts/typefaces").heading;
             health=owner.GetComponent<PlayerHealthState>();
             save=FindAnyObjectByType<SaveSystem>();
@@ -92,7 +93,7 @@ namespace TheLightHouse
         int progress, mode = -1, attempts;
         float stalled, remaining, poll;
         [SerializeField, Min(5)] float nightHintDelay = 24;
-        bool suggested, dirty = true, detailed;
+        bool suggested, dirty = true, detailed, repeatHint;
         string pendingNote;
 
         void Dirty() { dirty = true; route.Invalidate(); }
@@ -127,7 +128,26 @@ namespace TheLightHouse
                 });
             }
             else if (current.Task != null && beat == e.Id && !watch.Danger && current.Task is not ("Break sight and hide" or "Stay still and listen"))
-                pendingNote = "Complete   ·   " + current.Task;
+                pendingNote = e.Id switch
+                {
+                    "A1-B02" => "Harrow Rock · ashore",
+                    "A1-B03" => "Tower open · exterior ladder beside entrance",
+                    "A1-B04" => "The meal is still warm",
+                    "A1-B05" => "Radio contact established",
+                    "A1-B06" => "Lamp lit · night watch begins",
+                    "A3-B02" => "Power lost · use the crank beside the lamp",
+                    "A3-B03" => "First stroke · step away and let the beam dim",
+                    "A3-B04" => "They moved · crank the light back up",
+                    "A3-B09" => "Beacon steady",
+                    "A4-B01" => "Wreck account found · check the storeroom",
+                    "A4-B02" => "Cellar unlocked · trace the signal",
+                    "A4-B03" => "Recording saved · inspect the ledger",
+                    "A4-B04" => "Ledger read · search the keeper’s quarters",
+                    "A5-B01" => "Courtyard flooded · return to the lamp",
+                    "A5-B02" => "Beam steady · keep it burning",
+                    "A5-B04" => "First light · gallery ladder to courtyard",
+                    _ => null
+                };
             Dirty();
         }
         internal static bool Focused(IInteractable item) => active && active.target &&
@@ -142,9 +162,12 @@ namespace TheLightHouse
             var view = active.watch;
             Course task = view.Read();
             if (task.Task == null || view.Beat == null) return "Watch complete.";
-            string counter = view.ReserveReading >= 0 ? "   ·   " + view.ReserveLabel : view.Progress < 0 ? "" : "   ·   " + view.Progress + "%";
-            return "Act " + WatchCourse.Mission(view.Beat[1]) + counter + "\n\n" +
-                task.Task + "\n" + task.Place + "\n\n" + task.Hint;
+            string counter = view.Counter;
+            if (counter.Length > 0) counter = "   ·   " + counter;
+            char act = view.Beat[1];
+            return "Act " + WatchCourse.Mission(act) + counter + "\n" + WatchCourse.Goal(act) +
+                "\n\n" + view.Reason + "\n\nActive   ·   " + task.Task + "\n" + task.Place +
+                (view.Danger ? "\n" + task.Hint : "\n\nChoose Task hint for the next action.");
         }
 
         internal static string Discoveries()
@@ -178,9 +201,17 @@ namespace TheLightHouse
             return text.Length == 0 ? "No completed objectives yet." : text.ToString();
         }
 
-        internal static string NightBrief => active && active.beat?.StartsWith("A2-") == true
-            ? $"{active.current.Task} · {active.current.Place}. {active.current.Hint}" : null;
+        internal static string CurrentBrief => active && active.current.Task != null
+            ? $"{active.current.Task} · {active.current.Place}" : null;
 
+        internal static string RoomAt(Vector3 position)
+        {
+            if (!active || active.atlas == null) return null;
+            int layer = active.atlas.Locate(position, active.floor, out var area);
+            return area?.title ?? active.atlas.layers[layer].title;
+        }
+
+        internal static string SavedTask => active ? active.watch?.Read(preview: true).Task : null;
         internal static string NextTask => active ? active.watch?.Read().Task : null;
         bool serviceInterrupted;
         internal static bool ServiceInterrupted => active && active.serviceInterrupted;
@@ -216,30 +247,53 @@ namespace TheLightHouse
             float delay = beat?.StartsWith("A2-", System.StringComparison.Ordinal)==true ? nightHintDelay : hintDelay;
             bool automatic = free && options.guidanceLevel != 2 && options.objectiveAssistance &&
                 !suggested && !player.IsHidden && !watch.Danger && stalled >= (options.guidanceLevel == 1 ? delay * .4f : delay);
-            if (manual || automatic) { remaining = hintDuration; suggested = true; }
+            if (manual || automatic)
+            {
+                repeatHint = suggested;
+                remaining = hintDuration;
+                suggested = true;
+            }
             if (dirty || Time.unscaledTime >= poll || mode != options.guidanceLevel || manual || automatic || detailed != (remaining > 0))
             {
                 dirty = false;
                 poll = Time.unscaledTime + .35f;
                 var next = watch.Read();
+                if (free && options.guidanceLevel != 2 && save && watch.InspectCover(out var coverKey) &&
+                    !save.KnowsChartEntry(coverKey))
+                {
+                    save.DiscoverChartEntry(coverKey);
+                    hud.Feedback("Cover found · break sight before hiding");
+                }
                 bool refresh = current.Place != next.Place || current.Hint != next.Hint;
-                bool changed = beat != watch.Beat || next.Task != current.Task || next.Target != current.Target;
+                bool coverChanged = next.Target=="near-cover" && target!=watch.NearestCover();
+                bool changed = coverChanged || beat != watch.Beat || next.Task != current.Task || next.Target != current.Target;
                 if (changed)
                 {
                     stalled = attempts = 0;
                     remaining = manual ? hintDuration : 0;
                     if (beat == watch.Beat && current.Task != null && next.Task != null && !watch.Danger &&
                         !player.IsHidden && current.Target != null && next.Target != null && pendingNote == null)
-                        pendingNote = "Updated   ·   " + next.Task;
-                    suggested = false;
+                        pendingNote = current.Task switch
+                        {
+                            "Restore the electrical circuit" or "Inspect the lamp’s failed circuit" when next.Place == "Boat shed" || next.Task == "Connect the fuel line" => "Power restored",
+                            "Take the spare inside the cover" when next.Task == "Fit the spare in slot C" => "Spare recovered",
+                            "Connect the fuel line" or "Finish transferring fuel" when next.Task == "Ignite the lamp by hand" => "Tank ready",
+                            _ => null
+                        };
+                    suggested = manual;
+                    repeatHint = false;
                     beat = watch.Beat;
                     current = next;
                     SetObjective(next.Target);
                     route.Invalidate();
                 }
-                else current = next;
+                else
+                {
+                    current = next;
+                    if (refresh && expanded) SetLegend();
+                }
                 string path = hint != null && hint.bindings.Count > 0 ? hint.bindings[0].effectivePath : null;
-                if (refresh || changed || detailed != (remaining > 0) || hintPath != path || progress != watch.Progress || reserveReading != watch.ReserveReading || mode != options.guidanceLevel)
+                if (manual || automatic || refresh || changed || detailed != (remaining > 0) || hintPath != path || progress != watch.Progress || reserveReading != watch.ReserveReading || mode != options.guidanceLevel)
                 {
                     mode = options.guidanceLevel;
                     detailed = remaining > 0;
@@ -249,20 +303,26 @@ namespace TheLightHouse
                     {
                         char act = beat[1];
                         int step = beat[5] - '0';
-                        int count = act == '3' ? 5 : act == '2' ? 7 : 6;
+                        int count = act == '2' ? 7 : 6;
                         reserveReading = watch.ReserveReading;
-                        string counter = reserveReading >= 0 ? watch.ReserveLabel :
-                            progress >= 0 ? (beat=="A2-B06" ? "Approach " : "") + progress + "%" : "Step " + (act=='3' && step==9 ? count : step) + "/" + count;
+                        string counter = watch.Counter;
+                        if (counter.Length == 0 && act is '2' or '4' or '5') counter = step + "/" + count;
                         string help = string.IsNullOrEmpty(hintKey) ? "" : "    ·    [" + hintKey + "] Hint";
-                        hud.CourseText("ACT " + WatchCourse.Mission(act) + "     /     " + counter,
-                            current.Task, detailed ? current.Hint : current.Place + help);
+                        string guidance = current.Place + help;
+                        if (detailed)
+                        {
+                            bool direct = repeatHint || watch.Danger || options.guidanceLevel == 1;
+                            guidance = direct ? current.Hint : watch.Clue(current);
+                        }
+                        hud.CourseText("ACT " + WatchCourse.Mission(act) + (counter == "" ? "" : "     /     " + counter),
+                            current.Task, guidance);
                     }
                 }
             }
             hud.CourseVisible(free && current.Task != null && beat != null && (mode != 2 || detailed));
         }
 
-        void ResetTracking() { Dirty(); serviceInterrupted=false; pendingNote=null; remaining=stalled=0; Close(); pendingFloor=-1; nextSample=0; handling=reading=false; }
+        void ResetTracking() { repeatHint=suggested=false; Dirty(); serviceInterrupted=false; pendingNote=null; remaining=stalled=0; Close(); pendingFloor=-1; nextSample=0; handling=reading=false; }
         void Handle(Interactor source,IInteractable item,bool started) { if(source && source.transform.IsChildOf(player.transform)) handling=started; }
         void Read(ReadingStateChangedEvent e) => reading=e.IsReading;
         void OnDisable() { Close(); }
@@ -374,7 +434,8 @@ namespace TheLightHouse
         {
             objective=current.Task;
             target=null;
-            if (name!=null && !destinations.TryGetValue(name,out target))
+            if (name == "near-cover") target = watch.NearestCover();
+            else if (name!=null && !destinations.TryGetValue(name,out target))
             {
                 // Several decorative objects also have the name Lamp.
                 target=name switch
@@ -386,6 +447,7 @@ namespace TheLightHouse
                     "receiver"=>FindAnyObjectByType<RadioSignalTracker>()?.transform,
                     "recorder"=>FindAnyObjectByType<RecordedTransmitter>()?.transform,
                     "photograph"=>FindAnyObjectByType<FamilyPhoto>()?.transform,
+                    "Generator"=>FindAnyObjectByType<Generator>()?.transform,
                     "Lamp"=>FindAnyObjectByType<LanternInteract>()?.transform,
                     "Crank Station"=>FindAnyObjectByType<CrankStation>()?.transform,
                     "Harbor board ledger"=>FindAnyObjectByType<Ledger>()?.transform,
@@ -419,7 +481,7 @@ namespace TheLightHouse
         }
         void SetLegend()
         {
-            instruction.text=(string.IsNullOrEmpty(objective)?"":objective+"\n")+"Triangle  Daniel     Diamond  Objective     Dot  Landmark     Steps  Stairway     ← →  Floors     "+binding?.GetBindingDisplayString()+"  Close";
+            instruction.text=(string.IsNullOrEmpty(objective)?"":objective+"   ·   "+current.Place+"\n")+"Triangle  Daniel     Diamond  Next turn     Dot  Landmark     Steps  Stairway     ← →  Floors     "+binding?.GetBindingDisplayString()+"  Close";
         }
 
         readonly CourseRoute route = new();
@@ -433,7 +495,7 @@ namespace TheLightHouse
             var sheet=selected==1 && save && save.KnowsChartEntry("chart/room/hidden-room")?exploredCellar:sheets[selected];
             if(paper.texture!=sheet)paper.texture=sheet;
             string label=selected==floor && room!=null && room.layer==selected ? room.title:layer.title;
-            if(title.text!=label)title.text=label;
+
             var uv=layer.Project(player.transform.position);
             float aspect=paper.rectTransform.rect.width/Mathf.Max(1,paper.rectTransform.rect.height);
             float sy=expanded?Mathf.Max(1,1/aspect):Mathf.Min(.95f,1/aspect);
@@ -446,12 +508,16 @@ namespace TheLightHouse
             if(Quaternion.Angle(arrow.localRotation,rotation)>.08f)arrow.localRotation=rotation;
             bool mark=target && target.gameObject.activeInHierarchy && Options.objectiveAssistance;
             Vector3 waypoint = default;
-            if(mark) mark=route.TryPoint(player.transform.position,target,out waypoint);
             int goalFloor=mark?atlas.Locate(target.position,-1,out _):selected;
-            bool different=goalFloor!=selected;
+            bool different=mark && selected==floor && goalFloor!=selected &&
+                Mathf.Abs(atlas.layers[goalFloor].elevation-layer.elevation) > 1f;
+            if (different && !expanded)
+                label = (atlas.layers[goalFloor].elevation > layer.elevation ? "Up to " : "Down to ") + atlas.layers[goalFloor].title;
+            if(title.text!=label)title.text=label;
             if(selected!=floor) mark=false;
+            if(mark) mark=route.TryPoint(player.transform.position,target,out waypoint);
             var destination=layer.Project(waypoint);
-            int distance = mark ? Mathf.CeilToInt(Vector3.Distance(player.transform.position,beat?.StartsWith("A2-")==true ? waypoint : target.position)) : -1;
+            int distance = mark ? Mathf.CeilToInt(route.Remaining) : -1;
             if (distance != metres)
             {
                 metres = distance;
@@ -484,6 +550,10 @@ namespace TheLightHouse
             }
             string level=different?(atlas.layers[goalFloor].elevation>layer.elevation?"↑":"↓"):"";
             if(arrowLevel.text!=level)arrowLevel.text=level;
+            var ladder=player.Escape;
+            bool high=layer.elevation>23;
+            bool showEscape=ladder && ladder.Ready && (high || selected==0);
+            Place(escape,showEscape?layer.Project(ladder.Landing(high)):Vector2.zero,rect,showEscape);
             Place(stair,layer.Project(layer.stair),rect,expanded && selected!=0);
             for(int i=0;i<landmarks.Length;i++)
             {
@@ -520,6 +590,7 @@ namespace TheLightHouse
                 var text=Text(paper.transform,r.id,13,Bone);
                 text.text="• "+r.title;landmarks[i]=text.rectTransform;text.rectTransform.sizeDelta=new Vector2(105,18);
             }
+            escape=Marker("Emergency ladder",ChartSymbol.Shape.Steps,Bone);
             stair=Marker("Stairs",ChartSymbol.Shape.Steps,Brass);diamond=Marker("Objective",ChartSymbol.Shape.Objective,Brass);
             world=Marker("Visible approach",ChartSymbol.Shape.Objective,Brass);
             world.SetParent(transform,false);
@@ -528,6 +599,7 @@ namespace TheLightHouse
             range.alignment=TextAnchor.MiddleRight;
             Stretch(range.rectTransform,new(0,-35),new(-59,-2),true);
             title.horizontalOverflow=HorizontalWrapMode.Wrap;
+            title.verticalOverflow=VerticalWrapMode.Truncate;
             title.resizeTextForBestFit=true;
             title.resizeTextMinSize=13;
             title.resizeTextMaxSize=20;

@@ -26,6 +26,7 @@ namespace TheLightHouse
         [SerializeField] private bool enableNightDrain;
         [SerializeField] private float nightDrainRate = .7f;
         [SerializeField] private float reserveFuelThreshold = 30f;
+        [SerializeField, Min(1)] float reserveBurnMultiplier=1.55f;
         private bool nightActive;
         private bool firstWatch;
         private void Awake() => firstWatch=gameObject.scene.name=="Act1";
@@ -56,8 +57,8 @@ namespace TheLightHouse
         }
         public bool ChargeMode=>storm;
         public float Charge=>charge;
-        private void OnEnable(){GameEvents.GameStateChanged+=HandleState;GameEvents.StoryBeatTriggered+=StormBeat;GameEvents.ReadingStateChanged+=Reading;}
-        private void OnDisable(){GameEvents.GameStateChanged-=HandleState;GameEvents.StoryBeatTriggered-=StormBeat;GameEvents.ReadingStateChanged-=Reading;}
+        private void OnEnable(){GameEvents.StorySignal+=ReserveInspection;GameEvents.GameStateChanged+=HandleState;GameEvents.StoryBeatTriggered+=StormBeat;GameEvents.ReadingStateChanged+=Reading;}
+        private void OnDisable(){GameEvents.StorySignal-=ReserveInspection;GameEvents.GameStateChanged-=HandleState;GameEvents.StoryBeatTriggered-=StormBeat;GameEvents.ReadingStateChanged-=Reading;}
         private void Reading(ReadingStateChangedEvent e)=>readingDecayFactor=e.IsReading?e.LampDecayFactor:1f;
         private void HandleState(GameStateChangedEvent e){HandleGameState(e);if(e.Current==GameState.Storm&&stormSettings&&!restored){charge=stormSettings.initialCharge;GameEvents.RaiseLampChargeChanged(charge);}if(e.Current==GameState.Finale&&finaleSettings){storm=true;finale=true;stormComplete=false;if(!restored)charge=finaleSettings.initialCharge;RefreshState(true);GameEvents.RaiseLampChargeChanged(charge);}if(e.Current==GameState.Dawn)finale=false;}
         private void StormBeat(StoryBeatTriggeredEvent e)
@@ -93,6 +94,7 @@ namespace TheLightHouse
         }
 
         internal float ReserveMark => reserveFuelThreshold;
+        internal float WeakBeamMark => fuelCapacity * failingThresholdNormalized;
         public float CurrentFuel => currentFuel;
         public float FuelCapacity => fuelCapacity;
         public LampState CurrentState => currentState;
@@ -144,11 +146,20 @@ namespace TheLightHouse
 
             float previousFuel = currentFuel;
             float drain = enableNightDrain && nightActive ? nightDrainRate : drainRatePerSecond;
+            if (enableNightDrain && nightActive && requestedReserve && currentFuel>WeakBeamMark)
+                drain*=reserveBurnMultiplier;
             currentFuel = Mathf.Max(0f, currentFuel - drain * Time.deltaTime);
             if (enableNightDrain && nightActive && !requestedReserve && currentFuel <= reserveFuelThreshold)
                 RequestReserve();
             PublishFuelChanged(previousFuel);
             RefreshState(false);
+        }
+
+        void ReserveInspection(string signal)
+        {
+            if (signal == "reserve-inspection" &&
+                enableNightDrain && nightActive && !requestedReserve && ignited && !storm)
+                RequestReserve();
         }
 
         void RequestReserve()

@@ -53,9 +53,11 @@ namespace TheLightHouse
         {
             if (!hint) return;
             string key = flashlight?.GetBindingDisplayString(group: "Keyboard&Mouse");
-            hint.text = string.IsNullOrEmpty(key) ? "Draw / pocket torch" : $"<color=#E7BE75>[ {key} ]</color>   Draw / pocket torch";
+            hint.text = string.IsNullOrEmpty(key) ? "Pocket torch" : $"<color=#E7BE75>[ {key} ]</color>   Pocket torch";
         }
         private void Reading(ReadingStateChangedEvent e) => _reading = e.IsReading;
-        private void Update() => _canvas.SetActive(!_reading && Time.timeScale > 0f && Cursor.lockState == CursorLockMode.Locked);
+        FPVFlashlightHandsController hands;
+        void Start() => hands = FindAnyObjectByType<FPVFlashlightHandsController>();
+        private void Update() => _canvas.SetActive(hands && hands.IsEquipped && !_reading && Time.timeScale > 0f && Cursor.lockState == CursorLockMode.Locked);
     }
 }

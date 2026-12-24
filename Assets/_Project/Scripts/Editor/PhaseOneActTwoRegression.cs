@@ -48,8 +48,32 @@ namespace TheLightHouse.Editor
                 inputSettings.editorInputBehaviorInPlayMode = InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
                 keyboard = InputSystem.AddDevice<Keyboard>();
                 await TestActTwo(keyboard, fired);
+                Require(SpatialAudio.Instance && SpatialAudio.Instance.HasClip("death.undertow"), "Missing death sample.");
+                GameEvents.RaiseHidingExited();
+                int cues = 0, spoken = 0;
+                void Speech(DialogueLine line)
+                {
+                    if (line.text is "No—!" or "(sharp choked gasp)") spoken++;
+                }
+                void Count(AudioCueEvent cue) { if (cue.Id == "death.undertow") cues++; }
+                GameEvents.AudioCueRequested += Count;
+                GameEvents.DialogueRequested += Speech;
+                try
+                {
+                    var target = Object.FindAnyObjectByType<PlayerHealthState>();
+                    var source = Object.FindAnyObjectByType<StalkerAI>().transform;
+                    target.TakeDamage(target.MaxHealth, false, source);
+                    target.TakeDamage(target.MaxHealth, false, source);
+                    Require(Object.FindAnyObjectByType<PlayerHealthState>().IsCaught, "Catch did not start.");
+                    Require(cues == 1 && spoken == 0, "Catch must play one nonverbal death cue.");
+                }
+                finally
+                {
+                    GameEvents.AudioCueRequested -= Count;
+                    GameEvents.DialogueRequested -= Speech;
+                }
                 passed = true;
-                Debug.Log("PHASE1 ACT2 PLAY MODE PASS — footprint input, spawn, investigation, stagger and post-knock hiding.");
+                Debug.Log("PHASE1 ACT2 PLAY MODE PASS — footprint input, spawn, investigation, stagger, sighting, post-knock hiding and nonverbal catch.");
             }
             catch (Exception failure)
             {
@@ -146,8 +170,21 @@ namespace TheLightHouse.Editor
             await CheckStagger(player, second, originalPosition, true, true);
             second.gameObject.SetActive(false);
 
-            // The Drowned sighting is scripted here to isolate the actual knock and hiding interval.
-            GameEvents.RaiseStorySignal("figure-advanced");
+            var manager = Object.FindAnyObjectByType<DrownedManager>();
+            var lookout = (Vector3)typeof(DrownedManager).GetField("nightLookout", InstanceField).GetValue(manager);
+            PlacePlayer(player, lookout);
+            SetField(player, "pitch", 0f);
+            player.transform.rotation = Quaternion.LookRotation(Vector3.right);
+            camera.transform.localRotation = Quaternion.identity;
+            var figures = Object.FindObjectsByType<DrownedFigure>();
+            await Until(() => Array.Exists(figures, figure => figure.Seen), "East courtyard sightline is blocked.");
+            await WaitSeconds(1f);
+            Require(!fired.Contains("A2-B05"), "Watching must hold the first wave.");
+            player.transform.rotation = Quaternion.LookRotation(Vector3.left);
+            await Until(() => fired.Contains("A2-B05"), "Turning inland did not trigger a real step.");
+            Require(fired.FindAll(id => id == "A2-B05").Count == 1, "Duplicate step credit.");
+            Debug.Log("East courtyard sighting and look-away passed.");
+            // Stage only the doorstep contact to isolate the hiding timer.
             GameEvents.RaiseFigureAtDoor(Object.FindAnyObjectByType<DrownedFigure>());
             Require(fired.Contains("A2-B06") && !fired.Contains("A2-B07"), "The knock must not consume early hiding progress.");
             hidingSpot.Interact();

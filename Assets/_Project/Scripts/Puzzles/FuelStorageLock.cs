@@ -20,6 +20,14 @@ namespace TheLightHouse
         internal int Digit(int wheel) => digits[wheel];
         internal bool Denied => !unlocked && Time.time < deniedUntil;
         public bool Unlocked => unlocked;
+        internal bool TagRead { get; private set; }
+        internal string TagText => TagRead ? $"Reserve storage   ·   {solution}" : "Inspect the service tag beside the shackle";
+        internal void ReadTag()
+        {
+            if (TagRead || unlocked) return;
+            TagRead = true;
+            FindAnyObjectByType<SaveSystem>()?.WritePhysicalState(SaveKey + "-tag", "1");
+        }
         internal bool MatchesCombination => !unlocked && Code == solution;
         public bool CanOperate(int control) => !unlocked && control is >= 0 and <= 4;
 
@@ -34,7 +42,9 @@ namespace TheLightHouse
 
         internal void Restore()
         {
-            string value = FindAnyObjectByType<SaveSystem>()?.ReadPhysicalState(SaveKey);
+            var save = FindAnyObjectByType<SaveSystem>();
+            TagRead = save && save.ReadPhysicalState(SaveKey + "-tag") == "1";
+            string value = save?.ReadPhysicalState(SaveKey);
             unlocked = value?.Length == 5 && value[4] == '1';
             for (int i = 0; i < 4; i++)
                 digits[i] = value?.Length == 5 && value[i] >= '0' && value[i] <= '9' ? value[i] - '0' : 0;
@@ -56,7 +66,7 @@ namespace TheLightHouse
 
         public string Describe(int control)
         {
-            if (control == 5) return $"Keeper's service tag · reserve storage code {solution}";
+            if (control == 5) return TagText;
             if (unlocked) return "Reserve storage unlocked";
             if (control < 4) return $"Turn wheel {control + 1} · {digits[control]}";
             return Time.time < deniedUntil ? "Shackle sticks · check the service tag" : "Try shackle · " + Code;

@@ -55,10 +55,11 @@ namespace TheLightHouse
                 bool exists = saveSystem && saveSystem.HasSlotSave(slot);
                 if (slotInfoTexts != null && i < slotInfoTexts.Length && slotInfoTexts[i])
                 {
-                    string date = valid && DateTime.TryParse(data.updatedAt, out var timestamp)
+                    string date = valid && DateTime.TryParse(data.mission?.capturedAt ?? data.updatedAt, out var timestamp)
                         ? $" · {timestamp.ToLocalTime():g}" : string.Empty;
                     slotInfoTexts[i].text = valid
-                        ? $"SLOT {slot} · {data.act} · {data.checkpointId}\nLocal checkpoint{date}"
+                        ? $"SLOT {slot} · {data.act} · {data.mission?.location ?? data.checkpointId}{date}\n" +
+                            $"{(string.IsNullOrWhiteSpace(data.mission?.task) ? "Chapter entry" : data.mission.task)} · {TimeSpan.FromSeconds(data.mission?.playSeconds ?? 0):hh\\:mm\\:ss}"
                         : exists ? $"SLOT {slot} · Unreadable checkpoint" : $"SLOT {slot} · Empty";
                     if (saveBlock != null) slotInfoTexts[i].text += "\n" + saveBlock;
                 }
@@ -71,10 +72,11 @@ namespace TheLightHouse
                 }
                 if (isSaveMode || !cloud || string.IsNullOrEmpty(cloud.SessionToken)) continue;
                 int index = i;
+                string session = cloud.SessionToken;
                 cloud.GetSave(slot, (remote, error) =>
                 {
-                    if (generation != refreshGeneration || !panel || !panel.activeInHierarchy) return;
-                    if (remote == null)
+                    if (!cloud || session != cloud.SessionToken || generation != refreshGeneration || !panel || !panel.activeInHierarchy) return;
+                    if (remote == null || !SaveSystem.IsAct(remote.act) || (remote.slotIndex != slot && !(slot == 1 && remote.slotIndex == 0)))
                     {
                         if (error == "unavailable" && slotInfoTexts != null && index < slotInfoTexts.Length && slotInfoTexts[index])
                             slotInfoTexts[index].text += "\nCloud unavailable";
@@ -85,7 +87,7 @@ namespace TheLightHouse
                         string cloudTime = DateTimeOffset.TryParse(remote.updatedAt, out var timestamp)
                             ? $" · {timestamp.ToLocalTime():g}" : "";
                         slotInfoTexts[index].text = (valid ? slotInfoTexts[index].text + "\n" : "") +
-                            $"Cloud · {remote.act} · {remote.checkpoint} · rev {remote.version}{cloudTime}";
+                            $"Cloud · {remote.act.Replace("Act", "Act ")}{cloudTime}";
                     }
                     if (slotButtons == null || index >= slotButtons.Length || !slotButtons[index]) return;
                     slotButtons[index].interactable = true;
@@ -108,19 +110,23 @@ namespace TheLightHouse
                     slot <= slotInfoTexts.Length && slotInfoTexts[slot - 1])
                     slotInfoTexts[slot - 1].text += "\nCould not write the checkpoint.";
             }
-            else
+            else if (exists)
             {
-                if (exists)
+                if (ActFlowController.Instance) flow = ActFlowController.Instance;
+                if (!flow || !flow.CanContinue) return;
+                int previous = saveSystem.CurrentSlot;
+                string account = KeeperProfile.Account;
+                saveSystem.SetCurrentSlot(slot);
+                Close();
+                var menu = FindAnyObjectByType<MainMenu>();
+                flow.Continue(() =>
                 {
-                    saveSystem.SetCurrentSlot(slot);
-                    Close();
-                    if (ActFlowController.Instance) flow = ActFlowController.Instance;
-                    if (flow)
-                    {
-                        var menu = FindAnyObjectByType<MainMenu>();
-                        flow.Continue(null, menu ? menu.ShowCloudConflict : null);
-                    }
-                }
+                    if (!saveSystem || account != KeeperProfile.Account || saveSystem.CurrentSlot != slot) return;
+                    saveSystem.SetCurrentSlot(previous);
+                    if (!this) return;
+                    Open(false);
+                    if (headerTitle) headerTitle.text = "Could not load this save. Try again.";
+                }, menu ? menu.ShowCloudConflict : null);
             }
         }
     }

@@ -36,13 +36,14 @@ namespace TheLightHouse
         Quaternion tilted = Quaternion.Euler(-8f, -18f, 79f);
 
         bool HasFuel => inventory && inventory.Contains(fuelItem);
-        bool CanPour => lamp && !lamp.ChargeMode && HasFuel && lamp.CurrentFuel < lamp.FuelCapacity - .01f &&
+        bool CanPour => lamp && !lamp.ChargeMode && (!lamp.FirstWatch || lamp.CircuitReady) && HasFuel && lamp.CurrentFuel < lamp.FuelCapacity - .01f &&
             (pouring || !lamp.FirstWatch || (!lamp.Ignited && !lamp.AwaitingIgnition));
         bool CanServiceCircuit => lamp && !lamp.ChargeMode && !lamp.CircuitReady && !CanPour && !pouring;
         internal bool CanTransferFuel => CanPour;
         internal FusePanel RepairPanel => CanServiceCircuit ? lamp.IgnitionCircuit : null;
         internal LampController ReceivingLamp => lamp;
         internal bool Pouring => pouring;
+        internal bool PartlyTransferred => initialized && remaining > 0 && remaining < fuelAmount;
         internal float FuelRemaining => HasFuel ? (initialized ? remaining : fuelAmount) : 0f;
         internal bool ServicingCircuit => servicingCircuit;
         internal int RepairControl => (servicingCircuit || CanServiceCircuit) ? lamp.IgnitionCircuit.NextRepairControl : -1;

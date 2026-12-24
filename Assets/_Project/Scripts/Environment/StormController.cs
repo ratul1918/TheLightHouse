@@ -35,7 +35,9 @@ namespace TheLightHouse
                 bool reduced = accessibility ? accessibility.Reduced :
                     GameSettingsManager.Instance && GameSettingsManager.Instance.CurrentOptions.reducedStorm;
                 float intensity = reduced ? Mathf.Min(settings.safeFlashIntensity, settings.flashIntensity * reducedFlashFraction) : settings.flashIntensity;
-                return intensity * Mathf.Clamp01(flashRemaining / Mathf.Max(.01f, settings.flashDuration)) * Intensity;
+                float tail = Mathf.Clamp01(flashRemaining / Mathf.Max(.01f, settings.flashDuration));
+                // One discharge, with a longer, dim sky afterglow. Keep the masking window intact.
+                return intensity * tail * (.42f + .58f*tail*tail) * Intensity;
             }
         }
 

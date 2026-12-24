@@ -111,7 +111,7 @@ namespace TheLightHouse.Editor
                 {
                     ("fuse and fuel", () => FuseAndFuel(keyboard)),
                     ("reserve lock", () => Storage(keyboard)),
-                    ("torch and axe grips", () => TorchAndAxe(keyboard)),
+                    ("torch and axe grips", () => TorchWithoutAxe(keyboard)),
                     ("generator failure and restart", () => GeneratorRestart(keyboard)),
                     ("rhythm and accessible crank", () => Crank(keyboard)),
                     ("finale dynamo", () => FinaleCrank(keyboard)),
@@ -124,6 +124,8 @@ namespace TheLightHouse.Editor
                     ("investigation through credits", () => Investigation(keyboard))
                 };
                 var selection = Environment.GetEnvironmentVariable("LIGHTHOUSE_MINIGAME_CHECK");
+                if (selection == "starter and radio reload")
+                    cases = new (string, Func<Awaitable>)[] { ("starter and radio reload", () => ReloadDevices(keyboard)) };
                 if (selection == "station recovery")
                 {
                     cases = new (string, Func<Awaitable>)[]
@@ -141,7 +143,7 @@ namespace TheLightHouse.Editor
                     {
                         ("fuse and fuel", () => FuseAndFuel(keyboard)),
                         ("reserve lock", () => Storage(keyboard)),
-                        ("torch and axe grips", () => TorchAndAxe(keyboard)),
+                        ("torch and axe grips", () => TorchWithoutAxe(keyboard)),
                         ("rhythm and accessible crank", () => Crank(keyboard)),
                         ("finale dynamo", () => FinaleCrank(keyboard)),
                         ("diary after photo checkpoint", () => Investigation(keyboard, false))
@@ -156,7 +158,7 @@ namespace TheLightHouse.Editor
                         cases = new (string, Func<Awaitable>)[]
                         {
                             ("starter fuel pickup", () => StarterFuelPickup(keyboard)),
-                            ("axe pickup motion", () => TorchAndAxe(keyboard, false))
+                            ("axe pickup motion", () => TorchWithoutAxe(keyboard, false))
                         };
                     selection = null;
                 }
@@ -536,9 +538,9 @@ namespace TheLightHouse.Editor
             var lamp = Object.FindAnyObjectByType<LampController>();
             var generator = Object.FindAnyObjectByType<Generator>();
             float deadline = Time.time + 14f;
-            while (generator.Prompt != "Try generator restart" && Time.time < deadline)
+            while (!generator.IsDead && Time.time < deadline)
                 await Awaitable.NextFrameAsync();
-            Check(generator.Prompt == "Try generator restart" && lamp.ChargeMode, "live or restored generator failure enables the dynamo");
+            Check(generator.IsDead && lamp.ChargeMode, "live or restored generator failure enables the dynamo");
             foreach (var stalker in Object.FindObjectsByType<StalkerAI>(FindObjectsInactive.Include))
                 stalker.enabled = false;
             lamp.SetCharge(.25f);
@@ -621,14 +623,14 @@ namespace TheLightHouse.Editor
                 "physical starter can pickup commits to inventory");
         }
 
-        static async Awaitable TorchAndAxe(Keyboard keyboard, bool checkEquipment = true)
+        static async Awaitable TorchWithoutAxe(Keyboard keyboard, bool checkEquipment = true)
         {
             await Load("Act2");
             var player = Object.FindAnyObjectByType<FirstPersonController>();
             var torch = player.FpvHands;
             var daniel = player.GetComponentInChildren<DanielViewmodel>();
             var pickup = Array.Find(Object.FindObjectsByType<Pickup>(), item => item.ItemId == CampaignAxeEquipment.ItemId);
-            Check(torch && daniel && pickup && !torch.IsEquipped && !torch.IsOn,
+            Check(torch && daniel && !pickup && !torch.IsEquipped && !torch.IsOn,
                 "Act 2 loads with the production rig and the torch pocketed");
             Vector3 entry = player.transform.position;
             Quaternion entryFacing = player.transform.rotation;
@@ -644,19 +646,7 @@ namespace TheLightHouse.Editor
                     "each arm binds a sleeve, forearm, wrist, palm, guide and fifteen finger joints");
             }
             Check(!skin.enabled && !rightArm.enabled, "the empty idle viewmodel stays hidden");
-            if (GripAudit)
-            {
-                await CancelPickup(keyboard, player, pickup, skin);
-                await CancelAxePickupWhilePausing(keyboard, player, pickup);
-                await CheckAxePickupMotion(keyboard, daniel, pickup, skin);
-            }
-            else await Press(keyboard, pickup);
-            Check(player.GetComponent<Inventory>().Contains(CampaignAxeEquipment.ItemId) && !pickup.gameObject.activeSelf,
-                "E takes the original axe once");
-            float retractDeadline = Time.time + new SerializedObject(daniel).FindProperty("pickupReturnSeconds").floatValue;
-            while (skin.enabled && Time.time < retractDeadline)
-                await Awaitable.NextFrameAsync();
-            Check(!skin.enabled, "the completed axe reach returns to hidden empty hands");
+            Check(!player.GetComponent<Inventory>().Contains(CampaignAxeEquipment.ItemId),"no retired tool in inventory");
             if (!checkEquipment) return;
             var capsule = player.GetComponent<CharacterController>();
             capsule.enabled = false;
@@ -681,51 +671,7 @@ namespace TheLightHouse.Editor
             Capture("Act2-production-torch");
             await EquipmentButton(keyboard, Key.Digit2);
             var axe = player.GetComponent<AxeCombat>();
-            Check(axe.isActiveAndEnabled && !torch.IsEquipped && !casing.gameObject.activeInHierarchy,
-                "the axe replaces the torch in the right hand");
-            var visual = daniel.RightHandSocket.GetComponentInChildren<GameplayPropVisual>();
-            var axeGrip = visual ? visual.Anchor("MainGrip") : null;
-            Check(axeGrip && Vector3.Distance(axeGrip.position, daniel.RightHandSocket.position) < .002f,
-                "the axe uses the same grip anchor alignment");
-            if (GripAudit) CheckAxeGrip(daniel, visual, "ready");
-            Capture("Act2-axe-grip");
-            var mouse = InputSystem.AddDevice<Mouse>();
-            try
-            {
-                float stamina = player.Stamina.Current;
-                mouse.MakeCurrent();
-                InputSystem.QueueStateEvent(mouse, new MouseState().WithButton(MouseButton.Left));
-                await Awaitable.WaitForSecondsAsync(.14f);
-                InputSystem.QueueStateEvent(mouse, new MouseState());
-                await Awaitable.WaitForSecondsAsync(.18f);
-                Check(player.Stamina.Current < stamina, "the existing light axe strike spends stamina");
-                Capture("Act2-axe-swing");
-                await Awaitable.WaitForSecondsAsync(.85f);
-                if (GripAudit)
-                {
-                    InputSystem.QueueStateEvent(mouse, new MouseState().WithButton(MouseButton.Right));
-                    await Awaitable.WaitForSecondsAsync(.22f);
-                    Check(axe.IsBlocking, "right mouse button enters the existing axe block");
-                    SampleGrip(axeGrip.position, "axe blocking palm", true);
-                    CheckAxeGrip(daniel, visual, "block");
-                    Capture("Grip-Act2-axe-block");
-                    InputSystem.QueueStateEvent(mouse, new MouseState());
-                    await Awaitable.WaitForSecondsAsync(.15f);
-                    stamina = player.Stamina.Current;
-                    InputSystem.QueueStateEvent(mouse, new MouseState().WithButton(MouseButton.Left));
-                    await Awaitable.WaitForSecondsAsync(.46f);
-                    InputSystem.QueueStateEvent(mouse, new MouseState());
-                    await Awaitable.WaitForSecondsAsync(.24f);
-                    Check(player.Stamina.Current <= stamina - 30f, "input produces the existing heavy swing");
-                    SampleGrip(axeGrip.position, "axe heavy swing palm", true);
-                    CheckAxeGrip(daniel, visual, "heavy swing");
-                    Capture("Grip-Act2-axe-heavy");
-                    await Awaitable.WaitForSecondsAsync(.95f);
-                }
-            }
-            finally { InputSystem.RemoveDevice(mouse); }
-            await EquipmentButton(keyboard, Key.F);
-            Check(torch.IsOn && !axe.isActiveAndEnabled, "F swaps back from axe to torch");
+            Check(torch.IsOn && (!axe || !axe.isActiveAndEnabled), "2 leaves the only equipped tool unchanged");
             await EquipmentButton(keyboard, Key.F);
             Check(!torch.IsEquipped && !torch.IsOn && !casing.gameObject.activeInHierarchy,
                 "F switches off and pockets the torch");
@@ -839,6 +785,71 @@ namespace TheLightHouse.Editor
             Check(noiseEvents == 0, $"sealed recorder emits no gameplay noise (observed {noiseEvents})");
         }
 
+        static async Awaitable RestoreArchive(Keyboard keyboard, RecordedTransmitter tape)
+        {
+            var mouse = InputSystem.AddDevice<Mouse>();
+            bool previous = Interactor.PhysicalValidationMode;
+            async Awaitable WaitFor(Func<bool> ready, string label, float limit=8)
+            {
+                float deadline = Time.realtimeSinceStartup+limit;
+                while (!ready() && Time.realtimeSinceStartup<deadline) await Awaitable.NextFrameAsync();
+                Check(ready(), label);
+            }
+            async Awaitable Point(Vector2 position, bool held)
+            {
+                var state = new MouseState { position=position };
+                InputSystem.QueueStateEvent(mouse,held ? state.WithButton(MouseButton.Left) : state);
+                await Awaitable.WaitForSecondsAsync(.055f);
+            }
+            async Awaitable Click(string action)
+            {
+                await WaitFor(()=>GameObject.Find(action),action);
+                Canvas.ForceUpdateCanvases();
+                var rect = (RectTransform)GameObject.Find(action).transform;
+                var center = RectTransformUtility.WorldToScreenPoint(null,rect.TransformPoint(rect.rect.center));
+                await Point(center,false);
+                await Point(center,true);
+                await Point(center,false);
+            }
+            try
+            {
+                Interactor.PhysicalValidationMode=false;
+                await Press(keyboard,Target("STOP control"));
+                await WaitFor(()=>MiniGameScreen.IsOpen,"archive opens");
+                for(int i=0;i<3 && Object.FindAnyObjectByType<MiniGameScreen>().Session.Phase==DevicePhase.Ready;i++)
+                    await Click("Primary action");
+                await WaitFor(()=>GameObject.Find("Gameplay board"),"archive controls");
+                var board = GameObject.Find("Gameplay board").GetComponent<ArcadeBoard>().rectTransform;
+                Vector2 Project(float x,float y) => RectTransformUtility.WorldToScreenPoint(null,
+                    board.TransformPoint(board.rect.min+board.rect.size*(new Vector2(x,y)/ArcadeBoard.Size)));
+                var film = Project(384,112);
+                await Point(film,false);await Point(film,true);await Point(film,false);
+                await Click("Context action");
+                int slot=0;
+                foreach(int strip in new[]{1,3,0,2})
+                {
+                    var from=Project(192+192*strip,112);
+                    var to=Project(192+192*slot++,253);
+                    await Point(from,false);await Point(from,true);
+                    await Point(Vector2.Lerp(from,to,.4f),true);
+                    await Point(to,true);await Point(to,false);
+                }
+                await Click("Primary action");
+                await WaitFor(()=>tape.IsPlaying,"archive playback");
+                await WaitFor(()=>GameObject.Find("Live feedback")?.GetComponent<Text>()?.text.Contains("Press Stop")==true,
+                    "recording authorizes Stop",45);
+                await Click("Primary action");
+                await WaitFor(()=>GameObject.Find("Result heading")?.GetComponent<Text>()?.text.Length>0,"archive result");
+                await Click("Primary action");
+                await WaitFor(()=>!MiniGameScreen.IsOpen && !Object.FindAnyObjectByType<FirstPersonController>().InteractionBlocked,"archive releases hands");
+            }
+            finally
+            {
+                Interactor.PhysicalValidationMode=previous;
+                InputSystem.RemoveDevice(mouse);
+            }
+        }
+
         internal static async Awaitable Investigation(Keyboard keyboard, bool followFinale = true,
             Func<Awaitable> whileTapePlays = null, Func<Awaitable> afterLedger = null)
         {
@@ -870,7 +881,7 @@ namespace TheLightHouse.Editor
             Check(cover.IsRevealed, "E physically opens the false shelf");
             await Awaitable.WaitForSecondsAsync(1.8f);
             if (whileTapePlays != null) await whileTapePlays();
-            await Press(keyboard, Target("STOP control"));
+            await RestoreArchive(keyboard, tape);
             Check(tape.HasDiscovered && !tape.IsPlaying, "authorized stop discovers the recording");
             await SampleControl(keyboard, Target("PLAY control"), "Grip-Act4-tape");
             Check(tape.IsPlaying, "replay runs after discovery");
@@ -1176,8 +1187,8 @@ namespace TheLightHouse.Editor
             var agent = crane.GetComponent<NavMeshAgent>();
             Check(agent.isOnNavMesh, "the authored Act 3 Crane starts on the baked NavMesh");
             float until = Time.time + 14f;
-            while (generator.Prompt != "Try generator restart" && Time.time < until) await Awaitable.NextFrameAsync();
-            Check(generator.Prompt == "Try generator restart" && Object.FindAnyObjectByType<LampController>().ChargeMode, "the generator fails through the real storm sequence");
+            while (!generator.IsDead && Time.time < until) await Awaitable.NextFrameAsync();
+            Check(generator.IsDead && Object.FindAnyObjectByType<LampController>().ChargeMode, "the generator fails through the real storm sequence");
 
             player.enabled = false;
             MovePlayer(player, new Vector3(-.79f, 26.58f, -2.66f));
@@ -1192,21 +1203,24 @@ namespace TheLightHouse.Editor
             bool followedPath = false;
             bool caughtByCrane = false;
             float catchSeparation = float.PositiveInfinity;
-            float contactDistance = new SerializedObject(crane).FindProperty("catchDistance").floatValue;
+            float contactDistance = new SerializedObject(crane).FindProperty("armReach").floatValue;
             Check(startingDistance > contactDistance && startHeight < player.transform.position.y - contactDistance,
                 "Crane starts on a different elevation outside catch range");
             var crankSource = crank.gameObject;
             void Routed(NoiseEmittedEvent noise) { if (noise.Source == crankSource && noise.PlayerAction) routedCrank = true; }
             void Heard(NoiseEmittedEvent noise) { if (noise.Source == crankSource && noise.PlayerAction) heardCrank = true; }
-            void Spotted(PlayerSpottedEvent spotted)
+            float priorHp=health.CurrentHealth;
+            void Impact(float hp,float max)
             {
-                if (spotted.ObserverId != "crane-stalker") return;
-                caughtByCrane = true;
+                if (hp >= priorHp) return;
+                if (!usePopup) Check(priorHp-hp <= 40, "one contact is bounded by heavy damage");
+                priorHp=hp;
+                caughtByCrane = hp<=0;
                 catchSeparation = Vector3.Distance(crane.transform.position, player.transform.position);
             }
             GameEvents.NoiseHeard += Routed;
             GameEvents.NoiseRegistered += Heard;
-            GameEvents.PlayerSpotted += Spotted;
+            health.HealthChanged += Impact;
             try
             {
                 if (usePopup)
@@ -1236,7 +1250,7 @@ namespace TheLightHouse.Editor
                 {
                     // The regular case verifies agent contact. This case isolates the modal's response
                     // around the same CatchSequence and Retry path after live crank and navigation.
-                    GameEvents.RaiseCatchRequested();
+                    health.TakeDamage(health.MaxHealth,false,crane.transform);
                 }
                 else
                 {
@@ -1253,10 +1267,10 @@ namespace TheLightHouse.Editor
                     Check(NavMesh.SamplePosition(besidePlayer, out var approach, .25f, filter) &&
                         agent.Warp(approach.position), "positive catch fixture stages Crane next to Daniel on the lantern deck");
                 }
-                until = Time.time + 6f;
+                until = Time.time + 22f;
                 while (!health.IsCaught && Time.time < until) await Awaitable.NextFrameAsync();
                 Check(health.IsCaught && (usePopup || caughtByCrane),
-                    usePopup ? "the staged catch request enters the real CatchSequence" :
+                    usePopup ? "the staged fatal hit enters the real CatchSequence" :
                         "existing Crane AI catches Daniel during the held action");
                 if (!usePopup)
                     Check(catchSeparation <= contactDistance,
@@ -1302,6 +1316,8 @@ namespace TheLightHouse.Editor
                         await Awaitable.NextFrameAsync();
                     InputSystem.QueueStateEvent(keyboard, new KeyboardState());
                     Check(!Interactor.EditorDeviceInterfaceOpen, "normal Escape closes the post-Retry panel");
+                    await Awaitable.NextFrameAsync();
+                    Check(Time.timeScale > 0f, "leaving the crank must not pause the campaign on the same Escape");
                     Check(!restored.GetComponent<FirstPersonController>().InteractionBlocked,
                         "the restored player relinquishes the popup control lease");
                 }
@@ -1314,7 +1330,7 @@ namespace TheLightHouse.Editor
                 Interactor.PhysicalValidationMode = true;
                 GameEvents.NoiseHeard -= Routed;
                 GameEvents.NoiseRegistered -= Heard;
-                GameEvents.PlayerSpotted -= Spotted;
+                health.HealthChanged -= Impact;
             }
         }
 
@@ -1350,9 +1366,13 @@ namespace TheLightHouse.Editor
             try
             {
                 await Press(keyboard, generator, capture: FinalUiPlaybackCapture.Enabled ? "Act3-generator" : null);
+                Check((bool)typeof(Generator).GetField("failureReported", Private).GetValue(generator) && lamp.ChargeMode &&
+                    attempts == 1 && explanations == 1 && commits == 1,
+                    "one flooded starter attempt emits one noise, explanation and story commit");
                 await Press(keyboard, generator);
-                Check(generator.Prompt == "Try generator restart" && lamp.ChargeMode && attempts == 2 && explanations == 1 && commits == 1,
-                    $"two restart attempts leave the generator flooded (noise {attempts}, guidance {explanations}, commits {commits})");
+                Check((bool)typeof(Generator).GetField("failureReported", Private).GetValue(generator) && lamp.ChargeMode &&
+                    !Interactor.EditorDeviceInterfaceOpen && attempts == 1 && explanations == 1 && commits == 1,
+                    $"rechecking the exhausted starter cannot repeat its action (noise {attempts}, guidance {explanations}, commits {commits})");
             }
             finally
             {

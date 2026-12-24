@@ -10,15 +10,18 @@ namespace TheLightHouse
         Vector3 origin, point;
         float sampleAt;
         bool found;
+        Transform destination;
+        internal float Remaining { get; private set; }
 
         internal void Invalidate() => sampleAt = 0;
 
         internal bool TryPoint(Vector3 player, Transform target, out Vector3 waypoint)
         {
-            if (sampleAt == 0 || Time.unscaledTime >= sampleAt &&
+            if (target != destination || sampleAt == 0 || Time.unscaledTime >= sampleAt &&
                 (!found || (origin - player).sqrMagnitude > .49f))
             {
                 sampleAt = Time.unscaledTime + .55f;
+                destination = target;
                 origin = player;
                 found = Resolve(target);
             }
@@ -29,8 +32,9 @@ namespace TheLightHouse
         bool Resolve(Transform target)
         {
             point = target.position;
+            Remaining = Vector3.Distance(origin, point);
             var door = target.GetComponentInParent<Door>();
-            if (door && door.IsLocked && door is not LockedRoomDoor) return false;
+            if (door && door.IsLocked && door.UnlockBeat != "A2-B01" && door is not LockedRoomDoor) return false;
             if (Visible(point, target)) return true;
 
             path ??= new NavMeshPath();
@@ -39,6 +43,10 @@ namespace TheLightHouse
                 !NavMesh.CalculatePath(start.position, end.position, NavMesh.AllAreas, path) ||
                 path.status != NavMeshPathStatus.PathComplete) return false;
             int count = path.GetCornersNonAlloc(corners);
+            if (count < 2) return false;
+            // Keep the diamond on the next turn, but measure the entire walk to the interaction.
+            Remaining = Vector3.Distance(origin, corners[0]) + Vector3.Distance(corners[count - 1], target.position);
+            for (int i = 1; i < count; i++) Remaining += Vector3.Distance(corners[i-1], corners[i]);
             for (int i = 1; i < count; i++)
             {
                 if (Physics.Linecast(corners[i-1]+Vector3.up,corners[i]+Vector3.up,out var hit,

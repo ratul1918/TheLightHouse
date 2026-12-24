@@ -70,12 +70,12 @@ MonoBehaviour:
   pulseCooldown: 15
   stairPause: 3
   stairY: 1.2
-  lanternY: 2.7
+  lanternY: 25.1
   lanternSearchTime: 8
   lanternHidingCheckChance: 0.4
   failingAdvanceInterval: 5
   extinguishedAdvanceInterval: 1.5
-  stormHealthyTime: 90
+  stormHealthyTime: 52
   courtyardCount: 3
   rainReduction: 0.2
   drownedApproaches:

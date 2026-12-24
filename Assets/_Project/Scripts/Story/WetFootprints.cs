@@ -28,7 +28,7 @@ void Illuminate(int i, bool lit)
     if (!footprintMaterial.HasProperty(property)) return;
     var tint = footprintMaterial.GetColor(property);
     var reflection = new Color(1.2f,1.7f,2f,tint.a);
-    sheen.SetColor(property, Color.Lerp(tint, reflection, i == count-1 ? glint * 2 : glint));
+    sheen.SetColor(property, Color.Lerp(tint, reflection, i == count-1 ? glint * 2.5f : glint*1.35f));
     surface.SetPropertyBlock(sheen);
 }
 public bool RequiresHold=>false;
@@ -44,6 +44,11 @@ void Beat(StoryBeatTriggeredEvent beat)
     bool fresh = !revealed;
     RestoreFocus();
     if (fresh && prints.Length > 0) sequence = StartCoroutine(Walk());
+}
+internal void RestoreInspected()
+{
+    RestoreFocus();
+    focus.enabled = false;
 }
 internal void RestoreFocus()
 {
@@ -154,7 +159,8 @@ public void Reveal()
         foot.transform.SetParent(transform, false);
         foot.transform.localPosition = FootPosition(i);
         foot.transform.localRotation = Quaternion.Euler(90f, (i % 2 == 0 ? 5f : -8f), 0f);
-        foot.transform.localScale = new Vector3(width, length, 1f);
+        float heel = i == count-1 ? 1.14f : 1;
+        foot.transform.localScale = new Vector3(width*heel, length*heel, 1f);
         var r = prints[i] = foot.GetComponent<Renderer>();
         if (r && footprintMaterial)
         {

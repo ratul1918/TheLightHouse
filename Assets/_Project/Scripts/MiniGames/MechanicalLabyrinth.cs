@@ -16,15 +16,46 @@ namespace TheLightHouse
             (0,1), (1,2), (2,3), (3,4), (4,5), (5,6), (6,7), (2,8), (4,9), (6,10)
         };
         const float RotationRate = 135, Threshold = .84f, RollingSpeed = 190;
+        internal FuelStorageLock Cabinet { get; set; }
+        float lift;
         float angle, distance, clock, settledUntil;
+        internal override string PrimaryAction => Cabinet ? "Pull shackle" : null;
+        internal override void Act(ChallengeAction action)
+        {
+            if (Cabinet && action == ChallengeAction.Test) lift = 1;
+        }
+
+        void DrawLock(ArcadeBoard board)
+        {
+            board.Frame(Copper, Ink, 28);
+            float top = 263 + 65 * lift;
+            board.Ring(new(480,top),56,16,Bone);
+            board.Fill(400,top-70,160,70,Ink);
+            for (int i=-1;i<=1;i+=2) board.Fill(472+i*56,top-100,16,101,Bone);
+            board.Box(new(480,147),new(308,132),Brass,Copper);
+            for (int i=0;i<4;i++)
+            {
+                int x = 369+i*74;
+                board.Box(new(x,147),new(52,98),Brass,Ink);
+                for (int k=-2;k<=2;k++) board.Fill(x-21,145+k*17,42,4,k==0?Green:Copper);
+            }
+            board.Arrow(new(705,192),Vector2.up,38,Brass);
+        }
         int chamber, next = -1, catches, lives = 3;
-        protected override string LiveStatus => $"{Score}/3 catches   ·   {lives} balls   ·   tilt {Mathf.RoundToInt(Mathf.DeltaAngle(0,angle))}°";
+        protected override string LiveStatus => Cabinet ? $"Wheels aligned   ·   Lift {lift:P0}" : $"{Score}/3 catches   ·   {lives} balls   ·   tilt {Mathf.RoundToInt(Mathf.DeltaAngle(0,angle))}°";
         internal override int Contact => Mathf.FloorToInt(angle/18f);
         internal override int Mistakes => 3 - lives;
-        internal override int Score => PopCount(catches);
+        internal override int Score => Cabinet ? Mathf.FloorToInt(lift*3) : PopCount(catches);
 
         internal override void Update(float dt, Vector2 direction, Vector2Int step)
         {
+            if (Cabinet)
+            {
+                if (!Cabinet.MatchesCombination) { Fail("The wheels shifted. Check the service tag."); return; }
+                lift = Mathf.Clamp01(lift + direction.y * dt * RotationRate / 90f);
+                if (lift >= 1) Win();
+                return;
+            }
             clock += dt;
             angle = Mathf.Repeat(angle - direction.x * dt * RotationRate, 360);
             var gravity = Polar(-90 - angle, 1);
@@ -68,6 +99,7 @@ namespace TheLightHouse
 
         internal override void Drag(Vector2 prior, Vector2 current)
         {
+            if (Cabinet) { lift = Mathf.Clamp01(lift + (current.y-prior.y)/100f); return; }
             Vector2 a = prior - Center, b = current - Center;
             if (a.sqrMagnitude < 36 || b.sqrMagnitude < 36) return;
             angle = Mathf.Repeat(angle + Vector2.SignedAngle(a,b), 360);
@@ -81,6 +113,7 @@ namespace TheLightHouse
 
         internal override void Draw(ArcadeBoard board)
         {
+            if (Cabinet) { DrawLock(board); return; }
             board.Frame(new(.18f,.10f,.068f),new(.17f,.118f,.078f), 42);
             board.Disc(Center, 182, Ink, 56);
             board.Disc(Center, 173, Copper, 56);

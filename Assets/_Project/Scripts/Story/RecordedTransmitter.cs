@@ -87,7 +87,8 @@ namespace TheLightHouse
             ? Mathf.Clamp01((Time.time - nextRepeat + repeatInterval) / loopingGreeting.length) : 0f;
         bool DeviceAccessible => Accessible && nextRepeat > 0f;
         internal void StopDemoPlayback() { playing = false; UpdatePlayback(); }
-        public bool IsPlaying => powered && playing;
+        public bool IsPlaying => powered && playing && Accessible;
+        bool Unspliced => investigation && !revealed && !reconstruction;
         StoryDirector investigation;
         bool Accessible => (!access || access.IsRevealed) && (!investigation || investigation.HasCompleted("A4-B02"));
         private float nextRepeat;
@@ -163,7 +164,9 @@ namespace TheLightHouse
 
         public string Describe(int control) => !Accessible ? null : control switch
         {
+            0 when Unspliced => "Inspect damaged archive reel",
             0 => powered ? "Power off recorder" : "Power on recorder",
+            _ when Unspliced => "Repair damaged archive reel",
             1 => !powered ? "Playback · power is off" : IsPlaying ? "Tape playing" : "Play Marta's recording",
             _ => IsPlaying ? "Stop the recorder" : "The recorder is stopped"
         };
@@ -172,7 +175,7 @@ namespace TheLightHouse
 
         public void Operate(int control)
         {
-            if (!Accessible) return;
+            if (!Accessible || Unspliced) return;
             if (control == 0)
             {
                 GameEvents.RaiseAudioCue(new("device.tape.button", transform.position, .52f));
@@ -230,7 +233,7 @@ namespace TheLightHouse
             if (reconstruction || !Accessible || !IsPlaying || Time.time < nextRepeat) return;
             nextRepeat = Time.time + repeatInterval;
             UpdatePlayback();
-            if (player && (player.position - transform.position).sqrMagnitude <= subtitleDistance * subtitleDistance &&
+            if (!Unspliced && player && (player.position - transform.position).sqrMagnitude <= subtitleDistance * subtitleDistance &&
                 (!SubtitleUI.Instance || !SubtitleUI.Instance.IsPending(greeting)))
                 GameEvents.RequestDialogue(greeting);
             GameEvents.RaiseNoiseEmitted(new(transform.position, radioNoise, gameObject));
@@ -243,7 +246,7 @@ namespace TheLightHouse
             playing = false;
             if (SubtitleUI.Instance) SubtitleUI.Instance.Skip(greeting);
             UpdatePlayback();
-            if (revealed) return;
+            if (revealed || Unspliced) return;
             revealed = true;
             GameEvents.RequestDialogue(new("Daniel", "The exact same line. It was recorded."));
             GameEvents.RaiseStorySignal("marta-recording");

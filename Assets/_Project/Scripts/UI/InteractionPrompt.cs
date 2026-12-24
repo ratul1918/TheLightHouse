@@ -22,17 +22,17 @@ namespace TheLightHouse
             group=GetComponent<CanvasGroup>()??gameObject.AddComponent<CanvasGroup>();
             if (styledLabel && transform is RectTransform panel)
             {
-                panel.anchorMin = panel.anchorMax = new Vector2(.5f,.265f);
+                panel.anchorMin = panel.anchorMax = new Vector2(.5f,.205f);
                 panel.sizeDelta = new(680,82);
                 panel.anchoredPosition = Vector2.zero;
                 KeeperBanner.Mount(panel,KeeperBanner.Style.Prompt);
                 keyPlate=DeviceSkin.Rect(panel,"Binding",new(0,.23f),new(0,.77f));
-                DeviceSkin.Plate(keyPlate,KeeperBanner.Gold,true).raycastTarget=false;
+
                 keyText = KeeperBanner.Caption(keyPlate,styledLabel,"Key",new(.05f,0),new(.95f,1));
                 keyText.characterSpacing=0;
                 keyText.fontSizeMax=22;
                 keyText.fontSizeMin=11;
-                keyText.color=DeviceSkin.Midnight;
+                keyText.color=KeeperBanner.Gold;
                 keyText.alignment=TextAlignmentOptions.Center;
                 styledLabel.richText=true;
             }
@@ -63,7 +63,7 @@ namespace TheLightHouse
                 float actionWidth = Mathf.Clamp(styledLabel.GetPreferredValues(action,1000,90).x + 48,220,520);
                 float width = keyWidth + actionWidth + 190;
                 ((RectTransform)transform).sizeDelta = new(width, category == null ? 78 : 93);
-                keyText.text = binding ?? "";
+                keyText.text = bound ? $"[{binding}]" : "";
                 keyPlate.offsetMin = new(85,0);
                 keyPlate.offsetMax = new(85+keyWidth,0);
                 KeeperBanner.Fit(styledLabel,new((bound ? 104+keyWidth : 75)/width,.06f),new(1-75/width,.94f),25,!bound);

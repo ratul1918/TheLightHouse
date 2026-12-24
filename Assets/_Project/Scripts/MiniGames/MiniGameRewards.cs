@@ -10,6 +10,9 @@ namespace TheLightHouse
         readonly Action<IInteractable> pose;
         readonly MiniGameDefinition definition;
         readonly float beginningChargeTotal;
+        internal float EntryCharge { get; }
+        internal float Delivered => transferred;
+        internal static string OutputReading(float energy) => $"{Mathf.Max(0,energy):0.00} battery equivalents";
         float transferred, audibleAt;
         internal int RequiredLitres {get;set;}
         bool playing, crankHeld;
@@ -26,7 +29,11 @@ namespace TheLightHouse
             this.session = session;
             this.definition = definition;
             this.pose = pose;
-            if (session.Owner is CrankStation crank) beginningChargeTotal = crank.GeneratedChargeTotal;
+            if (session.Owner is CrankStation crank)
+            {
+                beginningChargeTotal = crank.GeneratedChargeTotal;
+                EntryCharge = crank.Charge;
+            }
         }
 
         internal void Authorize()
@@ -54,7 +61,7 @@ namespace TheLightHouse
                     break;
                 case RadioSignalTracker radio when radio.RecoverSignal():
                     pose(radio);
-                    Commit("Transmission recovered. " + radio.RecoveryHint);
+                    Commit("Carrier located. " + radio.RecoveryHint);
                     break;
                 case FuelStorageLock storage when storage.MatchesCombination:
                     pose(session.PoseFor(4));
@@ -74,7 +81,9 @@ namespace TheLightHouse
         void AimRepair(FusePanel panel)
         {
             control = panel.NextRepairControl;
-            Detail = panel.RepairProgress.Caption;
+            Detail = control is >= 4 and <= 6
+                ? $"Closing contact {(char)('A' + control - 4)} automatically…"
+                : panel.RepairProgress.Caption;
             pose(session.PoseFor(control));
         }
 
@@ -184,7 +193,7 @@ namespace TheLightHouse
         {
             if (Status != State.Running) return;
             StopCrank();
-            if (ChargeGenerated > .001f) Commit($"{ChargeGenerated * 100:0.0}% of beacon capacity generated during this run.");
+            if (ChargeGenerated > .001f) Commit($"Dynamo output this turn · {OutputReading(ChargeGenerated)}");
             else Reject("No charge was generated. Try a timed stroke or hold Assist.");
         }
 
@@ -194,7 +203,8 @@ namespace TheLightHouse
         internal void Interrupt()
         {
             StopCrank();
-            if (Status == State.Pouring) StopPour();
+            if (Status == State.Pouring && session.Owner is LanternInteract fuel && fuel)
+                fuel.StopInteract();
             if (Status == State.Playback && playing && session.Owner is RecordedTransmitter tape && tape)
             {
                 playing = false;

@@ -16,6 +16,7 @@ namespace TheLightHouse
         internal static void Mount(Transform root, Style type)
         {
             if (root.TryGetComponent<Image>(out var old)) old.enabled = false;
+            if (type is not (Style.Title or Style.Course)) return;
             var rect = DeviceSkin.Rect(root, "Brass inlay", Vector2.zero, Vector2.one);
             rect.SetAsFirstSibling();
             var plate = rect.gameObject.AddComponent<KeeperBanner>();
@@ -68,6 +69,24 @@ namespace TheLightHouse
             void Band(float x, float end, float y, float height, Color a, Color b) =>
                 Quad(new(x,y),new(x,y+height),new(end,y+height),new(end,y),a,b);
             Color clear = new(Ink.r,Ink.g,Ink.b,0);
+            if(style==Style.Course)
+            {
+                // Feather the contrast behind text into the scene, with no enclosing frame.
+                float[] xs={-.12f,0,.56f,1f};
+                float[] ys={-.12f,.15f,.85f,1.12f};
+                for(int row=0;row<4;row++)
+                for(int column=0;column<4;column++)
+                {
+                    int v=mesh.currentVertCount;
+                    var shade=Ink;
+                    shade.a=row is 0 or 3 || column is 0 or 3 ? 0 : .66f;
+                    mesh.AddVert(r.min+new Vector2(w*xs[column],h*ys[row]),shade,Vector2.zero);
+                    if(row==0||column==0)continue;
+                    mesh.AddTriangle(v-5,v-1,v);
+                    mesh.AddTriangle(v-5,v,v-4);
+                }
+                return;
+            }
             Color fade = new(Gold.r,Gold.g,Gold.b,0);
             if (style is Style.Title or Style.Prompt)
             {
@@ -90,19 +109,6 @@ namespace TheLightHouse
             Band(w*.67f,w,0,h,Ink,clear);
             Band(0,3,0,h,Gold,Gold);
             Band(0,w*.92f,h-1.5f,1.5f,Gold,fade);
-            if (style != Style.Course) return;
-            Vector2 center = new(h*.52f,h*.5f);
-            for (int i = 0; i < 32; i++)
-            {
-                float angle = i * Mathf.PI / 16;
-                Vector2 unit = new(Mathf.Cos(angle), Mathf.Sin(angle));
-                Vector2 side = new(-unit.y, unit.x);
-                Vector2 tip = center + unit * (h*.30f);
-                Vector2 foot = center + unit * (h*(i%4==0 ? .22f : .26f));
-                Quad(foot-side,foot+side,tip+side,tip-side,Gold,Gold);
-                if (i % 8 != 0) continue;
-                Quad(center,center+side*5,center+unit*(h*.23f),center-side*5,Gold,Ivory);
-            }
         }
     }
 }

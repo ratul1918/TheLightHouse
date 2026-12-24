@@ -23,12 +23,57 @@ namespace TheLightHouse
             new(1820,1,Kind.Barrier), new(2020,1,Kind.Fragment), new(2195,0,Kind.Wave), new(2440,0,Kind.Relay),
             new(2625,2,Kind.Barrier)
         };
-        float distance, time, hurtUntil, moveAt;
+        internal RadioSignalTracker ReceiverDial { get; set; }
+        float stable, distance, time, hurtUntil, moveAt;
+        int checks;
+        float Lock => ReceiverDial ? Mathf.Clamp01(stable / ReceiverDial.LockSeconds) : 0;
+        internal override string PrimaryAction => ReceiverDial ? "Test carrier" : null;
+
+        internal override void Point(Vector2 point, bool released)
+        {
+            if (ReceiverDial && !released)
+                ReceiverDial.Scan(Mathf.InverseLerp(96, 864, point.x) - ReceiverDial.Frequency);
+        }
+        internal override void Drag(Vector2 from, Vector2 to) => Point(to, false);
+        internal override void Act(ChallengeAction action)
+        {
+            if (!ReceiverDial || action != ChallengeAction.Test || Lock >= 1) return;
+            if (++checks >= 3) Fail("No stable carrier. Tune toward the high bars and let the needle settle.");
+        }
+
+        void Tune(float dt, Vector2Int step)
+        {
+            var dial = ReceiverDial;
+            dial.Scan((step.x != 0 ? step.x : step.y) * dial.CaptureBand * .15f);
+            bool aligned = Mathf.Abs(dial.DialError) < dial.CaptureBand * .1f;
+            stable = aligned ? stable + dt : 0;
+            if (Lock >= 1) Win();
+        }
+
+        void DrawReceiver(ArcadeBoard b)
+        {
+            b.Frame(new(.11f,.17f,.13f), new(.038f,.13f,.107f), 29);
+            var dial = ReceiverDial;
+            float carrier = dial.Frequency - dial.DialError;
+            for (int i=0; i<=96; i++)
+            {
+                float x = 96 + 8*i;
+                float signal = Mathf.Clamp01(1 - Mathf.Abs(i/96f-carrier) / Mathf.Max(.01f,dial.CaptureBand));
+                float noise = Mathf.PerlinNoise(i,time*3)*42;
+                b.Fill(x-2,138,4,noise+signal*160,signal>.9f ? Brass : Green);
+                b.Fill(x-1,105,2,i%8==0 ? 22 : 9,Bone);
+            }
+            float needle = 96 + dial.Frequency * 768;
+            b.Line(new(needle,96),new(needle,341),4,Brass);
+            b.Disc(new(needle,90),9,Brass);
+            b.Fill(96,48,768,12,Ink);
+            b.Fill(96,48,768*Lock,12,Green);
+        }
         float pulse = LaneY(1);
         int lane = 1, encounter, fragments, relays, integrity = 3;
-        protected override string LiveStatus => $"{fragments}/3 fragments   ·   {relays}/3 relays   ·   integrity {integrity}";
-        internal override int Mistakes => 3 - integrity;
-        internal override int Score => fragments + relays;
+        protected override string LiveStatus => ReceiverDial ? $"Dial {ReceiverDial.Frequency:P1}   ·   {(stable > 0 ? "Hold steady" : "Static")}   ·   Lock {Lock:P0}   ·   Bad tests {checks}/3" : $"{fragments}/3 fragments   ·   {relays}/3 relays   ·   integrity {integrity}";
+        internal override int Mistakes => ReceiverDial ? checks : 3 - integrity;
+        internal override int Score => ReceiverDial ? Mathf.FloorToInt(Lock * 6) : fragments + relays;
 
         static float LaneY(int lane) => 104 + lane * LaneSpacing;
         static float EncounterY(Encounter item, float time) => LaneY(item.Lane) + (item.Type == Kind.Wave ? Mathf.Sin(time * 3) * 29 : 0);
@@ -36,6 +81,7 @@ namespace TheLightHouse
         internal override void Update(float dt, Vector2 direction, Vector2Int step)
         {
             time += dt;
+            if (ReceiverDial) { Tune(dt,step); return; }
             if (step.y != 0 || Mathf.Abs(direction.y) > .5f && time >= moveAt)
             {
                 lane = Mathf.Clamp(lane + (direction.y > 0 ? 1 : -1), 0, 2);
@@ -74,6 +120,7 @@ namespace TheLightHouse
 
         internal override void Draw(ArcadeBoard b)
         {
+            if (ReceiverDial) { DrawReceiver(b); return; }
             b.Frame(new(.11f,.17f,.13f), new(.038f,.13f,.107f), 29);
             for (int i = 0; i < 112; i++)
             {

@@ -170,7 +170,7 @@ namespace TheLightHouse
         }
 
         Toggle chartToggle;
-        Text courseMode;
+        Text courseMode, contrast;
         static string CourseMode(int mode) => "Guidance   ·   " + (mode == 1 ? "Guided" : mode == 2 ? "Immersive" : "Standard");
         Slider chartSize, chartOpacity;
         void SetupChartControls()
@@ -178,7 +178,14 @@ namespace TheLightHouse
             if (!gameplayTab || !cameraBobToggle || !sensitivitySlider) return;
             var area = DeviceSkin.Rect(gameplayTab.transform, "Guidance", new(.5f,.5f), new(.5f,.5f));
             area.sizeDelta = new Vector2(350,46);
-            area.anchoredPosition = new Vector2(0,-222);
+            area.anchoredPosition = new Vector2(-181,-222);
+            var toggle = DeviceSkin.Rect(gameplayTab.transform,"Contrast",new(.5f,.5f),new(.5f,.5f));
+            toggle.sizeDelta = area.sizeDelta;
+            toggle.anchoredPosition = new(181,-222);
+            contrast = DeviceSkin.Action(toggle,"HUD contrast",() => GetSettings()?.UpdateOptions(o => {
+                o.highContrastHud = !o.highContrastHud;
+                contrast.text = o.highContrastHud ? "HUD contrast · High" : "HUD contrast · Standard";
+            })).GetComponentInChildren<Text>();
             courseMode = DeviceSkin.Action(area, CourseMode(0), () =>
                 GetSettings()?.UpdateOptions(o => {
                     o.guidanceLevel = (o.guidanceLevel + 1) % 3;
@@ -592,6 +599,7 @@ namespace TheLightHouse
             if (headBobIntensitySlider) headBobIntensitySlider.value = o.headBobIntensity;
             if (motionSicknessToggle) motionSicknessToggle.isOn = o.motionSicknessReduction;
             if (objectiveAssistanceToggle) objectiveAssistanceToggle.isOn = o.objectiveAssistance;
+            if(contrast) contrast.text=o.highContrastHud ? "HUD contrast · High" : "HUD contrast · Standard";
             if(courseMode) courseMode.text=CourseMode(o.guidanceLevel);
             if(chartToggle) chartToggle.SetIsOnWithoutNotify(o.chartEnabled);
             if(chartSize) chartSize.SetValueWithoutNotify(o.chartSize);

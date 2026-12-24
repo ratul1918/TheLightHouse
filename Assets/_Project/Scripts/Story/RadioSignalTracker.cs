@@ -64,17 +64,35 @@ namespace TheLightHouse
             }
         }
 
+        [SerializeField, Min(.2f)] float lockSeconds = 1.25f;
+        internal float LockSeconds => lockSeconds;
+        internal float DialError => frequency - targetFrequency;
+        internal float CaptureBand => settings ? settings.tuningTolerance : 0;
+        internal void Scan(float delta)
+        {
+            if (!PopupTuning)
+            {
+                if (!active) Interact();
+                StopInteract();
+                PopupTuning = true;
+                triedPreview = true;
+            }
+            Tune(0, delta);
+        }
+
         internal bool RecoverSignal()
         {
             if (!isActiveAndEnabled || reported || !settings || !player || !transmitter ||
                 (player.position - transform.position).sqrMagnitude > tuningReach * tuningReach) return false;
+            if (investigation && (!PopupTuning || Mathf.Abs(DialError) > CaptureBand * .1f)) return false;
+            PopupTuning = false;
             if (!active) Interact();
             StopInteract();
             triedPreview=true;
             Tune(0, targetFrequency - frequency);
             StopPanelTuning();
             if (!reported) return false;
-            GetComponent<Radio>()?.ReplayKnownTransmission();
+            if (!investigation) GetComponent<Radio>()?.ReplayKnownTransmission();
             return true;
         }
         [SerializeField] Transform tuningGrip;
@@ -120,7 +138,7 @@ namespace TheLightHouse
                 EndTuning();
                 return;
             }
-            if (Time.timeScale <= 0f || (playerController && playerController.InteractionBlocked && !PopupTuning)) return;
+            if (PopupTuning || Time.timeScale <= 0f || (playerController && playerController.InteractionBlocked && !PopupTuning)) return;
             float axis=(tuneRight?.ReadValue<float>()??0f)-(tuneLeft?.ReadValue<float>()??0f);
             float wheel=scroll?.ReadValue<Vector2>().y??0f;
             float wheelDelta = Mathf.Abs(wheel) > .01f ? Mathf.Sign(wheel) * settings.tuningWheelStep : 0f;
@@ -145,7 +163,7 @@ namespace TheLightHouse
             float audible=1-Mathf.Clamp01(Mathf.Abs(frequency-targetFrequency)/captureWidth);
             float reception=Mathf.SmoothStep(0,1,audible)*Mathf.Lerp(.83f,1,proximity);
             clarity=Mathf.Lerp(clarity,reception,1-Mathf.Exp(-Time.deltaTime*11));
-            if(!triedPreview && (!SubtitleUI.Instance || !SubtitleUI.Instance.Busy))
+            if(!investigation && !triedPreview && (!SubtitleUI.Instance || !SubtitleUI.Instance.Busy))
             {
                 var database=Voice.VoiceDatabase.LoadRuntime();
                 var known=database ? database.GetLine("A1_MARTA_001") : null;
@@ -163,7 +181,7 @@ namespace TheLightHouse
             if (SpatialAudio.Instance && SpatialAudio.Instance.HasClip("device.static"))
                 SpatialAudio.Instance.Loop("device.static", this, transform.position, interference, pitch);
             else { source.volume = interference; source.pitch = pitch; }
-            if (!reported && tuning > .9f)
+            if (!PopupTuning && !reported && tuning > .9f)
             {
                 reported = true;
                 GameEvents.RaiseStorySignal("signal-tuned");
