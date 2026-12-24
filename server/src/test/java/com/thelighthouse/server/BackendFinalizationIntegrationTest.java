@@ -92,7 +92,7 @@ class BackendFinalizationIntegrationTest {
         var owner=account();
         assertThat(call("/runs/start?difficulty=1&edition=3.0",HttpMethod.POST,owner,null).getStatusCode())
             .isEqualTo(HttpStatus.BAD_REQUEST);
-        for(String edition:java.util.List.of("2.1","2.2")){
+        for(String edition:java.util.List.of("2.1","2.2","2.3")){
             String path="/v2/runs/"+call("/runs/start?difficulty=1&edition="+edition,HttpMethod.POST,owner,null)
                 .getBody().path("id").asText();
             for(int retry:new int[]{1,1,0})
@@ -133,6 +133,30 @@ class BackendFinalizationIntegrationTest {
                 .containsExactlyInAnyOrder(HttpStatus.OK, HttpStatus.CONFLICT);
         }
         assertThat(call("/runs", HttpMethod.GET, owner, null).getBody().get(0).path("deaths").asInt()).isOne();
+    }
+
+    @Test void checkpointEnvelopeMatchesPlayerSlotAndMission() throws Exception {
+        String name = "qa-" + UUID.randomUUID();
+        String token = call("/auth/register", HttpMethod.POST, null, Map.of("username", name,
+            "password", "integration-password")).getBody().path("token").asText();
+        var digest = java.security.MessageDigest.getInstance("SHA-256");
+        String profile = "user-" + java.util.HexFormat.of().withUpperCase().formatHex(
+            digest.digest(name.getBytes(java.nio.charset.StandardCharsets.UTF_8))) + "-";
+        String payload = """
+            {"values":[],"mission":{"schema":1,"captureVersion":2,"slot":2,"profile":"%s",
+            "act":"Act1","id":"start","items":["torch"],"flags":[],"pages":[]}}
+            """.formatted(profile);
+        var body = new java.util.HashMap<>(save("start", 0));
+        body.put("flagsJson", payload);
+        assertThat(call("/save?slot=2", HttpMethod.PUT, token, body).getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(call("/save?slot=1", HttpMethod.PUT, token, body).getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
+        assertThat(call("/save?slot=2", HttpMethod.PUT, account(), body).getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
+        body.put("version", 1);
+        for (String value : java.util.List.of("start", "Act1", "torch")) {
+            body.put("flagsJson", payload.replace(value, "wrong"));
+            assertThat(call("/save?slot=2", HttpMethod.PUT, token, body).getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
+        }
+        assertThat(call("/save?slot=2", HttpMethod.GET, token, null).getBody().path("version").asInt()).isOne();
     }
 
     @Test void simultaneousSavesSerializeByRevisionAndRemainPrivate() throws Exception {

@@ -22,10 +22,21 @@ public class SaveService {
     @Transactional public SaveResponse put(String username, int slot, SaveRequest request) {
         validateSlot(slot);
         if (!request.act().matches("Act[1-5]")) throw invalid("Unknown campaign act");
-        validateJson(request.itemsJson(), true);
-        validateJson(request.pagesJson(), true);
+        var items = validateJson(request.itemsJson(), true);
+        var pages = validateJson(request.pagesJson(), true);
         var flags=validateJson(request.flagsJson(), true);
         validateJson(request.optionsJson(), false);
+        var mission = flags.path("mission");
+        if (mission.path("captureVersion").asInt() != 0) {
+            if (mission.path("captureVersion").asInt() != 2 || mission.path("schema").asInt() != 1 ||
+                mission.path("slot").asInt() != slot || !mission.path("profile").asText().equals(profile(username)) ||
+                !mission.path("act").asText().equals(request.act()) ||
+                !mission.path("id").asText().equals(request.checkpoint()) ||
+                !mission.path("items").equals(items.path("values")) ||
+                !mission.path("pages").equals(pages.path("values")) ||
+                !mission.path("flags").equals(flags.path("values")))
+                throw invalid("Checkpoint does not match its campaign snapshot");
+        }
         var player=players.lockByUsername(username).orElseThrow(()->new ResponseStatusException(HttpStatus.UNAUTHORIZED,"Unknown player"));
         var existing=saves.findByPlayerUsernameAndSlotIndex(username, slot);
         if(existing.isPresent()) {
@@ -38,6 +49,16 @@ public class SaveService {
         remember(player.getId(),flags);
         return SaveResponse.from(saves.save(new Save(player,slot,request)));
     }
+    private static String profile(String username) {
+        try {
+            var digest = java.security.MessageDigest.getInstance("SHA-256");
+            var bytes = username.getBytes(java.nio.charset.StandardCharsets.UTF_8);
+            return "user-" + java.util.HexFormat.of().withUpperCase().formatHex(digest.digest(bytes)) + "-";
+        } catch (java.security.NoSuchAlgorithmException unavailable) {
+            throw new IllegalStateException(unavailable);
+        }
+    }
+
     private void validateSlot(int slot) {
         if (slot < 1 || slot > 3) throw invalid("Unknown checkpoint slot");
     }

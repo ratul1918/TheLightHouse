@@ -59,7 +59,7 @@ async function main(){
   assert.deepEqual(writers.sort(),[200,409]);
   const winner=await api(keeper,'/save');
   assert.equal(winner.version,2);
-  const start = async()=> (await api(keeper,'/runs/start?edition=2.2&difficulty=1',{})).id;
+  const start = async()=> (await api(keeper,'/runs/start?edition=2.3&difficulty=1',{})).id;
   const old=await start(), current=await start();
   const {code}=await api(keeper,rooms,{kind:'companion'});
   const watch=rooms+'/'+code;
@@ -72,14 +72,15 @@ async function main(){
   const browser=()=>new WebSocket('ws://'+host+'/ws',['coast.v2',ticket]);
   const dashboard=browser();
   await once(dashboard,'open');
-  const [codeClosed]=await once(browser(),'close',{signal:AbortSignal.timeout(6000)});
-  assert.equal(codeClosed,1008);
   const socket=new WebSocket('ws://'+host+'/ws',{headers:{Authorization:'Bearer '+keeper.token}});
   await once(socket,'open');
   const sample=waitFor(dashboard,'WATCH_V2');
   socket.send(JSON.stringify({seq:1,type:'WATCH_V2',payload:{code,vitals:{
     health:61,stamina:80,noise:6,act:'Act1',device:'fuel-flow',mission:'Dock',generator:'Running'}}}));
   assert.equal((await sample).vitals.health,61);
+  // HTTP upgrade can finish before the server consumes the first ticket. Wait for authenticated delivery.
+  const [codeClosed]=await once(browser(),'close',{signal:AbortSignal.timeout(6000)});
+  assert.equal(codeClosed,1008);
   await command(keeper,'sos');
   await command(operator,'respond',{text:'Reading you'});
   await command(keeper,'resolve');

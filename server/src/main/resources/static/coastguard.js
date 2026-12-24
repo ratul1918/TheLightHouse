@@ -111,12 +111,12 @@ function render(data){
 $("resolve").onclick=guard(()=>command("resolve"));
 $("depart").onclick=guard(()=>command("depart"));
 const tips={
- "circuit-runner":"Connect all three nodes before heading to the output.",
- "fuel-flow":"Check the open ends before starting the pour.",
+ "circuit-runner":"Replace C, then test the three contacts and the output.",
+ "fuel-flow":"Seal the hose and test it. Open the valve to transfer fuel.",
  "gear-factory":"Make sure the teeth engage the output gear.",
  "power-rush":"Match the arrow at the brass line or hold Interact.",
- "signal-escape":"Check the relay count before leaving the lane.",
- "mechanical-labyrinth":"Slow the ball as you approach each catch.",
+ "signal-escape":"Find the tallest peak. Fine tune left or right and let the carrier lock.",
+ "mechanical-labyrinth":"Inspect the tag. Set the wheels from left to right and lift the shackle.",
  "lost-memories":"Listen to adjacent pieces before joining the tape."
 };
 function contextHint(v){
@@ -138,7 +138,7 @@ const rank=guard(async()=>{
  const device=!/^(story|survival|act[1-5])$/.test(category);
  if(ws?.readyState===1)ws.send(JSON.stringify({type:"SUBSCRIBE_V2",seq:++seq,payload:{category,difficulty}}));
  const data=await api("/v2/boards?"+new URLSearchParams({category,difficulty,assisted:$("assisted").checked,
-   edition:$("edition").value||(device?"3.0":"2.2"),weekly:$("weekly").checked,page}));
+   edition:$("edition").value||(device?"3.0":"2.3"),weekly:$("weekly").checked,page}));
  if(ticket!==rankRequest)return;
  $("rows").replaceChildren();
  for(const r of data.rows){

@@ -108,12 +108,12 @@ for game in [*scores, "daily"]:
         rows = call(host, "/v2/boards?edition=3.0&category=" + game + "&assisted=" + flag)["rows"]
         assert sum(r["username"] == user for r in rows) == 1
 
-run = call(host, "/runs/start?difficulty=2&edition=2.2", {})["id"]
+run = call(host, "/runs/start?difficulty=2&edition=2.3", {})["id"]
 progress = "/v2/runs/" + run
 call(guest, progress, dict(beat="A1-B01"), 404)
 call(host, progress, dict(beat="A5-B06"), 400)
 for act, count in enumerate([6, 7, 9, 6, 6], 1):
-    time.sleep([5,5,85,5,70][act-1]+.1)
+    time.sleep([5,5,50,5,56][act-1]+.1)
     for beat in range(1, count + 1):
         state = call(host, progress, dict(beat=f"A{act}-B0{beat}", deaths=1, retries=1))
 assert state["beats"] == 30

@@ -286,7 +286,7 @@ namespace TheLightHouse
                     lastSample=now;sendAt=now+interval;
                     int Percent(float v)=>Mathf.RoundToInt(Mathf.Clamp01(v)*100);
                     WatchLog.Current?.Assisted();
-                    string task = IslandChart.NightBrief ?? objective;
+                    string task = IslandChart.CurrentBrief ?? objective;
                     var data=new Vitals{
                         optional=WatchLog.Current?.Goals??0,evidence=WatchLog.Current?.Found??0,
                         health=Percent(health.NormalizedHealth),stamina=player.Stamina?Percent(player.Stamina.Normalized):0,

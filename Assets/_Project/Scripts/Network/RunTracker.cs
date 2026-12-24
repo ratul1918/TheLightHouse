@@ -8,7 +8,13 @@ namespace TheLightHouse
         [SerializeField] CloudSaveClient cloud;
         [Serializable] class Recovery { public int deaths,retries,difficulty; }
         int deaths, retries;
-        bool ranked;
+        bool ranked,usedAssist;
+        internal void RecordAssist()
+        {
+            if(!ranked || usedAssist)return;
+            usedAssist=true;
+            Report("");
+        }
         readonly System.Collections.Generic.List<string> pending=new();
         void Beat(StoryBeatTriggeredEvent value)=>Report(value.Id);
         void Retry(){if(ranked){retries++;Report("");}}
@@ -22,7 +28,7 @@ namespace TheLightHouse
             }
             var client=CoastClient.Current;
             if(client && client.Signed) client.Request("/v2/runs/"+ActiveRunId,
-                new(){beat=beat,deaths=deaths,retries=retries,assisted=client.Assisted});
+                new(){beat=beat,deaths=deaths,retries=retries,assisted=usedAssist || client.Assisted});
         }
         float startedAt;
         internal string ActiveRunId { get; private set; }
@@ -35,6 +41,7 @@ namespace TheLightHouse
         public void StartRun()=>Begin(true);
         void Begin(bool fresh)
         {
+            usedAssist=false;
             ranked=fresh && CoastClient.Current && CoastClient.Current.Signed;
             pending.Clear();
             retries=0;
@@ -79,6 +86,7 @@ namespace TheLightHouse
             int request=++generation;
             owner=cloud.Username;slot=requestedSlot;
             ActiveRunId=null;
+            usedAssist=false;
             ranked=true;pending.Clear();deaths=retries=0;
             client.Request("/v2/runs/"+stored,null,json=>{
                 if(request!=generation)return;
@@ -105,7 +113,7 @@ namespace TheLightHouse
             {
                 // The ending can fire inside the final beat callback before our own listener.
                 int request=generation;
-                CoastClient.Current.Request("/v2/runs/"+id,new(){beat="A5-B06",deaths=losses,retries=retries,assisted=CoastClient.Current.Assisted},
+                CoastClient.Current.Request("/v2/runs/"+id,new(){beat="A5-B06",deaths=losses,retries=retries,assisted=usedAssist || CoastClient.Current.Assisted},
                     _=>{if(request==generation)cloud?.EndRun(id,outcome,losses,duration);});
             }
             else cloud?.EndRun(id,outcome,losses,duration);
