@@ -14,7 +14,7 @@ namespace TheLightHouse
             hit = default;
             float nearest = float.PositiveInfinity;
             float distance = settings.groundProbeDistance + settings.groundProbeInset * 2f;
-            int mask = CollisionLayers.PlayerClearanceMask;
+            int mask = CollisionLayers.PlayerClearanceMask & ~LayerMask.GetMask("Drowned","Stalker");
             int count = Physics.SphereCastNonAlloc(origin, radius, Vector3.down, hits, distance,
                 mask, QueryTriggerInteraction.Ignore);
             var candidates = hits;

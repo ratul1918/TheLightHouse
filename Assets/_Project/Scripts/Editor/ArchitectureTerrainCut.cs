@@ -34,7 +34,7 @@ namespace TheLightHouse.Editor
                 foreach(var edge in new[]{(0,opening.xMin,true),(0,opening.xMax,false),(2,opening.yMin,true),(2,opening.yMax,false)})
                 {Emit(Clip(polygon,edge.Item1,edge.Item2,!edge.Item3));polygon=Clip(polygon,edge.Item1,edge.Item2,edge.Item3);}
             }
-            var mesh=new Mesh{name="Island with cellar opening",indexFormat=UnityEngine.Rendering.IndexFormat.UInt32};mesh.SetVertices(verts);mesh.SetUVs(0,uv);mesh.SetTriangles(tris,0);mesh.RecalculateNormals();mesh.RecalculateBounds();return mesh;
+            var mesh=new Mesh{name="Island with cellar opening",indexFormat=UnityEngine.Rendering.IndexFormat.UInt32};mesh.SetVertices(verts);mesh.SetUVs(0,uv);mesh.SetTriangles(tris,0);TidalShelfBake.Grade(mesh);mesh.name+=" tidal shelf";return mesh;
         }
     }
 }

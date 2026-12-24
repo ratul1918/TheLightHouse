@@ -12,6 +12,7 @@ namespace TheLightHouse
         };
         public float Multiplier { get; private set; } = 1f;
         public AudioClip[] Clips { get; private set; } = System.Array.Empty<AudioClip>();
+        internal void Wet(float radius) { SurfaceName = "Water"; Multiplier = radius; }
         public void Detect(RaycastHit hit, PlayerMovementSettings settings)
         {
             SurfaceName = "Default";

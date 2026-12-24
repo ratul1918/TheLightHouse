@@ -7,6 +7,7 @@ namespace TheLightHouse
     {
         [SerializeField] float[] intervals={3,2,1,1,.5f};
         [SerializeField] float duration=25;
+        [SerializeField,Min(8)] float nightPhrase=10;
         [SerializeField] float loudness=10;
         [SerializeField] AudioClip knock;
         [SerializeField] float subtitleDuration=.8f;
@@ -23,7 +24,7 @@ namespace TheLightHouse
             actTwoCommitted=false;
         }
         void Beat(StoryBeatTriggeredEvent e){if(running && e.Id=="A2-B06")actTwoCommitted=true;}
-        void Begin(FigureAtDoorEvent value){if(running)return;figure=value.Figure;running=true;finishAt=Time.time+duration;GameEvents.RaiseStorySignal("knocking");sequence=StartCoroutine(Knock());}
+        void Begin(FigureAtDoorEvent value){if(running)return;figure=value.Figure;running=true;finishAt=Time.time+(gameObject.scene.name=="Act2"?Mathf.Min(duration,nightPhrase):duration);GameEvents.RaiseStorySignal("knocking");sequence=StartCoroutine(Knock());}
         void Lamp(LampStateChangedEvent e)
         {
             if (!running || (e.Current!=LampState.FuelLit && e.Current!=LampState.CrankPowered)) return;

@@ -13,6 +13,7 @@ namespace TheLightHouse
         [SerializeField, Range(0f, 1f)] float clothGain = .12f;
         NoiseEmitter emitter;
         FootstepSurface surface;
+        TidalFooting tide;
         string previousClip;
         FirstPersonController body;
         bool moving;
@@ -24,6 +25,7 @@ namespace TheLightHouse
             body = GetComponent<FirstPersonController>();
             emitter = GetComponent<NoiseEmitter>();
             surface = GetComponent<FootstepSurface>();
+            tide = GetComponent<TidalFooting>();
         }
 
         public void Step(bool crouching, bool sprinting, PlayerMovementSettings settings)
@@ -48,7 +50,8 @@ namespace TheLightHouse
             if (!emitter || !surface) Initialize();
             float multiplier = surface.Multiplier * Random.Range(gainVariation.x, gainVariation.y);
             float radius = Mathf.Max(0f, baseRadius * multiplier);
-            emitter.Emit(radius);
+            if (tide && tide.Load > 0) tide.Emit(emitter,radius);
+            else emitter.Emit(radius);
 
             bool stride = mode is "walk" or "sprint" or "crouch";
             moving = stride && CanSound();
@@ -80,6 +83,11 @@ namespace TheLightHouse
             float gain = GainForRadius(radius) * (settings ? settings.CurrentOptions.footstepsVolume : 1f);
             float pitch = Random.Range(pitchRange.x, pitchRange.y);
             if (stride && !moving) return;
+            if (tide && tide.Load > 0 && body)
+            {
+                tide.Splash(body.Speed,mode=="land");
+                pitch *= Mathf.Lerp(1.04f,.79f,tide.Load) + Mathf.Min(.12f,body.Speed*.025f);
+            }
             GameEvents.RaiseAudioCue(new(id, transform.position, gain, pitch));
         }
 

@@ -36,7 +36,7 @@ namespace TheLightHouse.Editor
                 float cx = (point.x + Coordinate(x + 1)) * .5f;
                 float cz = (point.z + Coordinate(z + 1)) * .5f;
                 // Leave the cellar dry without removing cells that cross the west inlet.
-                if (Mathf.Abs(cx) < 16f && cz > -18f && cz < 16f) continue;
+                if (cx > -16f && cx < 14f && cz > -18f && cz < 16f) continue;
                 indices.AddRange(new[] { k, k+n+1, k+1, k+1, k+n+1, k+n+2 });
             }
             var mesh = new Mesh();

@@ -70,21 +70,51 @@ namespace TheLightHouse
 
         internal bool Advancing => CanAdvance && !frozen && !dawnActive;
 
+        [SerializeField,Min(0)] float audibleSplash = 9;
+        [SerializeField,Min(1)] float splashCooldown = 5;
+        [SerializeField,Min(.1f)] float splashTurn = 1.6f;
+        float nextSplash;
+        void Heard(NoiseEmittedEvent noise)
+        {
+            if (!CanAdvance || frozen || teaching || dawnActive || finale || Time.time < nextSplash ||
+                noise.Loudness < audibleSplash || !noise.Source ||
+                !noise.Source.TryGetComponent<TidalFooting>(out var tide) || !tide.Splashing || !SampleView()) return;
+            float nearest = Mathf.Min(10,noise.Loudness);
+            DrownedFigure listener=null;
+            foreach (var f in figures)
+            {
+                if (!CanAdvanceFigure(f) || !f.Wading || f.AtDoor) continue;
+                CheckVisibility(f);
+                var p=f.transform.position;
+                float d=Vector3.Distance(p,noise.Position);
+                if (f.Seen || d>=nearest || d<1 ||
+                    Physics.Linecast(p+Vector3.up,noise.Position+Vector3.up,
+                        CollisionLayers.PlayerClearanceMask & ~LayerMask.GetMask("Drowned"),QueryTriggerInteraction.Ignore)) continue;
+                nearest=d;
+                listener=f;
+            }
+            if (!listener || !listener.FollowSplash(noise.Position,Mathf.Min(splashTurn,nearest-.75f))) return;
+            nextSplash=Time.time+splashCooldown;
+            GameEvents.RaiseNoiseRegistered(noise);
+        }
+
         void Start()
         {
             if (figures == null) return;
             nightWatch = gameObject.scene.name == "Act2";
             var data=gameObject.scene.name=="Act5" ? Resources.Load<TextAsset>("HarrowTides") : null;
             var atlas=data ? JsonUtility.FromJson<TidalPassage.Atlas>(data.text) : null;
-            var wake=atlas!=null ? gameObject.AddComponent<ShoreWake>() : null;
+            var tide=FindAnyObjectByType<TidalFooting>();
+            var wake=tide && tide.Wake ? tide.Wake : atlas!=null ? gameObject.AddComponent<ShoreWake>() : null;
             foreach (var figure in figures)
             {
                 if (!figure) continue;
                 ApplyApproaches(figure, stormSettings ? stormSettings.drownedApproaches : null);
                 ApplyApproaches(figure, finaleSettings ? finaleSettings.drownedApproaches : null);
                 if(atlas!=null)
-                    figure.BindPassage(atlas,wake,coastPace,dawnPace,emergenceInterval);
+                    figure.BindPassage(atlas,wake,tide,coastPace,dawnPace,emergenceInterval);
                 figure.PlaceAtShore();
+                if (atlas==null && tide && tide.Bed) figure.BindShelf(tide,coastPace);
                 if(finaleStarted) figure.Emerge();
             }
         }
@@ -94,8 +124,9 @@ namespace TheLightHouse
             if (approaches == null) return;
             foreach (var approach in approaches) figure.ApplyApproach(approach);
         }
-        void OnEnable(){GameEvents.LampStateChanged+=Lamp;GameEvents.LampNotLitInTime+=Missed;GameEvents.StoryBeatTriggered+=Beat;GameEvents.GameStateChanged+=State;GameEvents.LampPulse+=Pulse;GameEvents.ReadingStateChanged+=Reading;GameEvents.FinalePhaseChanged+=Phase;GameEvents.DrownedLureRequested+=Lure;GameEvents.DawnReached+=Dawn;}
-        void OnDisable(){GameEvents.LampStateChanged-=Lamp;GameEvents.LampNotLitInTime-=Missed;GameEvents.StoryBeatTriggered-=Beat;GameEvents.GameStateChanged-=State;GameEvents.LampPulse-=Pulse;GameEvents.ReadingStateChanged-=Reading;GameEvents.FinalePhaseChanged-=Phase;GameEvents.DrownedLureRequested-=Lure;GameEvents.DawnReached-=Dawn;RefreshPresentationGate();}
+        [SerializeField,Range(1,2)] float nightStrideRate=1.45f;
+        void OnEnable(){GameEvents.NoiseHeard+=Heard;GameEvents.LampStateChanged+=Lamp;GameEvents.LampNotLitInTime+=Missed;GameEvents.StoryBeatTriggered+=Beat;GameEvents.GameStateChanged+=State;GameEvents.LampPulse+=Pulse;GameEvents.ReadingStateChanged+=Reading;GameEvents.FinalePhaseChanged+=Phase;GameEvents.DrownedLureRequested+=Lure;GameEvents.DawnReached+=Dawn;}
+        void OnDisable(){GameEvents.NoiseHeard-=Heard;GameEvents.LampStateChanged-=Lamp;GameEvents.LampNotLitInTime-=Missed;GameEvents.StoryBeatTriggered-=Beat;GameEvents.GameStateChanged-=State;GameEvents.LampPulse-=Pulse;GameEvents.ReadingStateChanged-=Reading;GameEvents.FinalePhaseChanged-=Phase;GameEvents.DrownedLureRequested-=Lure;GameEvents.DawnReached-=Dawn;RefreshPresentationGate();}
         void Reading(ReadingStateChangedEvent e)
         {
             float previous=Mathf.Max(.05f,readingSpeed);float next=e.IsReading?e.ThreatSpeed:1f;
@@ -155,6 +186,7 @@ namespace TheLightHouse
                 if (!figure) continue;
                 CheckVisibility(figure);
                 if (!figure.Seen) figure.StepBack();
+                else figure.Repelled();
             }
         }
 
@@ -235,6 +267,7 @@ namespace TheLightHouse
                 ? (lamp == LampState.Failing ? stormSettings.failingAdvanceInterval : stormSettings.extinguishedAdvanceInterval)
                 : advanceInterval / Mathf.Max(.01f, rate);
             interval /= Mathf.Max(.05f, readingSpeed) * finalePressure;
+            if(nightWatch && !storm && !teaching) interval/=nightStrideRate;
             waveStart = Time.time;
             waveSpread = interval * approachSpread;
             nextAdvance = waveStart + interval;

@@ -25,7 +25,7 @@ namespace TheLightHouse
         TidalPassage passage;
         bool InPassage => passage!=null && passage.Live;
 
-        internal void BindPassage(TidalPassage.Atlas atlas,ShoreWake wake,float pace,float retreat,float stagger)
+        internal void BindPassage(TidalPassage.Atlas atlas,ShoreWake wake,TidalFooting tide,float pace,float retreat,float stagger)
         {
             if(path==null || path.Length<2) return;
             for(int i=0;i<atlas.lanes.Length;i++)
@@ -34,15 +34,72 @@ namespace TheLightHouse
                 if(lane.id!=figureId || lane.p.Length<2) continue;
                 // The original arrays can belong to shared StormSettings.
                 path=new Vector3[path.Length];
-                passage=new TidalPassage(lane,i,transform,presentation,path,wake,pace,retreat,stagger);
+                // The first and last submerged stations lie beyond the walkable island.
+                // Only conform the inland portion crossing the revised east bank.
+                if (tide)
+                    for (int j=1;j<lane.p.Length;j++)
+                    {
+                        var p=lane.p[j];
+                        if (p.x>13 && p.z>-15 && p.z<13 && p.y>-.5f && tide.Floor(p,out var floor) &&
+                            UnityEngine.AI.NavMesh.SamplePosition(floor,out var hit,.45f,UnityEngine.AI.NavMesh.AllAreas))
+                            lane.p[j]=new Vector3(p.x,floor.y,p.z);
+                    }
+                passage=new TidalPassage(atlas,i,transform,presentation,path,wake,pace,retreat,stagger);
                 return;
             }
+        }
+
+        [SerializeField] Vector3 courtyardEntry = new(11,0,-11);
+        [SerializeField] Vector3 courtyardCrossing = new(6,0,-11);
+        WadingRoute route;
+        internal bool Wading => route!=null;
+        internal void BindShelf(TidalFooting tide,float rate)
+        {
+            if (!figureId.StartsWith("shallows-") || path==null || path.Length<2) return;
+            path=(Vector3[])path.Clone();
+            var spawn=path[0];
+            if (gameObject.scene.name=="Act2")
+            {
+                spawn=figureId switch
+                {
+                    "shallows-0"=>new Vector3(18.2f,0,-5.1f),
+                    "shallows-1"=>new Vector3(22.4f,0,-3.7f),
+                    "shallows-2"=>new Vector3(19.8f,0,.6f),
+                    "shallows-3"=>new Vector3(24.4f,0,2.7f),
+                    _=>spawn
+                };
+            }
+            if (tide.Floor(spawn,out var floor)) transform.position=path[0]=floor;
+            route=new WadingRoute(tide,presentation,transform,rate);
+            // Three older guide points sit on disconnected polygons behind the fence.
+            // Reuse the central approach only where the authored leg cannot be walked.
+            if (gameObject.scene.name=="Act2" && path.Length==5)
+            {
+                if (!route.Reachable(path[1],path[2])) path[2]=courtyardEntry;
+                if (!route.Reachable(path[2],path[3])) path[3]=courtyardCrossing;
+            }
+        }
+
+        internal bool FollowSplash(Vector3 point,float distance)
+        {
+            if (route==null || returning || Seen || DoorTarget) return false;
+            return route.Set(Vector3.MoveTowards(transform.position,point,distance));
         }
 
         internal void Emerge() => passage?.Begin();
 
         void Update()
         {
+            if (route!=null && !returning)
+            {
+                route.Tick(presentationAllowed && !Seen,DoorTarget);
+                if (AtDoor && !doorAnnounced)
+                {
+                    doorAnnounced=true;
+                    GameEvents.RaiseFigureAtDoor(this);
+                }
+                return;
+            }
             if(!InPassage || !isActiveAndEnabled) return;
             bool wasAtDoor=AtDoor;
             passage.Tick(Time.deltaTime,presentationAllowed && !Seen);
@@ -63,7 +120,7 @@ namespace TheLightHouse
         public bool HasBeenSeen=>everSeen;
         public Vector3 ShorePosition => path != null && path.Length > 0 ? path[0] : transform.position;
         private bool AtPathEnd => path is {Length: > 1} && step >= path.Length - 1;
-        public bool AtDoor => DoorTarget && (!InPassage || passage.Arrived);
+        public bool AtDoor => DoorTarget && (route==null || route.Arrived) && (!InPassage || passage.Arrived);
         bool DoorTarget => !sidePressure && AtPathEnd && !diverted && !returning;
 
         internal void ApplyApproach(Approach approach)
@@ -100,7 +157,7 @@ namespace TheLightHouse
 
         private void RefreshPresentation()
         {
-            if (presentation && !InPassage) presentation.SetAuthorized(presentationAllowed && !Seen);
+            if (presentation && !InPassage && route==null) presentation.SetAuthorized(presentationAllowed && !Seen);
         }
         public void SetFullDetail(bool fullDetail)
         {
@@ -153,10 +210,11 @@ namespace TheLightHouse
             bool rejoining=AtPathEnd && diverted;
             if(AtPathEnd && !rejoining) return false;
             Vector3 from=transform.position;
+            if (route!=null && !route.Set(path[rejoining ? step : step+1])) return false;
             if(!rejoining) step++;
             diverted=false;
             if(InPassage) passage.Target(step,DoorTarget);
-            else
+            else if(route==null)
             {
                 transform.position=path[step];
                 if (presentation) presentation.Step(transform.position - from, false, AtDoor);
@@ -164,15 +222,23 @@ namespace TheLightHouse
             if (rejoining) return true;
             GameEvents.RaiseFigureAdvanced(new(figureId,from,path[step],step));
             if(everSeen)GameEvents.RaiseStorySignal("figure-advanced");
-            if(!InPassage && AtDoor) GameEvents.RaiseFigureAtDoor(this);
+            if(route==null && !InPassage && AtDoor) GameEvents.RaiseFigureAtDoor(this);
             return true;
         }
+        internal void Repelled()
+        {
+            if (!returning && presentation && isActiveAndEnabled) presentation.Repelled();
+        }
+
         public void StepBack()
         {
             if (returning || path == null || step <= 0) return;
             diverted=false;
             Vector3 from = transform.position;
+            if (route!=null && !route.Set(path[step-1])) return;
             --step;
+            doorAnnounced=false;
+            if (route!=null) return;
             if(InPassage) { passage.Target(step,false); return; }
             transform.position = path[step];
             if (presentation) presentation.Step(transform.position - from, true);

@@ -14,6 +14,7 @@ namespace TheLightHouse
         }
         [Serializable] internal sealed class Atlas
         {
+            [NonSerialized] internal TidalPassage[] traffic;
             public Lane[] lanes = Array.Empty<Lane>();
         }
 
@@ -31,9 +32,35 @@ namespace TheLightHouse
         public bool Arrived => door && at>=metres[^1]-.005f;
         public bool Concealed => retreating && at<=0 && root.position.y<wake.Height(root.position)-2.05f;
 
-        internal TidalPassage(Lane lane, int ordinal, Transform owner, ShallowsPresentation model,
+        readonly TidalPassage[] traffic;
+        readonly int priority;
+        float nextCheck, flow=1;
+
+        // Yield along the surveyed path, never sidestep into a wall or onto a different shelf.
+        float PaceLimit(Vector3 direction)
+        {
+            if (age<nextCheck) return flow;
+            nextCheck=age+.11f;
+            flow=1;
+            foreach(var peer in traffic)
+            {
+                if(peer==null || peer==this || !peer.Live || !peer.root || peer.Concealed) continue;
+                var delta=peer.root.position-root.position;
+                if(delta.sqrMagnitude>1.44f || Vector3.Dot(direction,delta)<=0) continue;
+                if(Vector3.Dot(direction,peer.root.forward)<.45f && priority<peer.priority) continue;
+                flow=Mathf.Min(flow,Mathf.Lerp(.38f,1,Mathf.InverseLerp(.5f,1.2f,delta.magnitude)));
+            }
+            return flow;
+        }
+
+        internal TidalPassage(Atlas atlas, int ordinal, Transform owner, ShallowsPresentation model,
             Vector3[] path, ShoreWake surface, float walkSpeed, float returnSpeed, float stagger)
         {
+            var lane=atlas.lanes[ordinal];
+            priority=ordinal;
+            traffic=atlas.traffic??=new TidalPassage[atlas.lanes.Length];
+            traffic[ordinal]=this;
+            nextCheck=.009f*ordinal;
             root=owner;
             actor=model;
             wake=surface;
@@ -131,7 +158,7 @@ namespace TheLightHouse
             Vector3 ahead=Sample(at+direction*.66f)-Sample(at-direction*.22f);
             float rate=(retreating ? retreatPace : pace)*Mathf.Lerp(1,.60f,waterLoad);
             float turn=actor ? actor.Alignment(ahead) : 1;
-            rate*=1-.28f*Mathf.Abs(ahead.normalized.y);
+            rate*=PaceLimit(ahead.normalized)*(1-.28f*Mathf.Abs(ahead.normalized.y));
             speed=Mathf.MoveTowards(speed,Mathf.Min(rate*turn,Mathf.Sqrt(6*gap)),dt*3.9f);
             float next=Mathf.MoveTowards(at,destination,speed*dt);
             Vector3 previous=root.position;

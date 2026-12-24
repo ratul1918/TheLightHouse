@@ -71,9 +71,10 @@ namespace TheLightHouse
             return ps;
         }
 
-        internal void Contact(Vector3 point,bool water,bool breaking,bool retreating,Vector3 velocity=default,float depth=0)
+        internal void Contact(Vector3 point,bool water,bool breaking,bool retreating,Vector3 velocity=default,float depth=0,bool player=false)
         {
             if(!listener && CinematicView.Current) listener=CinematicView.Current.Eye.transform;
+            if (!listener && Camera.main) listener=Camera.main.transform;
             if(!listener || (point-listener.position).sqrMagnitude>range*range) return;
             float now=Time.time;
             if(water)
@@ -107,6 +108,7 @@ namespace TheLightHouse
                     p.velocity=Vector3.down*.64f;
                     drops.Emit(p,2);
                 }
+                if(player) { serial++; return; }
                 if(now>=nextWater)
                 {
                     nextWater=now+spacing;

@@ -46,7 +46,7 @@ namespace TheLightHouse
         {
             recentNoises.Add(
                 new RecentNoise(eventData.Position, eventData.Loudness, Time.time + gizmoDuration));
-            bool playerNoise = eventData.Source &&
+            bool playerNoise = eventData.PlayerAction || eventData.Source &&
                 (eventData.Source.GetComponentInParent<FirstPersonController>() ||
                  eventData.Source.GetComponent<CrankStation>());
             float gain = playerNoise && masking ? masking.Reduction : 1f;

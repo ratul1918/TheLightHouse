@@ -77,6 +77,7 @@ Shader "TheLightHouse/Harrow Sea"
             #endif
             float _CampaignSeaState, _FerrySpeed;
             float4 _CoastalWind;
+            float4 _ShoreLantern;
             float4 _FarewellSubmersion;
             float4 _FerryKeel; // World centre XZ and unit bow direction XZ
 
@@ -190,7 +191,11 @@ Shader "TheLightHouse/Harrow Sea"
                 half backwash = smoothstep(.29,.71,grain) * (1 - smoothstep(.04,.24,abs(edge - wash*1.48)));
                 half shoreFoam = saturate((.88*fringe + .61*lace) * air + .105*fringe +
                     backwash * (.11 + .19*_CampaignSeaState) * (1-surge));
-                float depthFade = .17 + .89*smoothstep(.005,.61, min(waterDepth,verticalDepth+.12));
+                // Measure along the viewing ray so the bed stays legible at boot depth.
+                float optical = min(waterDepth,verticalDepth / max(.53,abs(GetWorldSpaceNormalizeViewDir(input.worldPos).y)));
+                float depthFade = .09 + .98 * (1-exp2(-1.72*optical));
+                half contactLine = (1-smoothstep(.025,.20,waterDepth)) * smoothstep(.006,.037,waterDepth);
+                shoreFoam = saturate(shoreFoam*.63 + contactLine * (.33+.61*grain));
                 #else
                 // The menu ocean has no island depth field.
                 float depthFade = smoothstep(0.04, 0.45, waterDepth);
@@ -229,7 +234,17 @@ Shader "TheLightHouse/Harrow Sea"
                 half3 deep = _DeepColor.rgb * half3(3.9,5.9,4.9) * (.21 + .72*day);
                 float path = min(waterDepth, verticalDepth / max(.32,NdotV));
                 half3 transmission = exp2(-max(.01,path)*float3(1.9,1.05,.83));
-                half3 waterColor = lerp(deep,shallow,transmission);
+                half3 waterColor = lerp(deep * .46,shallow * half3(.65,.86,.92),transmission);
+                half shelf = 1-smoothstep(.48,1.6,verticalDepth);
+                waterColor += half3(.012,.038,.052)*shelf*(1-day);
+                float3 lamp = _ShoreLantern.xyz-input.worldPos;
+                float lampDist2=dot(lamp,lamp);
+                if (_ShoreLantern.w>0 && lampDist2<324)
+                {
+                    float3 h=SafeNormalize(viewDir+SafeNormalize(lamp));
+                    half streak=pow(saturate(dot(n,h)),70);
+                    waterColor+=half3(1,.59,.22)*streak*_ShoreLantern.w*(1-smoothstep(8,324,lampDist2));
+                }
                 half3 reflected = reflect(-viewDir,n);
                 half3 reflection = lerp(unity_FogColor.rgb,sky,saturate(reflected.y*1.6));
                 reflection = max(reflection,half3(.025,.043,.056)*(.22+.78*day));
@@ -256,6 +271,9 @@ Shader "TheLightHouse/Harrow Sea"
                 waterColor += roughSea * (1-day) * half3(.003,.009,.016) * (.7 + .3*n.y - .55*n.x);
                 half3 bubbles = _FoamColor.rgb * (.095 + .99*day + .17*roughSea*(1-day)) * (.46 + .91*grain);
                 half3 surfaceColor = lerp(waterColor, bubbles, shoreFoam*_Whitewater);
+                // Advect a thin bank of cold vapour along sheltered water.
+                half veil = smoothstep(.36,.68,chopA.b*.6+chopB.b*.4)*shelf*smoothstep(3,12,surfaceDepth);
+                surfaceColor=lerp(surfaceColor,half3(.17,.235,.26),veil*.19);
                 #else
                 float depthFactor = saturate(waterDepth / 2.8);
                 half3 waterColor = lerp(_ShallowColor.rgb, _DeepColor.rgb, depthFactor);

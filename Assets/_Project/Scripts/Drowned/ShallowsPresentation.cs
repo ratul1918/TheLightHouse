@@ -66,6 +66,21 @@ namespace TheLightHouse
                 return false;
             }
 
+            int sep=figureId?.LastIndexOf('-')??-1;
+            if(sep>=0 && int.TryParse(figureId.Substring(sep+1),out int number))
+            {
+                string id=(number%3) switch {0=>"Deckhand",1=>"Fisherman",_=>"Merchant"};
+                var near=Resources.Load<Mesh>(id);
+                var far=Resources.Load<Mesh>(id+"Far");
+                var material=Resources.Load<Material>(id);
+                if(near && far && material && near.bindposeCount==skin.bones.Length)
+                {
+                    skin.sharedMesh=near;
+                    distantBones=skin.bones;
+                    distantMesh=far;
+                    skin.sharedMaterial=material;
+                }
+            }
             nearMesh = skin.sharedMesh;
             contact=new CraneFootPlant(transform,animator);
             leftArm=animator.GetBoneTransform(HumanBodyBones.LeftUpperArm);
@@ -176,7 +191,7 @@ namespace TheLightHouse
             }
             reached=false;
             float speed=velocity.magnitude;
-            animator.SetFloat(GaitRate,Mathf.Clamp(speed*cadence/referenceSpeed,.55f,2.08f));
+            animator.SetFloat(GaitRate,Mathf.Clamp(speed/referenceSpeed,.08f,2.35f));
             ChangePose(speed<.08f ? Idle : dawn ? Retreat : Walk);
         }
 
@@ -240,6 +255,8 @@ namespace TheLightHouse
         private void OnDisable()
         {
             if (!ready) return;
+            ReleaseRecoil();
+            litAt=float.NegativeInfinity;
             playing = turning = false;
             reachPending=false;
             dawn = false;
@@ -276,8 +293,37 @@ namespace TheLightHouse
         [SerializeField,Range(0,25)] float listeningAngle=13;
         static readonly int Brine=Shader.PropertyToID("_Brine");
 
+        [SerializeField, Min(.1f)] float recoilDuration=.62f;
+        [SerializeField, Range(0,20)] float recoilDegrees=8;
+        float litAt=float.NegativeInfinity;
+        Quaternion unlitChest, lastLitPose;
+        bool recoiling;
+
+        internal void Repelled()
+        {
+            if (!dawn && Time.time-litAt>=recoilDuration) litAt=Time.time;
+        }
+
+        void ReleaseRecoil()
+        {
+            if (recoiling && chest && Quaternion.Angle(chest.localRotation,lastLitPose)<.01f)
+                chest.localRotation=unlitChest;
+            recoiling=false;
+        }
+
         private void LateUpdate()
         {
+            ReleaseRecoil();
+            if (ready && !playing && !dawn && chest && skin.isVisible && Time.time-litAt<recoilDuration &&
+                !(CinematicView.Current && CinematicView.Current.Reduced))
+            {
+                // Observed figures are paused. Apply the flinch relative to their frozen chest once.
+                unlitChest=chest.localRotation;
+                float t=(Time.time-litAt)/recoilDuration;
+                chest.rotation=Quaternion.AngleAxis(-recoilDegrees*Mathf.Sin(Mathf.PI*t),transform.right)*chest.rotation;
+                lastLitPose=chest.localRotation;
+                recoiling=true;
+            }
             if (!ready || (!playing && !dawn) || !chest || !skin.isVisible ||
                 pose==Submerge || Time.deltaTime<=0 || (CinematicView.Current && CinematicView.Current.Reduced)) return;
             bool walking=pose==Walk || pose==Retreat;
@@ -308,9 +354,9 @@ namespace TheLightHouse
             float transfer=passage ? Mathf.Abs(load)*settleStrength : Mathf.Sin(Mathf.PI*remainingStride/strideDuration)*settleStrength;
             var view=CinematicView.Current;
             if(walking && view && (view.Eye.transform.position-transform.position).sqrMagnitude<plantRange*plantRange &&
-                resistance<.36f && !animator.IsInTransition(0))
+                resistance<.65f && !animator.IsInTransition(0))
                 contact.Fit(motion,.082f,.19f,Time.deltaTime);
-            else contact.Clear();
+            else contact.Release(.19f, Time.deltaTime);
             // Shift the coat with its bound shoulder and chest, trailing the support leg.
             waterDrag = Mathf.Lerp(waterDrag,resistance,1-Mathf.Exp(-Time.deltaTime*(4+phase*3)));
             float flinch=dawn ? Mathf.Sin(Mathf.PI*Mathf.Clamp01(recoil/(.72f+phase*.48f))) : 0;
