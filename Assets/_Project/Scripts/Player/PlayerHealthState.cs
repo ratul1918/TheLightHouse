@@ -30,6 +30,7 @@ namespace TheLightHouse
         public bool IsCaught { get; set; }
         internal bool IsRecoveringFromCheckpoint => Time.time < protectedUntil;
         public Vector3 CheckpointPosition { get; private set; }
+        internal Vector3 CoverEntrance => exitPosition;
         public HidingSpot CurrentSpot { get; private set; }
 
         public float MaxHealth => maxHealth;
@@ -132,7 +133,7 @@ namespace TheLightHouse
                 if (Time.time < nextHit || IsRecoveringFromCheckpoint) return;
                 nextHit = Time.time + repeatHitGuard;
             }
-            if (MiniGameScreen.IsOpen) MiniGameScreen.CancelCampaign();
+            if (MiniGameScreen.IsOpen) MiniGameScreen.CancelCampaign(interrupted: true);
             if (causeBleeding && bleedSeconds > 0)
             {
                 bleedRemaining = bleedSeconds;
@@ -144,7 +145,7 @@ namespace TheLightHouse
             if (attacker && controller)
             {
                 GetComponent<CameraEffects>()?.Land(controller.Settings.minimumLandingSpeed, controller.Settings);
-                GameEvents.RequestDialogue(new("Daniel", "(sharp choked gasp)") { duration = 1.2f });
+                if (damage < currentHealth) GameEvents.RequestDialogue(new("Daniel", "(sharp choked gasp)") { duration = 1.2f });
             }
             Lose(damage, attacker);
         }
@@ -226,9 +227,14 @@ namespace TheLightHouse
             if (camera && options?.reducedCameraShake != true && options?.motionSicknessReduction != true)
             {
                 var start = camera.transform.localPosition;
+                float safeDrop=collapseDrop;
+                float radius=Mathf.Max(.15f,camera.nearClipPlane*1.6f);
+                if(Physics.SphereCast(camera.transform.position,radius,Vector3.down,out var floor,
+                    collapseDrop,CollisionLayers.PlayerClearanceMask,QueryTriggerInteraction.Ignore))
+                    safeDrop=Mathf.Max(0,floor.distance-.04f);
                 for (float t = 0; t < collapseSeconds && IsCaught; t += Time.deltaTime)
                 {
-                    camera.transform.localPosition = start - Vector3.up * Mathf.SmoothStep(0,collapseDrop,t / collapseSeconds);
+                    camera.transform.localPosition = start - Vector3.up * Mathf.SmoothStep(0,safeDrop,t / collapseSeconds);
                     yield return null;
                 }
             }
@@ -263,7 +269,7 @@ namespace TheLightHouse
             CurrentSpot = spot;
             IsHidden = true;
             if (capsule) capsule.enabled = false;
-            transform.SetPositionAndRotation(spot.Pose.position, spot.Pose.rotation);
+            transform.SetPositionAndRotation(spot.Pose.position, spot.EntryRotation);
             if (controller)
             {
                 controller.LockControls(this);

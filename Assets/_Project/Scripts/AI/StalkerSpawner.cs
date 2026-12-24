@@ -12,7 +12,11 @@ namespace TheLightHouse
         void Awake(){if(stalker)stalker.SetActive(false);}
         void Beat(StoryBeatTriggeredEvent e)
         {
-            if(e.Id!=beatId||!stalker||!spawn||stalker.activeSelf)return;
+            if (e.Id == beatId) Spawn();
+        }
+        internal void Spawn()
+        {
+            if(!stalker||!spawn||stalker.activeSelf)return;
             var agent=stalker.GetComponent<NavMeshAgent>();
             var filter=new NavMeshQueryFilter { agentTypeID=agent.agentTypeID, areaMask=agent.areaMask };
             if (!NavMesh.SamplePosition(spawn.position, out var hit, spawnSnapDistance, filter))

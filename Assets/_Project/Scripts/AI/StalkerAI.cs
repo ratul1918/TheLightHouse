@@ -4,7 +4,7 @@ using UnityEngine.AI;
 namespace TheLightHouse
 {
     [RequireComponent(typeof(NavMeshAgent), typeof(AudioSource))]
-    public sealed class StalkerAI : MonoBehaviour, IDamageable
+    public sealed partial class StalkerAI : MonoBehaviour, IDamageable
     {
         public enum StalkerState
         {
@@ -20,6 +20,7 @@ namespace TheLightHouse
 
         [Header("Hearing")]
         [SerializeField, Min(0f)] private float hearingRange = 30f;
+        [SerializeField, Range(.1f, 1f)] float crankVerticalCost = .32f;
 
         [Header("Investigation")]
         [SerializeField, Min(0f)] private float arrivalDistance = 0.35f;
@@ -33,11 +34,9 @@ namespace TheLightHouse
         [SerializeField] private HidingSpot[] hidingSpots;
         [SerializeField] private AnimationCurve hearingCurve = AnimationCurve.Linear(0f, 1f, 1f, .5f);
         [SerializeField] private float closePresenceRadius = 1.2f;
-        [SerializeField] private float catchDistance = .8f;
         [SerializeField] private float hearingCooldown = .6f;
         [SerializeField] private float searchRadius = 3f;
         [SerializeField] private int searchPointCount = 3;
-        [SerializeField, Range(0, 1)] private float hidingCheckChance = .25f;
         [SerializeField] private float sampleRadius = 3f;
 
         [Header("Sight & Light Detection")]
@@ -75,6 +74,8 @@ namespace TheLightHouse
         [SerializeField] private ActFourSettings actFourSettings;
         [SerializeField] private AudioClip lullabyHum;
         private float baseSpeed;
+        TidalFooting tide;
+        [SerializeField,Range(.2f,1)] float submergedPace=.58f;
         [Header("Combat Stagger")]
         [SerializeField, Min(.05f)] private float lightStaggerSeconds = 2f;
         [SerializeField, Min(.05f)] private float heavyStaggerSeconds = 4f;
@@ -94,7 +95,7 @@ namespace TheLightHouse
         {
             if(e.Id=="A3-B09"&&stormSettings)
             {
-                stormComplete=true;
+                stormComplete=true;ClearEvidence();
                 StopNavigation();
                 if (currentState != StalkerState.Retreat) ChangeState(StalkerState.Idle);
             }
@@ -119,18 +120,21 @@ namespace TheLightHouse
         {
             if (postRevealMode) return;
             postRevealMode = true;
-            if (currentState is StalkerState.Hunt or StalkerState.Climb or StalkerState.CheckHidingSpot)
-            {
-                checkingSpot = null;
-                ResetPatrol();
-            }
+            ClearEvidence();StopNavigation();ChangeState(StalkerState.Idle);
+        }
+        internal void ResetContactOnLoad()
+        {
+            ClearEvidence();
+            chain=0;
+            if (route!=null && !postRevealMode && !stormComplete) ResetPatrol();
         }
         public bool PostRevealMode => postRevealMode;
 
         public void TakeHit(float damage, Vector3 hitPoint, Vector3 hitDirection, bool isHeavy)
         {
-            if (!isActiveAndEnabled || stormComplete || currentState == StalkerState.Retreat) return;
-            Stagger(isHeavy);
+            if (postRevealMode || !isActiveAndEnabled || stormComplete) return;
+            if (currentState == StalkerState.Retreat && !(Staggered && counterWindow)) return;
+            Stagger(isHeavy || counterWindow);
         }
 
         private void Stagger(bool isHeavy)
@@ -142,6 +146,7 @@ namespace TheLightHouse
 
         private void BeginRetreat(RetreatCause cause, float duration)
         {
+            ClearEvidence();
             retreatCause = cause;
             retreatUntil = Time.time + duration;
             StopNavigation();
@@ -162,6 +167,7 @@ namespace TheLightHouse
             if (bindNavigationOnAwake) agent.enabled = true;
             herding = GetComponent<CraneHerding>();
             if (actFourSettings && gameObject.scene.name == "Act4") stormComplete = true;
+            tide=FindAnyObjectByType<TidalFooting>();
             baseSpeed = agent ? agent.speed : 3.5f;
             if (!player) player = Object.FindAnyObjectByType<PlayerHealthState>();
             if (player && player.GetComponentInChildren<FlashlightController>() is { } torch)
@@ -212,12 +218,19 @@ namespace TheLightHouse
 
         private void Start()
         {
+            route=new System.Random(routeSeed);
+            if(player)walker=player.GetComponent<FirstPersonController>();
+            if(agent){agent.acceleration=Mathf.Clamp(agent.acceleration,7,14);agent.angularSpeed=turnRate;
+                agent.autoRepath=true;
+                agent.obstacleAvoidanceType=ObstacleAvoidanceType.HighQualityObstacleAvoidance;}
             if (actTwo) ResetPatrol();
-            Debug.Log($"Stalker state: {currentState}", this);
+
         }
 
         private void OnDisable()
         {
+            ClearEvidence();
+            if(agent && currentState==StalkerState.Hunt)agent.stoppingDistance=approachStop;
             GameEvents.NoiseHeard -= HandleNoiseEmitted;
             GameEvents.PlayerHidden -= Hidden;
             GameEvents.PlayerRespawned -= ResetPatrol;
@@ -292,6 +305,7 @@ namespace TheLightHouse
 
         private void Update()
         {
+            TryShove();
             if (player && (!PostRevealMode && currentState is StalkerState.Hunt or StalkerState.Climb or StalkerState.CheckHidingSpot)) player.Danger();
             if (currentState == StalkerState.Retreat)
             {
@@ -306,9 +320,17 @@ namespace TheLightHouse
                 return;
             }
             UpdatePresenceAudio(creatureBreathGain);
+            if(TickContact())return;
             CheckVisualLightDetection();
             OpenDoorAhead();
 
+            if (!tide && player) tide=player.GetComponent<TidalFooting>();
+            float load=tide ? Mathf.Clamp01(tide.Depth(transform.position)/.46f) : 0;
+            if (CanNavigate)
+            {
+                float desired=baseSpeed*readingSpeed*(currentState==StalkerState.Patrol?.76f:1f)*Mathf.Lerp(1,submergedPace,load);
+                if (!Mathf.Approximately(agent.speed,desired)) agent.speed=desired;
+            }
             // 3D dragging footsteps while moving
             if (agent && agent.isOnNavMesh && agent.velocity.sqrMagnitude > 0.08f && Time.time >= nextDragStepTime)
             {
@@ -319,7 +341,12 @@ namespace TheLightHouse
                     StalkerState.Retreat => stepCadence.w,
                     _ => stepCadence.x
                 });
-                if (SpatialAudio.Instance && SpatialAudio.Instance.HasClip("crane.drag"))
+                if (load>0)
+                {
+                    nextDragStepTime+=load*.15f;
+                    tide.Wake.Contact(transform.position,true,false,false,agent.velocity,load);
+                }
+                else if (SpatialAudio.Instance && SpatialAudio.Instance.HasClip("crane.drag"))
                     GameEvents.RaiseAudioCue(new("crane.drag",transform.position,.65f));
                 else if (dragFootstepClip && audioSource) audioSource.PlayOneShot(dragFootstepClip,.65f);
                 GameEvents.RaiseAudioCue(new("crane.drip",transform.position,.2f));
@@ -353,7 +380,7 @@ namespace TheLightHouse
                 if(Arrived())
                 {
                     if(playerCranking&&player&&!playerHidden &&
-                        Vector3.Distance(transform.position, player.transform.position) <= catchDistance)
+                        Vector3.Distance(transform.position, player.transform.position) <= armReach && Visible(false))
                     {
                         ReachPlayer();
                     }
@@ -361,49 +388,9 @@ namespace TheLightHouse
                 }
                 return;
             }
-            if (!postRevealMode && actTwo && player && !player.IsCaught && !playerHidden &&
-                Vector3.Distance(transform.position, player.transform.position) <= closePresenceRadius)
-            {
-                TrackPlayer();
-            }
-            if (actTwo && currentState == StalkerState.Hunt)
-            {
-                if (playerHidden) { searchOrigin = transform.position; BeginSearch(); return; }
-                if (player && !player.IsCaught)
-                {
-                    float contact=postRevealMode&&actFourSettings?actFourSettings.postRevealStopDistance:catchDistance;
-                    if (Vector3.Distance(transform.position, player.transform.position) <= contact)
-                    {
-                        ReachPlayer();
-                    }
-                    else if (!agent.pathPending && agent.pathStatus != NavMeshPathStatus.PathComplete) ResetPatrol();
-                    else if (Arrived()) BeginSearch();
-                }
-                return;
-            }
-            if (actTwo && currentState == StalkerState.Patrol)
-            {
-                if (!agent.pathPending && (!agent.hasPath || agent.pathStatus != NavMeshPathStatus.PathComplete || Arrived())) NextPatrolPoint();
-                return;
-            }
-            if (actTwo && currentState == StalkerState.CheckHidingSpot)
-            {
-                if (!agent.pathPending && agent.pathStatus != NavMeshPathStatus.PathComplete)
-                {
-                    ResetPatrol();
-                    return;
-                }
-                if (Arrived())
-                {
-                    if (checkingSpot && checkingSpot.Occupied)
-                    {
-                        GameEvents.RaiseHidingExited();
-                        ReachPlayer();
-                    }
-                    else ResetPatrol();
-                }
-                return;
-            }
+            if(actTwo && currentState==StalkerState.Hunt){Hunt();return;}
+            if(actTwo && currentState==StalkerState.Patrol){TickPatrol();return;}
+            if(actTwo && currentState==StalkerState.CheckHidingSpot){TickInspection();return;}
             switch (currentState)
             {
                 case StalkerState.Investigate:
@@ -417,11 +404,21 @@ namespace TheLightHouse
 
         private void HandleNoiseEmitted(NoiseEmittedEvent eventData)
         {
-            if (!HearingEnabled || stormComplete || currentState == StalkerState.Retreat) return;
+            if (postRevealMode || strike!=Strike.Ready || !HearingEnabled || stormComplete || currentState == StalkerState.Retreat) return;
             if (eventData.Source == gameObject || (actTwo && Time.time < nextHearingTime)) return;
+            if(currentState==StalkerState.Hunt && Time.time-lastSeen<forgetAfter)return;
+            if(currentState==StalkerState.CheckHidingSpot && playerHidden)return;
+            bool machinery=stormSettings && eventData.Source && eventData.Source.GetComponent<CrankStation>();
+            if(!machinery && Mathf.Abs(eventData.Position.y-transform.position.y)>maxFloorGap)return;
+            if (walker && walker.Escape && walker.Escape.OnRungs && eventData.Source==walker.gameObject &&
+                Mathf.Abs(eventData.Position.y-transform.position.y)>.83f) return;
             float audibleRadius = Mathf.Min(hearingRange, eventData.Loudness*serverHearingMultiplier);
-            float distanceToNoise = Vector3.Distance(transform.position, eventData.Position);
+            // The stationary dynamo transmits vibration down the tower. Keep the actual lead on its own floor.
+            Vector3 offset = eventData.Position - transform.position;
+            if (machinery) offset.y *= crankVerticalCost;
+            float distanceToNoise = offset.magnitude;
             if (actTwo) audibleRadius *= Mathf.Clamp01(hearingCurve.Evaluate(distanceToNoise / Mathf.Max(hearingRange, .01f)));
+            if(!machinery && !Clear(eventData.Position+Vector3.up*.85f))audibleRadius*=doorAttenuation;
             if (distanceToNoise > audibleRadius)
             {
                 return;
@@ -437,18 +434,30 @@ namespace TheLightHouse
                 return;
             }
 
-            bool climb = stormSettings && eventData.Source && eventData.Source.GetComponent<CrankStation>() &&
+            bool climb = machinery &&
                 eventData.Position.y >= stormSettings.lanternY && transform.position.y < stormSettings.lanternY;
-            if (climb && currentState == StalkerState.Climb && Time.time < resumeClimbAt) return;
+            if (currentState==StalkerState.Climb && (climb || Time.time<resumeClimbAt)) return;
+            bool breathLead=playerHidden && player && player.CurrentSpot && !player.CurrentSpot.HoldingBreath &&
+                eventData.Source && eventData.Source.transform.IsChildOf(player.transform) &&
+                eventData.Loudness>=3 && distanceToNoise<4;
+            if (!breathLead && !climb && currentState is StalkerState.Search or StalkerState.Investigate &&
+                (eventData.Position-searchOrigin).sqrMagnitude<repeatLeadRadius*repeatLeadRadius)
+            {
+                nextHearingTime=Time.time+hearingCooldown;
+                if(currentState==StalkerState.Search && eventData.PlayerAction)
+                    searchTimeRemaining=Mathf.Max(searchTimeRemaining,hearingCooldown);
+                return;
+            }
 
             var filter = new NavMeshQueryFilter { agentTypeID = agent.agentTypeID, areaMask = agent.areaMask };
             if (!NavMesh.SamplePosition(eventData.Position, out var target, sampleRadius, filter) ||
+                Mathf.Abs(target.position.y-eventData.Position.y)>maxFloorGap ||
                 !agent.CalculatePath(target.position, investigationPath ??= new NavMeshPath()) ||
                 investigationPath.status != NavMeshPathStatus.PathComplete ||
                 !agent.SetPath(investigationPath)) return;
 
             agent.isStopped = false;
-            GameEvents.RaiseNoiseRegistered(eventData);
+            if(eventData.PlayerAction)GameEvents.RaiseNoiseRegistered(eventData);
             reportedMissingNavMesh = false;
             searchOrigin = target.position;
             nextHearingTime = Time.time + hearingCooldown;
@@ -461,7 +470,8 @@ namespace TheLightHouse
 
             bool playerNoise = player && eventData.Source &&
                 eventData.Source.transform.IsChildOf(player.transform);
-            ChangeState(actTwo && playerNoise && !playerHidden ? StalkerState.Hunt : StalkerState.Investigate);
+            if(breathLead) Inspect(player.CurrentSpot);
+            else ChangeState(StalkerState.Investigate);
             if (actTwo && playerNoise && !announcedFirstNoise)
             {
                 announcedFirstNoise = true;
@@ -483,8 +493,7 @@ namespace TheLightHouse
             }
 
             float stoppingDistance = Mathf.Max(agent.stoppingDistance, arrivalDistance);
-            if (agent.hasPath ? agent.remainingDistance > stoppingDistance :
-                Vector3.Distance(transform.position, searchOrigin) > stoppingDistance)
+            if (agent.hasPath && agent.remainingDistance > stoppingDistance)
             {
                 return;
             }
@@ -498,11 +507,13 @@ namespace TheLightHouse
                 (!agent.hasPath || agent.pathStatus != NavMeshPathStatus.PathComplete || Arrived()))
             {
                 searchedPoints++;
-                Vector2 offset = Random.insideUnitCircle * searchRadius;
+                float angle = (float)route.NextDouble()*Mathf.PI*2;
+                Vector2 offset = new Vector2(Mathf.Cos(angle),Mathf.Sin(angle)) * (searchRadius*Mathf.Sqrt((float)route.NextDouble()));
                 Vector3 destination = searchOrigin + new Vector3(offset.x, 0f, offset.y);
                 MoveTo(herding ? herding.Bias(destination) : destination);
             }
-            transform.Rotate(Vector3.up, searchTurnSpeed * Time.deltaTime, Space.World);
+            if(!agent.hasPath && !agent.pathPending)
+                transform.Rotate(Vector3.up,searchTurnSpeed*.55f*Time.deltaTime,Space.World);
             searchTimeRemaining -= Time.deltaTime;
             if (searchTimeRemaining > 0f)
             {
@@ -517,50 +528,40 @@ namespace TheLightHouse
 
             if (actTwo)
             {
-                foreach (var spot in hidingSpots)
-                {
-                    float chance=stormSettings&&transform.position.y>=stormSettings.lanternY?stormSettings.lanternHidingCheckChance:hidingCheckChance;
-                    if (postRevealMode || !spot || Vector3.Distance(transform.position,spot.transform.position)>searchRadius || Random.value>chance) continue;
-                    if (!MoveTo(spot.transform.position)) continue;
-                    checkingSpot=spot; ChangeState(StalkerState.CheckHidingSpot); return;
-                }
                 ResetPatrol(); return;
             }
             ChangeState(StalkerState.Idle);
         }
 
-        void Hidden(PlayerHiddenEvent e) => playerHidden=e.IsHidden;
+        void Hidden(PlayerHiddenEvent e)
+        {
+            playerHidden=e.IsHidden;
+            if(!player || postRevealMode)return;
+            if(!playerHidden){witnessed=false;return;}
+            // The hide event arrives after the capsule has moved inside. Test the doorway it left.
+            witnessed=!Protected && (CanSeePoint(player.CoverEntrance,false) ||
+                Time.time-lastSeen<.32f && currentState==StalkerState.Hunt &&
+                (player.CoverEntrance-searchOrigin).sqrMagnitude<armReach*armReach);
+            CancelContact();
+            if(witnessed)Inspect(player.CurrentSpot);
+            else if(currentState==StalkerState.Hunt)BeginSearch();
+        }
         void BeginSearch()
         {
             searchTimeRemaining=stormSettings&&transform.position.y>=stormSettings.lanternY?stormSettings.lanternSearchTime:searchDuration;searchedPoints=0;
-            if(agent.isOnNavMesh) agent.isStopped=true;
+            StopNavigation();
+            deviceAt=-1;
             ChangeState(StalkerState.Search);
-        }
-
-        private void CheckVisualLightDetection()
-        {
-            if (postRevealMode || !player || player.IsCaught || playerHidden || currentState == StalkerState.Retreat || stormComplete) return;
-
-            Vector3 delta = player.transform.position - transform.position;
-            float range = isPlayerTorchOn ? torchLightDetectionRange : darkSightRange;
-            if (delta.sqrMagnitude > range * range || Vector3.Angle(transform.forward, delta) > visionFovAngle * .5f) return;
-
-            Vector3 eye = transform.position + Vector3.up * 1.7f;
-            Vector3 playerEye = player.transform.position + Vector3.up * 1.6f;
-            if (Physics.Linecast(eye, playerEye, out var hit, CollisionLayers.PlayerClearanceMask,
-                QueryTriggerInteraction.Ignore) && !hit.collider.transform.IsChildOf(player.transform)) return;
-
-            bool newlySpotted = currentState != StalkerState.Hunt;
-            TrackPlayer();
-            if (newlySpotted && isPlayerTorchOn && currentState == StalkerState.Hunt)
-                GameEvents.RaiseStorySignal("stalker-spotted-light");
         }
 
         void TrackPlayer()
         {
             Vector3 point = player.transform.position;
-            if (currentState == StalkerState.Hunt && (point - searchOrigin).sqrMagnitude <= arrivalDistance * arrivalDistance)
+            if (currentState == StalkerState.Hunt && agent.hasPath && (point - searchOrigin).sqrMagnitude <= arrivalDistance * arrivalDistance)
                 return;
+            if(!CanNavigate || deviceAt>=0 && (transform.position-point).sqrMagnitude<=armReach*armReach)return;
+            if(walker && walker.Escape && walker.Escape.Active && Mathf.Abs(transform.position.y-point.y)>1f)return;
+            if (currentState==StalkerState.Hunt && (point-transform.position).sqrMagnitude<armReach*armReach) return;
             if (!MoveTo(point)) return;
             searchOrigin = point;
             ChangeState(StalkerState.Hunt);
@@ -573,7 +574,7 @@ namespace TheLightHouse
         {
             if (!CanNavigate) return false;
             var filter = new NavMeshQueryFilter { agentTypeID = agent.agentTypeID, areaMask = agent.areaMask };
-            if (!NavMesh.SamplePosition(point, out var hit, sampleRadius, filter) || !agent.SetDestination(hit.position))
+            if (!NavMesh.SamplePosition(point, out var hit, sampleRadius, filter) || Mathf.Abs(hit.position.y-point.y)>maxFloorGap || !agent.SetDestination(hit.position))
                 return false;
             agent.isStopped = false;
             return true;
@@ -581,19 +582,42 @@ namespace TheLightHouse
 
         void NextPatrolPoint()
         {
-            if(waypoints==null||waypoints.Length==0)return;
-            var waypoint=waypoints[waypointIndex++%waypoints.Length];
-            if(stormSettings&&waypoint&&waypoint.position.y>=stormSettings.lanternY&&transform.position.y<stormSettings.lanternY)
+            if (!CanNavigate || waypoints==null || waypoints.Length==0)
             {
-                stairWarned=false;resumeClimbAt=0;searchOrigin=waypoint.position;
-                if (MoveTo(searchOrigin)) ChangeState(StalkerState.Climb);
+                ChangeState(StalkerState.Patrol);
                 return;
             }
-            if(waypoint)MoveTo(herding?herding.Bias(waypoint.position):waypoint.position);
+            route??=new System.Random(routeSeed);
+            int first=(waypointIndex+(waypoints.Length>2 && route.Next(4)==0?1:0))%waypoints.Length;
+            var filter=new NavMeshQueryFilter {agentTypeID=agent.agentTypeID,areaMask=agent.areaMask};
+            for(int n=0;n<waypoints.Length;n++)
+            {
+                int index=(first+n)%waypoints.Length;
+                var waypoint=waypoints[index];
+                if (!waypoint) continue;
+                Vector3 point=herding?herding.Bias(waypoint.position):waypoint.position;
+                if ((point-transform.position).sqrMagnitude<1 ||
+                    !NavMesh.SamplePosition(point,out var dest,sampleRadius,filter) ||
+                    Mathf.Abs(point.y-dest.position.y)>maxFloorGap ||
+                    !agent.CalculatePath(dest.position,investigationPath??=new NavMeshPath()) ||
+                    investigationPath.status!=NavMeshPathStatus.PathComplete || !agent.SetPath(investigationPath)) continue;
+                waypointIndex=(index+1)%waypoints.Length;
+                agent.isStopped=false;
+                stuckSince=Time.time;
+                lastProgress=transform.position;
+                bool climb=stormSettings && dest.position.y>=stormSettings.lanternY && transform.position.y<stormSettings.lanternY;
+                if (climb) { stairWarned=false; resumeClimbAt=0; searchOrigin=dest.position; }
+                ChangeState(climb?StalkerState.Climb:StalkerState.Patrol);
+                return;
+            }
+            StopNavigation();
+            ChangeState(StalkerState.Patrol);
+            waitUntil=Time.time+observationSeconds.y;
         }
         void ResetPatrol()
         {
-            if(!actTwo || stormComplete)
+            ClearEvidence();waitUntil=0;
+            if(!actTwo || stormComplete || postRevealMode)
             {
                 StopNavigation();
                 ChangeState(StalkerState.Idle);
@@ -601,27 +625,7 @@ namespace TheLightHouse
             }
             playerHidden=player&&player.IsHidden;
             nextHearingTime=Time.time+hearingCooldown;
-            ChangeState(StalkerState.Patrol);NextPatrolPoint();
-        }
-        void ReachPlayer()
-        {
-            if (!player || player.IsCaught || player.IsRecoveringFromCheckpoint || currentState == StalkerState.Retreat) return;
-            if(postRevealMode)
-            {
-                BeginRetreat(RetreatCause.RevealPause, actFourSettings ? actFourSettings.postRevealPause : 2.5f);
-                GameEvents.RequestDialogue(new("","(he stops, humming)"));
-                return;
-            }
-            if (player.TryGetComponent<AxeCombat>(out var axe) && axe.TryBlockContact(transform.position))
-            {
-                Stagger(false);
-                return;
-            }
-            BeginRetreat(RetreatCause.Catch, 0f);
-            GameEvents.RaisePlayerSpotted(new("crane-stalker",player.transform.position));
-            GameEvents.RaiseCatchRequested();
-            if (player.IsCaught) GameEvents.RaiseCraneAnimationRequested(transform, CraneAnimationCue.Catch);
-            else ResetPatrol();
+            NextPatrolPoint();
         }
         private void ChangeState(StalkerState nextState)
         {
@@ -630,6 +634,16 @@ namespace TheLightHouse
                 return;
             }
 
+
+            if(agent)
+            {
+                if(nextState==StalkerState.Hunt)
+                {
+                    approachStop=agent.stoppingDistance;
+                    agent.stoppingDistance=Mathf.Min(standOff,armReach*.85f);
+                }
+                else if(currentState==StalkerState.Hunt) agent.stoppingDistance=approachStop;
+            }
             currentState = nextState;
             GameEvents.RaiseStalkerStateChanged(currentState);
             Debug.Log($"Stalker state: {currentState}", this);

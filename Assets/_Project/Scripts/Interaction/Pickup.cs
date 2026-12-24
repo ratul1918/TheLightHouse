@@ -19,6 +19,7 @@ DanielCue IDanielInteractionPose.ViewmodelCue => DanielCue.Pickup;
 Transform IDanielInteractionPose.ViewmodelAnchor => grabGrip;
 void Awake()
 {
+    if(IsFireAxe){RestoreTaken();return;}
     if(this is FuelCan)ItemDropAudio.Bind(this,ItemDropAudio.ItemKind.Can);
     visual = GetComponentInChildren<GameplayPropVisual>();
     if (visual) grabGrip = visual.Anchor("MainGrip");

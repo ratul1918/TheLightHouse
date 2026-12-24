@@ -1,0 +1,232 @@
+using UnityEngine;
+using UnityEngine.AI;
+
+namespace TheLightHouse
+{
+    public sealed partial class StalkerAI
+    {
+        [Header("Encounter")]
+        [SerializeField] Vector3 damageByWeight=new(15,25,40);
+        [SerializeField] Vector3 anticipation=new(.56f,.76f,1.05f);
+        [SerializeField] Vector3 recovery=new(1.35f,1.7f,2.25f);
+        [SerializeField,Min(.1f)] float armReach=1.38f, threatDistance=5.8f;
+        [SerializeField,Range(10,85)] float strikeCone=44;
+        [SerializeField,Min(.02f)] float perceptionInterval=.115f;
+        [SerializeField,Min(.1f)] float forgetAfter=3.2f, deviceWarning=2.35f;
+        [SerializeField,Min(.1f)] float maxFloorGap=1.42f, doorAttenuation=.45f;
+        [SerializeField,Min(0)] int routeSeed=29;
+        [SerializeField] Vector2 observationSeconds=new(.35f,1.1f);
+        [SerializeField,Min(1)] float turnRate=215;
+        enum Strike { Ready, Windup, Release }
+        Strike strike;
+        readonly RaycastHit[] sightHits=new RaycastHit[16];
+        System.Random route;
+        FirstPersonController walker;
+        float nextSense,lastSeen=-100,attackTime,waitUntil,deviceAt=-1,inspectAt,stuckSince;
+        Vector3 lastProgress;
+        int weight,chain;
+        [SerializeField, Min(.1f)] float repeatLeadRadius=1.8f, exitRecovery=1.8f, standOff=1.16f;
+        float noStrikeUntil, approachStop;
+        bool witnessed, counterWindow;
+        internal bool Attacking=>strike==Strike.Windup;
+        internal float ReachWeight=>strike switch
+        {
+            Strike.Windup=>Mathf.SmoothStep(0,1,attackTime/anticipation[weight]),
+            Strike.Release=>1-Mathf.SmoothStep(0,1,attackTime/(recovery[weight]*.58f)),
+            _=>0
+        };
+        bool Protected=>!player || player.IsCaught || player.IsRecoveringFromCheckpoint || player.Suspended ||
+            postRevealMode || stormComplete || currentState==StalkerState.Retreat;
+        bool Clear(Vector3 target)
+        {
+            Vector3 eye=transform.position+Vector3.up*1.52f;
+            Vector3 delta=target-eye;
+            int count=Physics.RaycastNonAlloc(eye,delta.normalized,sightHits,delta.magnitude,
+                CollisionLayers.PlayerClearanceMask|LayerMask.GetMask("Props"),QueryTriggerInteraction.Ignore);
+            if(count==sightHits.Length)return false;
+            for(int i=0;i<count;i++)
+            {
+                var node=sightHits[i].transform;
+                if(node && !node.IsChildOf(transform) && (!player || !node.IsChildOf(player.transform)))return false;
+            }
+            return true;
+        }
+        bool Visible(bool impact)
+        {
+            if(Protected || playerHidden || player.IsHidden)return false;
+            return CanSeePoint(player.transform.position,impact);
+        }
+        bool CanSeePoint(Vector3 point,bool impact)
+        {
+            var delta=point-transform.position;
+            float distance=delta.magnitude;
+            if(Mathf.Abs(delta.y)>(impact?.83f:maxFloorGap))return false;
+            float range=isPlayerTorchOn?torchLightDetectionRange:Mathf.Max(darkSightRange,
+                threatDistance*(walker && walker.IsCrouching?.46f:1f));
+            if(distance>(impact?armReach:range))return false;
+            delta.y=0;
+            if(Vector3.Angle(transform.forward,delta)>(impact?strikeCone:visionFovAngle*.5f))return false;
+            return Clear(point+Vector3.up*(walker && walker.IsCrouching?.78f:1.18f));
+        }
+        void FaceTarget()
+        {
+            var delta=player.transform.position-transform.position;
+            delta.y=0;
+            if(delta.sqrMagnitude>.001f)
+                transform.rotation=Quaternion.RotateTowards(transform.rotation,Quaternion.LookRotation(delta),turnRate*Time.deltaTime);
+        }
+        void CancelContact()
+        {
+            strike=Strike.Ready; attackTime=0; deviceAt=-1;
+        }
+        void ClearEvidence()
+        {
+            CancelContact();counterWindow=false;lastSeen=-100;checkingSpot=null;witnessed=false;inspectAt=0;
+        }
+        bool TickContact()
+        {
+            if(strike==Strike.Ready)return false;
+            if(Time.timeScale<=0)return true;
+            if(Protected || playerHidden){CancelContact();return false;}
+            attackTime+=Time.deltaTime;
+            if(strike==Strike.Release)
+            {
+                if(attackTime>=recovery[weight])
+                {
+                    CancelContact();
+                    if(Visible(false))TrackPlayer();
+                    else BeginSearch();
+                }
+                return true;
+            }
+            if(attackTime<anticipation[weight]*.55f && Visible(false))FaceTarget();
+            if(attackTime<anticipation[weight])return true;
+            // Commit before raising any events. Damage listeners may cancel a device or the entire encounter.
+            strike=Strike.Release;attackTime=0;
+            if(!Visible(true))return true;
+            player.TakeDamage(damageByWeight[weight],false,transform);
+            if(player.IsCaught)
+            {
+                BeginRetreat(RetreatCause.Catch,0);
+                GameEvents.RaiseCraneAnimationRequested(transform,CraneAnimationCue.Catch);
+            }
+            return true;
+        }
+        [SerializeField,Min(1)] float shoveEffort=38;
+        [SerializeField,Min(.5f)] float shoveRecovery=3.5f;
+        float nextShove;
+        bool shoveHeld;
+        void TryShove()
+        {
+            var button=UnityEngine.InputSystem.Mouse.current?.rightButton;
+            bool down=button?.isPressed==true;
+            bool tapped=!shoveHeld && (down || button?.wasPressedThisFrame==true);
+            shoveHeld=down;
+            if (!tapped || !walker || walker.InteractionBlocked || !walker.MovementEnabled || Protected ||
+                playerHidden || Time.time<nextShove || currentState!=StalkerState.Hunt ||
+                !walker.Stamina || walker.Stamina.Current<shoveEffort) return;
+            var delta=transform.position-walker.transform.position;
+            if(delta.magnitude>armReach || Mathf.Abs(delta.y)>.65f ||
+                Vector3.Dot(walker.transform.forward,delta.normalized)<.65f ||
+                !Clear(walker.transform.position+Vector3.up*1.25f))return;
+            nextShove=Time.time+shoveRecovery;
+            walker.Stamina.Spend(shoveEffort,1.25f);
+            walker.GetComponentInChildren<DanielViewmodel>()?.BracePush();
+            walker.GetComponent<NoiseEmitter>()?.Emit(8);
+            Stagger(false);
+        }
+
+        void ReachPlayer()
+        {
+            if(Protected || !Visible(false) || strike!=Strike.Ready){deviceAt=-1;return;}
+            StopNavigation();
+            agent.velocity=Vector3.zero;
+            FaceTarget();
+            if(Time.time<noStrikeUntil)return;
+            if(!Visible(true))return;
+            if(MiniGameScreen.IsOpen)
+            {
+                if(!MiniGameScreen.WarnOfCrane(transform.position)){deviceAt=-1;return;}
+                if(deviceAt<0)deviceAt=Time.time+deviceWarning;
+                if(Time.time<deviceAt)return;
+                MiniGameScreen.CancelCampaign(interrupted:true);
+            }
+            deviceAt=-1;
+            weight=!audioForm || !audioForm.IsBoss ? 0 : ++chain%3==0 ? 2 : 1;
+            attackTime=0;strike=Strike.Windup;
+            GameEvents.RaiseAudioCue(new("crane.drag",transform.position,.7f));
+        }
+        void Hunt()
+        {
+            if(Protected || playerHidden){BeginSearch();return;}
+            if(Time.time-lastSeen>forgetAfter){BeginSearch();return;}
+            if(Vector3.Distance(transform.position,player.transform.position)<=armReach && Visible(false))
+            {
+                ReachPlayer();return;
+            }
+            deviceAt=-1;
+            if(!agent.pathPending && (agent.pathStatus!=NavMeshPathStatus.PathComplete || Arrived() || !agent.hasPath))
+                BeginSearch();
+        }
+        void CheckVisualLightDetection()
+        {
+            if(!actTwo || Protected || Time.time<nextSense || Time.time<resumeClimbAt)return;
+            nextSense=Time.time+perceptionInterval;
+            if(!Visible(false))return;
+            bool fresh=currentState!=StalkerState.Hunt;
+            lastSeen=Time.time;
+            TrackPlayer();
+            if(currentState==StalkerState.Hunt && MiniGameScreen.IsOpen &&
+                (player.transform.position-transform.position).sqrMagnitude<threatDistance*threatDistance)
+                MiniGameScreen.WarnOfCrane(transform.position);
+            if(!fresh || currentState!=StalkerState.Hunt)return;
+            GameEvents.RaisePlayerSpotted(new("crane-stalker",searchOrigin));
+            if(isPlayerTorchOn)GameEvents.RaiseStorySignal("stalker-spotted-light");
+        }
+        void TickPatrol()
+        {
+            if(!CanNavigate || agent.pathPending)return;
+            if(agent.hasPath && agent.pathStatus==NavMeshPathStatus.PathComplete && !Arrived())
+            {
+                if((transform.position-lastProgress).sqrMagnitude>.16f)
+                {lastProgress=transform.position;stuckSince=Time.time;}
+                if(Time.time-stuckSince<3.5f)return;
+                StopNavigation();
+            }
+            if(waitUntil<=0)waitUntil=Time.time+Mathf.Lerp(observationSeconds.x,observationSeconds.y,(float)route.NextDouble());
+            if(Time.time>=waitUntil){waitUntil=0;NextPatrolPoint();}
+        }
+        internal bool Inspects(HidingSpot spot)=>checkingSpot==spot && currentState==StalkerState.CheckHidingSpot;
+        void Inspect(HidingSpot spot)
+        {
+            if(!spot || !MoveTo(player.CoverEntrance)){ BeginSearch(); return; }
+            checkingSpot=spot;inspectAt=0;
+            ChangeState(StalkerState.CheckHidingSpot);
+        }
+        [SerializeField, Min(.1f)] float inspectionDistance=1.12f, inspectionSeconds=1.3f;
+        void TickInspection()
+        {
+            if(!checkingSpot || !checkingSpot.Occupied || postRevealMode || Protected){ResetPatrol();return;}
+            if(inspectAt==0)
+            {
+                if(agent.pathPending)return;
+                if(agent.pathStatus!=NavMeshPathStatus.PathComplete){ResetPatrol();return;}
+                if(!Arrived() && agent.remainingDistance>Mathf.Min(inspectionDistance,armReach))return;
+                StopNavigation();
+                agent.velocity=Vector3.zero;
+                inspectAt=Time.time+inspectionSeconds;
+            }
+            Vector3 toward=Vector3.ProjectOnPlane(player.CoverEntrance-transform.position,Vector3.up);
+            if(toward.sqrMagnitude>.01f)
+                transform.rotation=Quaternion.RotateTowards(transform.rotation,Quaternion.LookRotation(toward),turnRate*Time.deltaTime);
+            if(Time.time<inspectAt)return;
+            if(Vector3.Distance(transform.position,player.CoverEntrance)<armReach && Clear(player.CoverEntrance+Vector3.up) &&
+                (witnessed || !checkingSpot.HoldingBreath))
+            {
+                noStrikeUntil=Time.time+exitRecovery;
+                GameEvents.RaiseHidingExited();
+            }
+            BeginSearch();
+        }
+    }
+}

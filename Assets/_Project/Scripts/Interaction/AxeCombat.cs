@@ -43,12 +43,16 @@ namespace TheLightHouse
         private GameObject axeModel;
         private DanielViewmodel daniel;
         private bool isAttacking;
+        [SerializeField,Min(0)] float guardDrain=7, perfectCost=7, perfectWindow=.23f, guardReset=.4f;
+        float raisedAt, nextGuard;
+        bool spentGuard;
         private bool isBlocking;
         private float attackHoldTimer;
         private bool isHoldingAttack;
         private bool attackButtonDown;
         private bool shoveButtonDown;
-        private readonly RaycastHit[] hitResults = new RaycastHit[8];
+        private readonly RaycastHit[] hitResults = new RaycastHit[16];
+        readonly Collider[] insideSwing = new Collider[8];
 
         public bool IsBlocking => isBlocking;
         public bool IsEquipped { get; private set; } = true;
@@ -58,7 +62,7 @@ namespace TheLightHouse
 
         private void Awake()
         {
-            if (GetComponent<CampaignAxeEquipment>()) campaignPlayer = GetComponent<FirstPersonController>();
+            if (gameObject.scene.name.StartsWith("Act") || GetComponent<CampaignAxeEquipment>()) { enabled=false; return; }
             if (!cameraTransform && Camera.main) cameraTransform = Camera.main.transform;
             if (!arms) arms = GetComponentInChildren<FirstPersonArms>();
             if (!stamina) stamina = GetComponent<PlayerStamina>();
@@ -133,9 +137,11 @@ namespace TheLightHouse
             blade.GetComponent<Renderer>().sharedMaterial = bladeMat;
         }
 
-        private void OnEnable() { if (axeModel) axeModel.SetActive(IsEquipped); }
+        private void OnEnable() { if (gameObject.scene.name.StartsWith("Act")) { enabled=false; return; } if (axeModel) axeModel.SetActive(IsEquipped); }
         private void OnDisable()
         {
+            StopAllCoroutines();
+            isAttacking=false;
             if (axeModel) axeModel.SetActive(false);
             isBlocking = false;
             isHoldingAttack = false;
@@ -161,12 +167,20 @@ namespace TheLightHouse
                 ReleaseBlock();
                 return;
             }
-            // Block handling (Right click)
+            if (!mouse.rightButton.isPressed) spentGuard=false;
+            // A broken guard requires release. Stamina cannot refill behind a raised axe.
             if (mouse.rightButton.isPressed)
             {
                 isHoldingAttack = false;
+                if (spentGuard || Time.time<nextGuard) return;
+                if (stamina && guardDrain>0)
+                {
+                    stamina.Spend(guardDrain*Time.deltaTime,1);
+                    if(stamina.Current<=0){ spentGuard=true; ReleaseBlock(); return; }
+                }
                 if (!isBlocking)
                 {
+                    raisedAt=Time.time;
                     isBlocking = true;
                     if (arms) arms.AnimateBlock(true);
                     if (daniel) daniel.AxePose(DanielCue.AxeBlock,float.PositiveInfinity);
@@ -185,13 +199,13 @@ namespace TheLightHouse
             }
 
             // Attack handling (Left click - tap for light, hold for heavy)
-            if (attackStarted)
+            if (attackStarted && !isAttacking)
             {
                 isHoldingAttack = true;
                 attackHoldTimer = 0f;
             }
 
-            if (isHoldingAttack)
+            if (isHoldingAttack && !isAttacking)
             {
                 attackHoldTimer += Time.deltaTime;
                 if (!attackPressed)
@@ -214,6 +228,7 @@ namespace TheLightHouse
         private void ReleaseBlock()
         {
             if (!isBlocking) return;
+            nextGuard=Time.time+guardReset;
             isBlocking = false;
             if (arms) arms.AnimateBlock(false);
             if (daniel) daniel.CancelAxeBlock();
@@ -323,79 +338,58 @@ namespace TheLightHouse
             Vector3 direction = cameraTransform.forward;
             int count = Physics.SphereCastNonAlloc(origin, attackRadius, direction, hitResults, attackRange, hitLayers, QueryTriggerInteraction.Ignore);
 
-            if (TryHitStalkerTrigger(origin, direction, count, damage, isHeavy)) return;
-
+            if (count == hitResults.Length) return;
+            float limit = attackRange;
+            Collider nearest = null;
+            Vector3 point = origin + direction * limit;
             for (int i = 0; i < count; i++)
             {
                 var hit = hitResults[i];
-                if (hit.collider.transform.IsChildOf(transform)) continue;
-
-                // IDamageable targets
-                var damageable = hit.collider.GetComponentInParent<IDamageable>();
-                if (damageable != null)
-                {
-                    Damage(damageable, hit, direction, damage, isHeavy);
-                    return;
-                }
-
-                // Stalker AI reaction
-                var stalker = hit.collider.GetComponentInParent<StalkerAI>();
-                if (stalker != null)
-                {
-                    // Stalker stagger & retreat
-                    if (durability) durability.Consume(1);
-                    PlayImpactAudio(fleshImpactSound);
-                    EmitNoise(1.0f);
-                    return;
-                }
-
-                // Drowned Figure reaction
-                var drowned = hit.collider.GetComponentInParent<DrownedFigure>();
-                if (drowned != null)
-                {
-                    drowned.StepBack();
-                    if (durability) durability.Consume(1);
-                    PlayImpactAudio(fleshImpactSound);
-                    return;
-                }
-
-                // Environment impact
-                if (!hit.collider.isTrigger)
-                {
-                    PlayImpactAudio(woodImpactSound);
-                    EmitNoise(0.6f);
-                    return;
-                }
+                if (hit.collider.transform.IsChildOf(transform) || hit.distance >= limit) continue;
+                nearest = hit.collider;
+                limit = hit.distance;
+                point = hit.point;
             }
-        }
 
-        private bool TryHitStalkerTrigger(Vector3 origin, Vector3 direction, int count, float damage, bool isHeavy)
-        {
-            int stalkerMask = hitLayers.value & LayerMask.GetMask("Stalker");
-            if (!Physics.SphereCast(origin, attackRadius, direction, out var hit, attackRange, stalkerMask,
-                    QueryTriggerInteraction.Collide) || !hit.collider.isTrigger ||
-                hit.collider.GetComponentInParent<IDamageable>() is not { } target)
-                return false;
-
-            var solids = hitResults;
-            if (count == solids.Length)
+            int mask = hitLayers.value & LayerMask.GetMask("Stalker");
+            // The guard can stop Crane inside the starting sphere. A sweep alone misses initial overlaps.
+            int overlaps = Physics.OverlapSphereNonAlloc(origin, attackRadius, insideSwing, mask, QueryTriggerInteraction.Collide);
+            for (int i = 0; i < overlaps; i++)
             {
-                solids = Physics.SphereCastAll(origin, attackRadius, direction, attackRange, hitLayers,
-                    QueryTriggerInteraction.Ignore);
-                count = solids.Length;
+                var body = insideSwing[i];
+                if (body.GetComponentInParent<StalkerAI>() is not { } enemy) continue;
+                var toward = body.bounds.center - origin;
+                if (Vector3.Dot(direction, toward.normalized) < .38f || toward.magnitude > attackRange) continue;
+                if (Physics.Raycast(origin, toward.normalized, toward.magnitude, CollisionLayers.PlayerClearanceMask & ~mask |
+                    LayerMask.GetMask("Props"), QueryTriggerInteraction.Ignore)) continue;
+                Impact(enemy, body.ClosestPoint(origin), direction, damage, isHeavy);
+                return;
             }
-
-            for (int i = 0; i < count; i++)
-                if (solids[i].distance <= hit.distance && !solids[i].collider.transform.IsChildOf(transform))
-                    return false;
-
-            Damage(target, hit, direction, damage, isHeavy);
-            return true;
+            if (Physics.SphereCast(origin, attackRadius, direction, out var contact, limit, mask, QueryTriggerInteraction.Collide)
+                && contact.collider.GetComponentInParent<StalkerAI>() is { } crane)
+            {
+                Impact(crane, contact.point, direction, damage, isHeavy);
+                return;
+            }
+            if (!nearest) return;
+            if (nearest.GetComponentInParent<IDamageable>() is { } target)
+                Impact(target, point, direction, damage, isHeavy);
+            else if (nearest.GetComponentInParent<DrownedFigure>() is { } drowned)
+            {
+                drowned.StepBack();
+                if (durability) durability.Consume(1);
+                PlayImpactAudio(fleshImpactSound);
+            }
+            else
+            {
+                PlayImpactAudio(woodImpactSound);
+                EmitNoise(.6f);
+            }
         }
 
-        private void Damage(IDamageable target, RaycastHit hit, Vector3 direction, float damage, bool isHeavy)
+        private void Impact(IDamageable target, Vector3 point, Vector3 direction, float damage, bool isHeavy)
         {
-            target.TakeHit(damage, hit.point, direction, isHeavy);
+            target.TakeHit(damage, point, direction, isHeavy);
             if (durability) durability.Consume(1);
             PlayImpactAudio(fleshImpactSound);
             EmitNoise(.9f);
@@ -412,9 +406,10 @@ namespace TheLightHouse
             if (stamina) stamina.Spend(cost, 1.0f);
         }
 
+        [SerializeField,Min(1)] float impactRadius=17f;
         private void EmitNoise(float intensity)
         {
-            if (noiseEmitter) noiseEmitter.Emit(intensity);
+            if (noiseEmitter) noiseEmitter.Emit(intensity*impactRadius);
         }
 
         public bool TryBlock(float incomingDamage, out float reducedDamage)
@@ -440,13 +435,14 @@ namespace TheLightHouse
 
         private bool SpendBlock()
         {
+            float cost=Time.time-raisedAt<=perfectWindow ? Mathf.Min(perfectCost,blockStaminaCostPerHit) : blockStaminaCostPerHit;
             if (!isActiveAndEnabled || !IsEquipped || !isBlocking ||
                 (campaignPlayer && campaignPlayer.InteractionBlocked) ||
                 (daniel && daniel.EquipmentInteraction) ||
-                !CanAffordStamina(blockStaminaCostPerHit))
+                !CanAffordStamina(cost))
                 return false;
 
-            ConsumeStamina(blockStaminaCostPerHit);
+            ConsumeStamina(cost);
             PlayImpactAudio(blockImpactSound);
             return true;
         }

@@ -43,7 +43,7 @@ namespace TheLightHouse.Editor
                 await Awaitable.NextFrameAsync();
                 try
                 {
-                    await Axe(keyboard, mouse);
+                    await Unarmed(keyboard);
                     axePassed = true;
                     Debug.Log("GAMEPLAY PROP AXE PASS — pickup, equip, block, direct swing stamina and holster.");
                 }
@@ -69,43 +69,16 @@ namespace TheLightHouse.Editor
             }
         }
 
-        static async Awaitable Axe(Keyboard keyboard, Mouse mouse)
+        static async Awaitable Unarmed(Keyboard keyboard)
         {
-            var pickup = Object.FindObjectsByType<Pickup>().Single(item => item.ItemId == CampaignAxeEquipment.ItemId);
-            var inventory = Object.FindAnyObjectByType<Inventory>();
-            var combat = Object.FindAnyObjectByType<AxeCombat>();
-            var player = Object.FindAnyObjectByType<FirstPersonController>();
-            for (int i = 0; i < 60 && player.InteractionBlocked; i++)
-                await Awaitable.NextFrameAsync();
-            Check(!player.InteractionBlocked, "live Act 2 player is unlocked");
-            Check(!inventory.Contains(CampaignAxeEquipment.ItemId) && !combat.enabled, "starts without equipped axe");
-            pickup.Interact();
-            Check(inventory.Contains(CampaignAxeEquipment.ItemId) && !pickup.gameObject.activeSelf, "existing pickup and inventory");
-            InputState.Change(keyboard, new KeyboardState(Key.Digit2), InputUpdateType.Dynamic);
-            await Awaitable.WaitForSecondsAsync(.12f);
-            Check(combat.enabled, $"2 equips axe (key={keyboard.digit2Key.isPressed}, blocked={player.InteractionBlocked})");
-            InputState.Change(keyboard, new KeyboardState(), InputUpdateType.Dynamic);
-            mouse.MakeCurrent();
-            InputState.Change(mouse, new MouseState().WithButton(MouseButton.Right), InputUpdateType.Dynamic);
+            var player=Object.FindAnyObjectByType<FirstPersonController>();
+            Check(!Object.FindObjectsByType<Pickup>().Any(p=>p.IsFireAxe), "no retired pickup");
+            InputState.Change(keyboard,new KeyboardState(Key.Digit2),InputUpdateType.Dynamic);
             await Awaitable.NextFrameAsync();
-            await Awaitable.NextFrameAsync();
-            Check(combat.IsBlocking, "existing block input");
-            InputState.Change(mouse, new MouseState(), InputUpdateType.Dynamic);
-            await Awaitable.NextFrameAsync();
-            var stamina = Object.FindAnyObjectByType<PlayerStamina>();
-            float before = stamina.Current;
-            // The light swing owner runs in Play Mode without relying on editor mouse edge timing.
-            var swing = typeof(AxeCombat).GetMethod("ExecuteLightSwing", BindingFlags.Instance | BindingFlags.NonPublic);
-            combat.StartCoroutine((System.Collections.IEnumerator)swing.Invoke(combat, null));
-            Check(stamina.Current < before, "existing light swing spends stamina");
-            await Awaitable.WaitForSecondsAsync(.85f);
-            InputState.Change(keyboard, new KeyboardState(Key.Digit2), InputUpdateType.Dynamic);
-            await Awaitable.NextFrameAsync();
-            await Awaitable.NextFrameAsync();
-            Check(!combat.enabled, "2 holsters axe");
-            InputState.Change(keyboard, new KeyboardState(), InputUpdateType.Dynamic);
+            InputState.Change(keyboard,new KeyboardState(),InputUpdateType.Dynamic);
+            Check(!player.GetComponent<Inventory>().Contains(CampaignAxeEquipment.ItemId) &&
+                player.GetComponent<AxeCombat>() is not {isActiveAndEnabled:true}, "2 cannot equip retired item");
         }
-
         static async Awaitable Crank()
         {
             var lamp = Object.FindAnyObjectByType<LampController>();

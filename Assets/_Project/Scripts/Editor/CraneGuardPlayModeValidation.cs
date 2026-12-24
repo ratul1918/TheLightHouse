@@ -48,7 +48,7 @@ namespace TheLightHouse.Editor
                 save.SaveActEntry("Act2");
                 await SceneManager.LoadSceneAsync("Act2");
                 await Awaitable.NextFrameAsync();
-                Object.FindObjectsByType<Pickup>().Single(item => item.ItemId == CampaignAxeEquipment.ItemId).Interact();
+                Check(!Object.FindObjectsByType<Pickup>().Any(p=>p.IsFireAxe),"unarmed campaign");
                 foreach (var supernatural in new[] { false, true })
                 {
                     save.SaveActEntry("Act3");
@@ -83,11 +83,7 @@ namespace TheLightHouse.Editor
             if (supernatural) form.RequestBoss(true, false);
             Check(form.IsBoss == supernatural, $"expected form supernatural={supernatural}");
             await Until(() => !player.InteractionBlocked, "campaign camera releases input");
-            Check(player.GetComponent<Inventory>().Contains(CampaignAxeEquipment.ItemId), "Act 3 retains the axe");
-            InputState.Change(keyboard, new KeyboardState(Key.Digit2), InputUpdateType.Dynamic);
-            var axe = player.GetComponent<AxeCombat>();
-            await Until(() => axe.isActiveAndEnabled, "keyboard equips the carried axe");
-            InputState.Change(keyboard, new KeyboardState(), InputUpdateType.Dynamic);
+            Check(!player.GetComponent<Inventory>().Contains(CampaignAxeEquipment.ItemId), "Act 3 is unarmed");
             await Awaitable.NextFrameAsync();
 
             var filter = new NavMeshQueryFilter { agentTypeID = agent.agentTypeID, areaMask = agent.areaMask };
@@ -103,18 +99,16 @@ namespace TheLightHouse.Editor
             var camera = player.GetComponentInChildren<Camera>();
             var approachDirection = Vector3.ProjectOnPlane(actor.transform.position - player.transform.position, Vector3.up);
             player.transform.rotation = Quaternion.LookRotation(approachDirection);
+            actor.transform.rotation=Quaternion.LookRotation(-approachDirection);
             camera.transform.localRotation = Quaternion.identity;
             Physics.SyncTransforms();
             await Awaitable.NextFrameAsync();
 
             var health = player.GetComponent<PlayerHealthState>();
             float stamina = player.Stamina.Current;
-            int durability = axe.Durability.CurrentDurability;
-            InputState.Change(mouse, new MouseState().WithButton(MouseButton.Right), InputUpdateType.Dynamic);
+            float initialHealth=health.CurrentHealth;
+            bool pushed=false;
             mouse.MakeCurrent();
-            await Until(() => axe.IsBlocking, "raw right mouse raises guard");
-            if (FinalUiPlaybackCapture.Enabled)
-                FinalUiPlaybackCapture.Save(supernatural ? "raw-guard-supernatural" : "raw-guard-normal", camera: camera);
             InputState.Change(keyboard, new KeyboardState(Key.W), InputUpdateType.Dynamic);
             Vector3 from = player.transform.position;
             Vector3 initialCrane = actor.transform.position;
@@ -125,6 +119,16 @@ namespace TheLightHouse.Editor
             {
                 while (Time.realtimeSinceStartup < deadline && actor.CurrentState != StalkerAI.StalkerState.Retreat && !health.IsCaught)
                 {
+                    var gap=Vector3.Distance(actor.transform.position,player.transform.position);
+                    if (actor.CurrentState==StalkerAI.StalkerState.Hunt && gap<2.35f)
+                        InputState.Change(keyboard,new KeyboardState(),InputUpdateType.Dynamic);
+                    if (!pushed && actor.CurrentState==StalkerAI.StalkerState.Hunt && gap<=1.36f)
+                    {
+                        pushed=true;
+                        Debug.Log($"CRANE PUSH gap={gap:F2} facing={Vector3.Dot(player.transform.forward,(actor.transform.position-player.transform.position).normalized):F2}");
+                        mouse.MakeCurrent();
+                        InputState.Change(mouse,new MouseState().WithButton(MouseButton.Right),InputUpdateType.Dynamic);
+                    }
                     hunting |= actor.CurrentState == StalkerAI.StalkerState.Hunt;
                     followed |= agent.velocity.sqrMagnitude > .1f && Vector3.Distance(actor.transform.position, initialCrane) > .35f;
                     await Awaitable.NextFrameAsync();
@@ -135,13 +139,17 @@ namespace TheLightHouse.Editor
             Check(Vector3.Distance(from, player.transform.position) > .3f && hunting && followed,
                 "ordinary player movement generates an active Hunt before contact");
             Check(actor.CurrentState == StalkerAI.StalkerState.Retreat, "real Crane contact resolves into retreat");
-            Check(!health.IsCaught && player.Stamina.Current < stamina && axe.Durability.CurrentDurability == durability,
-                $"frontal guard prevents the real catch and spends its stamina, supernatural={supernatural}, stamina={stamina:F1}->{player.Stamina.Current:F1}");
+            Check(!health.IsCaught && player.Stamina.Current < stamina && pushed && health.CurrentHealth == initialHealth,
+                $"frontal push prevents the real catch and spends its stamina, supernatural={supernatural}, stamina={stamina:F1}->{player.Stamina.Current:F1}");
             InputState.Change(mouse, new MouseState(), InputUpdateType.Dynamic);
-            await Until(() => !axe.IsBlocking, "raw release drops guard");
+            await Awaitable.NextFrameAsync();
             await Until(() => actor.CurrentState != StalkerAI.StalkerState.Retreat, "Crane recovers from the guard stagger");
-            InputState.Change(keyboard, new KeyboardState(Key.W), InputUpdateType.Dynamic);
-            try { await Until(() => health.IsCaught, "unblocked contact still catches Daniel"); }
+            float before = health.CurrentHealth;
+            try
+            {
+                await Until(() => health.CurrentHealth < before, "unblocked strike costs health");
+                Check(!health.IsCaught && before-health.CurrentHealth <= 40, "one strike cannot execute a healthy player");
+            }
             finally { InputState.Change(keyboard, new KeyboardState(), InputUpdateType.Dynamic); }
         }
 

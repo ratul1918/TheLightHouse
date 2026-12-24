@@ -57,7 +57,7 @@ namespace TheLightHouse
             var spot = health ? health.CurrentSpot : null;
             if (!spot) return "";
             if (spot.RecoveringBreath) return "Recovering";
-            return spot.HoldingBreath ? "Holding" : "In cover";
+            return spot.HoldingBreath ? "Holding" : spot.CloseBreathing ? "Breathing loudly · hold briefly" : "In cover · listen for feet";
         }
         void Hidden(PlayerHiddenEvent state)
         {
@@ -65,7 +65,7 @@ namespace TheLightHouse
             {
                 var owner = FindAnyObjectByType<FirstPersonController>();
                 var map = owner?.ChartInput?.actionMap;
-                health = owner && owner.gameObject.scene.name == "Act2" ? owner.GetComponent<PlayerHealthState>() : null;
+                health = owner ? owner.GetComponent<PlayerHealthState>() : null;
                 status = Status();
                 var rect = (RectTransform)panel.transform;
                 rect.sizeDelta = health ? new Vector2(area.width * 1.35f, area.height * 2) : area.size;

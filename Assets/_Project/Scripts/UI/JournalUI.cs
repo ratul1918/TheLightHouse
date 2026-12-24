@@ -33,7 +33,10 @@ namespace TheLightHouse
         ScrollRect reader;
         RawImage familyPhotograph;
         Button itemsButton;
-        Button pagesButton;
+        Button pagesButton, notesButton;
+        [SerializeField, Min(.15f)] float taskRefreshSeconds = .5f;
+        float refreshAt;
+        System.Func<string> livePage;
         Button equipmentButton;
         Text equipmentLabel;
         string selectedItem;
@@ -92,11 +95,17 @@ namespace TheLightHouse
                 equipmentPending = false;
                 if (selectedItem != null && IsOpen) ShowItem(selectedItem);
             }
+            if (IsOpen && livePage != null && Time.unscaledTime >= refreshAt)
+            {
+                refreshAt = Time.unscaledTime + taskRefreshSeconds;
+                var content = livePage();
+                if (detail.text != content) detail.text = content;
+            }
             if (!toggleRequested) return;
             toggleRequested = false;
             if (IsOpen) Close();
             else if ((!health || !health.IsCaught) && (!player || !player.InteractionBlocked))
-                Open(journal ? Tab.Pages : Tab.Items);
+                Open(Tab.Notes);
         }
 
         public void Open(Tab tab)
@@ -124,7 +133,7 @@ namespace TheLightHouse
             }
             SelectTab(tab);
             if (EventSystem.current)
-                EventSystem.current.SetSelectedGameObject((tab == Tab.Pages ? pagesButton : itemsButton).gameObject);
+                EventSystem.current.SetSelectedGameObject((tab == Tab.Notes ? notesButton : tab == Tab.Pages ? pagesButton : itemsButton).gameObject);
         }
 
         public void SelectPages() => SelectTab(Tab.Pages);
@@ -164,9 +173,14 @@ namespace TheLightHouse
             selectedItem = null;
             var log=WatchLog.Current;
             if(log && tab==Tab.Board){Board(log);return;}
-            if(log && tab!=Tab.Items)Entry("Evidence board",()=>SelectTab(Tab.Board));
+            if(log && tab==Tab.Pages)Entry("Evidence board",()=>SelectTab(Tab.Board));
             if (tab == Tab.Notes)
             {
+                Entry("Current task", () => ShowLive("Current watch", IslandChart.CurrentWatch));
+                Entry("Task hint", () => ShowLive("Task hint", IslandChart.OpenWork));
+                Entry("Completed objectives", () => ShowLive("Completed objectives", IslandChart.History));
+                if (log) Entry("Evidence board", () => SelectTab(Tab.Board));
+                Entry("Discovered locations", () => ShowDetail("Discovered locations", IslandChart.Discoveries()));
                 if(log){
                     Entry("Condition check",()=>ShowDetail("At last check",log.Condition(health,player)));
                     Entry("Optional fieldwork",()=>ShowDetail("Optional fieldwork",log.Tasks()));
@@ -176,11 +190,7 @@ namespace TheLightHouse
                         if(report.Length>0)Entry("Act "+n+" report",()=>ShowDetail("Watch complete",report));
                     }
                 }
-                Entry("Current task", () => ShowDetail("Current watch", IslandChart.CurrentWatch()));
-                Entry("Unresolved tasks", () => ShowDetail("Unresolved tasks", IslandChart.OpenWork()));
-                Entry("Completed objectives", () => ShowDetail("Completed objectives", IslandChart.History()));
-                Entry("Discovered locations", () => ShowDetail("Discovered locations", IslandChart.Discoveries()));
-                ShowDetail("Current watch", IslandChart.CurrentWatch());
+                ShowLive("Current watch", IslandChart.CurrentWatch);
                 return;
             }
             bool evidence = tab != Tab.Items;
@@ -218,21 +228,24 @@ namespace TheLightHouse
 
         string DescribeItem(string id)
         {
-            if (id == CampaignAxeEquipment.ItemId)
-                return (player && player.TryGetComponent<AxeCombat>(out var axe) && axe.enabled ? "Equipped" : "Holstered") +
-                    "\n\nA fire axe for short-range defense.";
             if (id == "torch")
                 return player && player.FpvHands && player.FpvHands.IsEquipped
                     ? "Equipped pocket torch." : "Pocket torch, stowed.";
-            if (id == "FuelCan") return "A fuel can for the lighthouse lamp.";
-            if (id == FusePanel.SpareId) return "Spare cartridge for the auxiliary circuit.";
+            if (id == "FuelCan") return "Fuel supply   /   Connect the can at the lamp before ignition.";
+            if (id == FusePanel.SpareId) return "Circuit spare   /   Seat the cartridge in slot C before testing power.";
             if (id is "CraneRoomKey" or "CraneKey") return "Opens Crane’s room on the tower landing.";
-            return "Collected item.";
+            return id switch
+            {
+                "marguerite-wreck" => "Logbook page   /   Marguerite\n\nCompare the account of the wreck with the page in the storeroom.",
+                "lighthouse-leash" => "Logbook page   /   The beam\n\nThe keeper recorded what happens when the light fails.",
+                "HarborBoardLedger" => "Harbor Board record\n\nDaniel’s name was entered weeks before his arrival.",
+                "crane-final-entry" => "Final entry   /   Thomas Crane\n\nRead the keeper’s account again in the journal.",
+                _ => "Kept with Daniel’s belongings."
+            };
         }
 
         internal static string ItemName(string id) => id switch
         {
-            CampaignAxeEquipment.ItemId => "Fire axe",
             "torch" => "Pocket torch",
             "FuelCan" => "Fuel can",
             FusePanel.SpareId => "Auxiliary fuse",
@@ -241,8 +254,16 @@ namespace TheLightHouse
             _ => id.Replace('-', ' ')
         };
 
+        void ShowLive(string heading, System.Func<string> content)
+        {
+            ShowDetail(heading, content());
+            livePage = content;
+            refreshAt = Time.unscaledTime + taskRefreshSeconds;
+        }
+
         void ShowDetail(string heading, string content, bool item = false)
         {
+            livePage = null;
             if (!item) equipmentButton.gameObject.SetActive(false);
             familyPhotograph.gameObject.SetActive(false);
             reader.gameObject.SetActive(true);
@@ -253,6 +274,7 @@ namespace TheLightHouse
 
         void ShowFamilyPhotograph()
         {
+            livePage = null;
             GameEvents.RaiseAudioCue(new("ui.page", Vector3.zero, paperGain));
             ShowDetail("Family photograph", string.Empty);
             if (!familyPhotograph.texture)
@@ -276,7 +298,7 @@ namespace TheLightHouse
 
             itemsButton = ButtonAt(frame,"Inventory", new(.04f,.86f), new(.23f,.95f), SelectItems);
             pagesButton = ButtonAt(frame,"Evidence", new(.25f,.86f), new(.44f,.95f), SelectPages);
-            ButtonAt(frame,"Watch log", new(.46f,.86f), new(.70f,.95f), SelectNotes);
+            notesButton = ButtonAt(frame,"Watch log", new(.46f,.86f), new(.70f,.95f), SelectNotes);
             ButtonAt(frame,"Close", new(.81f,.86f), new(.96f,.95f), Close);
             var list = AddScroll(frame, "Collected entries", new(.04f,.07f), new(.36f,.82f));
             entries = list.content;
@@ -333,10 +355,9 @@ namespace TheLightHouse
             selectedItem = id;
             ShowDetail(ItemName(id), DescribeItem(id), item: true);
             if (!player || !inventory.Contains(id)) return;
-            var axe = player.GetComponent<CampaignAxeEquipment>();
             var torch = player.FpvHands;
-            bool equipped = id == "torch" ? torch && torch.IsEquipped : axe && axe.IsEquipped;
-            bool supported = id == "torch" ? (bool)torch : id == CampaignAxeEquipment.ItemId && axe;
+            bool supported=id=="torch" && torch;
+            bool equipped=supported && torch.IsEquipped;
             equipmentButton.gameObject.SetActive(supported);
             equipmentButton.interactable = !equipmentPending && (!health || !health.IsCaught);
             equipmentLabel.text = equipped ? "Holster" : "Equip";
@@ -347,8 +368,6 @@ namespace TheLightHouse
             if (!IsOpen || !player || !inventory || !inventory.Contains(selectedItem) || (health && health.IsCaught)) return;
             if (selectedItem == "torch")
                 equipmentPending = player.FpvHands && player.FpvHands.TryToggle(this);
-            else if (selectedItem == CampaignAxeEquipment.ItemId)
-                player.GetComponent<CampaignAxeEquipment>()?.TryToggle(this);
             ShowItem(selectedItem);
         }
 

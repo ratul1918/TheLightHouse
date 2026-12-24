@@ -116,50 +116,10 @@ namespace TheLightHouse.Editor
                 RemoveCombinedProxies(scene.name, stand && stand.parent ? stand.parent.gameObject : null, CrankProxies);
             }
 
-            if (scene.name == "Act2") PlaceAxePickup();
-            if (scene.name is "Act2" or "Act3") BindAxeEquipment();
+            foreach(var pickup in UnityEngine.Object.FindObjectsByType<Pickup>(FindObjectsInactive.Include))
+                if(pickup.gameObject.scene==scene && pickup.IsFireAxe)
+                    UnityEngine.Object.DestroyImmediate(pickup.gameObject);
             EditorSceneManager.MarkSceneDirty(scene);
-        }
-
-        static void PlaceAxePickup()
-        {
-            var prefab = GameplayPropAssets.Load("FireAxePickup");
-            if (!prefab) return;
-            var reserve = UnityEngine.Object.FindObjectsByType<FuelCan>(
-                FindObjectsInactive.Include).FirstOrDefault(item => item.name == "Reserve Fuel Can");
-            if (!reserve) return;
-            var existing = UnityEngine.Object.FindObjectsByType<Pickup>(FindObjectsInactive.Include)
-                .FirstOrDefault(item => item.ItemId == CampaignAxeEquipment.ItemId);
-            if (!existing)
-            {
-                var pickup = (GameObject)PrefabUtility.InstantiatePrefab(prefab);
-                pickup.name = "Fire Axe Pickup";
-                var pos = reserve.transform.position + new Vector3(.68f, -.49f, -.13f);
-                Physics.SyncTransforms();
-                if (Physics.Raycast(pos + Vector3.up * .85f, Vector3.down, out var floor, 1.4f,
-                        Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore) && floor.normal.y > .7f)
-                    pos.y = floor.point.y + .03f;
-                pickup.transform.SetPositionAndRotation(pos, Quaternion.Euler(0, 0, -12));
-            }
-        }
-
-        static void BindAxeEquipment()
-        {
-            var held = GameplayPropAssets.Load("FireAxe");
-            var player = GameObject.Find("Player");
-            if (!held || !player) return;
-            var combat = player.GetComponent<AxeCombat>() ?? player.AddComponent<AxeCombat>();
-            combat.enabled = false;
-            GameplayPropAssets.Set(combat, "equippedVisual", held);
-            GameplayPropAssets.Set(combat, "cameraTransform", player.GetComponentInChildren<Camera>().transform);
-            var config = new SerializedObject(combat);
-            config.FindProperty("shoveKey").intValue = (int)Key.G;
-            config.ApplyModifiedPropertiesWithoutUndo();
-
-            var equipment = player.GetComponent<CampaignAxeEquipment>() ?? player.AddComponent<CampaignAxeEquipment>();
-            GameplayPropAssets.Set(equipment, "inventory", player.GetComponent<Inventory>());
-            GameplayPropAssets.Set(equipment, "combat", combat);
-            GameplayPropAssets.Set(equipment, "player", player.GetComponent<FirstPersonController>());
         }
 
         static GameplayPropVisual Install(string name, Transform owner, Vector3 position, Quaternion rotation)

@@ -172,6 +172,8 @@ namespace TheLightHouse
                 GameEvents.RaiseFrontDoorTried();
                 return;
             }
+            if (locked && doorId == "cellar-door" && unlockBeat == "A2-B01")
+                GameEvents.RaiseStorySignal("reserve-inspection");
             if (locked)
             {
                 if (!inventory) inventory = FindAnyObjectByType<Inventory>();

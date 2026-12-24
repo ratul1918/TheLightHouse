@@ -28,15 +28,21 @@ namespace TheLightHouse.Editor
         public static SaveTestReport RunAllTests()
         {
             var report = new SaveTestReport();
+            string scratch = Path.Combine(Application.persistentDataPath, "save-qa-" + Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(scratch);
             var go = new GameObject("SaveSystem_Test", typeof(SaveSystem));
             var saveSystem = go.GetComponent<SaveSystem>();
             typeof(SaveSystem).GetMethod("OnEnable", BindingFlags.Instance | BindingFlags.NonPublic)?.Invoke(saveSystem, null);
 
             try
             {
+                typeof(SaveSystem).GetField("prefix", BindingFlags.Instance | BindingFlags.NonPublic)
+                    .SetValue(saveSystem, scratch + Path.DirectorySeparatorChar);
+                TestDiscoveryReceipts(saveSystem, report, scratch);
                 TestSlots(saveSystem, report);
-                TestCorruptedSaveRecovery(saveSystem, report);
-                TestFallbackRecovery(saveSystem, report);
+                TestCorruptedSaveRecovery(saveSystem, report, scratch);
+                TestFallbackRecovery(saveSystem, report, scratch);
+                TestFailedWrite(saveSystem, report, scratch);
                 TestCheckpointSaveRestore(saveSystem, report);
                 TestRestartSceneState(saveSystem, report);
                 TestOfflineCloudSync(saveSystem, report);
@@ -51,13 +57,14 @@ namespace TheLightHouse.Editor
             {
                 typeof(SaveSystem).GetMethod("OnDisable", BindingFlags.Instance | BindingFlags.NonPublic)?.Invoke(saveSystem, null);
                 UnityEngine.Object.DestroyImmediate(go);
+                Directory.Delete(scratch, true);
             }
 
             report.AllPassed = report.Errors.Count == 0 && report.Slot1Passed &&
                                report.Slot2Passed &&
                                report.Slot3Passed &&
                                report.CorruptedSaveRecoveryPassed &&
-                               report.FallbackRecoveryPassed &&
+                               report.FallbackRecoveryPassed && report.FailedWriteRecoveryPassed &&
                                report.CheckpointSaveRestorePassed &&
                                report.RestartSceneStatePassed &&
                                report.OfflineCloudSyncPassed &&
@@ -73,11 +80,39 @@ namespace TheLightHouse.Editor
             return report;
         }
 
+        private static void TestDiscoveryReceipts(SaveSystem save, SaveTestReport report, string scratch)
+        {
+            const BindingFlags fields = BindingFlags.Instance | BindingFlags.NonPublic;
+            const string discovery = "chart/room/boat-shed";
+            save.SetCurrentSlot(1);
+            var snapshot = typeof(SaveSystem).GetMethod("Snapshot", fields)
+                .Invoke(save, new object[] { "Act1", "start", true });
+            typeof(GameSaveData).GetField("mission", fields).SetValue(save.Data, snapshot);
+            if (!save.Save()) throw new IOException("Could not stage checkpoint receipt test.");
+            typeof(SaveSystem).GetMethod("DiscoverChartEntry", fields).Invoke(save, new object[] { discovery });
+            var drift = JsonUtility.ToJson(save.Data);
+            typeof(SaveSystem).GetMethod("WriteLocalSave", fields).Invoke(save, null);
+            string path = Path.Combine(scratch, "thelighthouse-save.json");
+            if (File.ReadAllText(path).Contains(discovery))
+                report.Errors.Add("A cloud receipt wrote an uncommitted discovery.");
+            save.DeleteSlotFiles(1);
+            File.WriteAllText(path, drift);
+            if (!save.TryPreviewSlot(1, out var recovered) || recovered.flags.Contains(discovery))
+                report.Errors.Add("An old receipt with discovery drift did not recover the committed flags.");
+            File.WriteAllText(path, drift.Replace(discovery, "A4-B05"));
+            if (save.TryPreviewSlot(1, out _))
+                report.Errors.Add("A mismatched story flag was accepted as discovery drift.");
+            save.DeleteSlotFiles(1);
+        }
+
         private static void TestSlots(SaveSystem save, SaveTestReport report)
         {
             for (int slot = 1; slot <= 3; slot++)
             {
+                if (slot > 1) save.Data.cloudRevision = 99;
                 save.SetCurrentSlot(slot);
+                if (save.Data.slotIndex != slot || save.Data.cloudRevision != 0)
+                    report.Errors.Add($"Empty slot {slot} inherited another slot's checkpoint or revision.");
                 save.NewGame();
                 save.Data.act = $"Act{slot}";
                 save.Data.checkpointId = $"checkpoint-slot-{slot}";
@@ -105,7 +140,7 @@ namespace TheLightHouse.Editor
             }
         }
 
-        private static void TestCorruptedSaveRecovery(SaveSystem save, SaveTestReport report)
+        private static void TestCorruptedSaveRecovery(SaveSystem save, SaveTestReport report, string scratch)
         {
             save.SetCurrentSlot(2);
             save.Data.act = "Act2";
@@ -114,7 +149,7 @@ namespace TheLightHouse.Editor
             // Save second time to rotate "valid-before-corruption" into .bak
             save.Save();
 
-            string primaryPath = Path.Combine(Application.persistentDataPath, "thelighthouse-save-slot2.json");
+            string primaryPath = Path.Combine(scratch, "thelighthouse-save-slot2.json");
 
             // Intentionally corrupt primary save with broken/truncated JSON
             File.WriteAllText(primaryPath, "{\"act\": \"Act2\", \"checkpointId\": \"BROKEN_JSON_GARBAGE{{{{!!");
@@ -133,13 +168,13 @@ namespace TheLightHouse.Editor
             }
         }
 
-        private static void TestFallbackRecovery(SaveSystem save, SaveTestReport report)
+        private static void TestFallbackRecovery(SaveSystem save, SaveTestReport report, string scratch)
         {
             int slot = 3;
             save.SetCurrentSlot(slot);
-            string primaryPath = Path.Combine(Application.persistentDataPath, $"thelighthouse-save-slot{slot}.json");
+            string primaryPath = Path.Combine(scratch, $"thelighthouse-save-slot{slot}.json");
             string bakPath = primaryPath + ".bak";
-            string fallbackPath = Path.Combine(Application.persistentDataPath, $"fallback-save-slot{slot}.json");
+            string fallbackPath = Path.Combine(scratch, $"fallback-save-slot{slot}.json");
 
             // Write emergency fallback file
             var emergencySave = new GameSaveData { act = "Act3", checkpointId = "emergency-checkpoint" };
@@ -158,6 +193,25 @@ namespace TheLightHouse.Editor
             else
             {
                 report.Errors.Add($"Emergency fallback recovery failed. Loaded: {loaded}, Checkpoint: {save.Data.checkpointId}");
+            }
+        }
+
+        private static void TestFailedWrite(SaveSystem save, SaveTestReport report, string scratch)
+        {
+            save.SetCurrentSlot(1);
+            string expected = save.Data.checkpointId;
+            Directory.CreateDirectory(Path.Combine(scratch,"thelighthouse-save.json.tmp"));
+            Directory.CreateDirectory(Path.Combine(scratch,"fallback-save-slot1.json.tmp"));
+            try
+            {
+                save.Data.checkpointId = "uncommitted";
+                report.FailedWriteRecoveryPassed = !save.Save() && save.Load() && save.Data.checkpointId == expected;
+                if (!report.FailedWriteRecoveryPassed) report.Errors.Add("A failed write replaced the previous checkpoint.");
+            }
+            finally
+            {
+                Directory.Delete(Path.Combine(scratch,"thelighthouse-save.json.tmp"));
+                Directory.Delete(Path.Combine(scratch,"fallback-save-slot1.json.tmp"));
             }
         }
 

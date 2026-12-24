@@ -5,6 +5,7 @@ namespace TheLightHouse
     public sealed class StaminaBar : MonoBehaviour
     {
         float normalized = 1f;
+        void Start() { if (FindAnyObjectByType<HudRoot>()) enabled = false; }
         void OnEnable() => GameEvents.StaminaChanged += Changed;
         void OnDisable() => GameEvents.StaminaChanged -= Changed;
         void Changed(StaminaChangedEvent e) => normalized = e.Capacity > 0f ? e.Current / e.Capacity : 1f;

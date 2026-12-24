@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -23,6 +24,7 @@ namespace TheLightHouse
         [Header("UI")]
         [SerializeField] private InteractionPrompt interactionPrompt;
 
+        readonly List<MonoBehaviour> behaviours = new(16);
         private readonly RaycastHit[] raycastHits = new RaycastHit[32];
         private readonly RaycastHit[] pickupHits = new RaycastHit[24];
         private InputAction interactAction;
@@ -94,11 +96,13 @@ namespace TheLightHouse
             shownPrompt = null;
         }
 
+        string ladderPrompt;
         private void Update()
         {
             bool pressed = requestedPress;
             requestedPress = false;
-            IInteractable nextInteractable = (player && player.InteractionBlocked) || (health && health.IsCaught) ? null : FindFocusedInteractable();
+            ladderPrompt = player && player.Escape && pendingReach==null && !restoreTorch && !isInteracting ? player.Escape.Prompt() : null;
+            IInteractable nextInteractable = ladderPrompt!=null || (player && player.InteractionBlocked) || (health && health.IsCaught) ? null : FindFocusedInteractable();
             if (!ReferenceEquals(nextInteractable, focusedInteractable))
             {
                 StopInteraction();
@@ -106,6 +110,11 @@ namespace TheLightHouse
             }
 
             UpdatePrompt();
+            if(ladderPrompt!=null)
+            {
+                if(pressed)player.Escape.Mount();
+                return;
+            }
             if (pendingReach != null)
             {
                 if (!ReferenceEquals(pendingReach, focusedInteractable) || !pendingReach.CanReach) FinishReach(false);
@@ -137,7 +146,7 @@ namespace TheLightHouse
                 shownPrompt = null;
                 return;
             }
-            if (pressed && focusedInteractable is PhysicalControl { HasAction: false })
+            if (pressed && focusedInteractable is PhysicalControl { HasAction: false } or Generator { RestartAttempted: true })
                 return;
 
             if (pressed && focusedInteractable is IReachInteraction reach)
@@ -172,7 +181,7 @@ namespace TheLightHouse
             }
 
             if (pressed ||
-                (isInteracting && focusedInteractable.RequiresHold && interactAction.IsPressed()))
+                (isInteracting && focusedInteractable?.RequiresHold==true && interactAction.IsPressed()))
             {
                 if (!isInteracting || pressed)
                     GameEvents.RaiseViewmodelInteractionChanged(this, focusedInteractable, true);
@@ -328,10 +337,10 @@ namespace TheLightHouse
 
             if (closest.TryGetComponent<DoorInteractionTarget>(out var target) &&
                 target.Door && target.Door.isActiveAndEnabled) return target.Door;
-            MonoBehaviour[] behaviours = closest.GetComponentsInParent<MonoBehaviour>();
+            closest.GetComponentsInParent(false, behaviours);
             foreach (MonoBehaviour behaviour in behaviours)
             {
-                if (!behaviour.isActiveAndEnabled)
+                if (!behaviour || !behaviour.isActiveAndEnabled)
                 {
                     continue;
                 }
@@ -352,7 +361,7 @@ namespace TheLightHouse
         {
             string label = OwnsAxePickupHands ? null : focusedInteractable?.Prompt;
             if (label != null && focusedInteractable is Generator { RestartAttempted: true })
-                label = "Generator flooded · use the emergency crank";
+                label = "Starter flooded · climb to the lantern-room crank";
             bool service = focusedInteractable is LanternInteract { CanTransferFuel: true } or
                 LanternInteract { RepairPanel: not null } or Generator { IsDead: true, RestartAttempted: false } or
                 CrankStation { CanUse: true } or RadioSignalTracker { SignalLocated: false };
@@ -379,8 +388,10 @@ namespace TheLightHouse
                 label = player && player.TryGetComponent<Inventory>(out var bag) && bag.Contains("CraneRoomKey")
                     ? "Turn Crane’s key" : "Requires Crane’s room key";
             if (label != null && focusedInteractable is Door { IsLocked: true, DoorId: "cellar-door" })
-                label = "Cellar locked · check the watch log";
+                label = focusedInteractable is Door { UnlockBeat: "A2-B01" }
+                    ? "Check the reserve cellar" : "Cellar locked · check the watch log";
             if (label != null && IslandChart.Focused(focusedInteractable)) category = "Current task";
+            if(ladderPrompt!=null){ label=ladderPrompt; category="Emergency ladder"; }
             string path = interactAction != null && interactAction.bindings.Count > 0
                 ? interactAction.bindings[0].effectivePath : null;
             if (label != shownPrompt || category != shownCategory || path != shownPath)
@@ -393,9 +404,10 @@ namespace TheLightHouse
                 {
                     string binding = interactAction?.GetBindingDisplayString(
                         InputBinding.DisplayStringOptions.DontIncludeInteractions, group: "Keyboard&Mouse");
-                    if (focusedInteractable is PhysicalControl { HasAction: false } or LanternInteract { ServicingCircuit: true, RequiresHold: false })
+                    if (ladderPrompt!=null && player.Escape.Active) binding=null;
+                    else if (focusedInteractable is PhysicalControl { HasAction: false } or Generator { RestartAttempted: true } or LanternInteract { ServicingCircuit: true, RequiresHold: false })
                         binding = null;
-                    else if (!string.IsNullOrEmpty(binding) && !service && focusedInteractable.RequiresHold &&
+                    else if (!string.IsNullOrEmpty(binding) && !service && focusedInteractable?.RequiresHold==true &&
                         focusedInteractable is not CrankStation)
                         binding = $"Hold {binding}";
                     interactionPrompt?.Show(label, binding, category);

@@ -343,21 +343,40 @@ namespace TheLightHouse.EditorTests
                     Assert((float)deadline.GetValue(heavyStalker) > (float)deadline.GetValue(stalker),
                         "Heavy hit has a longer stagger deadline", "Independent actors");
 
-                    // Test AxeCombat stamina costs
-                    var playerGo = new GameObject("AxePlayer");
-                    var stamina = playerGo.AddComponent<PlayerStamina>();
-                    var movementSettings = ScriptableObject.CreateInstance<PlayerMovementSettings>();
-                    movementSettings.staminaCapacity = 100f;
-                    movementSettings.staminaRegeneration = 10f;
-                    stamina.Initialize(movementSettings);
+                    // Isolate the sight query from the scene bake. These fixtures never move a campaign actor.
+                    var probe = typeof(StalkerAI).GetMethod("CanSeePoint", BindingFlags.Instance | BindingFlags.NonPublic);
+                    var origin = new Vector3(50,100,50);
+                    stalkerGo.transform.position = origin;
+                    bool Sees(Vector3 delta,bool hit=false) => (bool)probe.Invoke(stalker,new object[]{origin+delta,hit});
+                    var obstacle = new GameObject("Occlusion test");
+                    try
+                    {
+                        var blocker = obstacle.AddComponent<BoxCollider>();
+                        blocker.size = new Vector3(2,3,.08f);
+                        obstacle.transform.position=origin+new Vector3(0,1,.6f);
+                        Physics.SyncTransforms();
+                        Assert(!Sees(Vector3.forward), "Solid wall blocks vision");
+                        Assert(!Sees(Vector3.forward,true), "Closed door slab blocks contact");
+                        blocker.isTrigger=true;
+                        Physics.SyncTransforms();
+                        Assert(Sees(Vector3.forward,true), "Trigger alone does not block reach");
+                        Assert(!Sees(Vector3.back,true), "Rear target misses committed swing");
+                        Assert(!Sees(Vector3.forward*2,true), "Out of reach swing misses");
+                        Assert(!Sees(Vector3.forward+Vector3.up*3), "Different floor cannot be acquired");
+                        Assert(!Sees(Vector3.forward*.6f+Vector3.right,true), "Outside strike cone");
+                        Assert(Sees(Vector3.forward*2), "Open approach restores sight");
+                    }
+                    finally { Object.DestroyImmediate(obstacle); }
 
-                    var axe = playerGo.AddComponent<AxeCombat>();
-                    Assert(axe.IsEquipped, "Axe Combat Weapon Equipped", "Axe is equipped and ready");
+                    var playerGo = new GameObject("LegacyInventory");
+                    var inventory=playerGo.AddComponent<Inventory>();
+                    inventory.Restore(new[]{"torch",CampaignAxeEquipment.ItemId});
+                    Assert(inventory.Contains("torch") && !inventory.Contains(CampaignAxeEquipment.ItemId),
+                        "Legacy equipment migration","Retain torch and reject retired FireAxe");
 
                     Object.DestroyImmediate(stalkerGo);
                     Object.DestroyImmediate(heavyGo);
                     Object.DestroyImmediate(playerGo);
-                    Object.DestroyImmediate(movementSettings);
                 }
 
                 // =========================================================================

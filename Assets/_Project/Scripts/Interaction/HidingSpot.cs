@@ -10,6 +10,9 @@ namespace TheLightHouse
         [SerializeField] InputActionAsset inputActions;
         [SerializeField] Transform stalker;
         [SerializeField] PlayerHealthState player;
+        [SerializeField,Range(-30,0)] float approachYaw=-22;
+        internal Quaternion EntryRotation => Id=="generator-locker" && gameObject.scene.name=="Act2"
+            ? Pose.rotation*Quaternion.Euler(0,approachYaw,0) : Pose.rotation;
         [SerializeField] float peekYaw=18;
         [SerializeField] float peekPitch=12;
         [SerializeField] float dangerRadius=6;
@@ -21,11 +24,16 @@ namespace TheLightHouse
         [SerializeField] float breathRegen=1;
         [SerializeField] float heldBreathLoudness=.1f;
         [SerializeField] float breathRecoveryDelay=2;
+        [SerializeField, Min(0)] float breathEffort=3;
+        LockerInterior interior;
         float breath;float nextNoise;bool occupied;bool released;
         float breathReadyAt;
         bool rearmed=true;
+        StalkerAI investigator;
         bool actTwoReady, hideReported;
         float hiddenSinceKnock;
+        internal bool CloseBreathing => stalker && stalker.gameObject.activeInHierarchy &&
+            Vector3.Distance(stalker.position,Pose.position)<dangerRadius;
         internal bool AfterKnocks => actTwoReady;
         internal float QuietInterval => breathInterval;
         internal float QuietElapsed => hiddenSinceKnock;
@@ -43,8 +51,26 @@ namespace TheLightHouse
         void OnEnable(){GameEvents.HidingExited+=Exited;GameEvents.ActTwoKnockingFinished+=KnockingFinished;interact?.Enable();hold?.Enable();}
         void OnDisable(){GameEvents.HidingExited-=Exited;GameEvents.ActTwoKnockingFinished-=KnockingFinished;if(occupied)GameEvents.RaiseHidingExited();Exited();}
         void KnockingFinished(){actTwoReady=true;hiddenSinceKnock=0f;}
-        void Exited(){if(occupied)rearmed=false;occupied=false;released=false;hiddenSinceKnock=0f;}
-        public void Interact(){if(occupied||!rearmed)return;occupied=true;released=false;nextNoise=Time.time+breathInterval;GameEvents.RaiseHidingEntered(this);interact?.Enable();}
+        void Exited(){if(interior)interior.Open();if(occupied)rearmed=false;occupied=false;released=false;hiddenSinceKnock=0f;}
+        public void Interact()
+        {
+            if(occupied || !rearmed) return;
+            if(!investigator)
+            {
+                investigator=FindAnyObjectByType<StalkerAI>(FindObjectsInactive.Include);
+                if(investigator && investigator.gameObject.scene==gameObject.scene) stalker=investigator.transform;
+            }
+            occupied=true;
+            released=false;
+            nextNoise=Time.time+breathInterval;
+            GameEvents.RaiseHidingEntered(this);
+            if(player && player.CurrentSpot==this && player.GetComponentInChildren<Camera>() is { } eye)
+            {
+                if(!interior) interior=gameObject.AddComponent<LockerInterior>();
+                interior.Enter(eye,EntryRotation);
+            }
+            interact?.Enable();
+        }
         public void StopInteract(){}
         void Update()
         {
@@ -53,12 +79,19 @@ namespace TheLightHouse
             if(interact!=null&&!interact.IsPressed())released=true;
             if(released && interact!=null && interact.WasPressedThisFrame()){GameEvents.RaiseHidingExited();return;}
             bool holding=HoldingBreath;
+            if(holding && player.TryGetComponent<FirstPersonController>(out var pc) && pc.Stamina!=null)
+            {
+                pc.Stamina.Spend(breathEffort*Time.deltaTime,breathRecoveryDelay);
+                if(pc.Stamina.Current<=0){breathReadyAt=Time.time+breathRecoveryDelay;holding=false;}
+            }
             breath=Mathf.Clamp(breath+(holding?-breathDrainRate:breathRegen)*Time.deltaTime,0,breathCapacity);
             if(holding&&breath<=0)breathReadyAt=Time.time+breathRecoveryDelay;
             GameEvents.RaiseBreathChanged(breath/breathCapacity);
             if (actTwoReady && !hideReported)
             {
-                hiddenSinceKnock += Time.deltaTime;
+                if(investigator && investigator.Inspects(this) || CloseBreathing && !holding)
+                    hiddenSinceKnock=0;
+                else hiddenSinceKnock += Time.deltaTime;
                 if (hiddenSinceKnock >= breathInterval)
                 {
                     hideReported = true;
@@ -66,7 +99,7 @@ namespace TheLightHouse
                 }
             }
             if(Time.time<nextNoise)return;nextNoise=Time.time+breathInterval;
-            float loudness=stalker&&stalker.gameObject.activeInHierarchy&&Vector3.Distance(stalker.position,Pose.position)<dangerRadius?scaredBreathLoudness:calmBreathLoudness;
+            float loudness=CloseBreathing?scaredBreathLoudness:calmBreathLoudness;
             player.GetComponent<NoiseEmitter>().Emit(holding?heldBreathLoudness:loudness);
         }
     }

@@ -511,3 +511,5 @@ MonoBehaviour:
     clip: {fileID: 8300000, guid: cff344b838ee705bdac429ef4b7fad06, type: 3}
   - id: drowned.window
     clip: {fileID: 8300000, guid: 85c0c1a59aeb9271384dd4795e43ee98, type: 3}
+  - id: death.undertow
+    clip: {fileID: 8300000, guid: f865c52264d64bb6b7067b0e570902a9, type: 3}

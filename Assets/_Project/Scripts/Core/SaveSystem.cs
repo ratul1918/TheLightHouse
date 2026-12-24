@@ -44,6 +44,7 @@ namespace TheLightHouse
         public float headBobIntensity = 1f;
         public bool cameraBob = true;
         public bool motionSicknessReduction;
+        public bool highContrastHud;
         public int guidanceLevel; // Standard, Guided, Immersive
         public bool chartEnabled = true;
         public int chartSize = 1;
@@ -108,9 +109,20 @@ namespace TheLightHouse
         [SerializeField] internal MissionCheckpoint mission;
     }
 
+    internal enum HeldTool { None, TorchOff, TorchOn, Axe }
+
     [Serializable] internal sealed class MissionCheckpoint
     {
         public int schema;
+        public int captureVersion, slot;
+        public string profile, task, run, location;
+        public float pitch, stamina, exhaustion;
+        public bool hasMovement;
+        public HeldTool heldTool;
+        public float stormSeconds, playSeconds;
+        public float holdSeconds, dawnSeconds, approachSeconds;
+        public bool hasFinaleClock;
+        public string capturedAt;
         public string act, id, objective;
         public List<string> items, pages, flags;
         public bool hasSpawn, hasLamp, ignited, chargeMode, generatorDead;
@@ -124,6 +136,12 @@ namespace TheLightHouse
             schema == GameSaveData.MissionVersion && SaveSystem.IsAct(act) && act == expectedAct &&
             items != null && pages != null && flags != null &&
             (id == "start" || (SaveSystem.IsStableBeat(act, id) && flags.Contains(id))) &&
+            captureVersion is >= 0 and <= 2 && float.IsFinite(stormSeconds) && stormSeconds >= 0 &&
+            (!hasFinaleClock || float.IsFinite(holdSeconds) && holdSeconds >= 0 &&
+                float.IsFinite(dawnSeconds) && dawnSeconds >= 0 && float.IsFinite(approachSeconds) && approachSeconds >= 0) &&
+            float.IsFinite(playSeconds) && playSeconds >= 0 && playSeconds < 1e10f &&
+            (uint)heldTool <= (uint)HeldTool.Axe &&
+            (!hasMovement || float.IsFinite(pitch) && stamina is >= 0 and <= 1 && exhaustion is >= 0 and <= 60) &&
             float.IsFinite(hp) && hp >= 0 && float.IsFinite(bleed) && bleed >= 0 &&
             float.IsFinite(fuel) && float.IsFinite(charge) &&
             (!hasSpawn || (float.IsFinite(position.sqrMagnitude) &&
@@ -137,12 +155,24 @@ namespace TheLightHouse
         GameSaveData data = new();
         HashSet<string> items = new(), pages = new(), flags = new();
         CloudSaveClient cloud;
-        CloudSavePayload pendingCloud;
-        string pendingAccount;
-        bool cloudUploadActive;
-        int cloudUploadAttempts;
+        sealed class SlotUpload
+        {
+            internal CloudSavePayload pending;
+            internal bool active;
+            internal int attempts;
+        }
+
+        readonly SlotUpload[] uploads = { new(), new(), new() };
         string pendingActEntry;
         string objective;
+        internal static event Action<string> PersistenceReceipt;
+        float playSeconds;
+        void Update()
+        {
+            if (scenePlayer && pendingActEntry == null && !DeviceShowcase.Active)
+                playSeconds += Time.deltaTime;
+        }
+
         Transform scenePlayer;
         Vector3 entryPosition;
         Quaternion entryRotation;
@@ -176,7 +206,7 @@ namespace TheLightHouse
         string SlotName(int slot) => slot == 1 ? fileName : $"thelighthouse-save-slot{slot}.json";
         string GetSlotFileName(int slot) => prefix + SlotName(slot);
         string Fallback(int slot) => prefix + $"fallback-save-slot{slot}.json";
-        public bool HasSave => HasSlotSave(currentSlot) || HasSlotSave(1);
+        public bool HasSave => HasSlotSave(currentSlot);
 
         void SelectProfile()
         {
@@ -189,11 +219,19 @@ namespace TheLightHouse
             }
             if (next == prefix) return;
             prefix = next;
-            pendingCloud = null;
-            pendingAccount = objective = null;
+            for (int i = 0; i < uploads.Length; i++) uploads[i] = new();
+            objective = null;
             ApplyParsedSave(new GameSaveData());
             ImportLegacySlots(name);
-            if (HasSlotSave(currentSlot)) Load();
+            currentSlot = 1;
+            GameSaveData latest = null;
+            for (int i = 1; i <= 3; i++)
+                if (TryPreviewSlot(i, out var candidate) && Newer(candidate, latest))
+                {
+                    currentSlot = i;
+                    latest = candidate;
+                }
+            if (latest != null) ApplyParsedSave(latest);
         }
 
         void ImportLegacySlots(string name)
@@ -237,9 +275,26 @@ namespace TheLightHouse
         public bool TryPreviewSlot(int slot, out GameSaveData preview)
         {
             string primary = Path.Combine(Application.persistentDataPath, GetSlotFileName(slot));
-            return TryLoadFile(primary, out preview) || TryLoadFile(primary + ".bak", out preview) ||
-                TryLoadFile(Path.Combine(Application.persistentDataPath, Fallback(slot)), out preview);
+            preview = null;
+            var emergency = Path.Combine(Application.persistentDataPath, Fallback(slot));
+            foreach (var file in new[] { primary, emergency, primary + ".bak" })
+                if (TryLoadFile(file, out var saved) && (saved.slotIndex == slot || file == emergency && (saved.mission?.schema ?? 0) == 0) &&
+                    (string.IsNullOrEmpty(saved.cloudAccount) || saved.cloudAccount == KeeperProfile.Account) &&
+                    Newer(saved, preview)) preview = saved;
+            if (preview != null) preview.slotIndex = slot;
+            return preview != null;
         }
+
+        static bool Newer(GameSaveData candidate, GameSaveData previous)
+        {
+            if (previous == null) return true;
+            DateTimeOffset.TryParse(candidate.mission?.capturedAt ?? candidate.updatedAt, out var a);
+            DateTimeOffset.TryParse(previous.mission?.capturedAt ?? previous.updatedAt, out var b);
+            return a > b || a == b && candidate.version > previous.version;
+        }
+
+        bool Matches(MissionCheckpoint m, int slot, string id) =>
+            m.id == id && (m.captureVersion == 0 || m.slot == slot && m.profile == prefix);
 
         void Awake()
         {
@@ -256,6 +311,7 @@ namespace TheLightHouse
             if (KeeperProfile.Ready) SelectProfile();
             GameEvents.ServerConnectionChanged += CloudConnection;
             GameEvents.ItemCollected += Item;
+            GameEvents.DoorStateChanged += RoomLock;
             GameEvents.ItemConsumed += ConsumeItem;
             GameEvents.PageRead += Page;
             GameEvents.StoryBeatTriggered += Beat;
@@ -269,6 +325,7 @@ namespace TheLightHouse
             GameEvents.KeeperProfileSelected -= SelectProfile;
             GameEvents.ServerConnectionChanged -= CloudConnection;
             GameEvents.ItemCollected -= Item;
+            GameEvents.DoorStateChanged -= RoomLock;
             GameEvents.ItemConsumed -= ConsumeItem;
             GameEvents.PageRead -= Page;
             GameEvents.StoryBeatTriggered -= Beat;
@@ -279,7 +336,23 @@ namespace TheLightHouse
 
         void TrackObjective(string text) => objective = text;
 
-        void Item(ItemCollectedEvent e) => items.Add(e.Id);
+        void Item(ItemCollectedEvent e)
+        {
+            if(e.Id==CampaignAxeEquipment.ItemId)return;
+            if (items.Add(e.Id) && e.Id == "CraneRoomKey") SaveRoomProgress();
+        }
+
+        void RoomLock(DoorStateChangedEvent change)
+        {
+            if (change.DoorId == "crane-room-door" && change.Previous == DoorState.Locked &&
+                change.Current != DoorState.Locked) SaveRoomProgress();
+        }
+
+        void SaveRoomProgress()
+        {
+            if (Application.isPlaying && data.mission?.id == "A4-B04" && !flags.Contains("A4-B05"))
+                StartCoroutine(CommitBeat("Act4", "A4-B04"));
+        }
         static string PickupFlag(string act, string id) => $"pickup/{act}/{id}";
         void ConsumeItem(string id)
         {
@@ -324,6 +397,23 @@ namespace TheLightHouse
 
         (Vector3 position, Quaternion rotation) CheckpointPose(string id)
         {
+            if (id == "A5-B05" && FindAnyObjectByType<ShorelineEnding>() is { } shore &&
+                shore.TryGetComponent<Collider>(out var trigger) && FindAnyObjectByType<BoatEnding>() is { } boat)
+            {
+                // A rail can obstruct the original footprint. Search the deck toward the ferry.
+                Bounds dock = trigger.bounds;
+                Vector3 toward = Vector3.ProjectOnPlane(boat.transform.position - dock.center, Vector3.up);
+                float spacing = scenePlayer.GetComponent<CharacterController>().radius;
+                for (float d = dock.extents.x - spacing; d > 0 && spacing > 0; d -= spacing)
+                {
+                    var sample = dock.center + Vector3.right * (Mathf.Sign(toward.x) * d);
+                    if (!Physics.Raycast(sample, Vector3.down, out var deck, dock.extents.y,
+                        CollisionLayers.PlayerClearanceMask, QueryTriggerInteraction.Ignore) || deck.normal.y < .9f) continue;
+                    var safe = deck.point + Vector3.up * .05f;
+                    if (CheckpointHasClearance(safe))
+                        return (safe, Quaternion.LookRotation(Vector3.ProjectOnPlane(boat.transform.position - safe, Vector3.up)));
+                }
+            }
             string roomId = id switch
             {
                 "A1-B03" or "A1-B05" => "entry-hall",
@@ -368,12 +458,20 @@ namespace TheLightHouse
                 CollisionLayers.PlayerClearanceMask, QueryTriggerInteraction.Ignore);
         }
 
-        internal string ManualSaveBlockReason()
+        internal string ManualSaveBlockReason(bool physicalCommit = false)
         {
             if (!Application.isPlaying || !IsAct(SceneManager.GetActiveScene().name)) return null;
             if (pendingActEntry != null) return "Wait for the scene to finish loading.";
+            if (!physicalCommit && DevicePopup.IsOpen) return "Finish using the equipment before saving.";
+            if (!physicalCommit && CinematicView.Current && CinematicView.Current.Busy) return "Wait for the scene to finish.";
             var health = scenePlayer ? scenePlayer.GetComponent<PlayerHealthState>() : FindAnyObjectByType<PlayerHealthState>();
             if (!health || health.IsCaught) return "Continue from a checkpoint before saving.";
+            if ((scenePlayer && scenePlayer.GetComponent<FirstPersonController>().IsHidden) ||
+                data.act == "Act2" && flags.Contains("A2-B03"))
+                return "Finish the escape before saving.";
+            if (data.mission?.id == "start" && IsAct(data.act))
+                return "Wait for the first safe checkpoint.";
+            if (scenePlayer && !SafeFoot(out _)) return "Stand on clear ground to save.";
             var stalker = FindAnyObjectByType<StalkerAI>();
             if (stalker && stalker.isActiveAndEnabled && !stalker.PostRevealMode &&
                 stalker.CurrentState is StalkerAI.StalkerState.Hunt or StalkerAI.StalkerState.Climb or
@@ -390,18 +488,17 @@ namespace TheLightHouse
             int destination = Mathf.Clamp(slot, 1, 3);
             var previousData = data;
             int previousSlot = currentSlot;
+            data = JsonUtility.FromJson<GameSaveData>(JsonUtility.ToJson(data));
             if (destination != currentSlot)
             {
-                data = JsonUtility.FromJson<GameSaveData>(JsonUtility.ToJson(data));
                 data.cloudAccount = null;
                 data.cloudRevision = 0;
                 data.cloudLocalVersion = -1;
             }
             currentSlot = destination;
-            if (scenePlayer && data.mission?.act == scenePlayer.gameObject.scene.name &&
-                scenePlayer.TryGetComponent<PlayerHealthState>(out var health))
-                health.CaptureVitals(data.mission);
-            if (Save()) return true;
+            if (scenePlayer && data.mission?.act == scenePlayer.gameObject.scene.name)
+                CaptureLive(data.act, data.checkpointId);
+            if (PersistCheckpoint()) return true;
             data = previousData;
             currentSlot = previousSlot;
             return false;
@@ -410,7 +507,7 @@ namespace TheLightHouse
         public void SetCurrentSlot(int slot)
         {
             currentSlot = Mathf.Clamp(slot, 1, 3);
-            Load();
+            if (!Load()) ApplyParsedSave(new GameSaveData { slotIndex = currentSlot });
         }
 
         public bool Save() => Save(captureDoors: true);
@@ -421,11 +518,11 @@ namespace TheLightHouse
 
         internal static bool IsStableBeat(string act, string id) => act switch
         {
-            "Act1" => id is "A1-B02" or "A1-B03" or "A1-B05",
-            "Act2" => id is "A2-B01" or "A2-B02",
-            "Act3" => id is "A3-B02" or "A3-B04",
-            "Act4" => id is "A4-B03" or "A4-B05",
-            "Act5" => id is "A5-B01" or "A5-B03" or "A5-B04" or "A5-B06",
+            "Act1" => id is "A1-B02" or "A1-B03" or "A1-B04" or "A1-B05",
+            "Act2" => id is "A2-B01" or "A2-B02" or "A2-B03",
+            "Act3" => id is "A3-B02" or "A3-B03" or "A3-B04",
+            "Act4" => id is "A4-B01" or "A4-B02" or "A4-B03" or "A4-B04" or "A4-B05",
+            "Act5" => id is "A5-B01" or "A5-B03" or "A5-B04" or "A5-B05" or "A5-B06",
             _ => false
         };
 
@@ -434,6 +531,8 @@ namespace TheLightHouse
             var snapshot = new MissionCheckpoint
             {
                 schema = GameSaveData.MissionVersion,
+                captureVersion = 2, slot = currentSlot, profile = prefix, playSeconds = playSeconds,
+                capturedAt = DateTime.UtcNow.ToString("O"),
                 act = act,
                 id = id,
                 items = new(items),
@@ -477,7 +576,7 @@ namespace TheLightHouse
             data.act = destination;
             data.checkpointId = "start";
             data.checkpoint = Vector3.zero;
-            Save(captureDoors: false);
+            PersistCheckpoint();
         }
 
         void ClearActFlags(string act)
@@ -492,14 +591,59 @@ namespace TheLightHouse
 
         IEnumerator CommitBeat(string act, string id)
         {
+            var owner = data;
+            var player = scenePlayer;
             // The beat publishes its objective after subscribers run.
             yield return null;
-            if (!scenePlayer || SceneManager.GetActiveScene().name != act || pendingActEntry != null) yield break;
+            if (data != owner || !scenePlayer || scenePlayer != player || SceneManager.GetActiveScene().name != act ||
+                pendingActEntry != null || !flags.Contains(id) || id == "A4-B04" && flags.Contains("A4-B05")) yield break;
+            CaptureLive(act, id);
+            PersistCheckpoint();
+        }
+
+        bool SafeFoot(out Vector3 foot)
+        {
+            foot = scenePlayer.TryGetComponent<GalleryEscape>(out var ladder) && ladder.Active ? ladder.SafePosition : scenePlayer.position;
+            if (!Physics.Raycast(foot + Vector3.up * .25f, Vector3.down, out var hit, .55f,
+                CollisionLayers.PlayerClearanceMask, QueryTriggerInteraction.Ignore) || hit.normal.y < .7f) return false;
+            foot.y = Mathf.Max(foot.y, hit.point.y + .025f);
+            return CheckpointHasClearance(foot);
+        }
+
+        void CaptureLive(string act, string id)
+        {
             CaptureDoors();
             var mission = Snapshot(act, id);
+            if (scenePlayer.TryGetComponent<GalleryEscape>(out var ladder) && ladder.CarryingTorch)
+                mission.heldTool = ladder.Lit ? HeldTool.TorchOn : HeldTool.TorchOff;
+            else if (scenePlayer.GetComponentInChildren<FPVFlashlightHandsController>() is { IsEquipped: true } torch)
+                mission.heldTool = torch.IsOn ? HeldTool.TorchOn : HeldTool.TorchOff;
+            mission.task = IslandChart.SavedTask;
+            if (act == "Act5" && FindAnyObjectByType<FinaleDirector>() is { } finale)
+            {
+                mission.hasFinaleClock = true;
+                mission.holdSeconds = finale.HealthySeconds;
+                mission.approachSeconds = finale.ApproachRemaining;
+                mission.dawnSeconds = FindAnyObjectByType<DawnController>()?.Seconds ?? 0;
+            }
+            var controller = scenePlayer.GetComponent<FirstPersonController>();
+            if (controller && controller.Stamina)
+            {
+                mission.hasMovement = true;
+                mission.pitch = controller.ViewPitch;
+                mission.stamina = controller.Stamina.Normalized;
+                mission.exhaustion = controller.Stamina.RemainingLock;
+            }
+            if (act == "Act3") mission.stormSeconds = FindAnyObjectByType<StormEndCondition>()?.HealthySeconds ?? 0;
             mission.objective = objective;
             mission.hasSpawn = true;
-            (mission.position, mission.rotation) = CheckpointPose(id);
+            if (SafeFoot(out var foot))
+            {
+                mission.position = foot;
+                mission.rotation = scenePlayer.rotation;
+            }
+            else (mission.position, mission.rotation) = CheckpointPose(id);
+            mission.location = IslandChart.RoomAt(mission.position);
             var lamp = FindAnyObjectByType<LampController>();
             if (lamp)
             {
@@ -516,7 +660,14 @@ namespace TheLightHouse
             data.checkpointId = id;
             data.checkpoint = mission.position;
             data.checkpointUsesTallTower = true;
-            Save(captureDoors: false);
+        }
+
+        bool PersistCheckpoint()
+        {
+            bool ok = Save(captureDoors: false);
+            PersistenceReceipt?.Invoke(!ok ? "Unable to save" : string.IsNullOrEmpty(KeeperProfile.Account)
+                ? "Checkpoint saved" : "Saved locally — cloud sync pending");
+            return ok;
         }
 
         internal string ReadPhysicalState(string id)
@@ -536,6 +687,12 @@ namespace TheLightHouse
             flags.RemoveWhere(flag => flag?.StartsWith(prefix, StringComparison.Ordinal) == true);
             flags.Add(prefix + value);
             if (!Application.isPlaying || data.mission?.act != act) return;
+            if (scenePlayer && ManualSaveBlockReason(physicalCommit: true) == null)
+            {
+                CaptureLive(act, data.checkpointId);
+                PersistCheckpoint();
+                return;
+            }
             var mission = data.mission;
             mission.flags.RemoveAll(flag => flag?.StartsWith(prefix, StringComparison.Ordinal) == true);
             mission.flags.Add(prefix + value);
@@ -569,6 +726,11 @@ namespace TheLightHouse
             data.pages = new(data.mission?.pages ?? (IEnumerable<string>)pages);
             data.flags = new(data.mission?.flags ?? (IEnumerable<string>)flags);
             data.slotIndex = currentSlot;
+            if (data.mission != null)
+            {
+                data.mission.run = data.rankedRunId;
+                data.mission.slot = currentSlot;
+            }
             data.version++;
             data.updatedAt = DateTime.UtcNow.ToString("O");
 
@@ -579,12 +741,20 @@ namespace TheLightHouse
 
         bool WriteLocalSave()
         {
-            string json = JsonUtility.ToJson(data, true);
+            // Radio/map events may arrive between the local commit and the cloud receipt.
+            var snapshot = data;
+            if (data.mission?.captureVersion == 2 && !SameList(data.flags, data.mission.flags))
+            {
+                snapshot = JsonUtility.FromJson<GameSaveData>(JsonUtility.ToJson(data));
+                snapshot.mission.flags = snapshot.flags;
+            }
+            string json = JsonUtility.ToJson(snapshot, true);
             string primaryPath = Path.Combine(Application.persistentDataPath, GetSlotFileName(currentSlot));
             string tmpPath = primaryPath + ".tmp";
             string bakPath = primaryPath + ".bak";
             string fallbackPath = Path.Combine(Application.persistentDataPath, Fallback(currentSlot));
 
+            string emergencyTemp = fallbackPath + ".tmp";
             bool writeSuccess = false;
             try
             {
@@ -602,7 +772,9 @@ namespace TheLightHouse
                 Debug.LogError($"[SaveSystem] Failed writing primary save file: {ex.Message}. Attempting emergency fallback write.");
                 try
                 {
-                    File.WriteAllText(fallbackPath, json);
+                    File.WriteAllText(emergencyTemp, json);
+                    if (File.Exists(fallbackPath)) File.Replace(emergencyTemp, fallbackPath, null);
+                    else File.Move(emergencyTemp, fallbackPath);
                     writeSuccess = true;
                     Debug.LogWarning($"[SaveSystem] Emergency fallback save succeeded at: {fallbackPath}");
                 }
@@ -613,6 +785,10 @@ namespace TheLightHouse
             }
             finally
             {
+                if (File.Exists(emergencyTemp))
+                {
+                    try { File.Delete(emergencyTemp); } catch {}
+                }
                 if (File.Exists(tmpPath))
                 {
                     try { File.Delete(tmpPath); } catch {}
@@ -625,8 +801,11 @@ namespace TheLightHouse
         void CloudConnection(ServerConnectionChangedEvent connection)
         {
             if (!connection.Connected) return;
-            cloudUploadAttempts = 0;
-            SendCloudSave();
+            foreach (var upload in uploads)
+            {
+                upload.attempts = 0;
+                SendCloudSave(upload);
+            }
         }
 
         CloudSavePayload SnapshotForCloud() => new()
@@ -647,24 +826,26 @@ namespace TheLightHouse
         {
             if (!cloud) cloud = FindAnyObjectByType<CloudSaveClient>();
             if (!cloud || string.IsNullOrEmpty(cloud.SessionToken) || cloud.Username != KeeperProfile.Account) return;
-            pendingCloud = SnapshotForCloud();
-            pendingAccount = cloud.Username;
-            cloudUploadAttempts = 0;
-            SendCloudSave();
+            var upload = uploads[currentSlot - 1];
+            upload.pending = SnapshotForCloud();
+            upload.attempts = 0;
+            SendCloudSave(upload);
         }
 
-        void SendCloudSave()
+        void SendCloudSave(SlotUpload upload)
         {
-            if (cloudUploadActive || pendingCloud == null || !cloud ||
-                string.IsNullOrEmpty(cloud.SessionToken) || pendingAccount != cloud.Username) return;
-            var payload = pendingCloud;
+            if (upload.active || upload.pending == null || !cloud ||
+                string.IsNullOrEmpty(cloud.SessionToken) || cloud.Username != KeeperProfile.Account) return;
+            var payload = upload.pending;
+            if (uploads[payload.slotIndex - 1] != upload) return;
             string token = cloud.SessionToken;
             int localVersion = payload.localVersion;
-            cloudUploadActive = true;
+            upload.active = true;
             cloud.PutSave(payload, (remote, error) =>
             {
-                cloudUploadActive = false;
-                if (!cloud || cloud.SessionToken != token) { SendCloudSave(); return; }
+                upload.active = false;
+                if (uploads[payload.slotIndex - 1] != upload) return;
+                if (!cloud || cloud.SessionToken != token) { SendCloudSave(upload); return; }
 
                 bool accepted = remote != null && remote.slotIndex == payload.slotIndex &&
                     remote.version > payload.version && SameCheckpoint(payload, remote) &&
@@ -674,35 +855,36 @@ namespace TheLightHouse
                     if (currentSlot == payload.slotIndex && data.slotIndex == payload.slotIndex && ReferenceEquals(data, payload.localData))
                     {
                         SetCloudAnchor(remote.version, localVersion);
-                        WriteLocalSave();
+                        if (WriteLocalSave() && data.version == localVersion)
+                            PersistenceReceipt?.Invoke("Cloud synchronized");
                     }
-                    if (ReferenceEquals(pendingCloud, payload)) pendingCloud = null;
-                    else if (pendingCloud?.slotIndex == payload.slotIndex && ReferenceEquals(pendingCloud.localData, payload.localData))
-                        pendingCloud.version = remote.version;
+                    if (ReferenceEquals(upload.pending, payload)) upload.pending = null;
+                    else if (upload.pending != null && upload.pending.version == payload.version && ReferenceEquals(upload.pending.localData, payload.localData))
+                        upload.pending.version = remote.version;
                     NetworkRuntimeState.SetCloudStatus("Synced", remote.version);
-                    SendCloudSave();
+                    SendCloudSave(upload);
                 }
                 else if (error == "conflict")
                 {
-                    pendingCloud = null;
+                    upload.pending = null;
                     NetworkRuntimeState.SetCloudStatus("Conflict · choose from Continue", remote?.version ?? 0);
                 }
                 else if (error == "invalid" || error == null)
                 {
                     NetworkRuntimeState.SetCloudStatus("Invalid reply · local checkpoint retained", payload.version);
                 }
-                else if (error == "unavailable" && ++cloudUploadAttempts <= 3)
+                else if (error == "unavailable" && ++upload.attempts <= 3)
                 {
                     NetworkRuntimeState.SetCloudStatus("Offline · checkpoint saved locally", payload.version);
-                    StartCoroutine(RetryCloud(token, cloudUploadAttempts));
+                    StartCoroutine(RetryCloud(upload, token, upload.attempts));
                 }
             });
         }
 
-        System.Collections.IEnumerator RetryCloud(string token, int attempt)
+        System.Collections.IEnumerator RetryCloud(SlotUpload upload, string token, int attempt)
         {
             yield return new WaitForSecondsRealtime(2f * attempt);
-            if (cloud && cloud.SessionToken == token) SendCloudSave();
+            if (cloud && cloud.SessionToken == token) SendCloudSave(upload);
         }
 
         void SetCloudAnchor(int revision, int localVersion)
@@ -712,47 +894,38 @@ namespace TheLightHouse
             data.cloudLocalVersion = localVersion;
         }
 
+        internal static string CloudTask(CloudSavePayload payload)
+        {
+            if (string.IsNullOrWhiteSpace(payload?.flagsJson)) return null;
+            try
+            {
+                var mission = JsonUtility.FromJson<StringList>(payload.flagsJson)?.mission;
+                return mission != null && mission.act == payload.act && mission.id == payload.checkpoint
+                    ? mission.task : null;
+            }
+            catch (ArgumentException) { return null; }
+        }
+
         static bool SameCheckpoint(CloudSavePayload left, CloudSavePayload right) =>
             left.act == right.act && left.checkpoint == right.checkpoint && left.itemsJson == right.itemsJson &&
             left.pagesJson == right.pagesJson && left.flagsJson == right.flagsJson && left.optionsJson == right.optionsJson;
 
         public bool Load()
         {
-            string primaryPath = Path.Combine(Application.persistentDataPath, GetSlotFileName(currentSlot));
-            string bakPath = primaryPath + ".bak";
-            string fallbackPath = Path.Combine(Application.persistentDataPath, Fallback(currentSlot));
-
-
-            bool loaded = TryLoadFile(primaryPath, out var parsed);
-
-            // Corrupted save recovery from backup
-            if (!loaded)
-            {
-                Debug.LogWarning($"[SaveSystem] Primary save unavailable or corrupted at {primaryPath}. Attempting backup recovery.");
-                loaded = TryLoadFile(bakPath, out parsed);
-                if (loaded)
-                {
-                    Debug.LogWarning($"[SaveSystem] Successfully recovered corrupted save from backup: {bakPath}");
-                    try { File.Copy(bakPath, primaryPath, true); } catch {}
-                }
-            }
-
-            // Fallback save recovery
-            if (!loaded)
-            {
-                loaded = TryLoadFile(fallbackPath, out parsed);
-                if (loaded)
-                {
-                    Debug.LogWarning($"[SaveSystem] Successfully recovered save from emergency fallback: {fallbackPath}");
-                }
-            }
-
-            if (!loaded || parsed == null)
-            {
-                return false;
-            }
-
+            if (!TryPreviewSlot(currentSlot, out var parsed)) return false;
             ApplyParsedSave(parsed);
+            return true;
+        }
+
+        static bool LocalFlagsMatch(GameSaveData saved)
+        {
+            var mission = saved.mission;
+            if (SameList(mission.flags, saved.flags)) return true;
+            if (mission.captureVersion != 2 || mission.flags == null || saved.flags == null) return false;
+            static bool Required(string flag) => flag == null ||
+                !(flag.StartsWith("watch/", StringComparison.Ordinal) || flag.StartsWith("chart/", StringComparison.Ordinal));
+            if (!SameList(mission.flags.FindAll(Required), saved.flags.FindAll(Required))) return false;
+            mission.flags = new List<string>(saved.flags);
             return true;
         }
 
@@ -772,7 +945,11 @@ namespace TheLightHouse
                     if (!text.Contains("\"uiVolume\"", StringComparison.Ordinal)) result.options.uiVolume = 1f;
                 }
                 if (result?.options == null || !IsAct(result.act)) return false;
-                return result.mission == null || result.mission.schema == 0 || result.mission.IsValid(result.act);
+                var mission = result.mission;
+                if (mission == null || mission.schema == 0) return true;
+                return mission.IsValid(result.act) && Matches(mission, result.slotIndex, result.checkpointId) &&
+                    (mission.captureVersion == 0 || SameList(mission.items, result.items) &&
+                        SameList(mission.pages, result.pages) && LocalFlagsMatch(result));
             }
             catch (Exception ex)
             {
@@ -781,10 +958,20 @@ namespace TheLightHouse
             }
         }
 
+        internal static void RetireAxe(GameSaveData value)
+        {
+            value.items?.RemoveAll(id=>id==CampaignAxeEquipment.ItemId);
+            if(value.mission==null)return;
+            value.mission.items?.RemoveAll(id=>id==CampaignAxeEquipment.ItemId);
+            if(value.mission.heldTool==HeldTool.Axe)value.mission.heldTool=HeldTool.None;
+        }
+
         private void ApplyParsedSave(GameSaveData parsed)
         {
             pendingActEntry = null;
+            RetireAxe(parsed);
             data = parsed;
+            playSeconds = data.mission?.playSeconds ?? 0;
             if (data.mission?.schema == 0) data.mission = null;
             items = new(data.items ?? new());
             pages = new(data.pages ?? new());
@@ -805,10 +992,22 @@ namespace TheLightHouse
             }
 
             bool callbackInvoked = false;
+            string requestedProfile = prefix;
+            string requestedSession = cloud.SessionToken;
+            var requestedSave = data;
+            int requestedVersion = data.version;
+            bool Superseded() => !cloud || requestedSession != cloud.SessionToken ||
+                requestedProfile != prefix || !ReferenceEquals(requestedSave, data) || data.version != requestedVersion;
             int slot = currentSlot;
             cloud.GetSave(slot, (remote, error) =>
             {
-                if (callbackInvoked || isCancelled?.Invoke() == true || currentSlot != slot) return;
+                if (callbackInvoked || isCancelled?.Invoke() == true) return;
+                if (Superseded() || currentSlot != slot)
+                {
+                    callbackInvoked = true;
+                    onComplete?.Invoke(false);
+                    return;
+                }
                 callbackInvoked = true;
                 if (remote == null)
                 {
@@ -817,7 +1016,7 @@ namespace TheLightHouse
                     return;
                 }
 
-                bool tracked = data.cloudAccount == cloud.Username && data.cloudRevision > 0;
+                bool tracked = localOk && data.cloudAccount == cloud.Username && data.cloudRevision > 0;
                 if ((remote.slotIndex != slot && !(slot == 1 && remote.slotIndex == 0)) ||
                     (tracked && remote.version < data.cloudRevision))
                 {
@@ -841,11 +1040,18 @@ namespace TheLightHouse
                 }
                 else if (chooseConflict != null)
                 {
-                    string token = cloud.SessionToken;
+                    bool resolved = false;
                     chooseConflict(data, remote, useCloud =>
                     {
-                        if (token != cloud.SessionToken) { onComplete?.Invoke(localOk); return; }
-                        if (useCloud) { onComplete?.Invoke(RestoreCloud(remote) || localOk); return; }
+                        if (resolved || isCancelled?.Invoke() == true) return;
+                        resolved = true;
+                        if (Superseded() || slot != currentSlot) { onComplete?.Invoke(false); return; }
+                        if (useCloud)
+                        {
+                            bool restored = RestoreCloud(remote);
+                            onComplete?.Invoke(restored);
+                            return;
+                        }
                         SetCloudAnchor(remote.version, -1);
                         WriteLocalSave();
                         PushCloud();
@@ -863,15 +1069,33 @@ namespace TheLightHouse
 
         bool RestoreCloud(CloudSavePayload remote)
         {
-            if (!MergeCloud(remote)) return false;
+            var previous = data;
+            data = JsonUtility.FromJson<GameSaveData>(JsonUtility.ToJson(previous));
+            if (!MergeCloud(remote))
+            {
+                data = previous;
+                return false;
+            }
             SetCloudAnchor(remote.version, data.version);
-            WriteLocalSave();
+            if (!WriteLocalSave())
+            {
+                ApplyParsedSave(previous);
+                return false;
+            }
             NetworkRuntimeState.SetCloudStatus("Cloud checkpoint restored", remote.version);
             return true;
         }
 
         static bool HasValues(string json) => !string.IsNullOrWhiteSpace(json) &&
             System.Text.RegularExpressions.Regex.IsMatch(json, @"""values""\s*:\s*\[");
+
+        static bool SameList(List<string> a, List<string> b)
+        {
+            if (a == null || b == null || a.Count != b.Count) return false;
+            for (int i = 0; i < a.Count; i++)
+                if (a[i] == null || a[i] != b[i]) return false;
+            return true;
+        }
 
         bool MergeCloud(CloudSavePayload remote)
         {
@@ -896,17 +1120,25 @@ namespace TheLightHouse
             }
             var remoteMission = remoteFlags?.mission;
             if (remoteMission?.schema == 0) remoteMission = null;
-            if (remoteMission != null && !remoteMission.IsValid(remote.act)) return false;
+            if (remoteMission != null && (!remoteMission.IsValid(remote.act) || !Matches(remoteMission, currentSlot, remote.checkpoint))) return false;
             if (remoteItems == null || remotePages == null || remoteFlags?.values == null) return false;
+            if (remoteMission?.captureVersion == 2 &&
+                (!SameList(remoteMission.items, remoteItems) || !SameList(remoteMission.pages, remotePages) ||
+                    !SameList(remoteMission.flags, remoteFlags.values)))
+                return false;
 
             data.act = remote.act;
             data.mission = remoteMission;
-            data.rankedRunId=null;
+            data.checkpoint = remoteMission?.position ?? Vector3.zero;
+            data.checkpointUsesTallTower = remoteMission?.hasSpawn == true;
+            playSeconds = remoteMission?.playSeconds ?? 0;
+            data.rankedRunId = Guid.TryParse(remoteMission?.run, out _) ? remoteMission.run : null;
             data.checkpointId = remote.checkpoint;
             data.version = Math.Max(0, data.version + 1);
             data.slotIndex = currentSlot;
             data.updatedAt = remote.updatedAt;
             data.items = remoteMission?.items ?? remoteItems ?? new();
+            RetireAxe(data);
             data.pages = remoteMission?.pages ?? remotePages ?? new();
             data.flags = remoteMission?.flags ?? remoteFlags?.values ?? new();
             data.options = remoteOptions;
@@ -930,7 +1162,7 @@ namespace TheLightHouse
             try { if (File.Exists(fallbackPath)) File.Delete(fallbackPath); } catch {}
         }
         [Serializable] sealed class StringList { public List<string> values; public MissionCheckpoint mission; }
-        public void NewGame(){var currentOptions=GameSettingsManager.Instance?GameSettingsManager.Instance.CurrentOptions:data.options;pendingActEntry=null;data=new GameSaveData{options=currentOptions??new GameOptionsData()};items.Clear();pages.Clear();flags.Clear();if(Application.isPlaying)data.mission=Snapshot("Act1","start", fresh:true);Save(captureDoors: false);}
+        public void NewGame(){playSeconds=0;var currentOptions=GameSettingsManager.Instance?GameSettingsManager.Instance.CurrentOptions:data.options;pendingActEntry=null;data=new GameSaveData{options=currentOptions??new GameOptionsData()};items.Clear();pages.Clear();flags.Clear();if(Application.isPlaying)data.mission=Snapshot("Act1","start", fresh:true);Save(captureDoors: false);}
         public void SetOptions(GameOptionsData value){data.options=value??new GameOptionsData();Save();}
         public void SetAudioOptions(GameOptionsData source)
         {
@@ -1000,8 +1232,9 @@ namespace TheLightHouse
 
         void RestoreMission(string act)
         {
+            var previousPlayer=scenePlayer;
             scenePlayer = FindAnyObjectByType<FirstPersonController>()?.transform;
-            if (scenePlayer)
+            if (scenePlayer && scenePlayer!=previousPlayer)
             {
                 entryPosition = scenePlayer.position;
                 entryRotation = scenePlayer.rotation;
@@ -1018,29 +1251,10 @@ namespace TheLightHouse
 
             var mission = data.mission;
             items = new(mission.items);
+
             pages = new(mission.pages);
             flags = new(mission.flags);
             objective = mission.objective;
-            if (scenePlayer)
-            {
-                Vector3 position = mission.hasSpawn ? mission.position : entryPosition;
-                Quaternion rotation = mission.hasSpawn ? mission.rotation : entryRotation;
-                if ((mission.id is "A4-B03" or "A4-B05") && position == entryPosition)
-                    (position, rotation) = CheckpointPose(mission.id);
-                var capsule = scenePlayer.GetComponent<CharacterController>();
-                bool wasEnabled = capsule && capsule.enabled;
-                if (wasEnabled) capsule.enabled = false;
-                scenePlayer.SetPositionAndRotation(position, rotation);
-                if (wasEnabled) capsule.enabled = true;
-                var health = scenePlayer.GetComponent<PlayerHealthState>();
-                if (health)
-                {
-                    health.SetCheckpoint(position);
-                    health.RestoreVitals(mission);
-                    if (mission.id != "start") health.BeginCheckpointRecovery();
-                }
-            }
-
             if (mission.hasLamp)
                 FindAnyObjectByType<LampController>()?.Restore(mission.fuel, mission.charge, mission.ignited,
                     mission.chargeMode, flags.Contains("A2-B01"));
@@ -1087,22 +1301,64 @@ namespace TheLightHouse
                 FindAnyObjectByType<ReserveFuel>()?.Restore();
                 bool heardShanty = flags.Contains("A2-B02");
                 FindAnyObjectByType<CellarHum>()?.Restore(heardShanty);
-                if (heardShanty) FindAnyObjectByType<WetFootprints>()?.RestoreFocus();
+                if (flags.Contains("A2-B03"))
+                {
+                    FindAnyObjectByType<WetFootprints>()?.RestoreInspected();
+                    FindAnyObjectByType<StalkerSpawner>()?.Spawn();
+                }
+                else if (heardShanty) FindAnyObjectByType<WetFootprints>()?.RestoreFocus();
                 FindAnyObjectByType<GameStateMachine>()?.RestoreOnStart(GameState.Night);
             }
             if (act == "Act3" || act == "Act4")
                 FindAnyObjectByType<GameStateMachine>()?.RestoreOnStart(GameState.Storm);
             if (act == "Act3" && flags.Contains("A3-B02"))
-                FindAnyObjectByType<StormEndCondition>()?.Restore(flags.Contains("A3-B04"));
+                FindAnyObjectByType<StormEndCondition>()?.Restore(flags.Contains("A3-B04"), mission.stormSeconds, mission.charge);
             if (act == "Act4") RestoreInvestigation();
             if (act == "Act5") RestoreFinale();
+        }
+
+        void RestorePlayer(MissionCheckpoint mission)
+        {
+            if (scenePlayer)
+            {
+                if(scenePlayer.TryGetComponent<GalleryEscape>(out var ladder) && ladder.Active)ladder.Release(false);
+                if(scenePlayer.TryGetComponent<PlayerHealthState>(out var previous) && previous.IsHidden)
+                    GameEvents.RaiseHidingExited();
+                FindAnyObjectByType<StalkerAI>()?.ResetContactOnLoad();
+                Vector3 position = mission.hasSpawn ? mission.position : entryPosition;
+                Quaternion rotation = mission.hasSpawn ? mission.rotation : entryRotation;
+                if ((mission.id is "A4-B03" or "A4-B05" or "A5-B05") && position == entryPosition)
+                    (position, rotation) = CheckpointPose(mission.id);
+                var capsule = scenePlayer.GetComponent<CharacterController>();
+                bool wasEnabled = capsule && capsule.enabled;
+                if (wasEnabled) capsule.enabled = false;
+                scenePlayer.SetPositionAndRotation(position, rotation);
+                if (wasEnabled) capsule.enabled = true;
+                if (mission.hasMovement)
+                {
+                    var controller = scenePlayer.GetComponent<FirstPersonController>();
+                    controller.RestorePitch(mission.pitch);
+                    if (mission.heldTool is HeldTool.TorchOff or HeldTool.TorchOn && items.Contains("torch"))
+                        controller.FpvHands?.RestoreCheckpoint(mission.heldTool == HeldTool.TorchOn);
+                    controller.Stamina?.Restore(mission.stamina, mission.exhaustion);
+                }
+                var health = scenePlayer.GetComponent<PlayerHealthState>();
+                if (health)
+                {
+                    health.SetCheckpoint(position);
+                    health.RestoreVitals(mission);
+                    if (mission.id != "start") health.BeginCheckpointRecovery();
+                }
+            }
+
         }
 
         void RestoreInvestigation()
         {
             var crane = FindAnyObjectByType<StalkerAI>();
             if (flags.Contains("A4-B01")) crane?.ResumeInvestigation();
-            FindAnyObjectByType<RecordedTransmitter>()?.RestoreStopped();
+            if (flags.Contains("A4-B03")) FindAnyObjectByType<RecordedTransmitter>()?.RestoreStopped();
+            else if (flags.Contains("A4-B02")) FindAnyObjectByType<CellarHum>()?.Restore(false);
             bool readLedger = flags.Contains("A4-B04");
             bool revealed = flags.Contains("A4-B05");
             if (readLedger) FindAnyObjectByType<Ledger>()?.RestoreRead();
@@ -1117,13 +1373,19 @@ namespace TheLightHouse
         void RestoreFinale()
         {
             bool escaped = flags.Contains("A5-B06");
-            bool dawn = escaped || flags.Contains("A5-B04");
+            bool departed = escaped || flags.Contains("A5-B05");
+            bool dawn = departed || flags.Contains("A5-B04");
             bool helped = dawn || flags.Contains("A5-B03");
-            var phase = dawn ? FinalePhase.Escape : helped ? FinalePhase.DawnCountdown : FinalePhase.Hold;
-            FindAnyObjectByType<FinaleDirector>()?.Restore(phase);
+            bool intervening = !helped && flags.Contains("A5-B02");
+            var phase = dawn ? FinalePhase.Escape : helped ? FinalePhase.DawnCountdown :
+                intervening ? FinalePhase.CraneIntervenes : flags.Contains("A5-B01") ? FinalePhase.Hold : FinalePhase.Flood;
+            if (intervening) FindAnyObjectByType<CraneFinale>()?.RestoreIntervention(false);
+            var snapshot = data.mission;
+            FindAnyObjectByType<FinaleDirector>()?.Restore(phase, snapshot.holdSeconds,
+                snapshot.hasFinaleClock ? snapshot.approachSeconds : -1);
             if (helped)
             {
-                FindAnyObjectByType<DawnController>()?.Restore(dawn);
+                FindAnyObjectByType<DawnController>()?.Restore(dawn, snapshot.dawnSeconds);
                 if (!dawn) FindAnyObjectByType<CraneFinale>()?.RestoreIntervention();
             }
             if (dawn)
@@ -1133,10 +1395,11 @@ namespace TheLightHouse
                 if (crane)
                 {
                     crane.EndIntervention();
-                    if (escaped) crane.gameObject.SetActive(false);
+                    if (departed) crane.gameObject.SetActive(false);
                 }
                 FindAnyObjectByType<DoorwayBlock>()?.RestoreClearance();
-                if (!escaped) FindAnyObjectByType<ShorelineEnding>()?.RestoreAvailability();
+                FindAnyObjectByType<ShorelineEnding>()?.RestoreAvailability(departed);
+                if (departed && !escaped) FindAnyObjectByType<BoatEnding>()?.RestoreBoarding();
             }
             FindAnyObjectByType<GameStateMachine>()?.RestoreOnStart(
                 escaped ? GameState.Ending : dawn ? GameState.Dawn : GameState.Finale);
@@ -1153,6 +1416,7 @@ namespace TheLightHouse
             FindAnyObjectByType<FuelStorageLock>()?.Restore();
             FindAnyObjectByType<LanternInteract>()?.RestorePour();
             var journal=FindAnyObjectByType<LogbookJournal>();journal?.Restore(pages);
+            if (Application.isPlaying && IsAct(act)) RestorePlayer(data.mission);
             if (act == "Act4") FindAnyObjectByType<ReadingGrace>()?.Restore(pages);
             var health = FindAnyObjectByType<PlayerHealthState>();
             if (data.mission == null && health && data.act == SceneManager.GetActiveScene().name && data.checkpoint != Vector3.zero)

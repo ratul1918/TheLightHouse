@@ -20,11 +20,27 @@ namespace TheLightHouse
             new(150,211,166,255), new(249,243,224,255),
             new(255,190,83,255), new(255,103,96,255)
         };
-        static readonly string[] Levels = { "QUIET", "NORMAL", "LOUD", "DANGEROUS" };
+        static readonly string[] Levels = { "QUIET", "AUDIBLE", "LOUD", "DANGEROUS" };
         const int Segments = 16;
-        TMP_Text status;
+        TMP_Text status, advice;
         float peak, holdUntil, displayed, messageUntil, nextDanger, nextDetection;
         bool detected;
+        string threat;
+        float threatUntil;
+        StalkerAI.StalkerState prior;
+        void Threat(StalkerAI.StalkerState state)
+        {
+            threat=state switch
+            {
+                StalkerAI.StalkerState.Hunt=>"Break sight  ·  RMB push close",
+                StalkerAI.StalkerState.Investigate=>"Investigating",
+                StalkerAI.StalkerState.Search or StalkerAI.StalkerState.CheckHidingSpot=>"Searching",
+                StalkerAI.StalkerState.Patrol when prior==StalkerAI.StalkerState.Search=>"Lost contact",
+                _=>null
+            };
+            prior=state;
+            threatUntil=Time.time+messageSeconds;
+        }
         int band;
         float emphasis;
 
@@ -40,17 +56,23 @@ namespace TheLightHouse
             status.characterSpacing = 1;
             status.textWrappingMode = TextWrappingModes.NoWrap;
             status.color = Colors[0];
+            advice=KeeperBanner.Caption(transform,font,"",new(0,1.03f),new(1,1.49f));
+            advice.fontSizeMax=19;
+            advice.color=KeeperBanner.Ivory;
+            advice.raycastTarget=false;
         }
 
         protected override void OnEnable()
         {
             base.OnEnable();
+            GameEvents.StalkerStateChanged+=Threat;
             GameEvents.NoiseHeard += Pulse;
             GameEvents.NoiseRegistered += Registered;
         }
 
         protected override void OnDisable()
         {
+            GameEvents.StalkerStateChanged-=Threat;threat=null;
             GameEvents.NoiseHeard -= Pulse;
             GameEvents.NoiseRegistered -= Registered;
             peak = displayed = holdUntil = messageUntil = emphasis = 0;
@@ -105,11 +127,13 @@ namespace TheLightHouse
                 emphasis = accent;
                 SetVerticesDirty();
             }
-            string caption = warning ? detected ? "Noise detected" : "Too loud — slow down" : Levels[band];
+            string caption = warning ? detected ? "Noise detected" : "Too loud — slow down" : now<threatUntil && threat!=null ? threat : Levels[band];
+            if(advice && advice.text!=(caption==Levels[band]?"":caption)) advice.text=caption==Levels[band]?"":caption;
+            caption=Levels[band];
             if (status.text != caption)
             {
                 status.text = caption;
-                status.color = Colors[warning ? 3 : band];
+                status.color = Colors[band];
             }
         }
 
@@ -117,8 +141,8 @@ namespace TheLightHouse
         {
             mesh.Clear();
             Rect r = rectTransform.rect;
-            Quad(mesh,r.xMin+4,r.yMin+2,r.width-4,r.height-4,new Color32(5,15,19,(byte)(178 + emphasis * 65)));
-            Color32 ink = new(58,76,80,255);
+
+            Color32 ink = new(104,129,133,225);
             Color32 tint = Color.Lerp(Colors[band],Color.white,emphasis*.4f);
             float fill = Mathf.Clamp01(displayed/dangerRadius)*Segments;
             float stride = r.width*.90f/Segments;

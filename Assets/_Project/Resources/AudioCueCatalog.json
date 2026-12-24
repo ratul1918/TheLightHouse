@@ -3854,6 +3854,21 @@
       "bus": "Ambience",
       "fallback": "",
       "protectedClip": false
+    },
+    {
+      "id": "death.undertow",
+      "category": "Creatures",
+      "description": "Wet impact, sinking iron resonance and a final pulse",
+      "loop": false,
+      "seconds": 1.96,
+      "where": "PlayerDeath",
+      "filename": "death_undertow.wav",
+      "directory": "SFX/Creatures",
+      "search": "undertow",
+      "profile": "Screen",
+      "bus": "SFX",
+      "fallback": "",
+      "protectedClip": true
     }
   ]
 }

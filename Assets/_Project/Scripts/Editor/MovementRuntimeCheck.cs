@@ -25,6 +25,13 @@ namespace TheLightHouse.Editor
             running = true;
             var previousBackground = Application.runInBackground;
             Application.runInBackground = true;
+            var previousInput = InputSystem.settings.editorInputBehaviorInPlayMode;
+            var previousFocus = InputSystem.settings.backgroundBehavior;
+            if (Application.isBatchMode)
+            {
+                InputSystem.settings.editorInputBehaviorInPlayMode = InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
+                InputSystem.settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
+            }
             var virtualKeyboard = InputSystem.AddDevice<Keyboard>();
             var root = new GameObject("World repair runtime QA");
             var go = new GameObject("Movement QA player");
@@ -81,6 +88,11 @@ namespace TheLightHouse.Editor
                 Object.Destroy(root);
                 Object.Destroy(asset);
                 Application.runInBackground = previousBackground;
+                if (Application.isBatchMode)
+                {
+                    InputSystem.settings.editorInputBehaviorInPlayMode = previousInput;
+                    InputSystem.settings.backgroundBehavior = previousFocus;
+                }
                 Directory.CreateDirectory(WorldRepairAudit.ReportDirectory);
                 File.WriteAllText(Path.Combine(WorldRepairAudit.ReportDirectory, "movement-runtime.md"), report.ToString());
             }

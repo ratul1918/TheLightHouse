@@ -66,21 +66,11 @@ namespace TheLightHouse.Editor
                           Object.FindAnyObjectByType<ShallowsPresentation>(FindObjectsInactive.Include), $"Act {act} Crane and Shallows");
                 if (act >= 3) Check(GameObject.Find("Production EmergencyDynamo"), $"Act {act} dynamo");
                 if (act == 4) Check(Object.FindAnyObjectByType<RadioSignalTracker>(), "Act 4 radio owner");
-                if (act == 2)
-                    Check(Object.FindObjectsByType<Pickup>(FindObjectsInactive.Include)
-                              .Count(item => item.ItemId == CampaignAxeEquipment.ItemId) == 1 &&
-                          Object.FindAnyObjectByType<CampaignAxeEquipment>(), "one Act 2 axe pickup");
-                if (act == 3)
-                {
-                    var equipment = Object.FindAnyObjectByType<CampaignAxeEquipment>();
-                    var bindings = equipment ? new SerializedObject(equipment) : null;
-                    Check(equipment && equipment.GetComponent<AxeCombat>() is { enabled: false } axe &&
-                          bindings.FindProperty("combat").objectReferenceValue == axe &&
-                          bindings.FindProperty("inventory").objectReferenceValue == equipment.GetComponent<Inventory>() &&
-                          !Object.FindObjectsByType<Pickup>(FindObjectsInactive.Include)
-                              .Any(item => item.ItemId == CampaignAxeEquipment.ItemId),
-                        "Act 3 equips the carried axe without an additional world pickup");
-                }
+                foreach (var pickup in Object.FindObjectsByType<Pickup>(FindObjectsInactive.Include))
+                    if (pickup.IsFireAxe)
+                        Check(act == 2, "only the original Act 2 scene may contain a legacy prop");
+                foreach (var combat in Object.FindObjectsByType<AxeCombat>(FindObjectsInactive.Include))
+                    Check(!combat.enabled, "no active campaign combat binding");
             }
             foreach (string path in new[] { "LighthouseProps_Color.jpg", "LighthouseProps_Labels.png" })
             {

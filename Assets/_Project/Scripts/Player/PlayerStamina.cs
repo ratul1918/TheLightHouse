@@ -25,6 +25,16 @@ namespace TheLightHouse
             Current = settings.staminaCapacity;
             Publish();
         }
+        internal float RemainingLock => Mathf.Max(0, exhaustedUntil - Time.time);
+        internal void Restore(float fraction, float remaining)
+        {
+            if (!settings) return;
+            Current = settings.staminaCapacity * Mathf.Clamp01(fraction);
+            exhaustedUntil = Time.time + remaining;
+            exertionUntil = 0;
+            Publish();
+        }
+
         public void Tick(bool sprinting, float deltaTime)
         {
             float previous = Current;
