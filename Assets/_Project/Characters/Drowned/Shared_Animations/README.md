@@ -1,1 +1,0 @@
-All three skins use the humanoid avatar and controller bound by Prefabs/Characters/DrownedShallowsVisual.prefab. The shared clips stay under Art/Characters/Drowned_Shallows so existing references survive regeneration. Rebuild the Resources skins with DrownedWardrobeBake after changing a source T-pose. Keep bone order identical to the prefab.

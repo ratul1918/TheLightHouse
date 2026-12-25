@@ -222,7 +222,7 @@ namespace TheLightHouse.Editor
             const BindingFlags Private = BindingFlags.Instance | BindingFlags.NonPublic;
             var method = typeof(StoryDirector).GetMethod("TryTrigger", Private);
             var signal = typeof(StoryDirector).GetMethod("Signal", Private);
-            var documented = Regex.Matches(File.ReadAllText("docs/story-beats.md"), @"(?m)^\| (A\d-B\d\d) \|")
+            var documented = Regex.Matches(File.ReadAllText("README.md"), @"(?m)^\| (A\d-B\d\d) \|")
                 .Cast<Match>().Select(match => match.Groups[1].Value).ToArray();
             for (int act = 1; act <= 5; act++)
             {
