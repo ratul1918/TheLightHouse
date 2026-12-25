@@ -28,7 +28,7 @@ By nightfall, wet footprints lead down to the cellar. None lead back up.
 
 | Daniel Hale | The Boatman | Thomas Crane | The Drowned |
 | :---: | :---: | :---: | :---: |
-| ![Daniel in his keeper jacket](docs/showcase/daniel.jpg) | ![The Boatman holding a lantern on the crossing](docs/showcase/boatman.jpg) | ![Crane on the rocky shoreline](docs/showcase/crane.jpg) | ![Two Drowned sailors approaching the dock at night](docs/showcase/drowned-pursuit.jpg) |
+| ![Daniel in his keeper jacket](docs/showcase/daniel.jpg) | ![The Boatman holding a lantern on the crossing](docs/showcase/boatman.jpg) | ![Thomas Crane in his undead captain form, from the revised Unity walk preview](docs/showcase/crane-undead.jpg) | ![Two Drowned sailors approaching the dock at night](docs/showcase/drowned-pursuit.jpg) |
 | A former sailor who still hears the men he left behind. | He knows the crossing and when to turn back. | The missing keeper left a warm lamp and an unfinished watch. | They wait in the shallows. Look away and they move. |
 
 **Marta** is the voice on the other end of the radio. She knows the island, the equipment and more about Daniel than he expects.
