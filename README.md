@@ -33,6 +33,25 @@ By nightfall, wet footprints lead down to the cellar. None lead back up.
 
 **Marta** is the voice on the other end of the radio. She knows the island, the equipment and more about Daniel than he expects.
 
+<details>
+<summary><strong>Thomas Crane · The keeper after dark</strong> — Act III spoilers and animation preview</summary>
+
+The generator falls silent. Across the courtyard, the keeper steps out of the dark.
+
+[![Undead Thomas Crane approaching Daniel in the courtyard during Act III](docs/showcase/crane-courtyard.jpg)](docs/showcase/crane-courtyard.jpg)
+
+*Act III in Unity Play Mode. The revised animation shown here is a local preview and is not included in the current main branch.*
+
+| Original walk | Revised walk |
+| :---: | :---: |
+| ![Front and side views of Crane with his wrists crossing in front of his face](docs/showcase/crane-before.jpg) | ![Front and side views of Crane with staggered hands and a longer stride](docs/showcase/crane-after.jpg) |
+
+In these Unity animation previews, Crane lowers one wrist so both hands and his face stay visible. His pursuit speed stays the same. At **1.6 m/s**, the planted boot moved backward relative to his body at **1.56 m/s**, up from **0.63 m/s**. That closer match reduces sliding against the ground.
+
+The local revision passed **80 automated encounter checks**, including the transformation, doorway pursuit, stagger recovery, checkpoint restoration and finale. Human visual review remains open.
+
+</details>
+
 ## Gameplay
 
 The generator fails in a storm. You can keep the beacon alive by turning the emergency crank, but every turn makes a sound that Crane can follow. Stop to listen and the light starts to fade.
