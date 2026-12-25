@@ -1,11 +1,69 @@
-# The LightHouse
+<h1 align="center">The LightHouse</h1>
+<p align="center"><strong>Keep the light burning. Never answer the singing.</strong></p>
 
-The LightHouse is a first-person maritime horror game by **Team_depressed**. You play Daniel Hale, a former sailor sent to replace a keeper who has stopped answering the radio. Keep the beacon lit, investigate Harrow Rock, and listen before you move. Crane follows noise, and the figures in the shallows advance when the light fails.
+![The lantern beam cuts through storm clouds over Harrow Rock. Original main menu artwork.](Assets/_Project/Resources/Interface/WatchCoast.png)
 
-**Pre-release · Unity URP · Five acts · Seven mini-games**
-Owner approval is required before packaging. See [integration results](#integration-results) for the current release gates.
+<p align="center">First-person survival horror &nbsp; · &nbsp; Five acts &nbsp; · &nbsp; Unity 6 URP &nbsp; · &nbsp; Team_depressed</p>
+<p align="center">
+  <a href="#characters">Characters</a> ·
+  <a href="#gameplay">Gameplay</a> ·
+  <a href="#play">Play in Unity</a> ·
+  <a href="#connected-survival">Online modes</a> ·
+  <a href="#engineering">Engineering</a> ·
+  <a href="#integration-results">Test results</a> ·
+  <a href="#credits">Credits</a>
+</p>
 
-[Play](#play) · [Campaign](#campaign) · [Mini-games](#mini-games) · [Connected Survival](#connected-survival) · [Engineering](#engineering) · [Contracts](#contracts) · [Credits](#credits)
+## Three weeks of radio silence
+
+Thomas Crane has stopped answering calls from Harrow Rock. You arrive on the morning ferry as **Daniel Hale**, the sailor sent to take over his watch. The tower door is unlocked. The lamp is warm. Someone has laid out a hot meal.
+
+Then a woman on the radio greets you by name.
+
+By nightfall, wet footprints lead down to the cellar. None lead back up.
+
+> **Pre-release** · Play the full story offline in the Unity Editor. Sign in for cloud checkpoints, a live Coastguard operator or timed challenges. Desktop releases are pending approval.
+
+## Characters
+
+| Daniel Hale | The Boatman | Thomas Crane | The Drowned |
+| :---: | :---: | :---: | :---: |
+| ![Daniel in his keeper jacket](docs/showcase/daniel.jpg) | ![The Boatman holding a lantern on the crossing](docs/showcase/boatman.jpg) | ![Crane on the rocky shoreline](docs/showcase/crane.jpg) | ![A Drowned sailor approaching out of the surf](docs/showcase/drowned.jpg) |
+| A former sailor who still hears the men he left behind. | He knows the crossing and when to turn back. | The missing keeper left a warm lamp and an unfinished watch. | They wait in the shallows. Look away and they move. |
+
+**Marta** is the voice on the other end of the radio. She knows the island, the equipment and more about Daniel than he expects.
+
+## Gameplay
+
+The generator fails in a storm. You can keep the beacon alive by turning the emergency crank, but every turn makes a sound that Crane can follow. Stop to listen and the light starts to fade.
+
+| The crossing | First light |
+| :--- | :--- |
+| [![Approaching the lighthouse by ferry at dawn](docs/showcase/arrival.jpg)](docs/showcase/arrival.jpg) | [![The lit beacon in the lantern gallery](docs/showcase/beacon.jpg)](docs/showcase/beacon.jpg) |
+| Learn the route from the dock to the tower while you can still see it. | Carry fuel upstairs, check the feed and ignite the lamp by hand. |
+| **The escape ladder** | **The shallows** |
+| [![Daniel gripping the exterior ladder](docs/showcase/ladder.jpg)](docs/showcase/ladder.jpg) | [![Drowned sailors in the shallows at first light](docs/showcase/tide.jpg)](docs/showcase/tide.jpg) |
+| Take the outside route between the gallery and courtyard when the stairs are unsafe. | Keep the shoreline in sight as you move between buildings. |
+
+*The portraits and gameplay stills come from in-engine captures. Select a gameplay image to inspect it at full resolution.*
+
+### Seven tasks that keep the watch running
+
+| [![Daniel Hale’s wardrobe in character customization](docs/showcase/wardrobe.jpg)](docs/showcase/wardrobe.jpg) | [![Circuit Runner with three contacts on the fuse board](docs/showcase/circuit.jpg)](docs/showcase/circuit.jpg) |
+| :--- | :--- |
+| Choose Daniel’s clothing and difficulty before boarding. | Restore the auxiliary circuit at the fuse box. |
+
+| Game | What you do | Campaign result |
+| --- | --- | --- |
+| Circuit Runner | Dodge moving shorts and energize three nodes. | Repair the auxiliary circuit with the spare fuse. |
+| Fuel Flow | Place and rotate a limited set of pipes, then pressure-test the route. | Transfer fuel from the can into the lamp. |
+| Gear Factory | Mesh gears to drive the output shaft. | Run the restart procedure on the flooded generator. |
+| Power Rush | Match four directional notes or hold assisted crank. | Generate beacon charge while stamina, noise, and threats stay active. |
+| Signal Escape | Tune the receiver and hold a steady signal. | Trace the transmission to the cellar. |
+| Mechanical Labyrinth | Set the cabinet combination and pull the shackle. | Unlock the reserve cabinet so its supplies can be collected. |
+| Lost Memories | Splice the original recording, play it, and confirm with Stop. | Recover Marta’s recording and add it to the evidence journal. |
+
+Practice and online challenges leave story inventory and progress untouched. In the campaign, check the cabinet for supplies after unlocking it. Power Rush delivers charge while you crank.
 
 ## Play
 
@@ -25,6 +83,9 @@ git lfs pull
 
 For an existing checkout, save your local work, close Unity, switch to `main`, run `git pull --ff-only origin main` and then `git lfs pull`. The guest campaign works without a server. Use **Settings → Display** for resolution and quality. Confirm a display change within 15 seconds to keep it.
 
+<details>
+<summary>Keyboard and mouse controls</summary>
+
 | Default input | Action |
 | --- | --- |
 | W, A, S, D and mouse | Move and look |
@@ -39,7 +100,16 @@ For an existing checkout, save your local work, close Unity, switch to `main`, r
 | M and left/right arrows | Open the chart and browse discovered floors |
 | E, then W/S | Mount the emergency ladder and climb |
 
+</details>
+
 ## Campaign
+
+Watch the noise meter near Crane. Slow down or crouch to reduce sound. After 15 safe seconds, recovery restores up to 70 HP at 2 HP per second on the default settings. Use supplies for additional healing. Watch the figures in the shallows and keep the beacon running.
+
+Continue resumes committed progress. Manual saves copy the last committed checkpoint. During a pursuit or siege, finish the immediate danger first. Retry restores a checkpoint after death. Keep a local copy before resolving a cloud conflict.
+
+<details>
+<summary>Five-act route and objectives · contains story spoilers</summary>
 
 | Act | Route and purpose |
 | --- | --- |
@@ -49,27 +119,20 @@ For an existing checkout, save your local work, close Unity, switch to `main`, r
 | IV · Truth | Investigate the recording, ledger and family photograph. Follow Crane’s protection through the gate. |
 | V · Dawn | Keep the light alive through the siege. Follow the dock marker for the farewell, departure and ledger ending. |
 
-Watch the noise meter near Crane. Slow down or crouch to reduce sound. After 15 safe seconds, recovery restores up to 70 HP at 2 HP per second on the default settings. Use supplies for additional healing. Watch the figures in the shallows and keep the beacon running.
-
-Continue resumes committed progress. Manual saves copy the last committed checkpoint. During a pursuit or siege, finish the immediate danger first. Retry restores a checkpoint after death. Keep a local copy before resolving a cloud conflict.
-
-## Mini-games
-
-| Game | What you do | Campaign result |
-| --- | --- | --- |
-| Circuit Runner | Dodge moving shorts and energize three nodes. | Repair the auxiliary circuit with the spare fuse. |
-| Fuel Flow | Place and rotate a limited set of pipes, then pressure-test the route. | Transfer fuel from the can into the lamp. |
-| Gear Factory | Mesh gears to drive the output shaft. | Run the restart procedure on the flooded generator. |
-| Power Rush | Match four directional notes or hold assisted crank. | Generate beacon charge while stamina, noise, and threats stay active. |
-| Signal Escape | Steer through radio interference and recover signal fragments. | Locate the authored cellar signal. |
-| Mechanical Labyrinth | Enter the service combination and roll the ball through three catches. | Unlock the reserve cabinet so its supplies can be collected. |
-| Lost Memories | Splice the original recording, play it, and confirm with Stop. | Recover Marta’s recording and add it to the evidence journal. |
-
-Campaign rewards belong to the physical device. Opening the cabinet leaves its contents to collect. Power Rush grants charge as you work. Practice and online challenges use separate state.
+</details>
 
 ## Connected Survival
 
-**Story Mode** supports guests and authenticated players. **Coastguard Companion** pairs the player with an approved operator. **Online Challenges** uses timed rooms and separate results. The server controls membership, timing and ranking. Gameplay events reported by Unity are client evidence.
+| Mode | Who plays | How it works |
+| --- | --- | --- |
+| **Story** | One keeper | Play locally as a guest or sign in for cloud saves and timed rankings. |
+| **Coastguard Companion** | Keeper and browser operator | Approve a trusted operator to monitor the watch, answer radio calls and send puzzle hints. Daniel still has to operate the equipment. |
+| **Online Challenges** | Competing players | Join public, private or daily challenges. Race on the same settings across seven mini-games and Beacon Survival. |
+
+The server manages room access, countdowns and leaderboards. Unity reports gameplay events. Server timing alone cannot verify every player action.
+
+<details>
+<summary>Start the optional Spring Boot server and connect two players</summary>
 
 For a background server on macOS, run `./scripts/keeper-demo.sh start`. Wait for the health check, then open [Coastguard](http://127.0.0.1:8080/coastguard.html) or connect Unity. Run `./scripts/keeper-demo.sh stop` to stop the managed service and database. The packaged server and log live under `~/Library/Application Support/TheLightHouse-Demo`. Run `./scripts/keeper-demo.sh test` for Maven verification using isolated test data.
 
@@ -90,6 +153,8 @@ With the editor open, use **Account** to register or sign in. The default develo
 1. Register two different accounts. Start a watch in Unity, then sign in as the operator at [Coastguard](http://127.0.0.1:8080/coastguard.html). Enter the temporary code and approve the operator in the game.
 2. Check live telemetry, acknowledge a radio message, request help and send a device hint. The operator cannot complete the puzzle or issue inventory.
 3. For a race, join the same challenge from two accounts, wait for the server countdown and compare the submitted results. Use the same difficulty and assistance filters when comparing personal and global records.
+
+</details>
 
 ## Engineering
 
@@ -113,6 +178,11 @@ Use `/auth` for accounts, `/profile` for customization and `/save` for three acc
 - Run `TheLightHouse.Editor.StandaloneMiniGameBindings.Validate` to check the seven campaign device bindings and Unity’s parsing of the server queue receipt.
 
 ## Integration results
+
+The automated campaign completed **34 story beats** and all **seven mini-games**. All **24 backend tests** passed. Sustained 60 FPS and live Unity reconnection remain open. No standalone build has been approved.
+
+<details>
+<summary>Pre-release verification, limitations and Editor frame times</summary>
 
 **FAIL · sustained 60 FPS remains open.** Testing on 26 December 2026 used an isolated Editor copy and a temporary local database. No desktop player was packaged. Visual approval remains with the owner.
 
@@ -166,6 +236,8 @@ Per-device timings cover active sessions. All devices includes instruction and r
 | power-rush | 1280 | 1546 | 60.0 | 56.2 | 17.06 | 17.18 | 22.50 |
 | power-rush | 1920 | 1675 | 59.9 | 42.9 | 17.09 | 18.17 | 45.58 |
 | signal-escape | 1280 | 63 | 59.8 | 49.5 | 17.11 | 20.18 | 20.18 |
+
+</details>
 
 ## Contracts
 
