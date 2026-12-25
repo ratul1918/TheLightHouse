@@ -28,7 +28,7 @@ By nightfall, wet footprints lead down to the cellar. None lead back up.
 
 | Daniel Hale | The Boatman | Thomas Crane | The Drowned |
 | :---: | :---: | :---: | :---: |
-| ![Daniel in his keeper jacket](docs/showcase/daniel.jpg) | ![The Boatman holding a lantern on the crossing](docs/showcase/boatman.jpg) | ![Crane on the rocky shoreline](docs/showcase/crane.jpg) | ![A Drowned sailor approaching out of the surf](docs/showcase/drowned.jpg) |
+| ![Daniel in his keeper jacket](docs/showcase/daniel.jpg) | ![The Boatman holding a lantern on the crossing](docs/showcase/boatman.jpg) | ![Crane on the rocky shoreline](docs/showcase/crane.jpg) | ![Two Drowned sailors approaching the dock at night](docs/showcase/drowned-pursuit.jpg) |
 | A former sailor who still hears the men he left behind. | He knows the crossing and when to turn back. | The missing keeper left a warm lamp and an unfinished watch. | They wait in the shallows. Look away and they move. |
 
 **Marta** is the voice on the other end of the radio. She knows the island, the equipment and more about Daniel than he expects.
@@ -42,7 +42,7 @@ The generator fails in a storm. You can keep the beacon alive by turning the eme
 | [![Approaching the lighthouse by ferry at dawn](docs/showcase/arrival.jpg)](docs/showcase/arrival.jpg) | [![The lit beacon in the lantern gallery](docs/showcase/beacon.jpg)](docs/showcase/beacon.jpg) |
 | Learn the route from the dock to the tower while you can still see it. | Carry fuel upstairs, check the feed and ignite the lamp by hand. |
 | **The escape ladder** | **The shallows** |
-| [![Daniel gripping the exterior ladder](docs/showcase/ladder.jpg)](docs/showcase/ladder.jpg) | [![Drowned sailors in the shallows at first light](docs/showcase/tide.jpg)](docs/showcase/tide.jpg) |
+| [![Daniel gripping the exterior ladder](docs/showcase/ladder.jpg)](docs/showcase/ladder.jpg) | [![Drowned sailors in the shallows at first light](docs/showcase/dawn-shoreline.jpg)](docs/showcase/dawn-shoreline.jpg) |
 | Take the outside route between the gallery and courtyard when the stairs are unsafe. | Keep the shoreline in sight as you move between buildings. |
 
 *The portraits and gameplay stills come from in-engine captures. Select a gameplay image to inspect it at full resolution.*
