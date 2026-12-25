@@ -52,11 +52,27 @@ namespace TheLightHouse
 
         string breathKey, exitKey, status;
         PlayerHealthState health;
+        DoorKnocker knocks;
+        float sampleAt;
+        void Update()
+        {
+            if(!panel.activeSelf || Time.time<sampleAt)return;
+            sampleAt=Time.time+.15f;
+            var current=Status();
+            if(status==current)return;
+            status=current;
+            RefreshLabel();
+        }
         string Status()
         {
             var spot = health ? health.CurrentSpot : null;
             if (!spot) return "";
-            if (spot.RecoveringBreath) return "Recovering";
+            if (spot.RecoveringBreath) return "Out of breath · let go and recover";
+            if (spot.BeingChecked) return spot.HoldingBreath ? "At the door · keep still" : "He is checking here · hold now";
+            if (spot.AfterKnocks && !spot.CloseBreathing)
+                return spot.QuietElapsed>0 ? "Knocks stopped · listen for the last steps" : "Stay quiet while he searches";
+            if (knocks && knocks.IsKnocking && !spot.CloseBreathing)
+                return "They are knocking · stay inside";
             return spot.HoldingBreath ? "Holding" : spot.CloseBreathing ? "Breathing loudly · hold briefly" : "In cover · listen for feet";
         }
         void Hidden(PlayerHiddenEvent state)
@@ -66,16 +82,17 @@ namespace TheLightHouse
                 var owner = FindAnyObjectByType<FirstPersonController>();
                 var map = owner?.ChartInput?.actionMap;
                 health = owner ? owner.GetComponent<PlayerHealthState>() : null;
+                knocks=FindAnyObjectByType<DoorKnocker>();
                 status = Status();
                 var rect = (RectTransform)panel.transform;
-                rect.sizeDelta = health ? new Vector2(area.width * 1.35f, area.height * 2) : area.size;
+                rect.sizeDelta = health ? new Vector2(area.width * 1.65f, area.height * 2.25f) : area.size;
                 rect.anchoredPosition = health ? Vector2.zero : new Vector2(area.x,-area.y);
                 rect.anchorMin = rect.anchorMax = health ? new Vector2(.5f,nightAnchor) : Vector2.up;
                 rect.pivot = health ? new Vector2(.5f,1) : Vector2.up;
                 var display = health ? InputBinding.DisplayStringOptions.DontIncludeInteractions : default;
                 label.resizeTextForBestFit = health;
                 label.resizeTextMinSize = 12;
-                label.resizeTextMaxSize = fontSize;
+                label.resizeTextMaxSize = fontSize+2;
                 breathKey = map?.FindAction("HoldBreath")?.GetBindingDisplayString(0, display) ?? "Hold breath";
                 exitKey = map?.FindAction("Interact")?.GetBindingDisplayString(0, display) ?? "Interact";
                 RefreshLabel();

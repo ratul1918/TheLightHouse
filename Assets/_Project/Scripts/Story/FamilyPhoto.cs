@@ -218,7 +218,6 @@ namespace TheLightHouse
                 float hold = portrait ? recollectionSeconds : inspectDuration;
                 for (float t=0; t<hold; t+=Time.deltaTime) yield return null;
                 while (SubtitleUI.Instance && SubtitleUI.Instance.IsPending(revelation)) yield return null;
-                if (portrait) yield return memory.Intercept();
                 yield return story.MoveLids(this,true,.21f);
                 if (memory) memory.Restore();
                 view.transform.SetPositionAndRotation(study,aim);

@@ -949,3 +949,26 @@ During the existing first-person dock recollection, only after Daniel finishes n
 During the existing Act V live lure view, include the nearest visible shoreline actor in the framing when the courtyard sightline is clear. Camera framing cannot advance or reposition an actor.
 
 On chapter completion, an active ladder traversal keeps its controls until dismount. Delay the chapter curtain so the hands cannot cover its text. Retry and explicit loading retain the current immediate release path.
+
+### Final campaign realism
+- Preserve the existing Drowned manager, route ownership and observation gates. Skin seams share geometric and deformation representatives. Gait follows measured motion and depth. The beacon interrupts the reaching pose.
+- Act III patrols cannot select a higher floor without evidence. A heard crank or a tracked target can still lead upstairs. The flooded starter is serviced inside the marked generator bay. Use its existing generator-restart transaction and checkpoint.
+- After A4-B05 Crane cannot attack. The live actor uses a reachable guard point against an existing courtyard figure. No temporary enemy, new beat, damage, inventory or save entry is permitted. The last entry still owns A4-B06.
+- During the siege, extinguished light plus the existing door threshold starts an explicit warning. The player can restore light to cancel the timed breach. This is a siege penalty, distinct from direct melee. Dawn ends pressure. Ladder contact and shore motion are visual changes only.
+
+On Night Watch, an audible player action during visible pursuit can establish the first sound response after the last wet print. Use the same hearing radius, masking, floor and occlusion checks as investigation. Keep a live chase on its current target. A missed or inaudible action cannot establish the beat.
+
+### V6 presentation and contact
+
+- On Night Watch the locker reports the live inspection, knocking and quiet-breath phases. The quiet interval and the actual story event remain authoritative. No timer in the HUD advances a beat.
+- The flooded engine is an optional inspection. The gallery crank is the only storm power source. The bay sign and HUD destination describe the same south entrance.
+- A committed Crane strike requires an unobstructed torso corridor at contact as well as the existing range, facing and vertical tests. A missed strike still consumes recovery.
+- The gate defense uses the current scene actors. Only a nearby advancing figure reacts to the block. Bystanders flinch without being moved or changing story state.
+- Beacon countdowns reflect active lamp time and DawnController progression. A courtyard view leaves Power Rush interactive. No new inventory events, story flags, save fields or server messages.
+
+### Focused route and performance cues
+- In the storm and finale the chart can point to the existing exterior ladder at a usable landing. Reaching the ladder never commits a story event. Courtyard, dynamo, dawn and pier triggers keep their existing authority. During the siege, upper descent remains locked.
+- The gate block and shore gestures affect pose only. The live courtyard shot replaces the world view above the active crank controls and never acquires input or changes the lamp clock. Credits retain the ending event and return action.
+
+### Final contact pass
+- Ladder grip release, boot planting and wading alter presentation only. Movement, noise and progression retain their existing owners. Gate recoil and the existing impact cue follow the block contact window and fire once.

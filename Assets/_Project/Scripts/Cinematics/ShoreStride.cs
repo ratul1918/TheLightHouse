@@ -54,7 +54,9 @@ namespace TheLightHouse
         int index;
         float phase, load, wetness, kneeling, sink, look, lift, sway, gazeWeight = 1;
         bool moving, retiring;
-        Vector3 last;
+        Vector3 last, landing;
+        Quaternion landingFacing;
+        float interval;
         Quaternion lastHeading;
         Boot swing;
         float side;
@@ -142,40 +144,53 @@ namespace TheLightHouse
             swing = side > 0 ? right : left;
             last = swing.point;
             lastHeading = swing.heading;
-            load = Mathf.SmoothStep(0, 1, Mathf.Clamp01(Depth / .48f));
+            bool pivot=index<pivots;
+            float station=Mathf.Clamp(index-pivots+1,0,strides)*distance/strides;
+            landingFacing=pivot ? Quaternion.Slerp(introduction,outbound,
+                Mathf.Min(1,(index+1f)/(pivots-1))) : outbound;
+            landing=Target(start+direction*station,landingFacing,side);
+            float waterAtBoot=wake ? wake.Height(landing) : Water;
+            float nextDepth=Mathf.Max(0,waterAtBoot-landing.y+ankleHeight);
+            load=Mathf.SmoothStep(0,1,Mathf.Clamp01((Depth+nextDepth)*.5f/.62f));
+            interval=pivot ? turnSeconds : stepSeconds*(1+load*.67f);
+            if(!pivot && (index==pivots || index==pivots+strides))interval*=1.12f;
         }
 
         internal void Advance(float delta)
         {
             if (AtRest || delta <= 0) return;
             bool pivot = index < pivots;
-            float duration = pivot ? turnSeconds : stepSeconds * (1 + load * .56f);
+            float duration = interval;
             phase = Mathf.Min(1, phase + delta / duration);
             float u = Mathf.SmoothStep(0, 1, phase);
+            float swingPhase = Mathf.SmoothStep(0,1,Mathf.InverseLerp(.08f,.94f,phase));
             float arc = Mathf.Sin(phase * Mathf.PI);
-            var targetHeading = pivot ? Quaternion.Slerp(introduction, outbound,
-                Mathf.Min(1, (index + 1f) / (pivots - 1))) : outbound;
             var facing = pivot ? Quaternion.Slerp(introduction, outbound, (index + u) / pivots) : outbound;
             int step = index - pivots;
             float stride = distance / strides;
-            float station = Mathf.Clamp(step + 1, 0, strides) * stride;
             // Move the pelvis between the stationary boot and the next contact.
             float travel = step + phase - .5f;
             if (step == 0) travel = .5f * phase * phase;
             if (step == strides) travel = strides - .5f * (1 - phase) * (1 - phase);
             var center = Ground(start + direction * (Mathf.Max(0, travel) * stride));
             actor.SetPositionAndRotation(center, facing);
-            swing.point = Vector3.Lerp(last, Target(start + direction * station, targetHeading, side), u)
-                        + Vector3.up * (arc * stepHeight * (pivot ? .65f : 1 + .85f * load));
-            swing.heading = Quaternion.Slerp(lastHeading, targetHeading, u);
-            lift = arc * .028f;
-            sway = -side * arc * .034f;
+            var foot=Vector3.Lerp(last,landing,swingPhase);
+            float clearance=stepHeight*(pivot ? .65f : 1+.48f*load);
+            foot.y=Mathf.Max(foot.y,Ground(foot).y+ankleHeight)+arc*clearance;
+            swing.point=foot;
+            swing.heading=Quaternion.Slerp(lastHeading,landingFacing,u);
+            float roll=Mathf.Sin(2*Mathf.PI*phase)*arc;
+            swing.heading*=Quaternion.Euler(roll*(pivot?3:9)*(1-.55f*load),0,0);
+            lift=arc*.028f*(1-.5f*load);
+            sway=-side*arc*Mathf.Lerp(.026f,.037f,load);
             // Short pivot steps and loaded wading steps must not play a full running stride.
             rig.SetFloat(Speed, pivot ? .42f : Mathf.Clamp(stride/duration,.48f,1.6f), .08f, delta);
             rig.speed = Mathf.Clamp(.625f / duration, .55f, 1.36f);
             if (phase < 1) return;
             var contact = swing.point - Vector3.up * ankleHeight;
-            if (wake && contact.y <= Water + .012f) wake.Contact(contact, true, false, true);
+            float immersion=(wake ? wake.Height(contact) : Water)-contact.y;
+            if (wake && immersion>=-.012f) wake.Contact(contact,true,immersion<.09f && load<.15f,true,
+                Vector3.ProjectOnPlane(landing-last,Vector3.up)/duration,Mathf.Clamp01(immersion/1.5f));
             else GameEvents.RaiseAudioCue(new(side > 0 ? "footstep.wetstone.walk.01" : "footstep.wetstone.walk.02",
                 contact, pivot ? .09f : .18f));
             index++;
@@ -210,7 +225,8 @@ namespace TheLightHouse
             actor.position = basePoint + drift;
         }
 
-        internal void Pose(Vector3 eye, float attention)
+        float bow;
+        internal void Pose(Vector3 eye, float attention,float nod)
         {
             if (Time.deltaTime <= 0) return;
             if (!moving && !retiring) rig.SetFloat(Speed, 0);
@@ -221,12 +237,13 @@ namespace TheLightHouse
                 left.Fit(left.point, left.heading, weight);
                 right.Fit(right.point, right.heading, weight);
             }
+            bow=Mathf.MoveTowards(bow,nod,Time.deltaTime*9);
             float breathe = Mathf.Sin(Time.time * 1.54f) * (1 - sink);
             Vector3 gaze = eye - head.position;
             float yaw = Vector3.SignedAngle(actor.forward, Vector3.ProjectOnPlane(gaze, Vector3.up), Vector3.up);
             look = Mathf.MoveTowardsAngle(look, Mathf.Clamp(yaw, -105, 105) * attention, 85 * Time.deltaTime);
             chest.rotation = Quaternion.AngleAxis(look * .38f, Vector3.up) *
-                Quaternion.AngleAxis(breathe + load * 5 + sink * 20, actor.right) * chest.rotation;
+                Quaternion.AngleAxis(breathe + bow*.55f + load * 5 + sink * 20, actor.right) * chest.rotation;
             float pitch = -Mathf.Atan2(gaze.y, Vector3.ProjectOnPlane(gaze,Vector3.up).magnitude) * Mathf.Rad2Deg;
             head.rotation = Quaternion.AngleAxis(look * .62f, Vector3.up) *
                 Quaternion.AngleAxis(Mathf.Clamp(pitch, -18, 15) * attention + 12 * sink, head.right) * head.rotation;
@@ -235,7 +252,7 @@ namespace TheLightHouse
             {
                 float response = Mathf.SmoothStep(0, 1, gazeWeight) * (1 - Mathf.SmoothStep(0, 1, Mathf.Abs(look) / 25f));
                 var target = Quaternion.LookRotation(gaze) * headRest;
-                head.rotation = Quaternion.Slerp(head.rotation, target, .84f * response);
+                head.rotation = Quaternion.Slerp(head.rotation, target, .93f * response);
             }
             presentation?.FocusEyes(eye, gazeWeight);
             float damp = Mathf.Clamp01(Depth / 1.15f);

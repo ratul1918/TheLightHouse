@@ -160,6 +160,20 @@ namespace TheLightHouse
             foreach (var figure in figures)
                 if (figure) figure.gameObject.SetActive(false);
         }
+        internal Vector3? BreachOrigin(Vector3 player)
+        {
+            Vector3? origin=null;
+            float best=float.PositiveInfinity;
+            foreach(var figure in figures)
+            {
+                if(!figure || !figure.isActiveAndEnabled || !figure.AtDoor)continue;
+                var delta=figure.transform.position-player;
+                if(delta.sqrMagnitude>=best)continue;
+                best=delta.sqrMagnitude;
+                origin=figure.transform.position;
+            }
+            return origin;
+        }
         public int FiguresAtDoor
         {
             get

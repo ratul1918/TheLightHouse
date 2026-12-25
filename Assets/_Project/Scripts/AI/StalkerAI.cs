@@ -93,6 +93,7 @@ namespace TheLightHouse
         private float readingSpeed=1f;
         private void StormBeat(StoryBeatTriggeredEvent e)
         {
+            if(e.Id=="A2-B03")announcedFirstNoise=false;
             if(e.Id=="A3-B09"&&stormSettings)
             {
                 stormComplete=true;ClearEvidence();
@@ -121,6 +122,8 @@ namespace TheLightHouse
             if (postRevealMode) return;
             postRevealMode = true;
             ClearEvidence();StopNavigation();ChangeState(StalkerState.Idle);
+            if(gameObject.scene.name=="Act4" && !GetComponent<GateInterception>())
+                gameObject.AddComponent<GateInterception>().Prepare();
         }
         internal void ResetContactOnLoad()
         {
@@ -406,7 +409,7 @@ namespace TheLightHouse
         {
             if (postRevealMode || strike!=Strike.Ready || !HearingEnabled || stormComplete || currentState == StalkerState.Retreat) return;
             if (eventData.Source == gameObject || (actTwo && Time.time < nextHearingTime)) return;
-            if(currentState==StalkerState.Hunt && Time.time-lastSeen<forgetAfter)return;
+            bool tracking=currentState==StalkerState.Hunt && Time.time-lastSeen<forgetAfter;
             if(currentState==StalkerState.CheckHidingSpot && playerHidden)return;
             bool machinery=stormSettings && eventData.Source && eventData.Source.GetComponent<CrankStation>();
             if(!machinery && Mathf.Abs(eventData.Position.y-transform.position.y)>maxFloorGap)return;
@@ -434,9 +437,20 @@ namespace TheLightHouse
                 return;
             }
 
+            if (tracking)
+            {
+                if (eventData.PlayerAction)
+                {
+                    GameEvents.RaiseNoiseRegistered(eventData);
+                    nextHearingTime=Time.time+hearingCooldown;
+                    AnnounceResponse(eventData);
+                }
+                return;
+            }
             bool climb = machinery &&
                 eventData.Position.y >= stormSettings.lanternY && transform.position.y < stormSettings.lanternY;
-            if (currentState==StalkerState.Climb && (climb || Time.time<resumeClimbAt)) return;
+            if (currentState==StalkerState.Climb && (climb ||
+                Time.time<resumeClimbAt && !eventData.PlayerAction)) return;
             bool breathLead=playerHidden && player && player.CurrentSpot && !player.CurrentSpot.HoldingBreath &&
                 eventData.Source && eventData.Source.transform.IsChildOf(player.transform) &&
                 eventData.Loudness>=3 && distanceToNoise<4;
@@ -450,11 +464,25 @@ namespace TheLightHouse
             }
 
             var filter = new NavMeshQueryFilter { agentTypeID = agent.agentTypeID, areaMask = agent.areaMask };
-            if (!NavMesh.SamplePosition(eventData.Position, out var target, sampleRadius, filter) ||
-                Mathf.Abs(target.position.y-eventData.Position.y)>maxFloorGap ||
-                !agent.CalculatePath(target.position, investigationPath ??= new NavMeshPath()) ||
-                investigationPath.status != NavMeshPathStatus.PathComplete ||
-                !agent.SetPath(investigationPath)) return;
+            bool Route(Vector3 point,out NavMeshHit goal) =>
+                NavMesh.SamplePosition(point,out goal,sampleRadius,filter) &&
+                Mathf.Abs(goal.position.y-eventData.Position.y)<=maxFloorGap &&
+                agent.CalculatePath(goal.position,investigationPath ??= new NavMeshPath()) &&
+                investigationPath.status==NavMeshPathStatus.PathComplete && agent.SetPath(investigationPath);
+            if (!Route(eventData.Position,out var target))
+            {
+                // The crank housing can sample an isolated polygon. Approach from the gallery walk instead.
+                if (!climb || waypoints==null)return;
+                bool found=false;
+                foreach (var marker in waypoints)
+                {
+                    if (!marker || Mathf.Abs(marker.position.y-eventData.Position.y)>maxFloorGap ||
+                        !Route(marker.position,out target))continue;
+                    found=true;
+                    break;
+                }
+                if(!found)return;
+            }
 
             agent.isStopped = false;
             if(eventData.PlayerAction)GameEvents.RaiseNoiseRegistered(eventData);
@@ -468,10 +496,15 @@ namespace TheLightHouse
                 return;
             }
 
-            bool playerNoise = player && eventData.Source &&
-                eventData.Source.transform.IsChildOf(player.transform);
             if(breathLead) Inspect(player.CurrentSpot);
             else ChangeState(StalkerState.Investigate);
+            AnnounceResponse(eventData);
+        }
+
+        void AnnounceResponse(NoiseEmittedEvent eventData)
+        {
+            bool playerNoise = player && eventData.Source &&
+                eventData.Source.transform.IsChildOf(player.transform);
             if (actTwo && playerNoise && !announcedFirstNoise)
             {
                 announcedFirstNoise = true;
@@ -595,6 +628,8 @@ namespace TheLightHouse
                 int index=(first+n)%waypoints.Length;
                 var waypoint=waypoints[index];
                 if (!waypoint) continue;
+                // A routine patrol can descend. Ascending to the gallery requires evidence.
+                if (stormSettings && waypoint.position.y>transform.position.y+maxFloorGap) continue;
                 Vector3 point=herding?herding.Bias(waypoint.position):waypoint.position;
                 if ((point-transform.position).sqrMagnitude<1 ||
                     !NavMesh.SamplePosition(point,out var dest,sampleRadius,filter) ||

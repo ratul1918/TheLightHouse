@@ -12,6 +12,19 @@ namespace TheLightHouse.Editor
         const string Output="Assets/_Project/Resources/EscapeLadder.prefab";
         const float Cut=.090f, End=.878f;
         public const float Rise=26.35f;
+        const float GripRadius=.015f, SourceRadius=.0335f;
+        const float FlightStep=Rise/88;
+        static Vector3 FitRung(Vector3 point)
+        {
+            // The imported rungs have a 67 mm diameter. Keep the welds and taper into the existing hand bore.
+            int index=Mathf.FloorToInt(point.y/FlightStep);
+            if(index<0 || index>=11)return point;
+            var centre=new Vector3(point.x,(index+.5f)*FlightStep,0);
+            var radial=point-centre;
+            if(radial.sqrMagnitude>.055f*.055f)return point;
+            float taper=Mathf.SmoothStep(0,1,Mathf.InverseLerp(.238f,.273f,Mathf.Abs(point.x)));
+            return centre+radial*Mathf.Lerp(GripRadius/SourceRadius,1,taper);
+        }
         [MenuItem("TheLightHouse/Art/Bake courtyard escape")]
         public static void Run()
         {
@@ -71,7 +84,7 @@ namespace TheLightHouse.Editor
                                 if(!index.TryGetValue(key,out int value))
                                 {
                                     index[key]=value=points.Count;
-                                    points.Add(p);normals.Add(n[a]);coords.Add(uv[a]);
+                                    points.Add(FitRung(p));normals.Add(n[a]);coords.Add(uv[a]);
                                 }
                                 faces.Add(value);
                             }

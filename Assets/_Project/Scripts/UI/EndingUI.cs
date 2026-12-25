@@ -15,6 +15,9 @@ namespace TheLightHouse
         [SerializeField] Text credits;
         [SerializeField, TextArea] string creditsText;
         [SerializeField] float fadeDuration=3f;
+        [SerializeField] Color creditsShade=new Color32(4,10,16,182);
+        [SerializeField,Range(18,32)] int creditSize=27;
+        [SerializeField,Range(38,64)] int titleSize=54;
         Button mainMenu;
         Text finalWatch;
 
@@ -22,6 +25,17 @@ namespace TheLightHouse
         {
             if (!group) return;
             group.alpha = 0f;
+            var shade=group.GetComponent<Image>() ?? group.gameObject.AddComponent<Image>();
+            shade.color=creditsShade;
+            shade.raycastTarget=false;
+            foreach(var line in new[]{title,credits})
+            {
+                if(!line)continue;
+                line.color=Color.white;
+                var shadow=line.GetComponent<Shadow>() ?? line.gameObject.AddComponent<Shadow>();
+                shadow.effectColor=Color.black;
+                shadow.effectDistance=new Vector2(1,-2);
+            }
             group.interactable = false;
             group.blocksRaycasts = false;
             var node = new GameObject("Return to Main Menu", typeof(RectTransform), typeof(Image), typeof(Button));
@@ -79,12 +93,25 @@ namespace TheLightHouse
         {
             if (title)
             {
+                title.fontSize=titleSize;
+                title.alignment=TextAnchor.MiddleCenter;
                 title.text = "The LightHouse";
                 title.font = Resources.Load<Font>("Interface/Cinzel") ?? title.font;
-                title.color = new Color32(220, 195, 145, 255);
+                title.color = new Color32(255, 227, 170, 255);
             }
-            if (credits) credits.text = (string.IsNullOrWhiteSpace(creditsText) ? DefaultCredits : creditsText) +
-                AudioCredits + "\n\nCinzel and Inter · SIL Open Font License 1.1";
+            if (credits)
+            {
+                credits.font=Resources.Load<Font>("Interface/Inter") ?? credits.font;
+                credits.alignment=TextAnchor.MiddleCenter;
+                credits.lineSpacing=1.08f;
+                credits.resizeTextForBestFit=true;
+                credits.resizeTextMinSize=14;
+                credits.resizeTextMaxSize=creditSize;
+                credits.rectTransform.anchorMin=new Vector2(.06f,.27f);
+                credits.rectTransform.anchorMax=new Vector2(.94f,.56f);
+                credits.text = (string.IsNullOrWhiteSpace(creditsText) ? DefaultCredits : creditsText) +
+                    AudioCredits + "\n\nCinzel and Inter · SIL Open Font License 1.1";
+            }
             var eyes = player ? player.GetComponent<CinematicView>() : null;
             if (eyes) eyes.Begin(this,false,false);
             float elapsed=0;

@@ -34,7 +34,10 @@ namespace TheLightHouse
         [SerializeField, Min(0)] float linePause = .32f;
         [SerializeField, Min(0)] float lastGlance = 1.65f;
         [SerializeField, Range(0, .22f)] float focusFraction = .12f;
-        float originalFov, framed;
+        [SerializeField,Range(.5f,3)] float westClearance=1.85f;
+        [SerializeField,Range(0,.25f)] float portraitPush=.17f;
+        [SerializeField,Range(0,16)] float goodbyeNod=8;
+        float originalFov, framed, nod, portrait;
         [SerializeField, Min(.7f)] float standingFocus = 1.09f;
         ShoreStride stride;
         float attention, aimHeight;
@@ -188,11 +191,14 @@ namespace TheLightHouse
                 {
                     if (SkipRequested()) break;
                     GameEvents.RequestDialogue(line);
+                    nod=line==hum ? 1 : 0;
                     do { yield return null; }
                     while (!SkipRequested() && SubtitleUI.Instance && SubtitleUI.Instance.IsPending(line));
                     if (line != farewellLine) yield return Pause(linePause);
                 }
+                nod=1;
                 yield return Pause(hesitationSeconds);
+                nod=0;
                 if (stride != null && !SkipRequested())
                 {
                     attention = 0;
@@ -256,7 +262,8 @@ namespace TheLightHouse
             var rig = crane.GetComponentInChildren<Animator>();
             var center = shore.bounds.center;
             var start = center + conversationOffset;
-            var end = center + wadeOffset;
+            // Keep the last steps west of the projected line from Daniel through the pier posts.
+            var end = center + wadeOffset + Vector3.left * westClearance + Vector3.forward * .7f;
             // Ignore the ferry, floating debris and the elevated pier deck above the bed.
             var bed = FindBed(start);
             if (!rig || !rig.isHuman || !bed)
@@ -269,7 +276,7 @@ namespace TheLightHouse
             attention = 1;
             aimHeight = standingFocus;
             originalFov = story && story.Eye ? story.Eye.fieldOfView : 0;
-            framed = 0;
+            framed = portrait = nod = 0;
             stride = new ShoreStride(crane, rig, start, end, Eye, bed,
                 waterPose ? waterPose.position.y : end.y - 3, pace, stepLength, turnStepSeconds,
                 stance, bootHeight, strideClearance);
@@ -299,12 +306,13 @@ namespace TheLightHouse
             if (story && story.Eye && originalFov > 0 && !story.Reduced)
             {
                 framed = Mathf.MoveTowards(framed, staged ? 1 : 0, Time.deltaTime / 1.45f);
-                story.Eye.fieldOfView = originalFov * (1 - focusFraction * CinematicView.Ease(framed));
+                portrait=Mathf.MoveTowards(portrait, attention>0 && stride!=null && stride.Depth<.12f ? 1:0,Time.deltaTime/1.8f);
+                story.Eye.fieldOfView = originalFov * (1 - (focusFraction+portraitPush*CinematicView.Ease(portrait))*CinematicView.Ease(framed));
             }
             if (!staged || !crane || stride == null) return;
-            stride.Pose(Eye, attention);
+            stride.Pose(Eye, attention,nod*goodbyeNod);
             FitFarewellHand();
-            Vector3 target = crane.position + Vector3.up * aimHeight;
+            Vector3 target = crane.position + Vector3.up * (aimHeight + portrait*.17f);
             target.y = Mathf.Max(stride.Water + .06f, target.y);
             focus = Vector3.SmoothDamp(focus, target, ref focusVelocity, trackingSeconds);
             player.FollowPeek(focus);

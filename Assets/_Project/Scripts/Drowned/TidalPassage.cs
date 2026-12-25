@@ -157,6 +157,7 @@ namespace TheLightHouse
             float direction=outward ? -1 : 1;
             Vector3 ahead=Sample(at+direction*.66f)-Sample(at-direction*.22f);
             float rate=(retreating ? retreatPace : pace)*Mathf.Lerp(1,.60f,waterLoad);
+            if(actor)rate*=actor.StrideFactor;
             float turn=actor ? actor.Alignment(ahead) : 1;
             rate*=PaceLimit(ahead.normalized)*(1-.28f*Mathf.Abs(ahead.normalized.y));
             speed=Mathf.MoveTowards(speed,Mathf.Min(rate*turn,Mathf.Sqrt(6*gap)),dt*3.9f);

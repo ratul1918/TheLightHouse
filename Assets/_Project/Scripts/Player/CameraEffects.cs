@@ -4,6 +4,7 @@ namespace TheLightHouse
 {
     public sealed class CameraEffects : MonoBehaviour
     {
+        [SerializeField,Range(0,1)] float strideBob=.72f;
         float dip;
         float shake;
         public void Land(float speed, PlayerMovementSettings settings)
@@ -21,7 +22,7 @@ namespace TheLightHouse
             float breath = stamina < settings.lowStaminaThreshold && !settings.disableBobAndFov
                 ? Mathf.Sin(Time.time * settings.breathingFrequency) * settings.breathingAmplitude : 0f;
             Vector3 jitter = settings.disableBobAndFov ? Vector3.zero : Random.insideUnitSphere * shake;
-            Vector3 target = new Vector3(lean * settings.leanDistance, height + bob + breath - (settings.disableBobAndFov ? 0f : dip), 0f) + jitter;
+            Vector3 target = new Vector3(lean * settings.leanDistance, height + bob*strideBob + breath - (settings.disableBobAndFov ? 0f : dip), 0f) + jitter;
             float blend = 1f - Mathf.Exp(-settings.cameraSmoothing * deltaTime);
             view.localPosition = Vector3.Lerp(view.localPosition, target, blend);
             view.localRotation = Quaternion.Euler(pitch, 0f, -lean * settings.leanAngle);

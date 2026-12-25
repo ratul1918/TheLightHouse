@@ -184,10 +184,13 @@ Shader "TheLightHouse/Harrow Ground"
                 half3 normal = normalize(n + .66 * (detail - n * dot(n,detail)));
                 half film = smoothstep(.19,.69,moisture) * _GlobalWetness * smoothstep(.87,.99,n.y);
                 normal = normalize(lerp(normal,half3(0,1,0),.74*film));
-                half tide = 1 - smoothstep(.04,.35,height);
+                // Let the strand retain a shallow wet fringe in existing pebble hollows.
+                half recess = saturate((1 - ground.aoGloss.x) * 1.6 + pools * .45);
+                half tide = 1 - smoothstep(.04,.35,height - sand * recess * .14);
+                half fringe = tide * (1 - tide) * 4 * sand * saturate(n.y);
                 ground.albedo *= lerp(half3(1,1,1),half3(.66,.74,.77),tide);
                 ground.albedo *= (1 + breakup * .39) * (1 - .24 * tide - _Rain * _GlobalWetness);
-                half smoothness = min(.77, .07 + ground.aoGloss.y * .64 + .38 * tide + _GlobalWetSmoothnessBoost);
+                half smoothness = min(.77, .07 + ground.aoGloss.y * .64 + .38 * tide + .13 * fringe * recess + _GlobalWetSmoothnessBoost);
                 return IslandLight(i.positionCS,p,normal,ground.albedo,0,min(.88,smoothness+.18*moisture+.12*film),lerp(1,ground.aoGloss.x,.4),i.fog);
             }
             ENDHLSL

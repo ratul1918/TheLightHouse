@@ -15,6 +15,7 @@ namespace TheLightHouse
         [SerializeField] ReferenceRain rain;
         [SerializeField] WindZone wind;
         [SerializeField, Range(0,1)] float skyBounce = .35f;
+        [SerializeField,Range(0,.35f)] float nightFill=.18f;
         [SerializeField] Color overcast = new(.87f,.96f,1.10f);
         [SerializeField] Color readingLight = new(1f,.78f,.54f);
         [SerializeField] Color utilityLight = new(.76f,.87f,.92f);
@@ -386,11 +387,12 @@ namespace TheLightHouse
             var options = GameSettingsManager.Instance ? GameSettingsManager.Instance.CurrentOptions : null;
             float brightness = options == null ? 1f : Mathf.Clamp(options.brightness, .2f, 2f);
             Color ambient = preset.ambientColor * brightness;
+            float night = 1 - Mathf.SmoothStep(0,1,Mathf.InverseLerp(.09f,.35f,preset.ambientColor.maxColorComponent));
             float cold = Mathf.Clamp01(displayed.rain + (1-displayed.daylight)*.55f);
             Color tint = Color.Lerp(Color.white,overcast,cold);
             RenderSettings.ambientSkyColor = ambient * tint * (1+skyBounce);
-            RenderSettings.ambientEquatorColor = ambient * Color.Lerp(Color.white,tint,.5f) * (1+skyBounce*.32f);
-            RenderSettings.ambientGroundColor = ambient * Color.Lerp(Color.white,groundBounce,skyBounce);
+            RenderSettings.ambientEquatorColor = ambient * Color.Lerp(Color.white,tint,.5f) * (1+skyBounce*.32f+night*nightFill);
+            RenderSettings.ambientGroundColor = ambient * Color.Lerp(Color.white,groundBounce,skyBounce)*(1+night*nightFill*.65f);
             if (directionalLight)
             {
                 directionalLight.color = Color.Lerp(preset.directionalLightColor, settings.lightningColor, Mathf.Clamp01(flash));

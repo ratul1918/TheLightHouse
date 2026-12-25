@@ -136,6 +136,8 @@ namespace TheLightHouse
                 {
                     var reader = FindAnyObjectByType<LogbookReaderUI>();
                     while (reader && reader.IsOpen) yield return null;
+                    var cover=FindAnyObjectByType<GateInterception>();
+                    if (cover)yield return cover.Cover(FindAnyObjectByType<FirstPersonController>());
                 }
                 while (CinematicView.Current && CinematicView.Current.FirstLight) yield return null;
                 float deadline = Time.unscaledTime + storyVoiceDrainTimeout;

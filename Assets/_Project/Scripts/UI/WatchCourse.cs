@@ -30,7 +30,7 @@ namespace TheLightHouse
             ? Mathf.CeilToInt(beacon.CurrentFuel) : -1;
         internal string ReserveLabel => WaitingForDimLight
             ? $"{ReserveReading} L   ·   Beam dims at {beacon.WeakBeamMark:0.#} L"
-            : $"{ReserveReading} L   ·   Reserve {beacon.ReserveMark:0} L";
+            : ReserveReading<=beacon.ReserveMark ? $"Low fuel · {ReserveReading} L" : $"Fuel {ReserveReading} L · reserve at {beacon.ReserveMark:0} L";
         readonly StoryDirector story = Object.FindAnyObjectByType<StoryDirector>();
         readonly Inventory inventory;
         readonly LanternInteract inlet = Object.FindAnyObjectByType<LanternInteract>();
@@ -170,7 +170,7 @@ namespace TheLightHouse
             "A3-B09" => StormTime,
             "A5-B02" when finale => finale.HoldTime,
             "A5-B04" when dawn => $"Dawn {Progress}%",
-            "A2-B06" when Progress >= 0 => $"Approach {Progress}%",
+            "A2-B06" when Progress >= 0 => Progress>=100 ? "At the door" : "Closing in",
             _ => ""
         };
 
@@ -187,6 +187,15 @@ namespace TheLightHouse
             if (owner.IsHidden)
                 return new("Listen for the stairs to clear", "Stay quiet",
                     "Leave cover when the footsteps fade. Return to the crank at the top of the tower.");
+            if (!upstairs && generator && !generator.RestartAttempted && generator.IsDead &&
+                generator.TryGetComponent<GeneratorBay>(out var bay) && (owner.transform.position-generator.transform.position).sqrMagnitude<25)
+            {
+                if(bay.Inside(owner.transform.position))
+                    return new("Optional · test the starter","Power comes from the crank upstairs","Fit the gears. The starter makes noise. Esc releases it if Crane approaches.","Flooded Generator");
+                return new("Optional · test the generator","South entrance · opposite shed","Optional starter test. Watch the doorway, or return upstairs to crank.","Diesel service sign");
+            }
+            if (beat is "A3-B03" or "A3-B04" or "A3-B09" && AtLadderBase)
+                return ToCrank;
             if (beat=="A3-B03" && generator && generator.RestartAttempted && !upstairs)
                 return new("Starter flooded · use the crank", "Top floor · follow the spiral",
                     "The gears turn but the engine is flooded. The hand crank beside the lamp bypasses it.",crank);
@@ -356,12 +365,12 @@ namespace TheLightHouse
                         return new("Turn inland and retreat", "Tower base", "It only moves unseen. Face away and find cover.", "cover");
                     if (shore && !shore.Advancing)
                         return new("Keep the shore out of sight", "Stay in cover", "The light holds it back. Listen for footsteps and save your breath.", spot ? null : "cover");
-                    return spot ? new("Stay hidden and listen", "Look through the slats", "Pan toward the stairs. Hold your breath when the footsteps get close.") :
+                    return spot ? new("Stay hidden and listen", "Keep still until the knocking stops", "Pan toward the stairs. Hold your breath when the footsteps get close.") :
                         new("Hide in the generator locker", "Approach · turn inland", "Use the locker or other cover. Wait for knocking.", "cover");
                 default:
                     if (!spot) return new("Hide in the generator locker", "Tower base · use cover",
                         "Enter a locker or cabinet. Leave the front door alone.", "cover");
-                    return new("Stay hidden through knocks", knocks && knocks.IsKnocking ? $"In cover · {knocks.SecondsLeft} s left" : "In cover · stay still",
+                    return new("Stay hidden through knocks", knocks && knocks.IsKnocking ? "At the door · stay out of sight" : "In cover · stay still",
                         "Hold breath in bursts. Stay after the last knock.");
             }
         }
@@ -383,8 +392,28 @@ namespace TheLightHouse
             return clue == null ? course.Hint : course.Place + "   ·   " + clue;
         }
 
+        bool AtLadderBase => owner.Escape && owner.Escape.Ready && !owner.IsHidden &&
+            Mathf.Abs(owner.transform.position.y-owner.Escape.Landing(false).y)<owner.Settings.standingHeight &&
+            owner.transform.position.z < (mainDoor ? mainDoor.transform.position.z : owner.Escape.Landing(false).z);
+
+        Course ToCrank => new("Climb to the hand crank","Exterior ladder · beside tower door",
+            "Face the rungs and climb up. Go through the gallery door to power the lamp.","ladder-up");
+
         internal Course Read(bool preview = false)
         {
+            var escape=owner.Escape;
+            if(escape && escape.Active)
+                return new("Emergency ladder","W up   ·   S down","Keep climbing to step onto the landing.");
+            if (Beat is "A5-B01" or "A5-B05" && escape && escape.CanDescend &&
+                Mathf.Abs(owner.transform.position.y-escape.Landing(true).y)<owner.Settings.standingHeight)
+                return new("Take the gallery ladder",Beat=="A5-B01"?"Down to the courtyard":"Down to the pier",
+                    "Open the balcony door. Face out at the gap on the left and climb down.","ladder-down");
+            if(Beat=="A5-B02" && AtLadderBase && (!finale || !finale.Breaching)) return ToCrank;
+            if(finale && finale.Breaching)
+                return new("Crank now",finale.BreachWarning,"The dark lets them through. Restore the beam upstairs to stop the breach.","Crank Station");
+            if(GateInterception.AwaitingExit)
+                return GateInterception.Defending ? new("Stay behind Crane","Tower entrance","He is holding the way out.")
+                    : new("Follow Crane to the courtyard","Tower front door","Take the spiral down and step through the front door. Crane is guarding the entrance.","tower-front-door");
             if (Beat is string id && id.StartsWith("A2-", System.StringComparison.Ordinal)) return NightWatch(id);
             if (!preview && stalker && stalker.Staggered && Beat!=null)
                 return new("Back away while he reels","Find cover","Break sight before he recovers. Save your stamina.","near-cover");
@@ -392,7 +421,7 @@ namespace TheLightHouse
             {
                 "A1-B01" => new("Listen to the boatman","Ferry","Listen for the rule that keeps the island safe after dark."),
                 "A1-B02" => new("Step onto the dock","Pier","Follow the planks toward the island.","Dock Trigger"),
-                "A1-B03" => new("Open the tower door","Tower entrance","Cross the pier to the round stone tower.","tower-front-door"),
+                "A1-B03" => new("Open the tower door","Stone tower · facing the pier","Follow the pier to the round tower. Use the door below the spiral stairs.","tower-front-door"),
                 "A1-B04" => new("Inspect the warm meal","Keeper’s house","Enter the house beside the tower and check the table.","Hot Meal"),
                 "A1-B05" => new("Answer the radio","Keeper’s house","Check the desk beside the dining area.","Radio"),
                 "A1-B06" => FirstLight(),
@@ -409,7 +438,7 @@ namespace TheLightHouse
                     (mainDoor && !mainDoor.IsOpen && owner.transform.position.z > mainDoor.transform.position.z) =>
                     new(Beat == "A5-B01" ? "Descend to the courtyard" : "Take the spiral down to the pier",
                         "Tower entrance","Leave through the tower front door. Avoid the side gate.","tower-front-door"),
-                "A5-B01" => new("Enter the flooded courtyard","Courtyard","Take the spiral down and go through the tower front door.","Courtyard Trigger"),
+                "A5-B01" => new("Enter the flooded courtyard","Courtyard","Walk into the open yard between the tower and pier.","Courtyard Trigger"),
                 "A5-B02" when mainDoor && !mainDoor.IsOpen &&
                     owner.transform.position.y <= owner.Settings.standingHeight &&
                     owner.transform.position.z < mainDoor.transform.position.z =>

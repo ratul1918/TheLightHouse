@@ -88,8 +88,45 @@ namespace TheLightHouse
 
         internal void Emerge() => passage?.Begin();
 
+        Vector3[] coverPath;
+        int coverCorner;
+        internal bool CanCoverGate=>presentation && figureId.StartsWith("courtyard-") && !InPassage && !returning;
+        internal bool StartCover(Vector3 target)
+        {
+            if(!CanCoverGate)return false;
+            var path=new UnityEngine.AI.NavMeshPath();
+            const int areas=UnityEngine.AI.NavMesh.AllAreas;
+            if(!UnityEngine.AI.NavMesh.SamplePosition(transform.position,out var start,1.6f,areas) ||
+                !UnityEngine.AI.NavMesh.SamplePosition(target,out var end,.75f,areas) ||
+                !UnityEngine.AI.NavMesh.CalculatePath(start.position,end.position,areas,path) ||
+                path.status!=UnityEngine.AI.NavMeshPathStatus.PathComplete)return false;
+            if(coverPath==null) presentation.BeginPassage();
+            coverPath=path.corners;
+            coverCorner=0;
+            return true;
+        }
+        internal bool TraceCover(float pace,bool reach)
+        {
+            if(coverPath==null || !presentation || Time.deltaTime<=0)return false;
+            var root=transform.position;
+            while(coverCorner<coverPath.Length && (coverPath[coverCorner]-root).sqrMagnitude<.0025f)coverCorner++;
+            bool arrived=coverCorner>=coverPath.Length;
+            var direction=arrived ? presentation.transform.forward : coverPath[coverCorner]-root;
+            float speed=pace*presentation.Alignment(direction);
+            var next=arrived ? root : Vector3.MoveTowards(root,coverPath[coverCorner],Time.deltaTime*speed);
+            transform.position=next;
+            presentation.MovePassage(direction,(next-root)/Time.deltaTime,0,false,reach);
+            return arrived;
+        }
+        internal void EndCover()
+        {
+            if(coverPath==null)return;
+            coverPath=null;
+            if(presentation)presentation.HoldPassage();
+        }
         void Update()
         {
+            if(coverPath!=null)return;
             if (route!=null && !returning)
             {
                 route.Tick(presentationAllowed && !Seen,DoorTarget);
@@ -157,7 +194,7 @@ namespace TheLightHouse
 
         private void RefreshPresentation()
         {
-            if (presentation && !InPassage && route==null) presentation.SetAuthorized(presentationAllowed && !Seen);
+            if (coverPath==null && presentation && !InPassage && route==null) presentation.SetAuthorized(presentationAllowed && !Seen);
         }
         public void SetFullDetail(bool fullDetail)
         {

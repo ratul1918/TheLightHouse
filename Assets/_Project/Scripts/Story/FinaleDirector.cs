@@ -18,7 +18,12 @@ namespace TheLightHouse
         internal float HealthySeconds => phaseTime;
         internal float ApproachRemaining => crankApproachTime;
         internal bool HoldingLight => lamp && lamp.CurrentState is LampState.CrankPowered or LampState.FuelLit;
-        internal string HoldTime => settings ? $"Light {Mathf.FloorToInt(phaseTime)}/{Mathf.CeilToInt(settings.holdDuration)} s" : "";
+        internal bool Breaching => active && extinguishedTime>0 && phase!=FinalePhase.Escape;
+        internal string BreachWarning => $"Gate breach in {Mathf.CeilToInt(settings.extinguishedGrace-extinguishedTime)}s · −{darknessDamage:0} HP";
+        DawnController sunrise;
+        void Awake()=>sunrise=FindAnyObjectByType<DawnController>();
+        internal string HoldTime => settings ? $"Hold {Mathf.Max(0,Mathf.CeilToInt(settings.holdDuration-phaseTime))} s more" : "";
+        internal string SunriseTime => sunrise && settings ? $"Dawn in {Mathf.Max(0,Mathf.CeilToInt(settings.dawnDuration-sunrise.Seconds))} s" : "Hold until dawn";
         internal float HoldProgress => settings ? Mathf.Clamp01(phaseTime / settings.holdDuration) : 0;
         internal bool ThreatActive => active && phase is FinalePhase.Hold or FinalePhase.CraneIntervenes or FinalePhase.DawnCountdown;
         void OnEnable(){GameEvents.GameStateChanged+=State;GameEvents.StoryBeatTriggered+=Beat;GameEvents.LampStateChanged+=OnLampState;GameEvents.LampPulse+=Pulse;GameEvents.RoomEntered+=EnterRoom;GameEvents.StorySignal+=OnStorySignal;}
@@ -72,7 +77,7 @@ namespace TheLightHouse
                 extinguishedTime+=Time.deltaTime;if(extinguishedTime>=settings.extinguishedGrace){extinguishedTime=0;if(player && !player.IsRecoveringFromCheckpoint && !player.Suspended)
                     {
                         GameEvents.RaisePlayerSpotted(new("drowned-at-door",player.transform.position));
-                        player.TakeDamage(darknessDamage);
+                        player.SiegeDamage(darknessDamage,drowned.BreachOrigin(player.transform.position));
                     }}
             }
             else extinguishedTime=0f;

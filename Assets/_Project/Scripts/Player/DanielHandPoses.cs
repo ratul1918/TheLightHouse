@@ -69,6 +69,9 @@ namespace TheLightHouse
 
         [SerializeField,Min(.1f)] float upperLength=.34f, lowerLength=.36f;
         [SerializeField] Vector3 shoulderOffset=new(.19f,1.4f,.04f);
+        [SerializeField,Range(0,24)] float releaseRoll=8;
+        [SerializeField,Range(10,40)] float plantedPitch=27;
+        [SerializeField] Vector3 gripCentre=new(0,.0005f,.0025f);
         void Plant(Transform hand, GalleryEscape ladder, bool right)
         {
             Vector3 offset=shoulderOffset;
@@ -80,7 +83,13 @@ namespace TheLightHouse
             float along=(d*d+upperLength*upperLength-lowerLength*lowerLength)/(2*d);
             Vector3 pole=Vector3.ProjectOnPlane(ladder.transform.right*(right?1:-1)-ladder.transform.up,axis).normalized;
             Vector3 elbow=shoulder+axis*along+pole*Mathf.Sqrt(Mathf.Max(0,upperLength*upperLength-along*along));
-            Seat(hand,grip,ladder.transform.right,grip-elbow);
+            var across=ladder.transform.right;
+            float free=ladder.FreeHand(right);
+            var forearm=Vector3.ProjectOnPlane(grip-elbow,across);
+            float bend=Vector3.SignedAngle(ladder.transform.forward,forearm,across);
+            float roll=-plantedPitch+Mathf.Clamp(bend+plantedPitch,-12,12)*.45f-releaseRoll*free;
+            Seat(hand,grip,across,Quaternion.AngleAxis(roll,across)*ladder.transform.forward);
+            hand.position-=hand.rotation*gripCentre;
         }
 
         static void Seat(Transform hand, Vector3 centre, Vector3 across, Vector3 approach)

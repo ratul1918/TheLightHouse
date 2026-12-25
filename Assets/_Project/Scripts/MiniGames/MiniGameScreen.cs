@@ -187,12 +187,9 @@ namespace TheLightHouse
                 showcase && showcase.Ranked ? "ONLINE CHALLENGE" : showcase ? "HARROW ROCK   /   PRACTICE" : stormStory ? "LANTERN ROOM   /   MANUAL POWER" : definition.Summary,14,Brass,TextAnchor.MiddleRight);
             resource = Label(Rect(frame, "Device state",new(.66f,.859f),new(.968f,.919f)), "", 18,Brass,TextAnchor.MiddleRight);
             objective = Label(Rect(frame, "Objective",new(.035f,.858f),new(.64f,.918f)),showcase && showcase.Ranked ? RaceObjective(CoastClient.Current.State) : definition.Objective,20,Bone);
-            if (stormStory || finalWatch)
-            {
-                objective.resizeTextForBestFit = true;
-                objective.resizeTextMinSize = 16;
-                objective.resizeTextMaxSize = 20;
-            }
+            objective.resizeTextForBestFit = true;
+            objective.resizeTextMinSize = 16;
+            objective.resizeTextMaxSize = 21;
             Action(Rect(frame,"Close challenge",new(.86f,.929f),new(.969f,.983f)),showcase && showcase.Ranked ? "Leave" : showcase ? "Showcase" : "Exit  [Esc]",
                 () => { if (showcase) showcase.BackToLibrary(); else Close(); },16);
             var visual = Rect(frame, "Gameplay board", new(.035f,.217f), new(.965f,.851f));
@@ -209,12 +206,12 @@ namespace TheLightHouse
             status = Label(Rect(frame,"Live feedback",new(.05f,.156f),new(.96f,.211f)), "", 17,Brass);
             status.resizeTextForBestFit = true;
             status.resizeTextMinSize = 13;
-            status.resizeTextMaxSize = 17;
+            status.resizeTextMaxSize = 19;
             controls = Label(Rect(frame,"Challenge controls",new(.036f,.093f),new(.966f,.155f)), "", 16,Bone);
             controls.supportRichText = true;
             controls.resizeTextForBestFit = true;
             controls.resizeTextMinSize = 13;
-            controls.resizeTextMaxSize = 16;
+            controls.resizeTextMaxSize = 18;
             commandArea = Rect(frame,"Challenge actions",new(.035f,.022f),new(.965f,.09f));
             primary = Action(Rect(commandArea,"Primary action",new(.817f,0),Vector2.one),"Start",Primary,19);
             contextual = Action(Rect(commandArea,"Context action",new(.666f,0),new(.802f,1)),"",Context,17);
@@ -754,17 +751,18 @@ namespace TheLightHouse
 
         string DynamoStatus(CrankStation station)
         {
+            if(finalWatch && finalWatch.Breaching)return "Crank now · "+finalWatch.BreachWarning;
             if (finalWatch && finalWatch.CurrentPhase == FinalePhase.Escape)
                 return "First light   ·   Leave the crank and return to the pier";
             if (station.Winded) return "Crank slipping   ·   Release and catch your breath";
             if (station.StaminaFraction < .2f) return "Arms tiring   ·   Ease off between strokes";
             if (!station.HealthyLight) return "Lamp below working charge   ·   Keep turning";
             if (finalWatch && finalWatch.CurrentPhase == FinalePhase.CraneIntervenes)
-                return "The light is holding   ·   Listen to the courtyard";
+                return "Light steady · match the next stroke";
             if (finalWatch && finalWatch.CurrentPhase == FinalePhase.DawnCountdown)
                 return "Crane is drawing them away   ·   Hold until dawn";
             if (finalWatch && finalWatch.CurrentPhase == FinalePhase.Hold)
-                return "Rest between strokes   ·   Only steady light counts";
+                return "Green strokes sustain the beam · rest between turns";
             if (stormStory && stormWatch && stormWatch.DarknessPassed)
                 return "Rest between strokes   ·   A dip pauses the timer without resetting it";
             return "Lamp steady   ·   Release to listen";
@@ -785,7 +783,7 @@ namespace TheLightHouse
                 {
                     FinalePhase.Hold => finalWatch.HoldTime + (finalWatch.HoldingLight ? "   ·   Light steady" : "   ·   Restore the beam to resume"),
                     FinalePhase.CraneIntervenes => "Crane is drawing them away   ·   Keep the light on",
-                    FinalePhase.DawnCountdown => finalWatch.HoldingLight ? "Hold the beam until sunrise" : "Dawn paused   ·   Restore the beam",
+                    FinalePhase.DawnCountdown => finalWatch.SunriseTime + (finalWatch.HoldingLight ? "   ·   Keep turning" : "   ·   Paused · restore light"),
                     FinalePhase.Escape => "First light   ·   Exit and return to the pier",
                     _ => definition.Objective
                 };

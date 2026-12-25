@@ -125,6 +125,12 @@ namespace TheLightHouse
         }
 
         public void TakeDamage(float damage, bool causeBleeding = false, Transform attacker = null)
+            => ApplyImpact(damage,causeBleeding,attacker,null);
+
+        internal void SiegeDamage(float damage,Vector3? breach)
+            => ApplyImpact(damage,false,null,breach);
+
+        void ApplyImpact(float damage,bool causeBleeding,Transform attacker,Vector3? breach)
         {
             if (Suspended || currentHealth <= 0 || !float.IsFinite(damage) || damage <= 0) return;
             Danger();
@@ -139,7 +145,7 @@ namespace TheLightHouse
                 bleedRemaining = bleedSeconds;
                 if (!isBleeding) { isBleeding = true; BleedingChanged?.Invoke(true); }
             }
-            Vector3 direction = attacker ? transform.InverseTransformDirection(attacker.position - transform.position) : Vector3.zero;
+            Vector3 direction = transform.InverseTransformDirection((attacker ? attacker.position : breach ?? transform.position) - transform.position);
             direction.y = 0;
             Impact?.Invoke(direction.normalized, Mathf.Min(currentHealth, damage));
             if (attacker && controller)

@@ -34,6 +34,7 @@ namespace TheLightHouse
         float hiddenSinceKnock;
         internal bool CloseBreathing => stalker && stalker.gameObject.activeInHierarchy &&
             Vector3.Distance(stalker.position,Pose.position)<dangerRadius;
+        internal bool BeingChecked => investigator && investigator.Inspects(this);
         internal bool AfterKnocks => actTwoReady;
         internal float QuietInterval => breathInterval;
         internal float QuietElapsed => hiddenSinceKnock;

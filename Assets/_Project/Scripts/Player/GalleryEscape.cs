@@ -8,9 +8,10 @@ namespace TheLightHouse
         const float Court=.15f, Deck=LighthouseLayoutSettings.LanternDeckHeight;
         const int Rungs=88;
         const float Step=(Deck-Court)/Rungs;
-        [SerializeField,Min(.1f)] float ascent=1.35f, descent=1.65f, mountTime=1.15f;
+        [SerializeField,Min(.1f)] float ascent=1.10f, descent=1.34f, mountTime=1.15f;
         [SerializeField,Min(0)] float audibleRadius=7, exertion=2;
         [SerializeField] float cameraRoll=1.25f;
+        [SerializeField,Range(0,20)] float descentPitch=10f, idlePitch=5f;
         FirstPersonController player;
         PlayerHealthState health;
         NoiseEmitter noise;
@@ -31,6 +32,16 @@ namespace TheLightHouse
         Stage stage;
         internal bool Active=>stage!=Stage.Free;
         internal bool Ready=>rail && (!firstAct || save && (save.HasCommittedStoryFlag("A1-B03") || save.Data.flags.Contains("A1-B03")));
+        internal Transform UpperMark {get;private set;}
+        internal Transform LowerMark {get;private set;}
+        internal bool CanDescend => Ready && (!finale || !finale.ThreatActive);
+        Transform Mark(bool high)
+        {
+            var point=new GameObject(high?"Gallery ladder":"Courtyard ladder").transform;
+            point.SetParent(rail,false);
+            point.position=Landing(high);
+            return point;
+        }
         internal Vector3 Landing(bool high)=>rail.TransformPoint(0,high?Deck-Court+.07f:.07f,high?1.84f:-1.26f);
         internal bool CarryingTorch=>Active && equipped;
         internal bool Lit=>lightOn;
@@ -53,6 +64,8 @@ namespace TheLightHouse
             var turn=Quaternion.Euler(0,-22.5f,0);
             self.rail=Instantiate(prefab,Vector3.up*Court-turn*Vector3.forward*7.18f,turn).transform;
             self.AttachWallShoes();
+            self.UpperMark=self.Mark(true);
+            self.LowerMark=self.Mark(false);
             foreach(var part in new[]{"Handrail","Iron Curb","Guard Collider"})
             {
                 var ring=GameObject.Find("Gameplay Gallery "+part);
@@ -91,7 +104,7 @@ namespace TheLightHouse
                 player.IsCrouching || health && health.IsCaught || CinematicView.Current && CinematicView.Current.Busy)return null;
             var local=rail.InverseTransformPoint(transform.position);
             upper=local.y>Deck-Court-.18f;
-            if(upper && finale && finale.ThreatActive)return null;
+            if(upper && !CanDescend)return null;
             if(Mathf.Abs(local.y-(upper?Deck-Court:0))>.19f || Mathf.Abs(local.x)>.86f)return null;
             float range=upper?local.z:-local.z;
             if(range<.24f || range>(upper?2.37f:1.96f))return null;
@@ -112,7 +125,7 @@ namespace TheLightHouse
             player.LockControls(this,true);
             height=upper?Deck-Court-1.55f:Step;
             contact=Mathf.RoundToInt(height/Step);
-            look=upper?39:3;speed=progress=0;stage=Stage.Mount;
+            look=upper?descentPitch:0;speed=progress=0;stage=Stage.Mount;
         }
 
         void OnDisable(){if(Active)Release(false);}
@@ -133,8 +146,8 @@ namespace TheLightHouse
             float dt=Time.deltaTime;
             if(stage==Stage.Climb)
             {
-                look=Mathf.MoveTowards(look,input<-.1f?39:input>.1f?3:17,dt*65);
-                speed=Mathf.MoveTowards(speed,input*(input>0?ascent:descent),dt*5);
+                look=Mathf.MoveTowards(look,input<-.1f?descentPitch:input>.1f?0:idlePitch,dt*65);
+                speed=Mathf.MoveTowards(speed,input*(input>0?ascent:descent),dt*3.8f);
                 height=Mathf.Clamp(height+speed*dt,Step,Deck-Court-1.55f);
                 int next=Mathf.RoundToInt(height/Step);
                 if(next!=contact)
@@ -171,21 +184,29 @@ namespace TheLightHouse
             else if(stage==Stage.Exit)Release(true);
         }
 
+        internal float FreeHand(bool right)
+        {
+            float phase=height/Step+5.55f;
+            float u=Mathf.Clamp01(Mathf.Repeat(phase-(right?0:1),2)-1);
+            return Mathf.Sin(Mathf.PI*u);
+        }
+
         internal Vector3 Contact(bool right,bool hand)
         {
-            float phase=height/Step+(hand?5.2f:-.5f);
+            float phase=height/Step+(hand?5.55f:-.5f);
             int parity=right==hand?0:1;
             float start=Mathf.Floor((phase-parity)*.5f)*2+parity;
             float travel=Mathf.Clamp01(phase-start-1);
-            float y=(start+.5f+2*Mathf.SmoothStep(0,1,travel))*Step;
+            float slide=hand ? Mathf.InverseLerp(.12f,.88f,travel) : travel;
+            float y=(start+.5f+2*Mathf.SmoothStep(0,1,slide))*Step;
             if(hand)
             {
                 // Stay on a real rung at the gallery instead of clamping a grip between rungs.
                 y=Mathf.Min(y,(Rungs-.5f)*Step);
                 y-=(1-Reach)*1.15f;
             }
-            return rail.TransformPoint((right?1:-1)*(hand?.225f:.14f),hand ? y : Mathf.Min(y,Deck-Court-.15f)+.115f,
-                (hand?0:-.15f)-.105f*Mathf.Sin(travel*Mathf.PI));
+            return rail.TransformPoint((right?1:-1)*(hand?.205f:.14f),hand ? y : Mathf.Min(y,Deck-Court-.15f)+.115f,
+                (hand?0:-.15f)-(hand?.091f*FreeHand(right):.105f*Mathf.Pow(Mathf.Sin(travel*Mathf.PI),2)));
         }
     }
 }

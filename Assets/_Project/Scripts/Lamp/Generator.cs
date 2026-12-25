@@ -9,7 +9,7 @@ namespace TheLightHouse
   [SerializeField] Light[] electricLights;
   [SerializeField] AudioClip sputter;
   bool dead,held,failureReported;
-  void Awake(){SpatialAudio.Route(GetComponent<AudioSource>(),"SFX","World");GetComponent<AudioSource>().playOnAwake=false;}
+  void Awake(){if(gameObject.scene.name=="Act3" && !DeviceShowcase.Active)gameObject.AddComponent<GeneratorBay>();SpatialAudio.Route(GetComponent<AudioSource>(),"SFX","World");GetComponent<AudioSource>().playOnAwake=false;}
   internal bool IsDead => dead;
   internal bool RestartAttempted => failureReported;
   internal void RestoreDead()

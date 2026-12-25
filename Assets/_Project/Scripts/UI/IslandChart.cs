@@ -434,7 +434,9 @@ namespace TheLightHouse
         {
             objective=current.Task;
             target=null;
-            if (name == "near-cover") target = watch.NearestCover();
+            if (name=="ladder-up" && player.Escape) target=player.Escape.LowerMark;
+            else if(name=="ladder-down" && player.Escape) target=player.Escape.UpperMark;
+            else if (name == "near-cover") target = watch.NearestCover();
             else if (name!=null && !destinations.TryGetValue(name,out target))
             {
                 // Several decorative objects also have the name Lamp.
@@ -449,6 +451,8 @@ namespace TheLightHouse
                     "photograph"=>FindAnyObjectByType<FamilyPhoto>()?.transform,
                     "Generator"=>FindAnyObjectByType<Generator>()?.transform,
                     "Lamp"=>FindAnyObjectByType<LanternInteract>()?.transform,
+                    "Flooded Generator"=>FindAnyObjectByType<Generator>()?.transform,
+                    "Diesel service sign"=>GameObject.Find("Diesel service sign")?.transform,
                     "Crank Station"=>FindAnyObjectByType<CrankStation>()?.transform,
                     "Harbor board ledger"=>FindAnyObjectByType<Ledger>()?.transform,
                     "Crane's Room Door"=>FindAnyObjectByType<LockedRoomDoor>()?.transform,
@@ -552,7 +556,7 @@ namespace TheLightHouse
             if(arrowLevel.text!=level)arrowLevel.text=level;
             var ladder=player.Escape;
             bool high=layer.elevation>23;
-            bool showEscape=ladder && ladder.Ready && (high || selected==0);
+            bool showEscape=ladder && ladder.Ready && (high || selected==0) && (!mark || target!=(high?ladder.UpperMark:ladder.LowerMark));
             Place(escape,showEscape?layer.Project(ladder.Landing(high)):Vector2.zero,rect,showEscape);
             Place(stair,layer.Project(layer.stair),rect,expanded && selected!=0);
             for(int i=0;i<landmarks.Length;i++)

@@ -31,18 +31,21 @@ namespace TheLightHouse
         internal bool Attacking=>strike==Strike.Windup;
         internal float ReachWeight=>strike switch
         {
-            Strike.Windup=>Mathf.SmoothStep(0,1,attackTime/anticipation[weight]),
+            Strike.Windup=>Mathf.SmoothStep(0,1,Mathf.InverseLerp(.24f,.96f,attackTime/anticipation[weight])),
             Strike.Release=>1-Mathf.SmoothStep(0,1,attackTime/(recovery[weight]*.58f)),
             _=>0
         };
         bool Protected=>!player || player.IsCaught || player.IsRecoveringFromCheckpoint || player.Suspended ||
             postRevealMode || stormComplete || currentState==StalkerState.Retreat;
-        bool Clear(Vector3 target)
+        [SerializeField,Range(.02f,.16f)] float strikeClearance=.075f;
+        bool Clear(Vector3 target,bool contact=false)
         {
             Vector3 eye=transform.position+Vector3.up*1.52f;
             Vector3 delta=target-eye;
-            int count=Physics.RaycastNonAlloc(eye,delta.normalized,sightHits,delta.magnitude,
-                CollisionLayers.PlayerClearanceMask|LayerMask.GetMask("Props"),QueryTriggerInteraction.Ignore);
+            int mask=CollisionLayers.PlayerClearanceMask|LayerMask.GetMask("Props");
+            int count=contact
+                ? Physics.SphereCastNonAlloc(eye,strikeClearance,delta.normalized,sightHits,delta.magnitude,mask,QueryTriggerInteraction.Ignore)
+                : Physics.RaycastNonAlloc(eye,delta.normalized,sightHits,delta.magnitude,mask,QueryTriggerInteraction.Ignore);
             if(count==sightHits.Length)return false;
             for(int i=0;i<count;i++)
             {
@@ -66,7 +69,8 @@ namespace TheLightHouse
             if(distance>(impact?armReach:range))return false;
             delta.y=0;
             if(Vector3.Angle(transform.forward,delta)>(impact?strikeCone:visionFovAngle*.5f))return false;
-            return Clear(point+Vector3.up*(walker && walker.IsCrouching?.78f:1.18f));
+            var chest=point+Vector3.up*(walker && walker.IsCrouching?.78f:1.18f);
+            return Clear(chest) && (!impact || Clear(chest,true));
         }
         void FaceTarget()
         {

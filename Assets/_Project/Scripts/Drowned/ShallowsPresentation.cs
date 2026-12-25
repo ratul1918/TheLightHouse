@@ -40,6 +40,8 @@ namespace TheLightHouse
         Vector3 motion;
         float resistance,load;
         bool passage,reached;
+        float nextReach;
+        [SerializeField,Min(1)] float breachInterval=3.8f;
         private Mesh nearMesh;
         private Transform[] nearBones;
         private bool reachPending;
@@ -48,6 +50,27 @@ namespace TheLightHouse
         private bool dawn;
         private bool fullDetail = true;
         float gazeYaw, waterDrag;
+        [SerializeField,Range(0,.045f)] float supportShift=.023f;
+        [SerializeField,Range(0,.15f)] float rollVariation=.085f;
+        float strideScale=1;
+        Transform pelvis;
+        int build;
+        [SerializeField,Range(0,.18f)] float limp=.105f;
+        [SerializeField,Range(0,12)] float haulAngle=6;
+        internal float StrideFactor
+        {
+            get
+            {
+                // Alternate load on a bad leg. Playback still follows actual displacement.
+                float wave=Mathf.Sin(elapsed*(build==2 ? 4.4f : 5.1f)+phase*6.28f);
+                return build switch
+                {
+                    0=>1+limp*.48f*wave,
+                    1=>1-limp*Mathf.Max(0,wave),
+                    _=>1-limp*.7f*Mathf.Abs(wave)
+                };
+            }
+        }
         private float remainingStride, strideDuration=1f;
         private Vector3 visualRest;
         private Vector3 strideOffset;
@@ -69,7 +92,8 @@ namespace TheLightHouse
             int sep=figureId?.LastIndexOf('-')??-1;
             if(sep>=0 && int.TryParse(figureId.Substring(sep+1),out int number))
             {
-                string id=(number%3) switch {0=>"Deckhand",1=>"Fisherman",_=>"Merchant"};
+                build=number%3;
+                string id=build switch {0=>"Deckhand",1=>"Fisherman",_=>"Merchant"};
                 var near=Resources.Load<Mesh>(id);
                 var far=Resources.Load<Mesh>(id+"Far");
                 var material=Resources.Load<Material>(id);
@@ -90,6 +114,7 @@ namespace TheLightHouse
             leftBoot=animator.GetBoneTransform(HumanBodyBones.LeftFoot);
             rightBoot=animator.GetBoneTransform(HumanBodyBones.RightFoot);
             nearBones = skin.bones;
+            if(nearMesh.bindposeCount==distantMesh?.bindposeCount && nearMesh.name is "Deckhand" or "Fisherman" or "Merchant") distantBones=nearBones;
             visualRest = transform.localPosition;
             facing=transform.rotation;
             chest=animator.GetBoneTransform(HumanBodyBones.Chest);
@@ -114,7 +139,9 @@ namespace TheLightHouse
             skin.SetPropertyBlock(damp);
             shoulder=animator.GetBoneTransform(phase>.5f ? HumanBodyBones.LeftShoulder : HumanBodyBones.RightShoulder);
             leadingShoulder=phase>.5f ? 1 : -1;
-            transform.localScale *= 1f + (phase * 2f - 1f) * scaleVariation;
+            strideScale=1f+(phase*2f-1f)*scaleVariation;
+            transform.localScale*=strideScale;
+            pelvis=animator.GetBoneTransform(HumanBodyBones.Hips);
             animator.keepAnimatorStateOnDisable = true;
             var culling = animator.cullingMode;
             animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
@@ -185,13 +212,17 @@ namespace TheLightHouse
             }
             if(atDoor)
             {
-                if(!reached && animator.HasState(0,Reach)) ChangePose(Reach);
+                if((!reached || (Time.time>=nextReach && pose!=Reach)) && animator.HasState(0,Reach))
+                {
+                    ChangePose(Reach);
+                    nextReach=Time.time+breachInterval*(.86f+.37f*phase);
+                }
                 reached=true;
                 return;
             }
             reached=false;
             float speed=velocity.magnitude;
-            animator.SetFloat(GaitRate,Mathf.Clamp(speed/referenceSpeed,.08f,2.35f));
+            animator.SetFloat(GaitRate,Mathf.Clamp(speed/(referenceSpeed*strideScale),.08f,2.35f));
             ChangePose(speed<.08f ? Idle : dawn ? Retreat : Walk);
         }
 
@@ -248,7 +279,8 @@ namespace TheLightHouse
             if (!ready || value == fullDetail || !distantMesh) return;
             fullDetail = value;
             skin.sharedMesh = value ? nearMesh : distantMesh;
-            skin.bones = value ? nearBones : distantBones;
+            if (!ReferenceEquals(nearBones,distantBones)) skin.bones = value ? nearBones : distantBones;
+            skin.quality = value ? SkinQuality.Bone4 : SkinQuality.Bone2;
             skin.shadowCastingMode = value ? ShadowCastingMode.On : ShadowCastingMode.Off;
         }
 
@@ -314,13 +346,17 @@ namespace TheLightHouse
         private void LateUpdate()
         {
             ReleaseRecoil();
-            if (ready && !playing && !dawn && chest && skin.isVisible && Time.time-litAt<recoilDuration &&
+            if (ready && !dawn && chest && skin.isVisible && Time.time-litAt<recoilDuration &&
                 !(CinematicView.Current && CinematicView.Current.Reduced))
             {
                 // Observed figures are paused. Apply the flinch relative to their frozen chest once.
                 unlitChest=chest.localRotation;
                 float t=(Time.time-litAt)/recoilDuration;
-                chest.rotation=Quaternion.AngleAxis(-recoilDegrees*Mathf.Sin(Mathf.PI*t),transform.right)*chest.rotation;
+                float peak=.16f+.10f*phase;
+                float response=Mathf.SmoothStep(0,1,t/peak)*(1-Mathf.SmoothStep(0,1,(t-peak)/(1-peak)));
+                response-=.14f*Mathf.Sin(Mathf.PI*Mathf.InverseLerp(.63f,1,t));
+                chest.rotation=Quaternion.AngleAxis(leadingShoulder*recoilDegrees*response,Vector3.up)*
+                    Quaternion.AngleAxis(-recoilDegrees*1.45f*response,transform.right)*chest.rotation;
                 lastLitPose=chest.localRotation;
                 recoiling=true;
             }
@@ -353,14 +389,10 @@ namespace TheLightHouse
             load=Mathf.Lerp(load,support*speed,1-Mathf.Exp(-Time.deltaTime*9));
             float transfer=passage ? Mathf.Abs(load)*settleStrength : Mathf.Sin(Mathf.PI*remainingStride/strideDuration)*settleStrength;
             var view=CinematicView.Current;
-            if(walking && view && (view.Eye.transform.position-transform.position).sqrMagnitude<plantRange*plantRange &&
-                resistance<.65f && !animator.IsInTransition(0))
-                contact.Fit(motion,.082f,.19f,Time.deltaTime);
-            else contact.Release(.19f, Time.deltaTime);
             // Shift the coat with its bound shoulder and chest, trailing the support leg.
             waterDrag = Mathf.Lerp(waterDrag,resistance,1-Mathf.Exp(-Time.deltaTime*(4+phase*3)));
             float flinch=dawn ? Mathf.Sin(Mathf.PI*Mathf.Clamp01(recoil/(.72f+phase*.48f))) : 0;
-            float drag=slope*speed*12 - flinch*dawnRecoil + dragAngle*(waterDrag+.27f*speed)*(1+.17f*(phase-.5f));
+            float drag=(build==1 ? haulAngle : build==2 ? haulAngle*.45f : 0)*(1-.4f*waterDrag)+slope*speed*12 - flinch*dawnRecoil + dragAngle*(waterDrag+.27f*speed)*(1+.17f*(phase-.5f));
             chest.rotation=Quaternion.AngleAxis(drag*.56f,transform.right)*chest.rotation;
             if(pose!=Reach)
             {
@@ -371,7 +403,14 @@ namespace TheLightHouse
             float effort=pose==Idle ? .5f+.4f*Mathf.Sin(breath)+.1f*Mathf.Sin(2*breath+phase) : transfer;
             float turn=turning ? Mathf.Clamp(Vector3.SignedAngle(transform.forward,facing*Vector3.forward,Vector3.up)/70,-1,1) : 0;
             float heave = Mathf.Sin(elapsed * (1.08f + .36f*phase) + phase * 6.283f);
-            float list = heave * swellDegrees * (passage ? 1f : .38f) + load*2.8f+leadingShoulder*(1.4f+transfer*4.5f+phase*1.8f);
+            float list = heave*swellDegrees*.32f + load*1.4f+leadingShoulder*(.75f+transfer*1.4f+phase*.8f);
+            // Correct excess clip roll around the hips without removing weight transfer.
+            if(walking && leftArm && rightArm)
+            {
+                var shoulders=transform.InverseTransformDirection(rightArm.position-leftArm.position);
+                float roll=Mathf.Atan2(shoulders.y,Mathf.Max(.05f,Mathf.Abs(shoulders.x)))*Mathf.Rad2Deg;
+                list-=Mathf.Clamp(roll-Mathf.Clamp(roll,-5,5),-16,16)*.8f;
+            }
             chest.rotation=Quaternion.AngleAxis(list,transform.forward)*chest.rotation;
             if(walking && waterDrag>.01f && leftBoot && rightBoot)
             {
@@ -380,6 +419,16 @@ namespace TheLightHouse
                 if(knee && knee.parent && knee.parent!=transform && knee.parent.IsChildOf(transform))
                     knee.parent.rotation=Quaternion.AngleAxis(-wadeLift*waterDrag*Mathf.Abs(support)*speed,transform.right)*knee.parent.rotation;
             }
+            if(walking && pelvis && fullDetail)
+            {
+                float shift=supportShift*load*(1+rollVariation*leadingShoulder)*(1-.35f*waterDrag);
+                pelvis.position-=transform.right*shift+Vector3.up*(Mathf.Abs(shift)*.42f);
+            }
+            // Solve the support boot against the final wading pose, after the thigh lift.
+            if(walking && view && (view.Eye.transform.position-transform.position).sqrMagnitude<plantRange*plantRange &&
+                fullDetail && resistance<.76f && !animator.IsInTransition(0))
+                contact.Fit(motion,.082f*strideScale,.19f*strideScale,Time.deltaTime);
+            else contact.Release(.19f, Time.deltaTime);
             if(shoulder) shoulder.position+=transform.up*(.008f*effort-.012f*phase+.005f*heave);
             if(head)
             {
@@ -400,9 +449,14 @@ namespace TheLightHouse
         void Relax(Transform arm,Transform elbow,float bias,float transfer)
         {
             if(!arm || !elbow) return;
-            Vector3 down=Vector3.down+transform.forward*(.24f+.16f*transfer);
+            float stroke=Mathf.Sin(elapsed*(1.7f+bias*.36f)+bias*5.1f);
+            bool left=arm==leftArm;
+            float guard=build switch {1 when left=>.36f,2 when !left=>.23f,_=>0};
+            float spread=build==0?.17f:.1f;
+            Vector3 down=Vector3.down+transform.forward*(.17f+guard+.35f*transfer+.13f*stroke+.18f*waterDrag)
+                +transform.right*((left?-1:1)*spread+.04f*stroke);
             var fall=Quaternion.FromToRotation(elbow.position-arm.position,down);
-            float hang=Mathf.Clamp01(armWeight+.38f*bias+.08f*transfer)*(1-.32f*resistance);
+            float hang=Mathf.Clamp01(armWeight+.38f*bias+.08f*transfer)*(1-.19f*resistance);
             arm.rotation=Quaternion.Slerp(Quaternion.identity,fall,hang)*arm.rotation;
         }
 
