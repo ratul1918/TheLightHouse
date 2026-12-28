@@ -255,7 +255,7 @@ namespace TheLightHouse
             {
                 stride=0;
                 Vector3 point=planted && waterLoad<.4f ? boot : root.position;
-                wake.Contact(point,contact,contact && !wet,retreating,step/dt,waterLoad);
+                wake.Contact(point,contact,contact && !wet,retreating,step/dt,waterLoad,actor:root,variant:priority%3);
             }
             wet=contact;
         }

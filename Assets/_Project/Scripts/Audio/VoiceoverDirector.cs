@@ -38,7 +38,18 @@ namespace TheLightHouse
             var source = line.voiceEmitter;
             if(line.speaker=="Marta" && (!recording || recording.AudioType!=VoiceAudioType.Tape))
             {
-                var radio=RadioReceiver.For(source ? source.transform : transform,source);
+                // Beat-queued replies may not carry the desk reference. Resolve it
+                // once per transmission, never on the persistent dialogue host.
+                Transform receiver=source ? source.transform : null;
+                if(!receiver)
+                {
+                    var desk=FindAnyObjectByType<Radio>();
+                    if(desk && desk.isActiveAndEnabled)receiver=desk.transform;
+                    else if(FindAnyObjectByType<RadioSignalTracker>() is { isActiveAndEnabled:true } tuner)
+                        receiver=tuner.transform;
+                }
+                if(!receiver)return null; // the subtitle queue still owns the text
+                var radio=RadioReceiver.For(receiver,true);
                 FadeDuck(duckingDb,duckAttackSeconds);
                 return radio.Key(clip,false);
             }

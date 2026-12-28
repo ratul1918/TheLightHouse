@@ -18,6 +18,8 @@ namespace TheLightHouse
         FirstPersonController body;
         bool moving;
         float lastStep;
+        // Precompute the two catalog keys only when the surface or gait changes.
+        string lastBank,lastMode,left,right;
         [SerializeField,Min(.05f)] float settleDelay = .17f;
 
         public void Initialize()
@@ -72,8 +74,13 @@ namespace TheLightHouse
                     _ => contact
                 };
             }
-            string bank = $"footstep.{contact}.{mode}.";
-            string first = bank + "01", second = bank + "02";
+            if(contact!=lastBank || mode!=lastMode)
+            {
+                lastBank=contact;lastMode=mode;
+                left=$"footstep.{contact}.{mode}.01";
+                right=$"footstep.{contact}.{mode}.02";
+            }
+            string first=left,second=right;
             string id = Random.value < .5f ? first : second;
             if (string.Equals(previousClip, id, StringComparison.Ordinal)) id = id == first ? second : first;
             if (audio && !audio.HasClip(id) && audio.HasClip(id == first ? second : first))
@@ -91,7 +98,7 @@ namespace TheLightHouse
             GameEvents.RaiseAudioCue(new(id, transform.position, gain, pitch));
         }
 
-        bool CanSound() => !body || body.Grounded && body.MovementEnabled && body.Speed > body.Settings.movementThreshold &&
+        bool CanSound() => !body || (!body.Escape || !body.Escape.Active) && body.Grounded && body.MovementEnabled && body.Speed > body.Settings.movementThreshold &&
             (!CinematicView.Current || !CinematicView.Current.Busy);
 
         void LateUpdate()

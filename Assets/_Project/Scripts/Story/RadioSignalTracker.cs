@@ -112,7 +112,7 @@ namespace TheLightHouse
             if (player) playerController = player.GetComponentInParent<FirstPersonController>();
             var playerMap=inputActions?.FindActionMap("Player");tuneLeft=playerMap?.FindAction("TuneLeft");tuneRight=playerMap?.FindAction("TuneRight");
             scroll=inputActions?.FindActionMap("UI")?.FindAction("ScrollWheel");
-            source.loop=true;source.clip=staticLoop;SpatialAudio.Route(source,"Radio","World");
+            source.playOnAwake=false;source.loop=true;source.clip=staticLoop;SpatialAudio.Route(source,"Radio","World");
             if(needle)needle.gameObject.SetActive(false);
         }
         void OnEnable(){tuneLeft?.Enable();tuneRight?.Enable();scroll?.Enable();GameEvents.ViewmodelInteractionChanged+=OtherInteraction;}

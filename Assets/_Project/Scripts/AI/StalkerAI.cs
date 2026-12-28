@@ -84,7 +84,34 @@ namespace TheLightHouse
         private CraneForms audioForm;
         [SerializeField] Vector2 breathSpacing = new(3.85f, 6.45f);
         int breathIndex;
-        float nextBreath, breathEnds;
+        float nextBreath, breathEnds, humOpportunity;
+        bool strainedPhrase;
+        // A single unfinished thought while searching. The actor owns the
+        // source, so obstruction and distance follow him between floors.
+        void ListenAndHum(bool boss)
+        {
+            if(!boss || postRevealMode || !audioSource || !lullabyHum || !player || gameObject.scene.name!="Act3")return;
+            if(strainedPhrase)
+            {
+                if(audioSource.clip!=lullabyHum || !audioSource.isPlaying){strainedPhrase=false;return;}
+                bool interrupt=currentState!=StalkerState.Search || audioSource.time>1.72f ||
+                    SubtitleUI.Instance && SubtitleUI.Instance.Busy;
+                audioSource.volume=Mathf.MoveTowards(audioSource.volume,interrupt?0:.24f,Time.deltaTime*.93f);
+                if(interrupt && audioSource.volume<=0)
+                {
+                    audioSource.Stop();audioSource.pitch=1;audioSource.volume=1;strainedPhrase=false;
+                }
+                return;
+            }
+            if(currentState!=StalkerState.Search || Time.time<humOpportunity || Time.time<breathEnds ||
+               audioSource.isPlaying || SubtitleUI.Instance && SubtitleUI.Instance.Busy)return;
+            float dist=(player.transform.position-transform.position).sqrMagnitude;
+            if(dist<12 || dist>169)return;
+            audioSource.clip=lullabyHum;audioSource.loop=false;audioSource.volume=0;audioSource.pitch=.966f;
+            audioSource.Play();
+            strainedPhrase=true;humOpportunity=Time.time+24+Mathf.Repeat(Time.time,9);
+            nextBreath=Time.time+2.6f;
+        }
         private string breathCue;
         private float retreatUntil;
         private NavMeshPath investigationPath;
@@ -264,13 +291,16 @@ namespace TheLightHouse
             if (!audio) return;
             if (!audioForm) TryGetComponent(out audioForm);
             bool boss = audioForm && audioForm.IsBoss;
+            ListenAndHum(boss);
+            if (currentState==StalkerState.Search || currentState==StalkerState.CheckHidingSpot) gain*=.42f;
+            if (postRevealMode) gain*=.35f;
             string selectedBreath = boss ? "crane.boss.breath" : "crane.breath";
             if (breathCue != selectedBreath)
             {
                 nextBreath = Mathf.Max(breathEnds, Time.time + .4f);
                 breathCue = selectedBreath;
             }
-            if (gain > 0 && Time.time >= nextBreath && (!SubtitleUI.Instance || !SubtitleUI.Instance.Performance))
+            if (gain > 0 && !strainedPhrase && Time.time >= nextBreath && (!SubtitleUI.Instance || !SubtitleUI.Instance.Performance))
             {
                 bool alternate = ++breathIndex % 2 == 0;
                 string variant = boss && !postRevealMode ? (alternate ? "BreathDeep" : null) :
@@ -394,7 +424,7 @@ namespace TheLightHouse
             if(postRevealMode&&player&&!hummed&&Vector3.Distance(transform.position,player.transform.position)<= (actFourSettings?actFourSettings.lullabyRange:9f))
             {
                 hummed=true;GameEvents.RequestDialogue(new("","(Crane hums a broken lullaby)"));
-                if(lullabyHum&&TryGetComponent<AudioSource>(out var hum)){hum.loop=true;hum.volume=actFourSettings?actFourSettings.lullabyVolume:.45f;hum.clip=lullabyHum;hum.Play();}
+                if(lullabyHum&&TryGetComponent<AudioSource>(out var hum)){hum.loop=false;hum.pitch=1;hum.volume=actFourSettings?actFourSettings.lullabyVolume:.45f;hum.clip=lullabyHum;hum.Play();}
             }
             if (!CanNavigate) return;
             if(stormSettings&&currentState==StalkerState.Climb)

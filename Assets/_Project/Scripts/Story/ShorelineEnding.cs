@@ -193,7 +193,7 @@ namespace TheLightHouse
                 {
                     if (SkipRequested()) break;
                     GameEvents.RequestDialogue(line);
-                    nod=line==hum ? 1 : 0;
+                    nod=0;
                     float began=Time.time;
                     do
                     {
@@ -205,11 +205,18 @@ namespace TheLightHouse
                             relax=Mathf.SmoothStep(0,1,Mathf.InverseLerp(.37f,.94f,u));
                             nod=.52f*Mathf.SmoothStep(0,1,u/.19f)*(1-Mathf.SmoothStep(0,1,(u-.26f)/.25f));
                         }
-                        seaGlance=line==hum ? Mathf.Pow(Mathf.Sin(Mathf.PI*u),2) : 0;
+                        if(line==hum)
+                        {
+                            float at=SubtitleUI.Instance ? SubtitleUI.Instance.PerformanceSeconds : Time.time-began;
+                            float release=Mathf.SmoothStep(0,1,at/.92f);
+                            nod=release*(1-Mathf.SmoothStep(0,1,(at-3.6f)/1.77f))*(.55f+.19f*Mathf.Sin(at*2.12f));
+                            seaGlance=.65f*Mathf.SmoothStep(0,1,(at-1.33f)/1.61f)*(1-Mathf.SmoothStep(0,1,(at-3.13f)/1.4f));
+                        }
+                        else seaGlance=0;
                         yield return null;
                     }
                     while (!SkipRequested() && SubtitleUI.Instance && SubtitleUI.Instance.IsPending(line));
-                    if (line != farewellLine) yield return Pause(linePause);
+                    if (line != farewellLine) yield return Pause(linePause+(line==hum?.24f:0));
                 }
                 releaseGrip=0;
                 seaGlance=0;
@@ -346,8 +353,8 @@ namespace TheLightHouse
                 // back to the established wide framing before his first strides.
                 float wide=originalFov*(1-focusFraction);
                 float distance=Mathf.Max(.5f,Vector3.Distance(Eye,focus));
-                float close=Mathf.Min(wide,Mathf.Max(originalFov*.39f,
-                    Mathf.Atan(.69f/distance)*2*Mathf.Rad2Deg));
+                float close=Mathf.Min(wide,Mathf.Max(originalFov*.263f,
+                    Mathf.Atan(.61f/distance)*2*Mathf.Rad2Deg));
                 float lens=Mathf.Lerp(wide,close,CinematicView.Ease(portrait)*Mathf.Clamp01(portraitPush/.17f));
                 story.Eye.fieldOfView = Mathf.Lerp(originalFov,lens,CinematicView.Ease(framed));
             }
@@ -369,7 +376,7 @@ namespace TheLightHouse
                 restingMiddle.rotation=Quaternion.AngleAxis(-8*releaseGrip,axis)*restingMiddle.rotation;
             }
             FitFarewellHand();
-            Vector3 target = crane.position + Vector3.up * (aimHeight + CinematicView.Ease(portrait)*.29f);
+            Vector3 target = crane.position + Vector3.up * (aimHeight + CinematicView.Ease(portrait)*.35f);
             target.y = Mathf.Max(stride.Water + .06f, target.y);
             focus = Vector3.SmoothDamp(focus, target, ref focusVelocity, trackingSeconds);
             player.FollowPeek(focus);

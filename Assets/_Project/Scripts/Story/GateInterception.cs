@@ -132,8 +132,8 @@ namespace TheLightHouse
             {
                 spill=new GameObject("Tower doorway spill").AddComponent<Light>();
                 spill.transform.position=guard+fillOffset;
-                spill.color=new Color(.84f,.89f,1);
-                spill.range=5.5f;
+                spill.color=new Color(.86f,.93f,1);
+                spill.range=5.85f;
                 spill.intensity=0;
                 spill.shadows=LightShadows.None;
             }
@@ -194,7 +194,7 @@ namespace TheLightHouse
                         threat.Repelled(byKeeper:true);
                         foreach(var other in witnesses)
                             if(other && other!=threat) other.WitnessBlock(threat.transform.position,recoilRadius);
-                        GameEvents.RaiseAudioCue(new("crane.drag",transform.position,.82f));
+                        GameEvents.RaiseAudioCue(new("movement.cloth",Vector3.Lerp(transform.position,threat.transform.position,.55f),.68f,.77f));
                     }
                     yield return null;
                 }

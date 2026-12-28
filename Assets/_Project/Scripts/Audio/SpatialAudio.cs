@@ -45,6 +45,7 @@ namespace TheLightHouse
             public UnityEngine.Object owner;
             public float gain, target;
             public float loadGraceUntil;
+            public bool suspended;
         }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
@@ -95,10 +96,12 @@ namespace TheLightHouse
             refresh = true;
             lastContact.Clear();
             nextExhale = 0;
+            stoneSteps = 0;
             foreach (var voice in voices)
             {
+                if(voice.suspended){voice.source.Stop();voice.suspended=false;voice.owner=null;}
                 if (voice.source.loop) voice.target = 0;
-                else if (voice.source.spatialBlend > 0) voice.source.Stop();
+                else if (voice.source.spatialBlend > 0 || voice.cue?.id is "movement.breath" or "movement.hold") voice.source.Stop();
             }
         }
         void SceneLoaded(Scene scene, LoadSceneMode mode)
@@ -165,7 +168,7 @@ namespace TheLightHouse
         static readonly string[] CraneSteps = { "crane.drag", "crane.tread", "crane.scuff" };
         static readonly string[] WetSteps = { "drowned.shuffle", "drowned.step2", "drowned.step3" };
         static readonly string[] Wade = { "drowned.wade1", "drowned.wade2", "drowned.wade3" };
-        int craneStep, wetStep, wadeStep;
+        int craneStep, wetStep, wadeStep, stoneSteps;
         int brineIndex;
         float nextExhale;
 
@@ -193,6 +196,22 @@ namespace TheLightHouse
             {
                 if (lastContact.TryGetValue(id, out var last) && Time.unscaledTime-last < gap) return;
                 lastContact[id] = Time.unscaledTime;
+            }
+            // Mix scuffs here. The published gait and gain must continue to describe
+            // Daniel's actual stride and the radius heard by AI.
+            if (id is "footstep.stone.walk.01" or "footstep.stone.walk.02" or
+                "footstep.stone.sprint.01" or "footstep.stone.sprint.02" or
+                "footstep.stone.crouch.01" or "footstep.stone.crouch.02")
+            {
+                bool walking = id is "footstep.stone.walk.01" or "footstep.stone.walk.02";
+                bool brush = walking && (++stoneSteps % 5 is 2 or 4);
+                string take = id;
+                if (brush)
+                {
+                    string soft = id == "footstep.stone.walk.01" ? "footstep.stone.crouch.01" : "footstep.stone.crouch.02";
+                    if (HasClip(soft)) take = soft;
+                }
+                request = new(take, request.Position, request.Gain * (brush ? .72f : .89f), request.Pitch);
             }
             string sample = id switch
             {
@@ -234,6 +253,7 @@ namespace TheLightHouse
             voice.gain = voice.target = Mathf.Clamp01(request.Gain);
             voice.source.volume = Gain(voice);
             voice.source.pitch = Mathf.Clamp(request.Pitch, .1f, 3f);
+            if(request.Id=="movement.breath")voice.source.pitch*=.983f+.034f*(float)takes.NextDouble();
             voice.source.Play();
             return clip.length / voice.source.pitch;
         }
@@ -283,7 +303,7 @@ namespace TheLightHouse
             int busy = 0;
             foreach (var candidate in voices)
             {
-                if (!candidate.source.isPlaying && !candidate.owner && Time.unscaledTime >= candidate.loadGraceUntil)
+                if (!candidate.suspended && !candidate.source.isPlaying && !candidate.owner && Time.unscaledTime >= candidate.loadGraceUntil)
                     voice ??= candidate;
                 else busy++;
             }
@@ -336,6 +356,7 @@ namespace TheLightHouse
                 var settings = GameSettingsManager.Instance;
                 return voice.gain * (settings ? settings.CurrentOptions.uiVolume : 1f);
             }
+            if(id=="movement.breath" && soundscape) return voice.gain*soundscape.BreathMix;
             if (id is "movement.breath" or "movement.heart")
                 return voice.gain;
             if (voice.cue.bus is "UI" or "Voice") return voice.gain;
@@ -386,12 +407,27 @@ namespace TheLightHouse
             occlusion.MixCutoff = mix.WorldCutoff;
             foreach (var voice in voices)
             {
+                // Do not recycle a paused transient, or advance a crank or wet
+                // step while its visible owner is frozen. UI has its own bus.
+                if (Time.timeScale<=0 && voice.cue?.bus!="UI")
+                {
+                    if (!voice.suspended && voice.source.isPlaying)
+                    { voice.source.Pause(); voice.suspended=true; }
+                    continue;
+                }
+                if(voice.suspended){voice.suspended=false;voice.source.UnPause();}
                 if (!voice.source.isPlaying && Time.unscaledTime >= voice.loadGraceUntil)
                 {
                     voice.owner = null;
                     continue;
                 }
-                if (voice.follow) voice.source.transform.position = voice.follow.position + voice.offset;
+                if (voice.follow)
+                {
+                    voice.source.transform.position = voice.follow.position + voice.offset;
+                    if(voice.cue.id=="drowned.exhale" && (!voice.follow.gameObject.activeInHierarchy ||
+                        voice.source.transform.position.y<-.55f))
+                    { voice.source.Stop(); continue; }
+                }
                 if (voice.source.loop)
                 {
                     if (!voice.owner || (voice.owner is Behaviour behaviour && !behaviour.isActiveAndEnabled))

@@ -215,7 +215,7 @@ namespace TheLightHouse
                        Physics.Linecast(test,subject.position+Vector3.up,mask,ignore) ||
                        (partner && Physics.Linecast(test,partner.transform.position+Vector3.up,mask,ignore)) ||
                        Physics.SphereCast(focus,.15f,(test-focus).normalized,out _,(test-focus).magnitude,mask,ignore))continue;
-                    float score=1-Mathf.Abs(Vector3.Dot(side,pair.normalized))+.38f*Vector3.Dot(side,axis)+(i==0?.54f:0);
+                    float score=1-1.57f*Mathf.Abs(Vector3.Dot(side,pair.normalized))+.31f*Vector3.Dot(side,axis)+(i==0?.31f:0);
                     if(Blocked(test,chest,mask) || Blocked(test,chest+Vector3.up*.52f,mask))score-=3;
                     if(partner && Blocked(test,partner.transform.position+Vector3.up,mask))score-=1.35f;
                     if(Physics.Linecast(test,chest-Vector3.up*.87f,mask,ignore))score-=.65f;

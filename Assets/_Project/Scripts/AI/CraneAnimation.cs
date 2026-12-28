@@ -93,12 +93,12 @@ namespace TheLightHouse
                 float yaw = Mathf.Clamp(Vector3.SignedAngle(across,transform.right,Vector3.up),-105,105);
                 attackHips.rotation = Quaternion.AngleAxis(yaw*plant,Vector3.up)*attackHips.rotation;
                 // Load the trailing hip before shifting onto the lead boot.
-                attackHips.position += transform.forward*(amount*.087f-.027f*draw)
-                    +transform.right*(.029f*draw-.022f*amount)-Vector3.up*(.044f*draw+.027f*amount);
+                attackHips.position += transform.forward*(amount*.087f-.041f*draw+.012f*through)
+                    +transform.right*(.037f*draw-.022f*amount-.013f*through)-Vector3.up*(.044f*draw+.027f*amount);
             }
             // Coil the right shoulder back, then drive across the planted stance.
             if(attackChest)
-                attackChest.rotation=Quaternion.AngleAxis(18f*draw-13f*amount-5f*through,transform.up)*
+                attackChest.rotation=Quaternion.AngleAxis(21f*draw-13f*amount-7f*through,transform.up)*
                     Quaternion.AngleAxis(13f*amount-3f*draw,transform.right)*attackChest.rotation;
             if(upper.parent && upper.parent!=attackChest)
                 upper.parent.rotation=Quaternion.AngleAxis(draw*11-amount*7-through*4,transform.up)*upper.parent.rotation;
@@ -113,7 +113,7 @@ namespace TheLightHouse
             var lowerAxis = hand.position-elbow.position;
             var wristRotation = hand.rotation;
             CraneFootPlant.SolveLimb(upper,elbow,hand,Vector3.Lerp(start,goal,Mathf.Lerp(reachStrength,1,amount)*amount),
-                transform.right-Vector3.up*(.45f+.17f*draw-.06f*through));
+                transform.right-Vector3.up*(.45f+.24f*draw-.13f*through));
             hand.rotation=Quaternion.FromToRotation(lowerAxis,hand.position-elbow.position)*wristRotation;
             var strike=(stalker.StrikeTarget-upper.position).normalized;
             hand.rotation=GateInterception.FacePalm(hand,indexBase,middleBase,littleBase,

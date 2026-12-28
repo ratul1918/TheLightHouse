@@ -28,9 +28,23 @@ namespace TheLightHouse
         [SerializeField] Vector2 breathingInterval = new(3.1f, 7.8f);
         FirstPersonController body;
         PlayerHealthState health;
-        static readonly string[] Exhaustion = { "REACT_DAN_EXHAUST_01", "REACT_DAN_EXHAUST_02", "REACT_DAN_EXHAUST_03" };
-        int breathIndex;
-        float nextBreath, windedUntil, breathEnd;
+        // One bank of Daniel's existing performance edits. Use shuffle bags
+        // per register, and carry the last take across state changes.
+        enum Effort { Calm, Walk, Run, Winded, Fear, Hurt, Hidden }
+        static readonly string[] Air = { "BreathStill", "BreathWalk", "REACT_DAN_HOLD_BREATH",
+            "BreathTense", "REACT_DAN_EXHAUST_01", "REACT_DAN_EXHAUST_02", "REACT_DAN_EXHAUST_03" };
+        static readonly int[] Register = { 7, 7, 122, 124, 15, 123, 7 };
+        readonly int[] bags = new int[7];
+        int lastAir;
+        float nextBreath, windedUntil, breathEnd, effort, lastRelease;
+        Effort previous;
+        StalkerAI stalker;
+        internal float BreathMix { get; private set; }
+        internal string BreathState => holding ? "Held" : previous switch
+        {
+            Effort.Calm=>"Calm",Effort.Walk=>"Walk",Effort.Run=>"Run",Effort.Winded=>"Winded",
+            Effort.Fear=>"Fear",Effort.Hurt=>"Hurt",_=>"Hidden"
+        };
         GameState state;
         bool hidden, holding;
         float stamina = 1f, storm, wind, ocean, daylight, pressure, nextIncidental;
@@ -72,7 +86,7 @@ namespace TheLightHouse
         }
 
         void State(GameStateChangedEvent value) => state = value.Current;
-        void ResetScene(Scene previous, Scene next)
+        void ResetScene(Scene oldScene, Scene next)
         {
             StopAllCoroutines();
             state = GameState.Intro;
@@ -80,7 +94,13 @@ namespace TheLightHouse
             hidden = holding = false;
             stamina = previousBreath = 1f;
             body = null;
-            nextBreath = windedUntil = breathEnd = 0f;
+            health=null;
+            stalker=null;
+            effort=BreathMix=windedUntil=breathEnd=lastRelease=0;
+            nextBreath=Time.time+6f;
+            previous=Effort.Calm;
+            lastAir=0;
+            System.Array.Clear(bags,0,bags.Length);
             pressure = storm = wind = ocean = daylight = 0f;
             drownedVoiceAt = lastFigureMovement = nextIncidental = 0f;
             lastFigure = null;
@@ -93,12 +113,14 @@ namespace TheLightHouse
         {
             if (hidden != value.IsHidden && Audio && Audio.Listener)
                 Cue(value.IsHidden ? "hide.enter" : "hide.leave", Audio.Listener.position, .27f);
+            if (value.IsHidden!=hidden) nextBreath=Time.time+1.25f;
             hidden = value.IsHidden;
             holding = false;
         }
         void Breath(float value)
         {
-            bool next = hidden && value < previousBreath;
+            bool next = hidden && (health && health.CurrentSpot ? health.CurrentSpot.HoldingBreath : value < previousBreath);
+            if(holding && !next) { lastRelease=Time.time; nextBreath=Time.time+.55f; }
             if (next && !holding) Cue("movement.hold", Vector3.zero, .3f);
             previousBreath = value;
             holding = next;
@@ -115,25 +137,63 @@ namespace TheLightHouse
             }
         }
 
+
+        int Draw(Effort state)
+        {
+            int i=(int)state, mask=bags[i] & ~lastAir;
+            if(mask==0) mask=Register[i] & ~lastAir;
+            int pick=0, count=0;
+            for(int j=0;j<Air.Length;j++)
+                if((mask & (1<<j))!=0 && variation.Next(++count)==0) pick=j;
+            lastAir=1<<pick;
+            bags[i]=mask & ~lastAir;
+            return pick;
+        }
+
         void Breathe(SpatialAudio audio)
         {
-            if (holding || Time.timeScale <= 0 || Time.time < nextBreath || Time.time < breathEnd ||
-                SubtitleUI.Instance && SubtitleUI.Instance.Performance || CinematicView.Current && CinematicView.Current.Busy) return;
-            if (!body)
+            if(Time.timeScale<=0) return;
+            if(!body)
             {
-                body = audio.Listener.GetComponentInParent<FirstPersonController>();
-                if (!body) return;
-                health = body.GetComponent<PlayerHealthState>();
+                body=audio.Listener.GetComponentInParent<FirstPersonController>();
+                if(!body) return;
+                health=body.GetComponent<PlayerHealthState>();
+                stalker=FindAnyObjectByType<StalkerAI>(FindObjectsInactive.Include);
             }
-            bool injured = health && (health.IsBleeding || health.NormalizedHealth < .45f);
-            bool outOfAir = body.IsSprinting || Time.time < windedUntil || stamina < .24f;
-            bool afraid = pressure > .45f || composure < .5f;
-            float stress = hidden ? .28f : outOfAir ? 1f : injured ? Mathf.Lerp(.42f,.92f,Mathf.InverseLerp(.45f,0,health.NormalizedHealth)) : afraid ? .72f : body.Speed > .35f ? .4f : 0;
-            string sample = hidden ? "REACT_DAN_HOLD_BREATH" : outOfAir ? Exhaustion[breathIndex % Exhaustion.Length] :
-                injured ? "REACT_DAN_EXHAUST_03" : afraid ? "BreathTense" : stress > 0 ? "BreathWalk" : "BreathStill";
-            float duration = audio.Vocal("movement.breath", sample, Vector3.zero, Mathf.Lerp(.085f, .66f, stress));
-            breathEnd = Time.time + duration + .12f;
-            nextBreath = Time.time + Mathf.Lerp(breathingInterval.y, breathingInterval.x, stress) + .42f * Mathf.Sin(++breathIndex * 2.4f);
+            float now=Time.time;
+            bool running=body.IsSprinting && body.Speed>.5f;
+            bool injured=health && (health.IsBleeding || health.NormalizedHealth<.45f);
+            bool near=stalker && stalker.isActiveAndEnabled && !stalker.PostRevealMode &&
+                (stalker.transform.position-body.transform.position).sqrMagnitude<81 &&
+                stalker.CurrentState is StalkerAI.StalkerState.Hunt or StalkerAI.StalkerState.CheckHidingSpot or StalkerAI.StalkerState.Climb;
+            bool close=hidden && health && health.CurrentSpot && health.CurrentSpot.CloseBreathing;
+            bool fear=near || pressure>.62f && lastFigure.HasValue &&
+                (lastFigure.Value-body.transform.position).sqrMagnitude<100 && now-lastFigureMovement<3;
+            float target=running ? Mathf.Lerp(.42f,1,1-stamina) : Mathf.Clamp01(.75f-stamina);
+            effort=Mathf.MoveTowards(effort,target,Time.deltaTime*(running?.23f:.084f));
+            Effort mode=hidden?Effort.Hidden:injured?Effort.Hurt:now<windedUntil || stamina<.22f || !running && effort>.46f
+                ?Effort.Winded:running?Effort.Run:fear?Effort.Fear:body.Speed>.35f?Effort.Walk:Effort.Calm;
+            if(previous!=mode && mode is Effort.Winded or Effort.Fear or Effort.Run)
+                nextBreath=Mathf.Min(nextBreath,now+Between(.76f,1.7f));
+            previous=mode;
+            bool line=SubtitleUI.Instance && SubtitleUI.Instance.Performance;
+            bool silent=holding || health && health.IsCaught || CinematicView.Current && CinematicView.Current.Busy;
+            BreathMix=Mathf.MoveTowards(BreathMix,silent?0:line?.13f:hidden?.48f:1f,Time.deltaTime*(silent?13:4));
+            if(silent || line || now<nextBreath || now<breathEnd)return;
+            (float gain,float delay)=mode switch
+            {
+                Effort.Hidden => (close?.24f:now-lastRelease<2?.17f:.096f, Between(5.3f,9.6f)),
+                Effort.Winded => (.22f+.19f*effort,Between(2.8f,4.7f)),
+                Effort.Run => (.085f+.29f*effort,Between(3.3f,5.5f)),
+                Effort.Hurt => (.145f+.15f*(1-health.NormalizedHealth),Between(4.2f,7.1f)),
+                Effort.Fear => (.16f,Between(4.8f,8.1f)),
+                Effort.Walk => (.057f+.09f*effort,Between(7.4f,12.5f)),
+                _ => (.026f,Between(12f,23f))
+            };
+            // Cosmetic only. HidingSpot owns the intentional acoustic evidence.
+            float length=audio.Vocal("movement.breath",Air[Draw(mode)],Vector3.zero,gain*Between(.84f,1.04f));
+            breathEnd=now+length+.38f;
+            nextBreath=now+Mathf.Max(.5f,delay*Mathf.Clamp(breathingInterval.x/3.1f,.7f,1.5f));
         }
         void Pressure(float value) => pressure = value;
         void Storm(Transform owner, float rain, float windIntensity, float oceanIntensity, float daylightIntensity)
@@ -171,7 +231,7 @@ namespace TheLightHouse
 
         void Dawn(DawnReachedEvent value)
         {
-            if (lastFigure.HasValue) Cue("drowned.retreat", lastFigure.Value, effectsGain * .65f);
+            // Dawn is a decision, not a water contact. ShoreWake owns the actual steps.
             lastFigure = null;
             pressure = 0f;
         }
@@ -233,7 +293,7 @@ namespace TheLightHouse
             bool performing = SubtitleUI.Instance && SubtitleUI.Instance.Performance;
             bool memory = CinematicView.Current && CinematicView.Current.Memory;
             bool danger = audio.ActiveSnapshot is "Pursuit" or "Stalking" || pressure > .6f;
-            float target = memory ? .26f : hidden ? .45f : performing ? .74f : danger ? .67f : Time.time < quietUntil ? .54f : 1f;
+            float target = dawn && performing ? .42f : memory ? .26f : hidden ? .45f : performing ? .74f : danger ? .67f : Time.time < quietUntil ? .54f : 1f;
             density = Mathf.Lerp(density,target,1-Mathf.Exp(-Time.unscaledDeltaTime*1.1f));
             float bed = bedGain * density;
             bool dock = rooms.Room is "dock" or "shoreline";

@@ -56,6 +56,15 @@ namespace TheLightHouse
                 blinkTime=0;
                 nextBlink=interval*Mathf.Lerp(.68f,1.36f,(float)blinkSequence.NextDouble());
             }
+            // Use the existing performance clock. A sealed hum changes cheek
+            // tension through the pauses without cycling the speech visemes.
+            float warmth=0;
+            if(hum)
+            {
+                float at=queue.PerformanceSeconds;
+                warmth=Mathf.SmoothStep(0,1,at/.66f)*(1-Mathf.SmoothStep(0,1,(at-4.14f)/1.3f));
+                warmth*=1-.65f*Mathf.Clamp01(1-Mathf.Abs(at-3.15f)/.29f);
+            }
             float seal = hum ? 1 : Mathf.SmoothStep(0,1,pose.press);
             float target = pose.open*articulation*(1-seal);
             float response = target>Aperture ? 38f : 52f;
@@ -65,9 +74,9 @@ namespace TheLightHouse
             Set(0,Aperture);
             Set(1,pose.round*(1-seal));
             Set(2,pose.wide*(1-seal));
-            Set(3,hum ? .44f : pose.press);
+            Set(3,hum ? .32f+.24f*warmth : pose.press);
             Set(4,pose.bite);
-            Set(5,brow);
+            Set(5,brow+.076f*warmth);
             Set(6,Lid(blinkTime));
             Set(7,Lid(blinkTime-.012f));
             Set(8,Mathf.SmoothStep(0,1,Mathf.InverseLerp(.03f,.14f,Aperture)));

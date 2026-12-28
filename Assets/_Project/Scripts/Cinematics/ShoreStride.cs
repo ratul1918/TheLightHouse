@@ -199,7 +199,7 @@ namespace TheLightHouse
             var contact = swing.point - Vector3.up * ankleHeight;
             float immersion=(wake ? wake.Height(contact) : Water)-contact.y;
             if (wake && immersion>=-.012f) wake.Contact(contact,true,immersion<.09f && load<.15f,true,
-                Vector3.ProjectOnPlane(landing-last,Vector3.up)/duration,Mathf.Clamp01(immersion/1.5f));
+                Vector3.ProjectOnPlane(landing-last,Vector3.up)/duration,Mathf.Clamp01(immersion/1.5f),farewell:true);
             else GameEvents.RaiseAudioCue(new(side > 0 ? "footstep.wetstone.walk.01" : "footstep.wetstone.walk.02",
                 contact, pivot ? .09f : .18f));
             index++;
@@ -222,7 +222,7 @@ namespace TheLightHouse
                 retiring = true;
                 rig.SetFloat(Speed, 0);
                 rig.CrossFadeInFixedTime(Kneel, .46f, 0);
-                if (wake) wake.Contact(actor.position, true, true, true);
+                if (wake) wake.Contact(actor.position,true,false,true,Vector3.down*.56f,.25f,farewell:true);
             }
             kneeling = amount;
             sink = immersion;

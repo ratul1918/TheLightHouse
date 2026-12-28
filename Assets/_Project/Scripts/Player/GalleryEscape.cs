@@ -148,15 +148,15 @@ namespace TheLightHouse
             {
                 look=Mathf.MoveTowards(look,input<-.1f?descentPitch:input>.1f?0:idlePitch,dt*65);
                 speed=Mathf.MoveTowards(speed,input*(input>0?ascent:descent),dt*3.8f);
+                float old=height/Step;
                 height=Mathf.Clamp(height+speed*dt,Step,Deck-Court-1.55f);
                 int next=Mathf.RoundToInt(height/Step);
                 if(next!=contact)
                 {
                     contact=next;
                     noise.EmitAt(transform.position,audibleRadius,true);
-                    GameEvents.RaiseAudioCue(new(next%2==0?"footstep.metal.walk.01":"footstep.metal.walk.02",
-                        transform.position,.17f,1+.04f*(next%3)));
                 }
+                if(Mathf.Abs(input)>.1f) RungSounds(old,height/Step);
                 if(height<=Step && speed<0 || height>=Deck-Court-1.55f && speed>0)
                 {
                     upper=speed>0;stage=Stage.Exit;progress=0;
@@ -184,10 +184,42 @@ namespace TheLightHouse
             else if(stage==Stage.Exit)Release(true);
         }
 
+        // Acoustic evidence above stays on the original cadence. Sound only
+        // the arriving limb as it enters the planted phase of Contact().
+        float bootAt, palmAt;
+        void RungSounds(float from,float to)
+        {
+            bool up=to>from;
+            float now=Time.time;
+            float effort=Mathf.Clamp01(Mathf.Abs(speed)/descent);
+            float gain=GameSettingsManager.ActiveAudioOptions.footstepsVolume;
+            int landing=Mathf.FloorToInt(to-.5f);
+            if(landing!=Mathf.FloorToInt(from-.5f) && now>=bootAt)
+            {
+                bootAt=now+.15f;
+                int rung=landing+(up?0:1);
+                bool right=(rung&1)!=0;
+                // One boot takes the load, the other seats softly.
+                bool loaded=((rung/4+ (right?1:0))&1)==0;
+                string cue=loaded ? (right?"footstep.metal.crouch.01":"footstep.metal.crouch.02")
+                    : (right?"footstep.metal.walk.02":"footstep.metal.walk.01");
+                GameEvents.RaiseAudioCue(new(cue,Contact(right,false),gain*(loaded?.078f:.029f)*(.6f+.4f*effort),
+                    (up?.84f:.76f)+.09f*Mathf.Sin(rung*1.83f)));
+            }
+            float bias=5.55f+(up?.12f:-.12f);
+            int palm=Mathf.FloorToInt(to+bias);
+            if(palm!=Mathf.FloorToInt(from+bias) && now>=palmAt && palm<Rungs)
+            {
+                palmAt=now+.58f;
+                GameEvents.RaiseAudioCue(new("movement.cloth",Contact((palm&1)==(up?0:1),true),
+                    gain*.078f*effort,.89f+.08f*Mathf.Sin(palm)));
+            }
+        }
+
         internal float FreeHand(bool right)
         {
             float phase=height/Step+5.55f;
-            float u=Mathf.Clamp01(Mathf.Repeat(phase-(right?0:1),2)-1);
+            float u=Mathf.InverseLerp(.12f,.88f,Mathf.Repeat(phase-(right?0:1),2)-1);
             return Mathf.Sin(Mathf.PI*u);
         }
 

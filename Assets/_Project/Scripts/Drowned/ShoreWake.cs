@@ -14,6 +14,9 @@ namespace TheLightHouse
         Material rim, ocean;
         internal float Height(Vector3 point) => Level+(ocean ? FerrySwell.Field(point,ocean).y : 0);
         float nextWater,nextBreath,nextStep;
+        readonly string[] voices={"Brine1","Brine2","Brine3"};
+        float previousNear;
+        Transform previousSpeaker;
         int serial;
         Transform listener;
 
@@ -71,12 +74,31 @@ namespace TheLightHouse
             return ps;
         }
 
-        internal void Contact(Vector3 point,bool water,bool breaking,bool retreating,Vector3 velocity=default,float depth=0,bool player=false)
+        internal void Contact(Vector3 point,bool water,bool breaking,bool retreating,Vector3 velocity=default,float depth=0,bool player=false,Transform actor=null,int variant=0,bool farewell=false)
         {
             if(!listener && CinematicView.Current) listener=CinematicView.Current.Eye.transform;
             if (!listener && Camera.main) listener=Camera.main.transform;
             if(!listener || (point-listener.position).sqrMagnitude>range*range) return;
             float now=Time.time;
+            float distance=Vector3.Distance(listener.position,point);
+            float effort=Mathf.Clamp01(velocity.magnitude*.72f);
+            // Give a close approach first choice of the shared vocal slot. A voice
+            // follows its owner and fades before the head disappears.
+            if(!player && actor && depth<.62f && distance<13f && SpatialAudio.Instance)
+            {
+                if(distance<6f) previousNear=now;
+                if(now>=nextBreath && (distance<6f || now-previousNear>1.3f)
+                    && (actor!=previousSpeaker || now>nextBreath+.95f))
+                {
+                    float voice=level*(variant==0?.68f:variant==1?.47f:.55f);
+                    voice*=retreating?.43f:1;
+                    voice*=1-Mathf.SmoothStep(0,1,depth/.65f);
+                    float duration=SpatialAudio.Instance.Vocal("drowned.exhale",voices[variant],
+                        actor.position+Vector3.up*1.26f,voice,actor);
+                    nextBreath=now+duration+(variant==1?1.67f:variant==2?.81f:1.24f)+(retreating?1.4f:0);
+                    previousSpeaker=actor;
+                }
+            }
             if(water)
             {
                 point.y=Height(point)+.029f;
@@ -111,20 +133,23 @@ namespace TheLightHouse
                 if(player) { serial++; return; }
                 if(now>=nextWater)
                 {
-                    nextWater=now+spacing;
-                    var cue=breaking ? (retreating ? "drowned.retreat" : "drowned.break") : "drowned.wade1";
-                    GameEvents.RaiseAudioCue(new(cue,point,level));
+                    // Foot lift ceases to break the surface in deeper water.
+                    float lift=1-Mathf.SmoothStep(0,1,Mathf.InverseLerp(.15f,.66f,depth));
+                    bool surface=breaking && !farewell;
+                    float strength=surface?.76f:lift*Mathf.Lerp(.17f,.8f,effort);
+                    if(strength>.048f && distance<22)
+                    {
+                        nextWater=now+(farewell?.42f:Mathf.Lerp(spacing,.41f,distance/22));
+                        float pitch=.89f+.17f*effort-.18f*depth+.053f*Mathf.Sin(serial*2.35f);
+                        GameEvents.RaiseAudioCue(new(surface?"drowned.break":"drowned.wade1",
+                            point,level*strength*(retreating?.7f:1),pitch));
+                    }
                 }
             }
             else if(now>=nextStep && point.y>Level)
             {
                 nextStep=now+spacing;
                 GameEvents.RaiseAudioCue(new("drowned.shuffle",point,level*.78f));
-            }
-            if(!retreating && now>=nextBreath && point.y>=Level)
-            {
-                nextBreath=now+1.84f;
-                GameEvents.RaiseAudioCue(new("drowned.exhale",point+Vector3.up*1.2f,level*.8f));
             }
             serial++;
         }

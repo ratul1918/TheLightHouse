@@ -1647,7 +1647,7 @@ namespace TheLightHouse.Editor
             if (!humGo)
             {
                 humGo = new GameObject("Cellar Hum");
-                humGo.AddComponent<AudioSource>();
+                humGo.AddComponent<AudioSource>().playOnAwake=false;
                 humGo.AddComponent<CellarHum>();
             }
             humGo.transform.SetParent(corridorGroup, false);

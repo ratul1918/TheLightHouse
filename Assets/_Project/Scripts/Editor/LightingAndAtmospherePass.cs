@@ -231,7 +231,7 @@ namespace TheLightHouse.Editor
             var recorder = GameObject.Find("Marta reel-to-reel recorder");
             if (recorder)
             {
-                if (!recorder.GetComponent<AudioSource>()) recorder.AddComponent<AudioSource>();
+                if (!recorder.GetComponent<AudioSource>()) recorder.AddComponent<AudioSource>().playOnAwake=false;
                 var lpf = recorder.GetComponent<AudioLowPassFilter>();
                 if (!lpf) lpf = recorder.AddComponent<AudioLowPassFilter>();
                 lpf.cutoffFrequency = 2800f; // Telephone / radio bandpass frequency

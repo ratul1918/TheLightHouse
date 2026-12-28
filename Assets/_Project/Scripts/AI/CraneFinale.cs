@@ -21,6 +21,7 @@ namespace TheLightHouse
             source = GetComponent<AudioSource>();
             if (source)
             {
+                source.playOnAwake=false;
                 SpatialAudio.Route(source,"Voice","Shanty",true);
             }
             if (!lullabyHum)
@@ -74,9 +75,9 @@ namespace TheLightHouse
             agent.angularSpeed=Mathf.Clamp(agent.angularSpeed,180f,285f);
             agent.autoBraking=true;
             nextAction=Time.time;
-            if(lullabyHum){source.clip=lullabyHum;source.loop=true;source.spatialBlend=1;source.Play();}
+            if(lullabyHum){source.clip=lullabyHum;source.loop=false;source.spatialBlend=1;source.pitch=1;source.Play();}
         }
-        void Lamp(LampStateChangedEvent e){if(!active||!source)return;source.pitch=e.Current==LampState.Extinguished?.65f:1f;}
+        void Lamp(LampStateChangedEvent e){if(!active||!source)return;source.pitch=e.Current==LampState.Extinguished?.948f:1f;}
         internal void RestoreIntervention(bool reported = true)
         {
             reportedIntervention = reported;
@@ -216,7 +217,7 @@ namespace TheLightHouse
                 if(crowd!=null)
                     foreach(var other in crowd)
                         if(other && other!=Attacker) other.WitnessBlock(Attacker.transform.position,8);
-                GameEvents.RaiseAudioCue(new("crane.drag",Vector3.Lerp(transform.position,Attacker.transform.position,.55f),.79f));
+                GameEvents.RaiseAudioCue(new("movement.cloth",Vector3.Lerp(transform.position,Attacker.transform.position,.55f),.61f,.78f));
                 GameEvents.RaiseDrownedLureRequested(new(transform.position,settings.lureRadius));
 #if UNITY_EDITOR
                 Debug.Log($"Keeper blocked {Attacker.name} at {to.magnitude:F3}m");

@@ -136,7 +136,11 @@ namespace TheLightHouse
             ShowStream();
             if (!changed) GameEvents.RaiseAudioCue(new("device.pour", transform.position, .46f));
             if (SpatialAudio.Instance)
-                SpatialAudio.Instance.Loop("device.pour.stream", this, transform.position, .54f);
+            {
+                float fill=Mathf.Clamp01(remaining/Mathf.Max(.001f,fuelAmount));
+                SpatialAudio.Instance.Loop("device.pour.stream",this,transform.position,
+                    .50f*Mathf.SmoothStep(.31f,1,fill*3.4f),Mathf.Lerp(1.09f,.94f,fill));
+            }
             changed = true;
             remaining -= transfer;
             lamp.AddFuel(transfer);

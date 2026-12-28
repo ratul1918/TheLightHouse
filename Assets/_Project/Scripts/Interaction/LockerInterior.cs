@@ -38,7 +38,7 @@ namespace TheLightHouse
             Piece(hinge,new(-side*.059f,0,0),new(.118f,1.42f,.054f));
             Piece(hinge,new(-side*.478f,0,0),new(.048f,1.42f,.048f));
             for(int i=-3;i<=3;i++)
-                Piece(hinge,new(-side*.285f,i*.12f+.06f,0),new(.35f,.039f,.041f),-16);
+                Piece(hinge,new(-side*.285f,i*.12f+.06f,0),new(.35f,.031f,.033f),-10);
             Piece(hinge,new(-side*.285f,.57f,0),new(.35f,.28f,.05f));
             Piece(hinge,new(-side*.285f,-.51f,0),new(.35f,.37f,.05f));
             var mesh=new Mesh { name="Locker louvres" };
@@ -73,7 +73,7 @@ namespace TheLightHouse
             // Keep soft reflected light on the near slat edges. The searcher
             // still cuts this fill on the appropriate leaf as he crosses.
             bounce[0]=RenderSettings.ambientProbe;
-            bounce[0].AddAmbientLight(new Color(.082f,.094f,.103f));
+            bounce[0].AddAmbientLight(new Color(.143f,.162f,.183f));
             finish.CopySHCoefficientArraysFrom(bounce);
             frame.SetPositionAndRotation(eye.transform.position,facing);
             frame.gameObject.SetActive(true);
@@ -95,7 +95,7 @@ namespace TheLightHouse
             float next=Mathf.MoveTowards(dim,amountOff,Time.deltaTime*3.5f);
             if(dim==next && amount==1 && previousRange==1)return;
             dim=next;
-            finish.SetColor(Tint,Color.Lerp(new Color(.11f,.075f,.045f),new Color(.39f,.31f,.226f),amount*amount)*(1-.78f*dim));
+            finish.SetColor(Tint,Color.Lerp(new Color(.11f,.075f,.045f),new Color(.49f,.4f,.32f),amount*amount)*(1-.59f*dim));
             leaf.SetPropertyBlock(finish);
         }
         void Pose()

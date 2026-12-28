@@ -777,14 +777,14 @@ namespace TheLightHouse
                 string contact = Session.Kind switch
                 {
                     DeviceKind.Fuse => "device.fuse.switch",
-                    DeviceKind.Fuel => "device.pour.cap",
+                    DeviceKind.Fuel => (previousContact&1)==0 ? "device.ratchet" : "device.dial",
                     DeviceKind.Padlock => "device.lock.wheel",
                     DeviceKind.Tape => "device.tape.button",
                     DeviceKind.Generator => "device.ratchet",
                     DeviceKind.Radio => "device.dial",
                     _ => null
                 };
-                if (contact != null) PlayCue(contact, handlingGain);
+                if (contact != null) PlayCue(contact, Session.Kind==DeviceKind.Fuel ? handlingGain*.65f : handlingGain);
             }
             if (challenge.Outcome == ChallengeOutcome.Failed && reward.Status == MiniGameRewards.State.Running)
                 ShowResult(false, challenge.Status);

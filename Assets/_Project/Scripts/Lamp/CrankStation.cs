@@ -90,7 +90,7 @@ namespace TheLightHouse
                 nextNoiseTime=Time.time+stormSettings.noiseInterval;
                 if (speed > 0.25f && stamina && stamina.Normalized <= strainThreshold && Time.time >= nextEffortAudioTime && effortClip)
                 {
-                    nextEffortAudioTime = Time.time + effortClip.length + 0.6f;
+                    nextEffortAudioTime = Time.time + effortClip.length + 4.8f;
                     GameEvents.RequestDialogue(new DialogueLine("Daniel", "(strained physical exertion grunt)")
                     {
                         clip = effortClip,
@@ -104,13 +104,13 @@ namespace TheLightHouse
         {
             var audio = SpatialAudio.Instance;
             if (!audio) return;
-            float pitch = Mathf.Lerp(.6f, 1.35f, velocity);
+            float pitch = Mathf.Lerp(.61f, 1.29f, Mathf.SmoothStep(0,1,velocity));
             // The gearing comes under load as the dynamo reaches full charge.
             // Modulate only the existing spatial loop, never the simulation.
             if (storm && velocity > 0) pitch *= Mathf.Lerp(1.035f,.94f,charge);
             audio.Loop("device.crank.gear", this, transform.position, velocity * gearGain, pitch);
             audio.Loop("device.crank.chain", this, transform.position,
-                velocity * chainGain * Mathf.Lerp(.65f, 1f, charge), pitch * .9f);
+                velocity * chainGain * Mathf.Lerp(.65f, 1f, charge), pitch * Mathf.Lerp(.94f,.858f,charge));
         }
 
         public string Prompt => emergencyOnly && lamp && !lamp.ChargeMode
