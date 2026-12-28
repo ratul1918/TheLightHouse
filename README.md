@@ -5,10 +5,12 @@
 
 <p align="center">First-person survival horror &nbsp; · &nbsp; Five acts &nbsp; · &nbsp; Unity 6 URP &nbsp; · &nbsp; Team_depressed</p>
 <p align="center">
+  <a href="#project-status">Status</a> ·
   <a href="#characters">Characters</a> ·
   <a href="#gameplay">Gameplay</a> ·
   <a href="#play">Play in Unity</a> ·
   <a href="#connected-survival">Online modes</a> ·
+  <a href="#faculty-demonstration">Demo</a> ·
   <a href="#engineering">Engineering</a> ·
   <a href="#integration-results">Test results</a> ·
   <a href="#credits">Credits</a>
@@ -22,7 +24,20 @@ Then a woman on the radio greets you by name.
 
 By nightfall, wet footprints lead down to the cellar. None lead back up.
 
-> **Pre-release** · Play the full story offline in the Unity Editor. Sign in for cloud checkpoints, a live Coastguard operator or timed challenges. Desktop releases are pending approval.
+## Project status
+
+**V10 · Playable in the Unity Editor · Desktop release on hold**
+
+The guest campaign runs from the ferry to the credits without a server. For a connected demonstration, start Spring Boot and PostgreSQL, then sign in for cloud checkpoints, operator assistance and timed competition.
+
+| What works | Latest verification |
+| --- | --- |
+| Five acts, seven production mini-games and the original ending | All 34 story beats persisted through the credits and return to the main menu. |
+| Sound, survival and character interaction | Tested positional radio, breath holding, ladder contact, pursuit, protection and the return to sea. Six local clips await owner review. |
+| Connected Survival | All 24 Java tests passed. Unity resumed synchronization after a live server restart. Independent clients exercised 16 leaderboard categories. |
+| Remaining release work | The 1080p Editor run averaged 58.50 FPS with a 26.30 FPS 1% low. Resolve frame stalls and obtain owner approval before packaging. |
+
+**Start here** · [Play in Unity](#play) · [Run a faculty demo](#faculty-demonstration) · [Review the evidence](#integration-results) · [Story, API and event contracts](#contracts)
 
 ## Characters
 
@@ -40,7 +55,7 @@ The generator falls silent. Across the courtyard, the keeper steps out of the da
 
 [![Undead Thomas Crane approaching Daniel in the courtyard during Act III](docs/showcase/crane-courtyard.jpg)](docs/showcase/crane-courtyard.jpg)
 
-*Act III in Unity Play Mode. The revised animation shown here is a local preview and is not included in the current main branch.*
+*Act III in Unity Play Mode. These captures document the evolution of Crane’s walk.*
 
 | Original walk | Revised walk |
 | :---: | :---: |
@@ -48,7 +63,7 @@ The generator falls silent. Across the courtyard, the keeper steps out of the da
 
 In these Unity animation previews, Crane lowers one wrist so both hands and his face stay visible. His pursuit speed stays the same. At **1.6 m/s**, the planted boot moved backward relative to his body at **1.56 m/s**, up from **0.63 m/s**. That closer match reduces sliding against the ground.
 
-The local revision passed **80 automated encounter checks**, including the transformation, doorway pursuit, stagger recovery, checkpoint restoration and finale. Human visual review remains open.
+The V10 encounter fixture passed 83 automated checks. A separate protection fixture passed 25. The owner still needs to judge the motion and contact in the gameplay clips.
 
 </details>
 
@@ -113,7 +128,9 @@ For an existing checkout, save your local work, close Unity, switch to `main`, r
 | E | Interact. Hold when the prompt calls for it. |
 | F | Draw and light the pocket torch, or switch it off and pocket it |
 | J | Open the inventory and journal |
-| Esc | Pause and open settings |
+| Esc | Pause, back or close the active interaction |
+| R while hidden | Hold Daniel’s breath while the inspection passes |
+| P / hold Space during cinematics | Pause or resume / skip |
 | Right mouse | Shove Crane at close range when stamina allows |
 | H | Show the current objective hint |
 | M and left/right arrows | Open the chart and browse discovered floors |
@@ -175,6 +192,15 @@ With the editor open, use **Account** to register or sign in. The default develo
 
 </details>
 
+## Faculty demonstration
+
+1. **Player journey.** Start the [local backend](#connected-survival), register a keeper, customize Daniel and start Story. At the dock, show the first checkpoint and the objective on the chart.
+2. **Physical interaction.** Restore the fuse board in Circuit Runner. Show the repaired circuit, then the fuel transfer and separate lamp ignition. The result panel confirms what changed.
+3. **Networking.** Open the Coastguard dashboard with a second account. Approve the operator, move Daniel, exchange a radio message and acknowledge it. Request a puzzle hint. The keeper retains control of the device.
+4. **Java concurrency.** During the watch, use `jcmd -l` and `jcmd <server-pid> Thread.print` with the local JDK. Look for the storm scheduler, telemetry workers and room deadlines. Compare live messages with the persisted records from `./scripts/keeper-demo.sh records` when using the demo service.
+5. **Recovery.** With a test account and the isolated demo service, stop the server after a successful sync. Reach another checkpoint offline, restart with the same database and wait for synchronization. Confirm the checkpoint with Continue.
+6. **Competition.** Use two accounts in a private challenge. Show the shared countdown, finish order and filtered leaderboard. Return to Story and confirm that the challenge did not issue campaign items.
+
 ## Engineering
 
 | Location | Responsibility |
@@ -183,6 +209,9 @@ With the editor open, use **Account** to register or sign in. The default develo
 | `server/src/main/java` | Authentication, profile, saves, telemetry, rooms and ranking transactions |
 | `server/src/main/resources` | Server configuration, database migrations and browser dashboard |
 | `tools/connected` | Multi-client integration and recovery checks |
+| `Assets/_Project/Scripts/Audio` and `tools/audio` | Runtime mixing, spatial cues, voice routing and source attribution |
+| `Assets/_Project/Scripts/Core/SaveSystem.cs` | Local checkpoint snapshots, atomic replacement, validation and cloud revisions |
+| `Assets/_Project/Scripts/Editor` | Unity validation routines and scene tooling |
 
 ```text
 Unity client ── REST / JWT ── Spring Boot ── PostgreSQL
@@ -196,67 +225,61 @@ Use `/auth` for accounts, `/profile` for customization and `/save` for three acc
 - Run `TheLightHouse.Editor.DesktopReleaseValidation.Run` as a Unity batch execute method in a disposable copy with a product name ending in `Release QA`. The suite checks scenes, campaign beats, navigation, movement, AI, saves, audio, and controls.
 - Run `TheLightHouse.Editor.StandaloneMiniGameBindings.Validate` to check the seven campaign device bindings and Unity’s parsing of the server queue receipt.
 
+### Where the Java work happens
+
+The [Spring Boot service](server/src/main/java/com/thelighthouse/server) authenticates clients and owns persistence, room permissions and competition timing. Unity owns movement, enemy encounters and the local story. An operator sees the watch through a browser. There is no shared 3D simulation.
+
+| Component | Responsibility | What to observe |
+| --- | --- | --- |
+| [SessionRegistry](server/src/main/java/com/thelighthouse/server/ws/SessionRegistry.java) | Tracks authenticated sockets in a concurrent map. Bounded workers handle watch samples and race progress. | Player and operator receive messages while HTTP requests continue. |
+| [WorldClock](server/src/main/java/com/thelighthouse/server/ws/WorldClock.java) | Schedules environmental updates on `lighthouse-storm-clock`. | Connected sessions receive server weather updates. |
+| [RoomClock](server/src/main/java/com/thelighthouse/server/connected/RoomClock.java) | Processes room deadlines on a bounded worker. | Participants share countdowns and race deadlines. |
+| [TelemetryService](server/src/main/java/com/thelighthouse/server/telemetry/TelemetryService.java) | Uses a bounded queue and a fixed executor for event processing. | Request handling can continue while workers persist accepted events. |
+| [PostgreSQL migrations](server/src/main/resources/db/migration) | Define accounts, profiles, saves, room state, runs and results. | Records survive service restarts and remain scoped to the account. |
+
 ## Integration results
 
-The automated campaign completed **34 story beats** and all **seven mini-games**. All **24 backend tests** passed. Sustained 60 FPS and live Unity reconnection remain open. No standalone build has been approved.
-
-<details>
-<summary>Pre-release verification, limitations and Editor frame times</summary>
-
-**FAIL · sustained 60 FPS remains open.** Testing on 26 December 2026 used an isolated Editor copy and a temporary local database. No desktop player was packaged. Visual approval remains with the owner.
+**28 December 2026 · V10** · Automated Editor and local service tests. The full run used keyboard and mouse input automation. Focused checks also used existing checkpoints and isolated fixtures. Owner audio and visual review remains open.
 
 | Area | Result | Evidence |
 | --- | --- | --- |
-| Campaign | PASS | Automated keyboard and mouse input completed guest New Game through all 34 beats, the ledger, credits and return to menu. The separate story regression covered 29 objectives and six transitions. |
-| Saves and Retry | PASS | Three slots, corruption fallback, failed writes and checkpoint restoration passed. Earned Continue checks include earlier chapter runs. A separate Act II pursuit took Daniel to 0 HP. The visible Retry restored play at 100 HP. |
-| Seven devices | PASS | Circuit Runner, Fuel Flow, Gear Factory, Signal Escape, Mechanical Labyrinth and Lost Memories each logged one reward commit. Power Rush logged two partial sessions and one watch closure. The campaign advanced through dawn. |
-| Spring Boot | PASS | 24 Java tests passed. Two independent protocol clients exercised registration, login, cloud conflict handling, isolation, live WebSocket messages, operator approval, assistance, distress, radio and logout. The isolated service restart preserved saves, profile and revocation. Rejoining and duplicate suppression passed. |
-| Concurrent play | PASS | Public, private and daily races and 16 ranking categories passed. The multi-client run made 446 HTTP requests with median 9.81 ms and P95 57.15 ms. PostgreSQL statistics showed 18 race attempts and 3 ranked runs. A JVM thread dump captured two telemetry workers, the storm clock, room deadlines and concurrent HTTP workers. The test JVM was OpenJDK 25.0.2 targeting Java 21. |
-| Offline coverage | PARTIAL | Guest completion and server reconnect passed separately. Two Unity windows and a signed-in Unity session losing and regaining connectivity during play were not exercised. |
-| Editor indexing | NONBLOCKING | Unity SearchDatabase raised an indexing exception before play. Campaign and validation continued. The audio and story validator passed with the previous story file removed. |
+| Campaign | Passed | Guest New Game through all five acts, farewell, credits and main menu. All 34 final story flags matched. No missing beats across 69 sampled save revisions. |
+| Devices | Passed | Circuit Runner, Fuel Flow, Gear Factory, Mechanical Labyrinth, Signal Escape and Lost Memories each committed one reward. Power Rush generated charge during two partial sessions and closed the final 73-second watch. No duplicate completions. |
+| Recovery | Passed | Gear Factory cancel and reopen, interrupted Power Rush, two Act III deaths and Retry. The committed beat, torch and fuel can returned with 100 HP. Separate checks covered Continue, safe healing, falling and ladder dismounts. |
+| Movement and enemies | Passed in fixtures | 60 movement and AI tests, 47 movement routes, 25 interior routes, 83 Crane encounter checks and 25 protection checks. All 14 Drowned had continuous position tracks on approach and retreat. |
+| Audio | Passed technical checks | 258 catalog slots, 55 contact pairs, seven mixer controls, ferry pause, resume and skip. All six 1080p30 review clips decoded with stereo game audio. Recordings and local QA data stay out of clones. |
+| Spring Boot | Passed | 24 Maven tests. Separate clients exercised authentication, ownership isolation, operator approval, radio receipts, assistance, distress, duplicate handling and restart recovery. |
+| Competition | Passed protocol checks | Seven games plus Beacon Survival, 16 board categories, public, private and daily races. Local clients made 554 HTTP requests at 15.09 ms median and 25.28 ms P95. PostgreSQL statistics showed 18 race attempts and three ranked runs. |
+| Live recovery | Passed in one Unity client | The authenticated socket disconnected after the dock sync. The player continued offline. Local and cloud versions both reached 3 after restart. Two simultaneous Unity instances and WAN conditions remain unverified in V10. |
+| Performance | **Hold** | The 1% low and frame-time targets were missed. The Editor also logged a SearchDatabase indexing exception before play. It did not interrupt the campaign. |
+
+<details>
+<summary>V10 sound and character changes</summary>
+
+- Replaced speech-contaminated wind and rumble beds. All three Act I Marta transmissions came from the same positional radio with subtitles.
+- Tied Daniel’s breath to effort, injury, threat, concealment and recovery. Holding breath suppresses the cosmetic channel. Cosmetic breaths do not create new AI evidence.
+- Separated ladder contact sounds from AI noise. The stationary checks were silent. Fuel Flow uses one cap release and distinct valve feedback.
+- Adjusted Crane’s strike and protection timing, cabinet sightlines, the farewell camera, the existing humming take and water contact. The voice identity and final dialogue are unchanged. Night silhouettes, finger contact and distant foot placement need owner review.
+
+</details>
 
 ### Frame pacing
 
-Apple M3, 8 GB. The automated run alternated the main camera between 1280 × 720 and 1920 × 1080 targets in the Editor. The simulation used fixed 1/30 s steps. FPS uses elapsed wall time. Opaque loading and four settling frames after a camera change were excluded. The 1% low uses the mean duration of the slowest 1% of frames. Alloc MiB is peak Unity allocated memory in the sample. GC counts generation-zero collections. GPU timings were incomplete.
+Unity 6000.6.6f1 Editor on Apple M3 with 8 GiB, Metal, unchanged graphics settings, 1920 × 1080 and a 60 FPS cap. Wall-clock timing includes input automation and offline audio rendering. Video capture was disabled. The 1% low is the reciprocal of the mean duration of the slowest 1% of frames.
 
-The largest stalls occurred in Acts I and II. Their cause remains unconfirmed. Act V exceeded the 16.67 ms budget at both sizes. The mini-game samples include device screens and transitions. Signal Escape had no isolated 1080p sample and Gear Factory had only six frames at that size. These measurements cannot establish standalone performance.
+| Scope | Average FPS | 1% low | P95 ms | P99 ms | Worst ms | Frames >50 ms |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| V9 campaign | 59.54 | 36.93 | 20.38 | 23.46 | 79.57 | 11 |
+| **V10 campaign** | **58.50** | **26.30** | **22.18** | **29.45** | **139.62** | **40** |
+| Act I | 54.70 | 16.97 | 29.09 | 36.75 | 139.62 | 26 |
+| Act II | 59.63 | 38.78 | 20.62 | 23.62 | 40.89 | 0 |
+| Act III | 59.51 | 38.05 | 20.73 | 23.35 | 51.88 | 2 |
+| Act IV | 58.53 | 27.49 | 22.66 | 27.65 | 97.28 | 7 |
+| Act V | 59.43 | 35.13 | 20.95 | 23.78 | 81.88 | 5 |
 
-| Act | Width | Frames | FPS | 1% low | Median ms | P95 | P99 | Max | Alloc MiB | GC | Device P95 ms |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| Act1 | 1280 | 1980 | 53.5 | 4.6 | 16.67 | 17.02 | 17.34 | 2163.33 | 621 | 3 | 17.05 |
-| Act1 | 1920 | 1928 | 38.3 | 1.1 | 16.67 | 17.03 | 23.09 | 5301.70 | 621 | 1 | 17.03 |
-| Act2 | 1280 | 1453 | 28.0 | 0.5 | 16.66 | 17.05 | 20.54 | 12357.38 | 631 | 2 | 18.32 |
-| Act2 | 1920 | 1440 | 47.8 | 2.3 | 16.68 | 17.02 | 18.27 | 3134.37 | 630 | 1 | 18.27 |
-| Act3 | 1280 | 2160 | 60.0 | 54.6 | 16.67 | 17.05 | 17.18 | 27.35 | 633 | 3 | 17.08 |
-| Act3 | 1920 | 2160 | 59.9 | 46.4 | 16.66 | 17.07 | 17.46 | 48.72 | 633 | 1 | 17.12 |
-| Act4 | 1280 | 2520 | 60.0 | 53.1 | 16.67 | 17.07 | 17.22 | 24.45 | 637 | 2 | 17.10 |
-| Act4 | 1920 | 2515 | 60.0 | 52.8 | 16.67 | 17.08 | 17.21 | 24.20 | 637 | 2 | 17.09 |
-| Act5 | 1280 | 3240 | 59.2 | 27.1 | 16.67 | 17.86 | 23.29 | 144.60 | 643 | 4 | 17.04 |
-| Act5 | 1920 | 3085 | 59.6 | 35.3 | 16.68 | 17.45 | 22.74 | 75.61 | 642 | 1 | 17.07 |
+The campaign sample includes all 44,488 active frames over 760.51 seconds. Including loading, V10 averaged 58.08 FPS and peaked at 1,476 ms. Peak active Unity allocation was 623 MiB. The busiest frame reached 3,193 draw calls.
 
-Per-device timings cover active sessions. All devices includes instruction and result screens.
-
-| Sample | Pixels | Frames | FPS | 1% low | P95 ms | P99 ms | Worst ms |
-|---|---:|---:|---:|---:|---:|---:|---:|
-| All acts | 1280 | 11353 | 51.2 | 3.3 | 17.10 | 21.06 | 12357.38 |
-| All acts | 1920 | 11128 | 52.9 | 4.1 | 17.10 | 21.43 | 5301.70 |
-| All devices | 1280 | 2460 | 60.0 | 49.0 | 17.07 | 17.91 | 28.02 |
-| All devices | 1920 | 2332 | 59.8 | 39.1 | 17.10 | 18.75 | 48.72 |
-| circuit-runner | 1280 | 165 | 60.0 | 54.7 | 17.05 | 17.91 | 18.66 |
-| circuit-runner | 1920 | 75 | 60.0 | 51.5 | 17.00 | 19.42 | 19.42 |
-| fuel-flow | 1280 | 129 | 60.0 | 42.5 | 17.05 | 19.02 | 28.02 |
-| fuel-flow | 1920 | 133 | 60.0 | 57.8 | 17.03 | 17.21 | 17.38 |
-| gear-factory | 1280 | 157 | 59.9 | 49.8 | 17.00 | 17.21 | 22.96 |
-| gear-factory | 1920 | 6 | 60.0 | 57.2 | 17.48 | 17.48 | 17.48 |
-| lost-memories | 1280 | 113 | 60.0 | 53.3 | 17.10 | 18.02 | 19.48 |
-| lost-memories | 1920 | 180 | 60.0 | 57.9 | 17.09 | 17.19 | 17.33 |
-| mechanical-labyrinth | 1280 | 92 | 60.0 | 47.4 | 18.25 | 21.10 | 21.10 |
-| mechanical-labyrinth | 1920 | 84 | 59.9 | 50.5 | 18.28 | 19.82 | 19.82 |
-| power-rush | 1280 | 1546 | 60.0 | 56.2 | 17.06 | 17.18 | 22.50 |
-| power-rush | 1920 | 1675 | 59.9 | 42.9 | 17.09 | 18.17 | 45.58 |
-| signal-escape | 1280 | 63 | 59.8 | 49.5 | 17.11 | 20.18 | 20.18 |
-
-</details>
+The largest active stall occurred at the dock. Eighteen of 40 stalls coincided with major memory faults. None coincided with a GC increment. Save processing, asset loading and host memory pressure need further isolation. GPU timing coverage was only 3.1%. **Standalone performance is unknown.**
 
 ## Contracts
 
@@ -556,7 +579,7 @@ The contract's watched-figure freeze rule takes precedence over the request to i
 - `PlayerDeath: Action`: CatchSequence announces a catch/death for telemetry. It does not replace
   `CatchRequested`, which remains the gameplay request event.
 
-- `CatchRequested: Action`: StalkerAI requests a non-gory catch only after PlayerSpotted. Before either event, the hostile actor lets an equipped axe guard absorb a frontal contact by spending the existing guard stamina cost. A successful guard uses the existing short stagger and leaves the catch available on a later unguarded contact.
+- `CatchRequested` signals a catch after detection. Daniel can use a close frontal shove while he has stamina. Health and contact checks govern damage.
 - `PlayerRespawned: Action`: PlayerHealthState announces checkpoint recovery; StalkerAI returns to Patrol.
 - `HidingEntered: Action<HidingEnteredEvent>`: immutable payload with readonly `HidingSpot Spot`. PlayerHealthState owns the hidden state and publishes the existing PlayerHidden payload.
 - `HidingExited: Action`: request to leave hiding, from the player or Crane's hiding-spot check.
@@ -909,7 +932,7 @@ The `A4-B03` recorder checkpoint resumes on a clear standing spot inside the sec
 - The farewell samples the dock deck for the kneel and compensates the authored kneel's leg penetration while Crane is supported by the deck. He clears the end of the dock before descending to the authored water pose. Daniel's existing look limits follow the actor's framing during this motion. The sea's local opacity masks submerged geometry while the sequence owns the presentation and is cleared on completion or interruption.
 - The dawn doorway sequence releases Crane before the shoreline can take control of his transform. A restored dawn checkpoint applies the completed doorway clearance immediately.
 - Drowned advance and divert commit gameplay position as before. The authorized visual spends its stride moving into that position. When observed, the moving visual holds its current position. Dawn takes over from the visible position and follows the coastal route back to water.
-- The actor's Stalker-layer trigger capsule gives axe queries a damage target. AxeCombat considers it only when the hit is ahead of solid obstructions. Player clearance, doors, interaction focus, visibility and audio retain their existing obstruction behavior.
+- The Stalker trigger preserves player clearance. Solid walls and obstacles still block contact.
 
 #### Boatman presentation
 
@@ -934,7 +957,7 @@ The `A4-B03` recorder checkpoint resumes on a clear standing spot inside the sec
 
 - The camera-mounted Daniel adapter reads the player controller’s current movement, stance and stamina. The existing torch presenter supplies its equipped fraction and clearance. Only one procedural or production hand visual is shown. The existing URP overlay continues to composite the torch and hands.
 - `ViewmodelInteractionChanged` carries the owning Interactor, its accepted focus, and whether interaction has started. It drives transient hand presentation. Existing interactions own inventory, lamp charge, prop state, damage and story progression.
-- AxeCombat supplies presentation cues only after starting an existing attack or block. Swapping, reading, hiding, obstruction and respawn can cancel the visual cue without granting items or changing gameplay.
+- Swapping, reading, hiding, obstruction and respawn can cancel a visual cue without granting items or changing gameplay.
 
 #### Production gameplay prop presentation
 
@@ -946,30 +969,7 @@ controls on the fuse box expose presentation only.
 
 Daniel's right hand follows the dynamo handle through its turn. His left hand braces against the casing, leaving the handle clear. At the lamp, the cap and can supports use separate contacts. Hand presentation follows the accessible side of the mechanism and leaves the existing controls and charge state intact.
 
-The optional Act 2 fire axe uses the existing Pickup and Inventory event path
-with item ID `FireAxe`. The acquired axe can be equipped or holstered with 2 in
-Acts 2 and 3. Act 3 reads the carried inventory and uses the same combat rules
-against either Crane form. AxeCombat tracks attack button and shove key state across gameplay
-updates so a held input still reaches the existing tap or hold decision.
-AxeCombat owns mouse combat, stamina, durability,
-hits and noise. The shove binding is G so F can still toggle the
-pocket torch. Taking the axe updates the existing Act 2 checkpoint inventory
-immediately, so Retry and Continue retain an acquired axe even between story
-checkpoints. Equip presentation starts holstered on scene entry and Retry. The
-axe remains optional.
-
-The Act 2 world axe exposes the production handle grip. Interactor owns the
-reach and rechecks the focused pickup until contact. It pockets the torch for
-the grab and resumes the previous torch state after recovery when gameplay
-allows it. A cancelled reach leaves the axe and ownership in the world. At
-contact, the current world mesh follows Daniel's left grip for the return
-motion while the existing pickup path commits inventory and checkpoint state.
-Equipment input waits for the reach and return to finish.
-
-The world pickup, inventory icon and equipped model share the shortened fire
-axe. Both authored grip anchors sit on the handle centreline. Daniel closes
-around that line during pickup, then uses the right hand as the fixed grip
-and the left as support when the axe is equipped.
+Daniel uses an unarmed defensive shove. Legacy saves may contain `FireAxe`. `SaveSystem.RetireAxe` removes that item from both inventory mirrors and clears its held state after validation. The compatibility fields remain readable.
 
 #### Physical mini-game transactions
 
@@ -981,9 +981,9 @@ The recorder's control bank faces the secret-room entrance. A bank authored towa
 
 ##### First-person grip and torch ownership
 
-In the production hand rig, drawing and pocketing use the same transition fraction for the palm and torch. Daniel holds the rear of the torch in his right palm with the fingers wrapping over the barrel and the cuff entering from the lower right. The beam samples the resolved grip after the hand is posed. The torch roll is independent of the axe and interaction poses. The existing button and pocket ownership are unchanged.
+In the production hand rig, drawing and pocketing use the same transition fraction for the palm and torch. Daniel holds the rear of the torch in his right palm with the fingers wrapping over the barrel and the cuff entering from the lower right. The beam samples the resolved grip after the hand is posed. The torch roll is independent of the interaction poses. The existing button and pocket ownership are unchanged.
 
-The campaign starts with Daniel's hands empty and the pocket torch switched off, including after a scene reload. Empty hands rest below the normal horizon. Looking down, moving, taking cover or reacting to danger can reveal the relaxed bandaged hands. Equipped tools and accepted physical interactions show the hands. The existing Flashlight input draws and lights the torch, or switches it off and pockets it. The beam keeps publishing the existing flashlight event. The imported torch mesh supplies the primary grip and lens positions. The existing axe and fuel can use their authored primary and support grips. Two-handed actions free the occupied hand before taking the crank or can. Single-handed controls retain the free hand and use the active interaction's authored contact. Item, fuel, combat and story owners retain their existing authority.
+The campaign starts with Daniel's hands empty and the pocket torch switched off, including after a scene reload. Empty hands rest below the normal horizon. Ordinary movement keeps empty hands out of view. Equipped tools and accepted physical interactions show the hands. The existing Flashlight input draws and lights the torch, or switches it off and pockets it. The beam keeps publishing the existing flashlight event. The imported torch mesh supplies the primary grip and lens positions. The fuel can uses its authored primary and support grips. Two-handed actions free the occupied hand before taking the crank or can. Single-handed controls retain the free hand and use the active interaction's authored contact. Item, fuel, combat and story owners retain their existing authority.
 
 One Interact press reaches for an eligible world pickup or readable prop. The pickup stays in the world until the grab commits. A small aim tolerance applies to pickups with a clear line of sight. Moving out of focus, being caught or disabling the interactor cancels an unfinished grab. Collection uses the authored item ID once and retains its current inventory and save rules. Readable props open their existing reader or inspection after the reach. Release is required before another press can collect or open anything else.
 
@@ -996,7 +996,7 @@ The journal registers pages once by their authored IDs and permits re-reading. E
 Daniel rotates the upper sleeve and forearm toward contact and bounds sleeve travel to keep the cuff and rear arm in frame at close controls.
 The Act 4 diary sits beside the photograph in Crane's quarters. Its paper finish distinguishes it from the nightstand. The keeper-selection page stays in the boat shed beside the room-key pickup. Death screen lookup reuses an inactive screen in the current scene while a catch sequence is preparing it.
 The repaired Act 4 photo inspection camera faces the actual framed portrait in its current bedside location.
-The optional Act 2 axe pickup uses a ray-targetable trigger so its interaction volume leaves the cellar route clear before it is collected.
+
 
 In Act 1 the radio prompt states that the set is quiet until the meal has been inspected. After the first call, the lamp-room guidance still comes from the existing story objective. In Act 3, inspecting the running generator and attempting its failed restart use the existing Generator interaction and noise events. A restart attempt directs Daniel back to the emergency crank without repeating the failure dialogue on every press.
 
@@ -1171,7 +1171,7 @@ PlayerHealthState owns HP, bleeding and safe recovery. Its HealthChanged event p
 Daniel's exploration pose has no visible free hands. Interaction and cinematic owners retain their existing contact signals, rewards and Foley. The boat shed approach has no decorative primitive Drowned. Live Drowned remain gameplay entities.
 
 ##### Daniel FPV Tripo replacement
-The shared DanielHale_FPV prefab presents two independently skinned arms. Both follow the existing Motion hierarchy and cue and contact events. The right hand owns the ready axe. Block, swing and shove add the support hand. The flashlight lens follows the barrel. Posing is presentation-only and cannot issue interaction, inventory, audio or damage events. Exploration remains empty-handed. Jacket customization targets the sleeve submesh of each arm.
+The shared DanielHale_FPV prefab presents two independently skinned arms. Both follow the existing Motion hierarchy and cue and contact events. The flashlight lens follows the barrel. Posing is presentation-only and cannot issue interaction, inventory, audio or damage events. Exploration remains empty-handed. Jacket customization targets the sleeve submesh of each arm.
 
 ##### Stealth meter
 NoiseEmittedEvent carries an optional PlayerAction flag for player-operated world objects. NoiseManager preserves source identity and existing masking rules, marking the routed NoiseHeard payload for player and crank sources as well. The meter displays the resulting radius in metres. Quiet is below 4 m, normal starts at 4 m, loud at 9 m and dangerous at 16 m. These are presentation thresholds only. Silence returns to quiet. The HUD may warn on a dangerous pulse.
@@ -1224,11 +1224,11 @@ In Acts 1–5 the rotating lantern shaft follows LampStateChanged. FuelChanged a
 
 ##### Dedicated torch assembly
 
-The production FPV prefab uses a rigid hand, leather cuff and torch with a single optical origin at the lens. The equipment controller remains authoritative for draw, obstruction, toggle and inventory. Only the torch presentation replaces the right skin. Axe, cinematic and contact cues retain Daniel’s articulated rig and authored grips. A missing assembly falls back to the independent torch and skinned hand. Presentation never emits interactions or damage.
+The production FPV prefab uses a rigid hand, leather cuff and torch with a single optical origin at the lens. The equipment controller remains authoritative for draw, obstruction, toggle and inventory. Only the torch presentation replaces the right skin. Cinematic and contact cues retain Daniel’s articulated rig and authored grips. A missing assembly falls back to the independent torch and skinned hand. Presentation never emits interactions or damage.
 
 ##### Four additional hand poses
 
-Daniel's presentation may replace each skinned arm independently with a rigid grip. The axe follows the original main and support anchors. The pinch and reach follow the same pickup, control and release timing as the articulated left hand. These visual substitutions never equip, interact, consume an item or cause damage. Cinematic, crank and other articulated cues retain the skinned rig. An absent pose library falls back to the rig.
+Daniel's presentation may replace each skinned arm independently with a rigid grip. The pinch and reach follow the same pickup, control and release timing as the articulated left hand. These visual substitutions never equip, interact, consume an item or cause damage. Cinematic, crank and other articulated cues retain the skinned rig. An absent pose library falls back to the rig.
 
 ##### Night Watch guidance
 
@@ -1405,9 +1405,9 @@ The courtyard ladder is a reversible traversal on the tower's south gallery. E m
 The ladder fits between existing gallery posts 10 and 11. Act 1 checks the committed tower-opening beat. During the Act 5 light defense, the downward prompt is withheld until the threat ends. Mounting requires grounded, standing, unlocked movement and a clear approach facing the ladder. The existing Interact and Move actions drive traversal. Landing restores the previously held light and its switch state. Death and checkpoint restore clear traversal ownership. Manual saves still follow the ordinary mission restrictions. An act-start restore in the same loaded scene uses the original entry transform.
 
 ##### Advanced encounters
-The optional Act II fire axe and its Act III carry supersede the retirement rule above. Restore a committed FireAxe item and held state without granting it on load. Holster both tools on the ladder. Evasion is physical during mounting.
+Daniel can evade or shove at close range. The exterior ladder restores the torch after dismounting.
 Crane owns perception, navigation and one pending strike. Hunt requires clear sight. A registered noise is an investigation lead, never proof of continuous sight. Hunt retains the last witnessed position. A witnessed locker entry or registered loud breath can justify inspecting that locker. Quiet concealment after the knocks requires a quiet breathing interval and no unresolved pursuit. Threat cues never disclose coordinates.
-A single attack clock drives the visible reach and the impact check. A miss still costs recovery time. Frontal guard spends stamina. PlayerHealthState.TakeDamage is the damage authority and only zero health permits the fatal sequence. Reveal, disable, death and restore invalidate pending contact. No attack can be started during checkpoint protection. The finale darkness grace event is a bounded damage pulse subject to the same health rules. No new checkpoint schema or network message is required.
+A single attack clock drives the visible reach and the impact check. A miss still costs recovery time. A defensive shove spends stamina. PlayerHealthState.TakeDamage is the damage authority and only zero health permits the fatal sequence. Reveal, disable, death and restore invalidate pending contact. No attack can be started during checkpoint protection. The finale darkness grace event is a bounded damage pulse subject to the same health rules. No new checkpoint schema or network message is required.
 
 ##### Survival gameplay pass
 One Crane owns navigation. Committed strikes, witnessed cover inspection, recent visual pursuit and an accepted stair transit outrank repeated acoustic leads. Nearby repeats refresh a search without restarting the state. Loss of sight never updates the last witnessed point. Cabinet ejection gives a brief opportunity to move before another windup. Holding guard costs stamina, with a reduced impact cost for timing the raise. The noise band and temporary detection advice are independent of the mission destination.
