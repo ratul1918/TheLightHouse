@@ -10,9 +10,10 @@
   <a href="#gameplay">Gameplay</a> ·
   <a href="#play">Play in Unity</a> ·
   <a href="#connected-survival">Online modes</a> ·
-  <a href="#faculty-demonstration">Demo</a> ·
+  <a href="#demonstration">Demo</a> ·
   <a href="#engineering">Engineering</a> ·
   <a href="#integration-results">Test results</a> ·
+  <a href="AGENTS.md">Agent handoff</a> ·
   <a href="#credits">Credits</a>
 </p>
 
@@ -37,7 +38,7 @@ The guest campaign runs from the ferry to the credits without a server. For a co
 | Connected Survival | All 24 Java tests passed. Unity resumed synchronization after a live server restart. Independent clients exercised 16 leaderboard categories. |
 | Remaining release work | The 1080p Editor run averaged 58.50 FPS with a 26.30 FPS 1% low. Resolve frame stalls and obtain owner approval before packaging. |
 
-**Start here** · [Play in Unity](#play) · [Run a faculty demo](#faculty-demonstration) · [Review the evidence](#integration-results) · [Story, API and event contracts](#contracts)
+**Start here** · [Play in Unity](#play) · [Run a faculty demo](#demonstration) · [Review the evidence](#integration-results) · [Story, API and event contracts](#contracts)
 
 ## Characters
 

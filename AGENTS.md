@@ -1,0 +1,40 @@
+# The LightHouse · agent quick start
+
+Run `git status -sb` and `git log -3 --oneline`. Preserve local work. Start with the relevant row below. Search [README](README.md) headings with `rg -n '^#{2,5} ' README.md` for specific contracts. Skip historical reports, captures, large assets and scene YAML unless needed.
+
+## Last verified baseline
+
+V10 · `938ada315` · 28 Dec 2026. Check newer commits before relying on these results.
+
+- Guest New Game → five acts → credits → menu, 34 saved beats and seven devices passed. Spring Boot 24/24. Unity reconnected and synced after server restart. Independent protocol clients tested 16 boards. Two simultaneous Unity clients and WAN conditions remain unverified in V10.
+- **Release on hold.** Owner audio and visual review pending. No standalone builds or packaging without explicit approval. Keep review media local. Follow the current request for Git publication.
+- **Open blocker** — M3 8 GiB Metal, 1080p Editor, 58.50 FPS average, 26.30 FPS 1% low, P95/P99 22.18/29.45 ms, worst 139.62 ms. Target 60/50+ FPS. Act I had 26 of 40 stalls over 50 ms. Profile ferry-to-dock handoff and Act IV recognition. Separate memory faults, loading, shaders and saves. Compact saves alone were insufficient. Compare cold and repeat runs without capture, retaining all active frames, quality and actors.
+- Local only, if available — `LIGHTHOUSE_FINAL_V10_REVIEW/08_Final_Acceptance.md`, sibling `07_Performance_Comparison.csv` and six clips. Scratch drivers in `Logs/` are absent from clones. SearchDatabase threw before Play without interrupting the run.
+
+## Project map
+
+Git LFS · Unity **6000.6.6f1** URP · C# `TheLightHouse` · new Input System. Preserve asset GUIDs and `.meta` files. Open the root → **TheLightHouse → Play Game (MainMenu)** → Offline guest. Scenes live in `Assets/_Project/Scenes/`. Prefer the responsible builder or prefab. Avoid unrelated regeneration.
+
+Start in `Assets/_Project/Scripts/`. Search these class names within the listed folders.
+
+| Folder | Entry points |
+| --- | --- |
+| Core, Story, UI | GameEvents, SaveSystem, StoryDirector, ObjectiveUI, IslandChart |
+| Player, Interaction, Noise | FirstPersonController, PlayerHealthState, PlayerStamina, GalleryEscape, DanielViewmodel, Interactor, NoiseEmitter |
+| AI, Drowned, Story, Cinematics | StalkerAI, DrownedManager, FinaleDirector, GateInterception, ShorelineEnding |
+| MiniGames, Lamp | Named game classes, MiniGameScreen, MiniGameRewards, CrankStation, LampController |
+| Audio, Player | CampaignSoundscape, SpatialAudio, VoiceoverDirector, RadioReceiver, FootstepSystem |
+| Network, UI | AuthClient, CloudSaveClient, CoastClient, RunTracker, MainThreadDispatcher, ConnectedMenu |
+
+## Invariants
+
+- [Story rows](README.md#story-beat-contract) are parsed by SpatialAudioValidation. Preserve IDs, order and formatting. Keep physical ignition, flooded restart, Act IV father reveal and protection, fourteen-Drowned retreat and farewell.
+- Six devices commit one reward each. Power Rush applies live charge across partial sessions. Practice, challenges and operator hints cannot grant campaign progress. Preserve atomic saves, legacy validation, account isolation and committed Retry state. FireAxe is retired. Daniel shoves.
+- Keep cosmetic breathing separate from AI noise. Apply playback trims after acoustic events. Preserve approved voices and assets.
+
+## Focused verification
+
+- Use a disposable Unity copy with README and isolated saves. Under `TheLightHouse.Editor`, use `SpatialAudioValidation.RunBatch`, `StandaloneMiniGameBindings.Validate` or `InteriorValidation.RunRoutes`. For `.Run` fixtures, check product-name suffixes first. CraneEncounterValidation requires ` Crane QA`, CraneGuardPlayModeValidation ` Guard QA`, DesktopReleaseValidation ` Release QA`. Never run destructive tests on player data.
+- [Connected setup](README.md#connected-survival) — Java 21, Maven, Spring Boot 3.4.5, PostgreSQL 16. Run `mvn -f server/pom.xml test`. macOS demo uses `./scripts/keeper-demo.sh start`, `records`, `stop`. Default HTTP port 8080, WebSocket `/ws`. Keep secrets local. `python3 tools/connected/check.py PORT` writes real records. Use a disposable loopback service.
+- Java root `server/src/main/java/com/thelighthouse/server/` — ws/SessionRegistry, ws/WorldClock, connected/RoomClock, telemetry/TelemetryService. Flyway SQL under `server/src/main/resources/db/migration/`.
+- Test affected paths. Distinguish Editor measurements, standalone results and human approval. Refresh stale facts here when the baseline changes.
