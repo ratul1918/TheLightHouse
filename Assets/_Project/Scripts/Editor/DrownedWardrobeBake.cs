@@ -29,12 +29,21 @@ namespace TheLightHouse.Editor
                 var model=AssetDatabase.LoadAssetAtPath<GameObject>(path).GetComponentInChildren<MeshFilter>();
                 var mesh=Object.Instantiate(model.sharedMesh);
                 var v=mesh.vertices;
+                var intoSkin=skin.transform.worldToLocalMatrix*Matrix4x4.Scale(new Vector3(1.91f,1.9f,1.9f))*model.transform.localToWorldMatrix;
+                var normalMatrix=intoSkin.inverse.transpose;
+                var sourceNormals=mesh.normals;
                 var weights=new BoneWeight[v.Length];
                 for(int i=0;i<v.Length;i++)
                 {
                     var p=model.transform.TransformPoint(v[i]);
                     p=new Vector3(p.x*1.91f,p.y*1.9f,p.z*1.9f-.035f);
+                    // Centre the boot on the ankle, tapering to the original coat at the hip.
+                    float cuff=Mathf.SmoothStep(1,0,(p.y-.24f)/.56f);
+                    float lateral=Mathf.Clamp(p.x/.09f,-1,1);
+                    p.x-=lateral*.039f*cuff;
+                    p.z+=.044f*cuff;
                     v[i]=skin.transform.InverseTransformPoint(p);
+                    sourceNormals[i]=normalMatrix.MultiplyVector(sourceNormals[i]).normalized;
                     float x=Mathf.Abs(p.x),y=p.y;
                     string side=p.x<0?"Left":"Right";
                     BoneWeight Pair(string a,string b,float t)
@@ -44,12 +53,13 @@ namespace TheLightHouse.Editor
                     }
                     BoneWeight Limb(string a,string b,float at,float span,float value)=>
                         Pair(side+a,side+b,Mathf.InverseLerp(at-span,at+span,value));
-                    if(y>1.30f && x>.16f)
-                        weights[i]=x<.32f?Pair("Chest",side+"UpperArm",(x-.16f)/.115f):
+                    if(y>1.38f && x>.137f)
+                        weights[i]=x<.32f?Pair(side+"Shoulder",side+"UpperArm",(x-.15f)/.112f):
                             x<.62f?Limb("UpperArm","LowerArm",.47f,.085f,x):Limb("LowerArm","Hand",.755f,.055f,x);
                     else if(y>1.46f) weights[i]=y<1.57f?Pair("Chest","Neck",(y-1.46f)/.11f):Pair("Neck","Head",(y-1.57f)/.095f);
                     else if(y>1.05f) weights[i]=y<1.18f?Pair("Hips","Spine",(y-1.05f)/.13f):Pair("Spine","Chest",(y-1.18f)/.16f);
-                    else if(y>.7f) weights[i]=Pair(side+"UpperLeg","Hips",(y-.82f)/.19f);
+                    else if(y>.7f) weights[i]=Pair(side+"UpperLeg","Hips",(y-.78f+.09f*(1-Mathf.Clamp01(x/.09f)))/.215f);
+                    else if(y<.17f && p.z>.085f) weights[i]=Limb("Foot","Toes",.135f,.05f,p.z);
                     else weights[i]=y>.31f?Limb("LowerLeg","UpperLeg",.54f,.09f,y):Limb("Foot","LowerLeg",.14f,.07f,y);
                 }
                 // Smooth at welded positions so duplicated UV boundaries deform identically.
@@ -90,7 +100,7 @@ namespace TheLightHouse.Editor
                     }
                     weights=result;
                 }
-                mesh.vertices=v;mesh.bindposes=binds;mesh.boneWeights=weights;
+                mesh.vertices=v;mesh.normals=sourceNormals;mesh.bindposes=binds;mesh.boneWeights=weights;
                 mesh.RecalculateBounds();mesh.RecalculateTangents();
                 var folder=root+"Resources/";
                 if(!AssetDatabase.IsValidFolder(folder.TrimEnd('/')))AssetDatabase.CreateFolder(root.TrimEnd('/'),"Resources");
@@ -104,6 +114,8 @@ namespace TheLightHouse.Editor
                 for(int j=0;j<v.Length;j++)
                 {
                     var cell=Vector3Int.RoundToInt(v[j]*3150);
+                    // Never weld the inner seams of opposite trouser legs.
+                    cell.x=2*cell.x+(skin.transform.TransformPoint(v[j]).x<0?1:0);
                     if(!cells.TryGetValue(cell,out position[j]))cells[cell]=position[j]=j;
                     var key=(cell,Vector2Int.FloorToInt(uv[j]*24));
                     if(!keys.TryGetValue(key,out map[j]))keys[key]=map[j]=j;
@@ -146,7 +158,9 @@ namespace TheLightHouse.Editor
         {
             value.name=System.IO.Path.GetFileNameWithoutExtension(path);
             var existing=AssetDatabase.LoadMainAssetAtPath(path);
-            if(!existing) AssetDatabase.CreateAsset(value,path);
+            // Mesh native buffers can survive CopySerialized with a stale vertex count.
+            // Replace the serialized asset in place, retaining its .meta and references.
+            if(!existing || value is Mesh) AssetDatabase.CreateAsset(value,path);
             else {EditorUtility.CopySerialized(value,existing);EditorUtility.SetDirty(existing);}
         }
     }
