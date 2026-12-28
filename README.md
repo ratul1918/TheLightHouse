@@ -192,7 +192,7 @@ With the editor open, use **Account** to register or sign in. The default develo
 
 </details>
 
-## Faculty demonstration
+## demonstration
 
 1. **Player journey.** Start the [local backend](#connected-survival), register a keeper, customize Daniel and start Story. At the dock, show the first checkpoint and the objective on the chart.
 2. **Physical interaction.** Restore the fuse board in Circuit Runner. Show the repaired circuit, then the fuel transfer and separate lamp ignition. The result panel confirms what changed.
