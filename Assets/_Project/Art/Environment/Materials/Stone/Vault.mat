@@ -46,8 +46,8 @@ Material:
     - _Gain: 0.94
     - _TowerWear: 1
     - _Mapping: 1
-    - _Patina: 0.28
-    - _Response: 0.57
+    - _Patina: 0.41
+    - _Response: 0.49
     - _Smoothness: 0.3
     - _Tide: -4.1
     - _Variation: 0

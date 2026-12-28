@@ -412,10 +412,10 @@ namespace TheLightHouse.Editor
             PrepareMaterials();
 
             var radioObj = GameObject.Find("Radio");
-            if (radioObj && !radioObj.GetComponent<AudioSource>()) radioObj.AddComponent<AudioSource>();
+            if (radioObj && !radioObj.GetComponent<AudioSource>()) radioObj.AddComponent<AudioSource>().playOnAwake=false;
 
             var boatmanObj = GameObject.Find("Boatman");
-            if (boatmanObj && !boatmanObj.GetComponent<AudioSource>()) boatmanObj.AddComponent<AudioSource>();
+            if (boatmanObj && !boatmanObj.GetComponent<AudioSource>()) boatmanObj.AddComponent<AudioSource>().playOnAwake=false;
 
             var existing = GameObject.Find(RootName);
             if (existing) Object.DestroyImmediate(existing);

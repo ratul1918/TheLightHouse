@@ -46,7 +46,7 @@ Material:
     - _Gain: 1.05
     - _Mapping: 3
     - _Patina: 0.28
-    - _Response: 0.8
+    - _Response: 0.69
     - _Smoothness: 0.3
     - _Tide: 0.95
     - _Variation: 0

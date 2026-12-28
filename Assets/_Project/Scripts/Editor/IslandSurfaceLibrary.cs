@@ -41,19 +41,19 @@ namespace TheLightHouse.Editor
                 ground.SetTexture(key + "M", Map(role, "Mask"));
             }
 
-            Finish("Wood/Pier", "Wood/Larch", Mapping.Deck, 1.21f, .59f, 1.59f, .72f, .52f, 1, .08f, .15f);
+            Finish("Wood/Pier", "Wood/Larch", Mapping.Deck, 1.21f, .59f, 1.59f, .72f, .46f, 1, .08f, .15f);
             Finish("Wood/Posts", "Wood/Larch", Mapping.Upright, 1.45f, .86f, 1.38f, .68f, .59f, 1, .41f, .13f);
             Finish("Wood/Walkway", "Wood/Larch", Mapping.AlongBoard, 1.42f, .78f, 1.63f, .62f, .57f, 1, .25f, .12f);
-            Finish("Wood/Cladding", "Wood/Distemper", Mapping.Upright, .54f, .51f, 1.05f, .76f, .8f, 1, .95f);
-            Finish("Wood/Joinery", "Wood/Distemper", Mapping.Mesh, .51f, 1.32f, .87f, .75f, .81f, .38f, .48f);
-            Finish("Wood/Interior", "Wood/Boards", Mapping.Planar, .66f, .66f, 2.09f, .75f, .89f, 0);
+            Finish("Wood/Cladding", "Wood/Distemper", Mapping.Upright, .54f, .51f, 1.05f, .76f, .69f, 1, .95f);
+            Finish("Wood/Joinery", "Wood/Distemper", Mapping.Mesh, .51f, 1.32f, .87f, .75f, .68f, .38f, .48f);
+            Finish("Wood/Interior", "Wood/Boards", Mapping.Planar, .66f, .66f, 2.09f, .75f, .71f, 0);
             Finish("Wood/Beams", "Wood/Larch", Mapping.Upright, 1.4f, .85f, 1.23f, .57f, .48f, 0);
             Finish("Coastal/Hawser", "Coastal/Hemp", Mapping.Planar, 4, 4, 1.24f, .67f, .39f, 1, .24f);
             Finish("Coastal/Tidal", "Stone/Gneiss", Mapping.Mesh, 2.3f, 1.42f, 1.64f, .79f, .86f, 1, -.18f);
             Finish("Coastal/Boulders", "Coastal/Outcrop", Mapping.Mesh, 1, 1, 1.18f, .76f, .74f, 1, -.21f, .11f);
             Finish("Stone/Tower", "Stone/Masonry", Mapping.Shaft, 1.4324f, .93f, 1.09f, .62f, .49f, 1, 1.16f, patina: .49f);
-            Finish("Stone/Walls", "Stone/Masonry", Mapping.Planar, .48f, .48f, 1.12f, .61f, .54f, .83f, .87f);
-            Finish("Stone/Vault", "Stone/Masonry", Mapping.Planar, .52f, .52f, .94f, .64f, .57f, 0, -4.1f);
+            Finish("Stone/Walls", "Stone/Masonry", Mapping.Planar, .48f, .48f, 1.12f, .61f, .48f, .83f, .87f, patina: .41f);
+            Finish("Stone/Vault", "Stone/Masonry", Mapping.Planar, .52f, .52f, .94f, .64f, .49f, 0, -4.1f, patina: .41f);
             Finish("Stone/Court", "Architecture/Aggregate", Mapping.Planar, .37f, .37f, 1.06f, .7f, .87f, 1, -.12f);
             Finish("Stone/Slab", "Architecture/Aggregate", Mapping.Planar, .5f, .5f, 1.08f, .6f, .77f, 0);
             Finish("Architecture/Limewash", "Architecture/Lime", Mapping.Planar, .52f, .52f, .94f, .71f, .85f, 0);
