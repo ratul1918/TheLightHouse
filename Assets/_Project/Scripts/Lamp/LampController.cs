@@ -27,6 +27,8 @@ namespace TheLightHouse
         [SerializeField] private float nightDrainRate = .7f;
         [SerializeField] private float reserveFuelThreshold = 30f;
         [SerializeField, Min(1)] float reserveBurnMultiplier=1.55f;
+        [SerializeField, Min(1)] float firstReserveBurnMultiplier=2.35f;
+        bool nightWatch;
         private bool nightActive;
         private bool firstWatch;
         private void Awake() => firstWatch=gameObject.scene.name=="Act1";
@@ -56,6 +58,16 @@ namespace TheLightHouse
             requestedReserve = reserveRequested;
         }
         public bool ChargeMode=>storm;
+        internal string PulseCue()
+        {
+            if (!storm || !stormSettings || stormComplete) return "";
+            float readyIn = nextPulse - Time.time;
+            if (readyIn > 0) return $"Pulse recharging · {Mathf.CeilToInt(readyIn)}s · pace your strokes";
+            int target = Mathf.CeilToInt(stormSettings.pulseThreshold * 100);
+            if (charge < stormSettings.pulseThreshold) return $"Reach {target}% to repel the Drowned";
+            int seconds = Mathf.Max(1, Mathf.CeilToInt(stormSettings.pulseHold - pulseTime));
+            return $"Maintain {target}% · pulse in {seconds}s";
+        }
         public float Charge=>charge;
         private void OnEnable(){GameEvents.StorySignal+=ReserveInspection;GameEvents.GameStateChanged+=HandleState;GameEvents.StoryBeatTriggered+=StormBeat;GameEvents.ReadingStateChanged+=Reading;}
         private void OnDisable(){GameEvents.StorySignal-=ReserveInspection;GameEvents.GameStateChanged-=HandleState;GameEvents.StoryBeatTriggered-=StormBeat;GameEvents.ReadingStateChanged-=Reading;}
@@ -101,6 +113,7 @@ namespace TheLightHouse
 
         private void Start()
         {
+            nightWatch = gameObject.scene.name == "Act2";
             if (restored)
             {
                 GameEvents.RaiseLampChargeChanged(charge);
@@ -128,6 +141,11 @@ namespace TheLightHouse
             }
             if(storm)
             {
+                if(finale && CourtyardIntervention.Showing)
+                {
+                    if(beam)beam.Rotate(Vector3.up,stormSettings.beamDegreesPerSecond*charge*Time.deltaTime);
+                    return;
+                }
                 float finaleFactor=finale&&finaleSettings?finaleSettings.chargeDecayFactor:1f;
                 if(!stormComplete)charge=Mathf.Max(0,charge-stormSettings.chargeDecay*readingDecayFactor*finaleFactor*Time.deltaTime);
                 RefreshState(false);GameEvents.RaiseLampChargeChanged(charge);
@@ -147,7 +165,9 @@ namespace TheLightHouse
             float previousFuel = currentFuel;
             float drain = enableNightDrain && nightActive ? nightDrainRate : drainRatePerSecond;
             if (enableNightDrain && nightActive && requestedReserve && currentFuel>WeakBeamMark)
-                drain*=reserveBurnMultiplier;
+                // Close the long idle gap after the cellar inspection. Once the beam
+                // actually weakens, keep its original burn rate and escape window.
+                drain *= nightWatch ? firstReserveBurnMultiplier : reserveBurnMultiplier;
             currentFuel = Mathf.Max(0f, currentFuel - drain * Time.deltaTime);
             if (enableNightDrain && nightActive && !requestedReserve && currentFuel <= reserveFuelThreshold)
                 RequestReserve();

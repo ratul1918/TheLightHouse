@@ -11,34 +11,98 @@ namespace TheLightHouse
         readonly RectTransform[] parts;
         readonly RectTransform caseRoot;
         readonly (Transform parent,Vector2 min,Vector2 max,Vector2 lo,Vector2 hi)[] layout;
-        readonly Image scrim;
+        readonly Image scrim, charge, stamina;
+        readonly Text reserve;
+        readonly TextAnchor alignment;
+        readonly Text title;
+        readonly Image threshold;
+        float lastLevel = -1, trendUntil;
+        int direction, shownDirection=-2, shownLevel=-1, shownLimit=-1;
         internal WatchInstrument(RectTransform canvas,RectTransform frame,Image backdrop,
             ArcadeBoard board,Text objective,Text resource,Text status,Text controls,RectTransform commands)
         {
             scrim=backdrop;
             scrim.color=Color.clear;
             caseRoot=(RectTransform)frame.parent;
-            bar=Rect(canvas,"Dynamo console",new(.5f,0),new(.5f,0),new(-598,9),new(598,222));
-            Plate(bar,new Color32(5,13,17,238),true);
-            Plate(Rect(bar,"Brass lip",Vector2.up,Vector2.one,new(0,-2)),Brass);
+            bar=Rect(canvas,"Dynamo console",Vector2.zero,Vector2.one);
+            title=objective;
+            alignment=title.alignment;
+            title.alignment=TextAnchor.MiddleCenter;
+            var ink=new Color32(6,15,19,209);
+            // Keep charge, remaining time, the stroke and the release button in
+            // reading order. Leave the light and the player's hands unobstructed.
+            var meters=Rect(bar,"Flywheel",Vector2.zero,Vector2.zero,new(28,14),new(422,474));
+            Plate(meters,ink,false,true);
+            Label(Rect(meters,"Watch",Vector2.zero,Vector2.zero,new(14,417),new(380,453)),
+                "KEEP THE BEACON POWERED",22,Bone,TextAnchor.MiddleCenter);
+            charge=Gauge(meters,300,Brass);
+            threshold=Plate(Rect(charge.transform.parent as RectTransform,"Minimum",new(.35f,0),new(.35f,1),new(-2,-4),new(2,4)),Bone);
+            threshold.raycastTarget=false;
+            stamina=Gauge(meters,56,Success);
+            reserve=Label(Rect(meters,"Stamina",Vector2.zero,Vector2.zero,new(16,62),new(375,88)),"",18,Bone);
             parts=new[]{(RectTransform)board.transform.parent,objective.rectTransform,
                 resource.rectTransform,status.rectTransform,controls.rectTransform,commands};
             layout=new (Transform,Vector2,Vector2,Vector2,Vector2)[parts.Length];
-            Move(0,8,6,486,206);
-            Move(1,508,166,1184,206);
-            Move(2,508,134,1184,166);
-            Move(3,508,95,1184,134);
-            Move(4,508,59,1184,95);
-            Move(5,189,9,1179,54);
+            Move(0,Vector2.zero,29,140,421,300);
+            Move(1,Vector2.zero,36,398,414,431);
+            Move(2,Vector2.zero,44,324,413,356);
+            Move(3,Vector2.zero,37,358,413,398);
+            Move(4,Vector2.zero,44,104,412,139);
+            // The two live actions span .666..1 of the original command row.
+            Move(5,Vector2.zero,-736,21,414,64);
             caseRoot.gameObject.SetActive(false);
         }
 
-        void Move(int i,int x,int y,int right,int top)
+        static Image Gauge(RectTransform panel,int y,Color tint)
+        {
+            var track=Rect(panel,"Range",Vector2.zero,Vector2.zero,new(16,y),new(378,y+6));
+            Plate(track,Slate);
+            return Plate(Rect(track,"Level",Vector2.zero,Vector2.one),tint);
+        }
+
+        int shownEnergy = -1;
+        internal void Refresh(CrankStation station, int minimum, Text readout)
+        {
+            float level=Mathf.Clamp01(station.Charge);
+            if(lastLevel>=0 && Mathf.Abs(level-lastLevel)>.0001f)
+            {
+                direction=level>lastLevel ? 1 : -1;
+                trendUntil=Time.time+.4f;
+            }
+            else if(Time.time>=trendUntil) direction=0;
+            lastLevel=level;
+            int percent=Mathf.FloorToInt(level*100);
+            bool safe=percent>=minimum;
+            if(percent!=shownLevel || minimum!=shownLimit || direction!=shownDirection)
+            {
+                string trend=direction>0 ? "↑" : direction<0 ? "↓" : "–";
+                string state=safe ? "Safe" : percent<minimum/2 ? "Critical" : "Low";
+                readout.text=$"Charge {percent}% {trend}  ·  Min {minimum}%  ·  {state}";
+                readout.color=charge.color=safe ? Success : percent<minimum/2 ? Error : Brass;
+                shownLevel=percent;
+                shownDirection=direction;
+                shownLimit=minimum;
+                var x=Mathf.Clamp01(minimum*.01f);
+                threshold.rectTransform.anchorMin=new(x,0);
+                threshold.rectTransform.anchorMax=new(x,1);
+            }
+            charge.rectTransform.anchorMax=new(level,1);
+            stamina.rectTransform.anchorMax=new(Mathf.Clamp01(station.StaminaFraction),1);
+            stamina.color=station.StaminaFraction<.2f ? Error : Success;
+            int energy = Mathf.RoundToInt(station.StaminaFraction * 100);
+            if (shownEnergy != energy)
+            {
+                shownEnergy = energy;
+                reserve.text = $"Stamina    {energy}%";
+            }
+        }
+
+        void Move(int i,Vector2 anchor,int x,int y,int right,int top)
         {
             var part=parts[i];
             layout[i]=(part.parent,part.anchorMin,part.anchorMax,part.offsetMin,part.offsetMax);
             part.SetParent(bar,false);
-            part.anchorMin=part.anchorMax=Vector2.zero;
+            part.anchorMin=part.anchorMax=anchor;
             part.offsetMin=new(x,y);
             part.offsetMax=new(right,top);
         }
@@ -55,6 +119,7 @@ namespace TheLightHouse
                 r.offsetMin=old.lo;
                 r.offsetMax=old.hi;
             }
+            title.alignment=alignment;
             scrim.color=new(0,0,0,.63f);
             caseRoot.gameObject.SetActive(true);
             Object.Destroy(bar.gameObject);

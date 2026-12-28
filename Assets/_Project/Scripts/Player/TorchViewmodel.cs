@@ -34,6 +34,7 @@ namespace TheLightHouse
         private float _phase;
         private Camera _worldCamera;
         private Camera _overlayCamera;
+        internal Camera HandCamera => _overlayCamera;
         private int _worldMask;
         private readonly RaycastHit[] _wallHits = new RaycastHit[16];
         private DanielViewmodel _daniel;
@@ -231,11 +232,16 @@ namespace TheLightHouse
             float lowered = Mathf.Max(1f - DrawAmount, _obstruction);
             _phase += dt * bobSpeed;
             if (_posed) lowered = Mathf.Max(1f - DrawAmount, Mathf.SmoothStep(0, 1, _obstruction / Mathf.Max(.001f, concealAtObstruction)));
-            var position = (_posed ? lensSeat + relaxedCarry : gripPosition) + pocketOffset * lowered;
+            var position = (_posed ? lensSeat + relaxedCarry + new Vector3(.029f,-.023f,.022f) : gripPosition) + pocketOffset * lowered;
             if (!_posed) position.y += Mathf.Sin(_phase) * bobAmount * (1f - lowered);
+            if(_posed && !(CinematicView.Current && CinematicView.Current.Reduced))
+            {
+                float carry=(1-lowered)*DrawAmount;
+                position+=new Vector3(-_sway.y*.0014f,Mathf.Sin(_phase*.79f)*.0019f,0)*carry;
+            }
             _grip.position = _view.TransformPoint(position);
             _grip.rotation = _view.rotation * Quaternion.Euler((_posed ? lensAngles : gripAngles) + pocketAngles * lowered
-                + new Vector3(_sway.x, _sway.y, 0f) * (_posed ? (CinematicView.Current && CinematicView.Current.Reduced ? 0f : posedInertia*(1-lowered)) : 1f));
+                + new Vector3(_sway.x, _sway.y, 0f) * (_posed ? (CinematicView.Current && CinematicView.Current.Reduced ? 0f : posedInertia*.63f*(1-lowered)) : 1f));
             if (_daniel) _daniel.TorchPose(DrawAmount, _obstruction);
         }
 

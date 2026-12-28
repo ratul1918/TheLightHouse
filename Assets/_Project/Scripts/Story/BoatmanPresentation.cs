@@ -73,23 +73,28 @@ namespace TheLightHouse
             bool quiet=CinematicView.Current.Reduced;
             silence=owner.IsTalking ? 0 : silence+Time.deltaTime;
             float timing=Mathf.SmoothStep(0,1,Mathf.InverseLerp(.45f,1.4f,silence));
-            glance=Mathf.Lerp(glance,quiet ? 0 : islandCheck*timing,blend);
-            attention = Mathf.Lerp(attention,owner.IsTalking ? 1 : Mathf.Lerp(.72f,.27f,timing),blend);
+            // Lead the pointing arm with a look to the headland, then return to Daniel.
+            float lookAway = pointing ? 1f : islandCheck * timing * (owner.Returning ? .61f : 1f);
+            glance = Mathf.Lerp(glance,quiet ? 0 : lookAway,blend);
+            attention = Mathf.Lerp(attention,owner.IsTalking ? 1 : Mathf.Lerp(.72f,owner.Returning ? .51f : .27f,timing),blend);
             warning = Mathf.Lerp(warning,owner.Warning ? 1 : 0,blend);
             float breath=Mathf.Sin(Time.time*1.54f+.21f*Mathf.Sin(Time.time*.64f))+.19f*Mathf.Sin(Time.time*3.08f-.74f);
             if (animator.isActiveAndEnabled && !CinematicView.Current.Reduced)
                 balance.Seated(animator.transform,balanceStrength,warning,breath,expression.Aperture,glance);
             Vector3 gaze = CinematicView.Current.Eye.transform.position - head.position;
             if (gaze.sqrMagnitude < .05f) return;
-            gaze = Vector3.Slerp(gaze.normalized,(Vector3.up*10-head.position).normalized,.46f*(1-attention));
-            gaze=Vector3.Slerp(gaze.normalized,(Vector3.up*10-head.position).normalized,glance*.64f);
+            var tower = (Vector3.up*10 - head.position).normalized;
+            gaze = Vector3.Slerp(gaze.normalized,tower,.46f*(1-attention));
+            gaze = Vector3.Slerp(gaze,tower,glance*.64f);
             var turn = Quaternion.FromToRotation(animator.transform.forward,gaze.normalized);
             var directed = Quaternion.RotateTowards(Quaternion.identity,turn,12f+23f*attention);
             headTurn = Quaternion.Slerp(headTurn,directed,1-Mathf.Exp(-Time.deltaTime/headFollow));
             head.rotation = headTurn * head.rotation;
             float nod = Mathf.Sin(Mathf.PI*Mathf.SmoothStep(0,1,Mathf.Clamp01((Time.time-nodTime)/.83f)));
             head.rotation = Quaternion.AngleAxis((quiet ? 0 : accent*nod)+warning*(1.7f+breath),animator.transform.right)*head.rotation;
-            expression.Look(CinematicView.Current.Eye.transform.position,eyeContact*attention);
+            // Use one target for eyes and head. Previously his eyes kept tracking Daniel
+            // throughout the turn toward the tower.
+            expression.Look(head.position + gaze*2f, eyeContact*Mathf.Max(attention,glance));
             brace = Mathf.Lerp(brace,pointing ? 0 : braceStrength,blend);
             if (grip && arm && forearm && hand && brace>.01f)
             {

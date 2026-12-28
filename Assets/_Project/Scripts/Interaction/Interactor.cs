@@ -60,9 +60,33 @@ namespace TheLightHouse
         internal bool OwnsAxePickupHands => pendingReach is Pickup { IsFireAxe: true } || Time.time < handsFreeAt;
         internal bool IsFocusedOn(IInteractable target) => ReferenceEquals(focusedInteractable, target);
 
+        StalkerAI keeper;
+        DrownedManager shore;
+        // The door's interaction trigger can extend beyond its leaf. Test the
+        // actual focused ray against actors that are omitted by the use mask.
+        bool Screened(Ray ray,float range)
+        {
+            bool Between(Vector3 feet,float radius)
+            {
+                var delta=feet-ray.origin;
+                float distance=Vector3.Dot(Vector3.ProjectOnPlane(delta,Vector3.up),ray.direction);
+                if(distance<=0 || distance>range+radius) return false;
+                var point=ray.GetPoint(Mathf.Min(range,distance/Mathf.Max(.05f,1-ray.direction.y*ray.direction.y)));
+                var offset=point-feet;
+                return offset.y>.14f && offset.y<1.95f && offset.x*offset.x+offset.z*offset.z<radius*radius;
+            }
+            if(keeper && keeper.isActiveAndEnabled && Between(keeper.transform.position,.35f))return true;
+            if(shore && shore.FinaleRoster!=null)
+                foreach(var figure in shore.FinaleRoster)
+                    if(figure && figure.isActiveAndEnabled && Between(figure.transform.position,.28f))return true;
+            return false;
+        }
+
         private void Awake()
         {
             player = GetComponentInParent<FirstPersonController>();
+            keeper=FindAnyObjectByType<StalkerAI>(FindObjectsInactive.Include);
+            shore=FindAnyObjectByType<DrownedManager>();
             if (player)
             {
                 health = player.GetComponent<PlayerHealthState>();
@@ -99,7 +123,9 @@ namespace TheLightHouse
         string ladderPrompt;
         private void Update()
         {
-            bool pressed = requestedPress;
+            // The reader and world share Interact. Its close must not also
+            // start a pickup after the reader releases its look lock.
+            bool pressed = requestedPress && LogbookReaderUI.CloseFrame != Time.frameCount;
             requestedPress = false;
             ladderPrompt = player && player.Escape && pendingReach==null && !restoreTorch && !isInteracting ? player.Escape.Prompt() : null;
             IInteractable nextInteractable = ladderPrompt!=null || (player && player.InteractionBlocked) || (health && health.IsCaught) ? null : FindFocusedInteractable();
@@ -330,7 +356,7 @@ namespace TheLightHouse
                 distance = hit.distance;
                 point = hit.point;
             }
-            if (closest == null) return null;
+            if (closest == null || Screened(ray,distance)) return null;
 
             contactSurface = closest.transform;
             localContact = contactSurface.InverseTransformPoint(point);
@@ -392,6 +418,10 @@ namespace TheLightHouse
                     ? "Check the reserve cellar" : "Cellar locked · check the watch log";
             if (label != null && IslandChart.Focused(focusedInteractable)) category = "Current task";
             if(ladderPrompt!=null){ label=ladderPrompt; category="Emergency ladder"; }
+            bool striking=keeper && keeper.isActiveAndEnabled && (keeper.Attacking || keeper.ReachWeight>0);
+            bool escape=ladderPrompt!=null || focusedInteractable is HidingSpot or Door { IsLocked:false };
+            if (striking && !escape || IslandChart.SuppressPrompt(focusedInteractable) || MiniGameScreen.IsOpen)
+                label = category = null;
             string path = interactAction != null && interactAction.bindings.Count > 0
                 ? interactAction.bindings[0].effectivePath : null;
             if (label != shownPrompt || category != shownCategory || path != shownPath)

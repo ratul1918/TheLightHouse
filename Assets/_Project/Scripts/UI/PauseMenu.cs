@@ -42,6 +42,25 @@ namespace TheLightHouse
             if (optionsPanel) optionsPanel.SetActive(false);
         }
 
+        InputAction cancel;
+        int pendingCancel;
+
+        void OnEnable()
+        {
+            cancel=Resources.Load<InputActionAsset>("InputSystem_Actions")?.FindAction("UI/Cancel");
+            if(cancel==null)return;
+            cancel.started+=RequestCancel;
+            cancel.Enable();
+        }
+
+        // Queue separate press edges even when two arrive in one input update.
+        // Never treat the keyboard fallback as a second action for the same edge.
+        void RequestCancel(InputAction.CallbackContext context)
+        {
+            if(context.control.device is Keyboard || context.control.device is Gamepad)
+                pendingCancel=Mathf.Min(2,pendingCancel+1);
+        }
+
         void Start()
         {
             if (!journal) journal = GetComponent<JournalUI>() ?? gameObject.AddComponent<JournalUI>();
@@ -49,12 +68,14 @@ namespace TheLightHouse
 
         void Update()
         {
-            if (Keyboard.current != null && (Keyboard.current.escapeKey.wasPressedThisFrame ||
-                Keyboard.current.pKey.wasPressedThisFrame && (paused || CinematicView.Current && CinematicView.Current.Busy)))
+            bool back=pendingCancel>0 || Keyboard.current?.escapeKey.wasPressedThisFrame==true;
+            if(pendingCancel>0)pendingCancel--;
+            if (back || Keyboard.current?.pKey.wasPressedThisFrame==true &&
+                (paused || CinematicView.Current && CinematicView.Current.Busy))
             {
-                if (DevicePopup.CancelActive() || IslandChart.ConsumeCancel()) return;
+                if (LogbookReaderUI.CloseFrame==Time.frameCount || DevicePopup.CancelActive() || IslandChart.ConsumeCancel()) return;
                 if (!paused && (FindAnyObjectByType<LogbookReaderUI>() is { IsOpen: true } ||
-                    Keyboard.current.escapeKey.wasPressedThisFrame && FindAnyObjectByType<FamilyPhoto>() is { OwnsCancelInput: true })) return;
+                    back && FindAnyObjectByType<FamilyPhoto>() is { OwnsCancelInput: true })) return;
                 if (confirmation && confirmation.activeSelf) CloseConfirmation();
                 else if (journal && journal.IsOpen) journal.Close();
                 else if (settingsMenu && settingsMenu.gameObject.activeSelf) settingsMenu.Close();
@@ -66,6 +87,8 @@ namespace TheLightHouse
 
         void OnDisable()
         {
+            if(cancel!=null)cancel.started-=RequestCancel;
+            pendingCancel=0;
             if (paused) Resume();
         }
 

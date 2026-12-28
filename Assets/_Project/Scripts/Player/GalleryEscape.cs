@@ -109,7 +109,7 @@ namespace TheLightHouse
             float range=upper?local.z:-local.z;
             if(range<.24f || range>(upper?2.37f:1.96f))return null;
             if(Vector3.Dot(transform.forward,rail.forward)*(upper?-1:1)<.16f)return null;
-            return upper?"Climb Down":"Climb Up";
+            return upper?"Climb Down · Courtyard":"Climb Up · Lantern";
         }
 
         internal void Mount()

@@ -295,6 +295,15 @@ namespace TheLightHouse
             Vector3 center = Grove>.15f && nearPine && !dock ? nearPine.position : rooms.Anchor;
             if (!rooms.Indoors && !dock && Grove<=.15f) center=ear.position;
             var offset = new Vector3(Between(-3,3), Between(.4f,2.4f), Between(-3,3));
+            // During the climb, place the existing tower detail one bend up.
+            // Keep the original cadence, gain, danger exclusions and AI noise.
+            if (tower && ear.gameObject.scene.name=="Act3" && ear.position.y is > 7 and < 25 &&
+                cue is "ambience.stair.creak" or "ambience.chain" or "ambience.tower.tick")
+            {
+                Vector3 radial = new(ear.position.x,0,ear.position.z);
+                center = ear.position - radial;
+                offset = Quaternion.AngleAxis(38,Vector3.up) * radial + Vector3.up * 1.4f;
+            }
             if(cue=="ambience.distant") offset*=2.6f;
             Cue(cue,center+offset,Between(.22f,.45f));
         }

@@ -15,6 +15,7 @@ namespace TheLightHouse
         [Serializable] internal sealed class Atlas
         {
             [NonSerialized] internal TidalPassage[] traffic;
+            [NonSerialized] internal bool witnessed;
             public Lane[] lanes = Array.Empty<Lane>();
         }
 
@@ -26,6 +27,8 @@ namespace TheLightHouse
         readonly ShoreWake wake;
         readonly float shelf, delay, returnDelay, pace, retreatPace, water;
         float at, goal, age, speed, stride, retreatTime;
+        bool released;
+        readonly float strideBias, ebbPhase;
         int segment;
         bool outward, door, emerged, wet, retreating;
         public bool Live { get; private set; }
@@ -34,6 +37,9 @@ namespace TheLightHouse
 
         readonly TidalPassage[] traffic;
         readonly int priority;
+        readonly bool pierGroup;
+        readonly Atlas survey;
+        float releaseBlend;
         float nextCheck, flow=1;
 
         // Yield along the surveyed path, never sidestep into a wall or onto a different shelf.
@@ -46,9 +52,9 @@ namespace TheLightHouse
             {
                 if(peer==null || peer==this || !peer.Live || !peer.root || peer.Concealed) continue;
                 var delta=peer.root.position-root.position;
-                if(delta.sqrMagnitude>1.44f || Vector3.Dot(direction,delta)<=0) continue;
+                if(delta.sqrMagnitude>2.56f || Vector3.Dot(direction,delta)<=0) continue;
                 if(Vector3.Dot(direction,peer.root.forward)<.45f && priority<peer.priority) continue;
-                flow=Mathf.Min(flow,Mathf.Lerp(.38f,1,Mathf.InverseLerp(.5f,1.2f,delta.magnitude)));
+                flow=Mathf.Min(flow,Mathf.Lerp(.38f,1,Mathf.InverseLerp(.58f,1.6f,delta.magnitude)));
             }
             return flow;
         }
@@ -58,6 +64,7 @@ namespace TheLightHouse
         {
             var lane=atlas.lanes[ordinal];
             priority=ordinal;
+            survey=atlas;
             traffic=atlas.traffic??=new TidalPassage[atlas.lanes.Length];
             traffic[ordinal]=this;
             nextCheck=.009f*ordinal;
@@ -66,6 +73,9 @@ namespace TheLightHouse
             wake=surface;
             water=surface.Level;
             points=lane.p;
+            // Retain a rear guard beside the pier, not merely on distant side beaches.
+            var apron=points[^1];
+            pierGroup=apron.z< -10 && Mathf.Abs(apron.x)<4.5f;
             metres=new float[points.Length];
             for(int i=1;i<points.Length;i++)
                 metres[i]=metres[i-1]+Vector3.Distance(points[i-1],points[i]);
@@ -84,9 +94,12 @@ namespace TheLightHouse
             segment=0;
             // Interleave the coasts so neighbours do not break the surface together.
             delay=((ordinal*5+3)%14)*stagger;
-            returnDelay=.72f+((ordinal*9+1)%14)*stagger;
+            // Keep the surveyed routes. Separate the pivot from the shared dawn signal.
+            ebbPhase = Mathf.Repeat((ordinal+1)*.618034f,1f);
+            strideBias = Mathf.Repeat((ordinal+3)*.414214f,1f);
+            returnDelay=.42f+((ordinal*9+1)%14)*stagger+ebbPhase*.57f;
             pace=walkSpeed*Mathf.Lerp(.89f,1.10f,((ordinal*3+7)%14)/13f);
-            retreatPace=returnSpeed*Mathf.Lerp(.88f,1.09f,((ordinal*11+3)%14)/13f);
+            retreatPace=returnSpeed*Mathf.Lerp(.84f,1.12f,((ordinal*11+3)%14)/13f);
             stride=ordinal*.37f%1;
         }
 
@@ -113,6 +126,16 @@ namespace TheLightHouse
             door=false;
         }
 
+        // Legacy dawn checkpoints store the beat, not individual root transforms.
+        // Reconstruct the end of the siege only during scene restoration.
+        internal void RestoreSiege()
+        {
+            Begin();
+            at=goal=metres[^1];
+            root.position=Sample(at);
+            emerged=true;
+        }
+
         internal void Return()
         {
             Begin();
@@ -120,7 +143,9 @@ namespace TheLightHouse
             goal=0;
             door=false;
             speed=0;
-            actor?.BeginDawnRetreat(Vector3.zero,1);
+            // Unobserved lanes may still be in a stride or a door reach.
+            // Blend into the retreat independently when that actor is due.
+            actor?.HoldPassage();
         }
 
         Vector3 Sample(float distance)
@@ -131,8 +156,10 @@ namespace TheLightHouse
             return Vector3.Lerp(points[segment],points[segment+1],t);
         }
 
+        static readonly Unity.Profiling.ProfilerMarker costRetreatStep=new("Keeper.RetreatStep");
         internal void Tick(float dt,bool authorized)
         {
+            using var sample=costRetreatStep.Auto();
             if(!Live || dt<=0) return;
             age+=dt;
             if(retreating) retreatTime+=dt;
@@ -143,7 +170,24 @@ namespace TheLightHouse
                 speed=0;
                 return;
             }
-            if(retreating && retreatTime<returnDelay) return;
+            if(retreating && !released)
+            {
+                // The rear ranks hesitate, shift weight and turn independently.
+                // Neither the objective nor the exit from the lane depends on sight.
+                float hesitation=pierGroup ? 6.8f+5.6f*ebbPhase : priority%3==0 ? 0 : priority%3==1 ? 3.4f : 7.6f;
+                if(retreatTime<returnDelay+hesitation)
+                {
+                    Vector3 back=Sample(at-.8f)-root.position;
+                    float surveyTurn=Mathf.SmoothStep(0,1,retreatTime/(1+hesitation));
+                    actor?.MovePassage(Quaternion.AngleAxis((1-surveyTurn)*105*(priority%2==0?1:-1),Vector3.up)*back,
+                        Vector3.zero,0,false,false);
+                    return;
+                }
+                released=true;
+                actor?.BeginDawnRetreat(Vector3.zero,1);
+                stride=0;
+                wet=root.position.y<wake.Height(root.position)+.05f;
+            }
             float destination=retreating ? 0 : emerging ? shelf : Mathf.Max(shelf,goal);
             float gap=Mathf.Abs(destination-at);
             bool reverse=destination<at;
@@ -157,10 +201,41 @@ namespace TheLightHouse
             float direction=outward ? -1 : 1;
             Vector3 ahead=Sample(at+direction*.66f)-Sample(at-direction*.22f);
             float rate=(retreating ? retreatPace : pace)*Mathf.Lerp(1,.60f,waterLoad);
+            // The first loaded step as the shoulders break the surface is shorter.
+            if (emerging)
+            {
+                float rise=Mathf.InverseLerp(1.62f,.42f,surface-root.position.y);
+                rate*=1-.29f*Mathf.Sin(Mathf.PI*rise);
+            }
+            if(retreating)
+            {
+                // Slow, independent changes of pace over the shelf, separate from
+                // the existing boot cadence. Always drive playback from actual travel.
+                // Keep the last rank trudging while Daniel descends. Accelerate
+                // smoothly on sight, or release unconditionally on the clock.
+                if(pierGroup || priority%3==2)
+                {
+                    releaseBlend=Mathf.MoveTowards(releaseBlend,survey.witnessed || retreatTime>32 ? 1 : 0,dt*.55f);
+                    rate*=Mathf.Lerp(pierGroup ? .46f : .52f,1,releaseBlend);
+                }
+                float swell = Mathf.Sin(at*(.51f+.19f*strideBias)+ebbPhase*6.283185f);
+                float depth=surface-root.position.y;
+                float knee=Mathf.SmoothStep(0,1,Mathf.InverseLerp(.12f,.52f,depth));
+                float chest=Mathf.SmoothStep(0,1,Mathf.InverseLerp(.85f,1.38f,depth));
+                float check=Mathf.Max(0,-swell);
+                // Short hesitation at the wash, staggered by lane. The route
+                // distance still drives both the boots and the wake.
+                rate *= (1+.07f*swell-.105f*check*check*knee*(1-chest))*
+                    (1-.07f*knee-.11f*chest);
+            }
             if(actor)rate*=actor.StrideFactor;
             float turn=actor ? actor.Alignment(ahead) : 1;
             rate*=PaceLimit(ahead.normalized)*(1-.28f*Mathf.Abs(ahead.normalized.y));
-            speed=Mathf.MoveTowards(speed,Mathf.Min(rate*turn,Mathf.Sqrt(6*gap)),dt*3.9f);
+            // Settle before a switchback instead of skating while the feet turn.
+            float limit=Mathf.Min(rate*turn,Mathf.Sqrt(6*gap));
+            speed=Mathf.MoveTowards(speed,limit,dt*(speed>limit ? 4.8f : Mathf.Lerp(3.25f,1.8f,waterLoad)));
+            if(turn<=.01f)speed=0;
+            if(retreating && gap>.01f) speed=Mathf.Min(speed,rate*Mathf.Sqrt(turn));
             float next=Mathf.MoveTowards(at,destination,speed*dt);
             Vector3 previous=root.position;
             root.position=Sample(next);
@@ -175,7 +250,7 @@ namespace TheLightHouse
             Vector3 boot=root.position;
             bool planted=actor && actor.Footfall(out boot);
             // Culled skeletons have no boot samples. Bound their cadence by arc length.
-            bool stepDue=(planted && stride>.18f) || stride>Mathf.Lerp(.94f,.59f,waterLoad);
+            bool stepDue=(planted && stride>.18f) || stride>Mathf.Lerp(.94f,.59f,waterLoad)*(retreating ? .87f+.2f*strideBias : 1f);
             if(distance>0 && (contact && !wet || stepDue))
             {
                 stride=0;

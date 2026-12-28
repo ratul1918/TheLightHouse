@@ -96,6 +96,7 @@ namespace TheLightHouse
         private float actionDuration;
         [SerializeField, Min(0)] float contactArc = .032f;
         private float reach;
+        float CrankReleaseSeconds => Mathf.Max(releaseDuration, .265f);
         float releaseReach;
         private bool releasing;
         private float pickupStarted;
@@ -139,6 +140,7 @@ namespace TheLightHouse
 
         void SetSkins(bool show, bool replaceRight = false, bool replaceLeft = false)
         {
+            if (!show) HandleBounce(false);
             bool showRight = show && !replaceRight;
             if (skin && skin.enabled != showRight) skin.enabled = showRight;
             bool showLeft = show && !replaceLeft;
@@ -161,7 +163,19 @@ namespace TheLightHouse
                 UseViewmodelRendering(poses.transform);
                 poses.Hide();
             }
+            // Submesh zero is the bandaged hand. Leave the selected jacket dye alone.
+            cotton = new MaterialPropertyBlock();
+            skin.GetPropertyBlock(cotton,0);
+            cotton.SetColor("_BaseColor", new Color(1.21f,1.18f,1.14f));
+            skin.SetPropertyBlock(cotton,0);
+            dynamoCotton=new MaterialPropertyBlock();
+            skin.GetPropertyBlock(dynamoCotton,0);
+            normalProbe=skin.lightProbeUsage;
             KeeperProfile.ApplySleeves(skin);
+            jacket = new MaterialPropertyBlock();
+            skin.GetPropertyBlock(jacket,1);
+            dynamoJacket = new MaterialPropertyBlock();
+            skin.GetPropertyBlock(dynamoJacket,1);
             KeeperProfile.ApplySleeves(leftSkin);
             poseCamera = GetComponentInParent<Camera>();
             view = poseCamera.transform;
@@ -169,6 +183,58 @@ namespace TheLightHouse
             left = new Hand(view, leftForearm, leftHand, leftPalmGuide, leftDigits);
             right = new Hand(view, rightForearm, rightHand, rightPalmGuide, rightDigits);
             lastCameraRotation = view.rotation;
+            if (LoadingScreenUI.Instance && LoadingScreenUI.Instance.FullyCovered)
+                UnityEngine.Rendering.RenderPipelineManager.beginCameraRendering += PrimeSleeve;
+        }
+
+        // First draw of the skinned sleeve otherwise compiles the overlay variant at the crank.
+        bool primedSkin, savedSkin;
+        void PrimeSleeve(UnityEngine.Rendering.ScriptableRenderContext _, Camera camera)
+        {
+            if (!LoadingScreenUI.Instance || !LoadingScreenUI.Instance.FullyCovered)
+            {
+                UnityEngine.Rendering.RenderPipelineManager.beginCameraRendering -= PrimeSleeve;
+                return;
+            }
+            if (!skin || camera.cameraType!=CameraType.Game ||
+                (camera.cullingMask & (1<<skin.gameObject.layer))==0) return;
+            UnityEngine.Rendering.RenderPipelineManager.beginCameraRendering -= PrimeSleeve;
+            savedSkin=skin.enabled;
+            primedSkin=true;
+            skin.enabled=true;
+            UnityEngine.Rendering.RenderPipelineManager.endCameraRendering += FinishSleeve;
+        }
+        void FinishSleeve(UnityEngine.Rendering.ScriptableRenderContext _, Camera camera)
+        {
+            UnityEngine.Rendering.RenderPipelineManager.endCameraRendering -= FinishSleeve;
+            if (primedSkin && skin) skin.enabled=savedSkin;
+            primedSkin=false;
+        }
+
+        MaterialPropertyBlock cotton, dynamoCotton, jacket, dynamoJacket;
+        UnityEngine.Rendering.LightProbeUsage normalProbe;
+        readonly UnityEngine.Rendering.SphericalHarmonicsL2[] bounce = new UnityEngine.Rendering.SphericalHarmonicsL2[1];
+        bool atDynamo;
+        void HandleBounce(bool active)
+        {
+            if (active == atDynamo || !skin) return;
+            atDynamo=active;
+            if (active)
+            {
+                // The isolated overlay cannot sample the lantern housing. Approximate
+                // reflected brass on the moving hand without a new realtime light.
+                bounce[0]=RenderSettings.ambientProbe;
+                bounce[0].AddAmbientLight(new Color(.124f,.107f,.089f));
+                bounce[0].AddDirectionalLight((view.up-view.forward-view.right).normalized,
+                    new Color(.98f,.83f,.68f),.46f);
+                dynamoCotton.CopySHCoefficientArraysFrom(bounce);
+                // Jacket uses a separate submesh, with its own profile dye.
+                bounce[0].AddDirectionalLight((view.up-view.right).normalized,new Color(.82f,.87f,1f),.68f);
+                dynamoJacket.CopySHCoefficientArraysFrom(bounce);
+            }
+            skin.lightProbeUsage=active ? UnityEngine.Rendering.LightProbeUsage.CustomProvided : normalProbe;
+            skin.SetPropertyBlock(active ? dynamoCotton : cotton,0);
+            skin.SetPropertyBlock(active ? dynamoJacket : jacket,1);
         }
 
         private void OnEnable()
@@ -185,6 +251,8 @@ namespace TheLightHouse
             GameEvents.ReadingStateChanged -= Reading;
             GameEvents.FlashlightToggled -= LightSwitch;
             GameEvents.PlayerRespawned -= ResetVisual;
+            UnityEngine.Rendering.RenderPipelineManager.beginCameraRendering -= PrimeSleeve;
+            FinishSleeve(default, null);
             ClearCollectedAxe();
             SetSkins(false);
         }
@@ -322,10 +390,15 @@ namespace TheLightHouse
             if (!started)
             {
                 if (!ReferenceEquals(target, interactionOwner)) return;
-                if (held && target is CrankStation crank && crank.RecentStroke)
+                // The full-screen starter already hid the reach. Do not replay it
+                // against the old world anchor as the player turns to escape.
+                if (target is Generator && cue == DanielCue.GeneratorRepair) Cancel();
+                else if (held && target is CrankStation)
                 {
                     held = false;
-                    Play(DanielCue.HandCrank, .20f);
+                    releaseReach=reach;
+                    Play(DanielCue.HandCrank, CrankReleaseSeconds);
+                    releasing=true;
                 }
                 else if (held && cue == DanielCue.Pickup)
                 {
@@ -490,7 +563,8 @@ namespace TheLightHouse
             {
                 float hesitate=story.Reduced ? 0 : Mathf.Sin(amount*Mathf.PI);
                 b+=new Vector3(.023f,-.036f,-.047f)*hesitate;
-                curl+=hesitate*.15f;
+                curl+=hesitate*.11f-.055f*Mathf.SmoothStep(0,1,amount);
+                b.y-=.012f*hesitate;
             }
             left.Pose(curl,view.TransformPoint(a),1,gripTravel,forearmTravel,sleeveReachDegrees,Grip.Palm,frame ? Hold.Paper : Hold.Relaxed);
             right.Pose(curl,view.TransformPoint(b),1,gripTravel,forearmTravel,sleeveReachDegrees,Grip.Palm,frame ? Hold.Paper : Hold.Relaxed);
@@ -587,23 +661,41 @@ namespace TheLightHouse
                 if(axePresentation && axePresentation.activeSelf) axePresentation.SetActive(false);
                 return;
             }
-            bool twoHandCrank = touching && cue == DanielCue.HandCrank && crankRightGrip;
-            float extension = twoHandCrank ? dynamoForearmTravel : forearmTravel;
-            float sleeveTurn = twoHandCrank ? dynamoSleeveReachDegrees : sleeveReachDegrees;
-            float sleeveSpan = twoHandCrank ? dynamoSleeveSpan : maximumSleeveSpan;
+            bool turningCrank = touching && cue == DanielCue.HandCrank && crankRightGrip;
+            HandleBounce(turningCrank);
+            // The handle is on the world camera, the sleeve on its matched-FOV
+            // overlay. Preserve the exact sightline without pulling the cuff out.
+            // Release only the visual grip. Camera and movement already belong to the player.
+            float letGo = turningCrank && releasing ? Mathf.Clamp01(1 - remaining / CrankReleaseSeconds) : 0;
+            float withdraw = Mathf.SmoothStep(0,1,Mathf.InverseLerp(.26f,1f,letGo));
+            float contactWeight = turningCrank && releasing ? releaseReach*(1-withdraw) : reach;
+            float extension = turningCrank ? 0f : forearmTravel;
+            float sleeveTurn = turningCrank ? dynamoSleeveReachDegrees : sleeveReachDegrees;
+            float sleeveSpan = turningCrank ? Mathf.Min(maximumSleeveSpan,dynamoSleeveSpan) : maximumSleeveSpan;
             float torchContact = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(.06f, .40f, draw));
-            bool grippingAxe = PresentingAxe && axeMainGrip && axeSupportGrip && !carry && !twoHandCrank;
-            float rightCurl = grippingAxe ? axeCurl : PresentingAxe || twoHandCrank || carry ? toolCurl :
+            bool grippingAxe = PresentingAxe && axeMainGrip && axeSupportGrip && !carry && !turningCrank;
+            float rightCurl = grippingAxe ? axeCurl : PresentingAxe || turningCrank || carry ? toolCurl :
                 Mathf.Lerp(.05f, Mathf.Sqrt(torchCurl), torchContact);
+            if(turningCrank)
+            {
+                float grip = Mathf.SmoothStep(0,1,contactWeight);
+                rightCurl = Mathf.Lerp(.16f,Mathf.Min(.72f,toolCurl+.085f),grip*(1-Mathf.SmoothStep(0,1,letGo/.46f)));
+            }
             right.Pose(rightCurl,
-                twoHandCrank ? crankRightGrip.position : heldGripPoint,
-                twoHandCrank ? reach : carry ? heldGripBlend : 0f, gripTravel, extension, sleeveTurn, grippingAxe ? Grip.Axe : Grip.Palm,
-                grippingAxe ? Hold.Haft : twoHandCrank ? Hold.Crank : carry ? Hold.Can : Hold.Torch);
-            bool rightVisible = equipped || twoHandCrank || carry || equipping;
+                turningCrank ? crankRightGrip.position : heldGripPoint,
+                turningCrank ? 0 : carry ? heldGripBlend : 0f, gripTravel, extension, sleeveTurn, grippingAxe ? Grip.Axe : Grip.Palm,
+                grippingAxe ? Hold.Haft : turningCrank ? Hold.Crank : carry ? Hold.Can : Hold.Torch);
+            if(turningCrank)
+            {
+                right.TurnHandle(poseCamera,crankRightGrip.position,activeCrank.GripFacing,
+                    activeCrank.PresentationAngle*Mathf.Deg2Rad,contactWeight,letGo);
+                right.Lower(view.up,.48f*(1-contactWeight));
+            }
+            bool rightVisible = equipped || turningCrank || carry || equipping;
             if (!rightVisible || equipping && !equipped && !PresentingAxe) right.Lower(view.up);
-            else if (twoHandCrank || carry) right.LowerSleeveEdge(poseCamera, sleeveSpan);
+            else if (carry && !turningCrank) right.LowerSleeveEdge(poseCamera, sleeveSpan);
             contactPocket = Mathf.MoveTowards(contactPocket, EquipmentInteraction ? 1f : 0f, dt / axePocketSeconds);
-            if (rightVisible && equipped && !carry && !twoHandCrank)
+            if (rightVisible && equipped && !carry && !turningCrank)
             {
                 float pocket = PresentingAxe ? 0f : (1f - draw) * torchPocketDrop;
                 right.Lower(view.up, Mathf.Max(pocket, Mathf.SmoothStep(0f, 1f, contactPocket)));
@@ -614,7 +706,7 @@ namespace TheLightHouse
                 if (cue == DanielCue.AxeUnequip) lowered = 1f - lowered;
                 right.Lower(view.up, Mathf.SmoothStep(0f, 1f, lowered));
             }
-            if (!PresentingAxe && equipped && !carry && !twoHandCrank)
+            if (!PresentingAxe && equipped && !carry && !turningCrank)
             {
                 // Index toward the tail cap, fingertips over the barrel. The beam still faces forward.
                 right.Seat(view, Vector3.back, torchSeat, torchContact, torchRoll);
@@ -625,7 +717,7 @@ namespace TheLightHouse
                 cue is DanielCue.AxeBlock or DanielCue.AxeLightAttack or DanielCue.AxeHeavyAttack or DanielCue.AxeShove;
             brace = grippingAxe ? Mathf.MoveTowards(brace, bracing ? 1f : 0f, dt / braceSeconds) : 0f;
             UpdateRightSocket(hasAxe, grippingAxe);
-            bool showAxe = canPresent && PresentingAxe && !carry && !twoHandCrank && contactPocket < 1f;
+            bool showAxe = canPresent && PresentingAxe && !carry && !turningCrank && contactPocket < 1f;
             if (axePresentation && axePresentation.activeSelf != showAxe)
                 axePresentation.SetActive(showAxe);
             bool supportAxe = brace > 0f && !touching;
@@ -635,16 +727,16 @@ namespace TheLightHouse
             if (carry && heldSupportContact)
                 leftTarget = Vector3.Lerp(leftTarget, heldSupportContact.position, heldSupportBlend);
             Grip leftGrip = supportAxe && grippingAxe ? Grip.Axe :
-                supportAxe || twoHandCrank || carry && heldSupportBlend < .5f ? Grip.Palm :
+                supportAxe || turningCrank || carry && heldSupportBlend < .5f ? Grip.Palm :
                 carry || cue is DanielCue.KeyInsert or DanielCue.FuseInsert or DanielCue.FuseRemove or DanielCue.PadlockTurn or DanielCue.RadioTune or DanielCue.KeyTurn
                     ? Grip.Pinch : cue is DanielCue.ButtonPress or DanielCue.SwitchToggle or DanielCue.TapeRecorderInteract or DanielCue.JournalInspect
                         ? Grip.Index : Grip.Palm;
-            float curl = leftGrip == Grip.Axe ? axeCurl : supportAxe || twoHandCrank || carry && leftGrip == Grip.Palm ? toolCurl :
+            float curl = leftGrip == Grip.Axe ? axeCurl : supportAxe || turningCrank || carry && leftGrip == Grip.Palm ? toolCurl :
                 leftGrip == Grip.Pinch ? smallGripCurl :
                 cue is DanielCue.DoorOpen or DanielCue.FuelPour or DanielCue.GeneratorRepair ? toolCurl :
                 leftGrip == Grip.Index ? smallGripCurl : .23f;
             float leftReach = supportAxe || carry ? 1f : reach;
-            if(touching && !pickingUp && !twoHandCrank && !carry && !held && !EquipmentInteraction)
+            if(touching && !pickingUp && !turningCrank && !carry && !held && !EquipmentInteraction)
             {
                 float phase=1-Mathf.Clamp01(remaining/Mathf.Max(.001f,actionDuration));
                 float lead=releasing ? releaseReach : Mathf.SmoothStep(0,1,phase/.38f);
@@ -683,9 +775,9 @@ namespace TheLightHouse
             if (!touching && !carry && !supportAxe) left.Lower(view.up);
             else
             {
-                if (!carry && !supportAxe && !pickingUp && !twoHandCrank && (held || EquipmentInteraction))
+                if (!carry && !supportAxe && !pickingUp && !turningCrank && (held || EquipmentInteraction))
                     left.Lower(view.up, Mathf.SmoothStep(.48f,0f,unfold));
-                if (touching && !held && !pickingUp && !carry && !twoHandCrank && !EquipmentInteraction)
+                if (touching && !held && !pickingUp && !carry && !turningCrank && !EquipmentInteraction)
                     left.Lower(view.up,.48f*(1-leftReach));
                 if (pickingUp && !carry) left.Lower(view.up, Mathf.SmoothStep(1f, 0f, leftReach / .7f));
                 left.LowerSleeveEdge(poseCamera, sleeveSpan);
@@ -693,11 +785,11 @@ namespace TheLightHouse
             leftSocket.SetPositionAndRotation(left.Contact(leftGrip), leftHand.rotation);
             bool rigidAxe = poses && showAxe && grippingAxe;
             bool rigidBrace = rigidAxe && supportAxe;
-            bool contactPose = poses && touching && !carry && !twoHandCrank && leftGrip != Grip.Axe;
+            bool contactPose = poses && touching && !carry && !turningCrank && leftGrip != Grip.Axe;
             bool pinch = contactPose && (leftGrip == Grip.Pinch || cue is DanielCue.SwitchToggle or DanielCue.ButtonPress);
             bool open = contactPose && !pinch && (pickingUp || cue is DanielCue.DoorOpen or DanielCue.Reach
                 or DanielCue.JournalInspect or DanielCue.ItemInspect or DanielCue.TapeRecorderInteract);
-            SetSkins(true, rigidAxe || (posedTorch && TorchVisible), rigidBrace || pinch || open);
+            SetSkins(true, rigidAxe || (posedTorch && TorchVisible), turningCrank || rigidBrace || pinch || open);
             if (poses)
                 poses.Present(view, axeMainGrip, axeSupportGrip, rigidAxe, rigidBrace, leftSocket.position,
                     pinch, open, leftTarget, leftReach);
@@ -773,7 +865,7 @@ namespace TheLightHouse
             readonly float side;
             private readonly Quaternion armRest;
             private readonly Vector3 armPosition;
-            private readonly Quaternion handRest;
+            private readonly Quaternion handRest, wristRest;
             private readonly Quaternion sleeveRotation;
             private readonly Vector3 sleeveRest;
             private readonly Quaternion restInView;
@@ -787,6 +879,7 @@ namespace TheLightHouse
                 armRest = forearm.localRotation;
                 armPosition = forearm.localPosition;
                 handRest = hand.localRotation;
+                wristRest = hand.parent.localRotation;
                 sleeveRotation = forearm.parent.localRotation;
                 sleeveRest = forearm.parent.localPosition;
                 restInView = Quaternion.Inverse(camera.rotation) * hand.rotation;
@@ -800,6 +893,9 @@ namespace TheLightHouse
             internal void OffsetGrip(Vector3 delta) => seatOffset += guide.InverseTransformVector(delta);
             internal Quaternion GripFrame => hand.rotation * Quaternion.Inverse(restInView);
             internal void Twist(Quaternion rotation) => hand.rotation = GripFrame * rotation * restInView;
+            internal void Place(Vector3 target,float weight) =>
+                forearm.parent.position+=(target-GripPoint)*weight;
+
             internal void Lower(Vector3 up, float weight = 1f) => forearm.parent.position -= .70f * weight * up;
 
             internal Vector3 AcrossPalm => digits[12].position - digits[3].position;
@@ -838,6 +934,64 @@ namespace TheLightHouse
                 forearm.position += contact + correction - Contact(Grip.Axe);
             }
 
+            // The scan starts just below the elbow. Solve a virtual upper arm,
+            // then rotate the entire skinned forearm without translating its joints.
+            static readonly Unity.Profiling.ProfilerMarker HandleCost=new("Keeper.CrankArm");
+            internal void TurnHandle(Camera camera, Vector3 knob, Vector3 axis, float phase, float weight, float letGo)
+            {
+                using var sample=HandleCost.Auto();
+                Transform eye = camera.transform;
+                Transform sleeve = forearm.parent;
+                Transform wrist = hand.parent;
+                Vector3 start = GripPoint;
+                Vector3 ray = eye.InverseTransformDirection(knob-eye.position).normalized;
+                float lift = Mathf.Sin(phase-.28f);
+                float drive = Mathf.Cos(phase);
+                // Choose viewmodel depth along the same ray as the world knob.
+                float depth = Mathf.Lerp(.461f,.365f,Mathf.InverseLerp(55,85,camera.fieldOfView));
+                Vector3 target = eye.position + eye.TransformDirection(ray)*(depth+.009f*drive);
+                Vector3 shoulder = eye.TransformPoint(.215f+.012f*drive,-.185f+.015f*lift,-.057f+.017f*lift);
+                Vector3 pole = eye.TransformDirection(new Vector3(.70f,-.91f,-.36f));
+                Vector3 shaft = axis.normalized;
+                Vector3 atRest = wrist.position-sleeve.position;
+                Quaternion seat = Quaternion.FromToRotation(-AcrossPalm,shaft);
+                Vector3 bearing = Vector3.ProjectOnPlane(seat*atRest,shaft);
+                float roll = Vector3.SignedAngle(bearing,Vector3.ProjectOnPlane(-pole,shaft),shaft);
+                // Keep the grip axis seated on the spindle. The wrist loads on
+                // the downstroke and unwinds slightly behind the handle.
+                bool still=CinematicView.Current && CinematicView.Current.Reduced;
+                float torque=still?0f:(2.7f*lift-1.5f*drive)*weight*(1-letGo);
+                seat = Quaternion.AngleAxis(roll+torque,shaft)*seat;
+                Vector3 joint = target + seat*(wrist.position-start);
+                Vector3 reach = joint-shoulder;
+                const float upper=.303f, lower=.257f;
+                float span = Mathf.Clamp(reach.magnitude,.08f,upper+lower-.002f);
+                float along = (span*span+upper*upper-lower*lower)/(2*span);
+                Vector3 elbow = shoulder + reach.normalized*along +
+                    Vector3.ProjectOnPlane(pole,reach).normalized*Mathf.Sqrt(Mathf.Max(0,upper*upper-along*along));
+                Quaternion bend = Quaternion.FromToRotation(seat*atRest,joint-elbow);
+                // Limit the arc to the elbow cone of a tucked arm. The body is
+                // outside the overlay, so the scan must end below the lower frustum.
+                Vector3 tucked = eye.TransformDirection(new Vector3(-.54f+.08f*drive,.55f-.09f*lift,.68f));
+                Vector3 direction = Vector3.Slerp(tucked.normalized,bend*seat*atRest.normalized,.23f);
+                Quaternion arm = Quaternion.FromToRotation(seat*atRest,direction)*seat;
+                Quaternion grip = Quaternion.RotateTowards(arm,seat,22f+Mathf.Max(0,drive)*3f*weight);
+                Vector3 cuff = arm*(sleeve.position-wrist.position)+grip*(wrist.position-start);
+                float tangent = Mathf.Tan(camera.fieldOfView*Mathf.Deg2Rad*.5f);
+                Vector3 plane = eye.up + eye.forward*tangent;
+                float room = (-Vector3.Dot(cuff,plane)-.028f)/Mathf.Max(.12f,ray.y+ray.z*tangent);
+                target=eye.position+eye.TransformDirection(ray)*Mathf.Clamp(room,.342f,depth);
+                float peel = Mathf.SmoothStep(0,1,Mathf.InverseLerp(.24f,.60f,letGo));
+                grip = Quaternion.AngleAxis(-16f*peel,eye.forward)*grip;
+                target += eye.TransformDirection(new Vector3(.036f,-.012f,-.042f))*peel;
+                Quaternion original = wrist.rotation;
+                sleeve.rotation = Quaternion.Slerp(Quaternion.identity,arm,weight)*sleeve.rotation;
+                wrist.rotation = Quaternion.Slerp(Quaternion.identity,grip,weight)*original;
+                sleeve.position += Vector3.Lerp(start,target,weight)-GripPoint;
+                sleeve.position += eye.TransformDirection(new Vector3(.08f,-.28f,-.055f))*
+                    Mathf.SmoothStep(0,1,Mathf.InverseLerp(.42f,.96f,letGo));
+            }
+
             internal void LowerSleeveEdge(Camera camera, float maximumSpan)
             {
                 var sleeve = forearm.parent;
@@ -867,6 +1021,7 @@ namespace TheLightHouse
             {
                 seatOffset = shape switch
                 {
+                    Hold.Crank => new Vector3(0,-.003f,-.005f),
                     Hold.Torch => new Vector3(0,-.003f,-.0074f),
                     Hold.Haft or Hold.Support => new Vector3(0,-.004f,-.008f),
                     _ => Vector3.zero
@@ -874,6 +1029,7 @@ namespace TheLightHouse
                 var sleeve = forearm.parent;
                 sleeve.SetLocalPositionAndRotation(sleeveRest, sleeveRotation);
                 forearm.SetLocalPositionAndRotation(armPosition, armRest);
+                hand.parent.localRotation = wristRest;
                 hand.localRotation = handRest;
                 for (int i = 0; i < digits.Length; i++)
                 {

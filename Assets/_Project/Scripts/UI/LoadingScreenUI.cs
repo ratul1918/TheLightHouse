@@ -7,6 +7,7 @@ namespace TheLightHouse
     public sealed class LoadingScreenUI : MonoBehaviour
     {
         internal bool IsVisible => panel && panel.activeInHierarchy;
+        internal bool FullyCovered => IsVisible && canvasGroup && canvasGroup.alpha >= 1f;
         public static LoadingScreenUI Instance { get; private set; }
 
         [SerializeField] private GameObject panel;
@@ -166,6 +167,9 @@ namespace TheLightHouse
 
         private IEnumerator FadeOutRoutine()
         {
+            // Scene activation can exhaust the release delay before the first
+            // camera pass. Keep that pass behind the fully opaque panel.
+            if (FullyCovered) yield return null;
             float elapsed = 0f;
             while (elapsed < fadeSeconds)
             {

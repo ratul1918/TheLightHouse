@@ -33,21 +33,47 @@ namespace TheLightHouse
 #endif
             }
         }
+        CourtyardIntervention preparedView;
+        void Start()
+        {
+            if (gameObject.scene.name!="Act5" || active) return;
+            // Resolve the encounter roster and prepare the dormant camera behaviour
+            // during chapter setup. Follow still owns all live render callbacks.
+            var manager=FindAnyObjectByType<DrownedManager>();
+            if (manager && manager.gameObject.scene==gameObject.scene)
+                crowd=manager.FinaleRoster;
+            preparedView=gameObject.AddComponent<CourtyardIntervention>();
+            preparedView.enabled=false;
+            if (lullabyHum && lullabyHum.loadType != AudioClipLoadType.Streaming &&
+                lullabyHum.loadState==AudioDataLoadState.Unloaded) lullabyHum.LoadAudioData();
+        }
         void OnEnable(){GameEvents.StoryBeatTriggered+=Beat;GameEvents.LampStateChanged+=Lamp;}
-        void OnDisable(){GameEvents.StoryBeatTriggered-=Beat;GameEvents.LampStateChanged-=Lamp;}
+        void OnDisable(){ResumeLure();GameEvents.StoryBeatTriggered-=Beat;GameEvents.LampStateChanged-=Lamp;}
+        static readonly Unity.Profiling.ProfilerMarker BeginLure=new("Keeper.BeginLure");
         void Beat(StoryBeatTriggeredEvent e)
         {
             if(e.Id=="A5-B02")
             {
+                using var begin=BeginLure.Auto();
                 Activate();
                 // Keep the existing eye-level intervention during the occupied dynamo view.
-                gameObject.AddComponent<CourtyardIntervention>().Follow(transform);
+                var view=preparedView ? preparedView : gameObject.AddComponent<CourtyardIntervention>();
+                preparedView=null;
+                view.Follow(this,crowd);
+                view.enabled=true;
             }
             if(e.Id=="A5-B04")EndIntervention();}
         void Activate()
         {
             // Finale payoff for CraneHerding and PostRevealMode: Crane now uses that protective intent openly.
-            active=true;agent.speed=settings?settings.craneSpeed:4f;nextAction=Time.time;
+            active=true;
+            if (crowd==null || crowd.Length==0) crowd=FindObjectsByType<DrownedFigure>();
+            engaged=rounding=false;
+            agent.speed=settings?settings.craneSpeed:4f;
+            agent.acceleration=Mathf.Clamp(agent.acceleration,7f,10f);
+            agent.angularSpeed=Mathf.Clamp(agent.angularSpeed,180f,285f);
+            agent.autoBraking=true;
+            nextAction=Time.time;
             if(lullabyHum){source.clip=lullabyHum;source.loop=true;source.spatialBlend=1;source.Play();}
         }
         void Lamp(LampStateChangedEvent e){if(!active||!source)return;source.pitch=e.Current==LampState.Extinguished?.65f:1f;}
@@ -59,6 +85,7 @@ namespace TheLightHouse
 
         internal void EndIntervention()
         {
+            ResumeLure();
             active = false;
             if (source && source.clip == lullabyHum)
             {
@@ -67,6 +94,136 @@ namespace TheLightHouse
                 source.pitch = 1f;
             }
             if (agent) agent.enabled = false;
+        }
+
+        DrownedFigure[] crowd;
+        internal DrownedFigure Attacker {get;private set;}
+        GateInterception block;
+        bool engaged, contact, planted, autoTurn;
+        float interceptTime, oldStop, oldSpeed, seekAt;
+        int solids;
+        bool rounding;
+        bool Clear(DrownedFigure other)
+        {
+            var chest=Vector3.up*1.24f;
+            return !Physics.Linecast(transform.position+chest,other.transform.position+chest,solids,QueryTriggerInteraction.Ignore);
+        }
+
+        void ResumeLure()
+        {
+            if(!engaged || !Attacker && !planted && interceptTime<0)return;
+            Vector3 sideStep=default;
+            if(Attacker)
+            {
+                // Return around the blocked shoulder instead of running through
+                // the stationary body. Never leave the agent's walkable polygon.
+                if(planted && destination && agent && agent.isOnNavMesh)
+                {
+                    var forward=Vector3.ProjectOnPlane(destination.position-transform.position,Vector3.up).normalized;
+                    var target=Attacker.transform.position-transform.position;
+                    var side=Vector3.Cross(Vector3.up,forward);
+                    if(Vector3.Dot(side,target)>0)side=-side;
+                    if(Vector3.Dot(target,forward)>.08f && Mathf.Abs(Vector3.Dot(target,side))<.67f)
+                    {
+                        var goal=transform.position+side*1.06f+forward*.18f;
+                        if(NavMesh.SamplePosition(goal,out var mark,.4f,agent.areaMask) &&
+                           !agent.Raycast(mark.position,out _)){sideStep=mark.position;rounding=true;}
+                    }
+                }
+                Attacker.Adversary=null;
+                Attacker.Reaching=false;
+            }
+            if(block)block.SetGuard(null);
+            Attacker=null;
+            planted=false;
+            interceptTime=-1;
+            if(!agent || !agent.isOnNavMesh)return;
+            agent.stoppingDistance=oldStop;
+            agent.speed=oldSpeed;
+            agent.updateRotation=autoTurn;
+            agent.isStopped=false;
+            if(rounding)rounding=agent.SetDestination(sideStep);
+            if(destination && !rounding)agent.SetDestination(destination.position);
+        }
+
+        static readonly Unity.Profiling.ProfilerMarker costInterception=new("Keeper.Interception");
+        bool Intercept()
+        {
+            using var sample=costInterception.Auto();
+            if(!engaged && destination && Time.time>=seekAt && CourtyardIntervention.Showing)
+            {
+                seekAt=Time.time+.065f;
+                solids=Physics.DefaultRaycastLayers & ~LayerMask.GetMask("Player","Viewmodel","Triggers","Drowned");
+                float best=2.45f;
+                foreach(var actor in crowd)
+                {
+                    if(!actor || !actor.CanContest)continue;
+                    Vector3 delta=actor.transform.position-transform.position;
+                    float gap=delta.magnitude;
+                    if(gap>=best || gap<.72f || Mathf.Abs(delta.y)>.38f || !Clear(actor) ||
+                       Vector3.Dot(delta.normalized,transform.forward)<-.12f)continue;
+                    Vector3 mark=actor.transform.position-delta.normalized*.69f;
+                    if(!NavMesh.SamplePosition(mark,out var floor,.3f,agent.areaMask) ||
+                       agent.Raycast(floor.position,out _))continue;
+                    best=gap;
+                    Attacker=actor;
+                }
+                if(!Attacker)return false;
+                engaged=true; contact=planted=false;
+                oldStop=agent.stoppingDistance; oldSpeed=agent.speed; autoTurn=agent.updateRotation;
+                Attacker.Adversary=transform;
+                interceptTime=0;
+                agent.stoppingDistance=.025f;
+                var from=transform.position-Attacker.transform.position;
+                agent.updateRotation=false;
+                agent.speed=Mathf.Min(2.7f,oldSpeed);
+                agent.SetDestination(Attacker.transform.position+from.normalized*.69f);
+            }
+            if(!engaged || interceptTime<0)return false;
+            if(!Attacker || !Attacker.CanContest || !CourtyardIntervention.Showing || !Clear(Attacker))
+            { ResumeLure(); return false; }
+            interceptTime+=Time.deltaTime;
+            var to=Attacker.transform.position-transform.position;
+            to.y=0;
+            if(!planted)
+            {
+                if(interceptTime>1.45f){ResumeLure();return false;}
+                // Shorten the last stride while the agent still owns the approach.
+                if(to.magnitude>.778f)
+                {
+                    transform.rotation=Quaternion.RotateTowards(transform.rotation,Quaternion.LookRotation(to),Time.deltaTime*285f);
+                    float facing=Mathf.Clamp01(Vector3.Dot(transform.forward,to.normalized));
+                    float run=Mathf.Min(2.7f,oldSpeed);
+                    agent.speed=Mathf.Lerp(.22f,1f,facing)*Mathf.Lerp(Mathf.Min(.85f,run),run,Mathf.SmoothStep(0,1,(to.magnitude-.78f)/.65f));
+                    Attacker.Reaching=to.sqrMagnitude<1.48f*1.48f;
+                    return true;
+                }
+                planted=true;
+                agent.isStopped=true;
+                agent.velocity=Vector3.zero;
+                agent.updateRotation=false;
+                interceptTime=0;
+                block=GetComponent<GateInterception>();
+                if(!block)block=gameObject.AddComponent<GateInterception>();
+                block.SetGuard(Attacker);
+            }
+            transform.rotation=Quaternion.RotateTowards(transform.rotation,Quaternion.LookRotation(to),240*Time.deltaTime);
+            Attacker.Reaching=!contact;
+            if(block.Block(interceptTime,contact) && !contact && Vector3.Angle(transform.forward,to)<24)
+            {
+                contact=true;
+                Attacker.Repelled(byKeeper:true);
+                if(crowd!=null)
+                    foreach(var other in crowd)
+                        if(other && other!=Attacker) other.WitnessBlock(Attacker.transform.position,8);
+                GameEvents.RaiseAudioCue(new("crane.drag",Vector3.Lerp(transform.position,Attacker.transform.position,.55f),.79f));
+                GameEvents.RaiseDrownedLureRequested(new(transform.position,settings.lureRadius));
+#if UNITY_EDITOR
+                Debug.Log($"Keeper blocked {Attacker.name} at {to.magnitude:F3}m");
+#endif
+            }
+            if(interceptTime>=1.06f)ResumeLure();
+            return true;
         }
 
         void Update()
@@ -80,6 +237,15 @@ namespace TheLightHouse
                     1-Mathf.Exp(-voiceResponse*Time.deltaTime));
             }
 
+            if (Intercept())return;
+            if (rounding && destination)
+            {
+                if(agent.pathPending || (agent.pathStatus==NavMeshPathStatus.PathComplete &&
+                   agent.remainingDistance>Mathf.Max(.14f,agent.stoppingDistance)))return;
+                rounding=false;
+                agent.SetDestination(destination.position);
+                return;
+            }
             if (destination && !agent.pathPending && agent.pathStatus == NavMeshPathStatus.PathComplete &&
                 agent.remainingDistance <= agent.stoppingDistance)
             {

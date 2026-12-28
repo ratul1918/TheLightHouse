@@ -86,10 +86,18 @@ namespace TheLightHouse
             return route.Set(Vector3.MoveTowards(transform.position,point,distance));
         }
 
+        internal void RestoreSiege() => passage?.RestoreSiege();
         internal void Emerge() => passage?.Begin();
+
+        // A brace borrows only the pose. The lane retains its exact distance
+        // so dawn can reverse it without a corrective warp.
+        internal Transform Adversary {get;set;}
+        internal bool Reaching {get;set;}
+        internal bool CanContest => InPassage && isActiveAndEnabled && presentation && !Seen && !returning && transform.position.y>-.1f;
 
         Vector3[] coverPath;
         int coverCorner;
+        float coverSpeed;
         internal bool CanCoverGate=>presentation && figureId.StartsWith("courtyard-") && !InPassage && !returning;
         internal bool StartCover(Vector3 target)
         {
@@ -112,7 +120,12 @@ namespace TheLightHouse
             while(coverCorner<coverPath.Length && (coverPath[coverCorner]-root).sqrMagnitude<.0025f)coverCorner++;
             bool arrived=coverCorner>=coverPath.Length;
             var direction=arrived ? presentation.transform.forward : coverPath[coverCorner]-root;
-            float speed=pace*presentation.Alignment(direction);
+            // Brake on the final metre, without slowing intermediate path corners.
+            float limit=pace*presentation.Alignment(direction);
+            if(!arrived && coverCorner==coverPath.Length-1)
+                limit=Mathf.Min(limit,Mathf.Sqrt(5.4f*direction.magnitude));
+            coverSpeed=arrived || pace<=0 ? 0 : Mathf.MoveTowards(coverSpeed,limit,Time.deltaTime*5f);
+            float speed=Mathf.Min(limit,coverSpeed);
             var next=arrived ? root : Vector3.MoveTowards(root,coverPath[coverCorner],Time.deltaTime*speed);
             transform.position=next;
             presentation.MovePassage(direction,(next-root)/Time.deltaTime,0,false,reach);
@@ -127,6 +140,12 @@ namespace TheLightHouse
         void Update()
         {
             if(coverPath!=null)return;
+            if(Adversary && CanContest)
+            {
+                if(Time.deltaTime>0)
+                    presentation.MovePassage(Adversary.position-transform.position,Vector3.zero,0,false,Reaching);
+                return;
+            }
             if (route!=null && !returning)
             {
                 route.Tick(presentationAllowed && !Seen,DoorTarget);
@@ -262,9 +281,19 @@ namespace TheLightHouse
             if(route==null && !InPassage && AtDoor) GameEvents.RaiseFigureAtDoor(this);
             return true;
         }
-        internal void Repelled()
+        internal void WitnessBlock(Vector3 position,float radius)
         {
-            if (!returning && presentation && isActiveAndEnabled) presentation.Repelled();
+            if(returning || !isActiveAndEnabled || !presentation) return;
+            Vector3 chest=transform.position+Vector3.up*1.3f;
+            Vector3 target=position+Vector3.up*1.25f;
+            if((chest-target).sqrMagnitude>radius*radius ||
+                Physics.Linecast(chest,target,CollisionLayers.PlayerClearanceMask & ~LayerMask.GetMask("Drowned","Player","Enemy"),QueryTriggerInteraction.Ignore)) return;
+            presentation.WitnessBlock(target);
+        }
+
+        internal void Repelled(bool byKeeper=false)
+        {
+            if (!returning && presentation && isActiveAndEnabled) presentation.Repelled(byKeeper);
         }
 
         public void StepBack()

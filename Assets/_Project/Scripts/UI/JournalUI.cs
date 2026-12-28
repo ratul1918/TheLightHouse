@@ -268,7 +268,10 @@ namespace TheLightHouse
             familyPhotograph.gameObject.SetActive(false);
             reader.gameObject.SetActive(true);
             title.text = heading;
+            detail.fontSize = Mathf.RoundToInt(23 * LogbookReaderUI.ReadingScale);
             detail.text = content;
+            reader.StopMovement();
+            LayoutRebuilder.ForceRebuildLayoutImmediate(reader.content);
             reader.verticalNormalizedPosition = 1f;
         }
 

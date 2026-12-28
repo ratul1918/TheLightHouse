@@ -44,9 +44,13 @@ namespace TheLightHouse
         float feedbackUntil;
         string rhythmFeedback;
         public float Speed=>speed;
+        internal int MinimumCharge => stormSettings ? Mathf.CeilToInt(100*stormSettings.healthyThreshold) : 0;
         internal float Cadence => beatSeconds;
         internal float GeneratedChargeTotal { get; private set; }
+        // Lamp decay can run in the same frame as the stroke, before the next UI tick.
+        internal bool ReachedCapacity { get; private set; }
         internal float Charge => lamp ? lamp.Charge : 0f;
+        internal string PulseCue => lamp ? lamp.PulseCue() : "";
         internal float StaminaFraction => stamina ? stamina.Normalized : 1f;
         internal bool CanUse => lamp && (!emergencyOnly || lamp.ChargeMode);
         public float PresentationAngle { get; private set; }
@@ -101,6 +105,9 @@ namespace TheLightHouse
             var audio = SpatialAudio.Instance;
             if (!audio) return;
             float pitch = Mathf.Lerp(.6f, 1.35f, velocity);
+            // The gearing comes under load as the dynamo reaches full charge.
+            // Modulate only the existing spatial loop, never the simulation.
+            if (storm && velocity > 0) pitch *= Mathf.Lerp(1.035f,.94f,charge);
             audio.Loop("device.crank.gear", this, transform.position, velocity * gearGain, pitch);
             audio.Loop("device.crank.chain", this, transform.position,
                 velocity * chainGain * Mathf.Lerp(.65f, 1f, charge), pitch * .9f);
@@ -150,6 +157,27 @@ namespace TheLightHouse
                 if (part.name is "Crank Handle" or "Crank Gearbox Housing" or "Fresnel Spur Gear"
                     or "Iron Crank Crankshaft" or "Turned Wooden Crank Knob")
                     part.enabled = false;
+        }
+
+        bool storm;
+        MiniGameScreen preparedPanel;
+        internal MiniGameScreen TakePreparedPanel()
+        {
+            var view = preparedPanel;
+            preparedPanel = null;
+            return view;
+        }
+
+        void Start()
+        {
+            if (gameObject.scene.name is not ("Act3" or "Act5")) return;
+            storm = gameObject.scene.name == "Act3";
+            preparedPanel = MiniGameScreen.PrepareDynamo(this);
+        }
+
+        void OnDestroy()
+        {
+            if (preparedPanel) Destroy(preparedPanel.gameObject);
         }
 
         private void Awake()
@@ -249,6 +277,7 @@ namespace TheLightHouse
         {
             float before = lamp.Charge;
             lamp.AddCharge(amount);
+            ReachedCapacity = lamp.Charge >= 1f;
             GeneratedChargeTotal += Mathf.Max(0, lamp.Charge - before);
         }
 
@@ -283,6 +312,7 @@ namespace TheLightHouse
 
         public void StopInteract()
         {
+            ReachedCapacity=false;
             pressing = false;
             if (!isCranking)
             {

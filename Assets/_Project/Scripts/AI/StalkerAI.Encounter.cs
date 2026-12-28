@@ -17,8 +17,13 @@ namespace TheLightHouse
         [SerializeField,Min(0)] int routeSeed=29;
         [SerializeField] Vector2 observationSeconds=new(.35f,1.1f);
         [SerializeField,Min(1)] float turnRate=215;
+        [SerializeField, Range(.25f,.75f)] float strikeWidth=.54f;
         enum Strike { Ready, Windup, Release }
         Strike strike;
+        Vector3 committedAim;
+        internal Vector3 StrikeTarget => committedAim;
+        internal bool InspectingDoor(HidingSpot spot) => Inspects(spot) && inspectAt > 0;
+        internal bool SawEntry(HidingSpot spot) => Inspects(spot) && witnessed;
         readonly RaycastHit[] sightHits=new RaycastHit[16];
         System.Random route;
         FirstPersonController walker;
@@ -31,8 +36,8 @@ namespace TheLightHouse
         internal bool Attacking=>strike==Strike.Windup;
         internal float ReachWeight=>strike switch
         {
-            Strike.Windup=>Mathf.SmoothStep(0,1,Mathf.InverseLerp(.24f,.96f,attackTime/anticipation[weight])),
-            Strike.Release=>1-Mathf.SmoothStep(0,1,attackTime/(recovery[weight]*.58f)),
+            Strike.Windup=>Mathf.SmoothStep(0,1,Mathf.InverseLerp(.53f,.97f,attackTime/anticipation[weight])),
+            Strike.Release=>1-Mathf.SmoothStep(0,1,Mathf.InverseLerp(.065f,recovery[weight]*.71f,attackTime)),
             _=>0
         };
         bool Protected=>!player || player.IsCaught || player.IsRecoveringFromCheckpoint || player.Suspended ||
@@ -41,6 +46,17 @@ namespace TheLightHouse
         bool Clear(Vector3 target,bool contact=false)
         {
             Vector3 eye=transform.position+Vector3.up*1.52f;
+            if(contact)
+            {
+                // Both the centre line and the striking shoulder must clear
+                // the jamb, including the final frame of a committed swing.
+                var shoulder=transform.position+Vector3.up*1.35f+transform.right*.17f;
+                if(!ClearSegment(shoulder,target,true))return false;
+            }
+            return ClearSegment(eye,target,contact);
+        }
+        bool ClearSegment(Vector3 eye,Vector3 target,bool contact)
+        {
             Vector3 delta=target-eye;
             int mask=CollisionLayers.PlayerClearanceMask|LayerMask.GetMask("Props");
             int count=contact
@@ -72,6 +88,7 @@ namespace TheLightHouse
             var chest=point+Vector3.up*(walker && walker.IsCrouching?.78f:1.18f);
             return Clear(chest) && (!impact || Clear(chest,true));
         }
+        Vector3 ChestTarget => player.transform.position + Vector3.up * (walker && walker.IsCrouching ? .78f : 1.18f);
         void FaceTarget()
         {
             var delta=player.transform.position-transform.position;
@@ -91,7 +108,7 @@ namespace TheLightHouse
         {
             if(strike==Strike.Ready)return false;
             if(Time.timeScale<=0)return true;
-            if(Protected || playerHidden){CancelContact();return false;}
+            if(Protected || playerHidden || player.IsHidden || currentState!=StalkerState.Hunt){CancelContact();return false;}
             attackTime+=Time.deltaTime;
             if(strike==Strike.Release)
             {
@@ -103,11 +120,20 @@ namespace TheLightHouse
                 }
                 return true;
             }
-            if(attackTime<anticipation[weight]*.55f && Visible(false))FaceTarget();
+            // Commit the swing before the hit. A sidestep must move Daniel out of the arm's path.
+            if(attackTime<anticipation[weight]*.55f && Visible(false))
+            {
+                FaceTarget();
+                committedAim=ChestTarget;
+            }
             if(attackTime<anticipation[weight])return true;
             // Commit before raising any events. Damage listeners may cancel a device or the entire encounter.
             strike=Strike.Release;attackTime=0;
             if(!Visible(true))return true;
+            var pivot=transform.position+Vector3.up*1.35f;
+            var swing=committedAim-pivot;
+            if(Vector3.Dot(swing,ChestTarget-pivot)<=0)return true;
+            if(Vector3.Cross(swing.normalized,ChestTarget-pivot).sqrMagnitude > strikeWidth*strikeWidth)return true;
             player.TakeDamage(damageByWeight[weight],false,transform);
             if(player.IsCaught)
             {
@@ -120,6 +146,17 @@ namespace TheLightHouse
         [SerializeField,Min(.5f)] float shoveRecovery=3.5f;
         float nextShove;
         bool shoveHeld;
+        internal bool CanBrace => walker && walker.Stamina && walker.Stamina.Current>=shoveEffort &&
+            Time.time>=nextShove && currentState==StalkerState.Hunt && strike!=Strike.Release &&
+            !walker.InteractionBlocked && walker.MovementEnabled &&
+            (transform.position-walker.transform.position).sqrMagnitude<=armReach*armReach &&
+            Mathf.Abs(transform.position.y-walker.transform.position.y)<=.65f &&
+            Clear(walker.transform.position+Vector3.up*1.25f);
+        internal float SwingPhase => strike==Strike.Windup ? attackTime/anticipation[weight] : 0;
+        internal float FollowThrough => strike==Strike.Release ? Mathf.Sin(Mathf.PI*Mathf.Clamp01(attackTime/.32f)) : 0;
+        internal float Listening => currentState==StalkerState.CheckHidingSpot && inspectAt>Time.time
+            ? Mathf.Sin(Mathf.PI*Mathf.Clamp01((inspectAt-Time.time)/inspectionSeconds)) : 0;
+
         void TryShove()
         {
             var button=UnityEngine.InputSystem.Mouse.current?.rightButton;
@@ -143,10 +180,28 @@ namespace TheLightHouse
         void ReachPlayer()
         {
             if(Protected || !Visible(false) || strike!=Strike.Ready){deviceAt=-1;return;}
+            // A sight ray can pass the jamb while the swept forearm still clips it.
+            // Finish navigating the corner before planting. Never relax the hit test.
+            bool closingDoorway = MiniGameScreen.WatchVisible && CanNavigate &&
+                Vector3.Distance(transform.position,player.transform.position) > .93f &&
+                (agent.pathPending || agent.hasPath && !agent.isStopped && agent.remainingDistance > .80f);
+            if (currentState==StalkerState.Hunt &&
+                CanNavigate && (closingDoorway || !Clear(ChestTarget,true)))
+            {
+                deviceAt=-1;
+                agent.stoppingDistance=Mathf.Min(standOff,armReach*.52f);
+                if (!agent.pathPending && (!agent.hasPath || agent.isStopped))
+                    MoveTo(player.transform.position);
+                return;
+            }
+            RestoreHuntDistance();
             StopNavigation();
             agent.velocity=Vector3.zero;
             FaceTarget();
-            if(Time.time<noStrikeUntil)return;
+            // Plant facing the victim before winding up. Keep the existing swept
+            // clearance, reach, dodge cone and single committed damage frame.
+            var approach = Vector3.ProjectOnPlane(player.transform.position-transform.position,Vector3.up);
+            if(Time.time<noStrikeUntil || Vector3.Angle(transform.forward,approach)>Mathf.Min(19f,strikeCone))return;
             if(!Visible(true))return;
             if(MiniGameScreen.IsOpen)
             {
@@ -157,8 +212,23 @@ namespace TheLightHouse
             }
             deviceAt=-1;
             weight=!audioForm || !audioForm.IsBoss ? 0 : ++chain%3==0 ? 2 : 1;
+            committedAim=ChestTarget;
             attackTime=0;strike=Strike.Windup;
             GameEvents.RaiseAudioCue(new("crane.drag",transform.position,.7f));
+        }
+        void RestoreHuntDistance()
+        {
+            float normal=Mathf.Min(standOff,armReach*.85f);
+            if(currentState!=StalkerState.Hunt || !CanNavigate)return;
+            // At a raised sill the nearest walkable destination can be half
+            // a metre short of the sighting. Keep approaching that endpoint
+            // instead of switching to Search while Daniel is still in view.
+            if(agent.hasPath && !agent.pathPending && agent.remainingDistance<armReach*2f)
+            {
+                float projected=Vector3.Distance(agent.destination,searchOrigin);
+                normal=Mathf.Min(normal,Mathf.Max(armReach*.52f,armReach-projected-.07f));
+            }
+            if(!Mathf.Approximately(agent.stoppingDistance,normal)) agent.stoppingDistance=normal;
         }
         void Hunt()
         {
@@ -169,6 +239,7 @@ namespace TheLightHouse
                 ReachPlayer();return;
             }
             deviceAt=-1;
+            RestoreHuntDistance();
             if(!agent.pathPending && (agent.pathStatus!=NavMeshPathStatus.PathComplete || Arrived() || !agent.hasPath))
                 BeginSearch();
         }
@@ -229,6 +300,12 @@ namespace TheLightHouse
             {
                 noStrikeUntil=Time.time+exitRecovery;
                 GameEvents.RaiseHidingExited();
+            }
+            else if(!witnessed && stormSettings)
+            {
+                // A held breath or a blocked reach ends this inspection.
+                // ResetPatrol may finish the sweep before leaving the room.
+                examinedSpot=checkingSpot;
             }
             BeginSearch();
         }

@@ -122,7 +122,9 @@ namespace TheLightHouse.Editor
                     var gap=Vector3.Distance(actor.transform.position,player.transform.position);
                     if (actor.CurrentState==StalkerAI.StalkerState.Hunt && gap<2.35f)
                         InputState.Change(keyboard,new KeyboardState(),InputUpdateType.Dynamic);
-                    if (!pushed && actor.CurrentState==StalkerAI.StalkerState.Hunt && gap<=1.36f)
+                    // Use the same opportunity as the live HUD, including vertical reach.
+                    if (!pushed && actor.CanBrace &&
+                        Vector3.Dot(player.transform.forward,(actor.transform.position-player.transform.position).normalized)>=.65f)
                     {
                         pushed=true;
                         Debug.Log($"CRANE PUSH gap={gap:F2} facing={Vector3.Dot(player.transform.forward,(actor.transform.position-player.transform.position).normalized):F2}");

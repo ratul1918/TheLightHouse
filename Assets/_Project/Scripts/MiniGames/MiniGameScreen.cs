@@ -12,25 +12,130 @@ namespace TheLightHouse
     {
         static MiniGameScreen current;
         internal static bool IsOpen => current;
+        internal static bool WatchVisible => current && current.instrument != null && !current.cutaway;
         string warning;
         bool timed;
-        static readonly string[] warnings = { "Ahead   ·   [Esc] Step away", "Behind you   ·   [Esc] Step away",
-            "On your left   ·   [Esc] Step away", "On your right   ·   [Esc] Step away" };
+        static readonly string[] directions = { "Ahead", "Behind you", "Left", "Right" };
+        string leaveButton, releaseButton, watchCaption;
+        int watchSeconds = -1;
+        bool watchPaused;
+        float dangerStart, nextWarningSound;
+        Text closeKey;
+        readonly string[] warnings = new string[4];
+        void ReadCancelKey()
+        {
+            var back=Resources.Load<InputActionAsset>("InputSystem_Actions")?.FindAction("UI/Cancel");
+            string key="Esc";
+            if(back!=null)
+                for(int i=0;i<back.bindings.Count;i++)
+                {
+                    var path=back.bindings[i].effectivePath;
+                    if (string.IsNullOrEmpty(path) || !path.StartsWith("<Keyboard>",StringComparison.OrdinalIgnoreCase)) continue;
+                    key=back.GetBindingDisplayString(i,InputBinding.DisplayStringOptions.DontIncludeInteractions);
+                    break;
+                }
+            leaveButton=$"[{key}] Leave";
+            releaseButton=$"[{key}] Release crank";
+            hideNow=$"[{key}] Release and hide";
+            listenCue=$"[{key}] Release and face the stairs";
+            if(closeKey && !showcase) closeKey.text=leaveButton;
+            for(int i=0;i<warnings.Length;i++) warnings[i]=$"{directions[i]}   ·   [{key}] Step away";
+        }
         string normalControls;
-        int warningFrame;
+        float warningUntil;
+        const string threatStatus = "Crane is within reach";
+        string hideNow, listenCue;
+        float stepsUntil;
+        bool reserveCoasting;
+        // A cue is leased by the live encounter. Charge reserve alone says nothing about Crane.
+        internal static void StairApproach(Vector3 source, bool imminent)
+        {
+            if (!current || !current.stormWatch || !current.active || current.paused ||
+                current.instrument == null || current.closing || current.showcase) return;
+            if (imminent) WarnOfCrane(source);
+            else current.stepsUntil = Time.time + .28f;
+        }
+        string previousStatus;
+        bool escapeOnWarning;
+        // Resolve after both AI and station updates, regardless of their script order.
+        void LateUpdate()
+        {
+            // The watch owns both captions. Resolve after the AI so even the
+            // first danger frame overrides the regular charge and rhythm cues.
+            if (stormWatch && instrument != null && active && !closing && !paused &&
+                !resultPublished && !technical && Session.Owner is CrankStation station)
+            {
+                bool danger=Time.time < warningUntil;
+                bool approaching=danger || Time.time < stepsUntil;
+                bool listen=NeedDip;
+                bool rest=station.Winded || station.StaminaFraction < .2f;
+                bool coast=stormWatch.CanCoast || station.Charge>=.88f;
+                objective.text=watchCaption ?? "Watch the beam";
+                status.text=danger ? hideNow : listen ? listenCue :
+                    approaching ? "Crane approaching  ·  Hide if he climbs" :
+                    rest ? "Rest to recover stamina" : coast ? "Release to coast" : "Turn the crank";
+                status.color=danger ? Color.Lerp(Brass,new Color(1f,.52f,.32f),
+                    Mathf.SmoothStep(0,1,(Time.time-dangerStart)/.18f)) : approaching ? Brass : Bone;
+                if(danger)controls.text=warning;
+                else if(approaching)controls.text=stormWatch.Counting ? "Keep turning or release" : "Hold to build charge";
+                else if(normalControls!=null)controls.text=normalControls;
+                if(!danger)normalControls=null;
+                return;
+            }
+            if (normalControls == null || closing || !controls || !status) return;
+            bool expired = Time.time >= warningUntil || paused || resultPublished || technical;
+            if (controls.text != warning) normalControls = controls.text;
+            if (expired)
+            {
+                if (stormWatch && instrument != null) status.color = Brass;
+                if (controls.text == warning) controls.text = normalControls;
+                normalControls = null;
+                if (status.text == threatStatus || status.text == hideNow)
+                    status.text = instrument!=null && Session.Owner is CrankStation live ? DynamoStatus(live) : previousStatus;
+                if (escapeOnWarning && active && !resultPublished && primary)
+                    SetButton(primary,leaveButton);
+                escapeOnWarning = false;
+                previousStatus = null;
+                return;
+            }
+            controls.text = warning;
+            if (!escapeOnWarning && active && instrument != null && !stormWatch && primary)
+            {
+                escapeOnWarning=true;
+                SetButton(primary,"Leave");
+            }
+            // Keep charge, stamina, accessibility buttons and timing marks available.
+            string caption = stormWatch && instrument != null ? hideNow : threatStatus;
+            if (stormWatch && instrument != null)
+                status.color = Color.Lerp(Brass, new Color(1f,.52f,.32f), Mathf.SmoothStep(0,1,(Time.time-dangerStart)/.25f));
+            if (status.text != caption) previousStatus = status.text;
+            status.text = caption;
+        }
         internal static bool WarnOfCrane(Vector3 source)
         {
             if (!current || current.showcase || current.resultPublished || current.closing || !current.controls) return false;
-            current.warningFrame = Time.frameCount;
             if (!current.player) return false;
+            bool crank = current.stormWatch && current.instrument != null;
+            bool onset = Time.time >= current.warningUntil;
+            current.warningUntil = Time.time + (crank ? .85f : .24f);
+            if (crank && onset)
+            {
+                current.dangerStart = Time.time;
+                if (Time.time >= current.nextWarningSound && SpatialAudio.Instance && SpatialAudio.Instance.HasClip("crane.drag"))
+                {
+                    current.nextWarningSound = Time.time + 6f;
+                    GameEvents.RaiseAudioCue(new("crane.drag",source,.43f));
+                }
+            }
             var axis=current.player.transform.InverseTransformDirection(source-current.player.transform.position);
             int i=Mathf.Abs(axis.x)>Mathf.Abs(axis.z) ? (axis.x<0?2:3) : (axis.z<0?1:0);
-            if(current.controls.text!=current.warning) current.normalControls=current.controls.text;
-            current.warning=warnings[i];
+            if(current.normalControls == null) current.normalControls = current.controls.text;
+            current.warning=current.stormWatch && current.instrument != null
+                ? directions[i] : current.warnings[i];
             current.controls.text=current.warning;
             return true;
         }
-        internal static bool CoversHands => current && current.cover && current.cover.alpha > .8f;
+        internal static bool CoversHands => current && (current.cutaway || current.instrument==null && current.cover && current.cover.alpha > .8f);
         internal bool ReadyForNavigation => canvas && canvas.gameObject.activeSelf;
         internal static bool AllowsPose(FirstPersonController controller) =>
             current && current.player == controller && controller.AllowsDevicePose(current);
@@ -72,6 +177,22 @@ namespace TheLightHouse
         float fragmentEnd;
         string fragmentText;
 
+        // Allocate the inert cabinet during chapter loading. No controls, event
+        // subscriptions, attempt, reward or session clock until the player uses it.
+        internal static MiniGameScreen PrepareDynamo(CrankStation station)
+        {
+            var game = MiniGameDefinition.For(DeviceKind.Dynamo);
+            var host = new GameObject(game.Title);
+            host.SetActive(false);
+            UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(host, station.gameObject.scene);
+            var view = host.AddComponent<MiniGameScreen>();
+            view.definition = game;
+            view.Session = new DeviceSession(DeviceKind.Dynamo, station);
+            view.Build();
+            view.canvas.gameObject.SetActive(false);
+            return view;
+        }
+
         internal static bool TryOpen(DeviceSession session, Interactor source, FirstPersonController player,
             IInteractable focus, InputAction interact)
         {
@@ -82,7 +203,9 @@ namespace TheLightHouse
             if (session.Owner is FusePanel { Ready: true } or FuelStorageLock { Unlocked: true } or
                 Generator { RestartAttempted: true } or RadioSignalTracker { SignalLocated: true }) return false;
             if (session.Owner is RecordedTransmitter { CanReconstruct: false }) return false;
-            var view = new GameObject(game.Title).AddComponent<MiniGameScreen>();
+            var view = session.Owner is CrankStation station ? station.TakePreparedPanel() : null;
+            if (!view) view = new GameObject(game.Title).AddComponent<MiniGameScreen>();
+            else view.gameObject.SetActive(true);
             view.interactor = source;
             view.player = player;
             view.input = new(player.MiniGameMoveInput, interact);
@@ -115,6 +238,7 @@ namespace TheLightHouse
         void Open(DeviceSession session, MiniGameDefinition game, IInteractable focus)
         {
             current = this;
+            ReadCancelKey();
             Session = session;
             definition = game;
             sessionId = Guid.NewGuid().ToString("D");
@@ -153,7 +277,7 @@ namespace TheLightHouse
 
         void BuildPanel()
         {
-            Build();
+            if (!canvas) Build();
             canvas.gameObject.SetActive(false);
             Prepare();
         }
@@ -165,6 +289,14 @@ namespace TheLightHouse
             cover.alpha = 0;
             backdrop = Plate(Rect(canvas, "World scrim", Vector2.zero, Vector2.one), new(0,0,0,.63f), true);
             frame = Panel(Rect(canvas, "Instrument case", new(.5f,.5f), new(.5f,.5f), new(-610,-320), new(610,320)));
+            // Reserve a fixed caption strip for the entire session. Moving the
+            // case on dialogue edges can lose a wheel click between down and up.
+            if (!showcase)
+            {
+                var housing=(RectTransform)frame.parent;
+                housing.anchoredPosition=new(0,59);
+                housing.localScale=Vector3.one*.895f;
+            }
             var preview = Rect(frame,"Equipment plate",new(.039f,.914f),new(.106f,.989f)).gameObject.AddComponent<RawImage>();
             preview.texture = showcase && showcase.CurrentPreview ? showcase.CurrentPreview : Preview(Session.Kind);
             preview.raycastTarget = false;
@@ -190,8 +322,9 @@ namespace TheLightHouse
             objective.resizeTextForBestFit = true;
             objective.resizeTextMinSize = 16;
             objective.resizeTextMaxSize = 21;
-            Action(Rect(frame,"Close challenge",new(.86f,.929f),new(.969f,.983f)),showcase && showcase.Ranked ? "Leave" : showcase ? "Showcase" : "Exit  [Esc]",
+            var closeChallenge=Action(Rect(frame,"Close challenge",new(.86f,.929f),new(.969f,.983f)),showcase && showcase.Ranked ? "Leave" : showcase ? "Showcase" : leaveButton ?? "Leave",
                 () => { if (showcase) showcase.BackToLibrary(); else Close(); },16);
+            closeKey=closeChallenge.GetComponentInChildren<Text>(true);
             var visual = Rect(frame, "Gameplay board", new(.035f,.217f), new(.965f,.851f));
             board = visual.gameObject.AddComponent<ArcadeBoard>();
             var ratio = visual.gameObject.AddComponent<AspectRatioFitter>();
@@ -369,14 +502,20 @@ namespace TheLightHouse
                 return;
             }
             if ((stormStory || finalWatch) && challenge is PowerRush)
+            {
                 instrument=new WatchInstrument(canvas,frame,backdrop,board,objective,resource,status,controls,commandArea);
+                leaveButton = releaseButton;
+            }
             started = active = true;
             Session.Phase = DevicePhase.Playing;
+            if(instrument!=null) ShowPose(Session.Owner as CrankStation);
+            reserveCoasting = false;
+            nextRefresh=0;
             BeginAttempt();
             fragmentText = null;
             status.text = challenge.Status ?? definition.Summary;
             board.AcceptInput = true;
-            SetButton(primary, challenge is PowerRush ? (showcase && showcase.Ranked ? null : stormStory || finalWatch ? "End turn" : "Finish") : challenge.PrimaryAction);
+            SetButton(primary, challenge is PowerRush ? (showcase && showcase.Ranked ? null : stormStory || finalWatch ? leaveButton : "Finish") : challenge.PrimaryAction);
             ContextLabel();
             Focus(null);
         }
@@ -406,7 +545,7 @@ namespace TheLightHouse
         {
             string label = null;
             if (!started && Session.Owner is FusePanel { HasSpare: false, Cartridge: < 2 }) label = "Collect spare";
-            if (active && challenge is PowerRush) label = "Hold Assist";
+            if (active && challenge is PowerRush) label = instrument!=null ? $"Hold [{input.InteractLabel}] · Assist" : "Hold Assist";
             if (active && challenge is LostMemories) label = challenge.InspectAction;
             SetButton(contextual,label);
             if (active && challenge is PowerRush && !assist) assist = contextual.gameObject.AddComponent<MiniGameHold>();
@@ -480,13 +619,23 @@ namespace TheLightHouse
             if (EventSystem.current) EventSystem.current.SetSelectedGameObject(button && button.gameObject.activeInHierarchy ? button.gameObject : null);
         }
 
+        bool cutaway;
+        internal static void SetWatchView(bool suspend)
+        {
+            var screen=current;
+            if (!screen || !screen.cover || !screen.finalWatch || screen.showcase ||
+                screen.Session.Kind!=DeviceKind.Dynamo || screen.cutaway==suspend || screen.closing) return;
+            screen.cutaway=suspend;
+            screen.cover.interactable=screen.cover.blocksRaycasts=!suspend;
+            screen.cover.alpha=0;
+            if (!suspend) { screen.shownAt=Time.unscaledTime; screen.nextRefresh=0; }
+        }
+
+        static readonly Unity.Profiling.ProfilerMarker DeviceTick=new("Keeper.DeviceTick");
+        static readonly Unity.Profiling.ProfilerMarker DeviceClose=new("Keeper.DeviceClose");
         void Update()
         {
-            if (normalControls != null && Time.frameCount > warningFrame + 12)
-            {
-                if (controls && controls.text == warning) controls.text = normalControls;
-                normalControls = null;
-            }
+            using var tick=DeviceTick.Auto();
             if (closing || !opened) return;
             if (notice && resultPublished && notice.parent.localScale.x < 1f)
                 notice.parent.localScale = Vector3.one * Mathf.SmoothStep(.965f,1f,(Time.unscaledTime-resultTime)/resultEase);
@@ -501,6 +650,12 @@ namespace TheLightHouse
             { Interrupted(); return; }
             // Keep station instantiation and canvas layout on separate frames.
             if (!canvas) { BuildPanel(); return; }
+            if (!showcase && finalWatch && Session.Kind==DeviceKind.Dynamo)
+            {
+                bool suspend=CourtyardIntervention.Showing;
+                SetWatchView(suspend);
+                if (suspend) return;
+            }
             if (!canvas.gameObject.activeSelf)
             {
                 if (Time.unscaledTime < revealAt) return;
@@ -512,7 +667,7 @@ namespace TheLightHouse
             }
             if (cover.interactable && cover.alpha < 1f)
                 cover.alpha = Mathf.SmoothStep(0, 1, (Time.unscaledTime - shownAt) / fadeSeconds);
-            if (clearPoseAt > 0 && Time.unscaledTime >= clearPoseAt && reward.Status != MiniGameRewards.State.Pouring &&
+            if (instrument==null && clearPoseAt > 0 && Time.unscaledTime >= clearPoseAt && reward.Status != MiniGameRewards.State.Pouring &&
                 !(assist && assist.Held) && !(active && challenge is PowerRush && input.HoldingInteract)) ClearPose();
             input.Read();
             if (!paused && active) RunChallenge();
@@ -573,6 +728,7 @@ namespace TheLightHouse
             if (challenge is PowerRush power)
             {
                 power.Campaign = !showcase;
+                if (stormStory && stormWatch) power.WatchProgress = stormWatch.Progress;
                 power.Healthy = Session.Owner is CrankStation source && source.HealthyLight;
                 power.Assisted = input.HoldingInteract || assist && assist.Held;
                 if (!showcase && power.Assisted && !reportedAssist)
@@ -581,7 +737,11 @@ namespace TheLightHouse
                     FindAnyObjectByType<RunTracker>()?.RecordAssist();
                 }
                 power.Update(dt, input.Direction, input.Step);
-                reward.RunCrank(power, power.Assisted);
+                // Keep an assisted hold latched, but stop driving a full flywheel.
+                // Hysteresis allows real decay and prevents per-frame stop/start noise.
+                if (!showcase && (stormWatch || finalWatch) && Session.Owner is CrankStation station)
+                    reserveCoasting = power.Assisted && (reserveCoasting ? station.Charge >= .91f : station.ReachedCapacity);
+                reward.RunCrank(power, power.Assisted && !reserveCoasting);
                 if (showcase && (showcase.Ranked ? CoastClient.Current.ServerNow>=CoastClient.Current.State.end : power.Charge >= ShowcaseChargeTarget))
                     reward.FinishPower();
             }
@@ -593,18 +753,23 @@ namespace TheLightHouse
             if (challenge is not FuelFlow pipes || pipes.ConsumeRedraw()) board.SetVerticesDirty();
             if (Time.unscaledTime >= nextRefresh)
             {
-                string message = fragmentSource && fragmentSource.isPlaying ? fragmentText : challenge.Status;
-                if (NeedDip)
-                    message = "Release the handle   ·   [Esc] Step away and face the stairs";
+                string message;
+                if (instrument!=null && Session.Owner is CrankStation live)
+                    message = NeedDip ? (stormWatch.Counting ? "Release to coast" : "Step away and face the stairs") :
+                        stormWatch && !stormWatch.DarknessPassed ? "Turn once, then let go" : DynamoStatus(live);
+                else if (NeedDip)
+                    message = listenCue;
                 else if (!showcase && challenge is PowerRush turn && Session.Owner is CrankStation station)
                 {
-                    if (turn.Assisted) message = "Assist held   ·   " + DynamoStatus(station);
+                    if (finalWatch && (finalWatch.Breaching || station.Winded)) message = DynamoStatus(station);
+                    else if (turn.Assisted) message = "Assist held   ·   " + DynamoStatus(station);
                     else if (turn.ManualAttempts == 0) message = turn.UsedAssist
                         ? "Assist released   ·   " + DynamoStatus(station)
                         : "Stored charge   ·   Match an arrow or hold Assist to turn";
                     else message = turn.Status + "   ·   " + DynamoStatus(station);
                 }
-                if (!string.IsNullOrEmpty(message) && status.text != message) status.text = message;
+                else message=fragmentSource && fragmentSource.isPlaying ? fragmentText : challenge.Status;
+                if (!(stormWatch && instrument!=null) && normalControls == null && !string.IsNullOrEmpty(message) && status.text != message) status.text = message;
             }
             if (challenge.Contact != previousContact)
             {
@@ -659,13 +824,17 @@ namespace TheLightHouse
                     }
                     break;
                 case MiniGameRewards.State.Pouring:
-                    board.AcceptInput = false;
-                    board.gameObject.SetActive(false);
-                    frame.GetComponent<Image>().color = new(.041f,.061f,.071f,.34f);
-                    frame.parent.GetComponent<Image>().color = new(.18f,.14f,.09f,.25f);
-                    backdrop.color = new(0,0,0,.23f);
-                    status.text = "Fuel route open. Fuel is pouring into the beacon tank.";
-                    SetButton(primary,"Stop pour");
+                    // Prepare() reactivates the board on every new attempt.
+                    if (board.gameObject.activeSelf)
+                    {
+                        board.AcceptInput = false;
+                        board.gameObject.SetActive(false);
+                        frame.GetComponent<Image>().color = new(.041f,.061f,.071f,.34f);
+                        frame.parent.GetComponent<Image>().color = new(.18f,.14f,.09f,.25f);
+                        backdrop.color = new(0,0,0,.23f);
+                        status.text = "Fuel route open. Fuel is pouring into the beacon tank.";
+                        SetButton(primary,"Stop pour");
+                    }
                     reward.RunPour();
                     break;
                 case MiniGameRewards.State.Playback:
@@ -689,6 +858,7 @@ namespace TheLightHouse
         void ShowResult(bool success, string text)
         {
             if (resultPublished) return;
+            if(instrument!=null) ClearPose();
             instrument?.Restore();
             instrument=null;
             active = board.AcceptInput = false;
@@ -751,42 +921,55 @@ namespace TheLightHouse
 
         string DynamoStatus(CrankStation station)
         {
-            if(finalWatch && finalWatch.Breaching)return "Crank now · "+finalWatch.BreachWarning;
-            if (finalWatch && finalWatch.CurrentPhase == FinalePhase.Escape)
-                return "First light   ·   Leave the crank and return to the pier";
-            if (station.Winded) return "Crank slipping   ·   Release and catch your breath";
-            if (station.StaminaFraction < .2f) return "Arms tiring   ·   Ease off between strokes";
-            if (!station.HealthyLight) return "Lamp below working charge   ·   Keep turning";
-            if (finalWatch && finalWatch.CurrentPhase == FinalePhase.CraneIntervenes)
-                return "Light steady · match the next stroke";
-            if (finalWatch && finalWatch.CurrentPhase == FinalePhase.DawnCountdown)
-                return "Crane is drawing them away   ·   Hold until dawn";
-            if (finalWatch && finalWatch.CurrentPhase == FinalePhase.Hold)
-                return "Green strokes sustain the beam · rest between turns";
-            if (stormStory && stormWatch && stormWatch.DarknessPassed)
-                return "Rest between strokes   ·   A dip pauses the timer without resetting it";
-            return "Lamp steady   ·   Release to listen";
+            if (finalWatch && finalWatch.Breaching) return "Crank now · "+finalWatch.BreachWarning;
+            if (finalWatch && finalWatch.CurrentPhase==FinalePhase.Escape) return "Leave for the pier";
+            if (stormWatch && stormWatch.CanCoast) return "Enough charge to coast";
+            if (reserveCoasting) return "Coasting on reserve";
+            if (station.Winded || station.StaminaFraction < .2f) return "Rest to recover stamina";
+            if (!station.HealthyLight) return "Turn the crank";
+            if (finalWatch && finalWatch.CurrentPhase==FinalePhase.CraneIntervenes) return "Crane is drawing them away";
+            if (station.Charge >= .88f) return "Release to coast";
+            if (finalWatch) return station.PulseCue;
+            return "Keep the rhythm";
         }
 
         void RefreshResource()
         {
             if (stormStory && stormWatch)
             {
-                objective.text = NeedDip
-                    ? stormWatch.Counting ? $"Let charge fall below {stormWatch.MinimumCharge}% once" : "Listen for a wet footstep away from the crank"
-                    : !stormWatch.DarknessPassed ? "Turn the handle once, then let go"
-                    : stormWatch.Counting ? $"{stormWatch.LightTime}   ·   Maintain at least {stormWatch.MinimumCharge}% charge"
-                    : $"{stormWatch.LightTime}   ·   Paused until charge reaches {stormWatch.MinimumCharge}%";
+                int seconds = stormWatch.RequiredSeconds - stormWatch.SecondsHeld;
+                bool stopped = !stormWatch.Counting;
+                if (watchSeconds != seconds || watchPaused != stopped)
+                {
+                    watchSeconds = seconds;
+                    watchPaused = stopped;
+                    watchCaption = stopped ? $"{stormWatch.SecondsHeld}/{stormWatch.RequiredSeconds} s held  ·  {seconds} s left" :
+                        $"{stormWatch.SecondsHeld}/{stormWatch.RequiredSeconds} s  ·  {seconds} s left";
+                }
+                if(instrument==null) objective.text=watchCaption;
             }
             if (!showcase && Session.Kind == DeviceKind.Dynamo && finalWatch)
                 objective.text = finalWatch.CurrentPhase switch
                 {
-                    FinalePhase.Hold => finalWatch.HoldTime + (finalWatch.HoldingLight ? "   ·   Light steady" : "   ·   Restore the beam to resume"),
-                    FinalePhase.CraneIntervenes => "Crane is drawing them away   ·   Keep the light on",
-                    FinalePhase.DawnCountdown => finalWatch.SunriseTime + (finalWatch.HoldingLight ? "   ·   Keep turning" : "   ·   Paused · restore light"),
-                    FinalePhase.Escape => "First light   ·   Exit and return to the pier",
-                    _ => definition.Objective
+                    FinalePhase.Hold => finalWatch.HoldTime + (finalWatch.HoldingLight ? "" : "   ·   Paused"),
+                    FinalePhase.CraneIntervenes => "Beacon on reserve",
+                    FinalePhase.DawnCountdown => finalWatch.SunriseTime + (finalWatch.HoldingLight ? "" : "   ·   Paused"),
+                    FinalePhase.Escape => "First light",
+                    _ => "Emergency dynamo"
                 };
+            if (instrument!=null && Session.Owner is CrankStation live && challenge is PowerRush meter)
+            {
+                resource.alignment=TextAnchor.MiddleLeft;
+                instrument.Refresh(live,stormWatch ? stormWatch.MinimumCharge : live.MinimumCharge,resource);
+                bool rest=NeedDip || live.Winded || live.StaminaFraction<.2f || live.Charge>=.88f ||
+                    stormWatch && stormWatch.CanCoast;
+                string timing = Time.time < stepsUntil ? "Keep turning or release" :
+                    rest ? "Timing line" : meter.TimingCue;
+                if (normalControls == null) controls.text = timing;
+                else normalControls = timing;
+                return;
+            }
+            resource.alignment=TextAnchor.MiddleRight;
             if (!showcase && active && challenge is PowerRush turn && !NeedDip)
                 controls.text = $"{turn.Source}   ·   Arrows on the line   ·   Hold [{input.InteractLabel}] to assist   ·   [Esc] Leave";
             string state = Session.Owner switch
@@ -912,7 +1095,8 @@ namespace TheLightHouse
         void WatchEnded(StoryBeatTriggeredEvent beat)
         {
             if (beat.Id is not ("A3-B09" or "A5-B04")) return;
-            watchEnd = beat.Id == "A5-B04" ? "Dawn · return to the pier" : "Storm passed · leave the crank";
+            using var closingWatch=DeviceClose.Auto();
+            watchEnd = beat.Id == "A5-B04" ? "Dawn · return to the pier" : "Storm passed · light secured";
             Close();
         }
 
@@ -933,6 +1117,7 @@ namespace TheLightHouse
         {
             if (closing || !opened) return;
             closing = true;
+            if (cutaway) CourtyardIntervention.EndView();
             GameEvents.PlayerDeath -= Interrupted;
             GameEvents.StoryBeatTriggered -= WatchEnded;
             GameEvents.CatchRequested -= Interrupted;

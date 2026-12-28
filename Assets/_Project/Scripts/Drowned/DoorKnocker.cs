@@ -7,7 +7,7 @@ namespace TheLightHouse
     {
         [SerializeField] float[] intervals={3,2,1,1,.5f};
         [SerializeField] float duration=25;
-        [SerializeField,Min(8)] float nightPhrase=10;
+        [SerializeField,Min(8)] float nightPhrase=8;
         [SerializeField] float loudness=10;
         [SerializeField] AudioClip knock;
         [SerializeField] float subtitleDuration=.8f;
@@ -41,7 +41,28 @@ namespace TheLightHouse
             GameEvents.RaiseActTwoKnockingFinished();
         }
         void Tried(){GameEvents.RequestDialogue(new("Daniel","Don't open it."));if(figure)figure.StepBack();}
-        IEnumerator Knock(){int index=0;while(running&&Time.time<finishAt){GetComponent<NoiseEmitter>().Emit(loudness);float gain=Mathf.Lerp(.35f,1f,Mathf.Clamp01(index/(float)Mathf.Max(1,intervals.Length-1)));if(SpatialAudio.Instance&&SpatialAudio.Instance.HasClip("drowned.knock"))GameEvents.RaiseAudioCue(new("drowned.knock",transform.position,gain));else if(knock)GetComponent<AudioSource>().PlayOneShot(knock,gain);if(index==0)GameEvents.RequestDialogue(new("","(knocking)"){duration=subtitleDuration});yield return new WaitForSeconds(intervals[Mathf.Min(index++,intervals.Length-1)]);}Finish();}
+        // Two short bursts with a listening gap and a single receding knock.
+        static readonly float[] NightGaps = { .8f, 1.1f, 2.4f, .65f, .55f, 1.55f };
+        IEnumerator Knock()
+        {
+            bool night = gameObject.scene.name=="Act2";
+            var emitter = GetComponent<NoiseEmitter>();
+            for (int index=0; running && Time.time<finishAt; index++)
+            {
+                emitter.Emit(loudness);
+                float gain = night && index==NightGaps.Length ? .48f :
+                    Mathf.Lerp(.35f,1f,Mathf.Clamp01(index/(float)Mathf.Max(1,intervals.Length-1)));
+                if (SpatialAudio.Instance && SpatialAudio.Instance.HasClip("drowned.knock"))
+                    GameEvents.RaiseAudioCue(new("drowned.knock",transform.position,gain));
+                else if (knock) GetComponent<AudioSource>().PlayOneShot(knock,gain);
+                if (index==0) GameEvents.RequestDialogue(new("","(knocking)"){duration=subtitleDuration});
+                float remaining = finishAt - Time.time;
+                float gap = night ? (index<NightGaps.Length ? NightGaps[index] : remaining)
+                                  : intervals[Mathf.Min(index,intervals.Length-1)];
+                yield return new WaitForSeconds(night ? Mathf.Min(gap,remaining) : gap);
+            }
+            Finish();
+        }
         internal int SecondsLeft => Mathf.Max(0, Mathf.CeilToInt(finishAt - Time.time));
         public bool IsKnocking=>running;
     }

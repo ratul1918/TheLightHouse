@@ -20,6 +20,18 @@ namespace TheLightHouse
         public string Prompt => available && !started ? "Board the morning boat" : null;
         public bool RequiresHold => false;
 
+        void Start()
+        {
+            // Stage only the mesh and typography under the chapter cover.
+            // Boarding, story events and reader ownership stay on Interact.
+            if (gameObject.scene.name != "Act5") return;
+            if (reader) reader.PrepareLedger();
+            var prefab = Resources.Load<GameObject>("Interface/FinalLedgerVisual");
+            if (!prefab) return;
+            ledgerVisual = Instantiate(prefab, transform);
+            ledgerVisual.SetActive(false);
+        }
+
         void OnEnable() => GameEvents.StoryBeatTriggered += Beat;
         void OnDisable()
         {
@@ -64,12 +76,18 @@ namespace TheLightHouse
         void PresentLedger()
         {
             var camera = player ? player.GetComponentInChildren<Camera>() : null;
-            var prefab = Resources.Load<GameObject>("Interface/FinalLedgerVisual");
-            if (!camera || !prefab) return;
-            ledgerVisual = Instantiate(prefab, camera.transform);
+            if (!camera) return;
+            if (!ledgerVisual)
+            {
+                var prefab = Resources.Load<GameObject>("Interface/FinalLedgerVisual");
+                if (!prefab) return;
+                ledgerVisual = Instantiate(prefab, camera.transform);
+            }
+            else ledgerVisual.transform.SetParent(camera.transform, false);
             ledgerVisual.transform.SetLocalPositionAndRotation(ledgerInView,
                 Quaternion.Euler(ledgerTilt) * Quaternion.Euler(0f, 180f, 0f));
             ledgerVisual.transform.localScale = Vector3.one * ledgerScale;
+            ledgerVisual.SetActive(true);
         }
 
         public void StopInteract() { }

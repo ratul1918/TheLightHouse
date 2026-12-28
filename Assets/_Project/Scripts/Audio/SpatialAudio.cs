@@ -101,7 +101,42 @@ namespace TheLightHouse
                 else if (voice.source.spatialBlend > 0) voice.source.Stop();
             }
         }
-        void SceneLoaded(Scene scene, LoadSceneMode mode) => refresh = true;
+        void SceneLoaded(Scene scene, LoadSceneMode mode)
+        {
+            refresh = true;
+            // The dock handoff starts these beds together on the first free frame.
+            // Resolve their audio data here without starting any voices.
+            if (scene.name == "Act1")
+            {
+                WarmCue("ambience.sea");
+                WarmCue("ambience.shore");
+                WarmCue("ambience.wind");
+                WarmCue("ferry.rope");
+                // Both incidental timers elapse during the voyage. Their first
+                // eligible frame is the dock. Do not advance the random sequence.
+                WarmCue("ambience.hull");
+                WarmCue("ambience.rigging");
+                WarmCue("ambience.gullA");
+                WarmCue("ambience.gullB");
+            }
+            if (scene.name is not ("Act3" or "Act5")) return;
+            WarmCue("device.crank.gear");
+            WarmCue("device.crank.chain");
+            WarmCue("device.ratchet");
+            if (scene.name == "Act5")
+            {
+                WarmCue("door.slam");
+                WarmCue("music.A5-B03");
+            }
+        }
+
+        void WarmCue(string id)
+        {
+            if (!cues.TryGetValue(id, out var cue)) return;
+            var clip = Clip(cue);
+            if (clip && clip.loadType != AudioClipLoadType.Streaming &&
+                clip.loadState == AudioDataLoadState.Unloaded) clip.LoadAudioData();
+        }
         void SceneUnloaded(Scene scene) => refresh = true;
 
         AudioClip Clip(AudioCue cue)

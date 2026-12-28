@@ -49,7 +49,7 @@ namespace TheLightHouse
         private int searchedPoints;
         private bool playerHidden;
         private bool announcedFirstNoise;
-        private HidingSpot checkingSpot;
+        private HidingSpot checkingSpot, examinedSpot;
         private Vector3 searchOrigin;
         private CraneHerding herding;
         float serverHearingMultiplier=1f;
@@ -122,11 +122,17 @@ namespace TheLightHouse
             if (postRevealMode) return;
             postRevealMode = true;
             ClearEvidence();StopNavigation();ChangeState(StalkerState.Idle);
-            if(gameObject.scene.name=="Act4" && !GetComponent<GateInterception>())
-                gameObject.AddComponent<GateInterception>().Prepare();
+            // Only the canonical reveal may transfer navigation to the gate.
+            if(gameObject.scene.name=="Act4")
+            {
+                if(!gateCover)gateCover=GetComponent<GateInterception>() ?? gameObject.AddComponent<GateInterception>();
+                gateCover.enabled=true;
+                gateCover.Prepare();
+            }
         }
         internal void ResetContactOnLoad()
         {
+            examinedSpot=null;
             ClearEvidence();
             chain=0;
             if (route!=null && !postRevealMode && !stormComplete) ResetPatrol();
@@ -163,9 +169,17 @@ namespace TheLightHouse
             agent.isStopped = true;
         }
 
+        GateInterception gateCover;
         private void Awake()
         {
             agent = GetComponent<NavMeshAgent>();
+            // Allocate the guard component at scene activation, outside the
+            // photograph and checkpoint frame. No motion or IK until recognition.
+            if(gameObject.scene.name=="Act4" && !TryGetComponent(out gateCover))
+            {
+                gateCover=gameObject.AddComponent<GateInterception>();
+                gateCover.enabled=false;
+            }
             // NavMeshSurface registers the scene bake in OnEnable at execution order -102.
             if (bindNavigationOnAwake) agent.enabled = true;
             herding = GetComponent<CraneHerding>();
@@ -219,11 +233,12 @@ namespace TheLightHouse
             GameEvents.FlashlightToggled += OnFlashlightToggled;
         }
 
+        bool leftTread;
         private void Start()
         {
             route=new System.Random(routeSeed);
             if(player)walker=player.GetComponent<FirstPersonController>();
-            if(agent){agent.acceleration=Mathf.Clamp(agent.acceleration,7,14);agent.angularSpeed=turnRate;
+            if(agent){agent.acceleration=Mathf.Clamp(agent.acceleration,9,12);agent.angularSpeed=turnRate;
                 agent.autoRepath=true;
                 agent.obstacleAvoidanceType=ObstacleAvoidanceType.HighQualityObstacleAvoidance;}
             if (actTwo) ResetPatrol();
@@ -323,8 +338,22 @@ namespace TheLightHouse
                 return;
             }
             UpdatePresenceAudio(creatureBreathGain);
+            if(examinedSpot && !examinedSpot.CloseBreathing)examinedSpot=null;
             if(TickContact())return;
             CheckVisualLightDetection();
+            if (stormSettings && MiniGameScreen.WatchVisible && !Protected && !playerHidden &&
+                CanNavigate && !agent.pathPending && agent.hasPath && !agent.isStopped &&
+                agent.pathStatus == NavMeshPathStatus.PathComplete &&
+                (currentState == StalkerState.Climb || currentState == StalkerState.Investigate))
+            {
+                // The spiral can report infinite remaining distance until the final corner.
+                // Only a live route to the lantern landing may announce the ascent.
+                float rise = player.transform.position.y - transform.position.y;
+                if (Mathf.Abs(searchOrigin.y-player.transform.position.y) <= maxFloorGap &&
+                    rise >= -maxFloorGap && rise <= 8f)
+                    MiniGameScreen.StairApproach(transform.position, rise <= 2.8f &&
+                        (currentState == StalkerState.Climb || Visible(false)));
+            }
             OpenDoorAhead();
 
             if (!tide && player) tide=player.GetComponent<TidalFooting>();
@@ -332,11 +361,18 @@ namespace TheLightHouse
             if (CanNavigate)
             {
                 float desired=baseSpeed*readingSpeed*(currentState==StalkerState.Patrol?.76f:1f)*Mathf.Lerp(1,submergedPace,load);
+                // Brake on the last clear approach, never while rounding an obstacle.
+                if (currentState==StalkerState.Hunt && agent.hasPath && !agent.pathPending)
+                {
+                    float room=Mathf.Max(0,agent.remainingDistance-armReach);
+                    desired=Mathf.Min(desired,Mathf.Sqrt(1.44f+2*agent.acceleration*room));
+                }
                 if (!Mathf.Approximately(agent.speed,desired)) agent.speed=desired;
             }
             // 3D dragging footsteps while moving
             if (agent && agent.isOnNavMesh && agent.velocity.sqrMagnitude > 0.08f && Time.time >= nextDragStepTime)
             {
+                leftTread=!leftTread;
                 nextDragStepTime = Time.time + (currentState switch
                 {
                     StalkerState.Hunt => stepCadence.z,
@@ -350,7 +386,8 @@ namespace TheLightHouse
                     tide.Wake.Contact(transform.position,true,false,false,agent.velocity,load);
                 }
                 else if (SpatialAudio.Instance && SpatialAudio.Instance.HasClip("crane.drag"))
-                    GameEvents.RaiseAudioCue(new("crane.drag",transform.position,.65f));
+                    GameEvents.RaiseAudioCue(new("crane.drag",transform.position +
+                        transform.right * (leftTread ? -.14f : .14f), playerHidden ? .76f : .65f));
                 else if (dragFootstepClip && audioSource) audioSource.PlayOneShot(dragFootstepClip,.65f);
                 GameEvents.RaiseAudioCue(new("crane.drip",transform.position,.2f));
             }
@@ -385,6 +422,9 @@ namespace TheLightHouse
                     if(playerCranking&&player&&!playerHidden &&
                         Vector3.Distance(transform.position, player.transform.position) <= armReach && Visible(false))
                     {
+                        // Windup and recovery require Hunt ownership, including on the last stair.
+                        lastSeen=Time.time;
+                        ChangeState(StalkerState.Hunt);
                         ReachPlayer();
                     }
                     else BeginSearch();
@@ -451,6 +491,13 @@ namespace TheLightHouse
                 eventData.Position.y >= stormSettings.lanternY && transform.position.y < stormSettings.lanternY;
             if (currentState==StalkerState.Climb && (climb ||
                 Time.time<resumeClimbAt && !eventData.PlayerAction)) return;
+            // A regular breath tick during the same sweep is not a new lead.
+            // Leave the first inspection, witnessed entry and distinct actions live.
+            // NoiseManager promotes every player source to PlayerAction, even
+            // automatic breaths. Identify only the synchronous breath emission.
+            if(stormSettings && examinedSpot && playerHidden && player && player.CurrentSpot==examinedSpot &&
+                eventData.Source==player.gameObject && examinedSpot.EmittingBreath &&
+                currentState is StalkerState.Search or StalkerState.Patrol) return;
             bool breathLead=playerHidden && player && player.CurrentSpot && !player.CurrentSpot.HoldingBreath &&
                 eventData.Source && eventData.Source.transform.IsChildOf(player.transform) &&
                 eventData.Loudness>=3 && distanceToNoise<4;
@@ -569,6 +616,7 @@ namespace TheLightHouse
         void Hidden(PlayerHiddenEvent e)
         {
             playerHidden=e.IsHidden;
+            examinedSpot=null;
             if(!player || postRevealMode)return;
             if(!playerHidden){witnessed=false;return;}
             // The hide event arrives after the capsule has moved inside. Test the doorway it left.

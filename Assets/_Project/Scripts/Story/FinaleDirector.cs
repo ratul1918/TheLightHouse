@@ -14,7 +14,7 @@ namespace TheLightHouse
         [SerializeField,Min(1)] float darknessDamage=25;
         bool restored;
         internal FinalePhase CurrentPhase => phase;
-        internal bool DawnCanAdvance => active && phase == FinalePhase.DawnCountdown && HoldingLight && player && !player.IsCaught;
+        internal bool DawnCanAdvance => !CourtyardIntervention.Showing && active && phase == FinalePhase.DawnCountdown && HoldingLight && player && !player.IsCaught;
         internal float HealthySeconds => phaseTime;
         internal float ApproachRemaining => crankApproachTime;
         internal bool HoldingLight => lamp && lamp.CurrentState is LampState.CrankPowered or LampState.FuelLit;
@@ -22,7 +22,7 @@ namespace TheLightHouse
         internal string BreachWarning => $"Gate breach in {Mathf.CeilToInt(settings.extinguishedGrace-extinguishedTime)}s · −{darknessDamage:0} HP";
         DawnController sunrise;
         void Awake()=>sunrise=FindAnyObjectByType<DawnController>();
-        internal string HoldTime => settings ? $"Hold {Mathf.Max(0,Mathf.CeilToInt(settings.holdDuration-phaseTime))} s more" : "";
+        internal string HoldTime => settings ? $"{Mathf.Max(0,Mathf.CeilToInt(settings.holdDuration-phaseTime))}s of steady light left" : "";
         internal string SunriseTime => sunrise && settings ? $"Dawn in {Mathf.Max(0,Mathf.CeilToInt(settings.dawnDuration-sunrise.Seconds))} s" : "Hold until dawn";
         internal float HoldProgress => settings ? Mathf.Clamp01(phaseTime / settings.holdDuration) : 0;
         internal bool ThreatActive => active && phase is FinalePhase.Hold or FinalePhase.CraneIntervenes or FinalePhase.DawnCountdown;
@@ -69,6 +69,7 @@ namespace TheLightHouse
         }
         void Update()
         {
+            if (CourtyardIntervention.Showing) return;
             if (player && (ThreatActive)) player.Danger();
             if(!active||!settings||phase is FinalePhase.Flood or FinalePhase.Escape||!player||player.IsCaught)return;
             crankApproachTime = Mathf.Max(0f, crankApproachTime - Time.deltaTime);

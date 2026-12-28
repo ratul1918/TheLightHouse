@@ -81,6 +81,16 @@ namespace TheLightHouse
                     if (fixture.gameObject.scene != gameObject.scene || fixture.type != LightType.Point) continue;
                     switch (fixture.name)
                     {
+                        // The tread edges sit near the falloff of the centreline lamps.
+                        // Extend only the existing stair pools, keeping the power state
+                        // and the exposure outside the tower unchanged.
+                        case "Library Stair Light" when act is 2 or 3 or 5:
+                            fixture.range = Mathf.Max(fixture.range, 5.25f);
+                            break;
+                        case "Upper stair bulkhead light" when act is 2 or 3 or 5:
+                            fixture.intensity = Mathf.Max(fixture.intensity, 3.05f);
+                            fixture.range = Mathf.Max(fixture.range, 7.95f);
+                            break;
                         case "Living Room Bedside Light":
                         case "Keeper Desk Lamp Light":
                         case "Library Desk Light":

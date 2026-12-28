@@ -4,6 +4,8 @@ namespace TheLightHouse
     public sealed class DrownedManager : MonoBehaviour
     {
         [SerializeField] DrownedFigure[] figures;
+        // Borrowed for iteration only. The manager retains ownership and ordering.
+        internal DrownedFigure[] FinaleRoster => figures;
         [SerializeField] Camera view;
         [SerializeField] float checkRate=.15f;
         [SerializeField] float advanceInterval=6;
@@ -103,7 +105,7 @@ namespace TheLightHouse
             if (figures == null) return;
             nightWatch = gameObject.scene.name == "Act2";
             var data=gameObject.scene.name=="Act5" ? Resources.Load<TextAsset>("HarrowTides") : null;
-            var atlas=data ? JsonUtility.FromJson<TidalPassage.Atlas>(data.text) : null;
+            atlas=data ? JsonUtility.FromJson<TidalPassage.Atlas>(data.text) : null;
             var tide=FindAnyObjectByType<TidalFooting>();
             var wake=tide && tide.Wake ? tide.Wake : atlas!=null ? gameObject.AddComponent<ShoreWake>() : null;
             foreach (var figure in figures)
@@ -117,6 +119,8 @@ namespace TheLightHouse
                 if (atlas==null && tide && tide.Bed) figure.BindShelf(tide,coastPace);
                 if(finaleStarted) figure.Emerge();
             }
+            initialized=true;
+            if(resumeDawn) RestoreDawn(hasDeparted);
         }
 
         static void ApplyApproaches(DrownedFigure figure, DrownedFigure.Approach[] approaches)
@@ -152,13 +156,57 @@ namespace TheLightHouse
                 figure.Divert(e.Position,finaleSettings?finaleSettings.lureStepDistance:2f);
             }
         }
-        void Dawn(DawnReachedEvent e){dawnActive=true;frozen=true;foreach(var figure in figures)if(figure&&figure.gameObject.activeSelf)figure.ReturnToWater(finaleSettings?finaleSettings.returnDuration:6f,finaleSettings?finaleSettings.sinkDepth:2.5f);}
-        internal void RestoreDawn()
+        TidalPassage.Atlas atlas;
+        bool initialized, resumeDawn, hasDeparted;
+        float firstLight, nextLook, sightTime, inSight;
+        int shoreMask;
+        internal bool ShoreCue => dawnActive && !hasDeparted && atlas!=null &&
+            Time.time-firstLight<16 && (!atlas.witnessed || Time.time-sightTime<3);
+
+        void Dawn(DawnReachedEvent e) => StartRetreat(false);
+        void StartRetreat(bool restored)
         {
-            dawnActive = true;
-            frozen = true;
-            foreach (var figure in figures)
-                if (figure) figure.gameObject.SetActive(false);
+            if(dawnActive) return;
+            firstLight=Time.time;
+            dawnActive=frozen=true;
+            shoreMask=CollisionLayers.PlayerClearanceMask & ~LayerMask.GetMask("Drowned","Player");
+            foreach(var figure in figures)
+            {
+                if(!figure || !figure.gameObject.activeSelf) continue;
+                if(hasDeparted) { figure.gameObject.SetActive(false); continue; }
+                if(restored) figure.RestoreSiege();
+                figure.ReturnToWater(finaleSettings?finaleSettings.returnDuration:6f,finaleSettings?finaleSettings.sinkDepth:2.5f);
+            }
+        }
+        internal void RestoreDawn(bool departed)
+        {
+            hasDeparted=departed;
+            resumeDawn=true;
+            if(initialized) StartRetreat(true);
+        }
+
+        void CheckShoreView()
+        {
+            if(hasDeparted || atlas==null || atlas.witnessed || !view || Time.time<nextLook || Time.time-firstLight>32) return;
+            // A glimpse between stair treads or while mounting the ladder is
+            // not enough. Require a sustained, unobstructed look at the shore.
+            nextLook=Time.time+.2f;
+            foreach(var figure in figures)
+            {
+                if(!figure || !figure.isActiveAndEnabled) continue;
+                Vector3 chest=figure.transform.position+Vector3.up*1.24f;
+                var p=view.WorldToViewportPoint(chest);
+                if(p.z<=0 || p.x<.04f || p.x>.96f || p.y<.04f || p.y>.96f ||
+                    Physics.Linecast(view.transform.position,chest,shoreMask,QueryTriggerInteraction.Ignore)) continue;
+                inSight+=.2f;
+                if(inSight>=1.4f)
+                {
+                    sightTime=Time.time;
+                    atlas.witnessed=true;
+                }
+                return;
+            }
+            inSight=0;
         }
         internal Vector3? BreachOrigin(Vector3 player)
         {
@@ -238,6 +286,7 @@ namespace TheLightHouse
             }
             RefreshDetailLevels();
             RefreshPresentationGate();
+            if(dawnActive) CheckShoreView();
             if(frozen||dawnActive||Time.time<nextCheck)return;nextCheck=Time.time+checkRate;
             if (!SampleView()) return;
             foreach (var figure in figures) if (figure) CheckVisibility(figure);
@@ -299,7 +348,7 @@ namespace TheLightHouse
         void RefreshDetailLevels()
         {
             if(Time.time<nextDetailRefresh||figures==null)return;nextDetailRefresh=Time.time+detailRefreshInterval;Transform target=detailTarget?detailTarget:(view?view.transform:null);if(!target)return;
-            detailOrigin = target.position;
+            detailOrigin = CourtyardIntervention.PresentationEye(target.position);
             compareDetail ??= CompareDetail;
             detailFigures ??= (DrownedFigure[])figures.Clone();
             System.Array.Sort(detailFigures, compareDetail);

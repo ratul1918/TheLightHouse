@@ -11,8 +11,21 @@ namespace TheLightHouse
         [SerializeField] Transform stalker;
         [SerializeField] PlayerHealthState player;
         [SerializeField,Range(-30,0)] float approachYaw=-22;
-        internal Quaternion EntryRotation => Id=="generator-locker" && gameObject.scene.name=="Act2"
-            ? Pose.rotation*Quaternion.Euler(0,approachYaw,0) : Pose.rotation;
+        internal Quaternion EntryRotation
+        {
+            get
+            {
+                // The tower prefab faces open water. Aim the interior slats
+                // at the landing, keeping inspection left of the centre stile.
+                float yaw=Id switch
+                {
+                    "lantern-cabinet" when gameObject.scene.name=="Act3" => -83f,
+                    "generator-locker" when gameObject.scene.name=="Act2" => approachYaw,
+                    _ => 0
+                };
+                return Pose.rotation*Quaternion.Euler(0,yaw,0);
+            }
+        }
         [SerializeField] float peekYaw=18;
         [SerializeField] float peekPitch=12;
         [SerializeField] float dangerRadius=6;
@@ -26,6 +39,7 @@ namespace TheLightHouse
         [SerializeField] float breathRecoveryDelay=2;
         [SerializeField, Min(0)] float breathEffort=3;
         LockerInterior interior;
+        internal bool EmittingBreath {get;private set;}
         float breath;float nextNoise;bool occupied;bool released;
         float breathReadyAt;
         bool rearmed=true;
@@ -34,15 +48,18 @@ namespace TheLightHouse
         float hiddenSinceKnock;
         internal bool CloseBreathing => stalker && stalker.gameObject.activeInHierarchy &&
             Vector3.Distance(stalker.position,Pose.position)<dangerRadius;
-        internal bool BeingChecked => investigator && investigator.Inspects(this);
+        internal bool BeingChecked => investigator && investigator.InspectingDoor(this);
+        internal bool EntrySeen => investigator && investigator.SawEntry(this);
+        internal bool Approaching => investigator && investigator.Inspects(this) && !BeingChecked;
         internal bool AfterKnocks => actTwoReady;
+        internal bool Listened => hideReported;
         internal float QuietInterval => breathInterval;
         internal float QuietElapsed => hiddenSinceKnock;
         internal bool RecoveringBreath => Time.time < breathReadyAt;
         internal bool HoldingBreath => hold != null && hold.IsPressed() && breath > 0 && !RecoveringBreath;
         InputAction interact,hold;
         public Transform Pose=>hidingPose?hidingPose:transform;
-        public float PeekYaw=>peekYaw;
+        public float PeekYaw => Id=="generator-locker" && gameObject.scene.name=="Act2" ? Mathf.Max(26f,peekYaw) : peekYaw;
         public float PeekPitch=>peekPitch;
         public string Id=>spotId;
         public string Prompt=>prompt;
@@ -68,13 +85,14 @@ namespace TheLightHouse
             if(player && player.CurrentSpot==this && player.GetComponentInChildren<Camera>() is { } eye)
             {
                 if(!interior) interior=gameObject.AddComponent<LockerInterior>();
-                interior.Enter(eye,EntryRotation);
+                interior.Enter(eye,EntryRotation,this,stalker);
             }
             interact?.Enable();
         }
         public void StopInteract(){}
         void Update()
         {
+            if(Time.timeScale<=0)return;
             if(!occupied){if(interact!=null&&!interact.IsPressed())rearmed=true;return;}
             if(!player || player.IsCaught || player.CurrentSpot!=this){Exited();return;}
             if(interact!=null&&!interact.IsPressed())released=true;
@@ -101,7 +119,9 @@ namespace TheLightHouse
             }
             if(Time.time<nextNoise)return;nextNoise=Time.time+breathInterval;
             float loudness=CloseBreathing?scaredBreathLoudness:calmBreathLoudness;
-            player.GetComponent<NoiseEmitter>().Emit(holding?heldBreathLoudness:loudness);
+            EmittingBreath=true;
+            try { player.GetComponent<NoiseEmitter>().Emit(holding?heldBreathLoudness:loudness); }
+            finally { EmittingBreath=false; }
         }
     }
 }

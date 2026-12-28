@@ -270,6 +270,23 @@ namespace TheLightHouse
             stream.SetPosition(1, serviceAnchor.position);
         }
 
+        void Start()
+        {
+            // The first valve operation otherwise loads and parses Unlit in DeviceTick.
+            if (lamp && lamp.FirstWatch && !lamp.Ignited && heldCanPrefab &&
+                LoadingScreenUI.Instance && LoadingScreenUI.Instance.IsVisible)
+                EnsureStreamMaterial();
+        }
+
+        void EnsureStreamMaterial()
+        {
+            if (streamMaterial) return;
+            var shader = Shader.Find("Universal Render Pipeline/Unlit");
+            if (!shader) return;
+            streamMaterial = new Material(shader);
+            streamMaterial.SetColor("_BaseColor", new Color(.48f, .33f, .14f));
+        }
+
         void ShowCan()
         {
             HideCan();
@@ -292,15 +309,7 @@ namespace TheLightHouse
                 health = player ? player.GetComponent<PlayerHealthState>() : null;
                 hands.BeginEquipmentPose(support);
             }
-            if (!streamMaterial)
-            {
-                var shader = Shader.Find("Universal Render Pipeline/Unlit");
-                if (shader)
-                {
-                    streamMaterial = new Material(shader);
-                    streamMaterial.SetColor("_BaseColor", new Color(.48f, .33f, .14f));
-                }
-            }
+            EnsureStreamMaterial();
             if (!streamMaterial) return;
             var trickle = new GameObject("Fuel trickle");
             trickle.transform.SetParent(can.transform, false);

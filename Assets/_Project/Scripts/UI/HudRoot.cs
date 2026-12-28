@@ -154,7 +154,7 @@ namespace TheLightHouse
             controller=FindAnyObjectByType<FirstPersonController>();
             player=controller?.transform;
             logbook=controller ? controller.GetComponent<LogbookJournal>() : null;
-            stalker=FindAnyObjectByType<StalkerAI>();
+            stalker=FindAnyObjectByType<StalkerAI>(FindObjectsInactive.Include);
             if (player) gameObject.AddComponent<IslandChart>().Initialize(player.GetComponent<FirstPersonController>());
             ApplySettings();
             SetAlpha(checkpointToast,0);SetAlpha(pageToast,0);SetAlpha(roomToast,0);
@@ -171,6 +171,13 @@ namespace TheLightHouse
         void Start()
         {
             if (!scalableRoot || !theme) return;
+            if (gameObject.scene.name is "Act3" or "Act5")
+            {
+                // Populate the dynamic atlas before the first lamp change.
+                var font = lampState ? lampState.font : theme.BodyFont;
+                if (font && font.atlasPopulationMode != TMPro.AtlasPopulationMode.Static)
+                    font.TryAddCharacters("0123456789% ·/−+ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz", out _, false);
+            }
             if (LoadingScreenUI.Instance && LoadingScreenUI.Instance.ChapterDestination == gameObject.scene.name) return;
             string heading = gameObject.scene.name switch
             {
@@ -267,12 +274,21 @@ namespace TheLightHouse
             GameEvents.GameStateChanged -= OnGameState;
         }
 
+        bool epilogue, modal;
+        void LateUpdate()
+        {
+            bool busy=LogbookReaderUI.Reading || MiniGameScreen.IsOpen;
+            if(busy==modal)return;
+            modal=busy;
+            SetEpiloguePresentation(epilogue);
+        }
         internal void SetEpiloguePresentation(bool hide)
         {
+            epilogue=hide;
             if (!scalableRoot) return;
             if (!scalableRoot.TryGetComponent<CanvasGroup>(out var panel))
                 panel = scalableRoot.gameObject.AddComponent<CanvasGroup>();
-            if (panel) panel.alpha = hide ? 0f : 1f;
+            if (panel) panel.alpha = hide || modal ? 0f : 1f;
         }
 
         void OnGameState(GameStateChangedEvent state)
@@ -325,7 +341,6 @@ namespace TheLightHouse
                 return;
             }
             player??=FindAnyObjectByType<FirstPersonController>()?.transform;
-            stalker??=FindAnyObjectByType<StalkerAI>();
             float figures=0f;
             if (player)
             {
@@ -335,7 +350,7 @@ namespace TheLightHouse
                     if (figure && figure.gameObject.activeInHierarchy)
                         figures = Mathf.Max(figures, 1f - Mathf.Clamp01(Vector3.Distance(player.position, figure.transform.position) / figureRadius));
             }
-            float crane=player&&stalker?1f-Mathf.Clamp01(Vector3.Distance(player.position,stalker.transform.position)/stalkerRadius):0f;
+            float crane=player&&stalker&&stalker.gameObject.activeInHierarchy?1f-Mathf.Clamp01(Vector3.Distance(player.position,stalker.transform.position)/stalkerRadius):0f;
             float weak=currentLamp is LampState.Failing or LampState.Extinguished?1f:0f;
             float value=Mathf.Clamp01(figures*figureWeight+crane*stalkerWeight+weak*weakLampWeight);
             composureFill.fillAmount=1f-value;
@@ -412,6 +427,15 @@ namespace TheLightHouse
             if (objectiveGroup)
                 objectiveGroup.alpha = Mathf.MoveTowards(objectiveGroup.alpha,show ? 1 : 0,Time.unscaledDeltaTime * 6);
         }
+        internal void ClearCourseFeedback()
+        {
+            if (pageRoutine!=null) StopCoroutine(pageRoutine);
+            if (roomRoutine!=null) StopCoroutine(roomRoutine);
+            pageRoutine=roomRoutine=null;
+            SetAlpha(pageToast,0);
+            SetAlpha(roomToast,0);
+        }
+
         internal void Feedback(string message)
         {
             if (roomRoutine != null) StopCoroutine(roomRoutine);
@@ -436,9 +460,24 @@ namespace TheLightHouse
         {
             if (seenPages.Add(value.Id)) Feedback("Evidence added to journal");
         }
-        void Room(RoomEnteredEvent value){if(settings&&settings.ShowRoomNames&&(!pageToast || pageToast.alpha<=0))ShowToast(ref roomRoutine,roomToast,roomText,$"{value.DisplayName}   ·   Floor {value.FloorLevel}",false);}
+        void Room(RoomEnteredEvent value)
+        {
+            if (stalker && stalker.gameObject.activeInHierarchy && !stalker.PostRevealMode && stalker.CurrentState is
+                StalkerAI.StalkerState.Hunt or StalkerAI.StalkerState.Climb or StalkerAI.StalkerState.CheckHidingSpot) return;
+            if (settings && settings.ShowRoomNames && (!pageToast || pageToast.alpha<=0))
+                ShowToast(ref roomRoutine,roomToast,roomText,$"{value.DisplayName}   ·   Floor {value.FloorLevel}",false);
+        }
         void ShowToast(ref Coroutine routine,CanvasGroup group,TMP_Text label,string value,bool respectToastSetting=true){if(!settings||(respectToastSetting&&!settings.ShowToasts)||!group)return;if(routine!=null)StopCoroutine(routine);routine=StartCoroutine(FadeToast(group,label,value));}
-        IEnumerator FadeToast(CanvasGroup group,TMP_Text label,string value){if(label)label.text=value;RectTransform rect=group.transform as RectTransform;Vector2 end=new(48,group==checkpointToast?-214:-150);if(rect)rect.anchoredPosition=end+Vector2.up*12f;SetAlpha(group,0);float start=Time.unscaledTime;while(Time.unscaledTime-start<.18f){float t=(Time.unscaledTime-start)/.18f;SetAlpha(group,t);if(rect)rect.anchoredPosition=Vector2.Lerp(end+Vector2.up*12f,end,t);yield return null;}yield return new WaitForSecondsRealtime(toastDuration);start=Time.unscaledTime;while(Time.unscaledTime-start<.35f){SetAlpha(group,1f-(Time.unscaledTime-start)/.35f);yield return null;}SetAlpha(group,0);}
+        IEnumerator FadeToast(CanvasGroup group,TMP_Text label,string value){
+            // Evidence and save receipts can arrive on the opening edge of the reader.
+            SetAlpha(group,0);
+            yield return null;
+            while(LogbookReaderUI.Reading || MiniGameScreen.IsOpen)
+            {
+                if(group==roomToast) yield break;
+                yield return null;
+            }
+            if(label)label.text=value;RectTransform rect=group.transform as RectTransform;Vector2 end=new(48,group==checkpointToast?-214:-150);if(rect)rect.anchoredPosition=end+Vector2.up*12f;SetAlpha(group,0);float start=Time.unscaledTime;while(Time.unscaledTime-start<.18f){float t=(Time.unscaledTime-start)/.18f;SetAlpha(group,t);if(rect)rect.anchoredPosition=Vector2.Lerp(end+Vector2.up*12f,end,t);yield return null;}yield return new WaitForSecondsRealtime(toastDuration);start=Time.unscaledTime;while(Time.unscaledTime-start<.35f){SetAlpha(group,1f-(Time.unscaledTime-start)/.35f);yield return null;}SetAlpha(group,0);}
         void ShowGroup(CanvasGroup group){if(group)group.alpha=1f;}
         void RestartFade(ref Coroutine routine,CanvasGroup group,float delay){if(routine!=null)StopCoroutine(routine);routine=delay<=0f?StartCoroutine(FadeGroup(group,0f)):StartCoroutine(FadeGroup(group,delay));}
         IEnumerator FadeGroup(CanvasGroup group,float delay){if(!group)yield break;if(delay>0f)yield return new WaitForSecondsRealtime(delay);float start=Time.unscaledTime;while(Time.unscaledTime-start<fadeSeconds){group.alpha=1f-(Time.unscaledTime-start)/fadeSeconds;yield return null;}group.alpha=0f;}

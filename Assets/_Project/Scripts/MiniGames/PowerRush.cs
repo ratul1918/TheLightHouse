@@ -18,6 +18,8 @@ namespace TheLightHouse
         internal bool Assisted { get; set; }
         internal bool UsedAssist => assistSeconds > 0;
         internal int ManualAttempts => attempts;
+        internal string TimingCue => Assisted ? "Assisted" :
+            time < feedbackUntil ? judgement : "Arrow timing   ·   brass line";
         internal string Source => UsedAssist ? attempts > 0 ? "Mixed" : "Assisted" : attempts > 0 ? "Manual" : "Stored";
         internal string ManualReading => attempts == 0 ? "No manual input" :
             $"{attempts-errors}/{attempts} manual   ·   {50 * points / attempts}% timing";
@@ -25,6 +27,7 @@ namespace TheLightHouse
         internal bool Perfect { get; private set; }
         internal float Rotor { get; set; }
         internal float Charge { get; set; }
+        internal float WatchProgress { get; set; } = -1f;
         internal float Stamina { get; set; } = 1;
         protected override string LiveStatus => Assisted ? "Assisted cranking" :
             attempts == 0 ? "Match the arrow when it crosses the brass line" : $"{(time < feedbackUntil ? judgement : "Timing line")}   ·   {combo} steady strokes   ·   {50 * points / attempts}% accuracy";
@@ -165,6 +168,16 @@ namespace TheLightHouse
                 b.Line(centre+Polar(angle,major?98:109),centre+Polar(angle,121),major?3:1.5f,Ink);
                 if(i<Charge*40) b.Line(centre+Polar(angle,124),centre+Polar(angle,128),9,patina);
             }
+            // A second scale below the dial records earned light time. Unlike
+            // the needle, its brass segments hold when the beam goes dark.
+            if (WatchProgress >= 0)
+                for (int i=0;i<12;i++)
+                {
+                    float x=617+i*17.5f;
+                    b.Fill(x,14,14,11,Copper);
+                    float fill=Mathf.Clamp01(WatchProgress*12-i);
+                    if (fill>0) b.Fill(x,14,14*fill,11,Brass);
+                }
             float reading=205-Mathf.Clamp01(Charge)*230;
             b.Line(centre-Polar(reading,14),centre+Polar(reading,111),5,Ink);
             b.Line(centre+Polar(reading,80),centre+Polar(reading,110),3,new(.71f,.16f,.06f));

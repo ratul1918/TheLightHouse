@@ -27,6 +27,9 @@ namespace TheLightHouse
         Material haze;
         Mesh shaft;
         Renderer sweep, reverse;
+        Quaternion parkedRotation;
+        float parkedIntensity;
+        bool priming;
         static readonly int Output = Shader.PropertyToID("_BeamIntensity");
 
         void OnEnable()
@@ -38,11 +41,55 @@ namespace TheLightHouse
 
         void OnDisable()
         {
+            RenderPipelineManager.beginCameraRendering -= PrimeCookie;
+            RestoreParkedLight();
             GameEvents.FuelChanged -= Fuel;
             GameEvents.LampChargeChanged -= ChargeChanged;
             GameEvents.LampStateChanged -= StateChanged;
             if (spotLight) spotLight.enabled = false;
             if (sweep) sweep.enabled = reverse.enabled = false;
+        }
+
+        void Start()
+        {
+            if (spotLight.cookie && LoadingScreenUI.Instance && LoadingScreenUI.Instance.FullyCovered)
+                RenderPipelineManager.beginCameraRendering += PrimeCookie;
+        }
+
+        // URP first allocates the cookie atlas when the rotating beam enters the
+        // frustum. Exercise that path once under the opaque chapter cover. Only
+        // the existing, unlit spotlight participates, never the visible shafts.
+        void PrimeCookie(ScriptableRenderContext context, Camera eye)
+        {
+            if (!LoadingScreenUI.Instance || !LoadingScreenUI.Instance.FullyCovered || lit || spotLight.enabled)
+            {
+                RenderPipelineManager.beginCameraRendering -= PrimeCookie;
+                return;
+            }
+            if (eye.cameraType != CameraType.Game || eye != Camera.main) return;
+            RenderPipelineManager.beginCameraRendering -= PrimeCookie;
+            var direction = eye.transform.position + eye.transform.forward * 3f - spotLight.transform.position;
+            if (direction.sqrMagnitude < .01f) return;
+            parkedRotation = spotLight.transform.localRotation;
+            parkedIntensity = spotLight.intensity;
+            priming = true;
+            spotLight.transform.forward = direction;
+            spotLight.intensity = .001f;
+            spotLight.enabled = true;
+            RenderPipelineManager.endCameraRendering += FinishPrime;
+        }
+
+        void FinishPrime(ScriptableRenderContext context, Camera eye) => RestoreParkedLight();
+
+        void RestoreParkedLight()
+        {
+            if (!priming) return;
+            priming = false;
+            RenderPipelineManager.endCameraRendering -= FinishPrime;
+            if (!spotLight) return;
+            spotLight.enabled = false;
+            spotLight.intensity = parkedIntensity;
+            spotLight.transform.localRotation = parkedRotation;
         }
 
         void Awake()
@@ -117,6 +164,7 @@ namespace TheLightHouse
 
         void Update()
         {
+            if (priming) RestoreParkedLight();
             displayedCharge = Mathf.MoveTowards(displayedCharge, targetCharge, responseSpeed * Time.deltaTime);
             reverse.enabled = sweep.enabled = spotLight.enabled = displayedCharge > 0;
             if (!sweep.enabled) return;

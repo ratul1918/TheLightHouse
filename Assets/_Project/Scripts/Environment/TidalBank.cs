@@ -43,6 +43,22 @@ namespace TheLightHouse
                 foreach (Transform rock in arrival.transform)
                     if (rock.name=="Shore Boulder") Seat(rock,tide,false);
 
+            // Boards 0–5 are part of the baked wreck. Seat the loose boards
+            // once against the same tidal floor used for wading.
+            for (int i=6;i<=9;i++)
+            {
+                var board=GameObject.Find("Driftwood Plank "+i);
+                if (!board) continue;
+                var plank=board.transform;
+                var half=Vector3.ProjectOnPlane(plank.forward, Vector3.up).normalized * (.5f*plank.lossyScale.z);
+                var p=plank.position;
+                if (half.sqrMagnitude<.001f || !tide.Floor(p-half,out var rear) ||
+                    !tide.Floor(p+half,out var front) || !tide.Floor(p,out var middle)) continue;
+                var centre=(front+rear)*.5f;
+                centre.y=Mathf.Min(centre.y,middle.y)-Mathf.Min(.022f,plank.lossyScale.y*.21f);
+                plank.SetPositionAndRotation(centre,Quaternion.LookRotation(front-rear,Vector3.up));
+            }
+
             var seed = new System.Random(481);
             float Roll(float low,float high) => Mathf.Lerp(low,high,(float)seed.NextDouble());
             void Scatter(string label,int count,Vector3 size)
@@ -53,6 +69,24 @@ namespace TheLightHouse
                 var parts = new List<CombineInstance>();
                 var bounds = source.sharedMesh.bounds;
                 bool sill=label=="Shore Boulder";
+                // Tuck small broken stones into the south apron. Keep the top
+                // below a boot sole and the original scatter seed independent.
+                if(sill)
+                {
+                    var edge=new System.Random(87);
+                    float Unit() => (float)edge.NextDouble();
+                    for(int n=0;n<58;n++)
+                    {
+                        float x=-10+Unit()*13;
+                        var point=new Vector3(x,0,-18.9f+.34f*Mathf.Sin(x*1.3f)-Unit()*1.4f);
+                        if(!tide.Floor(point,out var bed)) continue;
+                        var scale=new Vector3((.09f+Unit()*.35f)/Mathf.Max(.01f,bounds.size.x),
+                            .062f/Mathf.Max(.01f,bounds.size.y),(.06f+Unit()*.17f)/Mathf.Max(.01f,bounds.size.z));
+                        parts.Add(new CombineInstance { mesh=source.sharedMesh,
+                            transform=Matrix4x4.TRS(bed-Vector3.up*.009f,Quaternion.Euler(0,Unit()*360,0),scale)
+                            *Matrix4x4.Translate(-bounds.center) });
+                    }
+                }
                 for (int i=0;i<count+(sill ? 29 : 0);i++)
                 {
                     Vector3 p = i%5==0 ? new(Roll(-9,-2),0,Roll(-35,-26)) : new(Roll(15,28),0,Roll(-9,6));

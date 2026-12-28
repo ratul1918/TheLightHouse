@@ -6,12 +6,17 @@ namespace TheLightHouse
   [SerializeField] StormSettings settings;
   float total,charge;bool active,ready,finished;
   internal float HealthySeconds => total;
+  internal bool Completed => finished;
   internal bool DarknessPassed => ready;
   internal bool Counting => active && settings && charge >= settings.healthyThreshold;
+  // Only bank time the actual flywheel can cover. Allow a full second for
+  // HUD sampling and the last simulation tick before the threshold crossing.
+  internal bool CanCoast => ready && Counting && !finished &&
+      charge-settings.healthyThreshold >= (settings.stormHealthyTime-total+1f)*settings.chargeDecay;
   internal int MinimumCharge => settings ? Mathf.CeilToInt(settings.healthyThreshold*100) : 0;
   internal int RequiredSeconds => settings ? Mathf.CeilToInt(settings.stormHealthyTime) : 0;
   internal int SecondsHeld => Mathf.Clamp(Mathf.FloorToInt(total),0,RequiredSeconds);
-  internal string LightTime => $"Light {SecondsHeld}/{RequiredSeconds} s";
+  internal string LightTime => $"Beacon {SecondsHeld}/{RequiredSeconds} s";
   internal float Progress => settings ? Mathf.Clamp01(total / settings.stormHealthyTime) : 0;
   void OnEnable(){GameEvents.StoryBeatTriggered+=Beat;GameEvents.LampChargeChanged+=Charge;}
   void OnDisable(){GameEvents.StoryBeatTriggered-=Beat;GameEvents.LampChargeChanged-=Charge;}

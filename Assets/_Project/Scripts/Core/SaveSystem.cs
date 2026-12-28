@@ -301,6 +301,9 @@ namespace TheLightHouse
             var existing = FindObjectsByType<SaveSystem>();
             if (existing.Length > 1) { Destroy(gameObject); return; }
             DontDestroyOnLoad(gameObject);
+            // Continue can reach a timed watch before the first save. Initialize
+            // the round-trip formatter here without writing or dating a checkpoint.
+            _ = DateTime.UtcNow.ToString("O");
             log=gameObject.AddComponent<WatchLog>();
             cloud = FindAnyObjectByType<CloudSaveClient>();
         }
@@ -718,8 +721,11 @@ namespace TheLightHouse
             Save(captureDoors: false);
         }
 
+        static readonly Unity.Profiling.ProfilerMarker SaveSample = new("Keeper.SaveSnapshot");
+        static readonly Unity.Profiling.ProfilerMarker DiskSample = new("Keeper.AtomicWrite");
         private bool Save(bool captureDoors)
         {
+            using var sample=SaveSample.Auto();
             log?.Snapshot();
             if (captureDoors && data.mission == null) CaptureDoors();
             data.items = new(data.mission?.items ?? (IEnumerable<string>)items);
@@ -758,6 +764,7 @@ namespace TheLightHouse
             bool writeSuccess = false;
             try
             {
+                using var write=DiskSample.Auto();
                 File.WriteAllText(tmpPath, json);
 
                 if (File.Exists(primaryPath))
@@ -1390,7 +1397,7 @@ namespace TheLightHouse
             }
             if (dawn)
             {
-                FindAnyObjectByType<DrownedManager>()?.RestoreDawn();
+                FindAnyObjectByType<DrownedManager>()?.RestoreDawn(departed);
                 var crane = FindAnyObjectByType<CraneFinale>();
                 if (crane)
                 {

@@ -40,10 +40,12 @@ namespace TheLightHouse
             path ??= new NavMeshPath();
             if (!NavMesh.SamplePosition(origin, out var start, 1.5f, NavMesh.AllAreas) ||
                 !NavMesh.SamplePosition(point, out var end, 2.8f, NavMesh.AllAreas) ||
+                Mathf.Abs(start.position.y-origin.y)>1.05f ||
+                Mathf.Abs(end.position.y-point.y)>2f ||
                 !NavMesh.CalculatePath(start.position, end.position, NavMesh.AllAreas, path) ||
                 path.status != NavMeshPathStatus.PathComplete) return false;
             int count = path.GetCornersNonAlloc(corners);
-            if (count < 2) return false;
+            if (count < 2 || count==corners.Length && (corners[count-1]-end.position).sqrMagnitude>.25f) return false;
             // Keep the diamond on the next turn, but measure the entire walk to the interaction.
             Remaining = Vector3.Distance(origin, corners[0]) + Vector3.Distance(corners[count - 1], target.position);
             for (int i = 1; i < count; i++) Remaining += Vector3.Distance(corners[i-1], corners[i]);

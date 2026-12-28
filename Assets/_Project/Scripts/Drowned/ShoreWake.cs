@@ -79,17 +79,17 @@ namespace TheLightHouse
             float now=Time.time;
             if(water)
             {
-                point.y=Height(point)+.048f;
+                point.y=Height(point)+.029f;
                 Vector3 trail=-Vector3.ProjectOnPlane(velocity,Vector3.up);
                 float force=velocity==Vector3.zero ? .82f : Mathf.Clamp01(velocity.magnitude*.6f)*(1-.45f*depth);
-                var p=new ParticleSystem.EmitParams { position=point, velocity=trail*.16f,
-                    startSize=Mathf.Lerp(.72f,1.85f,force) };
+                var p=new ParticleSystem.EmitParams { position=point, velocity=Vector3.ClampMagnitude(trail,.95f)*.13f,
+                    startSize=Mathf.Lerp(.47f,1.24f,force) };
                 if(rings)
                 {
                     rings.Emit(p,1);
                     if(force>.42f && trail.sqrMagnitude>.01f)
                     {
-                        p.position+=trail*.11f;
+                        p.position+=Vector3.ClampMagnitude(trail*.09f,.18f);
                         p.startSize*=.57f;
                         p.startLifetime=.68f;
                         rings.Emit(p,1);

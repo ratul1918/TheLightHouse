@@ -24,6 +24,13 @@ namespace TheLightHouse
                 rig.GetBoneTransform(HumanBodyBones.RightLowerLeg), rig.GetBoneTransform(HumanBodyBones.RightFoot));
         }
 
+        internal void GatherStride(Vector3 velocity,float weight)
+        {
+            Vector3 axis=Vector3.ProjectOnPlane(velocity,Vector3.up).normalized;
+            left.Gather(axis,weight);
+            right.Gather(axis,weight);
+        }
+
         internal void Clear()
         {
             left.Reset();
@@ -36,18 +43,18 @@ namespace TheLightHouse
             right.Release(maximumCorrection, delta);
         }
 
-        internal void Fit(Vector3 velocity, float contactHeight, float maximumCorrection, float delta)
+        internal void Fit(Vector3 velocity, float contactHeight, float maximumCorrection, float delta, bool brace=false)
         {
             velocity.y = 0f;
             if (delta <= 0f) return;
-            if (velocity.sqrMagnitude < .01f)
+            if (!brace && velocity.sqrMagnitude < .01f)
             {
                 Release(maximumCorrection, delta);
                 return;
             }
             var localTravel = actor.InverseTransformDirection(velocity.normalized);
-            left.Fit(actor, localTravel, contactHeight, maximumCorrection, delta);
-            right.Fit(actor, localTravel, contactHeight, maximumCorrection, delta);
+            left.Fit(actor, localTravel, contactHeight, maximumCorrection, delta, brace);
+            right.Fit(actor, localTravel, contactHeight, maximumCorrection, delta, brace);
         }
 
         internal static void SolveLimb(Transform upper, Transform lower, Transform end, Vector3 destination, Vector3 kneePole = default)
@@ -95,6 +102,18 @@ namespace TheLightHouse
                 this.ankle = ankle;
             }
 
+            internal void Gather(Vector3 axis,float weight)
+            {
+                // The captain's long running clip splits both legs in flight.
+                // Preserve floor contact and shorten only the end of the swing.
+                if(!ankle || !upper || !lower || planted)return;
+                float travel=Vector3.Dot(ankle.position-upper.position,axis);
+                float excess=Mathf.Max(0,Mathf.Abs(travel)-.38f);
+                if(excess<=0)return;
+                var target=ankle.position-axis*(Mathf.Sign(travel)*excess*weight*.72f);
+                SolveLimb(upper,lower,ankle,target,axis);
+            }
+
             internal void Reset()
             {
                 hasSample = planted = waitingForSwing = false;
@@ -110,7 +129,7 @@ namespace TheLightHouse
                 ApplyContact(anchor - ankle.position, maxCorrection);
             }
 
-            internal void Fit(Transform actor, Vector3 localTravel, float contactHeight, float maxCorrection, float delta)
+            internal void Fit(Transform actor, Vector3 localTravel, float contactHeight, float maxCorrection, float delta, bool brace)
             {
                 if (!upper || !lower || !ankle) return;
 
@@ -133,7 +152,7 @@ namespace TheLightHouse
                     waitingForSwing = !swinging;
                 }
 
-                if (!planted && !waitingForSwing && height <= contactHeight && stride < -MinimumStanceMotion)
+                if (!planted && !waitingForSwing && height <= contactHeight + (brace ? .035f : 0) && (brace || stride < -MinimumStanceMotion))
                 {
                     planted = true;
                     // Correct a small hover or penetration at the start of stance.

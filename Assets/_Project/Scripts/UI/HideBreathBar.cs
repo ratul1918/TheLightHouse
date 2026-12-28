@@ -23,7 +23,7 @@ namespace TheLightHouse
             rect.anchoredPosition = new Vector2(area.x, -area.y);
             rect.sizeDelta = area.size;
             var background = panel.GetComponent<Image>();
-            background.color = new Color32(11, 17, 23, 215);
+            background.color = new Color32(11, 17, 23, 108);
             background.raycastTarget = false;
 
             label = new GameObject("Breath instructions", typeof(RectTransform), typeof(Text)).GetComponent<Text>();
@@ -67,13 +67,16 @@ namespace TheLightHouse
         {
             var spot = health ? health.CurrentSpot : null;
             if (!spot) return "";
+            if (spot.EntrySeen && spot.CloseBreathing) return "He saw you enter";
             if (spot.RecoveringBreath) return "Out of breath · let go and recover";
-            if (spot.BeingChecked) return spot.HoldingBreath ? "At the door · keep still" : "He is checking here · hold now";
+            if (spot.BeingChecked) return "Checking the cabinet";
+            if (spot.Approaching) return "Footsteps approaching";
+            if (spot.Listened && !spot.CloseBreathing && !spot.Approaching) return "Steps fading";
             if (spot.AfterKnocks && !spot.CloseBreathing)
                 return spot.QuietElapsed>0 ? "Knocks stopped · listen for the last steps" : "Stay quiet while he searches";
             if (knocks && knocks.IsKnocking && !spot.CloseBreathing)
                 return "They are knocking · stay inside";
-            return spot.HoldingBreath ? "Holding" : spot.CloseBreathing ? "Breathing loudly · hold briefly" : "In cover · listen for feet";
+            return spot.CloseBreathing ? "Footsteps nearby" : "";
         }
         void Hidden(PlayerHiddenEvent state)
         {
@@ -110,6 +113,17 @@ namespace TheLightHouse
             if (panel.activeSelf) RefreshLabel();
         }
 
-        void RefreshLabel() => label.text = (health ? status + "\n" : "") + $"Hold {breathKey}: breath {percent}% — {exitKey}: exit";
+        void RefreshLabel()
+        {
+            var spot=health ? health.CurrentSpot : null;
+            if (spot && spot.EntrySeen && spot.CloseBreathing)
+            {
+                label.text = $"He saw you enter\n[{exitKey}] Leave now   ·   {percent}%";
+                return;
+            }
+            string breath=spot && spot.RecoveringBreath ? "Recovering" :
+                spot && spot.HoldingBreath ? "Holding breath" : $"[{breathKey}] Hold breath";
+            label.text=(health && !string.IsNullOrEmpty(status) ? status+"\n" : "")+$"{breath}   ·   {percent}%   /   [{exitKey}] Leave";
+        }
     }
 }

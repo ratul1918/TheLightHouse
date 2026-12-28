@@ -29,14 +29,14 @@ namespace TheLightHouse
             float t=Mathf.Clamp01(curl/.8f);
             // The scan has a deeply bent little finger and a straighter middle finger.
             // Fit each pad to the barrel or haft in the palm plane before applying draw weight.
-            if (shape is Hold.Torch or Hold.Haft or Hold.Support)
+            if (shape is Hold.Torch or Hold.Haft or Hold.Support or Hold.Crank)
             {
-                bool barrel=shape==Hold.Torch;
+                bool barrel=shape is Hold.Torch or Hold.Crank;
                 t=Mathf.Clamp01(curl/(barrel ? .75f : .84f));
                 if (digit==0)
                 {
                     float pitch=segment==0 ? (barrel ? 10 : 13) : 5;
-                    Vector3 yawAngles=barrel ? new(23,23,16) : new(21,23,17);
+                    Vector3 yawAngles=shape==Hold.Crank ? new(29,26,16) : barrel ? new(23,23,16) : new(21,23,17);
                     return Quaternion.Euler(pitch*t,yawAngles[segment]*side*t,segment==0 ? 13*t*side : 0);
                 }
                 Vector4 angles=digit switch
@@ -46,6 +46,13 @@ namespace TheLightHouse
                     3 => barrel ? new(35,30,16,-18) : new(30,30,17,-20),
                     _ => barrel ? new(-6,45,26,-17) : new(-10,42,27,-16)
                 };
+                if(shape==Hold.Crank)
+                {
+                    // The dynamo knob is narrower than the torch barrel.
+                    angles.x+=digit==4 ? 1 : 4;
+                    angles.y+=digit==4 ? 5 : digit==1 ? 9 : 10;
+                    angles.z+=digit==1 ? 3 : 5;
+                }
                 return Quaternion.Euler(Mathf.Lerp(-8,angles[segment],t),segment==0 ? side*angles.w*t : 0,0);
             }
             bool pinch=grip==Grip.Pinch || shape==Hold.Paper;
@@ -59,7 +66,6 @@ namespace TheLightHouse
             {
                 Hold.Door => new(20,36,16),
                 Hold.Can => new(22,43,21),
-                Hold.Crank => new(31,44,18),
                 Hold.Key => new(19,24,12),
                 Hold.Radio => new(12,27,14),
                 Hold.Fuse => new(16,30,15),

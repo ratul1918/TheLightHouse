@@ -81,8 +81,10 @@ namespace TheLightHouse
                 surface = renderer.sharedMaterial;
         }
 
+        static readonly Unity.Profiling.ProfilerMarker costFerryWake=new("Keeper.FerryWake");
         void LateUpdate()
         {
+            using var sample=costFerryWake.Auto();
             if(!boat || beyondHorizon) return;
             var bow=boat.forward;
             var at=boat.position;
@@ -100,8 +102,32 @@ namespace TheLightHouse
             Shader.SetGlobalVector(FerryKeel,new Vector4(at.x,at.z,bow.x,bow.z));
         }
 
+        // The return shot is locked offshore. Only omit enclosed furnishings and
+        // ironwork behind the stone shell. Keep glazing, walls and lantern optics.
+        readonly System.Collections.Generic.List<MeshRenderer> enclosed = new();
+        bool offshore;
+        internal bool Returning => finaleMode;
+        void CacheInterior()
+        {
+            foreach (string group in new[]{"Floor 1 Interior Pantry & Utility Furnishings",
+                "Study Open Chamber Furnishings","Keeper Bedroom Quarters Furnishings","Upper Tower Spiral"})
+            {
+                var root=GameObject.Find(group);
+                if (!root || root.scene != gameObject.scene) continue;
+                foreach (var part in root.GetComponentsInChildren<MeshRenderer>())
+                {
+                    if (part.enabled && !part.forceRenderingOff && part.name!="Upper Tower Masonry Liner")
+                        enclosed.Add(part);
+                }
+            }
+        }
         private void OnDisable()
         {
+            if (offshore)
+            {
+                foreach (var part in enclosed) if (part) part.forceRenderingOff=false;
+                offshore=false;
+            }
             sampledKeel = false;
             wake = 0;
             Shader.SetGlobalFloat(FerrySpeed,0);
@@ -125,7 +151,7 @@ namespace TheLightHouse
 
         private IEnumerator Start()
         {
-            if (finaleMode) yield break;
+            if (finaleMode) { CacheInterior(); yield break; }
             if (!ArrivalRestored && !TryGetComponent<ArrivalEcho>(out _)) gameObject.AddComponent<ArrivalEcho>();
             if (ArrivalRestored) { departed = true; RetireFerry(); yield break; }
 
@@ -283,6 +309,8 @@ namespace TheLightHouse
             }
             if (audioSource && !audioSource.transform.IsChildOf(boat))
                 audioSource.transform.SetParent(boat, true);
+            offshore=true;
+            foreach (var part in enclosed) if (part) part.forceRenderingOff=true;
             yield return MoveBoat();
             if (view)
             {
@@ -318,7 +346,7 @@ namespace TheLightHouse
                     var eye = view.Eye.transform;
                     eye.position = boat.TransformPoint(new Vector3(.22f,1.37f,.73f));
                     eye.rotation = Quaternion.LookRotation(Vector3.up*11f-eye.position);
-                    view.Close(1-Mathf.InverseLerp(.06f,.59f,elapsed));
+                    view.Close(1-Mathf.SmoothStep(0,1,Mathf.InverseLerp(.06f,.59f,elapsed)));
                     view.Pose(HandMoment.Rest,.38f*(1-progress)*Mathf.InverseLerp(1.38f,2f,elapsed));
                 }
                 float release=1-Mathf.SmoothStep(0,1,Mathf.InverseLerp(.80f,1,progress));

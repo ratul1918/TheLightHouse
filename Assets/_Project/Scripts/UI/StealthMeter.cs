@@ -22,25 +22,9 @@ namespace TheLightHouse
         };
         static readonly string[] Levels = { "QUIET", "AUDIBLE", "LOUD", "DANGEROUS" };
         const int Segments = 16;
-        TMP_Text status, advice;
+        TMP_Text status;
         float peak, holdUntil, displayed, messageUntil, nextDanger, nextDetection;
         bool detected;
-        string threat;
-        float threatUntil;
-        StalkerAI.StalkerState prior;
-        void Threat(StalkerAI.StalkerState state)
-        {
-            threat=state switch
-            {
-                StalkerAI.StalkerState.Hunt=>"Break sight  ·  RMB push close",
-                StalkerAI.StalkerState.Investigate=>"Investigating",
-                StalkerAI.StalkerState.Search or StalkerAI.StalkerState.CheckHidingSpot=>"Searching",
-                StalkerAI.StalkerState.Patrol when prior==StalkerAI.StalkerState.Search=>"Lost contact",
-                _=>null
-            };
-            prior=state;
-            threatUntil=Time.time+messageSeconds;
-        }
         int band;
         float emphasis;
 
@@ -56,23 +40,17 @@ namespace TheLightHouse
             status.characterSpacing = 1;
             status.textWrappingMode = TextWrappingModes.NoWrap;
             status.color = Colors[0];
-            advice=KeeperBanner.Caption(transform,font,"",new(0,1.03f),new(1,1.49f));
-            advice.fontSizeMax=19;
-            advice.color=KeeperBanner.Ivory;
-            advice.raycastTarget=false;
         }
 
         protected override void OnEnable()
         {
             base.OnEnable();
-            GameEvents.StalkerStateChanged+=Threat;
             GameEvents.NoiseHeard += Pulse;
             GameEvents.NoiseRegistered += Registered;
         }
 
         protected override void OnDisable()
         {
-            GameEvents.StalkerStateChanged-=Threat;threat=null;
             GameEvents.NoiseHeard -= Pulse;
             GameEvents.NoiseRegistered -= Registered;
             peak = displayed = holdUntil = messageUntil = emphasis = 0;
@@ -127,10 +105,9 @@ namespace TheLightHouse
                 emphasis = accent;
                 SetVerticesDirty();
             }
-            string caption = warning ? detected ? "Noise detected" : "Too loud — slow down" : now<threatUntil && threat!=null ? threat : Levels[band];
-            if(advice && advice.text!=(caption==Levels[band]?"":caption)) advice.text=caption==Levels[band]?"":caption;
-            caption=Levels[band];
-            if (status.text != caption)
+            // Warnings share the reading's slot. Nothing extends into the stamina row.
+            string caption = warning ? detected ? "Noise detected" : "Too loud — slow down" : Levels[band];
+            if (status.text != caption || status.color != (Color)Colors[band])
             {
                 status.text = caption;
                 status.color = Colors[band];

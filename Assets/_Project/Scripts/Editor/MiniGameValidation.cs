@@ -944,7 +944,31 @@ namespace TheLightHouse.Editor
             await CloseReader(keyboard, reader);
             Debug.Log("MINIGAME EVIDENCE PASS Act 4 input chain and authored diary");
             if (!followFinale) return;
-            await ReachScene("Act5", 100f);
+            // This staged fixture used to wait beside the diary. The keeper
+            // now waits until Daniel walks out of the tower.
+            float gateDeadline = Time.time + 8f;
+            while (!GateInterception.AwaitingExit && Time.time < gateDeadline) await Awaitable.NextFrameAsync();
+            Check(GateInterception.AwaitingExit, "Crane waits for Daniel at the gate");
+            var entry = Object.FindObjectsByType<Door>().Single(d => d.DoorId == "tower-front-door");
+            var walker = Object.FindAnyObjectByType<FirstPersonController>();
+            // The generic close-up pose can put the capsule in the leaf's swing.
+            MovePlayer(walker, new Vector3(.08f, .23f, -4.51f));
+            walker.transform.rotation = Quaternion.LookRotation(Vector3.back);
+            walker.GetComponentInChildren<Camera>().transform.LookAt(new Vector3(0, 1.25f, -6.5f));
+            await Awaitable.NextFrameAsync();
+            if (!entry.IsOpen) await EquipmentButton(keyboard, Key.E);
+            await Awaitable.WaitForSecondsAsync(.6f);
+            Check(entry.IsOpen, $"tower approach opens the door (locked={entry.IsLocked}, obstruction={entry.Obstruction})");
+            walker.enabled = true;
+            try
+            {
+                InputState.Change(keyboard, new KeyboardState(Key.W), InputUpdateType.Dynamic);
+                gateDeadline = Time.time + 5f;
+                while (!GateInterception.Defending && Time.time < gateDeadline) await Awaitable.NextFrameAsync();
+                Check(GateInterception.Defending, "walking out starts the live gate defense");
+            }
+            finally { InputState.Change(keyboard, new KeyboardState(), InputUpdateType.Dynamic); }
+            await ReachScene("Act5", 40f);
             await VerifyEnding(keyboard);
         }
 
@@ -987,7 +1011,26 @@ namespace TheLightHouse.Editor
                 await Press(keyboard, pickup, .17f, "Grip-Act4-diary", () =>
                     SampleGrip(pickup.transform.TransformPoint(Vector3.up * .5f), "diary reach"));
             else await Press(keyboard, pickup);
-            Check(reader.IsOpen && ReaderBody(reader) == page.body, $"{id} displays the canonical authored body");
+            Check(reader.IsOpen, $"{id} opens the reader");
+            var label = (Text)new SerializedObject(reader).FindProperty("bodyLabel").objectReferenceValue;
+            var reconstructed = new System.Text.StringBuilder();
+            int pages = 0;
+            do
+            {
+                if (pages++ > 0) await EquipmentButton(keyboard, Key.PageDown);
+                Canvas.ForceUpdateCanvases();
+                var rect = label.rectTransform.rect;
+                var generated = label.cachedTextGenerator;
+                Check(label.text.Length > 0 && generated.Populate(label.text, label.GetGenerationSettings(rect.size)) &&
+                    generated.characterCountVisible >= label.text.TrimEnd().Length &&
+                    generated.verts.All(v => v.position.y / label.pixelsPerUnit >= rect.yMin - 2f &&
+                                             v.position.y / label.pixelsPerUnit <= rect.yMax + 2f),
+                    $"{id} page {pages} has no invisible text overflow");
+                reconstructed.Append(label.text);
+                Check(page.body.StartsWith(reconstructed.ToString(), StringComparison.Ordinal), $"{id} page order");
+            } while (reconstructed.Length < page.body.Length);
+            Check(reconstructed.ToString() == page.body, $"{id} displays the canonical authored body");
+            while (--pages > 0) await EquipmentButton(keyboard, Key.PageUp);
             CaptureReader(reader, "Act4-" + id);
             if (close) await CloseReader(keyboard, reader);
         }
@@ -1267,7 +1310,17 @@ namespace TheLightHouse.Editor
                     Check(NavMesh.SamplePosition(besidePlayer, out var approach, .25f, filter) &&
                         agent.Warp(approach.position), "positive catch fixture stages Crane next to Daniel on the lantern deck");
                 }
-                until = Time.time + 22f;
+                // Hearing a crank starts investigation. Time that approach separately
+                // from the repeated, bounded hits needed to deplete a full health bar.
+                if (!usePopup)
+                {
+                    until = Time.time + 15f;
+                    while (float.IsPositiveInfinity(catchSeparation) && Time.time < until)
+                        await Awaitable.NextFrameAsync();
+                    Check(catchSeparation <= contactDistance, "first strike lands in physical reach after the search");
+                    Debug.Log($"MINIGAME THREAT first strike at {catchSeparation:F2} m, health {health.CurrentHealth:F1}");
+                }
+                until = Time.time + (usePopup ? 22f : 18f);
                 while (!health.IsCaught && Time.time < until) await Awaitable.NextFrameAsync();
                 Check(health.IsCaught && (usePopup || caughtByCrane),
                     usePopup ? "the staged fatal hit enters the real CatchSequence" :

@@ -37,7 +37,7 @@ namespace TheLightHouse
         [SerializeField,Range(.5f,3)] float westClearance=1.85f;
         [SerializeField,Range(0,.25f)] float portraitPush=.17f;
         [SerializeField,Range(0,16)] float goodbyeNod=8;
-        float originalFov, framed, nod, portrait;
+        float originalFov, framed, nod, portrait, seaGlance, relax;
         [SerializeField, Min(.7f)] float standingFocus = 1.09f;
         ShoreStride stride;
         float attention, aimHeight;
@@ -49,6 +49,8 @@ namespace TheLightHouse
         private static readonly int WaterMask = Shader.PropertyToID("_FarewellSubmersion");
         private Transform chest, rightUpperArm, rightForearm, rightHand, rightKnuckle;
         private float handContactWeight;
+        Transform restingWrist, restingIndex, restingMiddle;
+        float releaseGrip;
         private DoorwayBlock doorway;
         internal bool IsPresenting { get; private set; }
 
@@ -192,12 +194,35 @@ namespace TheLightHouse
                     if (SkipRequested()) break;
                     GameEvents.RequestDialogue(line);
                     nod=line==hum ? 1 : 0;
-                    do { yield return null; }
+                    float began=Time.time;
+                    do
+                    {
+                        float u=Mathf.Clamp01((Time.time-began)/Mathf.Max(.1f,line.duration));
+                        // Break eye contact briefly while forming the last phrase.
+                        if(line==farewellLine)
+                        {
+                            releaseGrip=Mathf.Sin(Mathf.PI*u);
+                            relax=Mathf.SmoothStep(0,1,Mathf.InverseLerp(.37f,.94f,u));
+                            nod=.52f*Mathf.SmoothStep(0,1,u/.19f)*(1-Mathf.SmoothStep(0,1,(u-.26f)/.25f));
+                        }
+                        seaGlance=line==hum ? Mathf.Pow(Mathf.Sin(Mathf.PI*u),2) : 0;
+                        yield return null;
+                    }
                     while (!SkipRequested() && SubtitleUI.Instance && SubtitleUI.Instance.IsPending(line));
                     if (line != farewellLine) yield return Pause(linePause);
                 }
-                nod=1;
-                yield return Pause(hesitationSeconds);
+                releaseGrip=0;
+                seaGlance=0;
+                nod=0;
+                yield return Pause(hesitationSeconds*.42f);
+                float beat=hesitationSeconds*.58f;
+                for(float t=0;t<beat && !SkipRequested();t+=Time.deltaTime)
+                {
+                    // Hold the last glance for a fraction of the existing beat.
+                    float u=t/beat;
+                    nod=Mathf.SmoothStep(0,1,u/.44f)*(1-Mathf.SmoothStep(0,1,(u-.62f)/.38f));
+                    yield return null;
+                }
                 nod=0;
                 if (stride != null && !SkipRequested())
                 {
@@ -208,7 +233,8 @@ namespace TheLightHouse
                     {
                         stride.Advance(Time.deltaTime);
                         if (stride.LookingBack || lookTime > 0) lookTime += Time.deltaTime;
-                        attention = lookTime > 0 && lookTime < lastGlance ? 1 : 0;
+                        attention = lookTime>0 ? Mathf.SmoothStep(0,1,lookTime/.33f)*
+                            (1-Mathf.SmoothStep(0,1,(lookTime-lastGlance+.35f)/.35f)) : 0;
                         yield return null;
                     }
                     if (!SkipRequested())
@@ -225,7 +251,10 @@ namespace TheLightHouse
                         float down = CinematicView.Ease(Mathf.InverseLerp(kneelPortion, .94f, u));
                         stride.Kneeling(settle, down);
                         handContactWeight = settle * (1 - down);
-                        story?.Pose(HandMoment.Reach, Mathf.Sin(Mathf.PI * Mathf.Clamp01(u / .75f)));
+                        float reach=CinematicView.Ease(Mathf.InverseLerp(.03f,.31f,u))*
+                            (1-CinematicView.Ease(Mathf.InverseLerp(.42f,.78f,u)));
+                        reach*=1-.084f*Mathf.Sin(Mathf.PI*Mathf.InverseLerp(.18f,.36f,u));
+                        story?.Pose(HandMoment.Reach,reach);
                         aimHeight = Mathf.Lerp(standingFocus, seatedViewHeight, settle);
                         Shader.SetGlobalVector(WaterMask, new(crane.position.x, crane.position.z, waterMaskRadius, settle));
                         if (beam) beam.Rotate(Vector3.up, (settings ? settings.finalBeamSweepDegrees : 360f) * Time.deltaTime / duration);
@@ -263,7 +292,7 @@ namespace TheLightHouse
             var center = shore.bounds.center;
             var start = center + conversationOffset;
             // Keep the last steps west of the projected line from Daniel through the pier posts.
-            var end = center + wadeOffset + Vector3.left * westClearance + Vector3.forward * .7f;
+            var end = center + wadeOffset + Vector3.left * (westClearance+.75f) + Vector3.forward * .7f;
             // Ignore the ferry, floating debris and the elevated pier deck above the bed.
             var bed = FindBed(start);
             if (!rig || !rig.isHuman || !bed)
@@ -276,7 +305,7 @@ namespace TheLightHouse
             attention = 1;
             aimHeight = standingFocus;
             originalFov = story && story.Eye ? story.Eye.fieldOfView : 0;
-            framed = portrait = nod = 0;
+            framed = portrait = nod = relax = 0;
             stride = new ShoreStride(crane, rig, start, end, Eye, bed,
                 waterPose ? waterPose.position.y : end.y - 3, pace, stepLength, turnStepSeconds,
                 stance, bootHeight, strideClearance);
@@ -285,6 +314,10 @@ namespace TheLightHouse
             rightForearm = rig.GetBoneTransform(HumanBodyBones.RightLowerArm);
             rightHand = rig.GetBoneTransform(HumanBodyBones.RightHand);
             rightKnuckle = rig.GetBoneTransform(HumanBodyBones.RightMiddleProximal);
+            restingWrist=rig.GetBoneTransform(HumanBodyBones.LeftHand);
+            restingIndex=rig.GetBoneTransform(HumanBodyBones.LeftIndexProximal);
+            restingMiddle=rig.GetBoneTransform(HumanBodyBones.LeftMiddleProximal);
+            releaseGrip=0;
             handContactWeight = 0;
             focus = crane.position + Vector3.up * aimHeight;
             focusVelocity = Vector3.zero;
@@ -300,19 +333,43 @@ namespace TheLightHouse
 
         Vector3 Eye => story && story.Eye ? story.Eye.transform.position : player.transform.position + Vector3.up * 1.6f;
 
+        static readonly Unity.Profiling.ProfilerMarker costFarewellPose=new("Keeper.FarewellPose");
         private void LateUpdate()
         {
+            using var sample=costFarewellPose.Auto();
             if (!IsPresenting || Time.deltaTime <= 0) return;
             if (story && story.Eye && originalFov > 0 && !story.Reduced)
             {
                 framed = Mathf.MoveTowards(framed, staged ? 1 : 0, Time.deltaTime / 1.45f);
-                portrait=Mathf.MoveTowards(portrait, attention>0 && stride!=null && stride.Depth<.12f ? 1:0,Time.deltaTime/1.8f);
-                story.Eye.fieldOfView = originalFov * (1 - (focusFraction+portraitPush*CinematicView.Ease(portrait))*CinematicView.Ease(framed));
+                portrait=Mathf.MoveTowards(portrait, attention>0 && stride!=null && stride.Depth<.12f ? 1:0,Time.deltaTime/2.1f);
+                // Aim for a chest-up conversation at the actual eye distance. Ease
+                // back to the established wide framing before his first strides.
+                float wide=originalFov*(1-focusFraction);
+                float distance=Mathf.Max(.5f,Vector3.Distance(Eye,focus));
+                float close=Mathf.Min(wide,Mathf.Max(originalFov*.39f,
+                    Mathf.Atan(.69f/distance)*2*Mathf.Rad2Deg));
+                float lens=Mathf.Lerp(wide,close,CinematicView.Ease(portrait)*Mathf.Clamp01(portraitPush/.17f));
+                story.Eye.fieldOfView = Mathf.Lerp(originalFov,lens,CinematicView.Ease(framed));
             }
             if (!staged || !crane || stride == null) return;
-            stride.Pose(Eye, attention,nod*goodbyeNod);
+            stride.Pose(Eye, attention,nod*goodbyeNod,seaGlance);
+            if(chest && relax>0)
+            {
+                float exhale=relax*portrait;
+                chest.rotation=Quaternion.AngleAxis(exhale*2.3f,crane.right)*
+                    Quaternion.AngleAxis(-exhale*1.4f,crane.forward)*chest.rotation;
+            }
+            // A small asymmetric curl on the last line, released before
+            // turning. Use the live hand plane rather than imported bone axes.
+            if(releaseGrip>0 && restingWrist && restingIndex && restingMiddle)
+            {
+                var axis=(restingIndex.position-restingMiddle.position).normalized;
+                restingWrist.rotation=Quaternion.AngleAxis(4*releaseGrip,crane.forward)*restingWrist.rotation;
+                restingIndex.rotation=Quaternion.AngleAxis(-5*releaseGrip,axis)*restingIndex.rotation;
+                restingMiddle.rotation=Quaternion.AngleAxis(-8*releaseGrip,axis)*restingMiddle.rotation;
+            }
             FitFarewellHand();
-            Vector3 target = crane.position + Vector3.up * (aimHeight + portrait*.17f);
+            Vector3 target = crane.position + Vector3.up * (aimHeight + CinematicView.Ease(portrait)*.29f);
             target.y = Mathf.Max(stride.Water + .06f, target.y);
             focus = Vector3.SmoothDamp(focus, target, ref focusVelocity, trackingSeconds);
             player.FollowPeek(focus);

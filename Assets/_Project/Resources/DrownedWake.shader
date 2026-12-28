@@ -106,7 +106,11 @@ Shader "TheLightHouse/DrownedWake"
             InitializeBakedGIData(input,data);
             float2 local=skull.xy;
             half stain=saturate((s.albedo.g-.06)*4);
-            s.albedo*=lerp(half3(.73,.86,.83),half3(1.08,1.14,1.02),stain);
+            // Bleach the saturated teal in the scan without losing weave contrast.
+            half fibre=dot(s.albedo,half3(.213,.715,.072));
+            half cool=saturate((max(s.albedo.g,s.albedo.b)-s.albedo.r)*5);
+            s.albedo=lerp(s.albedo,fibre.xxx,.13h+.39h*cool);
+            s.albedo*=lerp(half3(.81,.82,.83),half3(1.08,1.07,1.02),stain);
             s.smoothness=lerp(.18,_Smoothness,stain);
             if(skull.w>.5)
             {

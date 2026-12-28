@@ -74,10 +74,20 @@ namespace TheLightHouse.Editor
                 await VerifyFarewell();
                 await ContinueCheckpoint("Act5");
                 Check(Object.FindAnyObjectByType<CraneForms>().IsBoss &&
-                    Object.FindAnyObjectByType<GameStateMachine>().Current == GameState.Dawn &&
-                    ((DrownedFigure[])Read(Object.FindAnyObjectByType<DrownedManager>(), "figures"))
-                        .All(figure => !figure || !figure.gameObject.activeSelf),
-                    "Continue after dawn restores the supernatural farewell and completed Drowned retreat");
+                    Object.FindAnyObjectByType<GameStateMachine>().Current == GameState.Dawn,
+                    "Continue after dawn restores the supernatural farewell");
+                // A5-B04 is the start of the retreat. Only the boarding checkpoint
+                // can restore directly to an empty shore.
+                var figures=(DrownedFigure[])Read(Object.FindAnyObjectByType<DrownedManager>(), "figures");
+                Check(figures.Length==14 && figures.All(figure=>figure && figure.gameObject.activeSelf &&
+                    (bool)Read(figure,"returning")), "Continue restores fourteen active retreat tracks");
+                var paths=figures.Select(figure=>(TidalPassage)Read(figure,"passage")).ToArray();
+                var starts=figures.Select(figure=>figure.transform.position).ToArray();
+                await Until(()=>figures.All(figure=>figure && !figure.gameObject.activeSelf),
+                    "restored Drowned finish the retreat", 95f);
+                Check(Enumerable.Range(0,14).All(i=>paths[i]!=null && paths[i].Concealed &&
+                    Vector3.Distance(figures[i].transform.position,starts[i])>1f),
+                    "all restored tracks move and finish below the sea");
                 await VerifyBoardingResume();
                 GameEvents.RaiseStorySignal("next-keeper");
                 await Until(() => Object.FindAnyObjectByType<SaveSystem>().Data.checkpointId == "A5-B06",

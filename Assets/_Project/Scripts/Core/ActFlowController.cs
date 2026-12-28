@@ -1,6 +1,9 @@
 using System.Collections;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+#if UNITY_EDITOR
+using UnityEngine.Rendering;
+#endif
 
 namespace TheLightHouse
 {
@@ -30,6 +33,36 @@ namespace TheLightHouse
             saves = GetComponent<SaveSystem>() ?? gameObject.AddComponent<SaveSystem>();
         }
         void OnDestroy(){if (Instance == this) Instance = null;}
+#if UNITY_EDITOR
+        // During activation Metal still exposes the fallback subshader. The first
+        // URP game camera under the chapter fade has the real ForwardLit pass.
+        static void PrepareDawn(ScriptableRenderContext context, Camera camera)
+        {
+            if (!camera || camera.cameraType != CameraType.Game) return;
+            RenderPipelineManager.beginCameraRendering -= PrepareDawn;
+            if (!LoadingScreenUI.Instance || !LoadingScreenUI.Instance.IsVisible) return;
+            var lit = Shader.Find("Universal Render Pipeline/Lit");
+            if (!lit || !lit.isSupported) return;
+            var sample = new Material(lit) { hideFlags = HideFlags.HideAndDontSave };
+            try
+            {
+                int pass = sample.FindPass("ForwardLit");
+                if (pass < 0) return;
+                // One measured combination at the tower exit. An SRP collection
+                // would also request GBuffer, which has no matching targets here.
+                sample.shaderKeywords = new[] {
+                    "_MAIN_LIGHT_SHADOWS", "_LIGHT_LAYERS", "_CLUSTER_LIGHT_LOOP", "FOG_EXP2",
+                    "_NORMALMAP", "_ADDITIONAL_LIGHT_SHADOWS", "_REFLECTION_PROBE_BLENDING",
+                    "_REFLECTION_PROBE_BOX_PROJECTION", "_REFLECTION_PROBE_ATLAS",
+                    "_SCREEN_SPACE_OCCLUSION", "REFLECTION_PROBE_ROTATION", "_METALLICSPECGLOSSMAP"
+                };
+                if (!UnityEditor.ShaderUtil.IsPassCompiled(sample,pass))
+                    UnityEditor.ShaderUtil.CompilePass(sample,pass,true);
+            }
+            finally { Destroy(sample); }
+        }
+#endif
+
         void OnEnable(){GameEvents.StoryBeatTriggered+=Beat;SceneManager.sceneLoaded+=Loaded;}
         void OnDisable(){GameEvents.StoryBeatTriggered-=Beat;SceneManager.sceneLoaded-=Loaded;}
         void Loaded(Scene scene,LoadSceneMode mode){if(mode==LoadSceneMode.Single)saves?.RestoreSceneState();}
@@ -170,7 +203,20 @@ namespace TheLightHouse
                 loading.UpdateProgress(load.progress / .9f);
                 yield return null;
             }
-            if (transitionReleaseDelay > 0f) yield return new WaitForSecondsRealtime(transitionReleaseDelay);
+#if UNITY_EDITOR
+            bool prepare = sceneName == act5Scene && SystemInfo.graphicsDeviceType == GraphicsDeviceType.Metal;
+            if (prepare) RenderPipelineManager.beginCameraRendering += PrepareDawn;
+            try
+            {
+#endif
+                if (transitionReleaseDelay > 0f) yield return new WaitForSecondsRealtime(transitionReleaseDelay);
+#if UNITY_EDITOR
+            }
+            finally
+            {
+                if (prepare) RenderPipelineManager.beginCameraRendering -= PrepareDawn;
+            }
+#endif
             LoadingScreenUI.Instance?.UpdateProgress(1.0f);
             LoadingScreenUI.Instance?.Hide();
             transitioning = false;

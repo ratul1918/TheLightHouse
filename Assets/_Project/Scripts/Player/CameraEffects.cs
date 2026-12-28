@@ -27,8 +27,14 @@ namespace TheLightHouse
             view.localPosition = Vector3.Lerp(view.localPosition, target, blend);
             view.localRotation = Quaternion.Euler(pitch, 0f, -lean * settings.leanAngle);
             var camera = view.GetComponent<Camera>();
-            if (camera) camera.fieldOfView = Mathf.Lerp(camera.fieldOfView,
-                settings.baseFov + (sprinting && !settings.disableBobAndFov ? settings.sprintFovIncrease : 0f), blend);
+            if (camera)
+            {
+                // Return from sprint to the player's lens, including after a settings change.
+                float restingFov = GameSettingsManager.Instance?.CurrentOptions?.fov ?? settings.baseFov;
+                if (!(restingFov > 0f && restingFov < 180f)) restingFov = settings.baseFov;
+                float boost = sprinting && !settings.disableBobAndFov ? settings.sprintFovIncrease : 0f;
+                camera.fieldOfView = Mathf.Lerp(camera.fieldOfView, restingFov + boost, blend);
+            }
             dip = Mathf.Lerp(dip, 0f, blend);
             shake = Mathf.Lerp(shake, 0f, blend);
         }

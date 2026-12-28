@@ -264,6 +264,28 @@ namespace TheLightHouse
             if (label && label.enabled && !string.IsNullOrEmpty(label.text)) LayoutSubtitle();
         }
 
+        int reserved;
+        Vector2 baseMin,baseMax,basePosition,basePivot;
+        void LateUpdate()
+        {
+            if(!label)return;
+            int mode=MiniGameScreen.WatchVisible ? 1 : LogbookReaderUI.Reading ? 2 :
+                MiniGameScreen.IsOpen && !CourtyardIntervention.Showing ? 3 : 0;
+            if(mode==reserved)return;
+            var r=label.rectTransform;
+            if(reserved==0)
+            {
+                baseMin=r.anchorMin; baseMax=r.anchorMax;
+                basePosition=r.anchoredPosition; basePivot=r.pivot;
+            }
+            reserved=mode;
+            r.pivot=mode==0?basePivot:new(.5f,mode==1 ? 1 : 0);
+            r.anchorMin=mode==0?baseMin:new(.5f,mode==1?.835f:.024f);
+            r.anchorMax=mode==0?baseMax:r.anchorMin;
+            r.anchoredPosition=mode==0?basePosition:Vector2.zero;
+            if(label.enabled && !string.IsNullOrEmpty(label.text)) LayoutSubtitle();
+        }
+
         private void LayoutSubtitle()
         {
             RectTransform labelRect = label.rectTransform;
@@ -274,7 +296,7 @@ namespace TheLightHouse
             {
                 label.horizontalOverflow = HorizontalWrapMode.Wrap;
                 label.verticalOverflow = VerticalWrapMode.Overflow;
-                float widthFraction = deviceSpace ? Mathf.Min(subtitleWidthFraction, .44f) : Mathf.Min(subtitleWidthFraction, .49f);
+                float widthFraction = reserved!=0 ? .84f : deviceSpace ? Mathf.Min(subtitleWidthFraction, .44f) : Mathf.Min(subtitleWidthFraction, .49f);
                 float maxWidth = Mathf.Max(1f, area.rect.width * widthFraction - horizontalPadding);
                 float width = Mathf.Clamp(label.preferredWidth, 1f, maxWidth);
                 labelRect.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, width);
