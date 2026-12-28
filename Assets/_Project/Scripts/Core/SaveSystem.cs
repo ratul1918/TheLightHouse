@@ -754,7 +754,8 @@ namespace TheLightHouse
                 snapshot = JsonUtility.FromJson<GameSaveData>(JsonUtility.ToJson(data));
                 snapshot.mission.flags = snapshot.flags;
             }
-            string json = JsonUtility.ToJson(snapshot, true);
+            // Keep the synchronous checkpoint small. Older indented saves use the same schema.
+            string json = JsonUtility.ToJson(snapshot);
             string primaryPath = Path.Combine(Application.persistentDataPath, GetSlotFileName(currentSlot));
             string tmpPath = primaryPath + ".tmp";
             string bakPath = primaryPath + ".bak";
