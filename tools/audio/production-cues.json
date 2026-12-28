@@ -421,7 +421,7 @@
   },
   "crane.rumble": {
     "path": "Assets/_Project/Audio/SFX/Creatures/crane_rumble.wav",
-    "sha256": "35fda6090b584b8e0662b0f77943f41207483fc2207d3be2fc1395d97d9fcf7c"
+    "sha256": "dae7f73a14fe706a5d0b64da86a9d37e4d3632f759e0c8bf873b6e2e69cca8f1"
   },
   "crane.drip": {
     "path": "Assets/_Project/Audio/SFX/Creatures/crane_drip.wav",
@@ -441,7 +441,7 @@
   },
   "ambience.wind": {
     "path": "Assets/_Project/Audio/Ambience/ambience_wind.wav",
-    "sha256": "8cef6ca986928983b7380622055ae9e5718121d3092686a9ae113de9d6f05a7c"
+    "sha256": "d61be1a0c9649e4f1d828a40a2d7f2ae74e7ebf946f11cd338038dc5909246fb"
   },
   "ambience.rain.in": {
     "path": "Assets/_Project/Audio/Ambience/ambience_rain_in.wav",
@@ -449,7 +449,7 @@
   },
   "ambience.tower.wind": {
     "path": "Assets/_Project/Audio/Ambience/ambience_tower_wind.wav",
-    "sha256": "466513dc7acfb11eb97df4bbe667fdbba9251858f46d92c83bdd4e1f0b665121"
+    "sha256": "71c161b93d51377df2990fe3d6ae0d6ebce1744c98773d010052207a128796b4"
   },
   "ambience.cellar.drip": {
     "path": "Assets/_Project/Audio/Ambience/ambience_cellar_drip.wav",

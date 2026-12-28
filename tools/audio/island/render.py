@@ -129,8 +129,31 @@ def hit(id,*parts,db=-22,top=8200,**options):
     for n,y in layers:x[n:n+len(y)]+=y
     install(id,x,str(parts),db=db,band=(53,top),**options)
 
+def coastal_air(key):
+    # The field recording contains bystanders. Generate independent turbulent
+    # layers offline so the tower, open coast and coat rumble share no voices.
+    tower=key=='ambience.tower.wind'
+    low=key=='crane.rumble'
+    rng=np.random.default_rng(328 if low else 751 if tower else 432)
+    n=rate*37
+    t=np.arange(n)/rate
+    def gust(points):
+        return .5+.5*np.sin(np.interp(t,np.linspace(0,37,points),rng.uniform(-2,2,points)))
+    def air(lo,hi):
+        a=limit_band(rng.standard_normal(n),lo,hi)
+        return a/a.std()
+    wash=air(55,300)*(.35+.6*gust(11)+.21*gust(54))
+    if not low:
+        wash+=air(240,1350)*(.12+.18*gust(18))
+        wash+=air(850,5700)*(.05+.11*gust(33))
+        if tower:
+            wash+=air(312,338)*(.02+.08*gust(9))
+    if tower or low:return wash[:,None]
+    side=air(140,2600)*(.10+.17*gust(22))
+    return np.stack((wash+side,wash-side),axis=1)
+
 def bed(key,name,db=-24,lo=55,hi=6800,speed=1,mono=False,**options):
-    x=read(name).copy()
+    x=coastal_air(key) if name=="coastal_air" else read(name).copy()
     if mono:x=x.mean(axis=1)
     if speed!=1:x=signal.resample_poly(x,100,round(100*speed),axis=0)
     install(key,x,name,loop=True,db=db,band=(lo,hi),**options)
@@ -225,9 +248,9 @@ def objects():
 def locations():
     for key,name,db,lo,hi,speed in [
         ('sea','swell',-22,68,6000,.86),('shore','posts',-23,78,7500,1),
-        ('wind','headland',-24,93,3600,.86),('rain.out','rain',-22,110,8200,.94),
+        ('wind','coastal_air',-24,93,3600,.86),('rain.out','rain',-22,110,8200,.94),
         ('rain.in','window',-23,126,2500,.88),('window.storm','window',-27,210,5300,1.12),
-        ('tower.wind','headland',-24,110,2600,1.07),('canopy','trees',-22,130,7300,1),
+        ('tower.wind','coastal_air',-24,110,2600,1.07),('canopy','trees',-22,130,7300,1),
         ('calm','swell',-26,96,2200,.74),('squall','posts',-21,63,2500,.65)]:
         bed('ambience.'+key,name,db,lo,hi,speed,mono=key in ['tower.wind','window.storm','canopy'],
             category='Ocean' if key=='squall' else 'Weather',bus='Ambience')
@@ -242,7 +265,7 @@ def locations():
         ('device.mechanism','rd_loop_machine_01',-25,87,1300,.73),
         ('ferry.engine','rd_loop_machine_01',-27,62,1400,.69),
         ('ferry.hull','posts',-22,98,4400,.97),
-        ('crane.rumble','headland',-28,64,162,.68),
+        ('crane.rumble','coastal_air',-28,64,162,.68),
         ('device.static','rain',-23,500,4900,1.37)]:
         bed(key,name,db,lo,hi,speed,mono=True)
     chain=np.zeros(round(4.2*rate))

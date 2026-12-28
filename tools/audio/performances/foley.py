@@ -31,6 +31,28 @@ def original(name):
   dest.parent.mkdir(exist_ok=True);shutil.copyfile(p,dest)
  y,sr=sf.read(dest)
  return signal.resample_poly(y,rate,sr)
+def farewell(h,inhale):
+ # Preserve the existing performance. Edit at the six amplitude minima
+ # between closed-mouth sounds, leaving speech and note order alone.
+ def taper(a):
+  y=a.copy()
+  n=min(len(y)//3,int(.021*rate))
+  edge=np.sin(np.linspace(0,np.pi/2,n))**2
+  y[:n]*=edge
+  y[-n:]*=edge[::-1]
+  return y
+ marks=[0,.55,1.08,1.66,2.41,2.97,3.52,len(h)/rate]
+ out=[taper(inhale[:round(.39*rate)])*.29,gap(.094)]
+ for i,(a,b) in enumerate(zip(marks,marks[1:])):
+  src=h[round(a*rate):round(b*rate)]
+  # Tiny changes of pressure within a phrase, no additional notes.
+  u=np.linspace(0,1,len(src))
+  x=np.interp(np.arange(len(src))+.00051*rate*np.sin(u*6.28+i)*np.sin(u*np.pi),
+              np.arange(len(src)),src)
+  x*= [.76,.94,.88,.8,.86,.74,.68][i] * (1-(.42 if i==6 else .085)*u*u)
+  out.extend([taper(x),gap([.036,.012,.093,.256,.018,.07,.17][i])])
+ return np.concatenate(out)
+
 def install(name,x):
  sub='ThomasCrane' if name.startswith('CRANE') else 'DanielHale' if name.startswith('REACT') else 'TheDrowned'
  write(voice/sub/(name+'.wav'),x)
@@ -64,7 +86,8 @@ if __name__=='__main__':
   h*=.89+.11*np.cos(t*3+i)
   h[:len(o)]+=.19*o
   h[-len(e):]+=.27*e
-  install(k,smooth(h,48))
+  take=smooth(h,48)
+  install(k,farewell(take,o) if i==3 else take)
  for i,x in enumerate([np.r_[o,gap(.11),e],np.r_[air(breath,.64),gap(.09),air(gasp,.85)],np.r_[air(exhale,.85),gap(.16),air(old,.78)],np.r_[air(gasp,.61),gap(.1),air(breath,1.35)]]):
   throat=smooth(shift(hum[:11800],.53+.056*i),95)
   x[:len(throat)]+=level(throat,-31-i)

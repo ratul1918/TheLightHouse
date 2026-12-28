@@ -165,11 +165,11 @@ ui.page,Assets/_Project/Audio/SFX/UI/ui_page.wav,"(('bookFlip2', 0, 1, 0.96, 1.4
 ui.click,Assets/_Project/Audio/SFX/UI/ui_click.wav,"(('rd_switch_02', 0, 1, 1.03, 0.17), ('cloth1', 0.018, 0.18, 1.03, 0.092))",0.1073,0,Screen,UI,-5.97
 ambience.sea,Assets/_Project/Audio/Ambience/ambience_sea.wav,swell,53.8012,1,Screen,Ambience,-7.02
 ambience.shore,Assets/_Project/Audio/Ambience/ambience_shore.wav,posts,21.15,1,Screen,Ambience,-7.1
-ambience.wind,Assets/_Project/Audio/Ambience/ambience_wind.wav,headland,42.1733,1,Screen,Ambience,-5.79
+ambience.wind,Assets/_Project/Audio/Ambience/ambience_wind.wav,coastal_air,42.1733,1,Screen,Ambience,-9.99
 ambience.rain.out,Assets/_Project/Audio/Ambience/ambience_rain_out.wav,rain,40.6394,1,Screen,Ambience,-3.3
 ambience.rain.in,Assets/_Project/Audio/Ambience/ambience_rain_in.wav,window,10.5137,1,Screen,Ambience,-8.43
 ambience.window.storm,Assets/_Project/Audio/Ambience/ambience_window_storm.wav,window,8.0786,1,World,Ambience,-11.71
-ambience.tower.wind,Assets/_Project/Audio/Ambience/ambience_tower_wind.wav,headland,33.7295,1,World,Ambience,-6.18
+ambience.tower.wind,Assets/_Project/Audio/Ambience/ambience_tower_wind.wav,coastal_air,33.7295,1,World,Ambience,-11.78
 ambience.canopy,Assets/_Project/Audio/Weather/ambience_canopy.wav,trees,31.15,1,World,Ambience,-6.4
 ambience.calm,Assets/_Project/Audio/Ambience/ambience_calm.wav,swell,62.6635,1,Screen,Ambience,-9.72
 ambience.squall,Assets/_Project/Audio/Ocean/ambience_squall.wav,posts,32.9962,1,World,Ambience,-5.53
@@ -182,7 +182,7 @@ device.crank.gear,Assets/_Project/Audio/SFX/Devices/device_crank_gear.wav,rd_loo
 device.mechanism,Assets/_Project/Audio/SFX/Devices/device_mechanism.wav,rd_loop_machine_01,9.5031,1,World,SFX,-13.86
 ferry.engine,Assets/_Project/Audio/Ambience/ferry_engine.wav,rd_loop_machine_01,10.1033,1,World,Ambience,-15.08
 ferry.hull,Assets/_Project/Audio/Ambience/ferry_hull.wav,posts,21.8304,1,World,Ambience,-6.05
-crane.rumble,Assets/_Project/Audio/SFX/Creatures/crane_rumble.wav,headland,53.5618,1,World,SFX,-7.29
+crane.rumble,Assets/_Project/Audio/SFX/Creatures/crane_rumble.wav,coastal_air,53.5618,1,World,SFX,-13.59
 device.static,Assets/_Project/Audio/SFX/Devices/device_static.wav,rain,27.6172,1,World,Radio,-4.25
 device.crank.chain,Assets/_Project/Audio/SFX/Devices/device_crank_chain.wav,"['metalClick', 'rd_switch_02', 'tools_03']",3.5,1,Crank,SFX,-6.22
 crane.drag,Assets/_Project/Audio/SFX/Creatures/crane_drag.wav,"(('wood_hit_03', 0.01, 1, 0.72, 0.54), ('rd_footstep_wet_01', 0.115, 0.58, 0.79, 0.5), ('cloth2', 0.03, 0.29, 0.75, 0.5))",0.4291,0,Footstep,SFX,-4.62
