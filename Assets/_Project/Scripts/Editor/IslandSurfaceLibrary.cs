@@ -78,6 +78,8 @@ namespace TheLightHouse.Editor
             m.SetTexture("_Deposit", Map("Stone/Gneiss", "Base"));
             m.SetTextureScale("_BaseMap", new Vector2(u, v));
             m.SetFloat("_Mapping", (int)mapping);
+            m.SetFloat("_TowerWear", role switch {
+                "Stone/Tower" or "Stone/Walls" or "Stone/Vault" => 1, "Metal/Steps" => 2, _ => 0 });
             m.SetFloat("_BumpScale", bump);
             m.SetFloat("_Response", response);
             m.SetFloat("_Smoothness", .3f);

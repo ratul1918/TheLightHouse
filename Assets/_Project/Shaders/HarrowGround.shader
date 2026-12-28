@@ -147,7 +147,7 @@ Shader "TheLightHouse/Harrow Ground"
                 UNITY_BRANCH if (sand > .01)
                 {
                     Layer beach = Read_Strand(uv * .77, u * .77, v * .77);
-                    beach.albedo *= half3(1.36,1.44,1.52);
+                    beach.albedo *= half3(1.36,1.44,1.52) * (1 + .19 * breakup - .10 * wrack);
                     ground = Blend(ground,beach,sand);
                     UNITY_BRANCH if (wrack > .025)
                     {
@@ -186,7 +186,7 @@ Shader "TheLightHouse/Harrow Ground"
                 normal = normalize(lerp(normal,half3(0,1,0),.74*film));
                 // Let the strand retain a shallow wet fringe in existing pebble hollows.
                 half recess = saturate((1 - ground.aoGloss.x) * 1.6 + pools * .45);
-                half tide = 1 - smoothstep(.04,.35,height - sand * recess * .14);
+                half tide = 1 - smoothstep(.035,.41,height - sand * recess * .18);
                 half fringe = tide * (1 - tide) * 4 * sand * saturate(n.y);
                 ground.albedo *= lerp(half3(1,1,1),half3(.66,.74,.77),tide);
                 ground.albedo *= (1 + breakup * .39) * (1 - .24 * tide - _Rain * _GlobalWetness);

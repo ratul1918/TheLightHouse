@@ -16,6 +16,7 @@ Shader "TheLightHouse/Maritime Lit"
         [Enum(Mesh,0,Planar,1,Deck,2,Upright,3,Shaft,4,Bark,5,AlongBoard,6)] _Mapping("Mapping", Float) = 0
         _Tide("Salt line height", Float) = -10
         _Variation("Object variation", Range(0,.25)) = 0
+        [Enum(None,0,Masonry,1,Stair,2)] _TowerWear("Tower wear", Float) = 0
     }
     SubShader
     {
@@ -26,7 +27,7 @@ Shader "TheLightHouse/Maritime Lit"
             float4 _BaseMap_ST;
             half4 _BaseColor;
             half _BumpScale, _Smoothness, _Response, _Exposure;
-            half _Patina, _Gain, _Mapping, _Tide, _Variation;
+            half _Patina, _Gain, _Mapping, _Tide, _Variation, _TowerWear;
         CBUFFER_END
         ENDHLSL
 
@@ -50,6 +51,7 @@ Shader "TheLightHouse/Maritime Lit"
                 float4 positionOS : POSITION;
                 float3 normalOS : NORMAL;
                 float2 uv : TEXCOORD0;
+                float4 board : TEXCOORD3;
                 UNITY_VERTEX_INPUT_INSTANCE_ID
             };
             struct Pixel
@@ -71,6 +73,8 @@ Shader "TheLightHouse/Maritime Lit"
                 o.normal = TransformObjectToWorldNormal(v.normalOS);
                 float3 n = abs(o.normal);
                 float3 origin = TransformObjectToWorld(float3(0,0,0));
+                bool joined = (_Mapping == 2 || _Mapping == 6) && v.board.w >= 2;
+                if (joined) origin = v.board.xyz;
                 float seed = frac(dot(origin, float3(.731, .517, .373)));
                 seed = frac(seed * (seed + 13.27));
                 float2 uv = v.uv;
@@ -88,7 +92,7 @@ Shader "TheLightHouse/Maritime Lit"
                 }
                 o.uv = uv * _BaseMap_ST.xy + _BaseMap_ST.zw;
                 o.wear = half4(ComputeFogFactor(o.positionCS.z), height, (seed * 2 - 1) * _Variation,
-                               _Mapping == 2 ? abs(v.positionOS.z) : 0);
+                               _Mapping == 2 ? (joined ? v.board.w-2 : abs(v.positionOS.z)) : 0);
                 return o;
             }
 
@@ -147,9 +151,58 @@ Shader "TheLightHouse/Maritime Lit"
                 half streak = saturate(wet * runnels * 1.35) * smoothstep(.54,.89,
                     .5+.5*sin(i.pos.y*7.1 + _Time.y*2.6 + crust*17));
                 albedo *= 1-.082*streak;
+                half lip = 0;
+                half tread = 0;
                 half gloss = clamp(.14*streak + mask.a * _Response + .045h + rainGloss + .12h * damp, .06h, .79h);
-                return IslandLight(i.positionCS, i.pos, normalWS, albedo, mask.r, gloss,
+                // World-space salt wash and boot polish reuse the deposit sample.
+                // Keep the mortar and wear continuous across the segmented shaft.
+                if (_TowerWear > .5h)
+                {
+                    half mottling = saturate(1.9h * stain.g + .35h * crust);
+                    if (_TowerWear < 1.5h)
+                    {
+                        half runoff = smoothstep(.22h,.72h,mottling) * (1-abs(n.y));
+                        albedo *= lerp(half3(1.06,1.035,.99),half3(.78,.86,.87),runoff);
+                        half dampCourse = runoff * smoothstep(9.5,19.0,i.pos.y) * saturate(.45h+i.pos.x*.1h);
+                        albedo *= lerp(half3(1,1,1),half3(.75,.87,.95),dampCourse);
+                        gloss += .064h * runoff + .12h * dampCourse;
+                    }
+                    else
+                    {
+                        half track = saturate(1.65 - abs(length(i.pos.xz) - 3.94) * 2.48);
+                        half polish = track * saturate(n.y) * (.55h+.45h*crust);
+                        albedo *= lerp(half3(.82,.75,.68),half3(1.13,1.14,1.13),
+                            saturate(.46h + polish - mottling*.38h));
+                        // Worn front edge of the 111 treads on the 2.5 turn flight.
+                        if(i.pos.y>6.55 && i.pos.y<26.51 && track>.01h && n.y>.65h)
+                        {
+                            float step = round((i.pos.y-6.55)*(111.0/19.95));
+                            float angle = radians(345.0+(step-1.0)*(900.0/111.0));
+                            float inset = abs(dot(i.pos.xz,float2(cos(angle),-sin(angle))));
+                            half wear = (1.0h-smoothstep(.052,.116,inset))*track;
+                            albedo = lerp(albedo,half3(.62,.53,.37),wear*(.83h-.23h*mottling));
+                            // Bare metal at the nosing reflects the stairwell even in deep shade.
+                            lip = wear * (.93h-.25h*mottling);
+                            tread = track * (.48h+.46h*crust+.17h*stain.g);
+                            gloss += .09h*wear;
+                        }
+                        // On ascent the front face hides the top surface. Pick out only
+                        // the worn upper bevel of each riser in the same stair annulus.
+                        if(i.pos.y>6.55 && i.pos.y<26.51 && track>.01h && abs(n.y)<.14h)
+                        {
+                            float level = (i.pos.y-6.55)*(111.0/19.95);
+                            half rim = 1.0h-smoothstep(.045,.19,abs(level-round(level)));
+                            lip = max(lip,track*rim*(.46h-.14h*mottling));
+                            tread = track*(.25h+.18h*crust);
+                        }
+                        gloss += .10h * polish;
+                    }
+                    gloss = min(.8h,gloss);
+                }
+                half4 surface = IslandLight(i.positionCS, i.pos, normalWS, albedo, mask.r, gloss,
                                    lerp(1, mask.g, .42h), i.wear.x);
+                surface.rgb=max(surface.rgb,lip*half3(.16h,.13h,.085h)+tread*half3(.042h,.050h,.061h));
+                return surface;
             }
             ENDHLSL
         }

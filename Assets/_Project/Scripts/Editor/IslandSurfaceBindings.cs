@@ -25,7 +25,7 @@ namespace TheLightHouse.Editor
             // Authoring also calls Apply and saves the scene. Only batch the transient processing copy.
             var steps = batchIron ? AssetDatabase.LoadAssetAtPath<Material>(
                 $"{IslandSurfaceLibrary.Root}/Materials/Metal/Steps.mat") : null;
-            var iron = new List<MeshRenderer>();
+            var fixedSurfaces = new List<MeshRenderer>();
             int changed = 0;
             foreach (var root in scene.GetRootGameObjects())
             {
@@ -40,9 +40,10 @@ namespace TheLightHouse.Editor
                     }
                     var source = renderer.sharedMaterial;
                     if (!source) continue;
+                    if (batchIron && (TowerIronBatches.FixedMasonry(renderer) || TowerIronBatches.IsDeck(renderer))) fixedSurfaces.Add(renderer);
                     if (source == steps)
                     {
-                        iron.Add(renderer);
+                        fixedSurfaces.Add(renderer);
                         continue;
                     }
                     string role = Role(source.name, renderer.name, renderer.transform.parent);
@@ -56,11 +57,11 @@ namespace TheLightHouse.Editor
                         library.Add(role, material);
                     }
                     renderer.sharedMaterial = material;
-                    if (material == steps) iron.Add(renderer);
+                    if (material == steps) fixedSurfaces.Add(renderer);
                     changed++;
                 }
             }
-            if (batchIron) TowerIronBatches.Bake(iron);
+            if (batchIron) TowerIronBatches.Bake(fixedSurfaces);
             Debug.Log($"Island surfaces {scene.name}: {changed} bindings, {library.Count} shared finishes.");
         }
 

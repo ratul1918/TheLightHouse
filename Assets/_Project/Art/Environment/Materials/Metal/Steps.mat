@@ -44,6 +44,7 @@ Material:
     - _BumpScale: 0.45
     - _Exposure: 0
     - _Gain: 0.49
+    - _TowerWear: 2
     - _Mapping: 0
     - _Patina: 0.28
     - _Response: 0.59
