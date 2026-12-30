@@ -80,6 +80,34 @@ namespace TheLightHouse
             }
         }
 
+        // Courtyard lanes were authored at sea level. They cross the beach, the slab
+        // and the boardwalk, which left boots buried or hovering up to half a metre.
+        internal void BindGround()
+        {
+            if (route!=null || passage!=null || path==null || path.Length<2) return;
+            path=(Vector3[])path.Clone();
+            for (int i=0;i<path.Length;i++)
+                if (Floor(path[i],out float y)) path[i].y=y;
+            if (step<path.Length) transform.position=path[step];
+            if (presentation) presentation.FollowGround=true;
+        }
+
+        const float FloorSearch=1.35f;
+        internal static bool Floor(Vector3 point,out float height,float stepUp=.35f)
+        {
+            height=point.y;
+            int mask=CollisionLayers.PlayerClearanceMask & ~LayerMask.GetMask("Drowned","Enemy","Stalker");
+            // Prefer the walkable surface over a fence rail or crate lid above it.
+            float top=point.y+FloorSearch;
+            if (UnityEngine.AI.NavMesh.SamplePosition(point,out var walk,.7f,UnityEngine.AI.NavMesh.AllAreas) &&
+                Vector2.SqrMagnitude(new(walk.position.x-point.x,walk.position.z-point.z))<.04f)
+                top=walk.position.y+stepUp;
+            if (!Physics.Raycast(new Vector3(point.x,top,point.z),Vector3.down,out var hit,FloorSearch*2,mask,
+                QueryTriggerInteraction.Ignore)) return false;
+            height=hit.point.y;
+            return true;
+        }
+
         internal bool FollowSplash(Vector3 point,float distance)
         {
             if (route==null || returning || Seen || DoorTarget) return false;
@@ -319,7 +347,10 @@ namespace TheLightHouse
             Vector3 offset = flat.normalized * Mathf.Min(distance, flat.magnitude);
             diverted=true;
             if(InPassage) { passage.Divert(target,distance); return; }
-            transform.position += offset;
+            var landing=transform.position+offset;
+            if (Floor(landing,out float ground)) landing.y=ground;
+            offset=landing-transform.position;
+            transform.position=landing;
             if (presentation) presentation.Step(offset, false);
         }
         public void ReturnToWater(float duration,float sinkDepth)

@@ -75,6 +75,7 @@ namespace TheLightHouse
         [SerializeField] Recovery story = new(), survival = new(), nightmare = new();
         [SerializeField, Min(0)] float bleedSeconds = 4;
         [SerializeField, Min(0)] float repeatHitGuard = .22f;
+        [SerializeField, Range(0, 5)] float hitStagger = 3.4f;
         float safeTime, bleedRemaining, nextHit;
         int dangerFrame = -2;
         internal bool RecoveryUnsafe => isBleeding || dangerFrame>=Time.frameCount-1;
@@ -150,7 +151,16 @@ namespace TheLightHouse
             Impact?.Invoke(direction.normalized, Mathf.Min(currentHealth, damage));
             if (attacker && controller)
             {
-                GetComponent<CameraEffects>()?.Land(controller.Settings.minimumLandingSpeed, controller.Settings);
+                float force = Mathf.Clamp(damage / 25f, .5f, 1.6f);
+                if (TryGetComponent<CameraEffects>(out var effects))
+                {
+                    effects.Land(controller.Settings.hardLandingSpeed * .55f * force, controller.Settings);
+                    effects.Hit(direction, force);
+                }
+                controller.Stagger(transform.position - attacker.position, hitStagger * force);
+                Vector3 chest = transform.position + Vector3.up * 1.2f;
+                GameEvents.RaiseAudioCue(new("footstep.mud.land.01", chest, Mathf.Min(1, .72f * force), .74f));
+                GameEvents.RaiseAudioCue(new("movement.cloth", chest, .8f, .85f));
                 if (damage < currentHealth) GameEvents.RequestDialogue(new("Daniel", "(sharp choked gasp)") { duration = 1.2f });
             }
             Lose(damage, attacker);

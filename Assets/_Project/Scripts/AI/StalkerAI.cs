@@ -357,6 +357,7 @@ namespace TheLightHouse
             if (player && (!PostRevealMode && currentState is StalkerState.Hunt or StalkerState.Climb or StalkerState.CheckHidingSpot)) player.Danger();
             if (currentState == StalkerState.Retreat)
             {
+                TickShove();
                 UpdatePresenceAudio(0f);
                 if (retreatCause != RetreatCause.Catch && Time.time >= retreatUntil) ResetPatrol();
                 return;

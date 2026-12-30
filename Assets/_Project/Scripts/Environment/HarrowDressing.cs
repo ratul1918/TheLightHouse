@@ -30,12 +30,161 @@ namespace TheLightHouse
         }
 
         Mesh lockerTrim, cabinetShell;
+        readonly Dictionary<string, Mesh> built = new();
+
+        Mesh Build(string id, System.Func<Mesh> make)
+        {
+            if (!built.TryGetValue(id, out var mesh)) built[id] = mesh = make();
+            return mesh;
+        }
+
+        Material Tinted(string id, Material source, Color color, float smoothness, float metallic = 0)
+        {
+            if (variants.TryGetValue(id, out var mat)) return mat;
+            mat = new Material(source) { name = id, enableInstancing = true };
+            mat.SetColor("_BaseColor", color);
+            mat.SetFloat("_Smoothness", smoothness);
+            mat.SetFloat("_Metallic", metallic);
+            return variants[id] = mat;
+        }
+
+        static readonly Color[] Bindings =
+        {
+            new(.27f,.12f,.07f), new(.10f,.19f,.13f), new(.09f,.14f,.25f), new(.46f,.35f,.18f),
+            new(.30f,.07f,.06f), new(.13f,.11f,.10f), new(.40f,.31f,.22f)
+        };
+        static readonly Color[] Labels =
+        {
+            new(.62f,.55f,.40f), new(.42f,.17f,.12f), new(.24f,.31f,.27f), new(.55f,.42f,.20f), new(.30f,.33f,.40f)
+        };
+
+        // Two editor passes each furnished the study. Hide the plainer copy that sits inside the finished one.
+        static bool Duplicate(MeshRenderer r) => r.transform.parent?.name == "Study Open Chamber Furnishings" &&
+            r.name is "Persian Study Rug" or "Mahogany Desk Top" or "Desk Pedestal Left" or "Desk Pedestal Right" or
+                "Globe Base" or "Globe Sphere" or "Logbook Cover" or "Logbook Pages Left" or "Logbook Pages Right" or
+                "Study Desk Lamp Base" or "Study Desk Lamp Chimney" or "Armchair Seat" or "Armchair Back";
+
+        Material leather, paper;
+        void Finer(MeshRenderer r)
+        {
+            if (!r.TryGetComponent<MeshFilter>(out var shape) || r.isPartOfStaticBatch || !shape.sharedMesh) return;
+            string parent = r.transform.parent ? r.transform.parent.name : "";
+            if (r.sharedMaterial.name == "Joinery" && shape.sharedMesh.name.StartsWith("Cube"))
+            {
+                var scale = r.transform.lossyScale;
+                shape.sharedMesh = Build("door" + scale.ToString("F2"), () => HarrowJoinery.PlankDoor(scale));
+                Cover(r, "weathered_brown_planks");
+                r.sharedMaterial.SetFloat("_Mapping", 0);
+                r.sharedMaterial.SetTextureScale("_BaseMap", Vector2.one);
+            }
+            else if (r.name.StartsWith("Provisions Can ") && shape.sharedMesh.name.StartsWith("Cylinder"))
+            {
+                var part = r.name[15..].Split('_');
+                int n = int.Parse(part[0]) * 7 + int.Parse(part[1]) * 3;
+                var size = r.bounds.size;
+                float foot = r.bounds.min.y, tall = size.y * (.62f + .11f * (n % 4)), wide = size.x * (.86f + .09f * (n % 3));
+                shape.sharedMesh = Build("tin", HarrowJoinery.Tin);
+                var t = r.transform;
+                var own = t.lossyScale;
+                t.localScale = Vector3.Scale(t.localScale, new(wide / own.x, tall / own.y, wide / own.z));
+                t.SetPositionAndRotation(new(t.position.x + ((n * 5) % 7 - 3) * .018f, foot + tall * .5f, t.position.z + ((n * 3) % 5 - 2) * .03f),
+                    Quaternion.Euler(0, n * 47, 0));
+                r.sharedMaterials = new[]
+                {
+                    Tinted("Tin plate", r.sharedMaterial, new(.42f,.41f,.38f), .46f, .7f),
+                    Tinted("Tin label " + n % Labels.Length, Paper(r.sharedMaterial), Labels[n % Labels.Length], .16f)
+                };
+            }
+            else if (r.name == "Courtyard slam door panel") Gate(r, shape);
+            else if (r.name.StartsWith("Cottage Ground Foundation"))
+                // Level with the plank floor above it, so the two surfaces flickered.
+                r.transform.position += Vector3.down * .008f;
+            else if (r.name == "crane-bed" && parent == "Hiding Spots")
+                // Its lower metre hung through the study ceiling. The interaction collider is unchanged.
+                shape.sharedMesh = Build("chest", HarrowJoinery.UpperHalf);
+            else if (r.name == "Station Wall Clock" && shape.sharedMesh.name.StartsWith("Cylinder"))
+            {
+                shape.sharedMesh = Build("clock", HarrowJoinery.Clock);
+                r.sharedMaterials = new[]
+                {
+                    Tinted("Clock dial", Paper(r.sharedMaterial), new(.80f,.76f,.66f), .4f),
+                    Tinted("Clock ink", Paper(r.sharedMaterial), new(.07f,.065f,.06f), .45f)
+                };
+            }
+            else if (r.sharedMaterial.name == "PolishedMahogany")
+            {
+                var mahogany = Tinted("Waxed mahogany", r.sharedMaterial, new(.62f,.40f,.29f), .42f);
+                mahogany.SetTexture("_BaseMap", Finish("weathered_brown_planks")[0].GetTexture("_BaseMap"));
+                r.sharedMaterial = mahogany;
+            }
+            else if (r.sharedMaterial.name == "Persian Carpet")
+                r.sharedMaterial = Tinted("Worn Persian carpet", r.sharedMaterial, new(.42f,.38f,.36f), .06f);
+            else if (r.name.StartsWith("Book S2_") && parent == "Floor 2 Interior Study Furnishings") Shelve(r, shape);
+        }
+
+        // Crane slams this leaf in the finale. It stood in the yard as a bare slab, so hang it in a gateway.
+        void Gate(MeshRenderer r, MeshFilter shape)
+        {
+            var scale = r.transform.lossyScale;
+            var box = r.bounds;
+            shape.sharedMesh = Build("gate", () => HarrowJoinery.PlankDoor(scale));
+            Cover(r, "weathered_brown_planks");
+            r.sharedMaterial.SetFloat("_Mapping", 0);
+            r.sharedMaterial.SetTextureScale("_BaseMap", Vector2.one);
+            var frame = new GameObject("Yard gateway") { layer = r.gameObject.layer };
+            UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(frame, r.gameObject.scene);
+            frame.transform.position = new(box.center.x, box.min.y, box.center.z);
+            frame.AddComponent<MeshFilter>().sharedMesh = Build("gateway", () => HarrowJoinery.Gateway(scale.x, scale.y));
+            frame.AddComponent<MeshRenderer>().sharedMaterial = r.sharedMaterial;
+            for (int side = -1; side <= 1; side += 2)
+            {
+                var post = frame.AddComponent<BoxCollider>();
+                post.center = new(side * (scale.x * .5f + .11f), scale.y * .5f, 0);
+                post.size = new(.18f, scale.y, .22f);
+            }
+        }
+
+        Material Paper(Material fallback)
+        {
+            foreach (var m in Resources.FindObjectsOfTypeAll<Material>())
+                if (!paper && m.name == "Aged Parchment") paper = m;
+            return paper ? paper : fallback;
+        }
+
+        float shelfEnd = float.NaN;
+        void Shelve(MeshRenderer r, MeshFilter shape)
+        {
+            if (!leather)
+                foreach (var m in Resources.FindObjectsOfTypeAll<Material>())
+                    if (m.name == "Weathered Leather") leather = m;
+            int n = int.Parse(r.name[8..]);
+            var box = r.bounds;
+            if (float.IsNaN(shelfEnd)) shelfEnd = box.min.x;
+            float thick = .038f + .013f * ((n * 7) % 5), tall = .215f + .021f * ((n * 11) % 5), deep = .17f + .012f * ((n * 3) % 4);
+            if (n % 8 == 7) shelfEnd += .11f; // a gap where a volume was taken
+            shape.sharedMesh = Build("book", HarrowJoinery.Book);
+            var t = r.transform;
+            var own = t.lossyScale;
+            t.localScale = Vector3.Scale(t.localScale, new(thick / own.x, tall / own.y, deep / own.z));
+            float lean = n % 8 == 6 ? -9 : ((n * 5) % 3 - 1) * .6f;
+            if (lean < -5) shelfEnd += .018f;
+            t.SetPositionAndRotation(new(shelfEnd + thick * .5f, box.min.y + tall * .5f, box.min.z + deep * .5f + ((n * 3) % 4) * .006f),
+                Quaternion.Euler(0, 0, lean));
+            shelfEnd += thick + .003f + (lean < -5 ? .02f : 0);
+            var skin = leather ? leather : r.sharedMaterial;
+            r.sharedMaterials = new[]
+            {
+                Tinted("Binding " + n % Bindings.Length, skin, Bindings[n % Bindings.Length] * 1.35f, .34f),
+                Tinted("Page block", Paper(r.sharedMaterial), new(.72f,.66f,.52f), .1f)
+            };
+        }
 
         void OnDestroy()
         {
             if (lockerTrim) Destroy(lockerTrim);
             if (cabinetShell) Destroy(cabinetShell);
             foreach (var m in variants.Values) Destroy(m);
+            foreach (var m in built.Values) Destroy(m);
         }
 
         Mesh Shape(string key)
@@ -110,6 +259,8 @@ namespace TheLightHouse
             foreach(var r in all)
             {
                 if(!r || !r.enabled || !r.sharedMaterial)continue;
+                if(Duplicate(r)){r.enabled=false;continue;}
+                Finer(r);
                 Plant(r);
                 if(r.name=="Scarred Oak Tabletop")
                     diningReplaced=ReplaceDiningTable(r);
@@ -262,12 +413,14 @@ namespace TheLightHouse
                 "Steps"=>"Metal063",
                 "Slate"=>"grey_roof_tiles",
                 "Walkway" or "Pier"=>"wood_planks_grey",
-                "Joinery"=>"wood_peeling_paint_weathered",
                 "Posts" or "Beams"=>"weathered_brown_planks",
                 "Metal" or "SaltIron"=>"Metal063",
                 _=>null
             };
             if(key!=null) Cover(r,key);
+            // Bare metal mirrored the open sky inside the closed tower. Painted iron does not.
+            if(key=="Metal063" && r.sharedMaterial.name=="Steps" && r.sharedMaterial.HasProperty("_Mask"))
+                r.sharedMaterial.SetTexture("_Mask",Finish("old_wood_floor")[0].GetTexture("_Mask"));
             if(r.sharedMaterial.name!="Island" || !r.sharedMaterial.HasProperty("_Soil"))return;
             if(!variants.TryGetValue("Island",out var mat))
             {

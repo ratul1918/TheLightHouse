@@ -103,6 +103,13 @@ Shader "TheLightHouse/Harrow Sea"
                 Varyings output;
                 float3 worldPos = TransformObjectToWorld(input.positionOS.xyz);
 
+                #if defined(_COASTAL_SURF)
+                // Carry the outermost ring of the grid out to the haze. Its real edge,
+                // 250 m out, showed as a hard line from the lantern gallery.
+                bool rim = max(abs(worldPos.x),abs(worldPos.z)) > 249;
+                if (rim) worldPos.xz *= 3.6;
+                #endif
+
                 float3 waveOffset = float3(0, 0, 0);
                 float3 waveNormal = float3(0, 1, 0);
 
@@ -121,6 +128,7 @@ Shader "TheLightHouse/Harrow Sea"
                 float bed = SAMPLE_TEXTURE2D_LOD(_Bed, sampler_Bed, fieldUV, 0).r;
                 float cove = smoothstep(7, 18, length(worldPos.xz - float2(-4,-30)));
                 float energy = lerp(_Shelter, 1, cove * (1 - smoothstep(.04,.73,bed)));
+                energy *= rim ? 0 : 1;
                 waveOffset *= energy;
                 waveNormal = lerp(float3(0,1,0),waveNormal,energy);
                 #endif
@@ -307,7 +315,14 @@ Shader "TheLightHouse/Harrow Sea"
                     alpha = lerp(alpha, 1.0, mask * _FarewellSubmersion.w);
                 }
 
-                return half4(MixFog(surfaceColor, input.fogFactor), alpha);
+                half3 seen = MixFog(surfaceColor, input.fogFactor);
+                #if defined(_COASTAL_SURF)
+                // Meet the sea painted under the skybox horizon in Harrow Storm Sky.
+                half far = smoothstep(90,620,surfaceDepth);
+                seen = lerp(seen, unity_FogColor.rgb * half3(.70,.76,.82), far);
+                alpha = max(alpha, far);
+                #endif
+                return half4(seen, alpha);
             }
             ENDHLSL
         }

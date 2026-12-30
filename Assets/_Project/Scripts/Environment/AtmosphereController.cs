@@ -105,6 +105,7 @@ namespace TheLightHouse
             }
             volumes = new[] { duskVolume, nightVolume, stormVolume, finaleVolume, dawnVolume };
             wetLook = GetComponent<WetLookController>();
+            if (!TryGetComponent<ThreatLight>(out _)) gameObject.AddComponent<ThreatLight>();
             originalSky = RenderSettings.skybox;
             Material source = skyboxMaterial ? skyboxMaterial : originalSky;
             if (source)

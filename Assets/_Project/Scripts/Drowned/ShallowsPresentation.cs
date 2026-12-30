@@ -114,6 +114,22 @@ namespace TheLightHouse
         private float submergeLength = 1f;
         private int pose;
 
+        internal bool FollowGround { get; set; }
+        [SerializeField, Min(.2f)] float groundRate=1.9f;
+        float ground;
+        bool grounded;
+        // The slide between two stations is straight. The beach and slab under it are not.
+        void Conform()
+        {
+            var at=transform.position;
+            float rest=transform.parent ? transform.parent.TransformVector(visualRest).y : 0;
+            if (!DrownedFigure.Floor(new Vector3(at.x,grounded ? ground : at.y-rest,at.z),out float y,.55f)) return;
+            ground=grounded ? Mathf.MoveTowards(ground,y,groundRate*Time.deltaTime) : y;
+            grounded=true;
+            at.y=ground+rest;
+            transform.position=at;
+        }
+
         internal bool Initialize(string figureId)
         {
             ready = animator && animator.runtimeAnimatorController && animator.avatar &&
@@ -377,6 +393,7 @@ namespace TheLightHouse
             float remaining=Mathf.Clamp01(remainingStride/strideDuration);
             float travel=Mathf.Lerp(remaining,Mathf.SmoothStep(0,1,remaining),settleStrength);
             transform.localPosition = visualRest + strideOffset * travel;
+            if (FollowGround && remainingStride>0) Conform();
             motion=(transform.position-last)/Time.deltaTime;
             if (remainingStride <= 0f) FinishStep();
         }
@@ -621,6 +638,7 @@ namespace TheLightHouse
         private void FinishStep()
         {
             remainingStride=0;
+            grounded=false;
             transform.localPosition=visualRest;
             if (reachPending && animator.HasState(0,Reach))
             {

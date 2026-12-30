@@ -174,7 +174,30 @@ namespace TheLightHouse
             walker.Stamina.Spend(shoveEffort,1.25f);
             walker.GetComponentInChildren<DanielViewmodel>()?.BracePush();
             walker.GetComponent<NoiseEmitter>()?.Emit(8);
+            GameEvents.RaiseAudioCue(new("footstep.mud.land.02",transform.position+Vector3.up*1.25f,.85f,.8f));
+            GameEvents.RaiseAudioCue(new("movement.cloth",transform.position+Vector3.up*1.25f,.9f,.8f));
+            walker.GetComponent<CameraEffects>()?.Hit(Vector3.forward,.4f);
             Stagger(false);
+            shovedAlong=delta;
+            shovedAlong.y=0;
+            shovedAlong.Normalize();
+            shovedAt=Time.time;
+        }
+
+        [Header("Shove response")]
+        [SerializeField,Range(0,1.2f)] float shoveDistance=.62f;
+        [SerializeField,Min(.05f)] float shoveSeconds=.34f;
+        Vector3 shovedAlong;
+        float shovedAt=float.NegativeInfinity;
+
+        // The weight goes back onto the heels as the stagger starts. NavMeshAgent.Move
+        // slides along the walkable edge, so he cannot leave the stair or enter a wall.
+        void TickShove()
+        {
+            float before=(Time.time-Time.deltaTime-shovedAt)/shoveSeconds;
+            if(before>=1 || !Staggered || !CanNavigate || Time.deltaTime<=0)return;
+            float Eased(float t){t=1-Mathf.Clamp01(t);return 1-t*t*t;}
+            agent.Move(shovedAlong*(shoveDistance*(Eased((Time.time-shovedAt)/shoveSeconds)-Eased(before))));
         }
 
         void ReachPlayer()

@@ -178,8 +178,9 @@ Shader "TheLightHouse/Harrow Storm Sky"
                 // The lantern deck looks beyond the finite ocean mesh.
                 if (dir.y < 0.0)
                 {
-                    float depth = saturate(-dir.y * 5.0);
-                    half3 sea = lerp(_SkyHorizonColor.rgb * half3(.32, .43, .55),
+                    // The mesh stops just short of the true horizon. Keep that sliver in its haze.
+                    float depth = saturate((-dir.y - .035) * 5.0);
+                    half3 sea = lerp(unity_FogColor.rgb * half3(.70, .76, .82),
                         _SkyZenithColor.rgb * half3(.09, .16, .24), sqrt(depth));
                     finalColor = lerp(finalColor, sea, smoothstep(0.0, .006, -dir.y));
                 }

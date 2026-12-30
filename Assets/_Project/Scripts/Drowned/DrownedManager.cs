@@ -117,6 +117,7 @@ namespace TheLightHouse
                     figure.BindPassage(atlas,wake,tide,coastPace,dawnPace,emergenceInterval);
                 figure.PlaceAtShore();
                 if (atlas==null && tide && tide.Bed) figure.BindShelf(tide,coastPace);
+                if (atlas==null) figure.BindGround();
                 if(finaleStarted) figure.Emerge();
             }
             initialized=true;

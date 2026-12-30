@@ -161,6 +161,15 @@ namespace TheLightHouse
             return true;
         }
 
+        // A blow borrows the walking velocity. Normal deceleration, walls and
+        // the shoreline limit still apply, so it can never throw Daniel through one.
+        internal void Stagger(Vector3 away, float speed)
+        {
+            away.y = 0;
+            if (!MovementEnabled || hidden || !Grounded || Escape && Escape.Active || away.sqrMagnitude < .0001f) return;
+            horizontalVelocity = Vector3.ClampMagnitude(horizontalVelocity * .35f + away.normalized * speed, settings.sprintSpeed);
+        }
+
         private void ResetMotion()
         {
             verticalVelocity = 0f;

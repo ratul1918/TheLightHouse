@@ -7,6 +7,39 @@ namespace TheLightHouse
         [SerializeField,Range(0,1)] float strideBob=.72f;
         float dip;
         float shake;
+        [Header("Struck by an attacker")]
+        [SerializeField,Range(0,14)] float hitDegrees=7.5f;
+        [SerializeField,Min(1)] float hitStiffness=150f;
+        [SerializeField,Range(.1f,1.2f)] float hitDamping=.48f;
+        Vector3 recoil,recoilSpeed;
+
+        // Throw the view away from the blow, then let the neck recover on a spring.
+        // Rotation only, so the eye never leaves its collision-checked position.
+        internal void Hit(Vector3 localSource,float strength)
+        {
+            var options = GameSettingsManager.Instance?.CurrentOptions;
+            if (options != null && (options.reducedCameraShake || options.motionSicknessReduction)) return;
+            localSource.y=0;
+            var from=localSource.sqrMagnitude>.0001f ? localSource.normalized : Vector3.forward;
+            // The peak of a damped spring is velocity over frequency, less its damping loss.
+            float kick=hitDegrees*Mathf.Clamp(strength,.35f,1.35f)*Mathf.Sqrt(hitStiffness)*1.7f;
+            recoilSpeed+=new Vector3(-from.z*.8f,-from.x*.45f,from.x)*kick;
+        }
+
+        void Recover(float deltaTime)
+        {
+            // Short fixed substeps keep the spring stable through a slow frame.
+            float left=Mathf.Min(deltaTime,.1f);
+            float drag=2*hitDamping*Mathf.Sqrt(hitStiffness);
+            while (left>0)
+            {
+                float dt=Mathf.Min(left,1/120f);
+                left-=dt;
+                recoilSpeed-=(recoil*hitStiffness+recoilSpeed*drag)*dt;
+                recoil+=recoilSpeed*dt;
+            }
+            if (recoil.sqrMagnitude<.0001f && recoilSpeed.sqrMagnitude<.01f) recoil=recoilSpeed=Vector3.zero;
+        }
         public void Land(float speed, PlayerMovementSettings settings)
         {
             var options = GameSettingsManager.Instance?.CurrentOptions;
@@ -25,7 +58,8 @@ namespace TheLightHouse
             Vector3 target = new Vector3(lean * settings.leanDistance, height + bob*strideBob + breath - (settings.disableBobAndFov ? 0f : dip), 0f) + jitter;
             float blend = 1f - Mathf.Exp(-settings.cameraSmoothing * deltaTime);
             view.localPosition = Vector3.Lerp(view.localPosition, target, blend);
-            view.localRotation = Quaternion.Euler(pitch, 0f, -lean * settings.leanAngle);
+            if (recoil!=Vector3.zero || recoilSpeed!=Vector3.zero) Recover(deltaTime);
+            view.localRotation = Quaternion.Euler(pitch, 0f, -lean * settings.leanAngle) * Quaternion.Euler(recoil);
             var camera = view.GetComponent<Camera>();
             if (camera)
             {
