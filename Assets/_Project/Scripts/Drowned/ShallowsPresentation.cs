@@ -33,9 +33,8 @@ namespace TheLightHouse
         [SerializeField, Range(0, 4)] float swellDegrees = 1.7f;
         float phase,cadence,elapsed,walkLength,idleLength;
         [SerializeField, Range(0,1)] float soakedSmoothness=.41f;
-        [SerializeField, Min(1)] float plantRange=15;
         [SerializeField, Range(0,15)] float dragAngle=8f;
-        CraneFootPlant contact;
+        StrideGait gait;
         Transform leftArm,rightArm,leftElbow,rightElbow,leftBoot,rightBoot;
         Vector3 motion;
         float resistance,load;
@@ -52,7 +51,7 @@ namespace TheLightHouse
         float gazeYaw, waterDrag, balanceLean;
         [SerializeField,Range(0,.045f)] float supportShift=.023f;
         [SerializeField,Range(0,.15f)] float rollVariation=.085f;
-        float strideScale=1, stepLength=1;
+        float strideScale=1;
         Transform pelvis;
         int build;
         MaterialPropertyBlock damp;
@@ -164,7 +163,7 @@ namespace TheLightHouse
             // Culled rigs write their pose after LateUpdate when they return to view, erasing the stance for a frame.
             animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
             nearMesh = skin.sharedMesh;
-            contact=new CraneFootPlant(transform,animator);
+            gait=new StrideGait(transform,animator);
             leftArm=animator.GetBoneTransform(HumanBodyBones.LeftUpperArm);
             rightArm=animator.GetBoneTransform(HumanBodyBones.RightUpperArm);
             leftElbow=animator.GetBoneTransform(HumanBodyBones.LeftLowerArm);
@@ -209,8 +208,6 @@ namespace TheLightHouse
             // Every body was baked at the rig's 1.9 m.
             strideScale=(1f+(phase*2f-1f)*scaleVariation)*(build==2 ? .955f : build==3 ? .895f : 1f);
             transform.localScale*=strideScale;
-            stepLength=strideScale*(build==1 ? .952f : build==2 ? 1.042f : 1f)
-                *Mathf.Lerp(.972f,1.028f,phase);
             pelvis=animator.GetBoneTransform(HumanBodyBones.Hips);
             animator.keepAnimatorStateOnDisable = true;
             var culling = animator.cullingMode;
@@ -229,7 +226,7 @@ namespace TheLightHouse
             passage=true;
             transform.localPosition=visualRest;
             remainingStride=0;
-            contact.Clear();
+            gait.Clear();
         }
 
         [SerializeField,Range(0,45)] float dawnRecoil=17;
@@ -262,7 +259,6 @@ namespace TheLightHouse
             if(!playing) return;
             playing=false;
             animator.speed=0;
-            contact.Clear();
         }
 
         internal void MovePassage(Vector3 heading,Vector3 velocity,float depth,bool sinking,bool atDoor)
@@ -298,13 +294,8 @@ namespace TheLightHouse
             // Drive the stepping clip while pivoting on the spot at a reversal.
             float pivot=turning ? Mathf.InverseLerp(10,78,Quaternion.Angle(transform.rotation,facing)) : 0;
             float strideSpeed=Mathf.Max(speed,pivot*(.44f+.14f*phase));
-            float travelPerCycle = stepLength*(1-(.11f+.045f*phase)*depth);
-            if (dawn)
-            {
-                float knee=Mathf.SmoothStep(0,1,Mathf.InverseLerp(.13f,.47f,depth));
-                travelPerCycle *= Mathf.Lerp(.94f,1.065f,phase)*(1-.08f*depth-.048f*knee);
-            }
-            animator.SetFloat(GaitRate,Mathf.Clamp(strideSpeed/(referenceSpeed*travelPerCycle),.08f,2.35f));
+            // Deep water shortens every stride, and the clip follows the ground the boots cover.
+            animator.SetFloat(GaitRate,ClipRate(strideSpeed,1-(.11f+.045f*phase)*depth));
             ChangePose(strideSpeed<.08f ? Idle : dawn ? Retreat : Walk);
         }
 
@@ -313,8 +304,7 @@ namespace TheLightHouse
             if (!ready || dawn || playing == authorized) return;
             playing = authorized;
             animator.speed = playing ? (pose==Idle ? cadence : 1) : 0;
-            if (!playing) contact.Clear();
-            else if (remainingStride <= 0f && pose!=Reach) FinishStep();
+            if (playing && remainingStride <= 0f && pose!=Reach) FinishStep();
         }
 
         internal void Step(Vector3 displacement, bool retreat, bool atDoor=false)
@@ -613,11 +603,8 @@ namespace TheLightHouse
                 float shift=supportShift*load*(1+rollVariation*leadingShoulder)*(1-.25f*waterDrag);
                 pelvis.position-=transform.right*shift+Vector3.up*(Mathf.Abs(shift)*.42f);
             }
-            // Solve the support boot against the final wading pose, after the thigh lift.
-            if(walking && view && (CourtyardIntervention.PresentationEye(view.Eye.transform.position)-transform.position).sqrMagnitude<plantRange*plantRange &&
-                fullDetail && resistance<.76f && !animator.IsInTransition(0))
-                contact.Fit(motion,.082f*strideScale,.19f*strideScale,Time.deltaTime);
-            else contact.Release(.19f, Time.deltaTime);
+            if(walking && resistance<.9f) gait.Walk(motion,Cycle,Gait,.082f*strideScale,Time.deltaTime);
+            else gait.Rest(.082f*strideScale,Time.deltaTime);
             if(shoulder) shoulder.position+=transform.up*(.01f*effort-.014f*phase+.007f*heave+.006f*load);
             if(head)
             {
@@ -681,7 +668,7 @@ namespace TheLightHouse
             return displacement.magnitude;
         }
 
-        private float PlaybackRate(float speed) => Mathf.Clamp(speed / referenceSpeed, .55f, 1.4f);
+        private float PlaybackRate(float speed) => ClipRate(speed,1);
 
         private void ChangePose(int next)
         {

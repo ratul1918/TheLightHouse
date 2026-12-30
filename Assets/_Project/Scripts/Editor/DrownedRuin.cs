@@ -18,20 +18,21 @@ namespace TheLightHouse.Editor
         readonly struct Face
         {
             internal readonly string Id;
-            internal readonly float Eye, Spread, Mouth, Chin, Gape, Width, Hollow, Nose, Hem;
+            internal readonly float Eye, Spread, Mouth, Chin, Gape, Width, Hollow, Nose, Hem, Hand;
             internal readonly int Blind;
             internal readonly uint Seed;
-            internal Face(string id, float eye, float spread, float mouth, float chin, float gape, float width, float hollow, float nose, int blind, float hem, uint seed)
-            { Id = id; Eye = eye; Spread = spread; Mouth = mouth; Chin = chin; Gape = gape; Width = width; Hollow = hollow; Nose = nose; Blind = blind; Hem = hem; Seed = seed; }
+            internal Face(string id, float eye, float spread, float mouth, float chin, float gape, float width, float hollow, float nose, int blind, float hem, uint seed, float hand)
+            { Id = id; Eye = eye; Spread = spread; Mouth = mouth; Chin = chin; Gape = gape; Width = width; Hollow = hollow; Nose = nose; Blind = blind; Hem = hem; Seed = seed; Hand = hand; }
         }
 
+        // Hand is the length from wrist to fingertip in metres, about eleven hundredths of each body's height.
         static readonly Face[] Faces =
         {
-            new("Fisherman", 1.785f, .032f, 1.7176f, 1.668f, 17, .025f, .009f, 0, 0, 1.02f, 11),
-            new("Deckhand", 1.781f, .031f, 1.7150f, 1.682f, 27, .023f, .008f, .012f, 1, 1.02f, 23),
-            new("Merchant", 1.761f, .036f, 1.6770f, 1.640f, 16, .026f, .010f, 0, 0, .66f, 37),
-            new("Passenger", 1.764f, .035f, 1.6930f, 1.655f, 24, .021f, .009f, 0, 0, .55f, 53),
-            new("Undead", 1.787f, .033f, 1.7200f, 1.677f, 22, .023f, .006f, 0, 0, .98f, 71)
+            new("Fisherman", 1.785f, .032f, 1.7176f, 1.668f, 17, .025f, .009f, 0, 0, 1.02f, 11, .196f),
+            new("Deckhand", 1.781f, .031f, 1.7150f, 1.682f, 27, .023f, .008f, .012f, 1, 1.02f, 23, .200f),
+            new("Merchant", 1.761f, .036f, 1.6770f, 1.640f, 16, .026f, .010f, 0, 0, .66f, 37, .190f),
+            new("Passenger", 1.764f, .035f, 1.6930f, 1.655f, 24, .021f, .009f, 0, 0, .55f, 53, .186f),
+            new("Undead", 1.787f, .033f, 1.7200f, 1.677f, 22, .023f, .006f, 0, 0, .98f, 71, .195f)
         };
 
         sealed class Body
@@ -157,7 +158,6 @@ namespace TheLightHouse.Editor
                     if (along < -.1f) continue;
                     float finger = Ease(.42f, .7f, along);
                     p -= body.N[i] * (Mathf.Lerp(.0011f, .0021f, finger) * Ease(0, .25f, along));
-                    p += axis * (Mathf.Max(0, along - .45f) * length * .24f);
                 }
                 body.P[i] = p;
             }
@@ -170,6 +170,7 @@ namespace TheLightHouse.Editor
             Mouth(body, face, lipZ, hinge, fall, head, ref random);
             foreach (var side in handDirections.Values) Claws(body, skinCount, side, ref random);
             Growth(body, skinCount, face, names, ref random);
+            foreach (string side in new[] { "Left", "Right" }) Fit(body, face, slot, names, side, toRest, source.bindposes, handDirections[side].axis);
 
             if (body.P.Any(p => float.IsNaN(p.x + p.y + p.z)) || body.P.Count > 200000) throw new System.InvalidOperationException(face.Id + " came out broken: " + body.P.Count + " vertices");
             var mesh = new Mesh { indexFormat = UnityEngine.Rendering.IndexFormat.UInt32 };
@@ -322,18 +323,21 @@ namespace TheLightHouse.Editor
         {
             var donor = AssetDatabase.LoadAssetAtPath<Mesh>(Base + "Deckhand/Resources/Deckhand.asset");
             var toRest = skin.transform.localToWorldMatrix;
-            var dv = donor.vertices; var dn = donor.normals; var dw = donor.boneWeights; var dt = donor.triangles;
+            var dv = donor.vertices; var dn = donor.normals; var dt = donor.triangles;
             foreach (float side in new[] { -1f, 1f })
             {
                 Vector3 elbow = new(side * .296f, 1.293f, -.015f), wrist = new(side * .430f, 1.073f, .048f), tip = new(side * .50f, .935f, .10f);
                 var arm = (wrist - elbow).normalized;
                 var own = Enumerable.Range(0, body.P.Count).Where(i => Mathf.Sign(body.P[i].x) == side && body.C[i].r > .3f && Mathf.Abs(body.P[i].x) > .34f && body.P[i].y < 1.2f).ToArray();
-                var cut = new HashSet<int>(own.Where(i => Vector3.Dot(body.P[i] - wrist, arm) > .004f));
+                var cut = new HashSet<int>(own.Where(i => Vector3.Dot(body.P[i] - wrist, arm) > .022f));
                 var kept = new List<int>();
                 for (int t = 0; t < body.T.Count; t += 3)
                     if (!cut.Contains(body.T[t]) && !cut.Contains(body.T[t + 1]) && !cut.Contains(body.T[t + 2]))
                         kept.AddRange(new[] { body.T[t], body.T[t + 1], body.T[t + 2] });
                 body.T = kept;
+                // The skeleton's wrist sits below the real one. Hold the stump and the new wrist to the forearm, or they part when the hand turns.
+                int fore = slot[side < 0 ? "LeftLowerArm" : "RightLowerArm"];
+                foreach (int i in own) if (Vector3.Dot(body.P[i] - wrist, arm) > -.05f) body.W[i] = new BoneWeight { boneIndex0 = fore, weight0 = 1 };
                 foreach (int i in own) body.Gore[i] = Mathf.Max(body.Gore[i], Ease(-.03f, 0, Vector3.Dot(body.P[i] - wrist, arm)) * .8f);
 
                 Vector3 patch = wrist - arm * .06f + Vector3.right * side * .03f;
@@ -343,27 +347,26 @@ namespace TheLightHouse.Editor
                 var centre = ring.Length == 0 ? wrist : ring.Aggregate(Vector3.zero, (a, b) => a + b) / ring.Length;
                 centre -= arm * Vector3.Dot(centre - wrist, arm);
                 var from = skin.bones[slot[side < 0 ? "LeftHand" : "RightHand"]].position;
-                var turn = Quaternion.FromToRotation(Vector3.right * side, (tip - wrist).normalized);
+                var hang = (tip - wrist).normalized;
+                var turn = Quaternion.FromToRotation(Vector3.right * side, hang);
+                // The donor's thumb points up. On a hanging arm it belongs in front.
+                turn = Quaternion.AngleAxis(Vector3.SignedAngle(Vector3.ProjectOnPlane(turn * Vector3.up, hang), Vector3.ProjectOnPlane(Vector3.forward, hang), hang), hang) * turn;
                 int palm = slot[side < 0 ? "LeftHand" : "RightHand"];
-                // The finger joints were fitted to the ruined hand and would fold the new thumb back over the wrist.
-                int Whole(int bone) => names[bone].Contains("Thumb") || names[bone].Contains("Index") ? palm : bone;
-                BoneWeight Stiff(BoneWeight w)
-                {
-                    w.boneIndex0 = Whole(w.boneIndex0); w.boneIndex1 = Whole(w.boneIndex1);
-                    w.boneIndex2 = Whole(w.boneIndex2); w.boneIndex3 = Whole(w.boneIndex3);
-                    return w;
-                }
                 var map = new Dictionary<int, int>();
                 int Take(int i)
                 {
                     if (map.TryGetValue(i, out int at)) return at;
                     var p = toRest.MultiplyPoint3x4(dv[i]);
                     float near = 1 - Ease(-.01f, .03f, side * (p.x - from.x));
-                    return map[i] = body.Add(centre + turn * (p - from) * .86f, turn * toRest.MultiplyVector(dn[i]).normalized, uv, Stiff(dw[i]), new Color(1, .25f, 0, 0), near * .85f);
+                    var at_ = centre + turn * (p - from) * .86f;
+                    float held = Ease(.02f, .075f, Vector3.Dot(at_ - wrist, arm));
+                    var weights = held <= 0 ? new BoneWeight { boneIndex0 = fore, weight0 = 1 } : held >= 1 ? new BoneWeight { boneIndex0 = palm, weight0 = 1 }
+                        : new BoneWeight { boneIndex0 = held > .5f ? palm : fore, weight0 = Mathf.Max(held, 1 - held), boneIndex1 = held > .5f ? fore : palm, weight1 = Mathf.Min(held, 1 - held) };
+                    return map[i] = body.Add(at_, turn * toRest.MultiplyVector(dn[i]).normalized, uv, weights, new Color(1, .25f, 0, 0), near * .85f);
                 }
                 for (int t = 0; t < dt.Length; t += 3)
                 {
-                    bool Out(int i) => side * toRest.MultiplyPoint3x4(dv[i]).x > side * from.x - .016f;
+                    bool Out(int i) => side * toRest.MultiplyPoint3x4(dv[i]).x > side * from.x - .042f;
                     if (Out(dt[t]) && Out(dt[t + 1]) && Out(dt[t + 2])) { body.T.Add(Take(dt[t])); body.T.Add(Take(dt[t + 1])); body.T.Add(Take(dt[t + 2])); }
                 }
             }
@@ -546,6 +549,53 @@ namespace TheLightHouse.Editor
             Grid(body, start, Rows, Sides);
         }
 
+        /// <summary>Brings a hand to its true size about the wrist and lets the fingers hang half closed.</summary>
+        static void Fit(Body body, Face face, Dictionary<string, int> slot, string[] names, string side, Matrix4x4 toRest, Matrix4x4[] binds, Vector3 axis)
+        {
+            float out_ = side == "Left" ? -1 : 1;
+            float Held(BoneWeight w)
+            {
+                float sum = 0;
+                foreach (var (bone, weight) in new[] { (w.boneIndex0, w.weight0), (w.boneIndex1, w.weight1), (w.boneIndex2, w.weight2), (w.boneIndex3, w.weight3) })
+                    if (names[bone].StartsWith(side) && new[] { "Hand", "Index", "Thumb" }.Any(names[bone].Contains)) sum += weight;
+                return sum;
+            }
+            // The reef weed that hangs from a sleeve is not part of the hand.
+            var held = Enumerable.Range(0, body.P.Count).Select(i => body.C[i].a > .5f ? 0 : Held(body.W[i])).ToArray();
+            var wrist = face.Id == "Undead" ? new Vector3(out_ * .430f, 1.073f, .048f)
+                : toRest.MultiplyPoint3x4(binds[slot[side + "Hand"]].inverse.GetColumn(3));
+            var own = Enumerable.Range(0, body.P.Count).Where(i => held[i] > .5f && body.C[i].b < .5f).ToArray();
+            for (int pass = 0; pass < 3; pass++)
+            {
+                var tip = own.OrderByDescending(i => Vector3.Dot(body.P[i] - wrist, axis)).Take(12).Aggregate(Vector3.zero, (a, i) => a + body.P[i]) / Mathf.Min(12, own.Length);
+                axis = (tip - wrist).normalized;
+            }
+            // The Undead is measured from the skeleton's wrist too, a little below the real one.
+            float below = Mathf.Max(0, Vector3.Dot(toRest.MultiplyPoint3x4(binds[slot[side + "Hand"]].inverse.GetColumn(3)) - wrist, axis));
+            float length = own.Max(i => Vector3.Dot(body.P[i] - wrist, axis)), scale = (face.Hand + below) / length;
+            // Deckhand and Fisherman were modelled with their palms forward, the rest with the thumb forward.
+            var back = face.Id is "Deckhand" or "Fisherman" ? Vector3.back : axis.y < -.7f ? Vector3.right * out_ : Vector3.up;
+            var palm = -Vector3.ProjectOnPlane(back, axis).normalized;
+            const float Knuckle = .50f, Close = 46 * Mathf.Deg2Rad;
+            for (int i = 0; i < body.P.Count; i++)
+            {
+                if (held[i] <= 0) continue;
+                var from = body.P[i] - wrist;
+                float along = Vector3.Dot(from, axis) / length, bent = Mathf.Max(0, along - Knuckle);
+                var to = from;
+                if (bent > 0)
+                {
+                    float rate = Close / (1 - Knuckle), angle = bent * rate, deep = Vector3.Dot(from, palm);
+                    var turn = Quaternion.AngleAxis(angle * Mathf.Rad2Deg, Vector3.Cross(axis, palm));
+                    to = from - axis * (bent * length) - palm * deep
+                        + (axis * Mathf.Sin(angle) + palm * (1 - Mathf.Cos(angle))) * (length / rate) + turn * palm * deep;
+                    body.N[i] = Vector3.Slerp(body.N[i], turn * body.N[i], held[i]).normalized;
+                }
+                body.P[i] = wrist + Vector3.Lerp(from, to * scale, held[i]);
+            }
+            Debug.Log($"HAND {face.Id} {side} {length * 100:F1} cm to {(face.Hand + below) * 100:F1} cm");
+        }
+
         static void Claws(Body body, int count, (Vector3 wrist, Vector3 axis, float length) hand, ref Unity.Mathematics.Random random)
         {
             float side = Mathf.Sign(hand.wrist.x);
@@ -587,6 +637,11 @@ namespace TheLightHouse.Editor
         static void Growth(Body body, int count, Face face, string[] names, ref Unity.Mathematics.Random random)
         {
             var trunk = Enumerable.Range(0, count).Where(i => Mathf.Abs(body.P[i].x) < .36f && body.P[i].y > face.Hem && body.P[i].y < 1.62f && body.C[i].r < .75f).ToArray();
+            // Arms are modelled straight out. Weed rooted on a sleeve would swing level when the arm hangs.
+            bool Sleeve(int bone) => new[] { "Arm", "Hand", "Index", "Thumb" }.Any(names[bone].Contains);
+            float OnArm(BoneWeight w) => (Sleeve(w.boneIndex0) ? w.weight0 : 0) + (Sleeve(w.boneIndex1) ? w.weight1 : 0) +
+                (Sleeve(w.boneIndex2) ? w.weight2 : 0) + (Sleeve(w.boneIndex3) ? w.weight3 : 0);
+            trunk = trunk.Where(i => OnArm(body.W[i]) < .12f).ToArray();
             var high = trunk.Where(i => body.P[i].y > 1.40f && body.N[i].y > .1f).ToArray();
             // Follow the cloth down so the strand bends with the chest and never cuts through it.
             void Strand(int from, float length, float width, Color colour, bool textured, uint wave)

@@ -15,15 +15,8 @@ namespace TheLightHouse
         [SerializeField, Min(0f)] private float footFitRange = 9f;
         // Height of the ankle bone above the floor when the sole is flat on it.
         [SerializeField, Min(0f)] private float ankleRest = .016f;
-        [SerializeField, Range(1,2)] float walkCadence = 1.4f, jogCadence = 1.26f, runCadence = 1.12f;
-        [SerializeField, Range(0,.3f)] float walkingAllowance = .17f;
         CraneGround ground;
 
-        // The dragging walk covers less floor than the agent does. Close most of the gap with
-        // cadence, and leave the rest to the planted boot.
-        float HumanCadence(float speed) => speed < 1.6f ? Mathf.Lerp(1, walkCadence, speed / 1.6f) :
-            speed < 2.6f ? Mathf.Lerp(walkCadence, jogCadence, speed - 1.6f) :
-            Mathf.Lerp(jogCadence, runCadence, (speed - 2.6f) / .9f);
         [SerializeField, Min(0f)] private float alternateAnkleAllowance = .02f;
         [SerializeField, Min(0f)] private float maximumFootCorrection = .22f;
 
@@ -46,9 +39,13 @@ namespace TheLightHouse
         Transform indexBase, middleBase, littleBase;
         private Transform head,upper,elbow,hand,attackChest,attackHips,opposite;
         [SerializeField,Range(.2f,1)] float reachStrength=.95f;
-        [SerializeField, Range(.2f,.42f)] float captainWristSpacing = .305f;
         [SerializeField, Range(.6f,1.2f)] float captainWalkSpeed = .8f;
-        Transform leftArm, leftElbow, leftWrist;
+        Transform leftArm, leftElbow, leftWrist, spine;
+        StrideGait gait;
+        float armsRaised;
+        CaptainReach captain;
+        Animator captainRig;
+        [SerializeField, Min(.5f)] float reachFrom = 3f;
         bool adjustedCadence;
 
         // The two blend trees use different run clips. Their input thresholds are
@@ -60,31 +57,54 @@ namespace TheLightHouse
             return Mathf.Lerp(1.6f, 3.5f, run * (1f + (threat ? .64f : .37f) * (1f - run)));
         }
 
-        float CaptainCadence(float blend, bool threat)
+        // Two steps of a heavy old man. He lengthens them to run, and one hip never quite follows.
+        StrideGait.Style Step(float blend)
         {
-            float run = Mathf.InverseLerp(1.6f, 3.5f, blend);
-            return Mathf.Lerp(1f, Mathf.Lerp(1.27f, threat ? 1.25f : 1.13f, run),
-                Mathf.InverseLerp(0f, 1.6f, blend));
+            float run = Mathf.InverseLerp(1.8f, 3.4f, blend);
+            return new StrideGait.Style
+            {
+                Stride = Mathf.Lerp(1.66f, 2.15f, run), Pace = Mathf.Lerp(1.9f, 3.4f, run),
+                LeftAt = Mathf.Lerp(alternateRig ? .10f : .20f, .25f, run), RightAt = Mathf.Lerp(.58f, .75f, run),
+                LeftDuty = Mathf.Lerp(.64f, .38f, run), RightDuty = Mathf.Lerp(.58f, .37f, run),
+                LeftLift = Mathf.Lerp(.05f, .17f, run), RightLift = Mathf.Lerp(.09f, .19f, run),
+                Width = Mathf.Lerp(.125f, .085f, run), Stand = .05f
+            };
         }
 
-        void SeparateWrist(Transform arm, Transform forearm, Transform wrist, float side, float weight)
+        static bool Tree(int state) => state == Locomotion || state == Threat;
+
+        float Cycle
         {
-            if (!arm || !forearm || !wrist || weight <= 0) return;
-            var outward = transform.right * side;
-            var offset = wrist.position - transform.position;
-            float separation = Vector3.Dot(offset, outward);
-            float spread = Mathf.Clamp(separation, captainWristSpacing * .86f, captainWristSpacing * 1.34f) - separation;
-            float high = Mathf.Max(0, Vector3.Dot(wrist.position - arm.position, transform.up) + .26f);
-            var target = wrist.position + outward * spread - transform.up * (high + (side < 0 ? .08f : 0));
-            var axis = forearm.position - arm.position;
-            var pole = Vector3.ProjectOnPlane(axis, wrist.position - arm.position).normalized;
-            var before = wrist.position - forearm.position;
-            CraneFootPlant.SolveLimb(arm, forearm, wrist, Vector3.Lerp(wrist.position, target, weight),
-                pole + (outward - transform.up) * .45f);
-            // Follow the forearm instead of leaving the palm folded across the cuff.
-            wrist.rotation = Quaternion.FromToRotation(before, wrist.position - forearm.position) * wrist.rotation;
-            float forward = Mathf.Clamp01(Vector3.Dot(offset, transform.forward) / .45f);
-            wrist.rotation = Quaternion.AngleAxis(12f * forward * weight, transform.right) * wrist.rotation;
+            get
+            {
+                var state = animator.GetCurrentAnimatorStateInfo(0);
+                if (animator.IsInTransition(0) && Tree(animator.GetNextAnimatorStateInfo(0).fullPathHash)) state = animator.GetNextAnimatorStateInfo(0);
+                return Mathf.Repeat(state.normalizedTime, 1);
+            }
+        }
+
+        float CycleSeconds => Mathf.Max(.2f, (animator.IsInTransition(0) && Tree(animator.GetNextAnimatorStateInfo(0).fullPathHash)
+            ? animator.GetNextAnimatorStateInfo(0) : animator.GetCurrentAnimatorStateInfo(0)).length);
+
+        // The walking clip holds both arms out like a sleepwalker. They hang, and only rise for the last steps to Daniel.
+        void CarryArms(float speed, bool hunting)
+        {
+            float blend = animator.GetFloat(Speed);
+            bool near = hunting && gameplayCamera && (gameplayCamera.transform.position - transform.position).sqrMagnitude < reachFrom * reachFrom;
+            armsRaised = Mathf.MoveTowards(armsRaised, near ? 1 : 0, Time.deltaTime * (near ? 3.2f : 1.4f));
+            float weight = Mathf.InverseLerp(.05f, .5f, speed) * (1 - Mathf.InverseLerp(2.5f, 3.3f, blend)) *
+                (1 - Mathf.SmoothStep(0, 1, armsRaised)) * (1 - bracing);
+            if (animator.IsInTransition(0) && !Tree(animator.GetCurrentAnimatorStateInfo(0).fullPathHash))
+                weight *= Mathf.SmoothStep(0, 1, animator.GetAnimatorTransitionInfo(0).normalizedTime);
+            weight *= .94f;
+            if (weight <= 0) return;
+            float beat = 2 * Mathf.PI * (Cycle - Step(blend).LeftAt);
+            // The trunk rolls over the standing leg and the head stays low between the shoulders.
+            if (spine) spine.rotation = Quaternion.AngleAxis(4.5f * weight * Mathf.Sin(beat), transform.forward) *
+                Quaternion.AngleAxis(-5 * weight * Mathf.Cos(beat), transform.up) * spine.rotation;
+            float swing = .26f * Mathf.Cos(beat - .3f), late = .36f * Mathf.Cos(beat - .85f);
+            StrideGait.Hang(transform, leftArm, leftElbow, leftWrist, -1, new(.27f, -1, .04f - .7f * swing), new(.13f, -1, .26f - .7f * late), weight);
+            StrideGait.Hang(transform, upper, elbow, hand, 1, new(.27f, -1, .08f + swing), new(.13f, -1, .30f + late), weight);
         }
 
         void StrikePose(float amount)
@@ -146,7 +166,6 @@ namespace TheLightHouse
         [SerializeField, Range(0,15)] float concealmentNod = 8f;
         [SerializeField, Min(.05f)] float releaseNodSeconds = .62f;
         float lowered;
-        [SerializeField, Min(4)] float footPlantRange = 21;
         private CraneFootPlant footPlant;
         private Camera gameplayCamera;
         [SerializeField, Min(.32f)] float contactClearance = .68f;
@@ -259,9 +278,13 @@ namespace TheLightHouse
             if (animator) animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
             alternateRig = useAlternate;
             adjustedCadence = false;
-            leftArm = useAlternate ? animator.GetBoneTransform(HumanBodyBones.LeftUpperArm) : null;
-            leftElbow = useAlternate ? animator.GetBoneTransform(HumanBodyBones.LeftLowerArm) : null;
-            leftWrist = useAlternate ? animator.GetBoneTransform(HumanBodyBones.LeftHand) : null;
+            leftArm = animator ? animator.GetBoneTransform(HumanBodyBones.LeftUpperArm) : null;
+            leftElbow = animator ? animator.GetBoneTransform(HumanBodyBones.LeftLowerArm) : null;
+            leftWrist = animator ? animator.GetBoneTransform(HumanBodyBones.LeftHand) : null;
+            spine = animator ? animator.GetBoneTransform(HumanBodyBones.Spine) : null;
+            gait = animator ? new StrideGait(transform, animator) : null;
+            armsRaised = 0;
+            if (useAlternate && animator && (captain == null || captainRig != animator)) { captain = CaptainReach.Fit(selected, animator); captainRig = animator; }
             if (animator && carry.fullPathHash != 0 && animator.HasState(0, carry.fullPathHash))
             {
                 animator.SetFloat(Speed, speed);
@@ -302,6 +325,7 @@ namespace TheLightHouse
             expression?.Clear();
             lowered = 0;
             footPlant?.Clear();
+            gait?.Clear();
             ground?.Clear();
         }
 
@@ -368,6 +392,7 @@ namespace TheLightHouse
         {
             if (!valid) return;
             ground?.Release();
+            if (alternateRig) captain?.Extend();
             if (ShorePerformance)
             {
                 expression?.Apply(articulation, blinkInterval, .48f);
@@ -419,21 +444,18 @@ namespace TheLightHouse
             if (captainStride) blend = CaptainBlend(blend, nextPose == Threat);
             if (speed < movementThreshold) animator.SetFloat(Speed, 0f, blendSeconds*.46f, Time.deltaTime);
             else animator.SetFloat(Speed, blend, blendSeconds, Time.deltaTime);
-            if (captainStride)
-                animator.speed = CaptainCadence(animator.GetFloat(Speed), nextPose == Threat);
-            else if (humanStride)
-                animator.speed = HumanCadence(animator.GetFloat(Speed));
+            // The boots cover the ground the body covers. The clip keeps time with them.
+            if (captainStride || humanStride)
+                animator.speed = speed < movementThreshold ? 1 : Mathf.Clamp(StrideGait.Rate(Step(animator.GetFloat(Speed)), speed) * CycleSeconds, .3f, 4);
             else if (adjustedCadence && !formAnticipation)
                 animator.speed = 1f;
-            // The lure can outrun the last blend-tree sample. Cover this last
-            // half metre per second with cadence instead of stretching the stride.
-            if(captainStride && finale && speed>3.5f)
-                animator.speed*=Mathf.Min(1.15f,speed/3.5f);
             adjustedCadence = captainStride || humanStride;
 
             if (nextPose != pose)
             {
-                animator.CrossFadeInFixedTime(nextPose, blendSeconds);
+                // Both trees share the same walk, so carry the step across instead of starting it again.
+                if (Tree(pose) && Tree(nextPose)) animator.CrossFadeInFixedTime(nextPose, blendSeconds, 0, Cycle * CycleSeconds);
+                else animator.CrossFadeInFixedTime(nextPose, blendSeconds);
                 pose = nextPose;
                 footPlant?.Clear();
                 return;
@@ -448,15 +470,7 @@ namespace TheLightHouse
                 float anticipation=path.sqrMagnitude>.1f ? Mathf.Clamp(Vector3.SignedAngle(transform.forward,path,Vector3.up)/52,-1,1) : 0;
                 float acknowledge=Mathf.SmoothStep(0,1,Mathf.InverseLerp(.15f,1.6f,Time.time-recognitionAt))*(1-release);
                 balance.Move(transform,velocity,balanceStrength,alternateRig,pose==Farewell,release,acknowledge,anticipation);
-                if (captainStride && !protective)
-                {
-                    float walk = 1f - Mathf.InverseLerp(2.35f, 3.5f, animator.GetFloat(Speed));
-                    float weight = walk * (1f - (stalker ? stalker.ReachWeight : 0f));
-                    if (animator.IsInTransition(0))
-                        weight *= Mathf.SmoothStep(0, 1, animator.GetAnimatorTransitionInfo(0).normalizedTime);
-                    SeparateWrist(leftArm, leftElbow, leftWrist, -1, weight);
-                    SeparateWrist(upper, elbow, hand, 1, weight);
-                }
+                if ((captainStride || humanStride) && !(stalker && stalker.ReachWeight > 0)) CarryArms(speed, state == StalkerAI.StalkerState.Hunt && !protective);
                 if(stalker && stalker.ReachWeight>0 && gameplayCamera)
                     balance.Shield(transform,gameplayCamera.transform.position,Mathf.SmoothStep(0,1,stalker.ReachWeight),speed);
                 if(guardian && gameplayCamera && !cue.HasValue)
@@ -479,24 +493,25 @@ namespace TheLightHouse
             if(stalker && !protective && !cue.HasValue && activeSkin && activeSkin.isVisible)
                 StrikePose(stalker.ReachWeight);
             if (footPlant == null) return;
-            // The dragging walk drifts further over one long stance than a running boot does.
-            float correction = maximumFootCorrection + (humanStride ? walkingAllowance * (1 - Mathf.InverseLerp(2f, 3.2f, speed)) : 0);
             // Settle after every pose layer and before the boots are pinned.
             if (activeSkin && (pose == Locomotion || pose == Threat || pose == Search))
                 ground.Settle(ankleRest + (alternateRig ? alternateAnkleAllowance : 0f), Time.deltaTime);
             else ground.Clear();
-            if (captainStride && guardian && guardian.Guarding && speed>2.7f &&
-                activeSkin && activeSkin.isVisible && !animator.IsInTransition(0))
-                footPlant.GatherStride(velocity,Mathf.InverseLerp(2.7f,3.85f,speed));
+            float sole = ankleRest + .012f + (alternateRig ? alternateAnkleAllowance : 0f);
+            bool shown = activeSkin && activeSkin.isVisible;
+            if (shown && (captainStride || humanStride) && speed >= movementThreshold && !(stalker && stalker.ReachWeight > 0))
+            {
+                gait.Walk(velocity, Cycle, Step(animator.GetFloat(Speed)), sole, Time.deltaTime);
+                footPlant.Clear();
+                return;
+            }
+            if (shown && Tree(pose)) gait.Rest(sole, Time.deltaTime);
+            else gait.Clear();
             var observer=gameplayCamera ? CourtyardIntervention.PresentationEye(gameplayCamera.transform.position) : transform.position;
-            if (gameplayCamera && (observer-transform.position).sqrMagnitude <= footPlantRange*footPlantRange &&
-                (pose == Locomotion || pose == Threat) && (speed >= movementThreshold || stalker && stalker.ReachWeight>0) && !animator.IsInTransition(0) &&
-                activeSkin && activeSkin.isVisible && gameplayCamera &&
+            if (shown && gameplayCamera && Tree(pose) && stalker && stalker.ReachWeight>0 && !animator.IsInTransition(0) &&
                 (observer - transform.position).sqrMagnitude <= footFitRange * footFitRange)
-                footPlant.Fit(velocity, ankleRest + .012f + (alternateRig ? alternateAnkleAllowance : 0f),
-                    correction, Time.deltaTime, stalker && stalker.ReachWeight>0);
-            else if (activeSkin && activeSkin.isVisible && (pose == Locomotion || pose == Threat))
-                footPlant.Release(correction, Time.deltaTime);
+                footPlant.Fit(velocity, sole, maximumFootCorrection, Time.deltaTime, true);
+            else if (shown && Tree(pose)) footPlant.Release(maximumFootCorrection, Time.deltaTime);
             else footPlant.Clear();
         }
     }

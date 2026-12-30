@@ -24,13 +24,6 @@ namespace TheLightHouse
                 rig.GetBoneTransform(HumanBodyBones.RightLowerLeg), rig.GetBoneTransform(HumanBodyBones.RightFoot));
         }
 
-        internal void GatherStride(Vector3 velocity,float weight)
-        {
-            Vector3 axis=Vector3.ProjectOnPlane(velocity,Vector3.up).normalized;
-            left.Gather(axis,weight);
-            right.Gather(axis,weight);
-        }
-
         internal void Clear()
         {
             left.Reset();
@@ -100,18 +93,6 @@ namespace TheLightHouse
                 this.upper = upper;
                 this.lower = lower;
                 this.ankle = ankle;
-            }
-
-            internal void Gather(Vector3 axis,float weight)
-            {
-                // The captain's long running clip splits both legs in flight.
-                // Preserve floor contact and shorten only the end of the swing.
-                if(!ankle || !upper || !lower || planted)return;
-                float travel=Vector3.Dot(ankle.position-upper.position,axis);
-                float excess=Mathf.Max(0,Mathf.Abs(travel)-.38f);
-                if(excess<=0)return;
-                var target=ankle.position-axis*(Mathf.Sign(travel)*excess*weight*.72f);
-                SolveLimb(upper,lower,ankle,target,axis);
             }
 
             internal void Reset()
