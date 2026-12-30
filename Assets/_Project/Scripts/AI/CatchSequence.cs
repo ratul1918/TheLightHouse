@@ -7,6 +7,7 @@ namespace TheLightHouse
         [SerializeField] PlayerHealthState player;
         [SerializeField] Transform stalker;
         [SerializeField] float duration=2;
+        [SerializeField, Min(0)] float faceSeconds=1.05f;
         [SerializeField] float turnSpeed=180;
         [SerializeField, Min(.1f)] float fallSeconds = .88f;
         [SerializeField, Min(.18f)] float eyeHeight = .62f;
@@ -21,7 +22,8 @@ namespace TheLightHouse
         HudRoot hud;
         Transform eye;
         Vector3 upright;
-        Quaternion gaze;
+        Quaternion gaze, fallGaze;
+        Vector3 fallFrom;
         UnityEngine.UI.Image wash;
         InjuryEdges edges;
         void OnEnable()
@@ -39,6 +41,7 @@ namespace TheLightHouse
         }
         void OnRespawned()
         {
+            Held = null;
             StopAllCoroutines();
             if (eye)
             {
@@ -73,6 +76,41 @@ namespace TheLightHouse
             wash = Layer<UnityEngine.UI.Image>();
             edges = Layer<InjuryEdges>();
         }
+        // The last thing he sees is the face, held close, before his legs go.
+        IEnumerator Face(Transform attacker)
+        {
+            var rig = System.Array.Find(attacker.GetComponentsInChildren<Animator>(), a => a.isHuman && a.isActiveAndEnabled);
+            var face = rig ? rig.GetBoneTransform(HumanBodyBones.Head) : null;
+            if (!face) yield break;
+            var from = eye.localPosition;
+            Held = attacker;
+            int solid = CollisionLayers.PlayerClearanceMask | LayerMask.GetMask("Props");
+            for (float t = 0; t < faceSeconds; t += Time.deltaTime)
+            {
+                var target = face.position + Vector3.up * .07f;
+                var flat = Vector3.ProjectOnPlane(target - player.transform.position, Vector3.up);
+                if (flat.sqrMagnitude > .01f)
+                    player.transform.rotation = Quaternion.RotateTowards(player.transform.rotation, Quaternion.LookRotation(flat), 520 * Time.deltaTime);
+                var home = eye.parent.TransformPoint(from);
+                var sight = target - home;
+                float pull = Mathf.SmoothStep(0, 1, t / .3f), near = Mathf.Clamp(sight.magnitude - .62f, 0, .5f);
+                float room = Physics.SphereCast(home, cameraRadius, sight.normalized, out var wall, near, solid, QueryTriggerInteraction.Ignore) &&
+                    !wall.transform.IsChildOf(attacker) ? Mathf.Max(0, wall.distance - .03f) : near;
+                float shake = (1 - t / faceSeconds) * .012f;
+                eye.position = home + sight.normalized * (room * pull) + new Vector3(Mathf.Sin(t * 61), Mathf.Sin(t * 47 + 1), 0) * shake;
+                eye.rotation = Quaternion.Slerp(eye.rotation, Quaternion.LookRotation(target - eye.position), 1 - Mathf.Exp(-16 * Time.deltaTime));
+                wash.color = new Color(.55f, .009f, .015f, bloodOpacity * .45f * Mathf.Exp(-t * 5));
+                edges.Draw(.7f, 0, Vector2.zero);
+                yield return null;
+            }
+            Held = null;
+            fallGaze = eye.localRotation;
+            fallFrom = eye.localPosition;
+        }
+
+        /// <summary>Whoever has him by the collar while the camera is held on the face.</summary>
+        internal static Transform Held { get; private set; }
+
         internal bool TryFatalHit(PlayerHealthState victim, Transform attacker)
         {
             if (!isActiveAndEnabled || active || !victim || victim.CurrentHealth>0 || victim != player || victim.IsCaught) return false;
@@ -91,11 +129,12 @@ namespace TheLightHouse
             eye = movement.GetComponentInChildren<Camera>()?.transform;
             if (eye)
             {
-                upright = eye.localPosition;
-                gaze = eye.localRotation;
+                fallFrom = upright = eye.localPosition;
+                fallGaze = gaze = eye.localRotation;
             }
             int surfaces=CollisionLayers.PlayerClearanceMask | LayerMask.GetMask("Props");
             BeginImpact();
+            if (!reduced && eye && attacker) yield return Face(attacker);
             while (elapsed < duration)
             {
                 elapsed += Time.deltaTime;
@@ -110,7 +149,7 @@ namespace TheLightHouse
                             player.transform.rotation = Quaternion.RotateTowards(player.transform.rotation,
                                 Quaternion.LookRotation(direction), turnSpeed * Time.deltaTime);
                     }
-                    var origin = eye.parent.TransformPoint(upright);
+                    var origin = eye.parent.TransformPoint(fallFrom);
                     var target = eye.parent.TransformPoint(new Vector3(0,eyeHeight,0));
                     var point = Vector3.Lerp(origin,target,impact);
                     if (attacker)
@@ -124,7 +163,7 @@ namespace TheLightHouse
                         out var obstacle,path.magnitude,surfaces,QueryTriggerInteraction.Ignore))
                         point = origin + path.normalized*Mathf.Max(0,obstacle.distance-.02f);
                     eye.position = point;
-                    eye.localRotation = Quaternion.Slerp(gaze, Quaternion.Euler(finalPitch, 0, roll), impact);
+                    eye.localRotation = Quaternion.Slerp(fallGaze, Quaternion.Euler(finalPitch, 0, roll), impact);
                 }
                 float hit = Mathf.SmoothStep(0, 1, elapsed / .13f);
                 wash.color = new Color(.55f, .009f, .015f, bloodOpacity * hit * (.78f - .36f * impact));

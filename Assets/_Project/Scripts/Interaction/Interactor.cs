@@ -422,6 +422,8 @@ namespace TheLightHouse
             bool escape=ladderPrompt!=null || focusedInteractable is HidingSpot or Door { IsLocked:false };
             if (striking && !escape || IslandChart.SuppressPrompt(focusedInteractable) || MiniGameScreen.IsOpen)
                 label = category = null;
+            bool held = DrownedGrasp.Current is { Holding: true };
+            if (held) { label = "Shove it off"; category = null; }
             string path = interactAction != null && interactAction.bindings.Count > 0
                 ? interactAction.bindings[0].effectivePath : null;
             if (label != shownPrompt || category != shownCategory || path != shownPath)
@@ -434,7 +436,8 @@ namespace TheLightHouse
                 {
                     string binding = interactAction?.GetBindingDisplayString(
                         InputBinding.DisplayStringOptions.DontIncludeInteractions, group: "Keyboard&Mouse");
-                    if (ladderPrompt!=null && player.Escape.Active) binding=null;
+                    if (held) binding = "Right mouse";
+                    else if (ladderPrompt!=null && player.Escape.Active) binding=null;
                     else if (focusedInteractable is PhysicalControl { HasAction: false } or Generator { RestartAttempted: true } or LanternInteract { ServicingCircuit: true, RequiresHold: false })
                         binding = null;
                     else if (!string.IsNullOrEmpty(binding) && !service && focusedInteractable?.RequiresHold==true &&

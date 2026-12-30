@@ -261,6 +261,8 @@ namespace TheLightHouse
         }
 
         bool leftTread;
+        CraneAnimation body;
+        int heardLandings;
         private void Start()
         {
             route=new System.Random(routeSeed);
@@ -285,6 +287,7 @@ namespace TheLightHouse
             GameEvents.FlashlightToggled -= OnFlashlightToggled;
         }
 
+        const float PresenceRadius = 8;
         void UpdatePresenceAudio(float gain)
         {
             var audio = SpatialAudio.Instance;
@@ -311,8 +314,9 @@ namespace TheLightHouse
                 nextBreath = Mathf.Max(breathEnds, Time.time + Mathf.Lerp(breathSpacing.x, breathSpacing.y, phase));
             }
             float distance = player ? Vector3.Distance(player.transform.position, transform.position) : closePresenceRadius;
-            float proximity = 1f - Mathf.Clamp01(distance / Mathf.Max(.01f, closePresenceRadius));
-            audio.Loop("crane.rumble", this, transform.position, gain > 0f ? proximity * rumbleGain : 0f);
+            // Felt through the floor from across a room, and strongest within arm's reach.
+            float proximity = 1f - Mathf.Clamp01(distance / Mathf.Max(PresenceRadius, closePresenceRadius));
+            audio.Loop("crane.rumble", this, transform.position, gain > 0f ? Mathf.Pow(proximity, 1.6f) * rumbleGain : 0f);
         }
 
         private void OnFlashlightToggled(bool isOn)
@@ -401,24 +405,27 @@ namespace TheLightHouse
                 if (!Mathf.Approximately(agent.speed,desired)) agent.speed=desired;
             }
             // 3D dragging footsteps while moving
-            if (agent && agent.isOnNavMesh && agent.velocity.sqrMagnitude > 0.08f && Time.time >= nextDragStepTime)
+            if (!body) TryGetComponent(out body);
+            var gait = body ? body.Gait : null;
+            bool footfall = gait != null ? gait.Landings != heardLandings : Time.time >= nextDragStepTime;
+            if (gait != null) heardLandings = gait.Landings;
+            if (agent && agent.isOnNavMesh && agent.velocity.sqrMagnitude > 0.08f && footfall)
             {
                 leftTread=!leftTread;
-                nextDragStepTime = Time.time + (currentState switch
-                {
-                    StalkerState.Hunt => stepCadence.z,
-                    StalkerState.Investigate or StalkerState.Climb => stepCadence.y,
-                    StalkerState.Retreat => stepCadence.w,
-                    _ => stepCadence.x
-                });
+                // Out of sight the steps keep the pace his legs would.
+                float pace = agent.velocity.magnitude;
+                nextDragStepTime = Time.time + Mathf.Clamp(Mathf.Lerp(1.5f, 2.15f, Mathf.InverseLerp(1.9f, 3.5f, pace)) * .5f / pace, .28f, 1.2f);
                 if (load>0)
                 {
                     nextDragStepTime+=load*.15f;
                     tide.Wake.Contact(transform.position,true,false,false,agent.velocity,load);
                 }
                 else if (SpatialAudio.Instance && SpatialAudio.Instance.HasClip("crane.drag"))
+                {
+                    bool chase = currentState == StalkerState.Hunt;
                     GameEvents.RaiseAudioCue(new("crane.drag",transform.position +
-                        transform.right * (leftTread ? -.14f : .14f), playerHidden ? .76f : .65f));
+                        transform.right * (leftTread ? -.14f : .14f), chase ? .95f : playerHidden ? .76f : .65f, chase ? .9f : 1));
+                }
                 else if (dragFootstepClip && audioSource) audioSource.PlayOneShot(dragFootstepClip,.65f);
                 GameEvents.RaiseAudioCue(new("crane.drip",transform.position,.2f));
             }
@@ -614,9 +621,21 @@ namespace TheLightHouse
 
         private void UpdateSearch()
         {
-            if (actTwo && searchedPoints < searchPointCount && !agent.pathPending &&
+            if (actTwo && searchedPoints < searchPointCount && !agent.pathPending && Time.time >= listenUntil &&
                 (!agent.hasPath || agent.pathStatus != NavMeshPathStatus.PathComplete || Arrived()))
             {
+                // Between one corner and the next he stands and listens, tries a handle, or looks back the way he came.
+                if (!listened)
+                {
+                    listened = true;
+                    listenSeconds = Mathf.Lerp(.9f, 2.1f, (float)route.NextDouble());
+                    listenUntil = Time.time + listenSeconds;
+                    glance = route.Next(3) == 0 ? 2.6f : route.Next(2) == 0 ? 1 : -1;
+                    StopNavigation();
+                    TryHandle();
+                    return;
+                }
+                listened = false;
                 searchedPoints++;
                 float angle = (float)route.NextDouble()*Mathf.PI*2;
                 Vector2 offset = new Vector2(Mathf.Cos(angle),Mathf.Sin(angle)) * (searchRadius*Mathf.Sqrt((float)route.NextDouble()));
@@ -624,7 +643,7 @@ namespace TheLightHouse
                 MoveTo(herding ? herding.Bias(destination) : destination);
             }
             if(!agent.hasPath && !agent.pathPending)
-                transform.Rotate(Vector3.up,searchTurnSpeed*.55f*Time.deltaTime,Space.World);
+                transform.Rotate(Vector3.up,searchTurnSpeed*.55f*glance*Time.deltaTime,Space.World);
             searchTimeRemaining -= Time.deltaTime;
             if (searchTimeRemaining > 0f)
             {
@@ -642,6 +661,21 @@ namespace TheLightHouse
                 ResetPatrol(); return;
             }
             ChangeState(StalkerState.Idle);
+        }
+
+        float listenUntil, listenSeconds = 1, glance = 1;
+        bool listened;
+        static readonly Collider[] near = new Collider[24];
+        void TryHandle()
+        {
+            int count = Physics.OverlapSphereNonAlloc(transform.position + Vector3.up, 2.2f, near, CollisionLayers.PlayerClearanceMask, QueryTriggerInteraction.Ignore);
+            for (int i = 0; i < count; i++)
+            {
+                var door = near[i].GetComponentInParent<Door>();
+                if (!door || door.IsOpen) continue;
+                GameEvents.RaiseAudioCue(new("door.rattle", near[i].ClosestPoint(transform.position + Vector3.up), .9f));
+                return;
+            }
         }
 
         void Hidden(PlayerHiddenEvent e)

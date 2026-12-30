@@ -513,3 +513,73 @@ MonoBehaviour:
     clip: {fileID: 8300000, guid: 85c0c1a59aeb9271384dd4795e43ee98, type: 3}
   - id: death.undertow
     clip: {fileID: 8300000, guid: f865c52264d64bb6b7067b0e570902a9, type: 3}
+  - id: drowned.moan.0
+    clip: {fileID: 8300000, guid: 20ed8794c2e0ca95389612e9cd2c0755, type: 3}
+  - id: drowned.moan2.0
+    clip: {fileID: 8300000, guid: ecf566e1f311d6f35a598af560cabdb8, type: 3}
+  - id: drowned.warn.0
+    clip: {fileID: 8300000, guid: 46c7f410c7b4cc53b5036ba545630263, type: 3}
+  - id: drowned.grab.0
+    clip: {fileID: 8300000, guid: 93ad219eb0219862e608f9a8ff4b3480, type: 3}
+  - id: drowned.click.0
+    clip: {fileID: 8300000, guid: 9d6001756fa6d73481fa33f548a01603, type: 3}
+  - id: drowned.moan.1
+    clip: {fileID: 8300000, guid: 4e8999783ab8062924563aa74e3ed3d6, type: 3}
+  - id: drowned.moan2.1
+    clip: {fileID: 8300000, guid: c1c699046e8272ed4f47a5134c33632e, type: 3}
+  - id: drowned.warn.1
+    clip: {fileID: 8300000, guid: ea2cff4fab6986945b36887c876cf123, type: 3}
+  - id: drowned.grab.1
+    clip: {fileID: 8300000, guid: 4ad06d9ec4101de6e05d9c5e773c3786, type: 3}
+  - id: drowned.click.1
+    clip: {fileID: 8300000, guid: 839104f6f56f05fd4e25fdae756a0825, type: 3}
+  - id: drowned.moan.2
+    clip: {fileID: 8300000, guid: 57fe84005a0a0ad4eedb8bc01b2d59a8, type: 3}
+  - id: drowned.moan2.2
+    clip: {fileID: 8300000, guid: 8428305967b527b00963e91224e82ea0, type: 3}
+  - id: drowned.warn.2
+    clip: {fileID: 8300000, guid: 982feb1fb8b582bd345f959e931e80ce, type: 3}
+  - id: drowned.grab.2
+    clip: {fileID: 8300000, guid: a02421113fae4557fdec9595c77703c2, type: 3}
+  - id: drowned.click.2
+    clip: {fileID: 8300000, guid: 9a58f3fc2fea3c006e5a66cfaa744d80, type: 3}
+  - id: drowned.moan.3
+    clip: {fileID: 8300000, guid: b7cf259ee52acd742d81b3bcb63489a7, type: 3}
+  - id: drowned.moan2.3
+    clip: {fileID: 8300000, guid: 2c2a67aede85b5fc995038dd9335ad42, type: 3}
+  - id: drowned.warn.3
+    clip: {fileID: 8300000, guid: d6c2c7bf71f8beaf5cbe944ee978889c, type: 3}
+  - id: drowned.grab.3
+    clip: {fileID: 8300000, guid: 4731053fcbe1532a1f3e61ce2be91855, type: 3}
+  - id: drowned.click.3
+    clip: {fileID: 8300000, guid: 9bea7c2359de2b1fa290aa02849cfc2b, type: 3}
+  - id: drowned.moan.4
+    clip: {fileID: 8300000, guid: b1db5dd1ff1fd0437de3cdb4a37c6e03, type: 3}
+  - id: drowned.moan2.4
+    clip: {fileID: 8300000, guid: 94c0d4defa1fde72e02a8b407ea9aca1, type: 3}
+  - id: drowned.warn.4
+    clip: {fileID: 8300000, guid: 9b38225555b4adffed5568df23d08c4c, type: 3}
+  - id: drowned.grab.4
+    clip: {fileID: 8300000, guid: 77d406ad3de10001102d0a347058b352, type: 3}
+  - id: drowned.click.4
+    clip: {fileID: 8300000, guid: c2752c046da23aa4ccd603d43136b185, type: 3}
+  - id: crane.spotted
+    clip: {fileID: 8300000, guid: 883cc67848ea1c855cea579daa8c8b9b, type: 3}
+  - id: crane.inhale
+    clip: {fileID: 8300000, guid: 9b6e12daf04fc89b2735d77a5781b7fc, type: 3}
+  - id: crane.hurt
+    clip: {fileID: 8300000, guid: aa94654c32c3a6f5065ac0a690e5f19a, type: 3}
+  - id: crane.boss.spotted
+    clip: {fileID: 8300000, guid: a46daacf3c17f393c277357309411191, type: 3}
+  - id: crane.boss.inhale
+    clip: {fileID: 8300000, guid: e947e6981eb97bc7ec04775e62b9b39e, type: 3}
+  - id: crane.boss.hurt
+    clip: {fileID: 8300000, guid: f0806fcd95ff29c37e6491d3005f479f, type: 3}
+  - id: crane.swing
+    clip: {fileID: 8300000, guid: a738b57c9ea2ce71866866975ef92954, type: 3}
+  - id: crane.blow
+    clip: {fileID: 8300000, guid: de2a4a0a49002673975ef9deb648dd53, type: 3}
+  - id: drowned.pound
+    clip: {fileID: 8300000, guid: 7a83f43f1fd8a4b10ca051270da68ff3, type: 3}
+  - id: drowned.scratch
+    clip: {fileID: 8300000, guid: 127f71c07ea10ddbc0ed82ab12375401, type: 3}

@@ -1,0 +1,204 @@
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+namespace TheLightHouse
+{
+    /// <summary>
+    /// From the storm onward a drowned hand can close on Daniel. It always gives him a sound and a raised
+    /// arm first. He can step out of reach, or shove it off once it holds him. A lit lamp stops all of it.
+    /// </summary>
+    public sealed class DrownedGrasp : MonoBehaviour
+    {
+        const float Notice = 2.55f, Escaped = 3f, Within = 1.95f, WarnSeconds = 1.15f, LungeSeconds = .24f;
+        const float BiteEvery = 1.05f, Effort = 20, Rest = 11, AfterMiss = 5;
+        const int Bites = 3;
+        enum Phase { Idle, Warn, Lunge, Hold }
+
+        internal static DrownedGrasp Current { get; private set; }
+        internal bool Reaching => phase is Phase.Warn or Phase.Lunge;
+        internal bool Holding => phase == Phase.Hold && !(health && health.IsCaught);
+
+        DrownedManager shore;
+        PlayerHealthState health;
+        FirstPersonController walker;
+        StalkerAI crane;
+        Camera eye;
+        DrownedFigure figure;
+        Phase phase;
+        float since, next, biteAt;
+        int bites, shoves;
+
+        void OnEnable()
+        {
+            Current = this;
+            shore = GetComponent<DrownedManager>();
+            next = Time.time + 6;
+            GameEvents.PlayerRespawned += Drop;
+        }
+
+        void OnDisable()
+        {
+            GameEvents.PlayerRespawned -= Drop;
+            Drop();
+            if (Current == this) Current = null;
+        }
+
+        void Drop() => Free(Rest);
+
+        bool Bind()
+        {
+            if (!health) health = FindAnyObjectByType<PlayerHealthState>();
+            if (!health) return false;
+            if (!walker) walker = health.GetComponent<FirstPersonController>();
+            if (!eye && walker) eye = walker.GetComponentInChildren<Camera>();
+            if (!crane) crane = FindAnyObjectByType<StalkerAI>(FindObjectsInactive.Include);
+            return walker && eye;
+        }
+
+        // Anything that takes the story or the controls away also takes the hands off him.
+        bool Allowed => shore && shore.isActiveAndEnabled && shore.Advancing && !health.Suspended && !health.IsHidden &&
+            !health.IsRecoveringFromCheckpoint && !MiniGameScreen.IsOpen && !(walker.Escape && walker.Escape.Active) &&
+            !(crane && crane.isActiveAndEnabled && !crane.PostRevealMode && crane.CurrentState == StalkerAI.StalkerState.Hunt);
+
+        void Update()
+        {
+            if (Time.deltaTime <= 0 || !Bind()) return;
+            if (phase == Phase.Idle)
+            {
+                if (Time.time < next || !Allowed || !walker.MovementEnabled || walker.InteractionBlocked || !walker.Grounded) return;
+                next = Time.time + .12f;
+                Seek();
+                return;
+            }
+            if (phase == Phase.Hold && figure && health.IsCaught)
+            {
+                // It does not let go of a dead man until he falls.
+                figure.Presentation.Grasp(eye.transform.position, 1, 1);
+                if (Time.time - biteAt + BiteEvery > .2f && !CatchSequence.Held) Free(Rest);
+                return;
+            }
+            if (!figure || !figure.CanGrasp || !Allowed) { Free(Rest); return; }
+            health.Danger();
+            float t = Time.time - since;
+            var face = eye.transform.position;
+            float away = Distance(figure);
+            if (Holding && away > Escaped) { Free(Rest); return; }
+            if (phase == Phase.Warn)
+            {
+                float raise = Mathf.Clamp01(t / WarnSeconds);
+                figure.Presentation.Grasp(face, .72f * raise, 0);
+                if (away > Escaped || !Clear(figure)) { Free(AfterMiss); return; }
+                if (raise < 1) return;
+                Enter(Phase.Lunge);
+                Cry("drowned.grab", 1);
+                return;
+            }
+            if (phase == Phase.Lunge)
+            {
+                float rush = Mathf.Clamp01(t / LungeSeconds);
+                figure.Presentation.Grasp(face, Mathf.Lerp(.72f, 1, rush), rush);
+                if (rush < 1) return;
+                if (away > Within + .45f || !Clear(figure)) { Free(AfterMiss); return; }
+                Enter(Phase.Hold);
+                bites = shoves = 0;
+                biteAt = Time.time + BiteEvery;
+                walker.LockControls(this, lockLook: true);
+                walker.GetComponent<CameraEffects>()?.Hit(Vector3.forward, .75f);
+                GameEvents.RaiseAudioCue(new("movement.cloth", figure.Presentation.FacePoint, 1, .75f));
+                return;
+            }
+            Hold(face, t);
+        }
+
+        void Hold(Vector3 face, float t)
+        {
+            figure.Presentation.Grasp(face, 1, 1);
+            // His head is dragged round to the thing that has him.
+            var sight = figure.Presentation.FacePoint - face;
+            var flat = Vector3.ProjectOnPlane(sight, Vector3.up);
+            if (flat.sqrMagnitude > .01f)
+            {
+                walker.transform.rotation = Quaternion.RotateTowards(walker.transform.rotation, Quaternion.LookRotation(flat), 460 * Time.deltaTime);
+                walker.RestorePitch(Mathf.MoveTowards(walker.ViewPitch, Mathf.Clamp(-Mathf.Atan2(sight.y, flat.magnitude) * Mathf.Rad2Deg, -30, 35), 170 * Time.deltaTime));
+            }
+            if (t > .18f && Mouse.current?.rightButton.wasPressedThisFrame == true)
+            {
+                walker.GetComponent<CameraEffects>()?.Hit(Vector3.back, .3f);
+                // A spent man still gets free. It only takes him longer.
+                bool fresh = walker.Stamina && walker.Stamina.Current >= Effort;
+                if (++shoves >= (fresh ? 1 : 3)) { BreakAway(true); return; }
+                GameEvents.RaiseAudioCue(new("movement.cloth", face, .9f, .9f));
+            }
+            if (Time.time < biteAt) return;
+            biteAt = Time.time + BiteEvery;
+            int difficulty = GameSettingsManager.Instance?.CurrentOptions?.difficulty ?? 1;
+            var hand = figure.transform;
+            Cry("drowned.click", .9f);
+            health.TakeDamage(difficulty == 0 ? 5 : difficulty == 2 ? 12 : 8, false, hand);
+            if (phase != Phase.Hold) return;
+            if (health.IsCaught) return;
+            if (++bites >= Bites) BreakAway(false);
+        }
+
+        void BreakAway(bool shoved)
+        {
+            var loose = figure;
+            var from = loose.Presentation.transform.position;
+            Free(Rest);
+            if (shoved)
+            {
+                walker.Stamina?.Spend(Mathf.Min(Effort, walker.Stamina.Current), 1.1f);
+                walker.GetComponentInChildren<DanielViewmodel>()?.BracePush();
+                walker.GetComponent<NoiseEmitter>()?.Emit(8);
+                GameEvents.RaiseAudioCue(new("footstep.mud.land.02", from + Vector3.up * 1.25f, .9f, .8f));
+                walker.GetComponent<CameraEffects>()?.Hit(Vector3.forward, .4f);
+            }
+            walker.Stagger(walker.transform.position - from, 2.6f);
+            loose.Repelled(true);
+            loose.StepBack();
+        }
+
+        void Seek()
+        {
+            DrownedFigure nearest = null;
+            float best = Notice;
+            foreach (var candidate in shore.FinaleRoster)
+            {
+                if (!candidate || !candidate.CanGrasp) continue;
+                float away = Distance(candidate);
+                if (away >= best || Mathf.Abs(candidate.Presentation.transform.position.y - walker.transform.position.y) > .55f || !Clear(candidate)) continue;
+                best = away;
+                nearest = candidate;
+            }
+            if (!nearest) return;
+            figure = nearest;
+            figure.BeginGrasp();
+            Enter(Phase.Warn);
+            Cry("drowned.warn", .95f);
+        }
+
+        void Enter(Phase value) { phase = value; since = Time.time; }
+
+        void Cry(string id, float gain)
+        {
+            var at = figure.Presentation.FacePoint;
+            if (!SpatialAudio.Instance) return;
+            SpatialAudio.Instance.Vocal(id + figure.Presentation.Voice, null, at, gain, figure.Presentation.transform);
+        }
+
+        float Distance(DrownedFigure other) => Vector3.ProjectOnPlane(other.Presentation.transform.position - walker.transform.position, Vector3.up).magnitude;
+
+        bool Clear(DrownedFigure other) => !Physics.Linecast(other.Presentation.transform.position + Vector3.up * 1.25f, eye.transform.position - Vector3.up * .2f,
+            CollisionLayers.PlayerClearanceMask & ~LayerMask.GetMask("Drowned", "Player", "Enemy", "Stalker"), QueryTriggerInteraction.Ignore);
+
+        void Free(float rest)
+        {
+            if (phase == Phase.Idle) return;
+            phase = Phase.Idle;
+            next = Time.time + rest;
+            if (figure) figure.EndGrasp();
+            figure = null;
+            if (walker) walker.UnlockControls(this);
+        }
+    }
+}

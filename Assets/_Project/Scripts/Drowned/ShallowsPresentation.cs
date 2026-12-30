@@ -38,9 +38,8 @@ namespace TheLightHouse
         Transform leftArm,rightArm,leftElbow,rightElbow,leftBoot,rightBoot;
         Vector3 motion;
         float resistance,load;
-        bool passage,reached;
-        float nextReach;
-        [SerializeField,Min(1)] float breachInterval=3.8f;
+        bool passage;
+        internal string Voice => "." + build;
         private Mesh nearMesh;
         private Transform[] nearBones;
         private bool reachPending;
@@ -202,6 +201,8 @@ namespace TheLightHouse
             cloth = Color.Lerp(Color.white,cloth,.72f+.28f*phase);
             damp.SetVector(Brine,new Vector4(phase,phase<.46f ? .04f : .89f,Mathf.Lerp(14,32,cadence>1 ? phase : 1-phase),eyeShine));
             head=animator.GetBoneTransform(HumanBodyBones.Head);
+            // The merchant's head was sculpted turned on its bone.
+            if(head) faceAxis=Quaternion.Inverse(head.rotation)*(Quaternion.AngleAxis(build==2 ? 19 : 0,transform.up)*transform.forward);
             SetCoat(false);
             shoulder=animator.GetBoneTransform(phase>.5f ? HumanBodyBones.LeftShoulder : HumanBodyBones.RightShoulder);
             leadingShoulder=phase>.5f ? 1 : -1;
@@ -281,15 +282,11 @@ namespace TheLightHouse
             }
             if(atDoor)
             {
-                if((!reached || (Time.time>=nextReach && pose!=Reach)) && animator.HasState(0,Reach))
-                {
-                    ChangePose(Reach);
-                    nextReach=Time.time+breachInterval*(.86f+.37f*phase);
-                }
-                reached=true;
+                pounding=true;
+                ChangePose(Idle);
                 return;
             }
-            reached=false;
+            pounding=false;
             float speed=velocity.magnitude;
             // Drive the stepping clip while pivoting on the spot at a reversal.
             float pivot=turning ? Mathf.InverseLerp(10,78,Quaternion.Angle(transform.rotation,facing)) : 0;
@@ -310,9 +307,11 @@ namespace TheLightHouse
         internal void Step(Vector3 displacement, bool retreat, bool atDoor=false)
         {
             if (!ready || dawn) return;
+            pounding=false;
             reachPending=atDoor;
             // A pulse can reverse a logical step with the lamp on. Keep the visible
             // body at its last footprint until the authorization gate opens again.
+            ReleaseGrasp();
             Vector3 movement = transform.parent ? transform.parent.InverseTransformVector(displacement) : displacement;
             strideOffset = transform.localPosition - visualRest - movement;
             transform.localPosition = visualRest + strideOffset;
@@ -329,7 +328,7 @@ namespace TheLightHouse
         {
             if (!ready) return;
             SettleStride();
-            reachPending=false;
+            reachPending=pounding=grasping=false;
             dawn = true;
             SetCoat(true);
             recoil=0;
@@ -383,7 +382,8 @@ namespace TheLightHouse
             if (pose==Reach && !animator.IsInTransition(0) && animator.GetCurrentAnimatorStateInfo(0).fullPathHash==Reach &&
                 animator.GetCurrentAnimatorStateInfo(0).normalizedTime>=1f)
                 ChangePose(Idle);
-            if (remainingStride <= 0f) return;
+            if (remainingStride <= 0f || grasping) return;
+            ReleaseGrasp();
             var last=transform.position;
             if(turning && Quaternion.Angle(transform.rotation,facing)>55) return;
             remainingStride -= Time.deltaTime;
@@ -641,12 +641,9 @@ namespace TheLightHouse
             remainingStride=0;
             grounded=false;
             transform.localPosition=visualRest;
-            if (reachPending && animator.HasState(0,Reach))
-            {
-                reachPending=false;
-                ChangePose(Reach);
-            }
-            else ChangePose(Idle);
+            pounding=reachPending;
+            reachPending=false;
+            ChangePose(Idle);
         }
 
         private void SettleStride()

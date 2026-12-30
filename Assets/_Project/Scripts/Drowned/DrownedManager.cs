@@ -72,6 +72,7 @@ namespace TheLightHouse
             }
         }
 
+        internal bool Restless => night && threat && !frozen && !dawnActive;
         internal bool Advancing => CanAdvance && !frozen && !dawnActive;
 
         [SerializeField,Min(0)] float audibleSplash = 9;
@@ -105,6 +106,9 @@ namespace TheLightHouse
         void Start()
         {
             if (figures == null) return;
+            gameObject.AddComponent<DrownedVoice>();
+            // The night watch in Act II only looks. The dead take hold of him from the storm onward.
+            if (gameObject.scene.name is "Act3" or "Act4" or "Act5") gameObject.AddComponent<DrownedGrasp>();
             nightWatch = gameObject.scene.name == "Act2";
             var data=gameObject.scene.name=="Act5" ? Resources.Load<TextAsset>("HarrowTides") : null;
             atlas=data ? JsonUtility.FromJson<TidalPassage.Atlas>(data.text) : null;

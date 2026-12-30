@@ -32,6 +32,9 @@ namespace TheLightHouse
         Vector3 root;
 
         internal bool Active => weight > 0;
+        /// <summary>Counts the boots as they land, so a footstep can be heard when it is seen.</summary>
+        internal int Landings { get; private set; }
+        internal Vector3 Landed { get; private set; }
 
         internal StrideGait(Transform actor, Animator rig)
         {
@@ -80,6 +83,7 @@ namespace TheLightHouse
                     var off = Vector3.ProjectOnPlane(foot.At - ideal, Vector3.up);
                     if (off.magnitude > .34f) foot.At -= off.normalized * (off.magnitude - .34f);
                     foot.At.y = Floor(foot.At);
+                    if (!foot.Planted && !reset) { Landings++; Landed = foot.At; }
                     foot.Planted = true;
                     return;
                 }

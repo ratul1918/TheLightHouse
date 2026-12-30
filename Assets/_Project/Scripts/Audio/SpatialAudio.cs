@@ -255,8 +255,8 @@ namespace TheLightHouse
             PlaySample(request, Brine[brineIndex++ % Brine.Length]);
         }
 
-        internal float Vocal(string cueId, string variant, Vector3 at, float volume, Transform actor = null) =>
-            PlaySample(new AudioCueEvent(cueId, at, volume), variant, actor);
+        internal float Vocal(string cueId, string variant, Vector3 at, float volume, Transform actor = null, float pitch = 1) =>
+            PlaySample(new AudioCueEvent(cueId, at, volume, pitch), variant, actor);
 
         float PlaySample(AudioCueEvent request, string variant, Transform actor = null)
         {
@@ -275,7 +275,7 @@ namespace TheLightHouse
             }
             if (request.Id is "crane.breath" or "crane.boss.breath")
                 voice.source.minDistance = craneBreathRadius;
-            if (request.Id == "drowned.exhale")
+            if (request.Id == "drowned.exhale" || request.Id.StartsWith("drowned.moan", StringComparison.Ordinal))
                 voice.source.minDistance = shorelineBreathRadius;
             voice.gain = voice.target = Mathf.Clamp01(request.Gain);
             voice.source.volume = Gain(voice);
@@ -310,6 +310,13 @@ namespace TheLightHouse
             voice.target = Mathf.Clamp01(gain);
             voice.source.transform.position = position;
             voice.source.pitch = Mathf.Clamp(pitch, .1f, 3f);
+        }
+
+        /// <summary>Drops a bed within a breath instead of over its usual fade.</summary>
+        internal void Cut(string id, UnityEngine.Object owner)
+        {
+            foreach (var voice in voices)
+                if (voice.owner == owner && voice.cue?.id == id) voice.gain = Mathf.Min(voice.gain, .04f);
         }
 
         internal void StopLoop(string id, UnityEngine.Object owner)
@@ -367,8 +374,8 @@ namespace TheLightHouse
             string bus = cue.id switch
             {
                 "movement.breath" or "movement.heart" when mix.HasGroup("Body") => "Body",
-                "crane.breath" or "crane.boss.breath" when mix.HasGroup("Thomas Crane") => "Thomas Crane",
-                "drowned.window" or "drowned.sing" or "drowned.exhale" when mix.HasGroup("The Drowned") => "The Drowned",
+                _ when cue.id.StartsWith("crane.") && cue.bus == "Voice" && mix.HasGroup("Thomas Crane") => "Thomas Crane",
+                _ when cue.id.StartsWith("drowned.") && cue.bus == "Voice" && mix.HasGroup("The Drowned") => "The Drowned",
                 _ => cue.bus
             };
             Route(voice.source, bus, cue.profile, cue.id.StartsWith("crane.", StringComparison.Ordinal));

@@ -110,7 +110,8 @@ namespace TheLightHouse
         internal bool InCover => owner && owner.IsHidden && health && health.CurrentSpot;
         internal bool SeenEntry => InCover && health.CurrentSpot.EntrySeen && health.CurrentSpot.CloseBreathing;
         internal bool Pursued => Danger && stalker.CurrentState == StalkerAI.StalkerState.Hunt;
-        internal bool Emergency => !InCover && Pursued && (stalker.Attacking || stalker.CanBrace);
+        internal bool Emergency => !InCover && (Pursued && (stalker.Attacking || stalker.CanBrace) || Clutched);
+        static bool Clutched => DrownedGrasp.Current is { } dead && (dead.Holding || dead.Reaching);
         internal bool Done(string id) => story && story.HasCompleted(id);
         internal int Progress => Beat switch
         {
@@ -513,6 +514,10 @@ namespace TheLightHouse
                 return GateInterception.Defending ? new("Stay behind Crane","Tower entrance","He is holding the way out.")
                     : new("Follow Crane to the courtyard","Tower front door","Take the spiral down and step through the front door. Crane is guarding the entrance.","tower-front-door");
             // Transient danger never becomes a checkpoint objective or a story signal.
+            if (!preview && Clutched)
+                return DrownedGrasp.Current.Holding
+                    ? new("Shove it off", "Right mouse", "It has hold of you. Push it away before it does more harm.")
+                    : new("Step back", "It is reaching for you", "Get out of arm's reach.");
             if (!preview && Beat!=null && stalker && stalker.isActiveAndEnabled && !stalker.PostRevealMode)
             {
                 var state=stalker.CurrentState;

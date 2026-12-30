@@ -44,6 +44,8 @@ namespace TheLightHouse
         StrideGait gait;
         float armsRaised;
         CaptainReach captain;
+        internal StrideGait Gait => gait != null && gait.Active && activeSkin && activeSkin.isVisible ? gait : null;
+        internal Vector3 Face => head ? head.position + Vector3.up * .07f : transform.position + Vector3.up * 1.6f;
         Animator captainRig;
         [SerializeField, Min(.5f)] float reachFrom = 3f;
         bool adjustedCadence;
@@ -87,6 +89,34 @@ namespace TheLightHouse
             ? animator.GetNextAnimatorStateInfo(0) : animator.GetCurrentAnimatorStateInfo(0)).length);
 
         // The walking clip holds both arms out like a sleepwalker. They hang, and only rise for the last steps to Daniel.
+        // He holds Daniel by the collar and looks at him before he lets him fall.
+        float gripped;
+        readonly System.Collections.Generic.Dictionary<Transform, Vector3> faces = new();
+        bool Gripping => CatchSequence.Held == transform;
+        void Grip()
+        {
+            gripped = Mathf.MoveTowards(gripped, Gripping ? 1 : 0, Time.deltaTime * (Gripping ? 5.5f : 2.4f));
+            if (gripped <= 0 || !gameplayCamera || !activeSkin || !activeSkin.isVisible) return;
+            var eye = gameplayCamera.transform;
+            var toward = Vector3.ProjectOnPlane(eye.position - transform.position, Vector3.up);
+            if (Gripping && toward.sqrMagnitude > .01f)
+                transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(toward), 420 * Time.deltaTime);
+            float weight = Mathf.SmoothStep(0, 1, gripped);
+            Hold(leftArm, leftElbow, leftWrist, -1);
+            Hold(upper, elbow, hand, 1);
+
+            void Hold(Transform shoulder, Transform joint, Transform wrist, float side)
+            {
+                if (!shoulder || !joint || !wrist) return;
+                float reach = Vector3.Distance(shoulder.position, joint.position) + Vector3.Distance(joint.position, wrist.position);
+                var collar = eye.position - Vector3.up * .19f + transform.right * (side * .17f) - toward.normalized * .06f;
+                var goal = shoulder.position + Vector3.ClampMagnitude(collar - shoulder.position, reach * .96f);
+                var before = wrist.position - joint.position; var turn = wrist.rotation;
+                CraneFootPlant.SolveLimb(shoulder, joint, wrist, Vector3.Lerp(wrist.position, goal, weight), transform.right * side * .8f - Vector3.up);
+                wrist.rotation = Quaternion.FromToRotation(before, wrist.position - joint.position) * turn;
+            }
+        }
+
         void CarryArms(float speed, bool hunting)
         {
             float blend = animator.GetFloat(Speed);
@@ -128,11 +158,13 @@ namespace TheLightHouse
             }
             // Coil the right shoulder back, then drive across the planted stance.
             if(attackChest)
-                attackChest.rotation=Quaternion.AngleAxis(21f*draw-13f*amount-7f*through,transform.up)*
-                    Quaternion.AngleAxis(13f*amount-3f*draw,transform.right)*attackChest.rotation;
+                attackChest.rotation=Quaternion.AngleAxis((stalker.Heavy ? .15f : 1)*(21f*draw-13f*amount-7f*through),transform.up)*
+                    Quaternion.AngleAxis(stalker.Heavy ? 24f*amount-15f*draw+8f*through : 13f*amount-3f*draw,transform.right)*attackChest.rotation;
             if(upper.parent && upper.parent!=attackChest)
                 upper.parent.rotation=Quaternion.AngleAxis(draw*11-amount*7-through*4,transform.up)*upper.parent.rotation;
-            var ready=upper.position+transform.right*.29f+transform.up*.18f+transform.forward*.28f;
+            // The heavy blow comes down from over his head. The quick ones come round from the shoulder.
+            var ready=stalker.Heavy ? upper.position+transform.right*.09f+transform.up*(length*.90f)-transform.forward*.10f
+                : upper.position+transform.right*.29f+transform.up*.18f+transform.forward*.28f;
             var goal=Vector3.MoveTowards(upper.position,stalker.StrikeTarget,length*.985f)
                 -(transform.right*.13f+transform.up*.085f)*through;
             // Keep the follow-through on the chest side of the near plane.
@@ -145,6 +177,16 @@ namespace TheLightHouse
             CraneFootPlant.SolveLimb(upper,elbow,hand,Vector3.Lerp(start,goal,Mathf.Lerp(reachStrength,1,amount)*amount),
                 transform.right-Vector3.up*(.45f+.24f*draw-.13f*through));
             hand.rotation=Quaternion.FromToRotation(lowerAxis,hand.position-elbow.position)*wristRotation;
+            if(stalker.Heavy && leftArm && leftElbow && leftWrist)
+            {
+                // Both fists go up together and fall together.
+                float reach=Vector3.Distance(leftArm.position,leftElbow.position)+Vector3.Distance(leftElbow.position,leftWrist.position);
+                var high=leftArm.position-transform.right*.05f+transform.up*(reach*.90f)-transform.forward*.10f;
+                var low=leftArm.position+Vector3.ClampMagnitude(goal-transform.right*.16f-leftArm.position,reach*.97f);
+                CraneFootPlant.SolveLimb(leftArm,leftElbow,leftWrist,
+                    Vector3.Lerp(Vector3.Lerp(leftWrist.position,high,draw*.92f),low,Mathf.Lerp(reachStrength,1,amount)*amount),
+                    -transform.right-Vector3.up*(.45f+.24f*draw));
+            }
             var strike=(stalker.StrikeTarget-upper.position).normalized;
             hand.rotation=GateInterception.FacePalm(hand,indexBase,middleBase,littleBase,
                 strike,transform.up+transform.right*.34f,Mathf.SmoothStep(0,1,amount))*hand.rotation;
@@ -261,6 +303,8 @@ namespace TheLightHouse
             balance=animator ? new ActorBalance(animator) : null;
             expression = animator ? new SpeechExpression(animator,Voice.SpeakerId.ThomasCrane) : null;
             head = animator ? animator.GetBoneTransform(HumanBodyBones.Head) : null;
+            // Read once per rig, before anything has moved the neck.
+            if (head && !faces.ContainsKey(head)) faces[head] = Quaternion.Inverse(head.rotation) * animator.transform.forward;
             attackChest=animator ? animator.GetBoneTransform(HumanBodyBones.Chest) : null;
             attackHips=animator ? animator.GetBoneTransform(HumanBodyBones.Hips) : null;
             opposite=animator ? animator.GetBoneTransform(HumanBodyBones.LeftUpperArm) : null;
@@ -367,15 +411,19 @@ namespace TheLightHouse
                 else cornerLook=Mathf.MoveTowards(cornerLook,0,Time.deltaTime*90f);
                 head.rotation=Quaternion.AngleAxis(cornerLook,Vector3.up)*head.rotation;
                 if(listen>0) head.rotation=Quaternion.AngleAxis(8*listen,transform.forward)*head.rotation;
-                float track=stalker.CurrentState==StalkerAI.StalkerState.Hunt ? .83f : 0;
-                attention=Mathf.MoveTowards(attention,track,Time.deltaTime*3.8f);
+                // The moment he sees Daniel the head comes round before anything else moves.
+                float track=stalker.Noticing || Gripping ? 1 : stalker.CurrentState==StalkerAI.StalkerState.Hunt ? .83f : 0;
+                attention=Mathf.MoveTowards(attention,track,Time.deltaTime*(stalker.Noticing || Gripping ? 11f : 3.8f));
                 blend=Mathf.Max(blend,attention);
             }
             if (blend<=0) return;
             Vector3 toEye = gameplayCamera.transform.position-head.position;
-            if (Vector3.Dot(toEye.normalized,transform.forward)<.3f) return;
-            var correction = Quaternion.FromToRotation(transform.forward,toEye.normalized);
-            head.rotation = Quaternion.RotateTowards(Quaternion.identity,correction,recognitionTurn*blend)*head.rotation;
+            bool snapped=Gripping || stalker && stalker.Noticing;
+            if (Vector3.Dot(toEye.normalized,transform.forward)<(snapped ? -.25f : .3f)) return;
+            // Whatever the clip does with the neck, a man who has seen Daniel looks straight at him.
+            var gaze = snapped && faces.TryGetValue(head,out var axis) ? head.rotation*axis : transform.forward;
+            var correction = Quaternion.FromToRotation(gaze,toEye.normalized);
+            head.rotation = Quaternion.RotateTowards(Quaternion.identity,correction,(snapped ? 68 : recognitionTurn)*blend)*head.rotation;
         }
 
         private void Animate(Transform owner, CraneAnimationCue requested)
@@ -427,6 +475,7 @@ namespace TheLightHouse
             bool protective = finale || (stalker && stalker.PostRevealMode);
             int nextPose = cue switch
             {
+                _ when Gripping => Locomotion,
                 CraneAnimationCue.LightHit => LightHit,
                 CraneAnimationCue.HeavyHit => HeavyHit,
                 CraneAnimationCue.Catch => Catch,
@@ -463,7 +512,7 @@ namespace TheLightHouse
 
             if (!gameplayCamera) gameplayCamera = CinematicView.Current ? CinematicView.Current.Eye : Camera.main;
             if (Time.deltaTime>0 && activeSkin && activeSkin.isVisible && animator.speed>0 &&
-                (!cue.HasValue || pose==Farewell) && (!CinematicView.Current || !CinematicView.Current.Reduced))
+                (!cue.HasValue || pose==Farewell || Gripping) && (!CinematicView.Current || !CinematicView.Current.Reduced))
             {
                 float release=Mathf.SmoothStep(0,1,Mathf.InverseLerp(3.8f,7.6f,Time.time-recognitionAt));
                 Vector3 path=agent && agent.enabled && agent.isOnNavMesh ? agent.desiredVelocity : Vector3.zero;
@@ -486,6 +535,7 @@ namespace TheLightHouse
                 balance.Kneel(transform,kneelingBalance*ease);
             }
             LookAtDaniel();
+            Grip();
             if(gameplayCamera && activeSkin && activeSkin.isVisible)
                 FocusEyes(CourtyardIntervention.Threat(gameplayCamera.transform.position),pose==Farewell || pose==Threat ? 1 : .55f);
             // A culled rig keeps its last bone transforms. Reapplying the additive

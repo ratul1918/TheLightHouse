@@ -52,8 +52,10 @@ namespace TheLightHouse
                 emitter.Emit(loudness);
                 float gain = night && index==NightGaps.Length ? .48f :
                     Mathf.Lerp(.35f,1f,Mathf.Clamp01(index/(float)Mathf.Max(1,intervals.Length-1)));
-                if (SpatialAudio.Instance && SpatialAudio.Instance.HasClip("drowned.knock"))
-                    GameEvents.RaiseAudioCue(new("drowned.knock",transform.position,gain));
+                // The later it gets the less it sounds like someone asking to come in.
+                string blow = night || index<2 ? "drowned.knock" : index%4==3 ? "drowned.scratch" : "drowned.pound";
+                if (SpatialAudio.Instance && SpatialAudio.Instance.HasClip(blow))
+                    GameEvents.RaiseAudioCue(new(blow,transform.position,gain));
                 else if (knock) GetComponent<AudioSource>().PlayOneShot(knock,gain);
                 if (index==0) GameEvents.RequestDialogue(new("","(knocking)"){duration=subtitleDuration});
                 float remaining = finishAt - Time.time;

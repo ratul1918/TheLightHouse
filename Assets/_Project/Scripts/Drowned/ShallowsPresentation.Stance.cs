@@ -104,7 +104,7 @@ namespace TheLightHouse
             step.Stride *= reach;
             return Mathf.Clamp(StrideGait.Rate(step, speed) * walkLength, .08f, 9);
         }
-        const int Joints = 14;
+        const int Joints = 15;
         readonly Transform[] joints = new Transform[Joints];
         readonly Quaternion[] neutral = new Quaternion[Joints], held = new Quaternion[Joints];
         bool holding;
@@ -126,7 +126,7 @@ namespace TheLightHouse
                 HumanBodyBones.LeftUpperArm, HumanBodyBones.LeftLowerArm, HumanBodyBones.RightUpperArm, HumanBodyBones.RightLowerArm,
                 HumanBodyBones.LeftUpperLeg, HumanBodyBones.LeftLowerLeg, HumanBodyBones.LeftFoot,
                 HumanBodyBones.RightUpperLeg, HumanBodyBones.RightLowerLeg, HumanBodyBones.RightFoot,
-                HumanBodyBones.LeftHand, HumanBodyBones.RightHand
+                HumanBodyBones.LeftHand, HumanBodyBones.RightHand, HumanBodyBones.Head
             }) joints[k++] = animator.GetBoneTransform(bone);
             if (!joints[1]) joints[1] = animator.GetBoneTransform(HumanBodyBones.Head);
         }
@@ -134,6 +134,7 @@ namespace TheLightHouse
         // An observed figure is frozen and may not be animated this frame. Undo exactly what was added.
         void ReleaseStance()
         {
+            ReleaseGrasp();
             if (!holding) return;
             holding = false;
             for (int i = 0; i < Joints; i++)
@@ -154,7 +155,7 @@ namespace TheLightHouse
                 footWeight = Mathf.MoveTowards(footWeight, standing && !dawn ? 1 : 0, step * 1.8f);
             }
             float weight = Mathf.SmoothStep(0, 1, bearingWeight) * bearingStrength;
-            if (weight <= 0 && footWeight <= 0) return;
+            if (weight <= 0 && footWeight <= 0 && !Attacking) return;
             for (int i = 0; i < Joints; i++) if (joints[i]) neutral[i] = joints[i].localRotation;
             var b = Bearings[bearing];
             float mirror = phase > .5f ? -1 : 1, moving = Mathf.SmoothStep(0, 1, walkBlend), still = 1 - moving;
@@ -189,6 +190,7 @@ namespace TheLightHouse
                 Gather(6, b.Feet, mirror, stand);
                 Gather(9, b.Feet, -mirror, stand);
             }
+            Attack();
             for (int i = 0; i < Joints; i++) if (joints[i]) held[i] = joints[i].localRotation;
             holding = true;
         }

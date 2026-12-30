@@ -286,7 +286,7 @@ namespace TheLightHouse
             if (dirty || Time.unscaledTime >= poll || mode != options.guidanceLevel || manual || automatic || detailed != (remaining > 0))
             {
                 dirty = false;
-                poll = Time.unscaledTime + (watch.Danger ? .065f : .35f);
+                poll = Time.unscaledTime + (watch.Danger || urgent ? .065f : .35f);
                 var next = watch.Read();
                 if (free && !watch.Danger && !covered && options.guidanceLevel != 2 && save && watch.InspectCover(out var coverKey) &&
                     !save.KnowsChartEntry(coverKey))
@@ -417,7 +417,7 @@ namespace TheLightHouse
                 Layout(Options.chartSize);
                 RenderChart(0);
             }
-            RefreshCourse((available || player.IsHidden && Time.timeScale > 0 && !reading && !(health && health.IsCaught))
+            RefreshCourse((available || DrownedGrasp.Current is { Holding: true } && Time.timeScale > 0 || player.IsHidden && Time.timeScale > 0 && !reading && !(health && health.IsCaught))
                 && !expanded && !DevicePopup.IsOpen && !MiniGameScreen.IsOpen);
             if ((!available || expanded || Options.guidanceLevel != 1 || !Options.chartEnabled || DevicePopup.IsOpen) && world.gameObject.activeSelf)
                 world.gameObject.SetActive(false);

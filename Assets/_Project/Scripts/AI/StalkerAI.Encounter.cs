@@ -129,11 +129,13 @@ namespace TheLightHouse
             if(attackTime<anticipation[weight])return true;
             // Commit before raising any events. Damage listeners may cancel a device or the entire encounter.
             strike=Strike.Release;attackTime=0;
+            GameEvents.RaiseAudioCue(new("crane.swing",transform.position+Vector3.up*1.4f,weight==2 ? 1 : .8f,weight==2 ? .86f : 1));
             if(!Visible(true))return true;
             var pivot=transform.position+Vector3.up*1.35f;
             var swing=committedAim-pivot;
             if(Vector3.Dot(swing,ChestTarget-pivot)<=0)return true;
             if(Vector3.Cross(swing.normalized,ChestTarget-pivot).sqrMagnitude > strikeWidth*strikeWidth)return true;
+            GameEvents.RaiseAudioCue(new("crane.blow",player.transform.position+Vector3.up*1.2f,weight==2 ? 1 : .85f,weight==2 ? .9f : 1.04f));
             player.TakeDamage(damageByWeight[weight],false,transform);
             if(player.IsCaught)
             {
@@ -154,8 +156,31 @@ namespace TheLightHouse
             Clear(walker.transform.position+Vector3.up*1.25f);
         internal float SwingPhase => strike==Strike.Windup ? attackTime/anticipation[weight] : 0;
         internal float FollowThrough => strike==Strike.Release ? Mathf.Sin(Mathf.PI*Mathf.Clamp01(attackTime/.32f)) : 0;
+        internal bool Heavy => weight==2;
         internal float Listening => currentState==StalkerState.CheckHidingSpot && inspectAt>Time.time
-            ? Mathf.Sin(Mathf.PI*Mathf.Clamp01((inspectAt-Time.time)/inspectionSeconds)) : 0;
+            ? Mathf.Sin(Mathf.PI*Mathf.Clamp01((inspectAt-Time.time)/inspectionSeconds))
+            : currentState==StalkerState.Search && listenUntil>Time.time
+            ? Mathf.Sin(Mathf.PI*Mathf.Clamp01((listenUntil-Time.time)/listenSeconds)) : 0;
+
+        // He stops dead, turns his head and speaks before he comes. It is the only warning Daniel gets.
+        const float NoticeSeconds=.85f, NoticeAgain=9;
+        float noticeUntil=float.NegativeInfinity, noticedAt=float.NegativeInfinity;
+        internal bool Noticing => currentState==StalkerState.Hunt && Time.time<noticeUntil;
+        void Notice()
+        {
+            float away=(player.transform.position-transform.position).sqrMagnitude;
+            if(Time.time-noticedAt<NoticeAgain || away<5.3f)return;
+            noticedAt=Time.time;
+            noticeUntil=Time.time+NoticeSeconds;
+            Voice("spotted",1);
+        }
+        void Voice(string cue,float gain)
+        {
+            if(!SpatialAudio.Instance)return;
+            string id=(audioForm && audioForm.IsBoss ? "crane.boss." : "crane.")+cue;
+            float length=SpatialAudio.Instance.Vocal(id,null,transform.position+Vector3.up*1.5f,gain,transform);
+            nextBreath=Mathf.Max(nextBreath,breathEnds=Time.time+length+.35f);
+        }
 
         void TryShove()
         {
@@ -170,6 +195,7 @@ namespace TheLightHouse
             if(delta.magnitude>armReach || Mathf.Abs(delta.y)>.65f ||
                 Vector3.Dot(walker.transform.forward,delta.normalized)<.65f ||
                 !Clear(walker.transform.position+Vector3.up*1.25f))return;
+            Voice("hurt",.85f);
             nextShove=Time.time+shoveRecovery;
             walker.Stamina.Spend(shoveEffort,1.25f);
             walker.GetComponentInChildren<DanielViewmodel>()?.BracePush();
@@ -237,7 +263,7 @@ namespace TheLightHouse
             weight=!audioForm || !audioForm.IsBoss ? 0 : ++chain%3==0 ? 2 : 1;
             committedAim=ChestTarget;
             attackTime=0;strike=Strike.Windup;
-            GameEvents.RaiseAudioCue(new("crane.drag",transform.position,.7f));
+            Voice("inhale",weight==2 ? 1 : .85f);
         }
         void RestoreHuntDistance()
         {
@@ -257,6 +283,18 @@ namespace TheLightHouse
         {
             if(Protected || playerHidden){BeginSearch();return;}
             if(Time.time-lastSeen>forgetAfter){BeginSearch();return;}
+            if(Noticing)
+            {
+                agent.isStopped=true;
+                agent.velocity=Vector3.MoveTowards(agent.velocity,Vector3.zero,18*Time.deltaTime);
+                FaceTarget();
+                return;
+            }
+            if(noticeUntil>0)
+            {
+                noticeUntil=float.NegativeInfinity;
+                if(agent.isStopped) MoveTo(player.transform.position);
+            }
             if(Vector3.Distance(transform.position,player.transform.position)<=armReach && Visible(false))
             {
                 ReachPlayer();return;
@@ -279,6 +317,7 @@ namespace TheLightHouse
                 MiniGameScreen.WarnOfCrane(transform.position);
             if(!fresh || currentState!=StalkerState.Hunt)return;
             GameEvents.RaisePlayerSpotted(new("crane-stalker",searchOrigin));
+            Notice();
             if(isPlayerTorchOn)GameEvents.RaiseStorySignal("stalker-spotted-light");
         }
         void TickPatrol()

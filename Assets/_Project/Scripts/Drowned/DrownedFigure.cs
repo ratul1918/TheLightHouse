@@ -165,9 +165,23 @@ namespace TheLightHouse
             coverPath=null;
             if(presentation)presentation.HoldPassage();
         }
+        bool grasping;
+        internal ShallowsPresentation Presentation => presentation;
+        internal bool CanSpeak => presentation && isActiveAndEnabled && !returning && transform.position.y>-.7f;
+        internal bool CanGrasp => CanSpeak && coverPath==null && !Adversary && transform.position.y>-.35f;
+        internal void BeginGrasp()
+        {
+            grasping=true;
+            if(InPassage || route!=null) presentation.HoldPassage();
+        }
+        internal void EndGrasp()
+        {
+            grasping=false;
+            if(presentation) presentation.LetGo();
+        }
         void Update()
         {
-            if(coverPath!=null)return;
+            if(coverPath!=null || grasping && !returning)return;
             if(Adversary && CanContest)
             {
                 if(Time.deltaTime>0)
@@ -290,7 +304,7 @@ namespace TheLightHouse
 
         public bool Advance()
         {
-            if(Seen || returning || !isActiveAndEnabled || path is not {Length: > 1}) return false;
+            if(Seen || returning || grasping || !isActiveAndEnabled || path is not {Length: > 1}) return false;
             bool rejoining=AtPathEnd && diverted;
             if(AtPathEnd && !rejoining) return false;
             Vector3 from=transform.position;
@@ -326,7 +340,7 @@ namespace TheLightHouse
 
         public void StepBack()
         {
-            if (returning || path == null || step <= 0) return;
+            if (returning || grasping || path == null || step <= 0) return;
             diverted=false;
             Vector3 from = transform.position;
             if (route!=null && !route.Set(path[step-1])) return;
@@ -340,7 +354,7 @@ namespace TheLightHouse
 
         public void Divert(Vector3 target, float distance)
         {
-            if (Seen || returning || !isActiveAndEnabled || distance<=0) return;
+            if (Seen || returning || grasping || !isActiveAndEnabled || distance<=0) return;
             Vector3 flat = target - transform.position;
             flat.y = 0;
             if (flat.sqrMagnitude <= .01f) return;
