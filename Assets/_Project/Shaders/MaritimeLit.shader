@@ -169,6 +169,13 @@ Shader "TheLightHouse/Maritime Lit"
                         half dampCourse = runoff * smoothstep(9.5,19.0,i.pos.y) * saturate(.45h+i.pos.x*.1h);
                         albedo *= lerp(half3(1,1,1),half3(.75,.87,.95),dampCourse);
                         gloss += .064h * runoff + .12h * dampCourse;
+                        // Tar and weed under each band, and the sea's reach at the foot of it.
+                        half3 fallen = SAMPLE_TEXTURE2D_LOD(_Deposit, sampler_BaseMap, float2(atan2(i.pos.x,i.pos.z) * 1.909859, i.pos.y * .047), 1).rgb;
+                        half tar = smoothstep(.34h,.9h,saturate(dot(fallen, half3(2,5,1)))) * (1-abs(n.y)) * saturate(.55h + .45h * _HouseDecay);
+                        albedo *= lerp(half3(1,1,1), half3(.40,.42,.38), tar);
+                        half foot = _Exposure * (1 - smoothstep(.2,2.6,i.pos.y - 1.3 * crust));
+                        albedo *= lerp(half3(1,1,1), half3(.46,.53,.40), foot * .8h);
+                        gloss += .1h * tar + .08h * foot;
                     }
                     else
                     {

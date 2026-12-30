@@ -29,6 +29,30 @@ namespace TheLightHouse
             CreateLayer(anchor,true);
         }
 
+        /// <summary>A tall bank with the moon in it.</summary>
+        internal void Bank(Vector3 at,float strength)
+        {
+            if (!fogMaterial) return;
+            var anchor=new GameObject("Moonlit bank").transform;
+            anchor.SetParent(transform,false);
+            anchor.position=at;
+            CreateLayer(anchor);
+            var particles=anchor.GetComponentInChildren<ParticleSystem>();
+            particles.Stop(true,ParticleSystemStopBehavior.StopEmittingAndClear);
+            var main=particles.main;
+            main.maxParticles=14;
+            main.prewarm=true;
+            main.startSizeX=new ParticleSystem.MinMaxCurve(8,13);
+            main.startSizeY=new ParticleSystem.MinMaxCurve(2.4f,4.2f);
+            main.startColor=new Color(.50f,.62f,.72f,.34f*strength);
+            var emission=particles.emission;emission.rateOverTime=14/lifetime;
+            var shape=particles.shape;shape.scale=new Vector3(15,1.2f,5);
+            anchor.position+=Vector3.up*1.3f;
+            // The house mist is nearly black. This one has to be lighter than whatever stands before it.
+            particles.GetComponent<ParticleSystemRenderer>().material.SetColor("_BaseColor",new Color(.27f,.34f,.40f,.62f));
+            particles.Play();
+        }
+
         void CreateLayer(Transform anchor,bool sea=false)
         {
             var layer=new GameObject("Fog Layer",typeof(ParticleSystem));layer.transform.SetParent(anchor,false);

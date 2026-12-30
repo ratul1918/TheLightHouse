@@ -24,13 +24,14 @@ namespace TheLightHouse
         static void Dress(Scene scene, LoadSceneMode mode)
         {
             int act = scene.name is "Act1" or "Act2" or "Act3" or "Act4" or "Act5" ? scene.name[3] - '0' : 0;
-            Shader.SetGlobalFloat("_HouseDecay", act switch { 2 => .22f, 3 => .46f, 4 => .72f, 5 => 1, _ => 0 });
+            Shader.SetGlobalFloat("_HouseDecay", act switch { 1 => .14f, 2 => .32f, 3 => .49f, 4 => .74f, 5 => 1, _ => 0 });
             if (act == 0) return;
             var root = new GameObject("Harrow visual details");
             SceneManager.MoveGameObjectToScene(root, scene);
             var dressing = root.AddComponent<HarrowDressing>();
             dressing.Apply(scene);
             dressing.Inhabit(act);
+            dressing.Haunt(act);
         }
 
         Mesh lockerTrim, cabinetShell;

@@ -4,7 +4,7 @@ using UnityEngine;
 namespace TheLightHouse
 {
     /// <summary>Small meshes that replace primitive cubes and cylinders in the furnished rooms.</summary>
-    internal static class HarrowJoinery
+    internal static partial class HarrowJoinery
     {
         sealed class Builder
         {

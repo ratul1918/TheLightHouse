@@ -202,7 +202,7 @@ namespace TheLightHouse
             damp.SetVector(Brine,new Vector4(phase,phase<.46f ? .04f : .89f,Mathf.Lerp(14,32,cadence>1 ? phase : 1-phase),eyeShine));
             head=animator.GetBoneTransform(HumanBodyBones.Head);
             // The merchant's head was sculpted turned on its bone.
-            if(head) faceAxis=Quaternion.Inverse(head.rotation)*(Quaternion.AngleAxis(build==2 ? 19 : 0,transform.up)*transform.forward);
+            if(head) faceAxis=Quaternion.Inverse(head.rotation)*(Quaternion.AngleAxis(build==2 ? 8 : 0,transform.up)*transform.forward);
             SetCoat(false);
             shoulder=animator.GetBoneTransform(phase>.5f ? HumanBodyBones.LeftShoulder : HumanBodyBones.RightShoulder);
             leadingShoulder=phase>.5f ? 1 : -1;
