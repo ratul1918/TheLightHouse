@@ -139,6 +139,33 @@ namespace TheLightHouse
             SelectTab(Tab.Display);
         }
 
+        readonly System.Collections.Generic.HashSet<Text> dressed = new();
+        /// <summary>The title screen's lettering. It is narrower and smaller than the scene's, so it is set larger.</summary>
+        void Dress()
+        {
+            var serif = ChartTypefaces.Serif;
+            if (dressed.Count == 0)
+            {
+                // The sheet was half the screen wide. Fill the height that is there.
+                var sheet = (RectTransform)displayTab.transform.parent;
+                if (sheet) sheet.localScale = Vector3.one * 1.28f;
+            }
+            foreach (var label in rootPanel.GetComponentsInChildren<Text>(true))
+            {
+                if (!dressed.Add(label)) continue;
+                label.font = serif;
+                label.fontSize = Mathf.RoundToInt(label.fontSize * 1.22f);
+                if (label.resizeTextForBestFit) label.resizeTextMaxSize = Mathf.RoundToInt(label.resizeTextMaxSize * 1.22f);
+                label.verticalOverflow = VerticalWrapMode.Overflow;
+                if (!label.GetComponentInParent<Button>(true) || label.resizeTextForBestFit) continue;
+                // Longer choices shrink to one line instead of breaking in two.
+                label.verticalOverflow = VerticalWrapMode.Truncate;
+                label.resizeTextForBestFit = true;
+                label.resizeTextMinSize = 12;
+                label.resizeTextMaxSize = label.fontSize;
+            }
+        }
+
         public void Apply()
         {
             if (displayPreview) return;
@@ -349,6 +376,7 @@ namespace TheLightHouse
                     SetupOrRefreshControlsUI();
                 }
             }
+            if (rootPanel) Dress();
         }
 
         private void SetupDisplayChoices()
@@ -761,7 +789,7 @@ namespace TheLightHouse
             headerText.font = font;
             headerText.fontSize = 14;
             headerText.alignment = TextAnchor.MiddleCenter;
-            headerText.color = new Color(0.85f, 0.85f, 0.85f, 1f);
+            headerText.color = DeviceSkin.Brass;
             headerText.text = "KEY REMAPPING — Click REBIND then press any key. Press ESC to cancel.";
 
             // Scroll View Root
@@ -822,7 +850,7 @@ namespace TheLightHouse
             resetAllRt.offsetMax = Vector2.zero;
 
             var resetAllImg = resetAllBtnGo.GetComponent<Image>();
-            resetAllImg.color = new Color(0.25f, 0.15f, 0.15f, 0.9f);
+            resetAllImg.color = DeviceSkin.Slate;
             var resetAllBtn = resetAllBtnGo.GetComponent<Button>();
             resetAllBtn.onClick.AddListener(() =>
             {
@@ -842,7 +870,7 @@ namespace TheLightHouse
             resetAllText.font = font;
             resetAllText.fontSize = 14;
             resetAllText.alignment = TextAnchor.MiddleCenter;
-            resetAllText.color = new Color(1f, 0.8f, 0.8f, 1f);
+            resetAllText.color = DeviceSkin.Bone;
             resetAllText.text = "RESET ALL CONTROLS TO DEFAULT";
 
             // Populate Action Rows
@@ -870,7 +898,7 @@ namespace TheLightHouse
             var hlg = rowGo.GetComponent<HorizontalLayoutGroup>();
             hlg.spacing = 10f;
             hlg.padding = new RectOffset(12, 12, 4, 4);
-            hlg.childControlWidth = false;
+            hlg.childControlWidth = true;
             hlg.childControlHeight = true;
             hlg.childForceExpandWidth = false;
             hlg.childForceExpandHeight = true;
@@ -884,7 +912,7 @@ namespace TheLightHouse
             nameText.font = font;
             nameText.fontSize = 15;
             nameText.alignment = TextAnchor.MiddleLeft;
-            nameText.color = Color.white;
+            nameText.color = DeviceSkin.Bone;
             nameText.text = entry.displayName;
 
             // Current Key Display
@@ -895,7 +923,7 @@ namespace TheLightHouse
             keyText.font = font;
             keyText.fontSize = 15;
             keyText.alignment = TextAnchor.MiddleCenter;
-            keyText.color = new Color(1f, 0.9f, 0.4f, 1f);
+            keyText.color = DeviceSkin.Brass;
             keyText.text = $"[ {entry.currentDisplay} ]";
 
             // Rebind Button
@@ -903,7 +931,7 @@ namespace TheLightHouse
             rebindBtnGo.transform.SetParent(rowGo.transform, false);
             rebindBtnGo.GetComponent<LayoutElement>().preferredWidth = 120f;
             var rebindImg = rebindBtnGo.GetComponent<Image>();
-            rebindImg.color = new Color(0.2f, 0.35f, 0.5f, 0.9f);
+            rebindImg.color = DeviceSkin.Slate;
             var rebindBtn = rebindBtnGo.GetComponent<Button>();
 
             var rebindTextGo = new GameObject("Text", typeof(RectTransform), typeof(Text));
@@ -925,7 +953,7 @@ namespace TheLightHouse
             resetBtnGo.transform.SetParent(rowGo.transform, false);
             resetBtnGo.GetComponent<LayoutElement>().preferredWidth = 80f;
             var resetImg = resetBtnGo.GetComponent<Image>();
-            resetImg.color = new Color(0.3f, 0.2f, 0.2f, 0.8f);
+            resetImg.color = new Color(.10f, .15f, .17f, 1f);
             var resetBtn = resetBtnGo.GetComponent<Button>();
 
             var resetTextGo = new GameObject("Text", typeof(RectTransform), typeof(Text));

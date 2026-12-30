@@ -179,11 +179,15 @@ Shader "TheLightHouse/Harrow Ground"
                 half moisture = pools * saturate(.28 + track*.27 + _GlobalWetness*.58 + sand*.18);
                 ground.albedo *= lerp(half3(1.03,1.02,.98),half3(.61,.68,.70),moisture);
                 ground.albedo *= lerp(half3(1,1,1),half3(.78,.91,.70),duff*(1-track));
+                // Standing water in the lowest hollows, wider once the rain has set in.
+                half brim = .66h - .25h * _GlobalWetness;
+                half puddle = smoothstep(brim, brim + .11h, moisture) * smoothstep(.93,.985,n.y) * (1 - .6h * grass);
+                ground.albedo *= half3(.37,.355,.335) * (1 - .5h * puddle);
                 half farField = smoothstep(12,56,distance(p,GetCameraPositionWS()));
                 half3 detail = ground.perturbation * (1-.48*farField);
                 half3 normal = normalize(n + .66 * (detail - n * dot(n,detail)));
                 half film = smoothstep(.19,.69,moisture) * _GlobalWetness * smoothstep(.87,.99,n.y);
-                normal = normalize(lerp(normal,half3(0,1,0),.74*film));
+                normal = normalize(lerp(normal,half3(0,1,0),max(.74*film,.95h*puddle)));
                 // Let the strand retain a shallow wet fringe in existing pebble hollows.
                 half recess = saturate((1 - ground.aoGloss.x) * 1.6 + pools * .45);
                 half tide = 1 - smoothstep(.035,.41,height - sand * recess * .18);
@@ -191,7 +195,7 @@ Shader "TheLightHouse/Harrow Ground"
                 ground.albedo *= lerp(half3(1,1,1),half3(.66,.74,.77),tide);
                 ground.albedo *= (1 + breakup * .39) * (1 - .24 * tide - _Rain * _GlobalWetness);
                 half smoothness = min(.77, .07 + ground.aoGloss.y * .64 + .38 * tide + .13 * fringe * recess + _GlobalWetSmoothnessBoost);
-                return IslandLight(i.positionCS,p,normal,ground.albedo,0,min(.88,smoothness+.18*moisture+.12*film),lerp(1,ground.aoGloss.x,.4),i.fog);
+                return IslandLight(i.positionCS,p,normal,ground.albedo,0,min(.94,smoothness+.18*moisture+.12*film+.5h*puddle),lerp(1,ground.aoGloss.x,.4),i.fog);
             }
             ENDHLSL
         }

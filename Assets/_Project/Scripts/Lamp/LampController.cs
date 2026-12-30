@@ -168,6 +168,8 @@ namespace TheLightHouse
                 // Close the long idle gap after the cellar inspection. Once the beam
                 // actually weakens, keep its original burn rate and escape window.
                 drain *= nightWatch ? firstReserveBurnMultiplier : reserveBurnMultiplier;
+            // Act I keeps its rate, so the first ignition can always be finished.
+            if (nightActive && DeadReckoning.Active) drain *= DeadReckoning.FuelUse;
             currentFuel = Mathf.Max(0f, currentFuel - drain * Time.deltaTime);
             if (enableNightDrain && nightActive && !requestedReserve && currentFuel <= reserveFuelThreshold)
                 RequestReserve();

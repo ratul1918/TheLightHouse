@@ -63,6 +63,9 @@ Shader "TheLightHouse/Maritime Lit"
                 half4 wear : TEXCOORD3;
             };
 
+            // 0 in Act I, 1 by Act V. Set by HarrowDressing for the chapter that is loaded.
+            float _HouseDecay;
+
             Pixel Vert(Vertex v)
             {
                 UNITY_SETUP_INSTANCE_ID(v);
@@ -198,6 +201,43 @@ Shader "TheLightHouse/Maritime Lit"
                         gloss += .10h * polish;
                     }
                     gloss = min(.8h,gloss);
+                }
+                half indoor = step(_Exposure,.01h) * _HouseDecay;
+                UNITY_BRANCH if (indoor > .01h)
+                {
+                    float2 along = float2(i.pos.x + i.pos.z, i.pos.y);
+                    half3 broad = SAMPLE_TEXTURE2D(_Deposit, sampler_BaseMap, along * float2(.21,.13) + .37).rgb;
+                    half bloom = saturate(dot(broad, half3(2,5,1)));
+                    half3 fall = SAMPLE_TEXTURE2D(_Deposit, sampler_BaseMap, along * float2(1.13,.055)).rgb;
+                    half run = smoothstep(.3h,.86h,saturate(dot(fall, half3(2,5,1))));
+                    half upright = saturate(1 - abs(n.y) * 1.6);
+                    // Rain finds the joints first: long runs down walls, rings on boards.
+                    half seep = upright * run * (.35h + .65h * bloom) + (1 - upright) * smoothstep(.42h,.8h,bloom) * .8h;
+                    albedo *= lerp(half3(1,1,1), half3(.44,.47,.42), saturate(seep * indoor * 1.15h));
+                    gloss += .2h * seep * indoor;
+                    // Limewash and paper lift away from the damp and leave the brown ground coat.
+                    if (_TowerWear < .5h && _Mapping > .5h && _Mapping < 1.5h && upright > .5h)
+                    {
+                        half scab = bloom * .62h + crust * .38h;
+                        half from = lerp(1.02h,.5h,indoor);
+                        half bare = smoothstep(from, from + .035h, scab);
+                        half curl = smoothstep(from - .06h, from, scab) * (1 - bare);
+                        albedo = lerp(albedo, albedo * half3(.42,.36,.30), bare);
+                        albedo *= 1 + .5h * curl;
+                    }
+                    // The night the sea came in. Ground floor and cellar keep its line.
+                    if (_HouseDecay > .5h && i.pos.y < 3)
+                    {
+                        float reach = (i.pos.y > -.3 ? .16 : -4.35) + lerp(-.2,.92,_HouseDecay) + .13 * (bloom - .5) + .03 * sin(along.x * 2.3);
+                        half under = 1 - smoothstep(reach - .16, reach, i.pos.y);
+                        half line_ = saturate(1 - abs(i.pos.y - reach) * 24) * upright;
+                        half weed = under * upright * smoothstep(.3h,.62h,run * .5h + crust * .5h) * smoothstep(reach, reach - .5, i.pos.y);
+                        albedo *= lerp(half3(1,1,1), half3(.55,.6,.57), under);
+                        albedo = lerp(albedo, half3(.075,.105,.048) * (.6h + crust), weed * .72h);
+                        albedo = lerp(albedo, half3(.5,.49,.44), line_ * (.25h + .5h * crust));
+                        gloss += .24h * under;
+                    }
+                    gloss = min(.84h, gloss);
                 }
                 half4 surface = IslandLight(i.positionCS, i.pos, normalWS, albedo, mask.r, gloss,
                                    lerp(1, mask.g, .42h), i.wear.x);

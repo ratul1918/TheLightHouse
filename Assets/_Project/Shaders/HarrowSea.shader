@@ -203,7 +203,10 @@ Shader "TheLightHouse/Harrow Sea"
                 float optical = min(waterDepth,verticalDepth / max(.53,abs(GetWorldSpaceNormalizeViewDir(input.worldPos).y)));
                 float depthFade = .09 + .98 * (1-exp2(-1.72*optical));
                 half contactLine = (1-smoothstep(.025,.20,waterDepth)) * smoothstep(.006,.037,waterDepth);
-                shoreFoam = saturate(shoreFoam*.63 + contactLine * (.33+.61*grain));
+                // A second and third line of spent foam ride in over the shelf.
+                half swash = .5 + .5 * sin(8.6*verticalDepth - 1.05*t + 2.4*chopA.a + .16*p.x);
+                half spent = smoothstep(.80,.97,swash) * (1-smoothstep(.35,1.35,verticalDepth)) * smoothstep(.40,.66,grain);
+                shoreFoam = saturate(shoreFoam*.86 + contactLine * (.40+.66*grain) + spent*(.34+.3*_CampaignSeaState));
                 #else
                 // The menu ocean has no island depth field.
                 float depthFade = smoothstep(0.04, 0.45, waterDepth);

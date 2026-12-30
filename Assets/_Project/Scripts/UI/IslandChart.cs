@@ -232,6 +232,8 @@ namespace TheLightHouse
         bool courseShown = true;
         bool defensive, covered, exposed;
         bool serviceInterrupted;
+        internal static bool InPlay => active && active.isActiveAndEnabled && !active.expanded;
+        internal static bool Threatened => active && active.watch != null && (active.watch.Danger || active.watch.Emergency || active.watch.InCover);
         internal static bool ServiceInterrupted => active && active.serviceInterrupted;
         internal static void Report(string message, bool interrupted)
         {
@@ -422,10 +424,11 @@ namespace TheLightHouse
             if(available && binding!=null && binding.WasPressedThisFrame() && cancelFrame!=Time.frameCount)
             {
                 if(expanded) Close();
+                else if(DeadReckoning.Active) hud.Feedback("No chart on this watch");
                 else {expanded=true;player.LockControls(this,true);viewed=-1;size=-1;}
             }
             var options=Options;
-            float opacity=available && (expanded||options.chartEnabled && options.guidanceLevel!=2 && courseShown) ? (expanded?1:Mathf.Clamp(options.chartOpacity,.35f,1)):0;
+            float opacity=available && (expanded||options.chartEnabled && !DeadReckoning.Active && options.guidanceLevel!=2 && courseShown) ? (expanded?1:Mathf.Clamp(options.chartOpacity,.35f,1)):0;
             if (DevicePopup.IsOpen) opacity = 0f;
             visibility.alpha=options.motionSicknessReduction||options.reducedCameraShake?opacity:
                 Mathf.MoveTowards(visibility.alpha,opacity,Time.unscaledDeltaTime*6);

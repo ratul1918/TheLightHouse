@@ -5,7 +5,7 @@ using UnityEngine.SceneManagement;
 namespace TheLightHouse
 {
     // Bind after deserialization, so rebuilt chapters and older scenes use the same visual anchors.
-    public sealed class HarrowDressing : MonoBehaviour
+    public sealed partial class HarrowDressing : MonoBehaviour
     {
         const string Bank = "HarrowDress/";
         readonly Dictionary<string, Material> variants = new();
@@ -23,10 +23,14 @@ namespace TheLightHouse
 
         static void Dress(Scene scene, LoadSceneMode mode)
         {
-            if (scene.name is not ("Act1" or "Act2" or "Act3" or "Act4" or "Act5")) return;
+            int act = scene.name is "Act1" or "Act2" or "Act3" or "Act4" or "Act5" ? scene.name[3] - '0' : 0;
+            Shader.SetGlobalFloat("_HouseDecay", act switch { 2 => .22f, 3 => .46f, 4 => .72f, 5 => 1, _ => 0 });
+            if (act == 0) return;
             var root = new GameObject("Harrow visual details");
             SceneManager.MoveGameObjectToScene(root, scene);
-            root.AddComponent<HarrowDressing>().Apply(scene);
+            var dressing = root.AddComponent<HarrowDressing>();
+            dressing.Apply(scene);
+            dressing.Inhabit(act);
         }
 
         Mesh lockerTrim, cabinetShell;
@@ -409,7 +413,7 @@ namespace TheLightHouse
                 "Stone" when r.transform.parent?.name=="Tower"=>"rustic_stone_wall",
                 "Walls" when !r.name.Contains("Corbel")=>"stone_wall",
                 "Vault" when r.name.Contains("Cellar")||r.name.Contains("Corridor")=>"mossy_stone_wall",
-                "Steps" when r.name.Contains("Treads") || r.name.Contains("Landing") || r.name.Contains("Floor")=>"old_wood_floor",
+                "Steps" when r.name.Contains("Tread") || r.name.Contains("Landing") || r.name.Contains("Floor")=>"old_wood_floor",
                 "Steps"=>"Metal063",
                 "Slate"=>"grey_roof_tiles",
                 "Walkway" or "Pier"=>"wood_planks_grey",
@@ -421,6 +425,14 @@ namespace TheLightHouse
             // Bare metal mirrored the open sky inside the closed tower. Painted iron does not.
             if(key=="Metal063" && r.sharedMaterial.name=="Steps" && r.sharedMaterial.HasProperty("_Mask"))
                 r.sharedMaterial.SetTexture("_Mask",Finish("old_wood_floor")[0].GetTexture("_Mask"));
+            if(r.sharedMaterial.name=="Court" && r.sharedMaterial.HasProperty("_BaseColor"))
+            {
+                // Pale slabs read as snow under the moon. Trodden gravel over the same mapping does not.
+                Cover(r,"rocky_trail");
+                r.sharedMaterial.SetColor("_BaseColor",new(.46f,.44f,.41f));
+                r.sharedMaterial.SetTextureScale("_BaseMap",Vector2.one*.55f);
+                return;
+            }
             if(r.sharedMaterial.name!="Island" || !r.sharedMaterial.HasProperty("_Soil"))return;
             if(!variants.TryGetValue("Island",out var mat))
             {

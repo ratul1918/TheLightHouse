@@ -14,7 +14,7 @@ namespace TheLightHouse
         static readonly string[] Parts={"Jacket","Sweater","Trousers","Boots","Accessories"};
         static readonly string[] Modes={"Story","Survival","Nightmare"};
         static readonly string[] Descriptions={
-            "Explore at your own pace. Sprint longer and recover faster.",
+            "Explore at your own pace. Sprint longer, recover faster.",
             "The original balance of effort and recovery.",
             "Shorter sprints. Slower recovery. Plan your escape."};
         readonly Text[] names=new Text[5];
@@ -26,6 +26,8 @@ namespace TheLightHouse
         CanvasGroup veil;
         Text message, sync, zoomLabel;
         bool confirmed;
+        Text reckoning;
+        bool hard;
         void OnEnable() => NetworkRuntimeState.DirectorMessage+=OnReceipt;
         void OnDisable() => NetworkRuntimeState.DirectorMessage-=OnReceipt;
         void OnReceipt(string type,string payload,long sequence)
@@ -50,7 +52,18 @@ namespace TheLightHouse
         static RectTransform Box(Transform parent,string id,float x,float y,float w,float h) =>
             Rect(parent,id,Vector2.up,Vector2.up,new(x,-y-h),new(x+w,-y));
         static Text Copy(Transform parent,string id,string value,float x,float y,float w,float h,int size,Color tint,bool heading=false) =>
-            Label(Box(parent,id,x,y,w,h),value,size,tint,TextAnchor.MiddleLeft,heading);
+            Lettered(Label(Box(parent,id,x,y,w,h),value,heading?size:size+5,tint,TextAnchor.MiddleLeft,heading),heading);
+        static Button Action(RectTransform area,string text,UnityEngine.Events.UnityAction invoke,int size=19)
+        {
+            var button=DeviceSkin.Action(area,text,invoke,size+4);
+            Lettered(button.GetComponentInChildren<Text>());
+            return button;
+        }
+        static Text Lettered(Text label,bool heading=false)
+        {
+            if(!heading) label.font=ChartTypefaces.Serif;
+            return label;
+        }
         static IEnumerator FocusDifficulty(Button button)
         {
             // Consume the wardrobe's Enter before the UI module can submit the ferry button.
@@ -122,7 +135,7 @@ namespace TheLightHouse
             Copy(panel,"Instruction","Choose how quickly Daniel tires when sprinting.",1,107,518,36,18,Bone);
             Plate(Box(panel,"Rule",0,156,520,1),Brass);
             BuildDifficulty();
-            message=Copy(panel,"Profile status",KeeperProfile.Guest?"Guest   /   Saved on this device":"Account   /   "+KeeperProfile.Account,0,526,520,48,16,Brass);
+            message=Copy(panel,"Profile status",KeeperProfile.Guest?"Guest   /   Saved on this device":"Account   /   "+KeeperProfile.Account,0,DeadReckoning.Unlocked?158:526,520,DeadReckoning.Unlocked?26:48,16,Brass);
             message.supportRichText=false;
             Action(Box(panel,"Back",0,580,140,48),"Back",Back);
             var next=Action(Box(panel,"Primary action",171,580,349,48),"Board the ferry",Next,19);
@@ -169,6 +182,7 @@ namespace TheLightHouse
         {
             var label=Copy(parent,id,value,x,y,w,h,size,Bone);
             label.font=serif;
+            label.fontSize=size;
             label.alignment=align;
             return label;
         }
@@ -316,6 +330,15 @@ namespace TheLightHouse
                 Copy(option,"Effect",Descriptions[i],24,43,464,47,16,Bone);
                 button.onClick.AddListener(()=>{draft.difficulty=index; Refresh();});
             }
+            reckoning=null;
+            if(DeadReckoning.Unlocked)
+            {
+                var toggle=Action(Box(panel,"Dead Reckoning",0,520,520,50),"",()=>{hard=!hard;Refresh();},16);
+                reckoning=toggle.GetComponentInChildren<Text>();
+                Lettered(reckoning).fontSize=22;
+                reckoning.alignment=TextAnchor.MiddleLeft;
+                reckoning.rectTransform.offsetMin=new(24,2);
+            }
             Refresh();
         }
 
@@ -329,6 +352,7 @@ namespace TheLightHouse
                     indicators[i].color=on?Brass:Slate;
                     indicators[i].transform.parent.Find("Mode").GetComponent<Text>().text=on?Modes[i]+"    /    Selected":Modes[i];
                 }
+                if(reckoning) reckoning.text=hard?"Dead Reckoning    /    On   ·   No chart, a thirsty lamp":"Dead Reckoning    /    Off";
                 return;
             }
             for(int i=0;i<Parts.Length;i++)
@@ -415,6 +439,7 @@ namespace TheLightHouse
                 draft=saved;
             }
             KeeperProfile.Commit(draft);
+            DeadReckoning.Choose(hard);
             GameSettingsManager.Instance?.UpdateOptions(o=>o.difficulty=draft.difficulty);
             yield return Fade(group,1,0);
             panel.gameObject.SetActive(false);

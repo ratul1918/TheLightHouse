@@ -184,10 +184,15 @@ namespace TheLightHouse
                 if(log){
                     Entry("Condition check",()=>ShowDetail("At last check",log.Condition(health,player)));
                     Entry("Optional fieldwork",()=>ShowDetail("Optional fieldwork",log.Tasks()));
+                    Entry($"The six men   ·   {Keepsake.Count}/{Keepsake.All.Length}",()=>{
+                        GameEvents.RaiseAudioCue(new("ui.page", Vector3.zero, paperGain));
+                        ShowDetail("The men of the crossing",Keepsake.Memorial());
+                    });
                     Entry("Distinctions",()=>ShowDetail("Distinctions",log.Honors()));
                     for(int n=1;n<=5;n++){
                         string report=log.Summary(n);
-                        if(report.Length>0)Entry("Act "+n+" report",()=>ShowDetail("Watch complete",report));
+                        string page=log.Page(n);
+                        if(report.Length>0)Entry("Act "+n+" report",()=>ShowDetail("Watch complete",report+"\n\n"+page));
                     }
                 }
                 ShowLive("Current watch", IslandChart.CurrentWatch);
@@ -268,7 +273,7 @@ namespace TheLightHouse
             familyPhotograph.gameObject.SetActive(false);
             reader.gameObject.SetActive(true);
             title.text = heading;
-            detail.fontSize = Mathf.RoundToInt(23 * LogbookReaderUI.ReadingScale);
+            detail.fontSize = Mathf.RoundToInt(28 * LogbookReaderUI.ReadingScale);
             detail.text = content;
             reader.StopMovement();
             LayoutRebuilder.ForceRebuildLayoutImmediate(reader.content);
@@ -289,8 +294,7 @@ namespace TheLightHouse
 
         void BuildPresentation()
         {
-            bodyFont = Resources.Load<Font>("Interface/Inter") ?? (listLabel && listLabel.font ? listLabel.font :
-                Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf"));
+            bodyFont = ChartTypefaces.Serif;
             if (!panel) panel = new GameObject("Inventory and journal", typeof(RectTransform), typeof(Image));
             var frame = (RectTransform)panel.transform;
             if (frame.parent != transform) frame.SetParent(transform, false);
@@ -309,7 +313,9 @@ namespace TheLightHouse
             rows.spacing = 6f;
             rows.childForceExpandHeight = false;
             entries.gameObject.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
-            title = Label(frame,"Title",24,Brass);
+            title = Label(frame,"Title",31,Brass);
+            title.font = ChartTypefaces.Display;
+            title.alignment = TextAnchor.MiddleLeft;
             Place(title.rectTransform,new(.40f,.73f),new(.96f,.82f));
             reader = AddScroll(frame, "Item details", new(.40f,.19f), new(.96f,.70f));
             var photoArea = new GameObject("Evidence illustration", typeof(RectTransform));
@@ -327,7 +333,7 @@ namespace TheLightHouse
             equipmentLabel = equipmentButton.GetComponentInChildren<Text>();
             detail = reader.content.gameObject.AddComponent<Text>();
             detail.font = bodyFont;
-            detail.fontSize = 23;
+            detail.fontSize = 28;
             detail.color = Bone;
             detail.verticalOverflow = VerticalWrapMode.Overflow;
             detail.raycastTarget = false;
@@ -412,11 +418,12 @@ namespace TheLightHouse
             colors.highlightedColor = colors.selectedColor = new Color(.9f,.85f,.71f);
             button.colors = colors;
             button.onClick.AddListener(action);
-            var label = Label(node.transform,name,19,Bone);
+            var label = Label(node.transform,name,25,Bone);
             Place(label.rectTransform,new(.06f,.08f),new(.94f,.92f));
             label.alignment = TextAnchor.MiddleLeft;
             label.resizeTextForBestFit = true;
-            label.resizeTextMinSize = 14;
+            label.resizeTextMinSize = 16;
+            label.resizeTextMaxSize = 27;
             return button;
         }
 

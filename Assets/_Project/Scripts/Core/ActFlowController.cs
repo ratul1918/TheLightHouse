@@ -159,6 +159,7 @@ namespace TheLightHouse
         public void ApplyOptions(GameOptionsData options)=>saves?.SetOptions(options);
         void BeginTransition(string sceneName, bool waitForDialogue = false){if(!transitioning)StartCoroutine(Transition(sceneName, waitForDialogue));}
         [SerializeField, Min(0)] float chapterReadSeconds = 3.4f;
+        [SerializeField, Min(0)] float entryReadSeconds = 2.6f;
         IEnumerator Transition(string sceneName, bool waitForDialogue)
         {
             transitioning = true;
@@ -195,7 +196,7 @@ namespace TheLightHouse
             if (waitForDialogue)
             {
                 load.allowSceneActivation = false;
-                yield return new WaitForSecondsRealtime(chapterReadSeconds);
+                yield return new WaitForSecondsRealtime(chapterReadSeconds + (loading.HasEntry ? entryReadSeconds : 0));
                 load.allowSceneActivation = true;
             }
             while (!load.isDone)

@@ -94,7 +94,7 @@ namespace TheLightHouse
                 float restingFov = GameSettingsManager.Instance?.CurrentOptions?.fov ?? settings.baseFov;
                 if (!(restingFov > 0f && restingFov < 180f)) restingFov = settings.baseFov;
                 float boost = sprinting && !settings.disableBobAndFov ? settings.sprintFovIncrease : 0f;
-                camera.fieldOfView = Mathf.Lerp(camera.fieldOfView, restingFov + boost, blend);
+                camera.fieldOfView = Mathf.Lerp(camera.fieldOfView, restingFov + boost + PadResponse.Flinch, blend);
             }
             dip = Mathf.Lerp(dip, 0f, blend);
             shake = Mathf.Lerp(shake, 0f, blend);

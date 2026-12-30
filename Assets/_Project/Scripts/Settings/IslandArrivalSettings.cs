@@ -24,7 +24,7 @@ namespace TheLightHouse
         [Range(.6f, 1.4f)] public float pineSpraySize = 1f;
         [Min(100)] public float seaSize=500;
         [Range(16,128)] public int seaSegments=64;
-        [Range(0,.4f)] public float waveHeight=.13f;
+        [Range(0,.4f)] public float waveHeight=.165f;
         [Header("Waterline and landing")]
         [Range(45, 75)] public float nearSeaExtent = 50;
         [Range(.25f, 1.5f)] public float shingleDensity = 1;

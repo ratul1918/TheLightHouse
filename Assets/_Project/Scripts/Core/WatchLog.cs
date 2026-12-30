@@ -85,7 +85,32 @@ namespace TheLightHouse
             if(!dirty){dirty=true;Invoke(nameof(Flush),.4f);}
         }
         void Flush(){if(dirty && Active)save.Save();dirty=false;}
-        void Award(int i)=>Mark("watch/award/"+i);
+        void Award(int i)
+        {
+            if (Has("watch/award/"+i)) return;
+            Mark("watch/award/"+i);
+            WaxStamp.Press(Awards[i]);
+        }
+        internal void Keep(int i)
+        {
+            if (!Active) return;
+            Mark(Keepsake.Key+i);
+            if (Keepsake.Count == Keepsake.All.Length) WaxStamp.Press("All Hands Named");
+        }
+        /// <summary>Lines for the page Daniel writes when an act ends.</summary>
+        internal string Page(int n)
+        {
+            if (!Has($"watch/{n}/summary")) return "";
+            int Read(string key) => int.TryParse(save.WatchRead($"watch/{n}/{key}="), out int v) ? v : 0;
+            int time = Read("time"), seen = Read("seen"), deaths = Read("deaths");
+            int due = Keepsake.All.Count(k => k.Act <= n), left = due - Enumerable.Range(0, Keepsake.All.Length).Count(i => Keepsake.All[i].Act <= n && Has(Keepsake.Key+i));
+            int open = 2 - CountGoals(n);
+            string page = $"On watch {time/60}:{time%60:00}.   " + (seen == 0 ? "Nobody saw me." : seen == 1 ? "Seen once." : $"Seen {seen} times.") +
+                (deaths == 0 ? "" : deaths == 1 ? "   Lost the light once." : $"   Lost the light {deaths} times.");
+            page += "\n" + (left == 0 ? "Everything the sea returned is accounted for." : left == 1 ? "One keepsake is still out there." : $"{left} keepsakes are still out there.");
+            if (open > 0) page += open == 1 ? "   One piece of fieldwork left undone." : "   Both pieces of fieldwork left undone.";
+            return page;
+        }
         void Increment(string key)
         {
             if(!Active)return;
@@ -96,7 +121,14 @@ namespace TheLightHouse
         void Retry()=>Increment("retries");
         void Alarm(){if(Active && act==2 && Has("A2-B05"))Mark(Prefix+"alarm");}
         void Heard(NoiseEmittedEvent e){if(e.PlayerAction)Alarm();}
-        void Seen(PlayerSpottedEvent e)=>Alarm();
+        float seenAt = float.NegativeInfinity;
+        void Seen(PlayerSpottedEvent e)
+        {
+            Alarm();
+            // One chase counts once. The next checkpoint stores it.
+            if (Active && Time.unscaledTime - seenAt > 12) save.WatchValue(Prefix+"seen=",(Number("seen")+1).ToString());
+            seenAt = Time.unscaledTime;
+        }
         void Cover(HidingEnteredEvent e)
         {
             if(!Active)return;
@@ -220,6 +252,7 @@ namespace TheLightHouse
             int points=1+(deaths==0?1:0)+(games>0 || clues>0 || act==2 && Has(Prefix+"cover")?1:0)+Goals;
             string grade=points>=excellent?"S":points>=good?"A":points>=fair?"B":"C";
             string report=$"{WatchCourse.Mission(id[1])}   ·   {grade}   ·   {elapsed/60}:{elapsed%60:00}\nDeaths {deaths}   Retries {retries}\nDevices {games}   Evidence {clues}   Optional {Goals}/2\n{PersonalBest(elapsed)}";
+            save.WatchValue(Prefix+"time=",elapsed.ToString());
             save.WatchValue(Prefix+"report=",report);
             Mark(Prefix+"summary");
             Debug.Log("WATCH REPORT "+report.Replace('\n',' '));

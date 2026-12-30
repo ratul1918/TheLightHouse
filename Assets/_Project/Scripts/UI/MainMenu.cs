@@ -94,6 +94,7 @@ namespace TheLightHouse
             Cursor.visible = true;
             DeviceShowcase.InstallEntry(this, continueStatus);
             gameObject.AddComponent<ConnectedMenu>();
+            if (Camera.main) Camera.main.gameObject.AddComponent<MenuProgress>();
             var column = transform.Find("Left Horizontal Gradient Panel");
             if (column)
                 foreach (Transform child in column)
@@ -220,9 +221,9 @@ namespace TheLightHouse
             description.transform.SetParent(rect, false);
             description.rectTransform.sizeDelta = new Vector2(720, 220);
             description.rectTransform.anchoredPosition = new Vector2(0, 42);
-            description.font = Resources.Load<Font>("Interface/Inter") ?? Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            description.font = ChartTypefaces.Serif;
             description.alignment = TextAnchor.MiddleCenter;
-            description.fontSize = 25;
+            description.fontSize = 31;
             description.supportRichText = false;
             description.resizeTextForBestFit = true;
             description.resizeTextMinSize = 18;
@@ -242,7 +243,7 @@ namespace TheLightHouse
                 var label = node.GetComponentInChildren<Text>();
                 label.text = title;
                 label.font = description.font;
-                label.fontSize = 23;
+                label.fontSize = 28;
                 label.color = new Color32(23, 29, 35, 255);
                 var button = node.GetComponent<Button>();
                 button.onClick.AddListener(() =>

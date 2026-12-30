@@ -52,9 +52,9 @@ namespace TheLightHouse
             text.rectTransform.anchorMin = Vector2.zero;
             text.rectTransform.anchorMax = Vector2.one;
             text.rectTransform.offsetMin = text.rectTransform.offsetMax = Vector2.zero;
-            text.font = Resources.Load<Font>("Interface/Inter") ?? Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            text.font = ChartTypefaces.Serif;
             text.color = new Color32(0xD8,0xD4,0xC9,0xFF);
-            text.fontSize = 21;
+            text.fontSize = 26;
             text.alignment = TextAnchor.MiddleCenter;
             text.text = "Main Menu";
             text.raycastTarget = false;
@@ -67,7 +67,7 @@ namespace TheLightHouse
             finalWatch = Instantiate(text, group.transform);
             finalWatch.name = "Final watch result";
             finalWatch.rectTransform.anchorMin = new Vector2(.08f, .195f);
-            finalWatch.rectTransform.anchorMax = new Vector2(.92f, .26f);
+            finalWatch.rectTransform.anchorMax = new Vector2(.92f, .275f);
             finalWatch.resizeTextForBestFit = true;
             finalWatch.resizeTextMinSize = 12;
             finalWatch.resizeTextMaxSize = text.fontSize;
@@ -84,6 +84,7 @@ namespace TheLightHouse
         void State(GameStateChangedEvent e)
         {
             if (e.Current != GameState.Ending) return;
+            if (gameObject.scene.name == "Act5") DeadReckoning.SawDawn();
             player = FindAnyObjectByType<FirstPersonController>();
             if (player) player.LockControls(this, lockLook: true);
             if (group) group.blocksRaycasts = true;
@@ -96,12 +97,12 @@ namespace TheLightHouse
                 title.fontSize=titleSize;
                 title.alignment=TextAnchor.MiddleCenter;
                 title.text = "The LightHouse";
-                title.font = Resources.Load<Font>("Interface/Cinzel") ?? title.font;
+                title.font = ChartTypefaces.Display;
                 title.color = new Color32(255, 227, 170, 255);
             }
             if (credits)
             {
-                credits.font=Resources.Load<Font>("Interface/Inter") ?? credits.font;
+                credits.font=ChartTypefaces.Serif;
                 credits.alignment=TextAnchor.MiddleCenter;
                 credits.lineSpacing=1.08f;
                 credits.resizeTextForBestFit=true;
@@ -110,7 +111,7 @@ namespace TheLightHouse
                 credits.rectTransform.anchorMin=new Vector2(.06f,.27f);
                 credits.rectTransform.anchorMax=new Vector2(.94f,.56f);
                 credits.text = (string.IsNullOrWhiteSpace(creditsText) ? DefaultCredits : creditsText) +
-                    AudioCredits + "\n\nCinzel and Inter · SIL Open Font License 1.1";
+                    AudioCredits + "\n\nCinzel, Cormorant Garamond and Inter · SIL Open Font License 1.1";
             }
             var eyes = player ? player.GetComponent<CinematicView>() : null;
             if (eyes) eyes.Begin(this,false,false);
@@ -132,7 +133,10 @@ namespace TheLightHouse
             if (mainMenu)
             {
                 if (WatchLog.Current is {} log && log.Summary(5) is { Length: > 0 } summary)
-                    finalWatch.text = summary.Split('\n')[0];
+                {
+                    int named = Keepsake.Count;
+                    finalWatch.text = summary.Split('\n')[0] + $"\n{named} of {Keepsake.All.Length} men named   ·   Dead Reckoning is open from New Game";
+                }
                 mainMenu.gameObject.SetActive(true);
                 if (EventSystem.current) EventSystem.current.SetSelectedGameObject(mainMenu.gameObject);
             }

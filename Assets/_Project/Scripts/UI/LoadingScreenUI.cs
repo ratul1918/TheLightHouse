@@ -20,7 +20,8 @@ namespace TheLightHouse
         internal string ChapterDestination { get; private set; }
         [SerializeField, Min(.1f)] float chapterFade = .42f;
         GameObject chapter;
-        Text previous, heading, bridge, direction;
+        Text previous, heading, bridge, direction, entry;
+        internal bool HasEntry => entry && entry.text.Length > 0;
         Coroutine fade;
         RectTransform progressFill;
 
@@ -83,10 +84,16 @@ namespace TheLightHouse
                 var mark = Surface("Bearing",root,new(.5f,.5f),new(.5f,.5f),brass).rectTransform;
                 mark.sizeDelta = new Vector2(12,12);
                 mark.localRotation = Quaternion.Euler(0,0,45);
-                bridge = Line(root, .432f, 31, new Color32(214,220,220,255));
-                direction = Line(root, .353f, 26, brass);
+                bridge = Line(root, .432f, 34, new Color32(214,220,220,255));
+                direction = Line(root, .353f, 30, brass);
+                entry = Line(root, .205f, 31, new Color32(178,190,192,255));
+                Place(entry.rectTransform, new(.14f,.12f), new(.86f,.27f));
+                previous.font = ChartTypefaces.Display;
+                entry.font = ChartTypefaces.Hand;
             }
             chapter.SetActive(true);
+            // Written up as the act closes: time, sightings, and what was left behind.
+            entry.text = WatchLog.Current ? WatchLog.Current.Page(scene[3] - '1') : "";
             (previous.text, heading.text, bridge.text, direction.text) = scene switch
             {
                 "Act2" => ("FIRST LIGHT   /   COMPLETE", "II   ·   NIGHT WATCH",
@@ -139,9 +146,9 @@ namespace TheLightHouse
             tipText = new GameObject("Loading status", typeof(RectTransform), typeof(Text)).GetComponent<Text>();
             tipText.transform.SetParent(panel.transform,false);
             Place(tipText.rectTransform, new(.12f,.49f),new(.88f,.58f));
-            tipText.font = Resources.Load<Font>("Interface/Inter") ?? Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            tipText.font = ChartTypefaces.Serif;
             tipText.color = new Color32(0xD8,0xD4,0xC9,0xFF);
-            tipText.fontSize = 27;
+            tipText.fontSize = 34;
             tipText.alignment = TextAnchor.MiddleCenter;
             tipText.raycastTarget = false;
             var track = Surface("Scene load progress",panel.transform,new(.37f,.45f),new(.63f,.455f),new Color32(0x26,0x34,0x3D,0xFF));

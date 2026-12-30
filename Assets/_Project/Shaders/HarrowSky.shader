@@ -169,7 +169,12 @@ Shader "TheLightHouse/Harrow Storm Sky"
                     float height = _HeadlandHeight * saturate((ridge - 0.41) * 1.6 + crags);
                     float land = (1.0 - smoothstep(height - 0.002, height, dir.y))
                         * smoothstep(0.0, 0.017, height) * smoothstep(-0.04, 0.01, dir.y);
-                    half3 slate = _SkyZenithColor.rgb * half3(0.40, 0.49, 0.59);
+                    // Banks of mist cross the far shore, so it is never one flat cut-out.
+                    float bank = valueNoise(coast * 2.3 + float2(timeOffset * 1.7, dir.y * 31));
+                    float drift = valueNoise(coast * 6.1 - float2(timeOffset * 2.6, dir.y * 74));
+                    float shroud = smoothstep(.22, .74, bank * .68 + drift * .32 + .30 * (1 - dir.y / max(.02, _HeadlandHeight)));
+                    land *= 1 - .86 * shroud;
+                    half3 slate = lerp(_SkyZenithColor.rgb, dot(_SkyZenithColor.rgb, half3(.3,.5,.2)).xxx, .45) * half3(0.40, 0.45, 0.50);
                     float seaMist = 1 - smoothstep(-.008,.046,dir.y);
                     slate = lerp(slate,_SkyHorizonColor.rgb,.34*seaMist+.11*_CloudCoverage);
                     finalColor = lerp(finalColor, slate, land * (0.47 + ridge * 0.36));
