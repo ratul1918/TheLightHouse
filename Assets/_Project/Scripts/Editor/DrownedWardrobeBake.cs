@@ -18,7 +18,8 @@ namespace TheLightHouse.Editor
             var bones=skin.bones;
             var slots=bones.Select((b,i)=>(b.name,i)).ToDictionary(x=>x.name,x=>x.i);
             var binds=bones.Select(b=>b.worldToLocalMatrix*skin.transform.localToWorldMatrix).ToArray();
-            foreach(string id in new[]{"Deckhand","Fisherman","Merchant"})
+            // The merchant and the passenger wear long coats. See DrownedCoatBake.
+            foreach(string id in new[]{"Deckhand","Fisherman"})
             {
                 string root=Base+id+"/", path=root+"Drowned_"+id+".fbx";
                 var importer=(ModelImporter)AssetImporter.GetAtPath(path);
@@ -62,78 +63,14 @@ namespace TheLightHouse.Editor
                     else if(y<.17f && p.z>.085f) weights[i]=Limb("Foot","Toes",.135f,.05f,p.z);
                     else weights[i]=y>.31f?Limb("LowerLeg","UpperLeg",.54f,.09f,y):Limb("Foot","LowerLeg",.14f,.07f,y);
                 }
-                // Smooth at welded positions so duplicated UV boundaries deform identically.
-                var triangles=mesh.triangles;
-                var rings=new Dictionary<Vector3Int,HashSet<int>>();
-                var weld=v.Select(x=>Vector3Int.RoundToInt(x*1000000)).ToArray();
-                for(int i=0;i<triangles.Length;i++)
-                {
-                    var point=weld[triangles[i]];
-                    if(!rings.TryGetValue(point,out var ring)) rings[point]=ring=new();
-                    int a=i-i%3;
-                    for(int k=0;k<3;k++)ring.Add(triangles[a+k]);
-                }
-                for(int pass=0;pass<3;pass++)
-                {
-                    var result=(BoneWeight[])weights.Clone();
-                    var totals=new float[bones.Length];
-                    for(int i=0;i<v.Length;i++)
-                    {
-                        if(!rings.TryGetValue(weld[i],out var ring))continue;
-                        System.Array.Clear(totals,0,totals.Length);
-                        foreach(int j in ring)
-                        {
-                            var w=weights[j];
-                            totals[w.boneIndex0]+=w.weight0;totals[w.boneIndex1]+=w.weight1;
-                            totals[w.boneIndex2]+=w.weight2;totals[w.boneIndex3]+=w.weight3;
-                        }
-                        int Best(){
-                            int n=0;for(int k=1;k<totals.Length;k++)if(totals[k]>totals[n])n=k;
-                            return n;
-                        }
-                        int a=Best();float wa=totals[a];totals[a]=0;
-                        int b=Best();float wb=totals[b];totals[b]=0;
-                        int c=Best();float wc=totals[c];totals[c]=0;
-                        int e=Best();float we=totals[e],sum=wa+wb+wc+we;
-                        result[i]=new BoneWeight{boneIndex0=a,boneIndex1=b,boneIndex2=c,boneIndex3=e,
-                            weight0=wa/sum,weight1=wb/sum,weight2=wc/sum,weight3=we/sum};
-                    }
-                    weights=result;
-                }
+                weights=Relax(weights,v,mesh.triangles,bones.Length,3);
                 mesh.vertices=v;mesh.normals=sourceNormals;mesh.bindposes=binds;mesh.boneWeights=weights;
                 mesh.RecalculateBounds();mesh.RecalculateTangents();
                 var folder=root+"Resources/";
                 if(!AssetDatabase.IsValidFolder(folder.TrimEnd('/')))AssetDatabase.CreateFolder(root.TrimEnd('/'),"Resources");
                 Save(mesh,folder+id+".asset");
-                var far=Object.Instantiate(mesh);
-                // Cluster within UV islands, retaining the original vertex attributes at each representative.
-                var cells=new Dictionary<Vector3Int,int>();
-                var position=new int[v.Length];
-                var keys=new Dictionary<(Vector3Int,Vector2Int),int>();
-                var map=new int[v.Length];var uv=mesh.uv;
-                for(int j=0;j<v.Length;j++)
-                {
-                    var cell=Vector3Int.RoundToInt(v[j]*3150);
-                    // Never weld the inner seams of opposite trouser legs.
-                    cell.x=2*cell.x+(skin.transform.TransformPoint(v[j]).x<0?1:0);
-                    if(!cells.TryGetValue(cell,out position[j]))cells[cell]=position[j]=j;
-                    var key=(cell,Vector2Int.FloorToInt(uv[j]*24));
-                    if(!keys.TryGetValue(key,out map[j]))keys[key]=map[j]=j;
-                }
-                var tris=mesh.triangles;var output=new List<int>();
-                for(int j=0;j<tris.Length;j+=3)
-                {
-                    int a=map[tris[j]],b=map[tris[j+1]],c=map[tris[j+2]];
-                    if(position[a]==position[b]||position[b]==position[c]||position[c]==position[a])continue;
-                    output.Add(a);output.Add(b);output.Add(c);
-                }
-                var used=output.Distinct().ToArray();var remap=new int[v.Length];
-                for(int i=0;i<used.Length;i++)remap[used[i]]=i;
-                var normals=mesh.normals;var tangents=mesh.tangents;
-                far.Clear();far.vertices=used.Select(i=>v[position[i]]).ToArray();far.normals=used.Select(i=>normals[i]).ToArray();
-                far.uv=used.Select(i=>uv[i]).ToArray();far.tangents=used.Select(i=>tangents[i]).ToArray();
-                far.bindposes=binds;far.boneWeights=used.Select(i=>weights[position[i]]).ToArray();far.triangles=output.Select(i=>remap[i]).ToArray();
-                far.RecalculateBounds();Save(far,folder+id+"Far.asset");
+                var far=Distant(mesh,skin.transform,_=>1);
+                Save(far,folder+id+"Far.asset");
                 var mat=new Material(Shader.Find("Universal Render Pipeline/Lit"));
                 void Set(string slot,string suffix)
                 {
@@ -150,11 +87,86 @@ namespace TheLightHouse.Editor
                 mat.EnableKeyword("_NORMALMAP");mat.EnableKeyword("_METALLICSPECGLOSSMAP");
                 Save(mat,folder+id+".mat");
                 importer.isReadable=false;importer.SaveAndReimport();
-                Debug.Log($"WARDROBE {id} {v.Length} -> {used.Length} bones={binds.Length} triangles={tris.Length/3}/{output.Count/3}");
+                Debug.Log($"WARDROBE {id} {v.Length} -> {far.vertexCount} bones={binds.Length} triangles={mesh.triangles.Length/3}/{far.triangles.Length/3}");
             }
             AssetDatabase.SaveAssets();
         }
-        static void Save(Object value,string path)
+        internal static BoneWeight[] Relax(BoneWeight[] weights,Vector3[] v,int[] triangles,int boneCount,int passes)
+        {
+            // Smooth at welded positions so duplicated UV boundaries deform identically.
+            var rings=new Dictionary<Vector3Int,HashSet<int>>();
+            var weld=v.Select(x=>Vector3Int.RoundToInt(x*1000000)).ToArray();
+            for(int i=0;i<triangles.Length;i++)
+            {
+                var point=weld[triangles[i]];
+                if(!rings.TryGetValue(point,out var ring)) rings[point]=ring=new();
+                int a=i-i%3;
+                for(int k=0;k<3;k++)ring.Add(triangles[a+k]);
+            }
+            for(int pass=0;pass<passes;pass++)
+            {
+                var result=(BoneWeight[])weights.Clone();
+                var totals=new float[boneCount];
+                for(int i=0;i<v.Length;i++)
+                {
+                    if(!rings.TryGetValue(weld[i],out var ring))continue;
+                    System.Array.Clear(totals,0,totals.Length);
+                    foreach(int j in ring)
+                    {
+                        var w=weights[j];
+                        totals[w.boneIndex0]+=w.weight0;totals[w.boneIndex1]+=w.weight1;
+                        totals[w.boneIndex2]+=w.weight2;totals[w.boneIndex3]+=w.weight3;
+                    }
+                    int Best(){
+                        int n=0;for(int k=1;k<totals.Length;k++)if(totals[k]>totals[n])n=k;
+                        return n;
+                    }
+                    int a=Best();float wa=totals[a];totals[a]=0;
+                    int b=Best();float wb=totals[b];totals[b]=0;
+                    int c=Best();float wc=totals[c];totals[c]=0;
+                    int e=Best();float we=totals[e],sum=wa+wb+wc+we;
+                    result[i]=new BoneWeight{boneIndex0=a,boneIndex1=b,boneIndex2=c,boneIndex3=e,
+                        weight0=wa/sum,weight1=wb/sum,weight2=wc/sum,weight3=we/sum};
+                }
+                weights=result;
+            }
+            return weights;
+        }
+        internal static Mesh Distant(Mesh mesh,Transform space,Func<float,float> detail)
+        {
+            var v=mesh.vertices;var weights=mesh.boneWeights;
+            var far=Object.Instantiate(mesh);
+            // Cluster within UV islands, retaining the original vertex attributes at each representative.
+            var cells=new Dictionary<Vector3Int,int>();
+            var position=new int[v.Length];
+            var keys=new Dictionary<(Vector3Int,Vector2Int),int>();
+            var map=new int[v.Length];var uv=mesh.uv;
+            for(int j=0;j<v.Length;j++)
+            {
+                var cell=Vector3Int.RoundToInt(v[j]*3150*detail(space.TransformPoint(v[j]).y));
+                // Never weld the inner seams of opposite trouser legs.
+                cell.x=2*cell.x+(space.TransformPoint(v[j]).x<0?1:0);
+                if(!cells.TryGetValue(cell,out position[j]))cells[cell]=position[j]=j;
+                var key=(cell,Vector2Int.FloorToInt(uv[j]*24));
+                if(!keys.TryGetValue(key,out map[j]))keys[key]=map[j]=j;
+            }
+            var tris=mesh.triangles;var output=new List<int>();
+            for(int j=0;j<tris.Length;j+=3)
+            {
+                int a=map[tris[j]],b=map[tris[j+1]],c=map[tris[j+2]];
+                if(position[a]==position[b]||position[b]==position[c]||position[c]==position[a])continue;
+                output.Add(a);output.Add(b);output.Add(c);
+            }
+            var used=output.Distinct().ToArray();var remap=new int[v.Length];
+            for(int i=0;i<used.Length;i++)remap[used[i]]=i;
+            var normals=mesh.normals;var tangents=mesh.tangents;
+            far.Clear();far.vertices=used.Select(i=>v[position[i]]).ToArray();far.normals=used.Select(i=>normals[i]).ToArray();
+            far.uv=used.Select(i=>uv[i]).ToArray();far.tangents=used.Select(i=>tangents[i]).ToArray();
+            far.bindposes=mesh.bindposes;far.boneWeights=used.Select(i=>weights[position[i]]).ToArray();far.triangles=output.Select(i=>remap[i]).ToArray();
+            far.RecalculateBounds();
+            return far;
+        }
+        internal static void Save(Object value,string path)
         {
             value.name=System.IO.Path.GetFileNameWithoutExtension(path);
             var existing=AssetDatabase.LoadMainAssetAtPath(path);

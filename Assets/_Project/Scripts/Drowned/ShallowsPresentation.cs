@@ -145,8 +145,8 @@ namespace TheLightHouse
             int sep=figureId?.LastIndexOf('-')??-1;
             if(sep>=0 && int.TryParse(figureId.Substring(sep+1),out int number))
             {
-                build=number%3;
-                string id=build switch {0=>"Deckhand",1=>"Fisherman",_=>"Merchant"};
+                build=number%4;
+                string id=build switch {0=>"Deckhand",1=>"Fisherman",2=>"Merchant",_=>"Passenger"};
                 var near=Resources.Load<Mesh>(id);
                 var far=Resources.Load<Mesh>(id+"Far");
                 var material=Resources.Load<Material>(id);
@@ -170,7 +170,7 @@ namespace TheLightHouse
             leftBoot=animator.GetBoneTransform(HumanBodyBones.LeftFoot);
             rightBoot=animator.GetBoneTransform(HumanBodyBones.RightFoot);
             nearBones = skin.bones;
-            if(nearMesh.bindposeCount==distantMesh?.bindposeCount && nearMesh.name is "Deckhand" or "Fisherman" or "Merchant") distantBones=nearBones;
+            if(nearMesh.bindposeCount==distantMesh?.bindposeCount && nearMesh.name is "Deckhand" or "Fisherman" or "Merchant" or "Passenger") distantBones=nearBones;
             visualRest = transform.localPosition;
             facing=transform.rotation;
             chest=animator.GetBoneTransform(HumanBodyBones.Chest);
@@ -194,7 +194,8 @@ namespace TheLightHouse
             cloth = build switch
             {
                 1 => new Color(1.32f,1.41f,1.22f),
-                2 => new Color(1.54f,1.33f,1.14f),
+                2 => new Color(1.24f,1.20f,1.13f),
+                3 => new Color(1.16f,1.19f,1.17f),
                 _ => new Color(1.25f,1.32f,1.36f)
             };
             cloth = Color.Lerp(Color.white,cloth,.72f+.28f*phase);
@@ -203,7 +204,8 @@ namespace TheLightHouse
             SetCoat(false);
             shoulder=animator.GetBoneTransform(phase>.5f ? HumanBodyBones.LeftShoulder : HumanBodyBones.RightShoulder);
             leadingShoulder=phase>.5f ? 1 : -1;
-            strideScale=1f+(phase*2f-1f)*scaleVariation;
+            // Every body was baked at the rig's 1.9 m.
+            strideScale=(1f+(phase*2f-1f)*scaleVariation)*(build==2 ? .955f : build==3 ? .895f : 1f);
             transform.localScale*=strideScale;
             stepLength=strideScale*(build==1 ? .952f : build==2 ? 1.042f : 1f)
                 *Mathf.Lerp(.972f,1.028f,phase);
