@@ -98,3 +98,15 @@ tone = .55 + .45 * np.random.default_rng(3).random((M, M))
 rgba = np.dstack([np.ones((M, M, 3)) * (.20, .185, .145) * tone[..., None], net])
 subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgba", "-s", f"{M}x{M}", "-i", "-", str(out.with_name("TornNet.png"))],
                input=((rgba ** (1, 1, 1, 1)) * 255).astype(np.uint8).tobytes(), check=True)
+
+# A torn bank of mist. The cards had no picture at all and showed their corners.
+K = 256
+gy, gx = np.mgrid[-1:1:K * 1j, -1:1:K * 1j]
+fall = np.clip(1 - np.hypot(gx, gy), 0, 1) ** 1.3
+g = np.random.default_rng(12)
+cloud = sum(zoom(g.random((n + 2, n + 2)), K / (n + 1), order=3)[:K, :K] * w for n, w in ((4, .5), (9, .3), (19, .2)))
+cloud = np.clip((cloud - .28) / .5, 0, 1)
+puff = np.clip(fall * (.35 + 1.05 * cloud), 0, 1)
+rgba = np.dstack([np.ones((K, K, 3)), puff])
+subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgba", "-s", f"{K}x{K}", "-i", "-", str(out.with_name("MistPuff.png"))],
+               input=(rgba * 255).astype(np.uint8).tobytes(), check=True)

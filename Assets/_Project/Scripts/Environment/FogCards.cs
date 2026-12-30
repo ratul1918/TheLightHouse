@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace TheLightHouse
@@ -13,6 +14,30 @@ namespace TheLightHouse
         [SerializeField,Min(.1f)] float lifetime=18f;
         [SerializeField,Min(0f)] float scrollSpeed=.12f;
         [SerializeField,Range(0f,1f)] float opacity=.14f;
+
+        readonly List<Material> banks=new();
+        float tintAt;
+
+        void Update()
+        {
+            if(banks.Count==0 || Time.time<tintAt)return;
+            tintAt=Time.time+.25f;
+            Tint();
+        }
+
+        // At night it has to be lighter than whatever stands before it. By dawn it is only the air.
+        void Tint()
+        {
+            var air=RenderSettings.fogColor;
+            float day=Mathf.InverseLerp(.18f,.36f,air.maxColorComponent);
+            // Moonlit water vapour has far less blue in it than the haze it stands in.
+            float grey=air.r*.3f+air.g*.55f+air.b*.15f;
+            air=Color.Lerp(air,new Color(grey*.93f,grey*1.02f,grey*1.06f),.75f*(1-day))*Mathf.Lerp(3.3f,1,day);
+            air.a=Mathf.Lerp(.9f,.12f,day);
+            foreach(var bank in banks)if(bank)bank.SetColor("_BaseColor",air);
+        }
+
+        void OnDestroy(){foreach(var bank in banks)Destroy(bank);}
 
         void Start()
         {
@@ -40,16 +65,16 @@ namespace TheLightHouse
             var particles=anchor.GetComponentInChildren<ParticleSystem>();
             particles.Stop(true,ParticleSystemStopBehavior.StopEmittingAndClear);
             var main=particles.main;
-            main.maxParticles=14;
+            main.maxParticles=24;
             main.prewarm=true;
             main.startSizeX=new ParticleSystem.MinMaxCurve(8,13);
             main.startSizeY=new ParticleSystem.MinMaxCurve(2.4f,4.2f);
-            main.startColor=new Color(.50f,.62f,.72f,.34f*strength);
-            var emission=particles.emission;emission.rateOverTime=14/lifetime;
+            main.startColor=new Color(.50f,.62f,.72f,.95f*strength);
+            var emission=particles.emission;emission.rateOverTime=24/lifetime;
             var shape=particles.shape;shape.scale=new Vector3(15,1.2f,5);
             anchor.position+=Vector3.up*1.3f;
-            // The house mist is nearly black. This one has to be lighter than whatever stands before it.
-            particles.GetComponent<ParticleSystemRenderer>().material.SetColor("_BaseColor",new Color(.27f,.34f,.40f,.62f));
+            banks.Add(particles.GetComponent<ParticleSystemRenderer>().material);
+            Tint();
             particles.Play();
         }
 
@@ -60,7 +85,7 @@ namespace TheLightHouse
             var emission=particles.emission;emission.rateOverTime=particlesPerLayer/lifetime;
             var shape=particles.shape;shape.shapeType=ParticleSystemShapeType.Box;shape.scale=new Vector3(layerWidth,layerHeight,.5f);
             var velocity=particles.velocityOverLifetime;velocity.enabled=true;velocity.x=scrollSpeed;
-            var renderer=layer.GetComponent<ParticleSystemRenderer>();renderer.renderMode=ParticleSystemRenderMode.Billboard;renderer.material=fogMaterial;renderer.sortingFudge=-1f;
+            var renderer=layer.GetComponent<ParticleSystemRenderer>();renderer.renderMode=ParticleSystemRenderMode.Billboard;renderer.material=fogMaterial;renderer.material.SetTexture("_BaseMap",Resources.Load<Texture2D>("HarrowDress/MistPuff"));renderer.sortingFudge=-1f;
             if(sea)
             {
                 particles.Stop(true,ParticleSystemStopBehavior.StopEmittingAndClear);
