@@ -15,13 +15,22 @@ namespace TheLightHouse
         [SerializeField] private Button mainMenuButton;
         [SerializeField] private SaveLoadUI saveLoad;
 
-        private static readonly string[] DeathQuotes =
+        [SerializeField, Min(.2f)] float lampSeconds = .8f, waterSeconds = 2.6f;
+        RawImage water;
+        Image dark;
+        CanvasGroup words;
+        Text heading;
+        static Texture2D depth;
+
+        static string Epitaph(PlayerHealthState.Fate fate, string act) => fate switch
         {
-            "\"The sea took them all, and the sea never forgets.\"",
-            "\"Never answer the singing from the cellar.\"",
-            "\"Keep the light. Darkness lets them advance.\"",
-            "\"Six sailors drowned in the gale. You were the only one who reached the shore.\"",
-            "\"Keep the light.\""
+            PlayerHealthState.Fate.Crane => act is "Act4" or "Act5"
+                ? "He held on to his son as long as he could."
+                : "The keeper heard you. He always hears the stairs.",
+            PlayerHealthState.Fate.Drowned => "They only wanted someone to share the cold.",
+            PlayerHealthState.Fate.Sea => "The light failed, and the sea came through the door.",
+            PlayerHealthState.Fate.Blood => "You left a red trail in the dark. The tide washed it away.",
+            _ => "The watch ended before the dawn."
         };
 
         public static DeathScreenUI EnsureInstance()
@@ -80,36 +89,39 @@ namespace TheLightHouse
             panel = gameObject;
             canvasGroup = GetComponent<CanvasGroup>() ?? gameObject.AddComponent<CanvasGroup>();
 
-            var bgImg = GetComponent<Image>() ?? gameObject.AddComponent<Image>();
-            bgImg.color = new Color(.24f, .006f, .012f, .73f);
+            dark = GetComponent<Image>() ?? gameObject.AddComponent<Image>();
+            dark.color = Color.clear;
+            water = DeviceSkin.Rect(transform, "Water", Vector2.zero, Vector2.one).gameObject.AddComponent<RawImage>();
+            water.texture = Depth();
+            water.raycastTarget = false;
+            var page = DeviceSkin.Rect(transform, "Words", Vector2.zero, Vector2.one);
+            words = page.gameObject.AddComponent<CanvasGroup>();
 
-            var quoteObj = new GameObject("QuoteText", typeof(RectTransform), typeof(Text));
-            quoteObj.transform.SetParent(transform, false);
-            var quoteRect = quoteObj.GetComponent<RectTransform>();
-            quoteRect.anchorMin = new Vector2(0.2f, 0.5f);
-            quoteRect.anchorMax = new Vector2(0.8f, 0.75f);
-            quoteRect.offsetMin = quoteRect.offsetMax = Vector2.zero;
-            quoteText = quoteObj.GetComponent<Text>();
-            quoteText.font = Resources.Load<Font>("Interface/Inter") ?? Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            quoteText.fontSize = 24;
-            quoteText.fontStyle = FontStyle.Italic;
-            quoteText.alignment = TextAnchor.MiddleCenter;
-            quoteText.color = new Color(0.85f, 0.88f, 0.92f);
+            heading = Label(page, "Heading", Resources.Load<ChartTypefaces>("Charts/typefaces")?.heading, 60, new(.1f, .62f), new(.9f, .74f));
+            heading.text = "The light goes out";
+            quoteText = Label(page, "QuoteText", Resources.Load<ChartTypefaces>("Interface/KeeperHand")?.heading, 34, new(.16f, .5f), new(.84f, .61f));
+            quoteText.color = new Color32(190, 201, 202, 255);
 
-            retryButton = CreateButton("RetryButton", "RETRY CHECKPOINT", new Vector2(0.35f, 0.35f), new Vector2(0.65f, 0.43f));
-            mainMenuButton = CreateButton("MainMenuButton", "MAIN MENU", new Vector2(0.35f, 0.24f), new Vector2(0.65f, 0.32f));
+            retryButton = CreateButton("RetryButton", "Return to the last light", new Vector2(0.37f, 0.33f), new Vector2(0.63f, 0.395f));
+            mainMenuButton = CreateButton("MainMenuButton", "Leave the island", new Vector2(0.37f, 0.245f), new Vector2(0.63f, 0.31f));
         }
 
         private Button CreateButton(string name, string label, Vector2 min, Vector2 max)
         {
             var btnObj = new GameObject(name, typeof(RectTransform), typeof(Image), typeof(Button));
-            btnObj.transform.SetParent(transform, false);
+            btnObj.transform.SetParent(words.transform, false);
             var rect = btnObj.GetComponent<RectTransform>();
             rect.anchorMin = min;
             rect.anchorMax = max;
             rect.offsetMin = rect.offsetMax = Vector2.zero;
             var img = btnObj.GetComponent<Image>();
-            img.color = new Color(0.18f, 0.22f, 0.25f, 0.9f);
+            img.color = Color.white;
+            var button = btnObj.GetComponent<Button>();
+            var colors = button.colors;
+            colors.normalColor = new Color32(18, 28, 35, 150);
+            colors.highlightedColor = colors.selectedColor = new Color32(134, 105, 62, 200);
+            colors.pressedColor = new Color32(96, 74, 42, 230);
+            button.colors = colors;
 
             var txtObj = new GameObject("Label", typeof(RectTransform), typeof(Text));
             txtObj.transform.SetParent(btnObj.transform, false);
@@ -118,10 +130,10 @@ namespace TheLightHouse
             txtRect.anchorMax = Vector2.one;
             txtRect.offsetMin = txtRect.offsetMax = Vector2.zero;
             var txt = txtObj.GetComponent<Text>();
-            txt.font = Resources.Load<Font>("Interface/Inter") ?? Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            txt.fontSize = 20;
+            txt.font = Resources.Load<ChartTypefaces>("Interface/EntrySerif")?.heading ?? Resources.Load<Font>("Interface/Inter");
+            txt.fontSize = 28;
             txt.alignment = TextAnchor.MiddleCenter;
-            txt.color = Color.white;
+            txt.color = KeeperBanner.Ivory;
             txt.text = label;
 
             return btnObj.GetComponent<Button>();
@@ -134,10 +146,10 @@ namespace TheLightHouse
             panel.transform.SetAsLastSibling();
             if (quoteText)
             {
-                int idx = UnityEngine.Random.Range(0, DeathQuotes.Length);
+                var health = FindAnyObjectByType<PlayerHealthState>();
                 quoteText.text = IslandChart.ServiceInterrupted || MiniGameScreen.IsOpen
-                    ? "Task interrupted. Retry from your last checkpoint."
-                    : DeathQuotes[idx];
+                    ? "Your hands were still on the work."
+                    : Epitaph(health ? health.Ending : default, gameObject.scene.name);
             }
 
             Cursor.lockState = CursorLockMode.None;
@@ -147,17 +159,81 @@ namespace TheLightHouse
             StartCoroutine(FadeInRoutine());
         }
 
+        /// <summary>The lamp gutters, the sea closes over the view, then the words arrive.</summary>
         private IEnumerator FadeInRoutine()
         {
-            float elapsed = 0f;
-            const float duration = .48f;
-            while (elapsed < duration)
-            {
-                elapsed += Time.unscaledDeltaTime;
-                if (canvasGroup) canvasGroup.alpha = Mathf.Lerp(.52f, 1, elapsed / duration);
-                yield return null;
-            }
             if (canvasGroup) canvasGroup.alpha = 1f;
+            var options = GameSettingsManager.Instance?.CurrentOptions;
+            bool calm = options != null && (options.reducedStorm || options.motionSicknessReduction);
+            if (dark && water && words)
+            {
+                words.alpha = 0;
+                words.interactable = words.blocksRaycasts = false;
+                water.color = Color.clear;
+                for (float t = 0; t < lampSeconds; t += Time.unscaledDeltaTime)
+                {
+                    float fall = t / lampSeconds;
+                    float gutter = calm ? 0 : .22f * Mathf.PerlinNoise(t * 9, 3) * (1 - fall);
+                    dark.color = new Color(.008f, .014f, .02f, Mathf.Clamp01(Mathf.SmoothStep(0, .72f, fall) + gutter));
+                    yield return null;
+                }
+                water.color = Color.white;
+                bool ready = false;
+                for (float t = 0; t < waterSeconds; t += Time.unscaledDeltaTime)
+                {
+                    float rise = Mathf.SmoothStep(0, 1, t / waterSeconds);
+                    float swell = calm ? 0 : Mathf.Sin(t * 2.1f) * .012f * (1 - rise);
+                    water.rectTransform.anchorMax = new Vector2(1, Mathf.Max(.01f, rise * 1.5f + swell));
+                    dark.color = new Color(.008f, .014f, .02f, Mathf.Lerp(.72f, .9f, rise));
+                    words.alpha = Mathf.Clamp01((t - waterSeconds * .45f) / (waterSeconds * .4f));
+                    if (!ready && words.alpha > .4f) Ready(ready = true);
+                    yield return null;
+                }
+                water.rectTransform.anchorMax = new Vector2(1, 1.5f);
+                words.alpha = 1;
+            }
+            Ready(true);
+        }
+
+        void Ready(bool value)
+        {
+            if (!words) return;
+            words.interactable = words.blocksRaycasts = value;
+            if (value && retryButton && UnityEngine.EventSystems.EventSystem.current is { } events && !events.currentSelectedGameObject)
+                events.SetSelectedGameObject(retryButton.gameObject);
+        }
+
+        static Text Label(Transform parent, string name, Font font, int size, Vector2 min, Vector2 max)
+        {
+            var label = DeviceSkin.Rect(parent, name, min, max).gameObject.AddComponent<Text>();
+            label.font = font ? font : Resources.Load<Font>("Interface/Inter");
+            label.alignment = TextAnchor.MiddleCenter;
+            label.color = KeeperBanner.Ivory;
+            label.resizeTextForBestFit = true;
+            label.resizeTextMinSize = 20;
+            label.resizeTextMaxSize = label.fontSize = size;
+            label.raycastTarget = false;
+            return label;
+        }
+
+        static Texture2D Depth()
+        {
+            if (depth) return depth;
+            const int width = 256, height = 128;
+            depth = new Texture2D(width, height, TextureFormat.RGBA32, false) { name = "Rising water", wrapMode = TextureWrapMode.Clamp, hideFlags = HideFlags.HideAndDontSave };
+            var pixels = new Color[width * height];
+            for (int y = 0; y < height; y++)
+            for (int x = 0; x < width; x++)
+            {
+                float u = x / (float)width, v = y / (height - 1f);
+                float crest = .9f + .035f * Mathf.Sin(u * 11 + 1) + .025f * Mathf.Sin(u * 29);
+                float body = Mathf.Clamp01((crest - v) * 14);
+                float edge = Mathf.Exp(-Mathf.Abs(crest - v) * 60) * .3f;
+                pixels[y * width + x] = new Color(.014f + edge * .55f, .05f + v * .035f + edge * .7f, .062f + v * .045f + edge * .72f, body * Mathf.Lerp(.96f, .8f, v));
+            }
+            depth.SetPixels(pixels);
+            depth.Apply(false, true);
+            return depth;
         }
 
         private void OnRetry()

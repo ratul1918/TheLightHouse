@@ -86,6 +86,48 @@ namespace TheLightHouse
             }
         }
 
+        static readonly Mesh[] soles = new Mesh[2];
+
+        /// <summary>A bare sole and heel in the unit square of a quad, toes along +Y.</summary>
+        internal static Mesh Sole(bool right)
+        {
+            int index = right ? 1 : 0;
+            if (soles[index]) return soles[index];
+            var points = new List<Vector3>();
+            var map = new List<Vector2>();
+            var faces = new List<int>();
+            void Pad(float x, float y, float w, float h, int sides)
+            {
+                int start = points.Count;
+                for (int i = 0; i <= sides; i++)
+                {
+                    float a = (i - 1) * Mathf.PI * 2 / sides;
+                    var p = i == 0 ? new Vector3(x, y) : new Vector3(x + Mathf.Cos(a) * w, y + Mathf.Sin(a) * h);
+                    if (!right) p.x = -p.x;
+                    points.Add(p);
+                    map.Add(new Vector2(p.x + .5f, p.y + .5f));
+                }
+                for (int i = 1; i <= sides; i++)
+                {
+                    int a = start + i, b = start + i % sides + 1;
+                    faces.AddRange(right ? new[] { start, b, a } : new[] { start, a, b });
+                }
+            }
+            Pad(-.02f, -.33f, .27f, .16f, 14);
+            Pad(.14f, -.08f, .17f, .2f, 12);
+            Pad(.02f, .16f, .36f, .17f, 16);
+            float[] across = { -.26f, -.07f, .09f, .22f, .33f }, up = { .41f, .41f, .38f, .34f, .28f }, size = { .11f, .075f, .07f, .062f, .055f };
+            for (int i = 0; i < across.Length; i++) Pad(across[i], up[i], size[i], size[i] * .62f, 9);
+            var mesh = new Mesh { name = "Wet sole", hideFlags = HideFlags.HideAndDontSave };
+            mesh.SetVertices(points);
+            mesh.SetUVs(0, map);
+            mesh.SetTriangles(faces, 0);
+            mesh.RecalculateNormals();
+            mesh.RecalculateTangents();
+            mesh.RecalculateBounds();
+            return soles[index] = mesh;
+        }
+
         /// <summary>Upright boards with open joints and two ledges. Fits exactly over the cube it replaces.</summary>
         internal static Mesh PlankDoor(Vector3 scale)
         {

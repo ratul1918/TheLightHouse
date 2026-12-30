@@ -163,11 +163,20 @@ namespace TheLightHouse
                 GameEvents.RaiseAudioCue(new("movement.cloth", chest, .8f, .85f));
                 if (damage < currentHealth) GameEvents.RequestDialogue(new("Daniel", "(sharp choked gasp)") { duration = 1.2f });
             }
+            breached = breach.HasValue;
             Lose(damage, attacker);
+            breached = false;
         }
+
+        bool breached;
+
+        internal enum Fate { Unknown, Crane, Drowned, Blood, Sea }
+        internal Fate Ending { get; private set; }
 
         void Lose(float damage, Transform attacker = null)
         {
+            Ending = attacker ? attacker.GetComponentInParent<StalkerAI>() ? Fate.Crane : Fate.Drowned :
+                breached ? Fate.Sea : isBleeding ? Fate.Blood : Fate.Unknown;
             currentHealth = Mathf.Max(0, currentHealth - damage);
             HealthChanged?.Invoke(currentHealth, maxHealth);
             if (currentHealth > 0) return;

@@ -161,6 +161,7 @@ public void Reveal()
         foot.transform.localRotation = Quaternion.Euler(90f, (i % 2 == 0 ? 5f : -8f), 0f);
         float heel = i == count-1 ? 1.14f : 1;
         foot.transform.localScale = new Vector3(width*heel, length*heel, 1f);
+        foot.GetComponent<MeshFilter>().sharedMesh = HarrowJoinery.Sole(i % 2 == 0);
         var r = prints[i] = foot.GetComponent<Renderer>();
         if (r && footprintMaterial)
         {

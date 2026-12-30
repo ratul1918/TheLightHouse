@@ -470,10 +470,12 @@ namespace TheLightHouse
             SetAlpha(roomToast,0);
         }
 
+        float pageUntil; // Both notices share one line.
         internal void Feedback(string message)
         {
             if (roomRoutine != null) StopCoroutine(roomRoutine);
             SetAlpha(roomToast,0);
+            pageUntil = Time.unscaledTime + toastDuration + .6f;
             ShowToast(ref pageRoutine,pageToast,pageText,message);
         }
         void Consumed(string id) => Feedback(JournalUI.ItemName(id) + " used");
@@ -498,7 +500,7 @@ namespace TheLightHouse
         {
             if (stalker && stalker.gameObject.activeInHierarchy && !stalker.PostRevealMode && stalker.CurrentState is
                 StalkerAI.StalkerState.Hunt or StalkerAI.StalkerState.Climb or StalkerAI.StalkerState.CheckHidingSpot) return;
-            if (settings && settings.ShowRoomNames && (!pageToast || pageToast.alpha<=0))
+            if (settings && settings.ShowRoomNames && (!pageToast || Time.unscaledTime > pageUntil))
                 ShowToast(ref roomRoutine,roomToast,roomText,$"{value.DisplayName}   ·   Floor {value.FloorLevel}",false);
         }
         void ShowToast(ref Coroutine routine,CanvasGroup group,TMP_Text label,string value,bool respectToastSetting=true){if(!settings||(respectToastSetting&&!settings.ShowToasts)||!group)return;if(routine!=null)StopCoroutine(routine);routine=StartCoroutine(FadeToast(group,label,value));}
