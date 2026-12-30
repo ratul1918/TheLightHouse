@@ -9,7 +9,7 @@ namespace TheLightHouse
   InputAction toggle;
   public bool Reduced=>reduceStormVisuals;
   public void SetReduced(bool value)=>reduceStormVisuals=value;
-  void Awake(){if(inputActions)toggle=inputActions.FindAction("Player/StormAccessibility");}
+  void Awake(){useGUILayout=false;if(inputActions)toggle=inputActions.FindAction("Player/StormAccessibility");}
   void OnEnable()=>toggle?.Enable();
   void OnDisable()=>toggle?.Disable();
   void Update()

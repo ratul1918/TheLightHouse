@@ -19,7 +19,7 @@ namespace TheLightHouse
         [SerializeField] Rect windowRect=new(20,20,310,520);
         [SerializeField] int windowId=7315;
         InputAction toggle;bool shown,figuresFrozen;int teleportIndex;
-        void Awake(){toggle=inputActions?.FindActionMap("Player")?.FindAction("GameDebug");}
+        void Awake(){useGUILayout=false;toggle=inputActions?.FindActionMap("Player")?.FindAction("GameDebug");}
         void OnEnable(){toggle?.Enable();SceneManager.sceneLoaded+=Loaded;Refresh();}
         void OnDisable(){toggle?.Disable();SceneManager.sceneLoaded-=Loaded;}
         void Loaded(Scene scene,LoadSceneMode mode)=>Refresh();
@@ -31,6 +31,7 @@ namespace TheLightHouse
             if (f1Pressed || (toggle?.WasPressedThisFrame() ?? false))
             {
                 shown = !shown;
+                useGUILayout = shown;
                 Cursor.visible = shown;
                 Cursor.lockState = shown ? CursorLockMode.None : CursorLockMode.Locked;
             }

@@ -20,7 +20,7 @@ namespace TheLightHouse
 
         public bool IsVisible => visible;
 
-        void OnEnable() => SetVisible(visibleByDefault);
+        void OnEnable() { useGUILayout = false; SetVisible(visibleByDefault); }
 
         void OnDisable() => SetVisible(false);
 

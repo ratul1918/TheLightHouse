@@ -60,6 +60,7 @@ namespace TheLightHouse
         void Awake()
         {
             Instance = this;
+            useGUILayout = false;
             mix = gameObject.AddComponent<AudioMixState>();
             occlusion = gameObject.AddComponent<AudioOcclusion>();
             var zone = new GameObject("Listener Room Reverb");
@@ -122,6 +123,8 @@ namespace TheLightHouse
                 WarmCue("ambience.gullA");
                 WarmCue("ambience.gullB");
             }
+            if (warming != null) StopCoroutine(warming);
+            warming = SaveSystem.IsAct(scene.name) ? StartCoroutine(WarmVoices()) : null;
             if (scene.name is not ("Act3" or "Act5")) return;
             WarmCue("device.crank.gear");
             WarmCue("device.crank.chain");
@@ -131,6 +134,30 @@ namespace TheLightHouse
                 WarmCue("door.slam");
                 WarmCue("music.A5-B03");
             }
+        }
+
+        // Breaths and drowned voices are looked up by take. Bring them in behind the chapter
+        // cover, one at a time, so the first one heard does not read from disk mid-frame.
+        static readonly string[] Takes = { "BreathStill", "BreathWalk", "BreathTense", "REACT_DAN_HOLD_BREATH",
+            "BreathCrane", "BreathDeep", "BreathBoat", "Brine1", "Brine2", "Brine3" };
+        Coroutine warming;
+        System.Collections.IEnumerator WarmVoices()
+        {
+            foreach (string take in Takes)
+            {
+                if (!clips.TryGetValue(take, out var clip) || !clip)
+                {
+                    var request = Resources.LoadAsync<AudioClip>("Audio/" + take);
+                    yield return request;
+                    clip = request.asset as AudioClip;
+                    if (!clip) continue;
+                    clips[take] = clip;
+                }
+                if (clip.loadType != AudioClipLoadType.Streaming && clip.loadState == AudioDataLoadState.Unloaded)
+                    clip.LoadAudioData();
+                yield return null;
+            }
+            warming = null;
         }
 
         void WarmCue(string id)

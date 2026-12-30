@@ -12,9 +12,11 @@ namespace TheLightHouse
         TelemetryReporter telemetry;
         public bool IsVisible => visible;
         public void Initialize(FirstPersonController value) => player = value;
+        void Awake() => useGUILayout = false;
         public void Toggle()
         {
             visible = !visible;
+            useGUILayout = visible;
             if (!visible || !Debug.isDebugBuild) return;
             auth = FindAnyObjectByType<AuthClient>();
             network = FindAnyObjectByType<NetworkClient>();
