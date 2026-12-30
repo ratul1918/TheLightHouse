@@ -23,6 +23,7 @@ Start in `Assets/_Project/Scripts/`. Search these class names within the listed 
 | Player, Interaction, Noise | FirstPersonController, PlayerHealthState, PlayerStamina, GalleryEscape, DanielViewmodel, Interactor, NoiseEmitter |
 | AI, Drowned, Story, Cinematics | StalkerAI, DrownedManager, FinaleDirector, GateInterception, ShorelineEnding |
 | MiniGames, Lamp | Named game classes, MiniGameScreen, MiniGameRewards, CrankStation, LampController |
+| Environment, Story, UI | HarrowDressing, HarrowKeeping, HarrowJoinery, HouseUnease, Keepsake, WaxStamp, MenuProgress, ChartTypefaces |
 | Audio, Player | CampaignSoundscape, SpatialAudio, VoiceoverDirector, RadioReceiver, FootstepSystem |
 | Network, UI | AuthClient, CloudSaveClient, CoastClient, RunTracker, MainThreadDispatcher, ConnectedMenu |
 
@@ -37,4 +38,4 @@ Start in `Assets/_Project/Scripts/`. Search these class names within the listed 
 - Use a disposable Unity copy with README and isolated saves. Under `TheLightHouse.Editor`, use `SpatialAudioValidation.RunBatch`, `StandaloneMiniGameBindings.Validate` or `InteriorValidation.RunRoutes`. For `.Run` fixtures, check product-name suffixes first. CraneEncounterValidation requires ` Crane QA`, CraneGuardPlayModeValidation ` Guard QA`, DesktopReleaseValidation ` Release QA`. Never run destructive tests on player data.
 - [Connected setup](README.md#connected-survival) — Java 21, Maven, Spring Boot 3.4.5, PostgreSQL 16. Run `mvn -f server/pom.xml test`. macOS demo uses `./scripts/keeper-demo.sh start`, `records`, `stop`. Default HTTP port 8080, WebSocket `/ws`. Keep secrets local. `python3 tools/connected/check.py PORT` writes real records. Use a disposable loopback service.
 - Java root `server/src/main/java/com/thelighthouse/server/` — ws/SessionRegistry, ws/WorldClock, connected/RoomClock, telemetry/TelemetryService. Flyway SQL under `server/src/main/resources/db/migration/`.
-- Test affected paths. Distinguish Editor measurements, standalone results and human approval. Refresh stale facts here when the baseline changes.
+- Test affected paths. Distinguish Editor measurements, standalone results and human approval. EnvironmentCampaignValidation stops at its first-light check, because it skips the lit-lamp phase that DawnController now requires. Refresh stale facts here when the baseline changes.

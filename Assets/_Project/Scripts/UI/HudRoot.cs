@@ -258,8 +258,12 @@ namespace TheLightHouse
 
         string Story(string line) => theme.JournalFont ? $"<font=\"{theme.JournalFont.name}\">{line}</font>" : line;
 
+        static float announcedUntil;
+        /// <summary>An act title owns the middle of the screen.</summary>
+        internal static bool Announcing => Time.unscaledTime < announcedUntil;
         IEnumerator FadeActTitle(CanvasGroup group,CanvasGroup trim)
         {
+            announcedUntil = Time.unscaledTime + actTitleSeconds;
             float duration = actTitleSeconds;
             float start = Time.unscaledTime;
             while (Time.unscaledTime - start < duration)

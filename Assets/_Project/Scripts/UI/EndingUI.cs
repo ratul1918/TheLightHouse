@@ -26,7 +26,8 @@ namespace TheLightHouse
             if (!group) return;
             group.alpha = 0f;
             var shade=group.GetComponent<Image>() ?? group.gameObject.AddComponent<Image>();
-            shade.color=creditsShade;
+            // The letters are finer now, so the picture behind them sits back further.
+            shade.color=new Color(creditsShade.r*.6f,creditsShade.g*.6f,creditsShade.b*.6f,Mathf.Max(creditsShade.a,.76f));
             shade.raycastTarget=false;
             foreach(var line in new[]{title,credits})
             {
@@ -66,6 +67,9 @@ namespace TheLightHouse
             });
             finalWatch = Instantiate(text, group.transform);
             finalWatch.name = "Final watch result";
+            var depth = finalWatch.gameObject.AddComponent<Shadow>();
+            depth.effectColor = Color.black;
+            depth.effectDistance = new Vector2(1, -2);
             finalWatch.rectTransform.anchorMin = new Vector2(.08f, .195f);
             finalWatch.rectTransform.anchorMax = new Vector2(.92f, .275f);
             finalWatch.resizeTextForBestFit = true;
