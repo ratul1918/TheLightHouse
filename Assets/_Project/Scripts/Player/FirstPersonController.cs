@@ -31,6 +31,7 @@ namespace TheLightHouse
         private PlayerStamina stamina;
         private HeadBob bob;
         internal float VisualStride => bob ? bob.Stride : 0f;
+        internal HeadBob GaitClock => bob;
         private CameraEffects effects;
         private FootstepSystem footsteps;
         private FootstepSurface surface;
@@ -380,7 +381,8 @@ namespace TheLightHouse
                 horizontalVelocity=Vector3.zero;verticalVelocity=0f;Speed=0f;Grounded=false;
                 lastJumpTime=float.NegativeInfinity;
                 stamina.Tick(false,dt);bob.Tick(false,0f,settings,dt);
-                effects.Tick(cameraTransform,pitch,characterController.height,0f,false,
+                effects.Walk(bob,Vector3.zero,settings,dt);
+                effects.Tick(cameraTransform,pitch,characterController.height,false,
                     stamina.Normalized,0f,settings,dt);
                 return;
             }
@@ -454,7 +456,8 @@ namespace TheLightHouse
                 (leanRightAction != null && leanRightAction.IsPressed() ? 1f : 0f)
                 - (leanLeftAction != null && leanLeftAction.IsPressed() ? 1f : 0f);
             lean.Tick(leanInput, transform, neutralView, settings, dt);
-            if (!LookLocked) effects.Tick(cameraTransform, pitch, characterController.height, bob.Offset, sprinting,
+            effects.Walk(bob, dt > 0f && Grounded ? transform.InverseTransformDirection(actual / dt) : Vector3.zero, settings, dt);
+            if (!LookLocked) effects.Tick(cameraTransform, pitch, characterController.height, sprinting,
                 stamina.Normalized, lean.Amount, settings, dt);
             if (safety.Tick(characterController, Grounded, settings, dt))
                 ResetMotion();

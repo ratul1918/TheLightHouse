@@ -391,7 +391,7 @@ namespace TheLightHouse
             float load=tide ? Mathf.Clamp01(tide.Depth(transform.position)/.46f) : 0;
             if (CanNavigate)
             {
-                float desired=baseSpeed*readingSpeed*(currentState==StalkerState.Patrol?.76f:1f)*Mathf.Lerp(1,submergedPace,load);
+                float desired=baseSpeed*readingSpeed*(currentState==StalkerState.Patrol?.56f:1f)*Mathf.Lerp(1,submergedPace,load);
                 // Brake on the last clear approach, never while rounding an obstacle.
                 if (currentState==StalkerState.Hunt && agent.hasPath && !agent.pathPending)
                 {

@@ -13,7 +13,17 @@ namespace TheLightHouse
         [SerializeField, Min(0f)] private float movementThreshold = .15f;
         [SerializeField, Min(0f)] private float blendSeconds = .12f;
         [SerializeField, Min(0f)] private float footFitRange = 9f;
-        [SerializeField, Min(0f)] private float footContactHeight = .08f;
+        // Height of the ankle bone above the floor when the sole is flat on it.
+        [SerializeField, Min(0f)] private float ankleRest = .016f;
+        [SerializeField, Range(1,2)] float walkCadence = 1.4f, jogCadence = 1.26f, runCadence = 1.12f;
+        [SerializeField, Range(0,.3f)] float walkingAllowance = .17f;
+        CraneGround ground;
+
+        // The dragging walk covers less floor than the agent does. Close most of the gap with
+        // cadence, and leave the rest to the planted boot.
+        float HumanCadence(float speed) => speed < 1.6f ? Mathf.Lerp(1, walkCadence, speed / 1.6f) :
+            speed < 2.6f ? Mathf.Lerp(walkCadence, jogCadence, speed - 1.6f) :
+            Mathf.Lerp(jogCadence, runCadence, (speed - 2.6f) / .9f);
         [SerializeField, Min(0f)] private float alternateAnkleAllowance = .02f;
         [SerializeField, Min(0f)] private float maximumFootCorrection = .22f;
 
@@ -243,6 +253,10 @@ namespace TheLightHouse
             littleBase=animator?animator.GetBoneTransform(HumanBodyBones.RightLittleProximal):null;
             activeSkin = animator ? selected.GetComponentInChildren<SkinnedMeshRenderer>() : null;
             footPlant = animator ? new CraneFootPlant(transform, animator) : null;
+            ground = animator ? new CraneGround(transform, animator) : null;
+            // A culled rig writes its pose after LateUpdate on the frame it returns to view,
+            // which showed one unsettled frame as Daniel turned round.
+            if (animator) animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
             alternateRig = useAlternate;
             adjustedCadence = false;
             leftArm = useAlternate ? animator.GetBoneTransform(HumanBodyBones.LeftUpperArm) : null;
@@ -288,6 +302,7 @@ namespace TheLightHouse
             expression?.Clear();
             lowered = 0;
             footPlant?.Clear();
+            ground?.Clear();
         }
 
         void Story(StoryBeatTriggeredEvent beat)
@@ -352,6 +367,7 @@ namespace TheLightHouse
         private void LateUpdate()
         {
             if (!valid) return;
+            ground?.Release();
             if (ShorePerformance)
             {
                 expression?.Apply(articulation, blinkInterval, .48f);
@@ -396,6 +412,7 @@ namespace TheLightHouse
                 _ => Locomotion
             };
 
+            bool humanStride = !alternateRig && !formAnticipation && (nextPose == Locomotion || nextPose == Threat);
             bool captainStride = alternateRig && !formAnticipation &&
                 (nextPose == Locomotion || nextPose == Threat);
             float blend = speed < movementThreshold ? 0 : speed;
@@ -404,13 +421,15 @@ namespace TheLightHouse
             else animator.SetFloat(Speed, blend, blendSeconds, Time.deltaTime);
             if (captainStride)
                 animator.speed = CaptainCadence(animator.GetFloat(Speed), nextPose == Threat);
+            else if (humanStride)
+                animator.speed = HumanCadence(animator.GetFloat(Speed));
             else if (adjustedCadence && !formAnticipation)
                 animator.speed = 1f;
             // The lure can outrun the last blend-tree sample. Cover this last
             // half metre per second with cadence instead of stretching the stride.
             if(captainStride && finale && speed>3.5f)
                 animator.speed*=Mathf.Min(1.15f,speed/3.5f);
-            adjustedCadence = captainStride;
+            adjustedCadence = captainStride || humanStride;
 
             if (nextPose != pose)
             {
@@ -460,6 +479,12 @@ namespace TheLightHouse
             if(stalker && !protective && !cue.HasValue && activeSkin && activeSkin.isVisible)
                 StrikePose(stalker.ReachWeight);
             if (footPlant == null) return;
+            // The dragging walk drifts further over one long stance than a running boot does.
+            float correction = maximumFootCorrection + (humanStride ? walkingAllowance * (1 - Mathf.InverseLerp(2f, 3.2f, speed)) : 0);
+            // Settle after every pose layer and before the boots are pinned.
+            if (activeSkin && (pose == Locomotion || pose == Threat || pose == Search))
+                ground.Settle(ankleRest + (alternateRig ? alternateAnkleAllowance : 0f), Time.deltaTime);
+            else ground.Clear();
             if (captainStride && guardian && guardian.Guarding && speed>2.7f &&
                 activeSkin && activeSkin.isVisible && !animator.IsInTransition(0))
                 footPlant.GatherStride(velocity,Mathf.InverseLerp(2.7f,3.85f,speed));
@@ -468,10 +493,10 @@ namespace TheLightHouse
                 (pose == Locomotion || pose == Threat) && (speed >= movementThreshold || stalker && stalker.ReachWeight>0) && !animator.IsInTransition(0) &&
                 activeSkin && activeSkin.isVisible && gameplayCamera &&
                 (observer - transform.position).sqrMagnitude <= footFitRange * footFitRange)
-                footPlant.Fit(velocity, footContactHeight + (alternateRig ? alternateAnkleAllowance : 0f),
-                    maximumFootCorrection, Time.deltaTime, stalker && stalker.ReachWeight>0);
+                footPlant.Fit(velocity, ankleRest + .012f + (alternateRig ? alternateAnkleAllowance : 0f),
+                    correction, Time.deltaTime, stalker && stalker.ReachWeight>0);
             else if (activeSkin && activeSkin.isVisible && (pose == Locomotion || pose == Threat))
-                footPlant.Release(maximumFootCorrection, Time.deltaTime);
+                footPlant.Release(correction, Time.deltaTime);
             else footPlant.Clear();
         }
     }

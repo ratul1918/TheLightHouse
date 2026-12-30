@@ -7,11 +7,11 @@ namespace TheLightHouse
     public sealed class PlayerMovementSettings : ScriptableObject
     {
         [Header("Locomotion")]
-        [Min(0)] public float walkSpeed = 4f;
-        [Min(0)] public float sprintSpeed = 7f;
-        [Min(0)] public float crouchSpeed = 2f;
-        [Min(0)] public float acceleration = 22f;
-        [Min(0)] public float deceleration = 28f;
+        [Min(0)] public float walkSpeed = 3.2f;
+        [Min(0)] public float sprintSpeed = 6f;
+        [Min(0)] public float crouchSpeed = 1.7f;
+        [Min(0)] public float acceleration = 14f;
+        [Min(0)] public float deceleration = 18f;
         [Range(0, 1)] public float airControl = .15f;
         [Min(.01f)] public float movementThreshold = .05f;
         [Header("Jump and grounding")]
@@ -41,7 +41,7 @@ namespace TheLightHouse
         [Min(.01f)] public float cameraNearClip = .05f;
         [Header("Stamina")]
         [Min(.01f)] public float staminaCapacity = 100f;
-        [Min(0)] public float sprintDrain = 22f;
+        [Min(0)] public float sprintDrain = 18.5f;
         [Min(0)] public float jumpCost = 18f;
         [Min(0)] public float staminaRegeneration = 16f;
         [Min(0)] public float exhaustionLockout = 1.5f;
@@ -58,8 +58,8 @@ namespace TheLightHouse
         [Min(0)] public float hardLandingSpeed = 10f;
         [Header("Camera accessibility")]
         public bool disableBobAndFov;
-        [Min(0)] public float bobAmplitude = .035f;
-        [Min(.01f)] public float bobFrequency = 10f;
+        [Min(0)] public float bobAmplitude = .017f;
+        [Min(.01f)] public float bobFrequency = 7.85f;
         [Min(.01f)] public float cameraSmoothing = 12f;
         public float baseFov = 65f;
         public float sprintFovIncrease = 4f;

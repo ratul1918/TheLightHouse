@@ -14,6 +14,8 @@ namespace TheLightHouse
         [SerializeField] float missedDuskMultiplier=1.5f;
         [SerializeField, Range(0f, .5f)] float approachSpread=.3f;
         [SerializeField,Min(1)] int maxFullDetailFigures=4;
+        // The distant meshes have open seams in the face. Never show one within torch range.
+        [SerializeField,Min(0)] float fullDetailRange=24;
         [SerializeField,Min(.05f)] float detailRefreshInterval=.5f;
         [SerializeField] Transform detailTarget;
         float nextCheck,nextAdvance,nextDetailRefresh;bool threat;bool missedDusk;bool night;float readingSpeed=1f;
@@ -353,7 +355,7 @@ namespace TheLightHouse
             compareDetail ??= CompareDetail;
             detailFigures ??= (DrownedFigure[])figures.Clone();
             System.Array.Sort(detailFigures, compareDetail);
-            int full=0;foreach(var figure in detailFigures){if(!figure||!figure.gameObject.activeSelf)continue;figure.SetFullDetail(full<maxFullDetailFigures);full++;}
+            int full=0;foreach(var figure in detailFigures){if(!figure||!figure.gameObject.activeSelf)continue;figure.SetFullDetail(full<maxFullDetailFigures||Distance(figure)<fullDetailRange*fullDetailRange);full++;}
         }
         int CompareDetail(DrownedFigure a, DrownedFigure b) => Distance(a).CompareTo(Distance(b));
         float Distance(DrownedFigure figure) => figure ? (figure.transform.position - detailOrigin).sqrMagnitude : float.MaxValue;

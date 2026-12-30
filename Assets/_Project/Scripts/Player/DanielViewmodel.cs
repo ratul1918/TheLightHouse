@@ -57,6 +57,8 @@ namespace TheLightHouse
         [SerializeField, Range(0f, 180f)] private float axeGripTurn = 110f;
         [SerializeField, Range(0f, 90f)] private float axeSupportRoll = 55f;
         [SerializeField, Range(0f,.025f)] float strideShift = .009f;
+        [SerializeField, Range(0f,.02f)] float strideDrop = .006f;
+        float dropLag;
         [SerializeField, Range(0f,.06f)] float sprintLowering = .026f;
         float runWeight;
         [SerializeField, Min(0f)] private float swayStrength = .0018f;
@@ -369,7 +371,7 @@ namespace TheLightHouse
             grounded = player && player.Grounded;
             if (view) lastCameraRotation = view.rotation;
             sway = Vector2.zero;
-            speedLag=strideLag=0;
+            speedLag=strideLag=dropLag=0;
             currentState = 0;
         }
 
@@ -650,10 +652,14 @@ namespace TheLightHouse
             float speed=Mathf.Clamp01(gait*.5f);
             speedLag=Mathf.Lerp(speedLag,speed,1-Mathf.Exp(-dt*8));
             strideLag=Mathf.Lerp(strideLag,player.VisualStride,1-Mathf.Exp(-dt*17));
-            float stride=free ? strideLag*strideShift*.35f : 0;
+            // Arms carry weight: they swing across with the hips and arrive a beat after the eye.
+            var walk=player.GaitClock;
+            dropLag=Mathf.Lerp(dropLag,walk ? Mathf.Cos(walk.Phase*2f)*walk.Weight : 0,1-Mathf.Exp(-dt*15));
+            float stride=free ? strideLag*strideShift : 0;
+            float drop=free ? dropLag*strideDrop : 0;
             float settle=free ? handInertia*(speedLag-speed) : 0;
             transform.localPosition = new Vector3(stride-sway.x*swayStrength,
-                breath+settle-sway.y*swayStrength-runWeight*sprintLowering-(touching ? 0f : wall*.12f),
+                breath+drop+settle-sway.y*swayStrength-runWeight*sprintLowering-(touching ? 0f : wall*.12f),
                 touching ? 0f : settle-wall*.12f);
             if(!visible)
             {

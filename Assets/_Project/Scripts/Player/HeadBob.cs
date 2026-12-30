@@ -2,32 +2,47 @@ using UnityEngine;
 
 namespace TheLightHouse
 {
+    /// <summary>One gait clock for Daniel. The eye, hands, legs and footstep sounds all read it.</summary>
     public sealed class HeadBob : MonoBehaviour
     {
-        float phase;
-        internal float Stride { get; private set; }
+        // People lengthen their stride more than they quicken it, so cadence grows slower than speed.
+        [SerializeField, Range(.2f, 1f)] float cadenceExponent = .35f;
+        [SerializeField, Min(1f)] float weightRate = 7f;
+        float phase, weight;
+
+        /// <summary>Side to side weight shift, -1 over the left boot and 1 over the right.</summary>
+        internal float Stride => Mathf.Sin(phase) * weight;
+        internal float Weight => weight;
+        internal float Phase => phase;
+        /// <summary>Metres covered by one left and right step at the current speed.</summary>
+        internal float CycleDistance { get; private set; } = 2.5f;
         public float Offset { get; private set; }
+
+        internal static float Cadence(float speed, PlayerMovementSettings settings, float exponent) =>
+            settings.bobFrequency * Mathf.Pow(Mathf.Max(speed, .05f) / Mathf.Max(settings.walkSpeed, .05f), exponent);
+
         public bool Tick(bool moving, float speed, PlayerMovementSettings settings, float deltaTime)
         {
-            float blend = 1f - Mathf.Exp(-settings.cameraSmoothing * deltaTime);
-            if (!moving)
+            float target = moving && !settings.disableBobAndFov
+                ? Mathf.Clamp(speed / Mathf.Max(settings.walkSpeed, .05f), .35f, 1.55f) : 0f;
+            weight = Mathf.Lerp(weight, target, 1f - Mathf.Exp(-weightRate * deltaTime));
+            bool step = false;
+            if (moving)
             {
-                phase = 0f;
-                Offset = settings.disableBobAndFov ? 0 : Mathf.Lerp(Offset,0,blend);
-                Stride = settings.disableBobAndFov ? 0 : Mathf.Lerp(Stride,0,blend);
-                return false;
+                float previous = phase;
+                float rate = Cadence(speed, settings, cadenceExponent);
+                CycleDistance = speed * Mathf.PI * 2f / rate;
+                phase += deltaTime * rate;
+                // Half-cycle crossings drive footsteps even when visual bob is disabled.
+                step = Mathf.FloorToInt(phase / Mathf.PI) > Mathf.FloorToInt(previous / Mathf.PI);
+                phase = Mathf.Repeat(phase, Mathf.PI * 2f);
             }
-            float previous = phase;
-            phase += deltaTime * settings.bobFrequency * speed / Mathf.Max(settings.walkSpeed, settings.movementThreshold);
-            // Half-cycle crossings drive footsteps even when visual bob is disabled.
-            bool step = Mathf.FloorToInt(phase / Mathf.PI) > Mathf.FloorToInt(previous / Mathf.PI);
-            phase = Mathf.Repeat(phase, Mathf.PI * 2f);
-            float weight = Mathf.Clamp01(speed / Mathf.Max(settings.walkSpeed,settings.movementThreshold));
-            float rise = -Mathf.Cos(phase * 2f) * settings.bobAmplitude * weight;
-            Offset = settings.disableBobAndFov ? 0 : Mathf.Lerp(Offset,rise,blend);
-            Stride = settings.disableBobAndFov ? 0 : Mathf.Lerp(Stride,Mathf.Cos(phase)*weight,blend);
+            else if (weight < .01f) phase = weight = 0f;
+            // Lowest as a boot lands, highest while passing over it.
+            Offset = -Mathf.Cos(phase * 2f) * settings.bobAmplitude * weight;
             return step;
         }
-        public void ResetPhase() { phase = 0f; Offset = Stride = 0f; }
+
+        public void ResetPhase() { phase = weight = Offset = 0f; }
     }
 }

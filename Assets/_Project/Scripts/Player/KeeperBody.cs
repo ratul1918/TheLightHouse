@@ -12,8 +12,6 @@ namespace TheLightHouse
         [SerializeField, Range(.2f,.6f)] float squat=.44f;
         [SerializeField, Range(10,60)] float displayPitch=28;
         [SerializeField, Range(2,15)] float blendRate=9;
-        [SerializeField, Range(1,3)] float walkingCycle=1.72f;
-        [SerializeField, Range(2,5)] float runningCycle=3.45f;
         [SerializeField, Range(.04f,.16f)] float ankleHeight=.084f;
 
         FirstPersonController player;
@@ -118,8 +116,9 @@ namespace TheLightHouse
             float yawGap=Mathf.DeltaAngle(yaw,transform.eulerAngles.y);
             float turn=Mathf.Clamp(yawGap*(1-blend),-24,24);
             yaw=transform.eulerAngles.y-turn;
-            float distance=delta.magnitude;
-            stride=Mathf.Repeat(stride+distance/Mathf.Lerp(walkingCycle,runningCycle,sprint),1);
+            // Share the footstep clock, so each boot lands with its sound and the dip of the eye.
+            var gait=player.GaitClock;
+            stride=gait.Phase/(Mathf.PI*2);
             walk.SetTime(stride*clips.walk.length);
             run.SetTime(stride*clips.run.length);
             mixer.SetInputWeight(0,1-weight);
@@ -143,8 +142,8 @@ namespace TheLightHouse
                 left.Climb(player.Escape);right.Climb(player.Escape);
                 return;
             }
-            left.Fit(transform,travel,stride,weight,sprint,lower,ankleHeight,player.Grounded,dt);
-            right.Fit(transform,travel,Mathf.Repeat(stride+.5f,1),weight,sprint,lower,ankleHeight,player.Grounded,dt);
+            left.Fit(transform,travel,stride,weight,sprint,lower,ankleHeight,player.Grounded,dt,gait.CycleDistance);
+            right.Fit(transform,travel,Mathf.Repeat(stride+.5f,1),weight,sprint,lower,ankleHeight,player.Grounded,dt,gait.CycleDistance);
         }
 
         void OnDisable() { if(skin) skin.enabled=false; shown=false; }

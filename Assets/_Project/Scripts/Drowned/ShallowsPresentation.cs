@@ -4,7 +4,7 @@ using UnityEngine.Rendering;
 namespace TheLightHouse
 {
     [DisallowMultipleComponent]
-    public sealed class ShallowsPresentation : MonoBehaviour
+    public sealed partial class ShallowsPresentation : MonoBehaviour
     {
         [SerializeField] private Animator animator;
         [SerializeField] private SkinnedMeshRenderer skin;
@@ -158,6 +158,9 @@ namespace TheLightHouse
                     skin.sharedMaterial=material;
                 }
             }
+            BindStance(figureId);
+            // Culled rigs write their pose after LateUpdate when they return to view, erasing the stance for a frame.
+            animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
             nearMesh = skin.sharedMesh;
             contact=new CraneFootPlant(transform,animator);
             leftArm=animator.GetBoneTransform(HumanBodyBones.LeftUpperArm);
@@ -458,6 +461,13 @@ namespace TheLightHouse
         }
 
         private void LateUpdate()
+        {
+            ReleaseStance();
+            Present();
+            HoldStance();
+        }
+
+        void Present()
         {
             ReleaseRecoil();
             LookToBlock();

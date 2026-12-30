@@ -12,11 +12,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7193290a8a984400990d619c980887fb, type: 3}
   m_Name: PlayerMovementSettings
   m_EditorClassIdentifier: Assembly-CSharp::TheLightHouse.PlayerMovementSettings
-  walkSpeed: 4
-  sprintSpeed: 7
-  crouchSpeed: 2
-  acceleration: 22
-  deceleration: 28
+  walkSpeed: 3.2
+  sprintSpeed: 6
+  crouchSpeed: 1.7
+  acceleration: 14
+  deceleration: 18
   airControl: 0.15
   movementThreshold: 0.05
   jumpHeight: 1.2
@@ -42,7 +42,7 @@ MonoBehaviour:
   maximumPitch: 85
   cameraNearClip: 0.05
   staminaCapacity: 100
-  sprintDrain: 22
+  sprintDrain: 18.5
   jumpCost: 18
   staminaRegeneration: 16
   exhaustionLockout: 1.5
@@ -57,8 +57,8 @@ MonoBehaviour:
   maximumLandingLoudness: 30
   hardLandingSpeed: 10
   disableBobAndFov: 0
-  bobAmplitude: 0.035
-  bobFrequency: 10
+  bobAmplitude: 0.017
+  bobFrequency: 7.85
   cameraSmoothing: 12
   baseFov: 65
   sprintFovIncrease: 4

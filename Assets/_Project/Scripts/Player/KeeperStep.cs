@@ -31,14 +31,16 @@ namespace TheLightHouse
         }
 
         internal void Fit(Transform root,Vector3 travel,float phase,float moving,float sprint,float crouch,
-            float height,bool grounded,float dt)
+            float height,bool grounded,float dt,float cycle)
         {
             if(!grounded) { Release(); return; }
-            float stance=Mathf.Lerp(.44f,.27f,sprint);
+            // A planted boot must travel back exactly as fast as Daniel moves forward.
+            float reach=Mathf.Lerp(.34f,.42f,sprint);
+            float stance=Mathf.Clamp(2*reach/Mathf.Max(cycle,.1f),.2f,.6f);
             float swing=Mathf.InverseLerp(stance,1,phase);
             float progress=swing>0 ? Mathf.SmoothStep(-1,1,swing) : 1-2*phase/stance;
             var local=new Vector3(side*(.143f+crouch*.03f),0,-.036f+crouch*.07f);
-            local+=travel*(Mathf.Lerp(.29f,.405f,sprint)*progress);
+            local+=travel*(reach*progress);
             local.x=side*Mathf.Max(.072f,side*local.x);
             var goal=root.TransformPoint(local);
             if(!Physics.Raycast(goal+Vector3.up*.49f,Vector3.down,out var ground,1.08f,
