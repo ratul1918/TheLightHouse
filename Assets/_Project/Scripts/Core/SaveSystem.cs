@@ -45,6 +45,7 @@ namespace TheLightHouse
         public bool cameraBob = true;
         public bool motionSicknessReduction;
         public bool highContrastHud;
+        public bool fullHud; // Off keeps readings hidden until they matter.
         public int guidanceLevel; // Standard, Guided, Immersive
         public bool chartEnabled = true;
         public int chartSize = 1;

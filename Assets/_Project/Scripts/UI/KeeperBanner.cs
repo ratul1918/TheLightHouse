@@ -16,7 +16,7 @@ namespace TheLightHouse
         internal static void Mount(Transform root, Style type)
         {
             if (root.TryGetComponent<Image>(out var old)) old.enabled = false;
-            if (type is not (Style.Title or Style.Course)) return;
+            if (type is not (Style.Title or Style.Course or Style.Prompt)) return;
             var rect = DeviceSkin.Rect(root, "Brass inlay", Vector2.zero, Vector2.one);
             rect.SetAsFirstSibling();
             var plate = rect.gameObject.AddComponent<KeeperBanner>();
@@ -69,17 +69,17 @@ namespace TheLightHouse
             void Band(float x, float end, float y, float height, Color a, Color b) =>
                 Quad(new(x,y),new(x,y+height),new(end,y+height),new(end,y),a,b);
             Color clear = new(Ink.r,Ink.g,Ink.b,0);
-            if(style==Style.Course)
+            if(style is Style.Course or Style.Prompt)
             {
                 // Feather the contrast behind text into the scene, with no enclosing frame.
-                float[] xs={-.12f,0,.56f,1f};
+                float[] xs=style==Style.Prompt ? new[]{.02f,.2f,.8f,.98f} : new[]{-.12f,0,.56f,1f};
                 float[] ys={-.12f,.15f,.85f,1.12f};
                 for(int row=0;row<4;row++)
                 for(int column=0;column<4;column++)
                 {
                     int v=mesh.currentVertCount;
                     var shade=Ink;
-                    shade.a=row is 0 or 3 || column is 0 or 3 ? 0 : .66f;
+                    shade.a=row is 0 or 3 || column is 0 or 3 ? 0 : style==Style.Prompt ? .86f : .66f;
                     mesh.AddVert(r.min+new Vector2(w*xs[column],h*ys[row]),shade,Vector2.zero);
                     if(row==0||column==0)continue;
                     mesh.AddTriangle(v-5,v-1,v);
@@ -88,11 +88,11 @@ namespace TheLightHouse
                 return;
             }
             Color fade = new(Gold.r,Gold.g,Gold.b,0);
-            if (style is Style.Title or Style.Prompt)
+            if (style == Style.Title)
             {
-                float edge = style == Style.Title ? .44f : .17f;
+                const float edge = .3f;
                 var shade = Ink;
-                if (style == Style.Title) shade.a = .49f;
+                shade.a = .8f;
                 Band(0,w*edge,0,h,clear,shade);
                 Band(w*edge,w*(1-edge),0,h,shade,shade);
                 Band(w*(1-edge),w,0,h,shade,clear);

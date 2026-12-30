@@ -226,6 +226,10 @@ namespace TheLightHouse
         internal static bool SuppressPrompt(IInteractable item) => active && active.watch != null &&
             (active.watch.Emergency || active.watch.InCover || active.defensive ||
              item is CrankStation && active.watch.Pursued);
+        [SerializeField, Min(3)] float courseSeconds = 10f;
+        string courseTask;
+        float courseUntil;
+        bool courseShown = true;
         bool defensive, covered, exposed;
         bool serviceInterrupted;
         internal static bool ServiceInterrupted => active && active.serviceInterrupted;
@@ -347,8 +351,16 @@ namespace TheLightHouse
             // return instruction visible above it while the timer is live.
             bool listen = beat is "A2-B05" or "A2-B06" or "A2-B07" ||
                 (covered && player.gameObject.scene.name=="Act3");
+            // A new task stays long enough to read, then leaves the dark alone.
+            // Danger, cover and the hint key bring it back. Guided play keeps it.
+            if (free && (courseTask != current.Task || defensive || covered || detailed))
+            {
+                courseTask = current.Task;
+                courseUntil = Time.unscaledTime + courseSeconds;
+            }
+            courseShown = HudRoot.Full || options.guidanceLevel == 1 || Time.unscaledTime < courseUntil;
             hud.CourseVisible(free && (!covered || listen && !exposed) && current.Task != null && beat != null &&
-                (defensive || mode != 2 || detailed));
+                (defensive || mode != 2 || detailed) && courseShown);
         }
 
         void ResetTracking() { repeatHint=suggested=false; Dirty(); serviceInterrupted=false; pendingNote=null; remaining=stalled=0; Close(); pendingFloor=-1; nextSample=0; handling=reading=false; }
@@ -413,7 +425,7 @@ namespace TheLightHouse
                 else {expanded=true;player.LockControls(this,true);viewed=-1;size=-1;}
             }
             var options=Options;
-            float opacity=available && (expanded||options.chartEnabled && options.guidanceLevel!=2) ? (expanded?1:Mathf.Clamp(options.chartOpacity,.35f,1)):0;
+            float opacity=available && (expanded||options.chartEnabled && options.guidanceLevel!=2 && courseShown) ? (expanded?1:Mathf.Clamp(options.chartOpacity,.35f,1)):0;
             if (DevicePopup.IsOpen) opacity = 0f;
             visibility.alpha=options.motionSicknessReduction||options.reducedCameraShake?opacity:
                 Mathf.MoveTowards(visibility.alpha,opacity,Time.unscaledDeltaTime*6);
@@ -518,7 +530,7 @@ namespace TheLightHouse
                 new Vector2(300,230)*Mathf.Lerp(.8f,1.15f,Mathf.Clamp01(preference/2));
             instruction.gameObject.SetActive(expanded);
             paper.rectTransform.offsetMin=new Vector2(10,expanded?72:12);
-            paper.rectTransform.offsetMax=new Vector2(-10,-37);
+            paper.rectTransform.offsetMax=new Vector2(-10,-42);
             if(expanded)SetLegend();
         }
         void SetLegend()
@@ -643,8 +655,8 @@ namespace TheLightHouse
             var texture=Resources.Load<Texture2D>("Charts/brass-frame");
             surround=Sprite.Create(texture,new Rect(0,0,texture.width,texture.height),new Vector2(.5f,.5f),100,0,SpriteMeshType.FullRect,new Vector4(21,21,21,21));
             var rim=frame.gameObject.AddComponent<Image>();rim.sprite=surround;rim.type=Image.Type.Sliced;rim.raycastTarget=false;
-            title=Text(frame,"Location",20,Bone,true); Stretch(title.rectTransform,new(14,-35),new(-117,-2),true);
-            var north=Text(frame,"N",17,Brass);north.text="N ↑";north.alignment=TextAnchor.MiddleRight;Stretch(north.rectTransform,new(0,-35),new(-15,-2),true);
+            title=Text(frame,"Location",20,Bone,true); Stretch(title.rectTransform,new(25,-39),new(-124,-9),true);
+            var north=Text(frame,"N",17,Brass);north.text="N ↑";north.alignment=TextAnchor.MiddleRight;Stretch(north.rectTransform,new(0,-39),new(-24,-9),true);
             paper=Node("Soundings",frame).gameObject.AddComponent<RawImage>();paper.raycastTarget=false;
             paper.rectTransform.anchorMin=Vector2.zero;paper.rectTransform.anchorMax=Vector2.one;
             landmarks=new RectTransform[atlas.rooms.Length];landmarkKeys=new string[landmarks.Length];
@@ -661,12 +673,12 @@ namespace TheLightHouse
             world.gameObject.SetActive(false);
             range=Text(frame,"Distance",17,Bone);
             range.alignment=TextAnchor.MiddleRight;
-            Stretch(range.rectTransform,new(0,-35),new(-59,-2),true);
+            Stretch(range.rectTransform,new(0,-39),new(-66,-9),true);
             title.horizontalOverflow=HorizontalWrapMode.Wrap;
             title.verticalOverflow=VerticalWrapMode.Truncate;
             title.resizeTextForBestFit=true;
             title.resizeTextMinSize=13;
-            title.resizeTextMaxSize=20;
+            title.resizeTextMaxSize=18;
             arrowLevel=Text(diamond,"Other floor",17,Bone);arrowLevel.rectTransform.anchoredPosition=new Vector2(15,0);
             arrow=Marker("Daniel",ChartSymbol.Shape.Bearing,Bone);
             instruction=Text(frame,"Chart legend",17,Bone);instruction.alignment=TextAnchor.MiddleCenter;

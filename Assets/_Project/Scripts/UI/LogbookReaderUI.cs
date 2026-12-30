@@ -88,6 +88,11 @@ namespace TheLightHouse
                 if (paperFrame.parent is RectTransform area &&
                     (lastArea!=area.rect.size || !Mathf.Approximately(lastScale,ReadingScale)))
                     FitPaper(ledger);
+                if (Keyboard.current?.tKey.wasPressedThisFrame == true)
+                {
+                    plain = !plain;
+                    FitPaper(ledger);
+                }
                 if (starts.Count>1 && Keyboard.current is { } keys)
                 {
                     if (keys.pageDownKey.wasPressedThisFrame) Turn(page+1);
@@ -145,7 +150,7 @@ namespace TheLightHouse
                     int pixels=Mathf.RoundToInt(Mathf.RoundToInt(u*size)*label.pixelsPerUnit);
                     if(pixels>0)font.RequestCharactersInTexture(ink,pixels,style);
                 }
-                Prime(serif,bodyLabel,25*ReadingScale,bodyLabel.fontStyle);
+                Prime(serif,bodyLabel,28*ReadingScale,bodyLabel.fontStyle);
                 Prime(ledgerFont,titleLabel,29,FontStyle.Normal);
                 Prime(originalBodyFont,ledgerHint,17,ledgerHint.fontStyle);
             }
@@ -166,7 +171,7 @@ namespace TheLightHouse
             }
             bodyLabel.color = finalLedger ? new Color32(57, 43, 32, 255) : originalInk;
             titleLabel.color = finalLedger ? new Color32(72, 42, 29, 255) : originalTitle;
-            if (finalLedger && !ledgerFont) ledgerFont = Resources.Load<Font>("Interface/Cinzel");
+            if (finalLedger && !ledgerFont) ledgerFont = Resources.Load<ChartTypefaces>("Charts/typefaces")?.heading;
             bodyLabel.font = finalLedger && ledgerFont ? ledgerFont : originalBodyFont;
             if (finalLedger && !ledgerRule)
             {
@@ -204,6 +209,13 @@ namespace TheLightHouse
         RawImage fibres;
         Texture2D grain;
         Font serif;
+        InkDrift drift;
+        bool plain;
+
+        /// <summary>Crane's hand is steady in his early pages and fails in the last ones.</summary>
+        float Unsteady => plain || GameSettingsManager.Instance?.CurrentOptions?.highContrastHud == true ? 0 :
+            titleLabel.text.Contains("final entry", System.StringComparison.OrdinalIgnoreCase) ? 1f :
+            ledger ? .12f : gameObject.scene.name switch { "Act4" => .5f, "Act5" => .8f, _ => .16f };
         void OnDestroy()
         {
             if(grain) Destroy(grain);
@@ -214,7 +226,7 @@ namespace TheLightHouse
         void PreparePaper()
         {
             if (!paperFrame) return;
-            if(!serif) serif=Resources.Load<ChartTypefaces>("Charts/typefaces")?.heading;
+            if(!serif) serif=Resources.Load<ChartTypefaces>("Interface/KeeperHand")?.heading;
             if(!fibres)
             {
                 // A small, repeatable stock texture. No random state shared with gameplay.
@@ -249,9 +261,11 @@ namespace TheLightHouse
             if(paper) paper.color=contrast?Color.white:new Color32(227,209,171,255);
             titleLabel.color=contrast?Color.black:new Color32(87,45,25,255);
             titleLabel.font=ledgerFont ? ledgerFont : originalBodyFont;
-            titleLabel.fontStyle=ledger ? FontStyle.Normal : FontStyle.Italic;
-            bodyLabel.color=contrast?Color.black:new Color32(44,34,26,255);
+            titleLabel.fontStyle=FontStyle.Normal;
+            bodyLabel.color=contrast?Color.black:new Color32(30,22,16,255);
             bodyLabel.font=serif ? serif : originalBodyFont;
+            if(!drift) drift=bodyLabel.gameObject.AddComponent<InkDrift>();
+            drift.Set(Unsteady);
             bodyLabel.horizontalOverflow=HorizontalWrapMode.Wrap;
             bodyLabel.alignment=TextAnchor.UpperLeft;
             ledgerRule.gameObject.SetActive(true);
@@ -260,6 +274,7 @@ namespace TheLightHouse
             var back=cancel?.GetBindingDisplayString(group:"Keyboard&Mouse");
             if(string.IsNullOrEmpty(back))back="Esc";
             closeHint=string.IsNullOrEmpty(key) ? $"[{back}] Close" : $"[{back}]  /  [{key}]   Close";
+            closeHint=(plain ? "[T] Handwriting        " : "[T] Plain text        ")+closeHint;
             ledgerHint.color=titleLabel.color;
             var bounds=area.rect.size;
             lastArea=bounds;
@@ -286,7 +301,7 @@ namespace TheLightHouse
             titleLabel.resizeTextMinSize=Mathf.RoundToInt(18*u);
             titleLabel.resizeTextMaxSize=Mathf.RoundToInt(29*u);
             bodyLabel.resizeTextForBestFit=false;
-            bodyLabel.fontSize=Mathf.RoundToInt(25*u*lastScale);
+            bodyLabel.fontSize=Mathf.RoundToInt(28*u*lastScale);
             bodyLabel.lineSpacing=1.12f;
             bodyLabel.verticalOverflow=VerticalWrapMode.Overflow;
             // Measure at the final inner width. The inherited panel may still

@@ -12,12 +12,16 @@ namespace TheLightHouse
         InjuryEdges edges;
         float shown, flash, noticeUntil;
         Vector2 direction;
+        CanvasGroup group;
+        float restAt;
         int lastHp = -1;
         string notice;
 
         internal void Bind(PlayerHealthState source, TMP_Text font)
         {
             health = source;
+            group = gameObject.AddComponent<CanvasGroup>();
+            group.alpha = 0;
             shown = source.NormalizedHealth;
             KeeperBanner.Mount(transform, KeeperBanner.Style.Instrument);
             var cross = DeviceSkin.Rect(transform,"Health cross",new(.052f,.59f),new(.12f,.85f));
@@ -69,6 +73,8 @@ namespace TheLightHouse
             string message = Time.time < noticeUntil ? notice : health.IsBleeding ? "Bleeding" :
                 health.Recovering ? "Recovering health" : hp < .15f ? "CRITICAL" : "";
             if (status.text != message) status.text = message;
+            if (message.Length > 0 || hp < .999f || Mathf.Abs(shown-hp) > .001f) restAt = Time.time + 3;
+            HudRoot.Fade(group, Time.time < restAt);
             if (fill.rectTransform.anchorMax.x != shown) fill.rectTransform.anchorMax = new(shown,1);
             fill.color = hp >= .7f ? KeeperBanner.Ivory : hp >= .35f ? KeeperBanner.Gold :
                 hp >= .15f ? new Color32(168,53,43,255) : new Color32(255,65,43,255);

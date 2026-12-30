@@ -170,18 +170,26 @@ namespace TheLightHouse
         }
 
         Toggle chartToggle;
-        Text courseMode, contrast;
+        Text courseMode, contrast, display;
+        static string DisplayMode(bool full) => "Display   ·   " + (full ? "Full" : "Quiet");
         static string CourseMode(int mode) => "Guidance   ·   " + (mode == 1 ? "Guided" : mode == 2 ? "Immersive" : "Standard");
         Slider chartSize, chartOpacity;
         void SetupChartControls()
         {
             if (!gameplayTab || !cameraBobToggle || !sensitivitySlider) return;
             var area = DeviceSkin.Rect(gameplayTab.transform, "Guidance", new(.5f,.5f), new(.5f,.5f));
-            area.sizeDelta = new Vector2(350,46);
-            area.anchoredPosition = new Vector2(-181,-222);
+            area.sizeDelta = new Vector2(236,46);
+            area.anchoredPosition = new Vector2(-244,-222);
             var toggle = DeviceSkin.Rect(gameplayTab.transform,"Contrast",new(.5f,.5f),new(.5f,.5f));
             toggle.sizeDelta = area.sizeDelta;
-            toggle.anchoredPosition = new(181,-222);
+            toggle.anchoredPosition = new(244,-222);
+            var density = DeviceSkin.Rect(gameplayTab.transform,"Display",new(.5f,.5f),new(.5f,.5f));
+            density.sizeDelta = area.sizeDelta;
+            density.anchoredPosition = new(0,-222);
+            display = DeviceSkin.Action(density,DisplayMode(false),() => GetSettings()?.UpdateOptions(o => {
+                o.fullHud = !o.fullHud;
+                display.text = DisplayMode(o.fullHud);
+            })).GetComponentInChildren<Text>();
             contrast = DeviceSkin.Action(toggle,"HUD contrast",() => GetSettings()?.UpdateOptions(o => {
                 o.highContrastHud = !o.highContrastHud;
                 contrast.text = o.highContrastHud ? "HUD contrast · High" : "HUD contrast · Standard";
@@ -220,7 +228,7 @@ namespace TheLightHouse
 
             for (int i = 0; i < audioTab.transform.childCount; i++)
                 audioTab.transform.GetChild(i).gameObject.SetActive(false);
-            var font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            var font = Resources.Load<Font>("Interface/Inter");
             var panel = new GameObject("Mixer Levels", typeof(RectTransform), typeof(GridLayoutGroup));
             var rect = panel.GetComponent<RectTransform>();
             rect.SetParent(audioTab.transform, false);
@@ -304,7 +312,7 @@ namespace TheLightHouse
             title.rectTransform.anchorMax = Vector2.one;
             title.rectTransform.offsetMin = new Vector2(33f, 0f);
             title.rectTransform.offsetMax = Vector2.zero;
-            title.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            title.font = Resources.Load<Font>("Interface/Inter");
             title.fontSize = 18;
             title.alignment = TextAnchor.MiddleLeft;
             title.color = Color.white;
@@ -599,6 +607,7 @@ namespace TheLightHouse
             if (headBobIntensitySlider) headBobIntensitySlider.value = o.headBobIntensity;
             if (motionSicknessToggle) motionSicknessToggle.isOn = o.motionSicknessReduction;
             if (objectiveAssistanceToggle) objectiveAssistanceToggle.isOn = o.objectiveAssistance;
+            if(display) display.text=DisplayMode(o.fullHud);
             if(contrast) contrast.text=o.highContrastHud ? "HUD contrast · High" : "HUD contrast · Standard";
             if(courseMode) courseMode.text=CourseMode(o.guidanceLevel);
             if(chartToggle) chartToggle.SetIsOnWithoutNotify(o.chartEnabled);
@@ -729,7 +738,7 @@ namespace TheLightHouse
                 }
             }
 
-            var font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            var font = Resources.Load<Font>("Interface/Inter");
 
             // Main Rebind Panel
             rebindScrollRoot = new GameObject("RebindPanel", typeof(RectTransform));

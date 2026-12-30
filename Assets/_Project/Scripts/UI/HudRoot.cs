@@ -46,7 +46,7 @@ namespace TheLightHouse
         [SerializeField] TMP_Text roomText;
         [SerializeField,Min(.1f)] float toastDuration=2f;
 
-        [SerializeField, Min(1f)] float actCardSeconds = 4f;
+        [SerializeField, Min(1f)] float actTitleSeconds = 6f;
 
         [Header("Composure")]
         [SerializeField] GameObject composureRoot;
@@ -88,6 +88,26 @@ namespace TheLightHouse
             KeeperBanner.Mount(group.transform, KeeperBanner.Style.Notice);
 
             KeeperBanner.Fit(label,new(0,.18f),new(1,.9f),21);
+        }
+
+        /// <summary>Full display, or readings that appear only when they matter.</summary>
+        internal static UITheme Theme { get; private set; }
+        internal static bool Full => GameSettingsManager.Instance?.CurrentOptions?.fullHud == true;
+        internal static void Fade(CanvasGroup group, bool show)
+        {
+            if (group) group.alpha = Mathf.MoveTowards(group.alpha, show || Full ? 1 : 0, Time.unscaledDeltaTime * (show ? 7 : 1.6f));
+        }
+
+        void ApplyTypefaces()
+        {
+            if (!theme) return;
+            var prompt = interactionRoot ? interactionRoot.GetComponentInChildren<InteractionPrompt>(true) : null;
+            foreach (var label in new[] { objectiveText, inventoryText, checkpointText, pageText, roomText, prompt ? prompt.Action : null })
+            {
+                if (!label || !theme.JournalFont) continue;
+                label.font = theme.JournalFont;
+                label.fontSizeMax += 4;
+            }
         }
 
         void StyleHud()
@@ -151,6 +171,9 @@ namespace TheLightHouse
 
         void Awake()
         {
+            Theme=theme;
+            // Lets inline font tags find the serif outside a Resources folder.
+            if (theme && theme.JournalFont) MaterialReferenceManager.AddFontAsset(theme.JournalFont);
             controller=FindAnyObjectByType<FirstPersonController>();
             player=controller?.transform;
             logbook=controller ? controller.GetComponent<LogbookJournal>() : null;
@@ -166,6 +189,7 @@ namespace TheLightHouse
                 Place(gauge.gameObject,Vector2.zero,Vector2.zero,new(48,136),new(245,63));
                 gauge.gameObject.AddComponent<SurvivalGauge>().Bind(health, objectiveText);
             }
+            ApplyTypefaces();
         }
 
         void Start()
@@ -195,11 +219,11 @@ namespace TheLightHouse
             var title = new GameObject("Act title", typeof(RectTransform), typeof(CanvasGroup), typeof(TextMeshProUGUI));
             var rect = (RectTransform)title.transform;
             rect.SetParent(scalableRoot, false);
-            rect.anchorMin = new Vector2(.20f,.43f);
-            rect.anchorMax = new Vector2(.80f,.59f);
+            rect.anchorMin = new Vector2(.12f,.63f);
+            rect.anchorMax = new Vector2(.88f,.86f);
             rect.offsetMin = rect.offsetMax = Vector2.zero;
             var label = title.GetComponent<TMP_Text>();
-            var trim = DeviceSkin.Rect(scalableRoot,"Act trim",rect.anchorMin,rect.anchorMax);
+            var trim = DeviceSkin.Rect(scalableRoot,"Act trim",new(0,rect.anchorMin.y),new(1,rect.anchorMax.y));
             trim.SetSiblingIndex(rect.GetSiblingIndex());
             KeeperBanner.Mount(trim,KeeperBanner.Style.Title);
             var trimGroup=trim.gameObject.AddComponent<CanvasGroup>();
@@ -216,13 +240,12 @@ namespace TheLightHouse
             if(completed.Length>0 && WatchLog.Current is {} log && log.Summary(previous[1]-'0') is { Length: >0 } report)
                 completed=report.Split('\n')[0]+"    ·    ";
             var words = heading.Split(" · ");
-            label.text = $"<size=50%><color=#E7BE75><cspace=.3em>{completed}{words[0]}</cspace></color></size>\n{words[1]}\n<size=50%>{WatchCourse.Context(gameObject.scene.name[3])}</size>";
-            label.fontSize = 45f;
+            label.text = $"<size=34%><color=#E7BE75><cspace=.3em>{completed}{words[0]}</cspace></color></size>\n<cspace=.08em>{words[1]}</cspace>\n<size=44%>{Story(WatchCourse.Context(gameObject.scene.name[3]))}</size>";
+            label.fontSize = 66f;
             label.enableAutoSizing = true;
             label.fontSizeMin = 24f;
-            label.fontSizeMax = 45f;
+            label.fontSizeMax = 66f;
             label.lineSpacing = 8f;
-            label.fontStyle = FontStyles.SmallCaps;
             label.overflowMode = TextOverflowModes.Truncate;
             label.alignment = TextAlignmentOptions.Center;
             label.color = theme.Text;
@@ -230,16 +253,19 @@ namespace TheLightHouse
             var group = title.GetComponent<CanvasGroup>();
             group.blocksRaycasts = false;
             StartCoroutine(FadeActTitle(group,trimGroup));
+            GameEvents.RaiseAudioCue(new("ambience.distant", Vector3.zero, .3f));
         }
+
+        string Story(string line) => theme.JournalFont ? $"<font=\"{theme.JournalFont.name}\">{line}</font>" : line;
 
         IEnumerator FadeActTitle(CanvasGroup group,CanvasGroup trim)
         {
-            float duration = actCardSeconds;
+            float duration = actTitleSeconds;
             float start = Time.unscaledTime;
             while (Time.unscaledTime - start < duration)
             {
                 float elapsed = Time.unscaledTime - start;
-                trim.alpha = group.alpha = Mathf.Min(Mathf.Clamp01(elapsed * 2f), Mathf.Clamp01((duration - elapsed) * 2f));
+                trim.alpha = group.alpha = Mathf.SmoothStep(0, 1, Mathf.Min(elapsed / 1.4f, (duration - elapsed) / 1.2f));
                 yield return null;
             }
             Destroy(trim.gameObject);
@@ -277,7 +303,7 @@ namespace TheLightHouse
         bool epilogue, modal;
         void LateUpdate()
         {
-            bool busy=LogbookReaderUI.Reading || MiniGameScreen.IsOpen;
+            bool busy=LogbookReaderUI.Reading || MiniGameScreen.IsOpen || PauseMenu.Open;
             if(busy==modal)return;
             modal=busy;
             SetEpiloguePresentation(epilogue);
@@ -310,7 +336,8 @@ namespace TheLightHouse
                 foreach (var label in scalableRoot.GetComponentsInChildren<TMP_Text>(true))
                 {
                     label.outlineColor = Color.black;
-                    label.outlineWidth = high ? .48f : .36f;
+                    bool serif = theme && (label.font == theme.JournalFont || label.font == theme.DisplayFont);
+                    label.outlineWidth = (high ? .48f : .36f) * (serif ? .45f : 1);
                     var ink = label.fontMaterial;
                     if (ink && ink.HasProperty("_UnderlayColor"))
                     {
@@ -385,8 +412,11 @@ namespace TheLightHouse
         }
         void Lamp(LampStateChangedEvent value){currentLamp=value.Current;SetLamp(value.IntensityNormalized,value.Current);}
         void Charge(float value)=>SetLamp(value,currentLamp);
+        [SerializeField, Min(0)] float lampRoomHeight = 24f;
+        [SerializeField, Min(1)] float lampNewsSeconds = 5f;
         void SetLamp(float value, LampState state)
         {
+            bool changed = displayedLamp != state;
             if (lampFill)
             {
                 lampFill.fillAmount = Mathf.Clamp01(value);
@@ -404,8 +434,12 @@ namespace TheLightHouse
                     _ => "LAMP  /  UNLIT"
                 };
             }
+            // The charge drifts every frame. Away from the lamp it is only news
+            // when its state changes or the beam is about to fail.
+            bool beside = player && player.position.y > lampRoomHeight;
+            if (!Full && !beside && !changed && state != LampState.Failing) return;
             ShowGroup(lampGroup);
-            lampFadeAt = Time.unscaledTime + (value >= .999f ? 0f : gaugeIdleSeconds);
+            lampFadeAt = Time.unscaledTime + (changed ? lampNewsSeconds : value >= .999f ? 0f : gaugeIdleSeconds);
         }
 
         void UpdateGaugeFade(CanvasGroup group, float begins)

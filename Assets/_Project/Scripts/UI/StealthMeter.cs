@@ -28,8 +28,13 @@ namespace TheLightHouse
         int band;
         float emphasis;
 
+        CanvasGroup group;
+        float restAt;
+
         internal void Bind(TMP_Text font)
         {
+            group = gameObject.AddComponent<CanvasGroup>();
+            group.alpha = 0;
             raycastTarget = false;
             var title = KeeperBanner.Caption(transform,font,"NOISE",new(.137f,.43f),new(.36f,.96f));
             title.fontSizeMax = 24;
@@ -96,6 +101,8 @@ namespace TheLightHouse
             float level = Mathf.Lerp(displayed, target, 1 - Mathf.Exp(-Time.deltaTime * (target > displayed ? 25 : 12)));
             if (Mathf.Abs(level-target) < .01f) level = target;
             bool warning = now < messageUntil;
+            if (warning || level >= normalRadius - .01f) restAt = now + 1.4f;
+            HudRoot.Fade(group, now < restAt);
             int nextBand = level >= dangerRadius - .01f ? 3 : level >= loudRadius - .01f ? 2 : level >= normalRadius - .01f ? 1 : 0;
             float accent = warning && detected && gameObject.scene.name == "Act2" ? 1f : warning ? Mathf.Clamp01(1 - (now + messageSeconds - messageUntil) * 2) : 0;
             if (level != displayed || accent != emphasis || band != nextBand)

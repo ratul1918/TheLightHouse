@@ -19,6 +19,7 @@ namespace TheLightHouse
         [SerializeField] FirstPersonController player;
         [SerializeField] TMP_Text saveStatus;
         bool paused;
+        internal static bool Open { get; private set; }
         GameObject confirmation;
         TMP_Text confirmationText;
         System.Action pendingAction;
@@ -96,14 +97,38 @@ namespace TheLightHouse
         {
             if (paused || FindAnyObjectByType<GameStateMachine>() is { Current: GameState.Ending }) return;
             EnsureEventSystem();
-            paused = true;
+            paused = Open = true;
             Time.timeScale = 0f;
+            Dress();
+            if (shade) shade.SetActive(true);
             if (panel) panel.SetActive(true);
             player ??= FindAnyObjectByType<FirstPersonController>();
             player?.LockControls(this, lockLook: true);
             Cursor.lockState = CursorLockMode.None;
             Cursor.visible = true;
             FocusFirstControl(panel);
+        }
+
+        GameObject shade;
+        /// <summary>Give the menu the title screen's lettering once the HUD theme is ready.</summary>
+        void Dress()
+        {
+            var theme = HudRoot.Theme;
+            if (shade || !panel || !theme) return;
+            var veil = DeviceSkin.Rect(panel.transform.parent, "Pause shade", Vector2.zero, Vector2.one);
+            veil.SetSiblingIndex(panel.transform.GetSiblingIndex());
+            DeviceSkin.Plate(veil, new Color32(3, 8, 12, 178));
+            shade = veil.gameObject;
+            foreach (var label in panel.GetComponentsInChildren<TMP_Text>(true))
+            {
+                bool action = label.GetComponentInParent<Selectable>(true);
+                bool heading = !action && label.transform.parent == panel.transform && label != saveStatus;
+                label.font = heading ? theme.DisplayFont : theme.JournalFont;
+                label.color = KeeperBanner.Ivory;
+                label.enableAutoSizing = true;
+                label.fontSizeMin = 18;
+                label.fontSizeMax = heading ? 44 : 31;
+            }
         }
 
         static void FocusFirstControl(GameObject root)
@@ -120,11 +145,12 @@ namespace TheLightHouse
 
         public void Resume()
         {
-            paused = false;
+            paused = Open = false;
             CloseConfirmation();
             if (journal && journal.IsOpen) journal.Close();
             if (EventSystem.current) EventSystem.current.SetSelectedGameObject(null);
             Time.timeScale = 1f;
+            if (shade) shade.SetActive(false);
             if (panel) panel.SetActive(false);
             if (optionsPanel) optionsPanel.SetActive(false);
             if (settingsMenu) settingsMenu.Close();
@@ -165,6 +191,8 @@ namespace TheLightHouse
             {
                 var instance = Instantiate(prefab, panel.transform.parent);
                 settingsMenu = instance.GetComponent<SettingsMenuUI>();
+                if (instance.GetComponentInChildren<Image>(true) is { } sheet && sheet)
+                    sheet.color = new Color32(0x0B,0x11,0x17,0xFF);
             }
             if (!settingsMenu) { OpenOptions(); return; }
             settingsMenu.Open();
@@ -186,12 +214,12 @@ namespace TheLightHouse
             }
         }
 
-        public void QuitToMainMenu() => Confirm("Return to the main menu?", LeaveCampaign);
+        public void QuitToMainMenu() => Confirm("Leave the island? Progress since your last checkpoint will be lost.", LeaveCampaign);
 
         public void RequestRetry()
         {
             if (FindAnyObjectByType<ActFlowController>())
-                Confirm("Restart from the latest checkpoint?", () =>
+                Confirm("Return to the last light you kept?", () =>
                 {
                     if (FindAnyObjectByType<ActFlowController>()?.TryRetryCheckpoint() == true) Resume();
                 });
@@ -208,7 +236,7 @@ namespace TheLightHouse
         void BuildPauseControls()
         {
             if (panel.GetComponent<Image>() is { } surface)
-                surface.color = new Color32(0x0B,0x11,0x17,0xF5);
+                surface.color = new Color32(0x0B,0x11,0x17,0x00);
             var resume = panel.transform.Find("Resume")?.GetComponent<Button>();
             if (!resume || !resume.GetComponentInChildren<TMP_Text>()) return;
             var originalOptions = panel.transform.Find("Options")?.GetComponent<Button>();
@@ -225,16 +253,16 @@ namespace TheLightHouse
                 saved.onClick = new Button.ButtonClickedEvent();
                 saved.onClick.AddListener(RequestRetry);
                 if (saved.GetComponentInChildren<TMP_Text>() is { } saveLabel)
-                    saveLabel.text = "Retry Checkpoint";
+                    saveLabel.text = "Return to the last light";
             }
             if (panel.transform.Find("Journal")?.GetComponentInChildren<TMP_Text>() is { } journalLabel)
-                journalLabel.text = "Inventory & Journal";
+                journalLabel.text = "Journal and satchel";
             var unstuck = panel.transform.Find("Unstuck")?.GetComponent<Button>();
             if (optionsPanel && unstuck && unstuck.GetComponentInChildren<TMP_Text>())
             {
                 var hud = Instantiate(unstuck, panel.transform);
                 hud.name = "HUD Options";
-                hud.GetComponentInChildren<TMP_Text>().text = "HUD";
+                hud.GetComponentInChildren<TMP_Text>().text = "Display";
                 hud.onClick = new Button.ButtonClickedEvent();
                 hud.onClick.AddListener(OpenOptions);
                 var left = (RectTransform)hud.transform;
@@ -250,8 +278,8 @@ namespace TheLightHouse
                 if (!button.targetGraphic) continue;
                 button.targetGraphic.color = Color.white;
                 var colors = button.colors;
-                colors.normalColor = new Color32(0x26,0x34,0x3D,0xFF);
-                colors.highlightedColor = colors.selectedColor = new Color32(0x56,0x54,0x49,0xFF);
+                colors.normalColor = new Color32(0x12,0x1C,0x23,0x96);
+                colors.highlightedColor = colors.selectedColor = new Color32(0x86,0x69,0x3E,0xC8);
                 colors.pressedColor = new Color32(0x44,0x3A,0x28,0xFF);
                 button.colors = colors;
             }

@@ -21,10 +21,10 @@ MonoBehaviour:
   danger: {r: 0.68, g: 0.16, b: 0.13, a: 1}
   coldBlueGrey: {r: 0.42, g: 0.54, b: 0.62, a: 1}
   amber: {r: 0.88, g: 0.58, b: 0.22, a: 1}
-  bodyFont: {fileID: 0}
-  displayFont: {fileID: 0}
-  journalFont: {fileID: 0}
-  notesFont: {fileID: 0}
+  bodyFont: {fileID: 11400000, guid: 2983ed4472dfb42c1b1bd9861a11de6b, type: 2}
+  displayFont: {fileID: 11400000, guid: 281350eed05654fefb91fe8d84a08e12, type: 2}
+  journalFont: {fileID: 11400000, guid: 2e056da8ab7934b8fb3dea349e71f585, type: 2}
+  notesFont: {fileID: 11400000, guid: 2e056da8ab7934b8fb3dea349e71f585, type: 2}
   panelSprite: {fileID: 0}
   keySprite: {fileID: 0}
   pageSprite: {fileID: 0}

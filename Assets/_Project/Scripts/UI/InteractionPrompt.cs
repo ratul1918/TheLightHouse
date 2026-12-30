@@ -39,6 +39,8 @@ namespace TheLightHouse
             Hide();
         }
 
+        internal TMP_Text Action => styledLabel;
+
         public void SetKeyIcon(Sprite sprite)
         {
             if(keyIcon){keyIcon.sprite=sprite;keyIcon.enabled=sprite&&group&&group.alpha>0f;}
