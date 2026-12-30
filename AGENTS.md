@@ -27,6 +27,8 @@ Start in `Assets/_Project/Scripts/`. Search these class names within the listed 
 | Audio, Player | CampaignSoundscape, SpatialAudio, VoiceoverDirector, RadioReceiver, FootstepSystem |
 | Network, UI | AuthClient, CloudSaveClient, CoastClient, RunTracker, MainThreadDispatcher, ConnectedMenu |
 
+Characters use `TheLightHouse/Harrow Flesh` (`Shaders/HarrowFlesh.shader`; keywords `_LIVING_ON`, `_BARE_ON`). Regenerate from the menu, never edit the outputs: `DrownedRuin` sculpts `<Id>Ruin` meshes for the five Drowned, `LivingSkin` dresses Crane, the boatman and Daniel, `BareHands` builds Daniel's posed hands. A new Drowned model needs a body entry in `DrownedCoatBake`, a row in `DrownedRuin.Faces` and an id in `ShallowsPresentation`.
+
 ## Invariants
 
 - [Story rows](README.md#story-beat-contract) are parsed by SpatialAudioValidation. Preserve IDs, order and formatting. Keep physical ignition, flooded restart, Act IV father reveal and protection, fourteen-Drowned retreat and farewell.

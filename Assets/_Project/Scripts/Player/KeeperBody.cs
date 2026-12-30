@@ -18,6 +18,7 @@ namespace TheLightHouse
         PlayerHealthState health;
         Transform eye,model,hips,chest,leftHip,rightHip;
         SkinnedMeshRenderer skin;
+        Material[] clothes;
         PlayableGraph graph;
         AnimationMixerPlayable mixer;
         AnimationClipPlayable idle,walk,run;
@@ -44,18 +45,24 @@ namespace TheLightHouse
             skin.sharedMesh=clips.torsoAndLegs;
             var hands=GetComponentInChildren<DanielViewmodel>();
             var fabric=hands ? hands.Fabric : null;
-            var slots=(Material[])assets.materials.Clone();
-            if(fabric) for(int i=0;i<slots.Length;i++) slots[i]=fabric;
-            skin.sharedMaterials=slots;
-            skin.shadowCastingMode=ShadowCastingMode.Off;
-            var dye=new MaterialPropertyBlock();
-            for(int i=0;i<assets.materials.Length;i++)
+            // Own materials, not property blocks: a texture held only by a block is unloaded after a scene change
+            // and the clothes turn white.
+            clothes=new Material[assets.materials.Length];
+            for(int i=0;i<clothes.Length;i++)
             {
-                dye.SetVector("_Dye",KeeperProfile.Current.Tint(assets.materials[i].name));
-                dye.SetColor("_BaseColor",KeeperProfile.Current.Tint(assets.materials[i].name));
-                dye.SetTexture("_BaseMap",assets.materials[i].GetTexture("_BaseMap"));
-                skin.SetPropertyBlock(dye,i);
+                var source=assets.materials[i];
+                var cloth=clothes[i]=new Material(fabric ? fabric : source) { name="Daniel "+source.name };
+                cloth.SetVector("_Dye",KeeperProfile.Current.Tint(source.name));
+                if(!fabric) continue;
+                cloth.SetColor("_BaseColor",KeeperProfile.Current.Tint(source.name));
+                cloth.SetTexture("_BaseMap",source.GetTexture("_BaseMap"));
+                cloth.SetTexture("_BumpMap",source.GetTexture("_BumpMap"));
+                cloth.SetTexture("_MetallicGlossMap",null);
+                // Brown trousers would otherwise pass for skin.
+                cloth.SetFloat("_Flesh",0);
             }
+            skin.sharedMaterials=clothes;
+            skin.shadowCastingMode=ShadowCastingMode.Off;
             graph=PlayableGraph.Create("Keeper stance");
             graph.SetTimeUpdateMode(DirectorUpdateMode.Manual);
             mixer=AnimationMixerPlayable.Create(graph,3);
@@ -147,6 +154,10 @@ namespace TheLightHouse
         }
 
         void OnDisable() { if(skin) skin.enabled=false; shown=false; }
-        void OnDestroy() { if(graph.IsValid()) graph.Destroy(); }
+        void OnDestroy()
+        {
+            if(graph.IsValid()) graph.Destroy();
+            if(clothes!=null) foreach(var cloth in clothes) Destroy(cloth);
+        }
     }
 }

@@ -3,7 +3,7 @@
 
 ![The lantern beam cuts through storm clouds over Harrow Rock. Original main menu artwork.](Assets/_Project/Resources/Interface/WatchCoast.png)
 
-<p align="center">First-person survival horror &nbsp; · &nbsp; Five acts &nbsp; · &nbsp; Unity 6 URP &nbsp; · &nbsp; Team_depressed</p>
+<p align="center">First-person survival horror &nbsp; · &nbsp; Five acts &nbsp; · &nbsp; Unity 6 URP &nbsp; · &nbsp; Rafiur Rahman and teams</p>
 <p align="center">
   <a href="#project-status">Status</a> ·
   <a href="#characters">Characters</a> ·

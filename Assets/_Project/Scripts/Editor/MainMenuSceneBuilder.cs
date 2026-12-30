@@ -1550,7 +1550,7 @@ namespace TheLightHouse.Editor
             var crTitle = Label("CREDITS", creditsPanel.transform, new Vector2(0f, 210f), new Vector2(650f, 50f), 26, TextAnchor.MiddleCenter);
             crTitle.font = fontCinzel ?? crTitle.font;
             crTitle.color = ColorSubtitle;
-            Label("The LightHouse\nDeveloped by Team_depressed\n\nCinzel and Inter · SIL Open Font License 1.1\nUI assets and sounds · Kenney Vleugels, CC0 1.0\nOceanwavescrushing · Luftrum, CC BY 3.0\nWWS Foghorn · Torsten Nilsson / Work With Sounds, CC BY 4.0", creditsPanel.transform, new Vector2(0f, 30f), new Vector2(680f, 260f), 16, TextAnchor.MiddleCenter).color = ColorTitle;
+            Label("The LightHouse\nDeveloped by Rafiur Rahman and teams\n\nCinzel and Inter · SIL Open Font License 1.1\nUI assets and sounds · Kenney Vleugels, CC0 1.0\nOceanwavescrushing · Luftrum, CC BY 3.0\nWWS Foghorn · Torsten Nilsson / Work With Sounds, CC BY 4.0", creditsPanel.transform, new Vector2(0f, 30f), new Vector2(680f, 260f), 16, TextAnchor.MiddleCenter).color = ColorTitle;
             ModalButton("BACK", creditsPanel.transform, new Vector2(0f, -210f), menu.CloseCredits, new Vector2(220f, 46f));
             creditsPanel.gameObject.SetActive(false);
             Set(menu, "creditsPanel", creditsPanel.gameObject);

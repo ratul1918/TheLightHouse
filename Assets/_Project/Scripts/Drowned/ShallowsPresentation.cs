@@ -145,11 +145,13 @@ namespace TheLightHouse
             int sep=figureId?.LastIndexOf('-')??-1;
             if(sep>=0 && int.TryParse(figureId.Substring(sep+1),out int number))
             {
-                build=number%4;
-                string id=build switch {0=>"Deckhand",1=>"Fisherman",2=>"Merchant",_=>"Passenger"};
-                var near=Resources.Load<Mesh>(id);
-                var far=Resources.Load<Mesh>(id+"Far");
-                var material=Resources.Load<Material>(id);
+                build=number%5;
+                string id=build switch {0=>"Deckhand",1=>"Fisherman",2=>"Merchant",3=>"Passenger",_=>"Undead"};
+                // DrownedRuin sculpts these from the fitted bodies. Every figure keeps the whole face: the thinned
+                // body tore at its texture seams, and fourteen of them are no load for a desktop card.
+                var near=Resources.Load<Mesh>(id+"Ruin");
+                var far=near;
+                var material=Resources.Load<Material>(id+"Ruin");
                 if(near && far && material && near.bindposeCount==skin.bones.Length && far.bindposeCount==near.bindposeCount)
                 {
                     skin.sharedMesh=near;
@@ -170,7 +172,7 @@ namespace TheLightHouse
             leftBoot=animator.GetBoneTransform(HumanBodyBones.LeftFoot);
             rightBoot=animator.GetBoneTransform(HumanBodyBones.RightFoot);
             nearBones = skin.bones;
-            if(nearMesh.bindposeCount==distantMesh?.bindposeCount && nearMesh.name is "Deckhand" or "Fisherman" or "Merchant" or "Passenger") distantBones=nearBones;
+            if(nearMesh.bindposeCount==distantMesh?.bindposeCount && ReferenceEquals(nearMesh,distantMesh)) distantBones=nearBones;
             visualRest = transform.localPosition;
             facing=transform.rotation;
             chest=animator.GetBoneTransform(HumanBodyBones.Chest);

@@ -95,6 +95,10 @@ namespace TheLightHouse
             bool swap = mirror < 0;
             Aim(joints[2], joints[3], leftBoot ? joints[3].GetChild(0) : null, swap ? b.RightArm : b.LeftArm, swap ? b.RightForearm : b.LeftForearm, -1, weight);
             Aim(joints[4], joints[5], rightBoot ? joints[5].GetChild(0) : null, swap ? b.LeftArm : b.RightArm, swap ? b.LeftForearm : b.RightForearm, 1, weight);
+            // Thick trousers and a spread coat fill the space where a thin man's hand would hang.
+            float room = (build == 1 ? .235f : .17f) * strideScale;
+            Clear(2, 6, -1, room, weight);
+            Clear(4, 9, 1, room, weight);
             if (footWeight > 0)
             {
                 float stand = Mathf.SmoothStep(0, 1, footWeight) * bearingStrength;
@@ -122,6 +126,21 @@ namespace TheLightHouse
                 Quaternion.FromToRotation(lower.position - upper.position, World(arm)), weight) * upper.rotation;
             lower.rotation = Quaternion.Slerp(Quaternion.identity,
                 Quaternion.FromToRotation(wrist.position - lower.position, World(forearm)), weight) * lower.rotation;
+        }
+
+        // Swing a hanging arm out from the shoulder until its hand no longer passes through the thigh.
+        void Clear(int arm, int thigh, float side, float room, float weight)
+        {
+            var upper = joints[arm]; var leg = joints[thigh];
+            if (!upper || !leg || !joints[arm + 1] || joints[arm + 1].childCount == 0) return;
+            var wrist = joints[arm + 1].GetChild(0).position;
+            var from = wrist - leg.position;
+            if (Vector3.Dot(from, transform.up) > .16f || Mathf.Abs(Vector3.Dot(from, transform.forward)) > .30f) return;
+            float missing = room - Vector3.Dot(from, transform.right) * side;
+            float drop = Vector3.Dot(upper.position - wrist, transform.up);
+            if (missing <= 0 || drop < .2f) return;
+            float turn = Mathf.Min(24, Mathf.Atan2(missing, drop) * Mathf.Rad2Deg) * Mathf.Clamp01(weight / .28f);
+            upper.rotation = Quaternion.AngleAxis(turn * side, transform.forward) * upper.rotation;
         }
 
         void Gather(int thigh, Vector2 feet, float lead, float weight)

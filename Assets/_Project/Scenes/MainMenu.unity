@@ -40642,7 +40642,7 @@ GameObject:
   - component: {fileID: 1911779761}
   - component: {fileID: 1911779760}
   m_Layer: 0
-  m_Name: "The LightHouse\nDeveloped by Team_depressed\n\nCinzel and Inter \xB7 SIL Open Font License 1.1\nUI assets and sounds \xB7 Kenney Vleugels, CC0 1.0\nOceanwavescrushing \xB7 Luftrum, CC BY 3.0\nWWS Foghorn \xB7 Torsten Nilsson / Work With Sounds, CC BY 4.0 Text"
+  m_Name: "The LightHouse\nDeveloped by Rafiur Rahman and teams\n\nCinzel and Inter \xB7 SIL Open Font License 1.1\nUI assets and sounds \xB7 Kenney Vleugels, CC0 1.0\nOceanwavescrushing \xB7 Luftrum, CC BY 3.0\nWWS Foghorn \xB7 Torsten Nilsson / Work With Sounds, CC BY 4.0 Text"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -40700,7 +40700,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: "The LightHouse\nDeveloped by Team_depressed\n\nCinzel and Inter \xB7 SIL Open Font License 1.1\nUI assets and sounds \xB7 Kenney Vleugels, CC0 1.0\nOceanwavescrushing \xB7 Luftrum, CC BY 3.0\nWWS Foghorn \xB7 Torsten Nilsson / Work With Sounds, CC BY 4.0"
+  m_Text: "The LightHouse\nDeveloped by Rafiur Rahman and teams\n\nCinzel and Inter \xB7 SIL Open Font License 1.1\nUI assets and sounds \xB7 Kenney Vleugels, CC0 1.0\nOceanwavescrushing \xB7 Luftrum, CC BY 3.0\nWWS Foghorn \xB7 Torsten Nilsson / Work With Sounds, CC BY 4.0"
 --- !u!222 &1911779761
 CanvasRenderer:
   m_ObjectHideFlags: 0

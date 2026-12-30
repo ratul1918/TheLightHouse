@@ -8,7 +8,7 @@ namespace TheLightHouse
 {
     public sealed class EndingUI : MonoBehaviour
     {
-        const string DefaultCredits = "Developed by Team_depressed";
+        const string DefaultCredits = "Developed by Rafiur Rahman and teams";
         const string AudioCredits = "\n\nOceanwavescrushing · Luftrum · CC BY 3.0\nWWS Foghorn · Torsten Nilsson / Work With Sounds · CC BY 4.0";
         [SerializeField] CanvasGroup group;
         [SerializeField] Text title;

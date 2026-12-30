@@ -3,6 +3,7 @@ Shader "TheLightHouse/Keeper Portrait"
     Properties
     {
         _BaseMap("Fabric", 2D) = "white" {}
+        [Normal][NoScaleOffset] _BumpMap("Folds, used by the body in play", 2D) = "bump" {}
         _Studio("Wardrobe",Range(0,1))=0
         _Dye("Dye",Vector) = (1,1,1,1)
         _Smoothness("Sheen",Range(0,1))=.2

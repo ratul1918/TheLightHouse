@@ -34,7 +34,10 @@ namespace TheLightHouse.Editor
             new("Merchant", new(.215f,1.52f,-.05f), new(.735f,1.295f,.055f), new(.917f,1.183f,.10f),
                 new(.125f,.978f,-.03f), new(.205f,.141f,-.081f), new(0,1.655f,.03f), .095f, .125f),
             new("Passenger", new(.172f,1.54f,-.055f), new(.70f,1.33f,.035f), new(.88f,1.243f,.075f),
-                new(.110f,.978f,-.03f), new(.133f,.141f,-.05f), new(0,1.660f,.005f), .075f, .085f)
+                new(.110f,.978f,-.03f), new(.133f,.141f,-.05f), new(0,1.660f,.005f), .075f, .085f),
+            // Came with its own skeleton and weights, which are kept.
+            new("Undead", new(.167f,1.559f,-.011f), new(.430f,1.073f,.048f), new(.50f,.935f,.10f),
+                new(.100f,1.050f,.015f), new(.140f,.137f,-.085f), new(0,1.68f,.035f), 0, 0)
         };
 
         [MenuItem("TheLightHouse/Characters/Bake coated Drowned")]
@@ -54,8 +57,10 @@ namespace TheLightHouse.Editor
             importer.importAnimation = false;
             importer.isReadable = true;
             importer.SaveAndReimport();
-            var model = AssetDatabase.LoadAssetAtPath<GameObject>(path).GetComponentInChildren<MeshFilter>();
-            var mesh = Object.Instantiate(model.sharedMesh);
+            var asset = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+            var rigged = asset.GetComponentInChildren<SkinnedMeshRenderer>(true);
+            var model = rigged ? (Component)rigged : asset.GetComponentInChildren<MeshFilter>();
+            var mesh = Object.Instantiate(rigged ? rigged.sharedMesh : ((MeshFilter)model).sharedMesh);
             var bones = skin.bones;
             var slot = bones.Select((b, i) => (b.name, i)).ToDictionary(x => x.name, x => x.i);
             var toModel = Matrix4x4.Scale(Vector3.one * Height) * model.transform.localToWorldMatrix;
@@ -65,12 +70,13 @@ namespace TheLightHouse.Editor
             var vertices = mesh.vertices.Select(v => toSkin.MultiplyPoint3x4(v)).ToArray();
             var normals = mesh.normals.Select(n => normalMatrix.MultiplyVector(n).normalized).ToArray();
             var weights = new BoneWeight[vertices.Length];
-            for (int i = 0; i < weights.Length; i++) weights[i] = Weigh(body, points[i], slot);
+            if (rigged) weights = Borrow(mesh.boneWeights, rigged.bones, slot);
+            else for (int i = 0; i < weights.Length; i++) weights[i] = Weigh(body, points[i], slot);
 
             mesh.vertices = vertices;
             mesh.normals = normals;
             mesh.bindposes = Binds(body, skin, slot);
-            weights = DrownedWardrobeBake.Relax(weights, vertices, mesh.triangles, bones.Length, 7);
+            weights = DrownedWardrobeBake.Relax(weights, vertices, mesh.triangles, bones.Length, rigged ? 1 : 7);
             mesh.boneWeights = weights;
             mesh.RecalculateBounds();
             mesh.RecalculateTangents();
@@ -86,12 +92,34 @@ namespace TheLightHouse.Editor
             Debug.Log($"COAT {body.Id} {vertices.Length} vertices, {mesh.triangles.Length / 3} near and {far.triangles.Length / 3} far triangles");
         }
 
+        /// <summary>Carries a generated skeleton's weights over to the shared rig, which has fewer bones.</summary>
+        static BoneWeight[] Borrow(BoneWeight[] source, Transform[] bones, Dictionary<string, int> slot)
+        {
+            int Match(string name)
+            {
+                name = name.Replace("_", "");
+                if (name.EndsWith("Eye")) name = "Head";
+                if (name.StartsWith("NeckTwist")) name = "Neck";
+                name = name.Replace("UpperChest", "Chest").Replace("Middle", "Index").Replace("Ring", "Index").Replace("Pinky", "Index").Replace("DistalEnd", "Distal").Replace("ToesEnd", "Toes");
+                return slot[name];
+            }
+            var map = bones.Select(b => Match(b.name)).ToArray();
+            return source.Select(w =>
+            {
+                var parts = new Dictionary<int, float>();
+                foreach (var (bone, weight) in new[] { (w.boneIndex0, w.weight0), (w.boneIndex1, w.weight1), (w.boneIndex2, w.weight2), (w.boneIndex3, w.weight3) })
+                    if (weight > 0) { parts.TryGetValue(map[bone], out float old); parts[map[bone]] = old + weight; }
+                return Pack(parts);
+            }).ToArray();
+        }
+
         static void Dress(string id, string root, string folder)
         {
             Texture2D Map(string suffix, bool colour, bool normal)
             {
                 string file = root + "Textures/" + id + "_" + suffix;
                 var texture = (TextureImporter)AssetImporter.GetAtPath(file);
+                if (!texture) return null;
                 texture.textureType = normal ? TextureImporterType.NormalMap : TextureImporterType.Default;
                 texture.sRGBTexture = colour;
                 texture.maxTextureSize = colour ? 2048 : 1024;
