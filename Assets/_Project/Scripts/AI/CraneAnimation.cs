@@ -48,10 +48,9 @@ namespace TheLightHouse
         bool Mild => !alternateRig && (finale || stalker && stalker.PostRevealMode);
         bool clad;
         float armsRaised;
-        CaptainReach captain;
+        CoatTails coat;
         internal StrideGait Gait => gait != null && gait.Active && activeSkin && activeSkin.isVisible ? gait : null;
         internal Vector3 Face => head ? head.position + Vector3.up * .07f : transform.position + Vector3.up * 1.6f;
-        Animator captainRig;
         [SerializeField, Min(.5f)] float reachFrom = 3f;
         bool adjustedCadence;
 
@@ -110,6 +109,9 @@ namespace TheLightHouse
                 StrideGait.Hang(transform, shoulder, joint, wrist, side, new(.17f, -1, .02f - .10f * run + reach * swing),
                     new(.06f - .16f * run, -1 + .95f * run, .20f + .75f * run + (reach + .06f) * follow), weight);
         }
+
+        // The captain's ankles are where a man's are. The keeper's joint sits under the ball of his boot.
+        float AnkleOver(float slack) => coat ? coat.AnkleHeight : ankleRest + slack + (alternateRig ? alternateAnkleAllowance : 0f);
 
         static bool Tree(int state) => state == Locomotion || state == Threat;
 
@@ -382,7 +384,7 @@ namespace TheLightHouse
                 }
             }
             armsRaised = 0;
-            if (useAlternate && animator && (captain == null || captainRig != animator)) { captain = CaptainReach.Fit(selected, animator); captainRig = animator; }
+            coat = animator ? animator.GetComponent<CoatTails>() : null;
             if (animator && carry.fullPathHash != 0 && animator.HasState(0, carry.fullPathHash))
             {
                 animator.SetFloat(Speed, speed);
@@ -475,9 +477,10 @@ namespace TheLightHouse
             bool snapped=Gripping || stalker && stalker.Noticing;
             if (Vector3.Dot(toEye.normalized,transform.forward)<(snapped ? -.25f : .3f)) return;
             // Whatever the clip does with the neck, a man who has seen Daniel looks straight at him.
-            var gaze = snapped && faces.TryGetValue(head,out var axis) ? head.rotation*axis : transform.forward;
+            bool hunting = stalker && !stalker.PostRevealMode && stalker.CurrentState==StalkerAI.StalkerState.Hunt;
+            var gaze = (snapped || hunting) && faces.TryGetValue(head,out var axis) ? head.rotation*axis : transform.forward;
             var correction = Quaternion.FromToRotation(gaze,toEye.normalized);
-            head.rotation = Quaternion.RotateTowards(Quaternion.identity,correction,(snapped ? 68 : recognitionTurn)*blend)*head.rotation;
+            head.rotation = Quaternion.RotateTowards(Quaternion.identity,correction,(hunting ? 105 : snapped ? 68 : recognitionTurn)*blend)*head.rotation;
         }
 
         private void Animate(Transform owner, CraneAnimationCue requested)
@@ -494,7 +497,6 @@ namespace TheLightHouse
         {
             if (!valid) return;
             ground?.Release();
-            if (alternateRig) captain?.Extend();
             if (ShorePerformance)
             {
                 expression?.Apply(articulation, blinkInterval, .48f);
@@ -535,7 +537,8 @@ namespace TheLightHouse
                 CraneAnimationCue.Catch => Catch,
                 CraneAnimationCue.Farewell => Farewell,
                 _ when !protective && state == StalkerAI.StalkerState.Search && speed < movementThreshold => Search,
-                _ when speed < movementThreshold => Locomotion,
+                // The calm idle gazes round over its shoulder. He never does that with Daniel in front of him.
+                _ when speed < movementThreshold => !protective && state == StalkerAI.StalkerState.Hunt ? Threat : Locomotion,
                 _ when !protective && state is StalkerAI.StalkerState.Search or StalkerAI.StalkerState.Hunt => Threat,
                 _ => Locomotion
             };
@@ -595,13 +598,18 @@ namespace TheLightHouse
             // A culled rig keeps its last bone transforms. Reapplying the additive
             // lunge to that pose would accumulate the hip offset every frame.
             if(stalker && !protective && !cue.HasValue && activeSkin && activeSkin.isVisible)
+            {
+                // Squaring up for a blow swings the hips and chest round. His eyes stay on Daniel while it does.
+                var look = head ? head.rotation : Quaternion.identity;
                 StrikePose(stalker.ReachWeight);
+                if (head) head.rotation = Quaternion.RotateTowards(head.rotation, look, 110);
+            }
             if (footPlant == null) return;
             // Settle after every pose layer and before the boots are pinned.
             if (activeSkin && (pose == Locomotion || pose == Threat || pose == Search))
-                ground.Settle(ankleRest + (alternateRig ? alternateAnkleAllowance : 0f), Time.deltaTime);
+                ground.Settle(AnkleOver(0), Time.deltaTime);
             else ground.Clear();
-            float sole = ankleRest + .012f + (alternateRig ? alternateAnkleAllowance : 0f);
+            float sole = AnkleOver(.012f);
             bool shown = activeSkin && activeSkin.isVisible;
             if (shown && (captainStride || humanStride) && speed >= movementThreshold && !(stalker && stalker.ReachWeight > 0))
             {

@@ -1,5 +1,4 @@
 using System;
-using System.Linq;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -10,75 +9,20 @@ namespace TheLightHouse.Editor
     public static class CraneBossAssets
     {
         private const string Art = "Assets/_Project/Art/Characters/ThomasCrane_Boss";
-        private const string Model = Art + "/Models/ThomasCrane_Boss_Rigged.fbx";
         private const string Boss = "Assets/_Project/Prefabs/Characters/ThomasCraneBossVisual.prefab";
         private const string Mist = "Assets/_Project/Prefabs/Characters/ThomasCraneTransformationMist.prefab";
         private const string Config = Art + "/Crane Form Settings.asset";
-        private const string SharedController =
-            "Assets/_Project/Art/Characters/ThomasCrane_Stalker/Animations/ThomasCrane.controller";
 
-        [MenuItem("TheLightHouse/Characters/Reimport Thomas Crane Boss")]
+        // The night form itself comes from ZombieCaptain. This adds the mist and ties both to the actor.
+        [MenuItem("TheLightHouse/Characters/Rebuild Crane's Night Form")]
         public static void Build()
         {
-            var model = AssetDatabase.LoadAssetAtPath<GameObject>(Model);
-            Require(model, "Missing derived Crane boss FBX.");
-            var importer = (ModelImporter)AssetImporter.GetAtPath(Model);
-            importer.preserveHierarchy = true;
-            importer.optimizeGameObjects = false;
-            importer.isReadable = false;
-            importer.importAnimation = false;
-            importer.importCameras = false;
-            importer.importLights = false;
-            importer.importBlendShapes = false;
-            importer.materialImportMode = ModelImporterMaterialImportMode.None;
-            importer.addCollider = false;
-            importer.animationType = ModelImporterAnimationType.Human;
-            importer.avatarSetup = ModelImporterAvatarSetup.CreateFromThisModel;
-            var description = importer.humanDescription;
-            var names = model.GetComponentsInChildren<Transform>(true).Select(transform => transform.name)
-                .Concat(description.skeleton.Select(bone => bone.name)).ToHashSet();
-            description.human = HumanTrait.BoneName.Select(name => new HumanBone
-            {
-                humanName = name,
-                boneName = name.Replace(" ", ""),
-                limit = new HumanLimit { useDefaultValues = true }
-            }).Where(bone => names.Contains(bone.boneName)).ToArray();
-            importer.humanDescription = description;
-            importer.SaveAndReimport();
-            var avatar = AssetDatabase.LoadAllAssetsAtPath(Model).OfType<Avatar>().Single();
-            Require(avatar.isHuman && avatar.isValid, "Crane boss needs a valid Humanoid Avatar.");
-
-            var sourceColor = ImportTexture("Crane_Boss_BaseColor", 2048, true);
-            var eyes = ImportTexture("Crane_Boss_Eyes", 1024, false);
-            var material = MaterialAt("Boss Coat and Skin", "Universal Render Pipeline/Lit");
-            material.SetTexture("_BaseMap", sourceColor);
-            material.SetFloat("_Metallic", 0f);
-            material.SetFloat("_Smoothness", .42f);
-            material.SetTexture("_EmissionMap", eyes);
-            material.SetColor("_EmissionColor", new Color(.18f, .83f, 1.75f));
-            material.EnableKeyword("_EMISSION");
-            material.globalIlluminationFlags = MaterialGlobalIlluminationFlags.BakedEmissive;
-            EditorUtility.SetDirty(material);
-            SaveVisual(avatar, material);
+            ZombieCaptain.Run();
             SaveMist();
             if (!AssetDatabase.LoadAssetAtPath<CraneFormSettings>(Config))
                 AssetDatabase.CreateAsset(ScriptableObject.CreateInstance<CraneFormSettings>(), Config);
             AssetDatabase.SaveAssets();
             UpdateActorPrefab();
-            Debug.Log($"CRANE BOSS AVATAR {avatar.isValid && avatar.isHuman}, mapped={avatar.humanDescription.human.Length}; color={sourceColor.width}x{sourceColor.height} {sourceColor.format}; eyes={eyes.width}x{eyes.height}");
-        }
-
-        private static Texture2D ImportTexture(string name, int size, bool srgb)
-        {
-            string file = Art + "/Textures/" + name + ".png";
-            var importer = (TextureImporter)AssetImporter.GetAtPath(file);
-            importer.maxTextureSize = size;
-            importer.sRGBTexture = srgb;
-            importer.mipmapEnabled = true;
-            importer.isReadable = false;
-            importer.textureCompression = srgb ? TextureImporterCompression.Compressed : TextureImporterCompression.Uncompressed;
-            importer.SaveAndReimport();
-            return AssetDatabase.LoadAssetAtPath<Texture2D>(file);
         }
 
         private static Material MaterialAt(string name, string shaderName)
@@ -91,44 +35,6 @@ namespace TheLightHouse.Editor
             material = new Material(shader);
             AssetDatabase.CreateAsset(material, file);
             return material;
-        }
-
-        private static void SaveVisual(Avatar avatar, Material material)
-        {
-            var root = new GameObject("Visual_Boss");
-            try
-            {
-                var model = (GameObject)PrefabUtility.InstantiatePrefab(
-                    AssetDatabase.LoadAssetAtPath<GameObject>(Model), root.transform);
-                PrefabUtility.UnpackPrefabInstance(model, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction);
-                var animator = model.GetComponent<Animator>();
-                animator.avatar = avatar;
-                animator.runtimeAnimatorController = AssetDatabase.LoadAssetAtPath<RuntimeAnimatorController>(SharedController);
-                animator.applyRootMotion = false;
-                animator.cullingMode = AnimatorCullingMode.CullUpdateTransforms;
-                Require(animator.runtimeAnimatorController, "Missing shared Crane controller.");
-                var skins = model.GetComponentsInChildren<SkinnedMeshRenderer>().OrderBy(skin => skin.name).ToArray();
-                Require(skins.Length == 2, "Expected two skinned boss LODs.");
-                for (int i = 0; i < skins.Length; i++)
-                {
-                    var skin = skins[i];
-                    skin.sharedMaterial = material;
-                    skin.updateWhenOffscreen = false;
-                    skin.skinnedMotionVectors = false;
-                    skin.shadowCastingMode = i == 0 ? ShadowCastingMode.On : ShadowCastingMode.Off;
-                    var bounds = skin.localBounds;
-                    bounds.Expand(bounds.size * .25f);
-                    skin.localBounds = bounds;
-                    var mesh = skin.sharedMesh;
-                    Debug.Log($"CRANE BOSS LOD{i} {mesh.vertexCount} vertices, {mesh.GetIndexCount(0)/3} triangles, {mesh.subMeshCount} submeshes");
-                }
-                var lod = root.AddComponent<LODGroup>();
-                lod.SetLODs(new[] { new LOD(.22f, new Renderer[] { skins[0] }),
-                    new LOD(.012f, new Renderer[] { skins[1] }) });
-                lod.RecalculateBounds();
-                PrefabUtility.SaveAsPrefabAsset(root, Boss);
-            }
-            finally { Object.DestroyImmediate(root); }
         }
 
         private static void SaveMist()

@@ -27,7 +27,7 @@ Start in `Assets/_Project/Scripts/`. Search these class names within the listed 
 | Audio, Player | CampaignSoundscape, SpatialAudio, VoiceoverDirector, RadioReceiver, FootstepSystem |
 | Network, UI | AuthClient, CloudSaveClient, CoastClient, RunTracker, MainThreadDispatcher, ConnectedMenu |
 
-Encounters — `DrownedGrasp` (Acts III to V, right mouse shoves it off, a lit lamp stops it), `DrownedVoice`, `StalkerAI.Encounter`, `CatchSequence`. `StrideGait` plants every foot. `CaptainArms` rebuilds Crane's forearms. `MusicDirector` runs three danger steps, then silence. `HarrowGrounds` places graves, wreck, nets and wall marks at run time. Regenerate sounds with `tools/audio/encounter_voices.py` and marks with `tools/art/house_traces.py`.
+Encounters — `DrownedGrasp` (Acts III to V, right mouse shoves it off, a lit lamp stops it), `DrownedVoice`, `StalkerAI.Encounter`, `CatchSequence`. `StrideGait` plants every foot. `ZombieCaptain` rigs Crane's night form from the owner's model (menu **Characters → Rebuild Crane's Night Form**) and `CoatTails` swings its coat. `MusicDirector` runs three danger steps, then silence. `HarrowGrounds` places graves, wreck, nets and wall marks at run time. Regenerate sounds with `tools/audio/encounter_voices.py` and marks with `tools/art/house_traces.py`.
 
 Characters use `TheLightHouse/Harrow Flesh` (`Shaders/HarrowFlesh.shader`; keywords `_LIVING_ON`, `_BARE_ON`). Regenerate from the menu, never edit the outputs: `DrownedRuin` sculpts `<Id>Ruin` meshes for the five Drowned, `LivingSkin` dresses Crane, the boatman and Daniel, `BareHands` builds Daniel's posed hands. A new Drowned model needs a body entry in `DrownedCoatBake`, a row in `DrownedRuin.Faces` and an id in `ShallowsPresentation`.
 
