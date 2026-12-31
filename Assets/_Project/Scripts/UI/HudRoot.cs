@@ -203,15 +203,8 @@ namespace TheLightHouse
                     font.TryAddCharacters("0123456789% ·/−+ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz", out _, false);
             }
             if (LoadingScreenUI.Instance && LoadingScreenUI.Instance.ChapterDestination == gameObject.scene.name) return;
-            string heading = gameObject.scene.name switch
-            {
-                "Act1" => "ACT I · FIRST LIGHT",
-                "Act2" => "ACT II · NIGHT WATCH",
-                "Act3" => "ACT III · THE STORM",
-                "Act4" => "ACT IV · THE KEEPER’S TRAIL",
-                "Act5" => "ACT V · UNTIL DAWN",
-                _ => null
-            };
+            int act = ActNames.Of(gameObject.scene.name);
+            string heading = act > 0 ? ActNames.Full(act).ToUpperInvariant() : null;
             if (heading == null) return;
             var checkpoint = FindAnyObjectByType<SaveSystem>()?.Data.mission;
             if (checkpoint != null && checkpoint.act == gameObject.scene.name && checkpoint.id != "start") return;

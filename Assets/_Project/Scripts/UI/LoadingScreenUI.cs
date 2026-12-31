@@ -94,16 +94,15 @@ namespace TheLightHouse
             chapter.SetActive(true);
             // Written up as the act closes: time, sightings, and what was left behind.
             entry.text = WatchLog.Current ? WatchLog.Current.Page(scene[3] - '1') : "";
-            (previous.text, heading.text, bridge.text, direction.text) = scene switch
+            int act = Mathf.Max(2, ActNames.Of(scene));
+            previous.text = ActNames.Name(act - 1).ToUpperInvariant() + "   /   COMPLETE";
+            heading.text = ActNames.Numeral(act) + "   ·   " + ActNames.Name(act).ToUpperInvariant();
+            (bridge.text, direction.text) = act switch
             {
-                "Act2" => ("FIRST LIGHT   /   COMPLETE", "II   ·   NIGHT WATCH",
-                    "The lamp is burning. The island falls quiet.", "Follow the spiral down to the locker beside the generator."),
-                "Act3" => ("NIGHT WATCH   /   COMPLETE", "III   ·   THE STORM",
-                    "The knocking stops. A storm closes over Harrow Rock.", "Stay upstairs. Find the hand crank beside the lamp."),
-                "Act4" => ("THE STORM   /   COMPLETE", "IV   ·   THE KEEPER’S TRAIL",
-                    "The beam holds. Crane’s logbook may explain why.", "Find the Marguerite page in the keeper’s room."),
-                _ => ("THE KEEPER’S TRAIL   /   COMPLETE", "V   ·   UNTIL DAWN",
-                    "Water is rising below the tower.", "Take the spiral down and leave through the front door into the courtyard.")
+                2 => ("The lamp is burning. The island falls quiet.", "Follow the spiral down to the locker beside the generator."),
+                3 => ("The knocking stops. A storm closes over Harrow Rock.", "Stay upstairs. Find the hand crank beside the lamp."),
+                4 => ("The beam holds. Crane’s logbook may explain why.", "Find the Marguerite page in the keeper’s room."),
+                _ => ("Water is rising below the tower.", "Take the spiral down and leave through the front door into the courtyard.")
             };
             if (!canvasGroup) yield break;
             for (float elapsed = 0; elapsed < chapterFade; elapsed += Mathf.Min(Time.unscaledDeltaTime, maximumFadeStep))

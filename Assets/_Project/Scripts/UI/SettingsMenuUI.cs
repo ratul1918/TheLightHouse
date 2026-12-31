@@ -125,6 +125,8 @@ namespace TheLightHouse
 
         private void OnDisable() => ResolveDisplayPreview(false);
 
+        internal GameObject Body => rootPanel;
+
         public void Open()
         {
             if (!rootPanel) return;
@@ -139,6 +141,31 @@ namespace TheLightHouse
             SelectTab(Tab.Display);
         }
 
+        static Sprite chevron;
+        static Sprite Chevron
+        {
+            get
+            {
+                if (chevron) return chevron;
+                const int w = 44, h = 28;
+                var picture = new Texture2D(w, h, TextureFormat.RGBA32, false) { name = "Dropdown chevron", wrapMode = TextureWrapMode.Clamp, hideFlags = HideFlags.HideAndDontSave };
+                var pixels = new Color32[w * h];
+                for (int y = 0; y < h; y++)
+                    for (int x = 0; x < w; x++)
+                    {
+                        // Two strokes meeting at the bottom.
+                        float line = 4 + Mathf.Abs(x + .5f - w * .5f) * .95f;
+                        float ink = Mathf.Clamp01(3.2f - Mathf.Abs(y + .5f - line)) * Mathf.Clamp01(w * .5f - 2 - Mathf.Abs(x + .5f - w * .5f));
+                        pixels[y * w + x] = new Color32(255, 255, 255, (byte)(ink * 255));
+                    }
+                picture.SetPixels32(pixels);
+                picture.Apply();
+                chevron = Sprite.Create(picture, new Rect(0, 0, w, h), new Vector2(.5f, .5f));
+                chevron.hideFlags = HideFlags.HideAndDontSave;
+                return chevron;
+            }
+        }
+
         readonly System.Collections.Generic.HashSet<Text> dressed = new();
         /// <summary>The title screen's lettering. It is narrower and smaller than the scene's, so it is set larger.</summary>
         void Dress()
@@ -150,6 +177,13 @@ namespace TheLightHouse
                 var sheet = (RectTransform)displayTab.transform.parent;
                 if (sheet) sheet.localScale = Vector3.one * 1.28f;
             }
+            foreach (var choice in rootPanel.GetComponentsInChildren<Dropdown>(true))
+                if (choice.transform.Find("Arrow") is { } arrow && arrow.TryGetComponent<Image>(out var mark) && mark.sprite != Chevron)
+                {
+                    mark.sprite = Chevron;
+                    mark.color = DeviceSkin.Brass;
+                    mark.rectTransform.sizeDelta = new(22, 14);
+                }
             foreach (var label in rootPanel.GetComponentsInChildren<Text>(true))
             {
                 if (!dressed.Add(label)) continue;
@@ -239,13 +273,20 @@ namespace TheLightHouse
                 rect.anchoredPosition=new Vector2(x,-156);
                 rect.localScale=Vector3.one*.78f;
                 slider.minValue=min; slider.maxValue=max; slider.wholeNumbers=steps;
-                slider.GetComponentInChildren<Text>().text=label;
+                var words=slider.GetComponentInChildren<Text>();
+                words.text=label;
+                words.rectTransform.anchoredPosition+=Vector2.up*14;
                 return slider;
             }
-            chartSize=Make("Chart size · Small / Medium / Large",-185,0,2,true);
+            chartSize=Make("Chart size",-185,0,2,true);
             chartOpacity=Make("Chart opacity",185,.35f,1,false);
-            chartSize.onValueChanged.AddListener(v=>GetSettings()?.UpdateOptions(o=>o.chartSize=(int)v));
+            chartSize.onValueChanged.AddListener(v=>{ GetSettings()?.UpdateOptions(o=>o.chartSize=(int)v); SizeWord(v); });
             chartOpacity.onValueChanged.AddListener(v=>GetSettings()?.UpdateOptions(o=>o.chartOpacity=v));
+        }
+
+        void SizeWord(float size)
+        {
+            if (chartSize) chartSize.GetComponentInChildren<Text>().text = "Chart size  ·  " + (size < .5f ? "Small" : size < 1.5f ? "Medium" : "Large");
         }
 
         private void EnsureAudioSliders()
@@ -639,7 +680,7 @@ namespace TheLightHouse
             if(contrast) contrast.text=o.highContrastHud ? "HUD contrast · High" : "HUD contrast · Standard";
             if(courseMode) courseMode.text=CourseMode(o.guidanceLevel);
             if(chartToggle) chartToggle.SetIsOnWithoutNotify(o.chartEnabled);
-            if(chartSize) chartSize.SetValueWithoutNotify(o.chartSize);
+            if(chartSize) { chartSize.SetValueWithoutNotify(o.chartSize); SizeWord(o.chartSize); }
             if(chartOpacity) chartOpacity.SetValueWithoutNotify(o.chartOpacity);
             if (difficultyDropdown) difficultyDropdown.value = Mathf.Clamp(o.difficulty, 0, 2);
 

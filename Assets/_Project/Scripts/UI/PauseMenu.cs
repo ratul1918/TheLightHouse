@@ -40,7 +40,13 @@ namespace TheLightHouse
                 BuildPauseControls();
                 panel.SetActive(false);
             }
-            if (optionsPanel) optionsPanel.SetActive(false);
+            if (optionsPanel)
+            {
+                // The credits already name him. Here the line ran under the Back button.
+                foreach (var label in optionsPanel.GetComponentsInChildren<TMP_Text>(true))
+                    if (label.text.Contains("Kenney")) label.gameObject.SetActive(false);
+                optionsPanel.SetActive(false);
+            }
         }
 
         InputAction cancel;
@@ -65,6 +71,13 @@ namespace TheLightHouse
         void Start()
         {
             if (!journal) journal = GetComponent<JournalUI>() ?? gameObject.AddComponent<JournalUI>();
+            var sheets = gameObject.AddComponent<MenuSheets>();
+            if (panel) sheets.Fit(panel.GetComponentInParent<CanvasScaler>(true));
+            sheets.Add(() => optionsPanel, CloseOptions);
+            sheets.Add(() => settingsMenu ? settingsMenu.Body : null, () => settingsMenu.Close());
+            sheets.Add(() => saveLoad ? saveLoad.Body : null, () => saveLoad.Close());
+            sheets.Add(() => paused && journal ? journal.Body : null, () => journal.Close());
+            sheets.Add(() => confirmation, CloseConfirmation);
         }
 
         void Update()

@@ -223,7 +223,7 @@ namespace TheLightHouse
         internal static string SavedTask => active ? active.watch?.Read(preview: true).Task : null;
         internal static string NextTask => active ? active.watch?.Read().Task : null;
         // Presentation only. Keep interaction targets and input dispatch live during a warning.
-        internal static bool SuppressPrompt(IInteractable item) => active && active.watch != null &&
+        internal static bool SuppressPrompt(IInteractable item) => KeeperChoice.Choosing || active && active.watch != null &&
             (active.watch.Emergency || active.watch.InCover || active.defensive ||
              item is CrankStation && active.watch.Pursued);
         [SerializeField, Min(3)] float courseSeconds = 10f;
@@ -418,7 +418,7 @@ namespace TheLightHouse
                 RenderChart(0);
             }
             RefreshCourse((available || DrownedGrasp.Current is { Holding: true } && Time.timeScale > 0 || player.IsHidden && Time.timeScale > 0 && !reading && !(health && health.IsCaught))
-                && !expanded && !DevicePopup.IsOpen && !MiniGameScreen.IsOpen);
+                && !expanded && !DevicePopup.IsOpen && !MiniGameScreen.IsOpen && (!HudRoot.Announcing || watch.Danger));
             if ((!available || expanded || Options.guidanceLevel != 1 || !Options.chartEnabled || DevicePopup.IsOpen) && world.gameObject.activeSelf)
                 world.gameObject.SetActive(false);
             if(available && binding!=null && binding.WasPressedThisFrame() && cancelFrame!=Time.frameCount)

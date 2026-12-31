@@ -7,6 +7,7 @@ namespace TheLightHouse
     public sealed class SaveLoadUI : MonoBehaviour
     {
         [SerializeField] private GameObject panel;
+        internal GameObject Body => panel;
         [SerializeField] private ActFlowController flow;
         [SerializeField] private Button[] slotButtons;
         [SerializeField] private Text[] slotInfoTexts;
@@ -58,7 +59,7 @@ namespace TheLightHouse
                     string date = valid && DateTime.TryParse(data.mission?.capturedAt ?? data.updatedAt, out var timestamp)
                         ? $" · {timestamp.ToLocalTime():g}" : string.Empty;
                     slotInfoTexts[i].text = valid
-                        ? $"SLOT {slot} · {data.act} · {data.mission?.location ?? data.checkpointId}{date}\n" +
+                        ? $"SLOT {slot} · {ActNames.Full(ActNames.Of(data.act))}{(string.IsNullOrWhiteSpace(data.mission?.location) ? "" : " · " + data.mission.location)}{date}\n" +
                             $"{(string.IsNullOrWhiteSpace(data.mission?.task) ? "Chapter entry" : data.mission.task)} · {TimeSpan.FromSeconds(data.mission?.playSeconds ?? 0):hh\\:mm\\:ss}"
                         : exists ? $"SLOT {slot} · Unreadable checkpoint" : $"SLOT {slot} · Empty";
                     if (saveBlock != null) slotInfoTexts[i].text += "\n" + saveBlock;
@@ -87,7 +88,7 @@ namespace TheLightHouse
                         string cloudTime = DateTimeOffset.TryParse(remote.updatedAt, out var timestamp)
                             ? $" · {timestamp.ToLocalTime():g}" : "";
                         slotInfoTexts[index].text = (valid ? slotInfoTexts[index].text + "\n" : "") +
-                            $"Cloud · {remote.act.Replace("Act", "Act ")}{cloudTime}";
+                            $"Cloud · {ActNames.Full(ActNames.Of(remote.act))}{cloudTime}";
                     }
                     if (slotButtons == null || index >= slotButtons.Length || !slotButtons[index]) return;
                     slotButtons[index].interactable = true;

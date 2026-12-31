@@ -26,7 +26,7 @@ namespace TheLightHouse
 
         static JournalUI journal;
         static bool Reading => (journal ? journal : journal = FindAnyObjectByType<JournalUI>()) && journal.IsOpen;
-        static bool Calm => !Reading && WatchLog.Current && IslandChart.InPlay && !HudRoot.Announcing && Time.timeScale > 0 && !IslandChart.Threatened && !MiniGameScreen.IsOpen && !LogbookReaderUI.Reading && !PauseMenu.Open &&
+        static bool Calm => !Reading && WatchLog.Current && IslandChart.InPlay && !HudRoot.Announcing && !KeeperChoice.Pending && Time.timeScale > 0 && !IslandChart.Threatened && !MiniGameScreen.IsOpen && !LogbookReaderUI.Reading && !PauseMenu.Open &&
             !(LoadingScreenUI.Instance && LoadingScreenUI.Instance.IsVisible);
 
         IEnumerator Start()

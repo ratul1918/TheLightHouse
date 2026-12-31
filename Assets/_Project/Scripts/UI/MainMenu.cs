@@ -104,6 +104,15 @@ namespace TheLightHouse
             var oldFooter = column ? column.Find("Team_depressed Text") : null;
             if (oldFooter) oldFooter.gameObject.SetActive(false);
             var heading = column ? column.Find("Title Block/THE LIGHTHOUSE Text") : null;
+            var sheets = gameObject.AddComponent<MenuSheets>();
+            sheets.Fit(GetComponentInParent<CanvasScaler>());
+            if (menuColumn) sheets.Behind = menuColumn.TryGetComponent<CanvasGroup>(out var veil) ? veil : menuColumn.AddComponent<CanvasGroup>();
+            sheets.Add(() => chapterSelect ? chapterSelect.Body : null, () => chapterSelect.Close());
+            sheets.Add(() => saveLoad ? saveLoad.Body : null, () => saveLoad.Close());
+            sheets.Add(() => settingsMenu ? settingsMenu.Body : null, () => settingsMenu.Close());
+            sheets.Add(() => extrasPanel, CloseExtras);
+            sheets.Add(() => creditsPanel, CloseCredits);
+            sheets.Add(() => confirmNewGameModal, CancelNewGame);
             StudioIntroduction.ShowOnce(heading ? heading.GetComponent<Text>()?.font : null);
             if (!KeeperProfile.Ready)
             {
@@ -121,7 +130,7 @@ namespace TheLightHouse
         static string CheckpointTitle(string act, string task)
         {
             if (!SaveSystem.IsAct(act)) return "Checkpoint";
-            string title = $"Act {act[3]}";
+            string title = $"Act {ActNames.Numeral(ActNames.Of(act))}";
             if (string.IsNullOrWhiteSpace(task)) return title;
             string line = task.Replace('\n', ' ').Replace('\r', ' ').Replace('<', '‹').Replace('>', '›').Trim();
             return title + " · " + (line.Length > 42 ? line.Substring(0, 41) + "…" : line);

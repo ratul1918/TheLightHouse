@@ -35,7 +35,8 @@ namespace TheLightHouse
             Remaining = Vector3.Distance(origin, point);
             var door = target.GetComponentInParent<Door>();
             if (door && door.IsLocked && door.UnlockBeat != "A2-B01" && door is not LockedRoomDoor) return false;
-            if (Visible(point, target)) return true;
+            // A rail or a stair well can be seen across but not walked across.
+            bool seen = Visible(point, target);
 
             path ??= new NavMeshPath();
             if (!NavMesh.SamplePosition(origin, out var start, 1.5f, NavMesh.AllAreas) ||
@@ -43,9 +44,10 @@ namespace TheLightHouse
                 Mathf.Abs(start.position.y-origin.y)>1.05f ||
                 Mathf.Abs(end.position.y-point.y)>3f ||
                 !NavMesh.CalculatePath(start.position, end.position, NavMesh.AllAreas, path) ||
-                path.status != NavMeshPathStatus.PathComplete) return false;
+                path.status != NavMeshPathStatus.PathComplete) return seen;
             int count = path.GetCornersNonAlloc(corners);
-            if (count < 2 || count==corners.Length && (corners[count-1]-end.position).sqrMagnitude>.25f) return false;
+            if (count < 2 || count==corners.Length && (corners[count-1]-end.position).sqrMagnitude>.25f) return seen;
+            if (seen && count == 2) return true;
             // Keep the diamond on the next turn, but measure the entire walk to the interaction.
             Remaining = Vector3.Distance(origin, corners[0]) + Vector3.Distance(corners[count - 1], target.position);
             for (int i = 1; i < count; i++) Remaining += Vector3.Distance(corners[i-1], corners[i]);
@@ -63,7 +65,7 @@ namespace TheLightHouse
                 point = corners[i];
                 return true;
             }
-            return false;
+            return seen;
         }
 
         /// <summary>

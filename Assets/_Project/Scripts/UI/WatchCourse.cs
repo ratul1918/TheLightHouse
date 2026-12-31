@@ -123,12 +123,7 @@ namespace TheLightHouse
             "A5-B02" when finale => Mathf.FloorToInt(finale.HealthySeconds),
             _ => -1
         };
-        internal static string Mission(char act) => act switch
-        {
-            '1' => "I   /   First light", '2' => "II   /   Night watch",
-            '3' => "III   /   The storm", '4' => "IV   /   The keeper’s trail",
-            _ => "V   /   Until dawn"
-        };
+        internal static string Mission(char act) => $"{ActNames.Numeral(act - '0')}   /   {ActNames.Name(act - '0')}";
 
         internal static string Goal(char act) => act switch
         {

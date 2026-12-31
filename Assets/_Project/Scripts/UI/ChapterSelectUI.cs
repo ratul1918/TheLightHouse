@@ -12,14 +12,7 @@ namespace TheLightHouse
         [SerializeField] private Text[] chapterStatusLabels;
         [SerializeField] private Button backButton;
 
-        private static readonly string[] ChapterNames =
-        {
-            "ACT 1: THE EMPTY KEEPER",
-            "ACT 2: THE SINGING CELLAR",
-            "ACT 3: THE SHALLOWS",
-            "ACT 4: THE LAST POWER",
-            "ACT 5: THE LAST LIGHT"
-        };
+        internal GameObject Body => panel;
 
         private void Awake()
         {
@@ -60,7 +53,7 @@ namespace TheLightHouse
 
                 if (chapterStatusLabels != null && i < chapterStatusLabels.Length && chapterStatusLabels[i] != null)
                 {
-                    chapterStatusLabels[i].text = isUnlocked ? ChapterNames[i] : $"{ChapterNames[i]} [LOCKED]";
+                    chapterStatusLabels[i].text = isUnlocked ? ActNames.Full(actIndex) : $"{ActNames.Full(actIndex)}  ·  Locked";
                 }
             }
         }

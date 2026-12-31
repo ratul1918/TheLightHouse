@@ -48,6 +48,7 @@ namespace TheLightHouse
         bool ownsReading;
 
         public bool IsOpen => panel && panel.activeSelf;
+        internal GameObject Body => panel;
 
         void Awake()
         {
