@@ -150,7 +150,7 @@ namespace TheLightHouse.Editor
             try
             {
                 await Until(() => health.CurrentHealth < before, "unblocked strike costs health");
-                Check(!health.IsCaught && before-health.CurrentHealth <= 40, "one strike cannot execute a healthy player");
+                Check(!health.IsCaught && before-health.CurrentHealth <= 55, "one ordinary strike cannot execute a healthy player");
             }
             finally { InputState.Change(keyboard, new KeyboardState(), InputUpdateType.Dynamic); }
         }

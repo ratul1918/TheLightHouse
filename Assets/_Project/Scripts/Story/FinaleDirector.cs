@@ -11,7 +11,7 @@ namespace TheLightHouse
         [SerializeField] PlayerHealthState player;
         FinalePhase phase;float phaseTime,extinguishedTime;bool active;
         float crankApproachTime;
-        [SerializeField,Min(1)] float darknessDamage=25;
+        [SerializeField,Min(1)] float darknessDamage=55;
         bool restored;
         internal FinalePhase CurrentPhase => phase;
         internal bool DawnCanAdvance => !CourtyardIntervention.Showing && !KeeperChoice.Pending && active && phase == FinalePhase.DawnCountdown && HoldingLight && player && !player.IsCaught;

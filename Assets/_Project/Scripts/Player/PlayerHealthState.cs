@@ -48,6 +48,7 @@ namespace TheLightHouse
             capsule = GetComponent<CharacterController>();
             CheckpointPosition = checkpoint ? checkpoint.position : transform.position;
             currentHealth = maxHealth;
+            HitBlood.Attach(this);
         }
 
         private void OnEnable()
@@ -76,6 +77,7 @@ namespace TheLightHouse
         [SerializeField, Min(0)] float bleedSeconds = 4;
         [SerializeField, Min(0)] float repeatHitGuard = .22f;
         [SerializeField, Range(0, 5)] float hitStagger = 3.4f;
+        [SerializeField, Range(0, .5f)] float kneeDrop = .2f;
         float safeTime, bleedRemaining, nextHit;
         int dangerFrame = -2;
         internal bool RecoveryUnsafe => isBleeding || dangerFrame>=Time.frameCount-1;
@@ -149,26 +151,31 @@ namespace TheLightHouse
             Vector3 direction = transform.InverseTransformDirection((attacker ? attacker.position : breach ?? transform.position) - transform.position);
             direction.y = 0;
             Impact?.Invoke(direction.normalized, Mathf.Min(currentHealth, damage));
-            if (attacker && controller)
+            // Anything with a direction is a blow. A bad landing has its own dip and only needs the gasp.
+            if (controller && (attacker || breach.HasValue))
             {
                 float force = Mathf.Clamp(damage / 25f, .5f, 1.6f);
                 if (TryGetComponent<CameraEffects>(out var effects))
                 {
                     effects.Land(controller.Settings.hardLandingSpeed * .55f * force, controller.Settings);
                     effects.Hit(direction, force);
+                    effects.Buckle(kneeDrop * force);
                 }
-                controller.Stagger(transform.position - attacker.position, hitStagger * force);
+                controller.Stagger(transform.position - (attacker ? attacker.position : breach.Value), hitStagger * force);
                 Vector3 chest = transform.position + Vector3.up * 1.2f;
                 GameEvents.RaiseAudioCue(new("footstep.mud.land.01", chest, Mathf.Min(1, .72f * force), .74f));
                 GameEvents.RaiseAudioCue(new("movement.cloth", chest, .8f, .85f));
-                if (damage < currentHealth) GameEvents.RequestDialogue(new("Daniel", "(sharp choked gasp)") { duration = 1.2f });
             }
+            if (damage < currentHealth) GameEvents.RequestDialogue(new("Daniel", "(sharp choked gasp)") { duration = 1.2f });
             breached = breach.HasValue;
             Lose(damage, attacker);
             breached = false;
         }
 
         bool breached;
+        static bool fell;
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void Forget() => fell = false;
 
         internal enum Fate { Unknown, Crane, Drowned, Blood, Sea }
         internal Fate Ending { get; private set; }
@@ -180,7 +187,9 @@ namespace TheLightHouse
             currentHealth = Mathf.Max(0, currentHealth - damage);
             HealthChanged?.Invoke(currentHealth, maxHealth);
             if (currentHealth > 0) return;
-            if (attacker && FindAnyObjectByType<CatchSequence>() is { } sequence && sequence.TryFatalHit(this, attacker)) return;
+            // Whatever killed him, he goes down the same way.
+            fell = true;
+            if (CatchSequence.For(this).TryFatalHit(this, attacker)) return;
             Die();
         }
 
@@ -215,6 +224,8 @@ namespace TheLightHouse
             currentHealth = mission != null && mission.hp > 0 ? Mathf.Min(maxHealth, mission.hp) : maxHealth;
             MealConsumed = mission?.ateMeal == true;
             bleedRemaining = Mathf.Clamp(mission?.bleed ?? 0, 0, bleedSeconds);
+            // A retry never hands back the wound that killed him.
+            if (fell) { fell = false; currentHealth = maxHealth; bleedRemaining = 0; }
             isBleeding = bleedRemaining > 0;
             HealthChanged?.Invoke(currentHealth, maxHealth);
             BleedingChanged?.Invoke(isBleeding);

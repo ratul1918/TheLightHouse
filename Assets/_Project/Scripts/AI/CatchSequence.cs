@@ -6,14 +6,15 @@ namespace TheLightHouse
     {
         [SerializeField] PlayerHealthState player;
         [SerializeField] Transform stalker;
-        [SerializeField] float duration=2;
+        [SerializeField] float duration=2.5f;
         [SerializeField, Min(0)] float faceSeconds=1.05f;
         [SerializeField] float turnSpeed=180;
         [SerializeField, Min(.1f)] float fallSeconds = .88f;
-        [SerializeField, Min(.18f)] float eyeHeight = .62f;
+        [SerializeField, Min(.18f)] float eyeHeight = .27f;
         [SerializeField, Range(.2f,1)] float turnFraction=.85f;
-        [SerializeField, Range(-20,10)] float finalPitch=-9f;
-        [SerializeField, Range(0, 70)] float roll = 48f;
+        [SerializeField, Range(-20,10)] float finalPitch=-4f;
+        [SerializeField, Range(0, 90)] float roll = 74f;
+        [SerializeField, Range(0, .2f)] float bounce = .06f;
         [SerializeField, Range(0, 1)] float bloodOpacity = .72f;
         [SerializeField, Range(0, .4f)] float impactTravel = .24f;
         [SerializeField, Range(0,.4f)] float extraSetback=.16f;
@@ -111,6 +112,15 @@ namespace TheLightHouse
         /// <summary>Whoever has him by the collar while the camera is held on the face.</summary>
         internal static Transform Held { get; private set; }
 
+        // Act I has no attacker and so no sequence of its own, but a fall can still kill him there.
+        internal static CatchSequence For(PlayerHealthState victim)
+        {
+            if (FindAnyObjectByType<CatchSequence>() is { } placed) return placed;
+            var made = new GameObject("Catch Sequence").AddComponent<CatchSequence>();
+            made.player = victim;
+            return made;
+        }
+
         internal bool TryFatalHit(PlayerHealthState victim, Transform attacker)
         {
             if (!isActiveAndEnabled || active || !victim || victim.CurrentHealth>0 || victim != player || victim.IsCaught) return false;
@@ -135,9 +145,18 @@ namespace TheLightHouse
             int surfaces=CollisionLayers.PlayerClearanceMask | LayerMask.GetMask("Props");
             BeginImpact();
             if (!reduced && eye && attacker) yield return Face(attacker);
+            bool landed = false;
             while (elapsed < duration)
             {
                 elapsed += Time.deltaTime;
+                if (!landed && elapsed >= fallSeconds)
+                {
+                    landed = true;
+                    var floor = player.transform.position + Vector3.up * .1f;
+                    GameEvents.RaiseAudioCue(new("footstep.mud.land.01", floor, 1, .62f));
+                    GameEvents.RaiseAudioCue(new("movement.cloth", floor, 1, .7f));
+                    PadResponse.Pulse(.9f, .4f, .22f);
+                }
                 float fall = Mathf.Clamp01(elapsed / fallSeconds);
                 float impact = Mathf.SmoothStep(0, 1, fall * fall);
                 if (!reduced && eye)
@@ -150,7 +169,10 @@ namespace TheLightHouse
                                 Quaternion.LookRotation(direction), turnSpeed * Time.deltaTime);
                     }
                     var origin = eye.parent.TransformPoint(fallFrom);
-                    var target = eye.parent.TransformPoint(new Vector3(0,eyeHeight,0));
+                    // The head comes off the boards once, then lies still.
+                    float after = Mathf.Clamp01((elapsed - fallSeconds) / .34f);
+                    float lift = bounce * Mathf.Sin(after * Mathf.PI);
+                    var target = eye.parent.TransformPoint(new Vector3(0,eyeHeight + lift,0));
                     var point = Vector3.Lerp(origin,target,impact);
                     if (attacker)
                     {
@@ -163,10 +185,10 @@ namespace TheLightHouse
                         out var obstacle,path.magnitude,surfaces,QueryTriggerInteraction.Ignore))
                         point = origin + path.normalized*Mathf.Max(0,obstacle.distance-.02f);
                     eye.position = point;
-                    eye.localRotation = Quaternion.Slerp(fallGaze, Quaternion.Euler(finalPitch, 0, roll), impact);
+                    eye.localRotation = Quaternion.Slerp(fallGaze, Quaternion.Euler(finalPitch, 0, roll - lift * 70), impact);
                 }
                 float hit = Mathf.SmoothStep(0, 1, elapsed / .13f);
-                wash.color = new Color(.55f, .009f, .015f, bloodOpacity * hit * (.78f - .36f * impact));
+                wash.color = new Color(.55f, .009f, .015f, bloodOpacity * hit * (.62f - .34f * impact));
                 edges.Draw(.85f * hit, 0, Vector2.zero);
                 yield return null;
             }

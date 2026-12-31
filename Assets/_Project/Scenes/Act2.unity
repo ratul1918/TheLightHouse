@@ -358125,14 +358125,14 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::TheLightHouse.CatchSequence
   player: {fileID: 66286433}
   stalker: {fileID: 2054069614}
-  duration: 2
+  duration: 2.5
   faceSeconds: 1.05
   turnSpeed: 180
   fallSeconds: 0.88
-  eyeHeight: 0.62
+  eyeHeight: 0.27
   turnFraction: 0.85
-  finalPitch: -9
-  roll: 48
+  finalPitch: -4
+  roll: 74
   bloodOpacity: 0.72
   impactTravel: 0.24
   extraSetback: 0.16
@@ -417184,7 +417184,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: dba3ee02ac406d473bf5a5bd41c70c2b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TheLightHouse.StalkerAI
-  damageByWeight: {x: 15, y: 25, z: 40}
+  damageByWeight: {x: 55, y: 55, z: 100}
   anticipation: {x: 0.56, y: 0.76, z: 1.05}
   recovery: {x: 1.35, y: 1.7, z: 2.25}
   armReach: 1.38

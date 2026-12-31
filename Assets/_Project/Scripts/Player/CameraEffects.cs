@@ -49,6 +49,16 @@ namespace TheLightHouse
             recoilSpeed+=new Vector3(-from.z*.8f,-from.x*.45f,from.x)*kick;
         }
 
+        // His knees give under a blow, then he pushes himself back up.
+        [SerializeField,Min(.1f)] float riseRate=2.4f;
+        float knees,kneesTo;
+        internal void Buckle(float metres)
+        {
+            var options = GameSettingsManager.Instance?.CurrentOptions;
+            if (options != null && (options.reducedCameraShake || options.motionSicknessReduction)) return;
+            kneesTo=Mathf.Clamp(Mathf.Max(kneesTo,metres),0,.45f);
+        }
+
         void Recover(float deltaTime)
         {
             // Short fixed substeps keep the spring stable through a slow frame.
@@ -78,8 +88,10 @@ namespace TheLightHouse
             float breath = stamina < settings.lowStaminaThreshold && !settings.disableBobAndFov
                 ? Mathf.Sin(Time.time * settings.breathingFrequency) * settings.breathingAmplitude : 0f;
             Vector3 jitter = settings.disableBobAndFov ? Vector3.zero : Random.insideUnitSphere * shake;
-            Vector3 target = new Vector3(lean * settings.leanDistance, height + breath - (settings.disableBobAndFov ? 0f : dip), 0f) + jitter;
+            Vector3 target = new Vector3(lean * settings.leanDistance, height + breath - (settings.disableBobAndFov ? 0f : dip + knees), 0f) + jitter;
             float blend = 1f - Mathf.Exp(-settings.cameraSmoothing * deltaTime);
+            knees = Mathf.Lerp(knees, kneesTo, 1f - Mathf.Exp(-14f * deltaTime));
+            kneesTo = Mathf.MoveTowards(kneesTo * Mathf.Exp(-riseRate * deltaTime), 0f, .02f * deltaTime);
             // Remove last frame's stride before easing, unless a cinematic moved the eye since.
             var rest = view.localPosition == placed ? placed - carried : view.localPosition;
             carried = walkOffset;

@@ -11,7 +11,9 @@ namespace TheLightHouse
     {
         const float Notice = 2.55f, Escaped = 3f, Within = 1.95f, WarnSeconds = 1.15f, LungeSeconds = .24f;
         const float BiteEvery = 1.05f, Effort = 20, Rest = 11, AfterMiss = 5;
-        const int Bites = 3;
+        const int Bites = 2;
+        // Nothing covers his throat. The second bite is the end of him.
+        [SerializeField, Min(1)] float biteDamage = 55;
         enum Phase { Idle, Warn, Lunge, Hold }
 
         internal static DrownedGrasp Current { get; private set; }
@@ -131,10 +133,9 @@ namespace TheLightHouse
             }
             if (Time.time < biteAt) return;
             biteAt = Time.time + BiteEvery;
-            int difficulty = GameSettingsManager.Instance?.CurrentOptions?.difficulty ?? 1;
             var hand = figure.transform;
             Cry("drowned.click", .9f);
-            health.TakeDamage(difficulty == 0 ? 5 : difficulty == 2 ? 12 : 8, false, hand);
+            health.TakeDamage(biteDamage, false, hand);
             if (phase != Phase.Hold) return;
             if (health.IsCaught) return;
             if (++bites >= Bites) BreakAway(false);

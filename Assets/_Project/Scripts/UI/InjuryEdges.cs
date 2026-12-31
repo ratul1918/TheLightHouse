@@ -31,7 +31,7 @@ namespace TheLightHouse
                 float variation = Mathf.PerlinNoise(4 + radial.x * 9, 4 + radial.y * 9);
                 float opacity = (stain + flash * weight) * (.7f + variation * .5f);
                 Vector2 delta = Vector2.Scale(rim, box.size) * .5f;
-                mesh.AddVert(box.center + delta, new Color(.34f,.018f,.012f,opacity), Vector2.zero);
+                mesh.AddVert(box.center + delta, new Color(.46f,.014f,.012f,opacity), Vector2.zero);
                 mesh.AddVert(box.center + delta * (.83f - variation * .22f), Color.clear, Vector2.zero);
                 int n = 2 * i;
                 if (n == 0) continue;

@@ -6,7 +6,7 @@ namespace TheLightHouse
     public sealed partial class StalkerAI
     {
         [Header("Encounter")]
-        [SerializeField] Vector3 damageByWeight=new(15,25,40);
+        [SerializeField] Vector3 damageByWeight=new(55,55,100);
         [SerializeField] Vector3 anticipation=new(.56f,.76f,1.05f);
         [SerializeField] Vector3 recovery=new(1.35f,1.7f,2.25f);
         [SerializeField,Min(.1f)] float armReach=1.38f, threatDistance=5.8f;
