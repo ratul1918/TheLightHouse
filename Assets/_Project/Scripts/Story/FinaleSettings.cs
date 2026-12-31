@@ -28,7 +28,7 @@ namespace TheLightHouse
         [Min(.1f)] public float slamInterval=8f;
         [Min(0f)] public float slamLoudness=28f;
         [Min(.1f)] public float lureRadius=12f;
-        [Min(.1f)] public float craneSpeed=4f;
+        [Min(.1f)] public float craneSpeed=2.5f;
         [Min(.1f)] public float controlStutter=1.2f;
         [Min(.1f)] public float nearHumRange=6f;
         [Min(.1f)] public float farHumRange=18f;

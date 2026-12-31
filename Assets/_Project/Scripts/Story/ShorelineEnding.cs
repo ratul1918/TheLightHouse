@@ -21,14 +21,13 @@ namespace TheLightHouse
         float previousRadius, previousVolume;
         private bool available;
         private bool played, staged;
-        [SerializeField, Range(.1f,.8f)] float kneelPortion = .40f;
+        [SerializeField, Range(.1f,.8f)] float kneelPortion = .47f;
         [SerializeField] Vector3 conversationOffset = new(-6.08f, 0, 2.3f);
         [SerializeField] Vector3 wadeOffset = new(-10.75f, 0, -2.65f);
-        [SerializeField, Min(.3f)] float pace = .96f;
-        [SerializeField, Range(.3f, .65f)] float stepLength = .49f;
+        [SerializeField, Min(.3f)] float pace = 1.08f;
+        [SerializeField, Range(.3f, .75f)] float stepLength = .64f;
         [SerializeField, Range(.3f, .75f)] float turnStepSeconds = .43f;
         [SerializeField, Range(.07f, .19f)] float stance = .117f;
-        [SerializeField, Range(.05f, .17f)] float bootHeight = .105f;
         [SerializeField, Range(.05f, .18f)] float strideClearance = .105f;
         [SerializeField, Min(.1f)] float trackingSeconds = .24f;
         [SerializeField, Min(0)] float linePause = .32f;
@@ -315,7 +314,7 @@ namespace TheLightHouse
             framed = portrait = nod = relax = 0;
             stride = new ShoreStride(crane, rig, start, end, Eye, bed,
                 waterPose ? waterPose.position.y : end.y - 3, pace, stepLength, turnStepSeconds,
-                stance, bootHeight, strideClearance);
+                stance, strideClearance);
             chest = rig.GetBoneTransform(HumanBodyBones.Chest);
             rightUpperArm = rig.GetBoneTransform(HumanBodyBones.RightUpperArm);
             rightForearm = rig.GetBoneTransform(HumanBodyBones.RightLowerArm);
@@ -397,7 +396,7 @@ namespace TheLightHouse
             }
             Vector3 palm = Vector3.Lerp(rightHand.position, rightKnuckle.position, .72f);
             Vector3 target = chest.position + crane.TransformDirection(coatContactFromChest);
-            Vector3 correction = Vector3.ClampMagnitude(target - palm, maximumHandCorrection) * handContactWeight;
+            Vector3 correction = Vector3.ClampMagnitude(target - palm, maximumHandCorrection) * Mathf.SmoothStep(0, 1, Mathf.InverseLerp(.55f, .95f, handContactWeight));
             CraneFootPlant.SolveLimb(rightUpperArm, rightForearm, rightHand, rightHand.position + correction);
         }
 

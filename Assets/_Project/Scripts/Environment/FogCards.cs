@@ -16,12 +16,15 @@ namespace TheLightHouse
         [SerializeField,Range(0f,1f)] float opacity=.14f;
 
         readonly List<Material> banks=new();
-        float tintAt;
+        float tintAt, parted;
+        ShorelineEnding farewell;
 
         void Update()
         {
             if(banks.Count==0 || Time.time<tintAt)return;
-            tintAt=Time.time+.25f;
+            tintAt=Time.time+.1f;
+            // The mist opens over the shallows for the farewell, so Daniel can watch Crane all the way down.
+            parted=Mathf.MoveTowards(parted,farewell && farewell.IsPresenting ? 1 : 0,.04f);
             Tint();
         }
 
@@ -33,7 +36,7 @@ namespace TheLightHouse
             // Moonlit water vapour has far less blue in it than the haze it stands in.
             float grey=air.r*.3f+air.g*.55f+air.b*.15f;
             air=Color.Lerp(air,new Color(grey*.93f,grey*1.02f,grey*1.06f),.75f*(1-day))*Mathf.Lerp(3.3f,1,day);
-            air.a=Mathf.Lerp(.9f,.12f,day);
+            air.a=Mathf.Lerp(.9f,.12f,day)*(1-.94f*parted);
             foreach(var bank in banks)if(bank)bank.SetColor("_BaseColor",air);
         }
 
@@ -41,6 +44,7 @@ namespace TheLightHouse
 
         void Start()
         {
+            farewell=FindAnyObjectByType<ShorelineEnding>();
             if(anchors==null)return;
             foreach(Transform anchor in anchors)if(anchor)CreateLayer(anchor);
         }

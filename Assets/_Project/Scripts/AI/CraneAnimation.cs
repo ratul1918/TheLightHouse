@@ -42,6 +42,11 @@ namespace TheLightHouse
         [SerializeField, Range(.6f,1.2f)] float captainWalkSpeed = .8f;
         Transform leftArm, leftElbow, leftWrist, spine;
         StrideGait gait;
+        // Each rig is measured once, while its boots are still flat.
+        readonly System.Collections.Generic.Dictionary<Animator, StrideGait> gaits = new();
+        // The keeper Daniel meets at the end walks like any other old man. Only the hunter drags a hip.
+        bool Mild => !alternateRig && (finale || stalker && stalker.PostRevealMode);
+        bool clad;
         float armsRaised;
         CaptainReach captain;
         internal StrideGait Gait => gait != null && gait.Active && activeSkin && activeSkin.isVisible ? gait : null;
@@ -62,6 +67,18 @@ namespace TheLightHouse
         // Two steps of a heavy old man. He lengthens them to run, and one hip never quite follows.
         StrideGait.Style Step(float blend)
         {
+            if (!alternateRig)
+            {
+                float jog = Mathf.InverseLerp(1.75f, 2.7f, blend), limp = Mild ? 0 : 1, land = clad ? landsClad : .20f;
+                return new StrideGait.Style
+                {
+                    Stride = Mathf.Lerp(1.36f, 1.8f, jog), Pace = Mathf.Lerp(1.3f, 2.5f, jog),
+                    LeftAt = land, RightAt = land + .5f - .06f * limp * (1 - jog),
+                    LeftDuty = Mathf.Lerp(.62f + .03f * limp, .43f, jog), RightDuty = Mathf.Lerp(.62f - .03f * limp, .43f, jog),
+                    LeftLift = Mathf.Lerp(.055f, .13f, jog), RightLift = Mathf.Lerp(.055f, .13f, jog) + .03f * limp,
+                    Width = Mathf.Lerp(.095f, .075f, jog), Stand = Mathf.Lerp(humanRise, .15f, jog), Heel = true
+                };
+            }
             float run = Mathf.InverseLerp(1.8f, 3.4f, blend);
             return new StrideGait.Style
             {
@@ -71,6 +88,27 @@ namespace TheLightHouse
                 LeftLift = Mathf.Lerp(.05f, .17f, run), RightLift = Mathf.Lerp(.09f, .19f, run),
                 Width = Mathf.Lerp(.125f, .085f, run), Stand = .05f
             };
+        }
+
+        // His clips were made for a shorter man and leave him sitting. The hips may rise this far to straighten the leg he stands on.
+        [SerializeField, Range(0, .25f)] float humanRise = .22f;
+        [SerializeField, Range(0, 1)] float landsClad = 0f;
+
+        // The opposite arm goes with each leg. The elbow closes as he starts to run.
+        void SwingArms(float speed, float blend, float weight)
+        {
+            float run = Mathf.InverseLerp(1.75f, 2.7f, blend);
+            float reach = Mathf.Lerp(.10f, .30f, Mathf.InverseLerp(.3f, 1.4f, speed)) + .16f * run;
+            float beat = 2 * Mathf.PI * (Cycle - Step(blend).LeftAt);
+            float at = Mathf.Cos(beat - .15f), late = Mathf.Cos(beat - .5f);
+            if (spine) spine.rotation = Quaternion.AngleAxis(-4.5f * weight * at, transform.up) *
+                Quaternion.AngleAxis(1.6f * weight * Mathf.Sin(beat), transform.forward) * spine.rotation;
+            Arm(leftArm, leftElbow, leftWrist, -1, -at, -late);
+            Arm(upper, elbow, hand, 1, at, late);
+
+            void Arm(Transform shoulder, Transform joint, Transform wrist, float side, float swing, float follow) =>
+                StrideGait.Hang(transform, shoulder, joint, wrist, side, new(.17f, -1, .02f - .10f * run + reach * swing),
+                    new(.06f - .16f * run, -1 + .95f * run, .20f + .75f * run + (reach + .06f) * follow), weight);
         }
 
         static bool Tree(int state) => state == Locomotion || state == Threat;
@@ -122,12 +160,15 @@ namespace TheLightHouse
             float blend = animator.GetFloat(Speed);
             bool near = hunting && gameplayCamera && (gameplayCamera.transform.position - transform.position).sqrMagnitude < reachFrom * reachFrom;
             armsRaised = Mathf.MoveTowards(armsRaised, near ? 1 : 0, Time.deltaTime * (near ? 3.2f : 1.4f));
-            float weight = Mathf.InverseLerp(.05f, .5f, speed) * (1 - Mathf.InverseLerp(2.5f, 3.3f, blend)) *
-                (1 - Mathf.SmoothStep(0, 1, armsRaised)) * (1 - bracing);
+            bool human = !alternateRig;
+            // At the end his hands come up only for one of the dead, and only when it is within reach.
+            float weight = Mathf.InverseLerp(.05f, .5f, speed) * (human ? 1 : 1 - Mathf.InverseLerp(2.5f, 3.3f, blend)) *
+                (1 - Mathf.SmoothStep(0, 1, armsRaised)) * (1 - (guardian && !guardian.Attacker ? 0 : bracing));
             if (animator.IsInTransition(0) && !Tree(animator.GetCurrentAnimatorStateInfo(0).fullPathHash))
                 weight *= Mathf.SmoothStep(0, 1, animator.GetAnimatorTransitionInfo(0).normalizedTime);
             weight *= .94f;
             if (weight <= 0) return;
+            if (human) { SwingArms(speed, blend, weight); return; }
             float beat = 2 * Mathf.PI * (Cycle - Step(blend).LeftAt);
             // The trunk rolls over the standing leg and the head stays low between the shoulders.
             if (spine) spine.rotation = Quaternion.AngleAxis(4.5f * weight * Mathf.Sin(beat), transform.forward) *
@@ -326,7 +367,20 @@ namespace TheLightHouse
             leftElbow = animator ? animator.GetBoneTransform(HumanBodyBones.LeftLowerArm) : null;
             leftWrist = animator ? animator.GetBoneTransform(HumanBodyBones.LeftHand) : null;
             spine = animator ? animator.GetBoneTransform(HumanBodyBones.Spine) : null;
-            gait = animator ? new StrideGait(transform, animator) : null;
+            gait = null;
+            if (animator && !gaits.TryGetValue(animator, out gait)) gaits[animator] = gait = new StrideGait(transform, animator, !useAlternate);
+            gait?.Clear();
+            clad = false;
+            if (animator && finale && !useAlternate)
+            {
+                // The ferryman's walk and stance, which are a living man's.
+                var shore = Resources.Load<AnimatorOverrideController>("CraneShore");
+                if (shore && (shore == animator.runtimeAnimatorController || shore.runtimeAnimatorController == animator.runtimeAnimatorController))
+                {
+                    animator.runtimeAnimatorController = shore;
+                    clad = true;
+                }
+            }
             armsRaised = 0;
             if (useAlternate && animator && (captain == null || captainRig != animator)) { captain = CaptainReach.Fit(selected, animator); captainRig = animator; }
             if (animator && carry.fullPathHash != 0 && animator.HasState(0, carry.fullPathHash))
@@ -555,7 +609,13 @@ namespace TheLightHouse
                 footPlant.Clear();
                 return;
             }
-            if (shown && Tree(pose)) gait.Rest(sole, Time.deltaTime);
+            if (shown && !alternateRig && Tree(pose) && speed < movementThreshold && !(stalker && stalker.ReachWeight > 0) && !Gripping)
+            {
+                gait.Stand(.105f, humanRise, sole, Time.deltaTime);
+                footPlant.Clear();
+                return;
+            }
+            if (shown && (Tree(pose) || !alternateRig)) gait.Rest(sole, Time.deltaTime);
             else gait.Clear();
             var observer=gameplayCamera ? CourtyardIntervention.PresentationEye(gameplayCamera.transform.position) : transform.position;
             if (shown && gameplayCamera && Tree(pose) && stalker && stalker.ReachWeight>0 && !animator.IsInTransition(0) &&

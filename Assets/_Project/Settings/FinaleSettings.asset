@@ -30,7 +30,7 @@ MonoBehaviour:
   slamInterval: 8
   slamLoudness: 28
   lureRadius: 12
-  craneSpeed: 4
+  craneSpeed: 2.5
   controlStutter: 1.2
   nearHumRange: 6
   farHumRange: 18

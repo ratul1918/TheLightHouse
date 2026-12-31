@@ -7,33 +7,31 @@ namespace TheLightHouse
     {
         sealed class Boot
         {
-            internal readonly Transform thigh, knee, ankle;
-            internal readonly Quaternion rest;
+            readonly HumanLeg leg;
+            internal readonly Transform thigh;
             internal Vector3 point;
             internal Quaternion heading;
+            internal float pitch;
+            internal HumanLeg Leg => leg;
+            internal Vector3 Goal => point + leg.Roll(pitch, heading);
 
-            internal Boot(Animator rig, Transform actor, bool left)
+            internal Boot(Animator rig, bool left)
             {
+                leg = HumanLeg.Measure(rig, left);
                 thigh = rig.GetBoneTransform(left ? HumanBodyBones.LeftUpperLeg : HumanBodyBones.RightUpperLeg);
-                knee = rig.GetBoneTransform(left ? HumanBodyBones.LeftLowerLeg : HumanBodyBones.RightLowerLeg);
-                ankle = rig.GetBoneTransform(left ? HumanBodyBones.LeftFoot : HumanBodyBones.RightFoot);
-                rest = Quaternion.Inverse(actor.rotation) * ankle.rotation;
             }
 
-            internal void Fit(Vector3 target, Quaternion facing, float weight)
-            {
-                var pole = facing * Vector3.forward;
-                CraneFootPlant.SolveLimb(thigh, knee, ankle, Vector3.Lerp(ankle.position, target, weight), pole);
-                ankle.rotation = Quaternion.Slerp(ankle.rotation, facing * rest, weight);
-            }
+            internal void Place(Vector3 goal, Quaternion roll) => leg.Solve(goal, heading, roll, 1);
+            internal void Fit() => leg.Solve(Goal, heading, Quaternion.Euler(pitch, 0, 0), 1);
         }
 
         static readonly int Speed = Animator.StringToHash("Speed");
         static readonly int Walk = Animator.StringToHash("Base Layer.Locomotion");
-        static readonly int Kneel = Animator.StringToHash("Base Layer.Farewell");
         static readonly int Tint = Shader.PropertyToID("_BaseColor");
         static readonly int Gloss = Shader.PropertyToID("_Smoothness");
         readonly Transform actor, hips, chest, head;
+        readonly Transform[] arms;
+        float rise, swinging, arm, armLate, stepping;
         readonly Animator rig;
         readonly RuntimeAnimatorController original;
         readonly CraneAnimation presentation;
@@ -66,7 +64,7 @@ namespace TheLightHouse
         internal float Depth => Mathf.Max(0, Water - actor.position.y);
 
         internal ShoreStride(Transform owner, Animator animator, Vector3 origin, Vector3 end, Vector3 eye,
-            Collider island, float restHeight, float pace, float length, float pivotSeconds, float width, float sole, float clearance)
+            Collider island, float restHeight, float pace, float length, float pivotSeconds, float width, float clearance)
         {
             actor = owner;
             rig = animator;
@@ -84,9 +82,11 @@ namespace TheLightHouse
             hips = Bone(HumanBodyBones.Hips);
             chest = Bone(HumanBodyBones.Chest);
             head = Bone(HumanBodyBones.Head);
+            arms = new[] { Bone(HumanBodyBones.LeftUpperArm), Bone(HumanBodyBones.LeftLowerArm), Bone(HumanBodyBones.LeftHand),
+                Bone(HumanBodyBones.RightUpperArm), Bone(HumanBodyBones.RightLowerArm), Bone(HumanBodyBones.RightHand) };
             faceCalibrated = FacialGaze.Calibrate(rig, head, out headRest);
-            left = new Boot(rig, owner, true);
-            right = new Boot(rig, owner, false);
+            left = new Boot(rig, true);
+            right = new Boot(rig, false);
             skins = rig.GetComponentsInChildren<SkinnedMeshRenderer>(true);
             previous = new MaterialPropertyBlock[skins.Length];
             for (int i = 0; i < skins.Length; i++)
@@ -95,7 +95,7 @@ namespace TheLightHouse
                 skins[i].GetPropertyBlock(previous[i]);
             }
             stance = width;
-            ankleHeight = sole;
+            ankleHeight = left.Leg.Sole;
             stepHeight = clearance;
             start = Ground(origin);
             direction = Vector3.ProjectOnPlane(end - start, Vector3.up).normalized;
@@ -129,7 +129,7 @@ namespace TheLightHouse
         }
 
         Vector3 Target(Vector3 p, Quaternion facing, float sign) =>
-            Ground(p + facing * Vector3.right * (sign * stance)) + Vector3.up * ankleHeight;
+            Ground(p + facing * new Vector3(sign * stance, 0, left.Leg.Ahead)) + Vector3.up * ankleHeight;
 
         internal void BeginWalk()
         {
@@ -186,11 +186,18 @@ namespace TheLightHouse
             foot.y=Mathf.Max(foot.y,Ground(foot).y+ankleHeight)+arc*clearance;
             swing.point=foot;
             swing.heading=Quaternion.Slerp(lastHeading,landingFacing,u);
-            float roll=Mathf.Sin(2*Mathf.PI*phase)*arc;
-            swing.heading*=Quaternion.Euler(roll*(pivot?3:9)*(1-.55f*load),0,0);
-            lift=arc*.028f*(1-.5f*load);
+            // Heel off, through, and heel down again. The other heel starts to rise before this one lands.
+            var standing = swing == left ? right : left;
+            float bend = (pivot ? .35f : 1) * (1 - .55f * load);
+            float off = pivot ? 0 : Mathf.SmoothStep(0, 1, Mathf.InverseLerp(.55f, 1, phase)) * (step == strides - 1 ? .3f : 1);
+            standing.pitch = Mathf.Lerp(standing.pitch, 24 * off * bend, 1 - Mathf.Exp(-delta * 22));
+            float roll = Mathf.Lerp(24, -15, Mathf.SmoothStep(0, 1, phase / .85f));
+            if (step == strides) roll = Mathf.Lerp(24, 0, phase);
+            swing.pitch = Mathf.Lerp(swing.pitch, roll * bend, 1 - Mathf.Exp(-delta * 22));
+            lift = arc * .012f;
+            stepping = Mathf.Cos(Mathf.PI * phase) * -side;
             float plant=Mathf.SmoothStep(0,1,Mathf.Clamp01(phase*1.8f));
-            sway=-side*arc*Mathf.Lerp(.026f,.042f,load);
+            sway=-side*arc*Mathf.Lerp(.022f,.04f,load);
             if(index==0) sway+=preTurn*(1-plant);
             // Short pivot steps and loaded wading steps must not play a full running stride.
             rig.SetFloat(Speed, pivot ? .42f : Mathf.Clamp(stride/duration,.48f,1.6f), .08f, delta);
@@ -221,7 +228,9 @@ namespace TheLightHouse
             {
                 retiring = true;
                 rig.SetFloat(Speed, 0);
-                rig.CrossFadeInFixedTime(Kneel, .46f, 0);
+                // His own legs take him down. The old clip threw his whole back behind his heels.
+                rig.CrossFadeInFixedTime(Walk, .3f);
+                settled = actor.position;
                 if (wake) wake.Contact(actor.position,true,false,true,Vector3.down*.56f,.25f,farewell:true);
             }
             kneeling = amount;
@@ -234,19 +243,83 @@ namespace TheLightHouse
             actor.position = basePoint + drift;
         }
 
+        // How much higher the hips could be before this leg is straight.
+        float Room(Boot boot)
+        {
+            if (moving && boot == swing && phase > .12f && phase < .9f) return .3f;
+            var to = boot.Goal - boot.thigh.position;
+            float leg = boot.Leg.Reach * 1.02f, across = new Vector2(to.x, to.z).magnitude;
+            return across < leg ? to.y + Mathf.Sqrt(leg * leg - across * across) : 0;
+        }
+
+        Vector3 settled;
+        static float Smooth(float from, float to, float value) => Mathf.SmoothStep(0, 1, Mathf.InverseLerp(from, to, value));
+
+        /// <summary>
+        /// An old man getting down on his knees. The right foot goes back and that knee takes the ground, the left follows,
+        /// and he sits back on his heels with his back upright.
+        /// </summary>
+        void Lower()
+        {
+            float drop = Smooth(0, .56f, kneeling), rest = Smooth(.78f, 1, kneeling);
+            float effort = Mathf.Sin(Mathf.PI * Mathf.Clamp01(kneeling / .9f));
+            var facing = actor.rotation;
+            Vector3 ahead = facing * Vector3.forward, moved = actor.position - settled;
+            float thigh = left.Leg.Thigh, shin = left.Leg.Shin;
+            float joint = (left.thigh.position.y + right.thigh.position.y) * .5f - actor.position.y;
+            float standing = joint + rise, kneel = .08f + thigh * Mathf.Lerp(.97f, .84f, rest);
+            float back = -.30f * drop - .10f * rest;
+            hips.position += Vector3.up * (Mathf.Lerp(standing, kneel, drop) - joint) + ahead * back;
+            hips.rotation = Quaternion.AngleAxis(3 * drop + 9 * effort, actor.right) * hips.rotation;
+            Fold(right, Smooth(.02f, .50f, kneeling));
+            Fold(left, Smooth(.48f, .86f, kneeling));
+
+            float heart = Smooth(.12f, .62f, kneeling) * (1 - Smooth(.35f, .95f, sink)), loose = Smooth(.1f, .6f, kneeling);
+            StrideGait.Hang(actor, arms[0], arms[1], arms[2], -1, new(.20f + .3f * sink, -1, .22f + .25f * effort), new(.02f + .2f * sink, -.8f, .62f), loose);
+            StrideGait.Hang(actor, arms[3], arms[4], arms[5], 1, Vector3.Lerp(new(.20f + .3f * sink, -1, .22f), new(.22f, -1, .30f), heart),
+                Vector3.Lerp(new(.02f + .2f * sink, -.8f, .62f), new(-.80f, .62f, .55f), heart), loose);
+
+            void Fold(Boot boot, float amount)
+            {
+                var hip = boot.thigh.position;
+                var folded = hip + ahead * (.13f - shin * .97f);
+                folded.y = actor.position.y + .10f;
+                var goal = Vector3.Lerp(boot.point + moved, folded, amount) + Vector3.up * (.07f * Mathf.Sin(Mathf.PI * amount));
+                boot.Place(goal, Quaternion.Euler(142 * amount, 0, 0));
+            }
+        }
+
         float bow, turnLead, coatLag;
         internal void Pose(Vector3 eye, float attention,float nod,float glance=0)
         {
             if (Time.deltaTime <= 0) return;
             if (!moving && !retiring) rig.SetFloat(Speed, 0);
-            float weight = 1 - Mathf.SmoothStep(0, 1, Mathf.Clamp01(kneeling * 2.8f));
-            if (weight > 0)
+            const float weight = 1;
+            HumanLeg.Carry(hips, actor, left.Leg, right.Leg, 1);
+            if (retiring) Lower();
+            else
             {
                 if (!moving && !retiring) preTurn=Mathf.MoveTowards(preTurn,-side*.032f*Mathf.Clamp01(nod/4),Time.deltaTime*.075f);
                 float settle= moving || retiring ? 0 : preTurn+.009f*Mathf.Sin(Time.time*.96f)*attention;
-                hips.position += (actor.right * (sway+settle) + Vector3.up * (lift - .05f - .052f * load)) * weight;
-                left.Fit(left.point, left.heading, weight);
-                right.Fit(right.point, right.heading, weight);
+                if (!moving) { left.pitch = Mathf.MoveTowards(left.pitch, 0, Time.deltaTime * 90); right.pitch = Mathf.MoveTowards(right.pitch, 0, Time.deltaTime * 90); }
+                hips.position += actor.right * ((sway+settle) * weight);
+                // Stand him up until the leg that carries him is nearly straight. He bends again as the water takes his weight.
+                float room = Mathf.Min(Room(left), Room(right));
+                rise = Mathf.Lerp(rise, Mathf.Clamp(room - .045f * load, -.22f, .27f), 1 - Mathf.Exp(-Time.deltaTime * (rise == 0 ? 1000 : 20)));
+                hips.position += Vector3.up * ((rise + lift) * weight);
+                left.Fit();
+                right.Fit();
+                // The opposite arm goes with each leg.
+                swinging = Mathf.MoveTowards(swinging, moving && index >= pivots ? 1 : moving ? .35f : 0, Time.deltaTime * 1.5f);
+                arm = Mathf.Lerp(arm, stepping, 1 - Mathf.Exp(-Time.deltaTime * 14));
+                armLate = Mathf.Lerp(armLate, arm, 1 - Mathf.Exp(-Time.deltaTime * 9));
+                float reach = .27f * (1 - .45f * load);
+                for (int i = 0; i < 2; i++)
+                {
+                    int s = i == 0 ? -1 : 1;
+                    StrideGait.Hang(actor, arms[i * 3], arms[i * 3 + 1], arms[i * 3 + 2], s, new(.17f + .12f * load, -1, .02f - s * reach * arm),
+                        new(.05f + .10f * load, -1 + .15f * load, .20f - s * (reach + .05f) * armLate), swinging * weight);
+                }
             }
             bow=Mathf.MoveTowards(bow,nod,Time.deltaTime*9);
             float breathe = (Mathf.Sin(Time.time*1.54f)+.17f*Mathf.Sin(Time.time*3.08f+.5f)
@@ -260,7 +333,7 @@ namespace TheLightHouse
             look = Mathf.MoveTowardsAngle(look, Mathf.Clamp(yaw, -86, 86) * attention, 85 * Time.deltaTime);
             chest.rotation = Quaternion.AngleAxis(look*.38f + turnLead*.45f + coatLag*2.1f, Vector3.up) *
                 Quaternion.AngleAxis(-sway*68f + breathe*.45f,actor.forward)*
-                Quaternion.AngleAxis(breathe + bow*.55f + load * 6.5f + sink * 20, actor.right) * chest.rotation;
+                Quaternion.AngleAxis(breathe + bow*.55f + load * 6.5f + sink * 9, actor.right) * chest.rotation;
             float pitch = -Mathf.Atan2(gaze.y, Vector3.ProjectOnPlane(gaze,Vector3.up).magnitude) * Mathf.Rad2Deg;
             if (retiring) coatLag=Mathf.MoveTowards(coatLag,0,Time.deltaTime*2f);
             head.rotation = Quaternion.AngleAxis(look*.62f + turnLead, Vector3.up) *

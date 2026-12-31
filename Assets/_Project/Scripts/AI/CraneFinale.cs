@@ -70,7 +70,7 @@ namespace TheLightHouse
             active=true;
             if (crowd==null || crowd.Length==0) crowd=FindObjectsByType<DrownedFigure>();
             engaged=rounding=false;
-            agent.speed=settings?settings.craneSpeed:4f;
+            agent.speed=settings?settings.craneSpeed:2.5f;
             agent.acceleration=Mathf.Clamp(agent.acceleration,7f,10f);
             agent.angularSpeed=Mathf.Clamp(agent.angularSpeed,180f,285f);
             agent.autoBraking=true;
