@@ -176,6 +176,7 @@ namespace TheLightHouse
             if(dawnActive) return;
             firstLight=Time.time;
             dawnActive=frozen=true;
+            if(caller) caller.Leave();
             shoreMask=CollisionLayers.PlayerClearanceMask & ~LayerMask.GetMask("Drowned","Player");
             foreach(var figure in figures)
             {
@@ -396,6 +397,17 @@ namespace TheLightHouse
         }
         int CompareDetail(DrownedFigure a, DrownedFigure b) => Distance(a).CompareTo(Distance(b));
         float Distance(DrownedFigure figure) => figure ? (figure.transform.position - detailOrigin).sqrMagnitude : float.MaxValue;
+        DrownedCaller caller;
+        internal DrownedFigure Summoned => caller ? caller.Figure : null;
+        /// <summary>Someone answered a voice that was not a person. One of them walks to where he stood.</summary>
+        internal bool Summon(Transform target, NishiSettings settings)
+        {
+            if (caller || figures == null || dawnActive || !view) return false;
+            DrownedFigure source = null;
+            foreach (var figure in figures) if (figure && figure.Presentation) { source = figure; break; }
+            if (source) caller = DrownedCaller.Raise(source, target, view, settings);
+            return caller;
+        }
         public void LureNearest(Vector3 position)
         {
             if (frozen || dawnActive || !CanAdvance || !SampleView()) return;

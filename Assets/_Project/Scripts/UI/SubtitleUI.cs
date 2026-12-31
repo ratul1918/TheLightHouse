@@ -232,7 +232,7 @@ namespace TheLightHouse
 
             if (!label) label = GetComponent<Text>();
             if (!label) return;
-            if (!GameSettingsManager.ActiveAudioOptions.subtitlesEnabled)
+            if (!GameSettingsManager.ActiveAudioOptions.subtitlesEnabled && activeLine is not { always: true })
             {
                 Hide();
                 return;

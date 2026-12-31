@@ -160,6 +160,11 @@ namespace TheLightHouse
                 torch.RestoreAfterPickup(restoreTorchLight);
                 return;
             }
+            if (pressed && !isInteracting && player && !player.InteractionBlocked && NishiNight.Claims(focusedInteractable))
+            {
+                NishiNight.Answer();
+                return;
+            }
             if (focusedInteractable == null || interactAction == null)
             {
                 return;
@@ -417,6 +422,9 @@ namespace TheLightHouse
                 label = focusedInteractable is Door { UnlockBeat: "A2-B01" }
                     ? "Check the reserve cellar" : "Cellar locked · check the watch log";
             if (label != null && IslandChart.Focused(focusedInteractable)) category = "Current task";
+            bool named = !isInteracting && player && !player.InteractionBlocked && NishiNight.Claims(focusedInteractable);
+            if (named)
+            { label = "Answer"; category = "A voice calls your name"; }
             if(ladderPrompt!=null){ label=ladderPrompt; category="Emergency ladder"; }
             bool striking=keeper && keeper.isActiveAndEnabled && (keeper.Attacking || keeper.ReachWeight>0);
             bool escape=ladderPrompt!=null || focusedInteractable is HidingSpot or Door { IsLocked:false };
@@ -438,6 +446,7 @@ namespace TheLightHouse
                         InputBinding.DisplayStringOptions.DontIncludeInteractions, group: "Keyboard&Mouse");
                     if (held) binding = "Right mouse";
                     else if (ladderPrompt!=null && player.Escape.Active) binding=null;
+                    else if (named) { }
                     else if (focusedInteractable is PhysicalControl { HasAction: false } or Generator { RestartAttempted: true } or LanternInteract { ServicingCircuit: true, RequiresHold: false })
                         binding = null;
                     else if (!string.IsNullOrEmpty(binding) && !service && focusedInteractable?.RequiresHold==true &&

@@ -100,7 +100,7 @@ namespace TheLightHouse.Editor
             Debug.Log("Act 4 built after the storm. Bake Navigation/NavMeshSurface, save, then Play. Tune with Q/T or the mouse wheel; J opens the journal.");
         }
 
-        static LogbookPage Page(string id,string title,string body,string flag,bool locked)
+        internal static LogbookPage Page(string id,string title,string body,string flag,bool locked)
         {
             string path=$"{PageFolder}/{id}.asset";var page=AssetDatabase.LoadAssetAtPath<LogbookPage>(path);if(!page){page=ScriptableObject.CreateInstance<LogbookPage>();AssetDatabase.CreateAsset(page,path);}
             page.id=id;page.title=title;page.body=body;page.storyFlag=flag;page.lockedUntilPhoto=locked;EditorUtility.SetDirty(page);return page;
@@ -110,7 +110,7 @@ namespace TheLightHouse.Editor
             string path=$"Assets/_Project/StoryBeats/{id}.asset";var beat=AssetDatabase.LoadAssetAtPath<StoryBeat>(path);if(!beat){beat=ScriptableObject.CreateInstance<StoryBeat>();AssetDatabase.CreateAsset(beat,path);}
             beat.id=id;beat.trigger=StoryTrigger.Signal;beat.triggerId=signal;beat.objective=objective;beat.prerequisiteId="";beat.lines=System.Array.Empty<DialogueLine>();EditorUtility.SetDirty(beat);return beat;
         }
-        static void PlacePage(string name,Vector3 position,LogbookPage page,LogbookJournal journal){var go=Cube(name,position,new(.45f,.08f,.65f));var pickup=go.AddComponent<LogbookPickup>();Set(pickup,"page",page);Set(pickup,"journal",journal);}
+        internal static void PlacePage(string name,Vector3 position,LogbookPage page,LogbookJournal journal){var go=Cube(name,position,new(.45f,.08f,.65f));var pickup=go.AddComponent<LogbookPickup>();Set(pickup,"page",page);Set(pickup,"journal",journal);}
         static GameObject Cube(string name,Vector3 position,Vector3 scale){
             var go=GameObject.CreatePrimitive(PrimitiveType.Cube);
             go.name=name;go.transform.position=position;go.transform.localScale=scale;
@@ -119,12 +119,12 @@ namespace TheLightHouse.Editor
             if(r) r.sharedMaterial=mat;
             return go;
         }
-        static GameObject Panel(string name,Transform parent,Vector2 min,Vector2 max){var go=new GameObject(name,typeof(RectTransform),typeof(CanvasRenderer),typeof(Image));go.transform.SetParent(parent,false);var rect=go.GetComponent<RectTransform>();rect.anchorMin=min;rect.anchorMax=max;rect.offsetMin=rect.offsetMax=Vector2.zero;go.GetComponent<Image>().color=new Color(.03f,.04f,.045f,.94f);return go;}
-        static Text Text(string name,Transform parent,Vector2 min,Vector2 max,int size,TextAnchor anchor){var go=new GameObject(name,typeof(RectTransform),typeof(CanvasRenderer),typeof(Text));go.transform.SetParent(parent,false);var rect=go.GetComponent<RectTransform>();rect.anchorMin=min;rect.anchorMax=max;rect.offsetMin=rect.offsetMax=Vector2.zero;var text=go.GetComponent<Text>();text.font=Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");text.fontSize=size;text.alignment=anchor;text.color=Color.white;text.raycastTarget=false;return text;}
+        internal static GameObject Panel(string name,Transform parent,Vector2 min,Vector2 max){var go=new GameObject(name,typeof(RectTransform),typeof(CanvasRenderer),typeof(Image));go.transform.SetParent(parent,false);var rect=go.GetComponent<RectTransform>();rect.anchorMin=min;rect.anchorMax=max;rect.offsetMin=rect.offsetMax=Vector2.zero;go.GetComponent<Image>().color=new Color(.03f,.04f,.045f,.94f);return go;}
+        internal static Text Text(string name,Transform parent,Vector2 min,Vector2 max,int size,TextAnchor anchor){var go=new GameObject(name,typeof(RectTransform),typeof(CanvasRenderer),typeof(Text));go.transform.SetParent(parent,false);var rect=go.GetComponent<RectTransform>();rect.anchorMin=min;rect.anchorMax=max;rect.offsetMin=rect.offsetMax=Vector2.zero;var text=go.GetComponent<Text>();text.font=Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");text.fontSize=size;text.alignment=anchor;text.color=Color.white;text.raycastTarget=false;return text;}
         static Slider Slider(string name,Transform parent,Vector2 min,Vector2 max){var root=Panel(name,parent,min,max);var slider=root.AddComponent<Slider>();slider.minValue=0;slider.maxValue=1;var fill=Panel("Fill",root.transform,Vector2.zero,Vector2.one).GetComponent<RectTransform>();fill.GetComponent<Image>().color=new Color(.8f,.75f,.35f,1);slider.fillRect=fill;return slider;}
-        static void Set(Object target,string name,Object value){var so=new SerializedObject(target);var property=so.FindProperty(name);if(property!=null){property.objectReferenceValue=value;so.ApplyModifiedPropertiesWithoutUndo();}}
-        static void Set(Object target,string name,bool value){var so=new SerializedObject(target);var property=so.FindProperty(name);if(property!=null){property.boolValue=value;so.ApplyModifiedPropertiesWithoutUndo();}}
-        static void Set(Object target,string name,string value){var so=new SerializedObject(target);var property=so.FindProperty(name);if(property!=null){property.stringValue=value;so.ApplyModifiedPropertiesWithoutUndo();}}
-        static void SetArray<T>(Object target,string name,T[] values) where T:Object{var so=new SerializedObject(target);var array=so.FindProperty(name);array.arraySize=values.Length;for(int i=0;i<values.Length;i++)array.GetArrayElementAtIndex(i).objectReferenceValue=values[i];so.ApplyModifiedPropertiesWithoutUndo();}
+        internal static void Set(Object target,string name,Object value){var so=new SerializedObject(target);var property=so.FindProperty(name);if(property!=null){property.objectReferenceValue=value;so.ApplyModifiedPropertiesWithoutUndo();}}
+        internal static void Set(Object target,string name,bool value){var so=new SerializedObject(target);var property=so.FindProperty(name);if(property!=null){property.boolValue=value;so.ApplyModifiedPropertiesWithoutUndo();}}
+        internal static void Set(Object target,string name,string value){var so=new SerializedObject(target);var property=so.FindProperty(name);if(property!=null){property.stringValue=value;so.ApplyModifiedPropertiesWithoutUndo();}}
+        internal static void SetArray<T>(Object target,string name,T[] values) where T:Object{var so=new SerializedObject(target);var array=so.FindProperty(name);array.arraySize=values.Length;for(int i=0;i<values.Length;i++)array.GetArrayElementAtIndex(i).objectReferenceValue=values[i];so.ApplyModifiedPropertiesWithoutUndo();}
     }
 }

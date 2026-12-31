@@ -126,7 +126,10 @@ namespace TheLightHouse
         Vector3[] coverPath;
         int coverCorner;
         float coverSpeed;
-        internal bool CanCoverGate=>presentation && figureId.StartsWith("courtyard-") && !InPassage && !returning;
+        /// <summary>A copy that came because it was answered. It belongs to no lane and no count.</summary>
+        internal bool Summoned {get;set;}
+        internal bool Grasping => grasping;
+        internal bool CanCoverGate=>presentation && (Summoned || figureId.StartsWith("courtyard-")) && !InPassage && !returning;
         internal bool StartCover(Vector3 target)
         {
             if(!CanCoverGate)return false;

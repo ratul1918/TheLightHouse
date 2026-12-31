@@ -1,0 +1,57 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1a3da3acc58c94985a73c995f85953cc, type: 3}
+  m_Name: NishiCalls
+  m_EditorClassIdentifier: Assembly-CSharp::TheLightHouse.NishiSettings
+  calls:
+  - act: 2
+    afterBeat: A2-B03
+    afterTurns: 0
+    delay: 2.5
+    realPerson: 0
+  - act: 3
+    afterBeat: A3-B03
+    afterTurns: 0
+    delay: 5
+    realPerson: 0
+  - act: 3
+    afterBeat: A3-B04
+    afterTurns: 2
+    delay: 1
+    realPerson: 1
+  - act: 4
+    afterBeat: A4-B03
+    afterTurns: 0
+    delay: 12
+    realPerson: 0
+  - act: 5
+    afterBeat: A5-B01
+    afterTurns: 0
+    delay: 9
+    realPerson: 0
+  - act: 5
+    afterBeat: A5-B03
+    afterTurns: 0
+    delay: 4
+    realPerson: 0
+  falseVoice: {fileID: 8300000, guid: c14f65fdef6a0413dac67b44267bab97, type: 3}
+  realVoice: {fileID: 0}
+  answerWindow: 4
+  gap: 6
+  calm: 1.5
+  voiceDistance: 7
+  voiceVolume: 0.9
+  craneLoudness: 22
+  boatHorn: 12
+  arriveFrom: {x: 7, y: 22}
+  pace: 1.25
+  staysFor: 32

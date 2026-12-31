@@ -56,7 +56,7 @@ namespace TheLightHouse
         }
 
         // Anything that takes the story or the controls away also takes the hands off him.
-        bool Allowed => shore && shore.isActiveAndEnabled && shore.Advancing && !shore.HornSounding && !health.Suspended && !health.IsHidden &&
+        bool Allowed => shore && shore.isActiveAndEnabled && (shore.Advancing || shore.Summoned) && !shore.HornSounding && !health.Suspended && !health.IsHidden &&
             !health.IsRecoveringFromCheckpoint && !MiniGameScreen.IsOpen && !(walker.Escape && walker.Escape.Active) &&
             !(crane && crane.isActiveAndEnabled && !crane.PostRevealMode && crane.CurrentState == StalkerAI.StalkerState.Hunt);
 
@@ -162,8 +162,11 @@ namespace TheLightHouse
         {
             DrownedFigure nearest = null;
             float best = Notice;
-            foreach (var candidate in shore.FinaleRoster)
+            // The one he called by answering comes through the light. The rest still need the dark.
+            int count = shore.Advancing ? shore.FinaleRoster.Length : 0;
+            for (int i = -1; i < count; i++)
             {
+                var candidate = i < 0 ? shore.Summoned : shore.FinaleRoster[i];
                 if (!candidate || !candidate.CanGrasp) continue;
                 float away = Distance(candidate);
                 if (away >= best || Mathf.Abs(candidate.Presentation.transform.position.y - walker.transform.position.y) > .55f || !Clear(candidate)) continue;
