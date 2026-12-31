@@ -105,7 +105,7 @@ namespace TheLightHouse
                 held = true;
                 if (lamp.ChargeMode)
                 {
-                    GameEvents.RequestDialogue(new("Daniel", "Only the crank can keep it lit now."));
+                    if (!KeeperChoice.Pending) GameEvents.RequestDialogue(new("Daniel", "Only the crank can keep it lit now."));
                     return;
                 }
                 if (!inspected)

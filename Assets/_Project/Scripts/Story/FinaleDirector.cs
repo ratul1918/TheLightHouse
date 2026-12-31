@@ -14,7 +14,7 @@ namespace TheLightHouse
         [SerializeField,Min(1)] float darknessDamage=25;
         bool restored;
         internal FinalePhase CurrentPhase => phase;
-        internal bool DawnCanAdvance => !CourtyardIntervention.Showing && active && phase == FinalePhase.DawnCountdown && HoldingLight && player && !player.IsCaught;
+        internal bool DawnCanAdvance => !CourtyardIntervention.Showing && !KeeperChoice.Pending && active && phase == FinalePhase.DawnCountdown && HoldingLight && player && !player.IsCaught;
         internal float HealthySeconds => phaseTime;
         internal float ApproachRemaining => crankApproachTime;
         internal bool HoldingLight => lamp && lamp.CurrentState is LampState.CrankPowered or LampState.FuelLit;
@@ -69,7 +69,7 @@ namespace TheLightHouse
         }
         void Update()
         {
-            if (CourtyardIntervention.Showing) return;
+            if (CourtyardIntervention.Showing || KeeperChoice.Pending) return;
             if (player && (ThreatActive)) player.Danger();
             if(!active||!settings||phase is FinalePhase.Flood or FinalePhase.Escape||!player||player.IsCaught)return;
             crankApproachTime = Mathf.Max(0f, crankApproachTime - Time.deltaTime);

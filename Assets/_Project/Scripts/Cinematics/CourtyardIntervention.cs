@@ -24,6 +24,8 @@ namespace TheLightHouse
         Quaternion angle, savedRotation;
         float savedFov, savedNear, savedFar;
         bool applied;
+        /// <summary>Shown although Daniel is not at the crank.</summary>
+        internal bool Unattended { get; set; }
         Transform subject;
         CraneFinale keeper;
         float time, end;
@@ -154,7 +156,7 @@ namespace TheLightHouse
 
         void LateUpdate()
         {
-            if(!subject || time>=end || !MiniGameScreen.IsOpen)
+            if(!subject || time>=end || !Unattended && !MiniGameScreen.IsOpen)
             {
                 Hide();
                 Destroy(this);

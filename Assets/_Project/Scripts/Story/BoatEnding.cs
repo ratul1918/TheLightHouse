@@ -59,7 +59,7 @@ namespace TheLightHouse
             if (hud) hud.SetEpiloguePresentation(true);
             yield return boatman.DepartInFinale(new("Boatman", "Sit down. We leave Harrow Rock behind."));
             PresentLedger();
-            reader.Show(ledgerTitle, $"Daniel Hale\n\nMarta's hand: Next keeper — {nextKeeperName}", strikeFirstLine: true);
+            reader.Show(ledgerTitle, $"Daniel Hale\n\nMarta's hand: Next keeper — {nextKeeperName}{(KeeperChoice.CraneGone ? "\n\nThomas Crane, lost with the night. He is not to be looked for." : "")}", strikeFirstLine: true);
             if (!reader.IsOpen)
             {
                 if (ledgerVisual) Destroy(ledgerVisual);

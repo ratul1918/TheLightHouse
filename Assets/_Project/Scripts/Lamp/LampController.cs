@@ -149,7 +149,7 @@ namespace TheLightHouse
             }
             if(storm)
             {
-                if(finale && CourtyardIntervention.Showing)
+                if(finale && (CourtyardIntervention.Showing || KeeperChoice.Pending))
                 {
                     if(beam)beam.Rotate(Vector3.up,stormSettings.beamDegreesPerSecond*charge*Time.deltaTime);
                     return;

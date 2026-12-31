@@ -161,7 +161,7 @@ namespace TheLightHouse
                 if(story) yield return story.MoveLids(this,true,.16f);
                 player.SetPeekLimits(settings ? settings.shorelineLookYaw : 30f, settings ? settings.shorelineLookPitch : 15f);
                 if(doorway) doorway.ReleaseForShore();
-                FrameFarewell();
+                if (KeeperChoice.CraneGone) FrameSea(); else FrameFarewell();
                 staged=true;
                 if(story)
                 {
@@ -178,7 +178,12 @@ namespace TheLightHouse
                 craneAudioSource.volume = shorelineVoiceLevel;
             }
             bool skipped = SkipRequested();
-            if (!skipped)
+            if (!skipped && KeeperChoice.CraneGone)
+            {
+                yield return Alone();
+                skipped = SkipRequested();
+            }
+            else if (!skipped)
             {
                 daniel = new DialogueLine("Daniel", "You kept me from the water.");
                 hum = new DialogueLine("Thomas Crane", "(Crane hums, steady now)") { voiceEmitter = craneAudioSource };
@@ -286,6 +291,51 @@ namespace TheLightHouse
             GameEvents.RaiseStorySignal("last-line");
         }
 
+        void FrameSea()
+        {
+            attention = 1;
+            originalFov = story && story.Eye ? story.Eye.fieldOfView : 0;
+            framed = portrait = nod = relax = 0;
+            focus = Sea;
+            player.FramePeek(focus);
+        }
+
+        Vector3 Sea => (TryGetComponent<Collider>(out var shore) ? shore.bounds.center : transform.position) + conversationOffset + wadeOffset * 1.5f + Vector3.up * .8f;
+
+        // Nobody is standing in the shallows. The tune comes from further out than a man could stand.
+        IEnumerator Alone()
+        {
+            bool chose = KeeperChoice.Result == KeeperChoice.Fate.CraneChose;
+            var out_ = new GameObject("Lullaby from the water") { transform = { position = Sea } };
+            var voice = out_.AddComponent<AudioSource>();
+            voice.playOnAwake = false;
+            voice.spatialBlend = 1;
+            voice.minDistance = 9;
+            voice.maxDistance = 60;
+            voice.volume = .8f;
+            SpatialAudio.Route(voice, "Voice", "Shanty", true);
+            if (!out_.TryGetComponent<AudioLowPassFilter>(out var far)) far = out_.AddComponent<AudioLowPassFilter>();
+            if (far) far.cutoffFrequency = 2100;
+            var clip = lullaby && lullaby.finalLineClip ? lullaby.finalLineClip : farewellClip;
+            daniel = new DialogueLine("Daniel", chose ? "You went in so I would not have to say it." : "I kept the door. You kept the yard.") { duration = 3.8f };
+            hum = new DialogueLine("", "(the lullaby, from somewhere out on the water)") { voiceEmitter = voice, duration = 3.6f, always = true };
+            farewellLine = new DialogueLine("", "“" + (lullaby && !string.IsNullOrEmpty(lullaby.finalLine) ? lullaby.finalLine : "Time for us to leave her...") + "”") { clip = clip, voiceEmitter = voice, duration = clip ? clip.length : 5, always = true };
+            yield return Pause(1.4f);
+            foreach (var line in new[] { daniel, hum, farewellLine })
+            {
+                if (SkipRequested()) break;
+                GameEvents.RequestDialogue(line);
+                do yield return null; while (!SkipRequested() && SubtitleUI.Instance && SubtitleUI.Instance.IsPending(line));
+                yield return Pause(line == daniel ? 1.3f : .5f);
+            }
+            for (float t = 0; t < 4 && !SkipRequested(); t += Time.deltaTime)
+            {
+                if (beam) beam.Rotate(Vector3.up, 45 * Time.deltaTime);
+                yield return null;
+            }
+            Destroy(out_);
+        }
+
         IEnumerator Pause(float seconds)
         {
             for (float t = 0; t < seconds && !SkipRequested(); t += Time.deltaTime) yield return null;
@@ -357,6 +407,7 @@ namespace TheLightHouse
                 float lens=Mathf.Lerp(wide,close,CinematicView.Ease(portrait)*Mathf.Clamp01(portraitPush/.17f));
                 story.Eye.fieldOfView = Mathf.Lerp(originalFov,lens,CinematicView.Ease(framed));
             }
+            if (staged && KeeperChoice.CraneGone) player.FollowPeek(focus);
             if (!staged || !crane || stride == null) return;
             stride.Pose(Eye, attention,nod*goodbyeNod,seaGlance);
             if(chest && relax>0)

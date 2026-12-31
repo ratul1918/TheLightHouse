@@ -118,6 +118,7 @@ namespace TheLightHouse
         {
             "A2-B06" when shore && !Danger => shore.ApproachPercent,
             "A3-B09" when storm => Mathf.FloorToInt(storm.Progress * 100),
+            "A5-B04" when KeeperChoice.Pending => 101,
             "A5-B04" when dawn => Mathf.FloorToInt(dawn.Progress * 100),
             "A5-B02" when finale => Mathf.FloorToInt(finale.HealthySeconds),
             _ => -1
@@ -180,7 +181,8 @@ namespace TheLightHouse
         {
             "A3-B09" => StormTime,
             "A5-B02" when finale => finale.HoldTime,
-            "A5-B04" when dawn => $"Dawn {Progress}%",
+            "A5-B04" when KeeperChoice.Choosing => "One lamp",
+            "A5-B04" when dawn && !KeeperChoice.Pending => $"Dawn {Progress}%",
             "A2-B06" when shore && !Danger => shore.FiguresAtDoor>0 ? "At the door" : "Closing in",
             _ => ""
         };
@@ -604,6 +606,9 @@ namespace TheLightHouse
                 "A5-B02" when finale && !finale.HoldingLight =>
                     new("Restore the beam","Lantern room · timer paused","Use the crank upstairs. The hold resumes as soon as the beam is steady.","Crank Station"),
                 "A5-B02" => new("Keep the light steady","Lantern room · hand crank","Crank in short bursts. Only time with a steady light counts.","Crank Station"),
+                "A5-B04" when KeeperChoice.Choosing => new("Choose where the light goes","Lantern room","Look at Crane down in the yard, or at the balcony door. Keep looking for five seconds. The dark side pays for it."),
+                "A5-B04" when KeeperChoice.CraneGone => new("Keep the beam steady until dawn","Lantern room","The door is holding. Nobody is drawing them away now, so keep the light up.","Crank Station"),
+                "A5-B04" when KeeperChoice.Result == KeeperChoice.Fate.CraneLives => new("Keep the beam steady until dawn","Lantern room","They have the stairs. Shove off whatever reaches you and go back to the crank.","Crank Station"),
                 "A5-B03" or "A5-B04" => new("Keep the beam steady until dawn","Lantern room","Crane is covering you. Keep the light steady while he draws them away.","Crank Station"),
                 "A5-B05" => new("Return to the pier","Dock","Descend through the yard and follow the pier.","Dock Trigger"),
                 "A5-B06" => new("Board the morning boat","Pier","Approach the boat at the end of the pier.","boat"),

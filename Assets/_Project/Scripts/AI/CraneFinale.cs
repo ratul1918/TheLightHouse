@@ -93,6 +93,62 @@ namespace TheLightHouse
             if (agent) agent.enabled = false;
         }
 
+        enum Errand { None, Stand, Under }
+        Errand errand;
+        float nextCall;
+
+        /// <summary>He stops where the lamp can find him and waits to see where it goes.</summary>
+        internal void StandAt(Vector3 at)
+        {
+            ResumeLure();
+            errand = Errand.Stand;
+            destination = null;
+            rounding = false;
+            if (!agent || !agent.isOnNavMesh) return;
+            agent.isStopped = false;
+            agent.speed = settings ? settings.craneSpeed : 2.5f;
+            if (NavMesh.SamplePosition(at, out var spot, 3, agent.areaMask)) agent.SetDestination(spot.position);
+        }
+
+        /// <summary>No light on him. He walks to meet them.</summary>
+        internal void WalkUnder(DrownedManager shore)
+        {
+            errand = Errand.Under;
+            nextCall = 0;
+            if (source) source.volume = .2f;
+            if (!agent || !agent.isOnNavMesh) return;
+            agent.isStopped = false;
+            agent.speed = 1.15f;
+            Transform nearest = null;
+            float best = float.PositiveInfinity;
+            if (crowd != null)
+                foreach (var other in crowd)
+                {
+                    if (!other || !other.isActiveAndEnabled) continue;
+                    float away = (other.transform.position - transform.position).sqrMagnitude;
+                    if (away >= best) continue;
+                    best = away;
+                    nearest = other.transform;
+                }
+            if (nearest && NavMesh.SamplePosition(nearest.position, out var spot, 4, agent.areaMask)) agent.SetDestination(spot.position);
+        }
+
+        internal void StandDown() => errand = Errand.None;
+
+        void RunErrand()
+        {
+            bool there = !agent.pathPending && agent.remainingDistance <= agent.stoppingDistance + .1f;
+            if (errand == Errand.Stand)
+            {
+                if (there) transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(-Vector3.ProjectOnPlane(transform.position, Vector3.up)), 160 * Time.deltaTime);
+                return;
+            }
+            if (Time.time < nextCall || !settings) return;
+            // Each call brings them a step nearer to him.
+            nextCall = Time.time + 1.1f;
+            GameEvents.RaiseDrownedLureRequested(new(transform.position, settings.lureRadius * 2));
+        }
+
         DrownedFigure[] crowd;
         internal DrownedFigure Attacker {get;private set;}
         GateInterception block;
@@ -234,6 +290,7 @@ namespace TheLightHouse
                     1-Mathf.Exp(-voiceResponse*Time.deltaTime));
             }
 
+            if (errand != Errand.None) { RunErrand(); return; }
             if (Intercept())return;
             if (rounding && destination)
             {

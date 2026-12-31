@@ -608,12 +608,16 @@ namespace TheLightHouse
         }
 
         /// <summary>Each finished turn of the crank, and each answer to what it brought, is kept.</summary>
-        internal void CommitSiege()
+        internal void CommitSiege() => Commit("Act3");
+        /// <summary>Whom Daniel gave the light to is kept the moment it is decided.</summary>
+        internal void CommitFinale() => Commit("Act5");
+
+        void Commit(string act)
         {
             var mission = data.mission;
-            if (pendingActEntry != null || !scenePlayer || mission?.act != "Act3" || !IsStableBeat("Act3", mission.id) ||
+            if (pendingActEntry != null || !scenePlayer || mission?.act != act || !IsStableBeat(act, mission.id) ||
                 scenePlayer.TryGetComponent<PlayerHealthState>(out var health) && health.IsCaught) return;
-            CaptureLive("Act3", mission.id);
+            CaptureLive(act, mission.id);
             PersistCheckpoint();
         }
 

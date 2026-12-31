@@ -54,7 +54,7 @@ namespace TheLightHouse
         internal float Charge => lamp ? lamp.Charge : 0f;
         internal string PulseCue => lamp ? lamp.PulseCue() : "";
         internal float StaminaFraction => stamina ? stamina.Normalized : 1f;
-        internal bool CanUse => lamp && (!emergencyOnly || lamp.ChargeMode);
+        internal bool CanUse => lamp && !KeeperChoice.Pending && (!emergencyOnly || lamp.ChargeMode);
         public float PresentationAngle { get; private set; }
         [SerializeField] Transform rightGrip, leftGrip;
         [SerializeField] Vector3 braceOffset = new(-.14f, .07f, .008f);

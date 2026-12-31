@@ -71,7 +71,7 @@ namespace TheLightHouse
         bool Ready(NishiSettings.Entry e) => story && !story.HasCompleted("A5-B04") && (string.IsNullOrEmpty(e.afterBeat) || story.HasCompleted(e.afterBeat)) &&
             (e.afterTurns == 0 || storm && storm.TurnsDone >= e.afterTurns && !storm.Blocked);
 
-        bool Calm => player && player.MovementEnabled && !player.InteractionBlocked && player.Grounded && !health.IsCaught && !health.IsHidden &&
+        bool Calm => player && !KeeperChoice.Pending && player.MovementEnabled && !player.InteractionBlocked && player.Grounded && !health.IsCaught && !health.IsHidden &&
             !health.IsRecoveringFromCheckpoint && !MiniGameScreen.IsOpen && !DevicePopup.IsOpen && !LogbookReaderUI.Reading &&
             !(SubtitleUI.Instance && SubtitleUI.Instance.Busy) &&
             !(storm && storm.isActiveAndEnabled && storm.Blocked) && !(shore && shore.Summoned) &&

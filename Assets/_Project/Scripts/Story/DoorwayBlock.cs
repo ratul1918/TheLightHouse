@@ -43,6 +43,7 @@ namespace TheLightHouse
             IsBlocking=true;
             if(catchSequence) catchSequence.enabled=false;
             GameEvents.RaiseObjectiveChanged("Get to the dock");
+            if (KeeperChoice.CraneGone) { yield return new WaitForSeconds(1.5f); IsBlocking=false; yield break; }
             GameEvents.RequestDialogue(new("","Crane braces himself in the doorway."));
             float until=Time.time+(settings ? settings.doorwayBlockDuration : 4);
             // The pursuit agent releases at dawn. Walk its baked corridors without

@@ -101,7 +101,7 @@ namespace TheLightHouse
             beamPivot.localRotation = Quaternion.Euler(0, startingBearing, 0);
             spotLight.enabled = false;
             spotLight.transform.localPosition = Vector3.forward * lensRadius;
-            spotLight.transform.localRotation = Quaternion.Euler(depression, 0, 0);
+            Tilt(depression);
             spotLight.range = throwDistance;
             spotLight.innerSpotAngle = halfAngle * 2;
             spotLight.spotAngle = halfAngle * 4;
@@ -162,13 +162,43 @@ namespace TheLightHouse
             targetCharge = lit ? Mathf.Clamp01(change.IntensityNormalized) : 0f;
         }
 
+        /// <summary>Where the lens is being turned by hand. Left empty, it goes round.</summary>
+        internal static Vector3? Aim { get; set; }
+        internal static float AimSpeed { get; set; } = 60;
+        internal static float AimError { get; private set; } = 180;
+        float tilt;
+
+        void Tilt(float degrees)
+        {
+            tilt = degrees;
+            spotLight.transform.localRotation = Quaternion.Euler(tilt, 0, 0);
+        }
+
+        void Follow(Vector3 mark)
+        {
+            var way = mark - beamPivot.position;
+            float bearing = Mathf.Atan2(way.x, way.z) * Mathf.Rad2Deg;
+            float reach = Mathf.Max(.5f, new Vector2(way.x, way.z).magnitude - lensRadius);
+            float down = Mathf.Clamp(Mathf.Atan2(-way.y, reach) * Mathf.Rad2Deg, -20, 75);
+            float facing = Mathf.MoveTowardsAngle(beamPivot.eulerAngles.y, bearing, AimSpeed * Time.deltaTime);
+            beamPivot.rotation = Quaternion.Euler(0, facing, 0);
+            Tilt(Mathf.MoveTowards(tilt, down, AimSpeed * .7f * Time.deltaTime));
+            AimError = Mathf.Max(Mathf.Abs(Mathf.DeltaAngle(facing, bearing)), Mathf.Abs(tilt - down));
+        }
+
         void Update()
         {
             if (priming) RestoreParkedLight();
             displayedCharge = Mathf.MoveTowards(displayedCharge, targetCharge, responseSpeed * Time.deltaTime);
             reverse.enabled = sweep.enabled = spotLight.enabled = displayedCharge > 0;
             if (!sweep.enabled) return;
-            beamPivot.Rotate(Vector3.up, rotationDegreesPerSecond * Time.deltaTime, Space.World);
+            if (Aim is { } mark) Follow(mark);
+            else
+            {
+                AimError = 180;
+                beamPivot.Rotate(Vector3.up, rotationDegreesPerSecond * Time.deltaTime, Space.World);
+                if (tilt != depression) Tilt(Mathf.MoveTowards(tilt, depression, 20 * Time.deltaTime));
+            }
             spotLight.intensity = Mathf.Lerp(minimumIntensity, maximumIntensity, displayedCharge);
             haze.SetFloat(Output, Mathf.Sqrt(displayedCharge));
         }
