@@ -14,7 +14,8 @@ namespace TheLightHouse
         [SerializeField, Min(.01f)] float loopFadeSpeed = 1.4f;
         [SerializeField] Vector2 allowedPeak = new(.015f, .99f);
         [SerializeField, Min(.1f)] float craneBreathRadius = 2.65f;
-        [SerializeField, Min(.1f)] float shorelineBreathRadius = 4.25f;
+        [SerializeField, Min(.1f)] float shorelineBreathRadius = 6.5f;
+        [SerializeField, Min(.1f)] float callRadius = 4f;
         [SerializeField, Min(.1f)] float exhaleSpacing = 2.65f;
         readonly Dictionary<string, AudioCue> cues = new(StringComparer.Ordinal);
         readonly Dictionary<string, AudioClip> clips = new(StringComparer.Ordinal);
@@ -25,6 +26,7 @@ namespace TheLightHouse
         CampaignSoundscape soundscape;
         AudioListener listener;
         bool refresh = true, debug;
+        static readonly HashSet<string> Calls = new(StringComparer.Ordinal) { "crane.spotted", "crane.boss.spotted", "crane.lunge", "crane.boss.lunge", "crane.inhale", "crane.boss.inhale" };
         public static SpatialAudio Instance { get; private set; }
         public Transform Listener => listener ? listener.transform : null;
         public RoomAcousticsZone Rooms => rooms;
@@ -277,6 +279,9 @@ namespace TheLightHouse
                 voice.source.minDistance = craneBreathRadius;
             if (request.Id == "drowned.exhale" || request.Id.StartsWith("drowned.moan", StringComparison.Ordinal))
                 voice.source.minDistance = shorelineBreathRadius;
+            // A shout carries. These are the warnings Daniel has to act on.
+            else if (Calls.Contains(request.Id) || request.Id.StartsWith("drowned.warn", StringComparison.Ordinal))
+                voice.source.minDistance = callRadius;
             voice.gain = voice.target = Mathf.Clamp01(request.Gain);
             voice.source.volume = Gain(voice);
             voice.source.pitch = Mathf.Clamp(request.Pitch, .1f, 3f);

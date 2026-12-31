@@ -51,17 +51,31 @@ Shader "TheLightHouse/Harrow Foliage"
                 o.fog = ComputeFogFactor(o.positionCS.z);
                 return o;
             }
-            half4 Frag(Pixel i, bool front : SV_IsFrontFace) : SV_Target
+            half4 Frag(Pixel i) : SV_Target
             {
                 clip(Cover(i.uv) - _Cutoff);
                 half3 albedo = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, i.uv).rgb * _BaseColor.rgb;
-                half3 n = normalize(i.normal) * (front ? 1 : -1);
-                n = normalize(lerp(n, half3(0,1,0), .42));
+                // Every point already carries the direction out of its crown, whichever side of the card is seen.
+                half3 n = normalize(i.normal + half3(0,.55,0));
                 albedo *= 1 - .3h * _GlobalWetness;
-                half4 lit = IslandLight(i.positionCS, i.pos, n, albedo, 0, _Smoothness, .8, i.fog);
-                // Needles close to a cold lamp keep their own green and never glow.
-                half bright = Luminance(lit.rgb), strong = saturate(bright * 5 - .35);
-                lit.rgb = lerp(lit.rgb, albedo / max(Luminance(albedo), .02) * bright, strong * .92) / (1 + max(0, bright - .05) * 11);
+                InputData input = (InputData)0;
+                input.positionWS = i.pos;
+                input.normalizedScreenSpaceUV = GetNormalizedScreenSpaceUV(i.positionCS);
+                // Needles have no shine to speak of, so wrapped light is enough. This is most of the island's overdraw.
+                half3 light = SampleSH(n) * .8h;
+                Light sun = GetMainLight(TransformWorldToShadowCoord(i.pos));
+                light += sun.color * (sun.shadowAttenuation * saturate(dot(n, sun.direction) * .7h + .3h));
+                #if defined(_ADDITIONAL_LIGHTS)
+                uint count = GetAdditionalLightsCount();
+                InputData inputData = input;
+                LIGHT_LOOP_BEGIN(count)
+                    Light lamp = GetAdditionalLight(lightIndex, i.pos, half4(1,1,1,1));
+                    light += lamp.color * (lamp.distanceAttenuation * lamp.shadowAttenuation * saturate(dot(n, lamp.direction) * .65h + .35h));
+                LIGHT_LOOP_END
+                #endif
+                // Roll off the light, not the picture, so needles near a lamp keep their own shadows and never glow.
+                light /= 1 + max(0, Luminance(light) - .3h) * 1.5h;
+                half4 lit = half4(MixFog(albedo * light, InitializeInputDataFog(float4(i.pos,1), i.fog)), 1);
                 return lit;
             }
             ENDHLSL

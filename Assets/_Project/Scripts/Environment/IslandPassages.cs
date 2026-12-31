@@ -34,7 +34,7 @@ namespace TheLightHouse
             if (!source || !source.TryGetComponent<Renderer>(out var stone)) return;
             var group = new GameObject("Entrance masonry").transform;
             group.SetParent(structure, false);
-            void Block(string name, Vector3 center, Vector3 size, float yaw = 0)
+            Transform Block(string name, Vector3 center, Vector3 size, float yaw = 0)
             {
                 var block = GameObject.CreatePrimitive(PrimitiveType.Cube);
                 block.name = name;
@@ -44,6 +44,7 @@ namespace TheLightHouse
                 block.GetComponent<Renderer>().sharedMaterial = stone.sharedMaterial;
                 block.layer = source.gameObject.layer;
                 block.tag = source.tag;
+                return block.transform;
             }
 
             // Join the three broad cutouts in the stair drum to the narrower door frames.
@@ -57,7 +58,12 @@ namespace TheLightHouse
             }
             Passage("Tower", Vector3.zero, 180);
             Passage("Sea", Vector3.forward * .10f, 90);
-            Block("Keeper south return", new(-4.21f, 1.31f, -4.14f), new(2.28f, 2.64f, .37f));
+            // The baked routes are older than this wall and lead from the yard straight through it.
+            var shut = Block("Keeper south return", new(-4.21f, 1.31f, -4.14f), new(2.28f, 2.64f, .37f))
+                .gameObject.AddComponent<UnityEngine.AI.NavMeshObstacle>();
+            shut.shape = UnityEngine.AI.NavMeshObstacleShape.Box;
+            shut.size = Vector3.one;
+            shut.carving = true;
             Block("Keeper north return", new(-5.22f, 1.31f, -1.86f), new(1.02f, 2.64f, 1.03f));
             Block("Keeper soffit", new(-4.67f, 2.67f, -3.10f), new(2.96f, .36f, 2.51f));
 

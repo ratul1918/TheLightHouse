@@ -45,7 +45,8 @@ namespace TheLightHouse
                 settings.landingLoudness * fallSpeed / settings.referenceLandingSpeed));
         }
 
-        public float GainForRadius(float radius) => Mathf.Clamp01(radius / referenceRadius);
+        // What Daniel hears of his own boots. A quiet step is lifted more than a loud one. What the monsters hear is the radius.
+        public float GainForRadius(float radius) => Mathf.Pow(Mathf.Clamp01(radius / referenceRadius), .7f);
 
         void Emit(string mode, float baseRadius)
         {

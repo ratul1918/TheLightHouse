@@ -30,6 +30,15 @@ namespace TheLightHouse
                 parts[part].AddRange(front ? new[] { k, k + 1, k + 2, k, k + 2, k + 3 } : new[] { k, k + 2, k + 1, k, k + 3, k + 2 });
             }
 
+            /// <summary>Round the shading of the quad that starts at <paramref name="first"/>.</summary>
+            internal void Face(int first, Vector3 a, Vector3 b, Vector3 c, Vector3 d)
+            {
+                normals[first] = a;
+                normals[first + 1] = b;
+                normals[first + 2] = c;
+                normals[first + 3] = d;
+            }
+
             // Grain follows the longest edge of each face.
             internal void Box(int part, Vector3 centre, Vector3 size, float row, float along)
             {

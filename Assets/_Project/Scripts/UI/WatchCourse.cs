@@ -105,6 +105,7 @@ namespace TheLightHouse
 
         internal string Beat => !story ? null : story.NextBeat ??
             (Done("A3-B04") && !Done("A3-B09") ? "A3-B09" : null);
+        const float climbWarning=8.5f;
         internal bool Danger => stalker && stalker.isActiveAndEnabled && !stalker.PostRevealMode &&
             stalker.CurrentState is StalkerAI.StalkerState.Hunt or StalkerAI.StalkerState.CheckHidingSpot or StalkerAI.StalkerState.Climb;
         internal bool InCover => owner && owner.IsHidden && health && health.CurrentSpot;
@@ -548,6 +549,12 @@ namespace TheLightHouse
                 }
                 else if(stalker.Staggered)
                     return new("Back away while he reels","Find cover","Break sight before he recovers. Save your stamina.","near-cover");
+                else if(state==StalkerAI.StalkerState.Climb && storm && storm.DarknessPassed && !storm.Completed && dynamo &&
+                    Mathf.Abs(dynamo.transform.position.y-owner.transform.position.y)<2.5f &&
+                    owner.transform.position.y-stalker.transform.position.y>climbWarning)
+                    // Sending the player to cover at the first footfall left no time to charge the lamp at all.
+                    return new("Charge the lamp, then hide",$"Crane is climbing  ·  {owner.transform.position.y-stalker.transform.position.y:0} m below",
+                        "He needs time on the stairs. Crank until the steps are close, then take cover.","Crank Station");
                 else if(state==StalkerAI.StalkerState.Climb)
                     return new("Hide before Crane arrives","Break sight  ·  Find cover","Use cover before he reaches the landing. Resume cranking when the stairs are clear.","near-cover");
                 else if(Danger)

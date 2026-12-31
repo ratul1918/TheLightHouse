@@ -65,7 +65,16 @@ namespace TheLightHouse
         public string Prompt=>prompt;
         public bool RequiresHold=>false;
         public bool Occupied=>occupied;
-        void Awake(){breath=breathCapacity;if(inputActions){interact=inputActions.FindAction("Player/Interact");hold=inputActions.FindAction("Player/HoldBreath");}}
+        /// <summary>Two cabinets in the lantern room kept a pose from an older, shorter tower and hid the player in mid-air sixteen metres below.</summary>
+        void Settle()
+        {
+            if(!hidingPose||Mathf.Abs(hidingPose.position.y-transform.position.y)<2f)return;
+            float floor=float.NegativeInfinity;
+            foreach(var hit in Physics.RaycastAll(transform.position+Vector3.up*.3f,Vector3.down,2.5f,Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore))
+                if(!hit.transform.IsChildOf(transform)&&hit.point.y>floor)floor=hit.point.y;
+            if(floor>float.NegativeInfinity)hidingPose.position=new(transform.position.x,floor+.08f,transform.position.z);
+        }
+        void Awake(){Settle();breath=breathCapacity;if(inputActions){interact=inputActions.FindAction("Player/Interact");hold=inputActions.FindAction("Player/HoldBreath");}}
         void OnEnable(){GameEvents.HidingExited+=Exited;GameEvents.ActTwoKnockingFinished+=KnockingFinished;interact?.Enable();hold?.Enable();}
         void OnDisable(){GameEvents.HidingExited-=Exited;GameEvents.ActTwoKnockingFinished-=KnockingFinished;if(occupied)GameEvents.RaiseHidingExited();Exited();}
         void KnockingFinished(){actTwoReady=true;hiddenSinceKnock=0f;}

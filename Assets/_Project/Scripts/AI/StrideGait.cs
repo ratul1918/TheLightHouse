@@ -25,7 +25,7 @@ namespace TheLightHouse
             internal Vector3 At, From;
             internal bool Planted;
             internal HumanLeg Human;
-            internal float Pitch, Heading, Turned, Step;
+            internal float Pitch, Heading, Turned, Step, Duty;
         }
 
         readonly int mask = CollisionLayers.PlayerClearanceMask & ~LayerMask.GetMask("Drowned", "Enemy", "Stalker");
@@ -85,6 +85,17 @@ namespace TheLightHouse
             void Place(Foot foot, float side, float phase, float duty, float lift, bool reset)
             {
                 phase = Mathf.Repeat(phase, 1);
+                // A running stride is longer than the leg can hold on the ground, and the last of it dragged.
+                // The boot leaves early instead, which is what a run is.
+                if (!heel)
+                {
+                    float leg = ((foot.Shin.position - foot.Thigh.position).magnitude + (foot.Ankle.position - foot.Shin.position).magnitude) * .985f;
+                    float drop = Mathf.Max(0, foot.Thigh.position.y - actor.position.y - contact - .05f);
+                    float hold = 2 * Mathf.Sqrt(Mathf.Max(.03f, leg * leg - drop * drop)) / length;
+                    float held = Mathf.Clamp(hold, .22f, duty);
+                    foot.Duty = reset || foot.Duty <= 0 ? held : Mathf.Lerp(foot.Duty, held, 1 - Mathf.Exp(-5 * delta));
+                    duty = Mathf.Min(duty, foot.Duty);
+                }
                 foot.Pitch = phase < duty
                     ? Mathf.Lerp(-17, 0, phase / duty / .16f) + 33 * Mathf.SmoothStep(0, 1, Mathf.InverseLerp(.60f, 1, phase / duty))
                     : Mathf.Lerp(33, -17, Mathf.SmoothStep(0, 1, (phase - duty) / (1 - duty) / .88f));

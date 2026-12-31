@@ -9,8 +9,9 @@ namespace TheLightHouse
         [SerializeField] Vector2 incidentalInterval = new(12f, 26f);
         [SerializeField, Min(1f)] float shoreHearingDistance = 30f;
         [SerializeField, Range(0f, 1f)] float effectsGain = .6f;
-        [SerializeField, Range(0f, 1f)] float bedGain = .32f;
-        [SerializeField, Range(0f, 1f)] float exposedCoastGain = .65f;
+        [SerializeField, Range(0f, 1f)] float bedGain = .46f;
+        [SerializeField, Range(0f, 1f)] float heartGain = .32f;
+        [SerializeField, Range(0f, 1f)] float exposedCoastGain = .9f;
         [SerializeField, Min(1)] float groveRange = 14f;
         [SerializeField, Min(.1f)] float groveRefresh = .38f;
         readonly System.Random variation = new();
@@ -312,7 +313,7 @@ namespace TheLightHouse
             Loop("ambience.calm", dawn ? bed * morning * .54f : 0);
             Breathe(audio);
             float injury = health && !health.IsCaught ? .48f * Mathf.InverseLerp(.30f, 0, health.NormalizedHealth) : 0;
-            Loop("movement.heart", bedGain * Mathf.Max(injury, Mathf.Max(hidden ? .6f : 0f, 1f - composure)));
+            Loop("movement.heart", heartGain * Mathf.Max(injury, Mathf.Max(hidden ? .6f : 0f, 1f - composure)));
             Vector3? window = !dawn && rooms.Indoors && lastFigure.HasValue && pressure > 0f &&
                 Time.time - lastFigureMovement < drownedVoiceInterval ? NearestWindow(audio.Listener) : null;
             Loop("drowned.window", window.HasValue ? bedGain * pressure : 0f, window.GetValueOrDefault());

@@ -101,15 +101,64 @@ Shader "TheLightHouse/Maritime Lit"
 
             half4 Frag(Pixel i) : SV_Target
             {
-                half3 albedo = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, i.uv).rgb;
-                half4 mask = SAMPLE_TEXTURE2D(_Mask, sampler_BaseMap, i.uv);
-                half3 detail = UnpackNormal(SAMPLE_TEXTURE2D(_BumpMap, sampler_BaseMap, i.uv));
+                // Inside the tower the wall is a drum. Flat mapping stretched the stone round it
+                // and set the same pale block at every repeat.
+                float3 facing = normalize(i.normal);
+                float reachXZ = length(i.pos.xz);
+                bool drum = _TowerWear > .5h && _TowerWear < 1.5h && _Exposure < .01h && _Mapping == 1 &&
+                    reachXZ > 4.2 && reachXZ < 5.8 && abs(dot(facing.xz, i.pos.xz / max(.01, reachXZ))) > .8;
+                float2 gx = ddx(i.uv), gy = ddy(i.uv);
+                half lime = 0;
+                if (drum)
+                {
+                    float2 out2 = i.pos.xz / reachXZ, round2 = float2(out2.y, -out2.x);
+                    float bend = 5.08;
+                    gx = float2(dot(ddx(i.pos).xz, round2), ddx(i.pos).y) * _BaseMap_ST.xy;
+                    gy = float2(dot(ddy(i.pos).xz, round2), ddy(i.pos).y) * _BaseMap_ST.xy;
+                    // A whole number of repeats closes the seam behind the stairs.
+                    float turn = atan2(i.pos.x, i.pos.z) / 6.2831853;
+                    i.uv = float2(turn * round(6.2831853 * bend * _BaseMap_ST.x), i.pos.y * _BaseMap_ST.y);
+                }
+                half3 albedo = SAMPLE_TEXTURE2D_GRAD(_BaseMap, sampler_BaseMap, i.uv, gx, gy).rgb;
+                half4 mask = SAMPLE_TEXTURE2D_GRAD(_Mask, sampler_BaseMap, i.uv, gx, gy);
+                half3 detail = UnpackNormal(SAMPLE_TEXTURE2D_GRAD(_BumpMap, sampler_BaseMap, i.uv, gx, gy));
+                if (drum)
+                {
+                    // Two shifted layings of the same stone, swapped along broad ragged patches.
+                    float2 field = float2(atan2(i.pos.x, i.pos.z) * 1.2732395, i.pos.y * .23);
+                    half3 patchy = SAMPLE_TEXTURE2D_LOD(_Deposit, sampler_BaseMap, field * .5 + .13, 2).rgb;
+                    half3 other = SAMPLE_TEXTURE2D_LOD(_Deposit, sampler_BaseMap, field * .5 + float2(.61,.47), 2).rgb;
+                    half grain = dot(albedo, half3(.3,.59,.11));
+                    half a = smoothstep(.44h, .5h, saturate(dot(patchy, half3(2,5,1))) + (grain - .3h) * .3h);
+                    half b2 = smoothstep(.52h, .58h, saturate(dot(other, half3(2,5,1))) - (grain - .3h) * .3h);
+                    float2 one = i.uv + float2(.37,.61), two = float2(-i.uv.x + .19, i.uv.y + .29);
+                    albedo = lerp(albedo, SAMPLE_TEXTURE2D_GRAD(_BaseMap, sampler_BaseMap, one, gx, gy).rgb, a);
+                    mask = lerp(mask, SAMPLE_TEXTURE2D_GRAD(_Mask, sampler_BaseMap, one, gx, gy), a);
+                    detail = lerp(detail, UnpackNormal(SAMPLE_TEXTURE2D_GRAD(_BumpMap, sampler_BaseMap, one, gx, gy)), a);
+                    float2 fx = gx * float2(-1,1), fy = gy * float2(-1,1);
+                    albedo = lerp(albedo, SAMPLE_TEXTURE2D_GRAD(_BaseMap, sampler_BaseMap, two, fx, fy).rgb, b2);
+                    mask = lerp(mask, SAMPLE_TEXTURE2D_GRAD(_Mask, sampler_BaseMap, two, fx, fy), b2);
+                    half3 mirrored = UnpackNormal(SAMPLE_TEXTURE2D_GRAD(_BumpMap, sampler_BaseMap, two, fx, fy));
+                    mirrored.x = -mirrored.x;
+                    detail = lerp(detail, mirrored, b2);
+                    // The one white block and the orange ones gave every copy away.
+                    half tone = dot(albedo, half3(.3,.59,.11));
+                    albedo = lerp(albedo, tone * half3(1.02,1,.93), saturate((albedo.r - albedo.b) * 3.4h - .1h) * .8h);
+                    albedo *= lerp(1, .21h / max(.21h, tone), .9h);
+                    // Old limewash, worn off to waist height by hands and wet coats.
+                    half3 coat = SAMPLE_TEXTURE2D_GRAD(_Deposit, sampler_BaseMap, i.uv * .43, gx * .43, gy * .43).rgb;
+                    float storey = frac((i.pos.y - .15) / 3.2) * 3.2;
+                    lime = smoothstep(.5h, .74h, saturate(dot(coat, half3(2,5,1))) * .62h + saturate(dot(other, half3(2,5,1))) * .5h) *
+                        smoothstep(.7, 1.7, i.pos.y < 9.8 ? storey : 3);
+                    albedo = lerp(albedo, half3(.40,.385,.33) * (.72h + tone), lime * .55h);
+                    detail.xy *= 1 - .45h * lime;
+                }
 
                 // Projected coordinates and the bevel atlas have different tangent frames.
                 float3 n = normalize(i.normal);
                 float3 r = cross(ddy(i.pos), n);
                 float3 s = cross(n, ddx(i.pos));
-                float2 du = ddx(i.uv), dv = ddy(i.uv);
+                float2 du = gx, dv = gy;
                 float3 t = r * du.x + s * dv.x;
                 float3 b = r * du.y + s * dv.y;
                 float orientation = sign(dot(r, ddx(i.pos)));

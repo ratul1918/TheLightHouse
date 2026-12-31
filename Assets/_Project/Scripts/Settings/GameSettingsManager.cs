@@ -190,11 +190,15 @@ namespace TheLightHouse
             _ => 1f
         };
 
+        /// <summary>The sharpness the player asked for. <see cref="SteadyFrame"/> may go below it for a while, never above.</summary>
+        internal static float WantedScale { get; private set; } = 1;
+
         internal static void ApplyRenderScale(float requestedScale)
         {
             if (GraphicsSettings.currentRenderPipeline is not UniversalRenderPipelineAsset urp) return;
             int quality = Array.IndexOf(QualityNames, QualitySettings.names[QualitySettings.GetQualityLevel()]);
-            urp.renderScale = Mathf.Clamp(requestedScale, .7f, RenderScaleCeiling(quality));
+            WantedScale = Mathf.Clamp(requestedScale, .7f, RenderScaleCeiling(quality));
+            urp.renderScale = WantedScale;
         }
 
         public void ResetToDefaults()

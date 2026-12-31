@@ -426,7 +426,7 @@ namespace TheLightHouse
                 {
                     bool chase = currentState == StalkerState.Hunt;
                     GameEvents.RaiseAudioCue(new("crane.drag",transform.position +
-                        transform.right * (leftTread ? -.14f : .14f), chase ? .95f : playerHidden ? .76f : .65f, chase ? .9f : 1));
+                        transform.right * (leftTread ? -.14f : .14f), chase || playerHidden ? 1 : .85f, chase ? .9f : 1));
                 }
                 else if (dragFootstepClip && audioSource) audioSource.PlayOneShot(dragFootstepClip,.65f);
                 GameEvents.RaiseAudioCue(new("crane.drip",transform.position,.2f));
@@ -728,6 +728,31 @@ namespace TheLightHouse
             return true;
         }
 
+        [Header("Losing interest")]
+        [SerializeField,Range(1,8)] int loiterStops=3;
+        [SerializeField,Min(4)] float moveOffDistance=11;
+        int loiter;
+        bool Near(Vector3 point)=>(point-transform.position).sqrMagnitude<64 && Mathf.Abs(point.y-transform.position.y)<maxFloorGap+1;
+
+        /// <summary>He gives up on a quiet hiding place and walks the yard or the house before he comes back.</summary>
+        bool MoveOff(Vector3 from)
+        {
+            var filter=new NavMeshQueryFilter {agentTypeID=agent.agentTypeID,areaMask=agent.areaMask};
+            for(int n=0;n<14;n++)
+            {
+                var way=Quaternion.Euler(0,route.Next(360),0)*Vector3.forward*(moveOffDistance+(float)route.NextDouble()*6);
+                if(!NavMesh.SamplePosition(new(from.x+way.x,.3f,from.z+way.z),out var dest,sampleRadius,filter) ||
+                    dest.position.y>1.4f || !agent.CalculatePath(dest.position,investigationPath??=new NavMeshPath()) ||
+                    investigationPath.status!=NavMeshPathStatus.PathComplete || !agent.SetPath(investigationPath)) continue;
+                agent.isStopped=false;
+                stuckSince=Time.time;
+                lastProgress=transform.position;
+                ChangeState(StalkerState.Patrol);
+                return true;
+            }
+            return false;
+        }
+
         void NextPatrolPoint()
         {
             if (!CanNavigate || waypoints==null || waypoints.Length==0)
@@ -736,6 +761,9 @@ namespace TheLightHouse
                 return;
             }
             route??=new System.Random(routeSeed);
+            // Every ground-floor stop lies within six metres of the generator locker, so he circled a hidden player for good.
+            loiter=player && player.IsHidden && Near(player.transform.position) ? loiter+1 : 0;
+            if(loiter>=loiterStops && MoveOff(player.transform.position)) { loiter=0; return; }
             int first=(waypointIndex+(waypoints.Length>2 && route.Next(4)==0?1:0))%waypoints.Length;
             var filter=new NavMeshQueryFilter {agentTypeID=agent.agentTypeID,areaMask=agent.areaMask};
             for(int n=0;n<waypoints.Length;n++)

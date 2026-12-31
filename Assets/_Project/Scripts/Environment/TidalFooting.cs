@@ -89,10 +89,11 @@ namespace TheLightHouse
                 {
                     var run = to - p; run.y = 0;
                     // Look a stride ahead: feet that pass the rounded lip only slide.
-                    if (Floor(p + run.normalized*1.15f,out var next) && ground - next.y < fall) return true;
+                    bool step = Floor(p + run.normalized*1.15f,out var next);
+                    if (step && ground - next.y < fall) return true;
                     // Too steep to climb back, and sideways a shallower slope already leads round and down.
-                    // It may be taken inland, but never where it ends in the sea.
-                    if (Floor(p + run.normalized*3.8f,out var foot) && foot.y >= Level-limit) return true;
+                    // It may be taken inland, but never where it ends in the sea, and never by a jump along the lip.
+                    if ((p.y < ground + .12f || ground - next.y < 1.7f) && Floor(p + run.normalized*3.8f,out var foot) && foot.y >= Level-limit) return true;
                 }
                 // Planks and steps carry a foot beyond the bed.
                 return Physics.Raycast(to + Vector3.up*.6f,Vector3.down,out var plank,1.9f,Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore)

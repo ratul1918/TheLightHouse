@@ -32,6 +32,7 @@ namespace TheLightHouse
             dressing.Apply(scene);
             dressing.Inhabit(act);
             dressing.Haunt(act);
+            dressing.Climb(act);
             dressing.Landscape(scene);
         }
 
@@ -281,19 +282,54 @@ namespace TheLightHouse
             Shader.SetGlobalTexture("_HarrowSkyDensity", Resources.Load<Texture2D>(Bank+"SkyDensity"));
         }
 
+        Material Needles(string species, string spray)
+        {
+            if (variants.TryGetValue(spray, out var mat)) return mat;
+            var source = Finish(species)[0];
+            var picture = Resources.Load<Texture2D>(Bank + spray);
+            if (!picture) return source;
+            mat = new Material(source) { name = spray, enableInstancing = true };
+            mat.SetTexture("_BaseMap", picture);
+            mat.SetFloat("_Cutoff", .42f);
+            mat.SetColor("_BaseColor", new Color(.80f, .74f, .84f));
+            return variants[spray] = mat;
+        }
+
         void Plant(MeshRenderer r)
         {
             var b=r.bounds;
             int seed=Mathf.Abs(Mathf.RoundToInt(b.center.x*73+b.center.z*31));
             if(r.name=="Pine needle crown" && r.transform.parent)
             {
-                string species=(seed%3) switch {0=>"pine_tree_01",1=>"fir_tree_01",_=>"pine_sapling_medium"};
-                var original=r.GetComponent<MeshFilter>().sharedMesh.bounds;
-                if(Place(species,r.transform,original.center,original.size,Quaternion.Euler(0,seed%360,0)))
+                int kind=seed%3;
+                string species=kind switch {0=>"pine_tree_01",1=>"fir_tree_01",_=>"pine_sapling_medium"};
+                if(r.transform.parent.TryGetComponent<MeshFilter>(out var trunk) && Finish(species)[0])
                 {
+                    // Same trunk height as the tree the collider was made for.
+                    var wood=Build("pine"+kind,()=>HarrowJoinery.Pine(kind,true,true));
+                    float fit=trunk.sharedMesh.bounds.size.y/wood.bounds.size.y;
+                    var skin=trunk.GetComponent<MeshRenderer>();
+                    Cover(skin,species+"_bark");
+                    var stem=new GameObject("Shore pine",typeof(MeshFilter),typeof(MeshRenderer));
+                    stem.transform.SetParent(trunk.transform,false);
+                    stem.transform.localScale=Vector3.one*fit;
+                    stem.GetComponent<MeshFilter>().sharedMesh=wood;
+                    stem.GetComponent<MeshRenderer>().sharedMaterial=skin.sharedMaterial;
+                    skin.enabled=false;
+                    var group=r.gameObject.AddComponent<LODGroup>();
+                    Renderer[] Crown(bool near)
+                    {
+                        var part=new GameObject(near?"Crown":"Crown far",typeof(MeshFilter),typeof(MeshRenderer));
+                        part.transform.SetParent(r.transform,false);
+                        part.transform.localScale=Vector3.one*fit;
+                        part.GetComponent<MeshFilter>().sharedMesh=Build("crown"+kind+near,()=>HarrowJoinery.Pine(kind,false,near));
+                        var leaf=part.GetComponent<MeshRenderer>();
+                        leaf.sharedMaterial=Needles(species,kind==1?"FirSpray":"PineSpray");
+                        return new Renderer[]{leaf};
+                    }
+                    group.SetLODs(new[]{new LOD(.22f,Crown(true)),new LOD(cullThreshold,Crown(false))});
+                    group.RecalculateBounds();
                     r.enabled=false;
-                    if(r.transform.parent.TryGetComponent<MeshRenderer>(out var trunk))
-                        Cover(trunk,species+"_bark");
                 }
                 if(seed%2==0 && r.transform.parent.TryGetComponent<MeshRenderer>(out var tree))
                 {
@@ -419,6 +455,8 @@ namespace TheLightHouse
                 "Steps"=>"Metal063",
                 "Slate"=>"grey_roof_tiles",
                 "Walkway" or "Pier"=>"wood_planks_grey",
+                // Sawn end grain read as stacked bricks on anything upright. Grey driftwood runs with the post.
+                "Posts" when r.bounds.size.y>Mathf.Max(r.bounds.size.x,r.bounds.size.z)=>"wood_planks_grey",
                 "Posts" or "Beams"=>"weathered_brown_planks",
                 "Metal" or "SaltIron"=>"Metal063",
                 _=>null

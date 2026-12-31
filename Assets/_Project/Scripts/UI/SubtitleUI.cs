@@ -98,7 +98,8 @@ namespace TheLightHouse
             if (background)
             {
                 Color color = background.color;
-                color.a = settings.SubtitleBackgroundOpacity;
+                // Blending is linear, so a plain three quarters let a lantern burn straight through the words.
+                color.a = 1 - Mathf.Pow(1 - settings.SubtitleBackgroundOpacity, 2.2f);
                 background.color = color;
             }
             EnsureRaycastTargetOff();

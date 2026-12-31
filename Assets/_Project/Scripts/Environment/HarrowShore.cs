@@ -187,6 +187,8 @@ namespace TheLightHouse
             foreach (var root in scene.GetRootGameObjects())
                 foreach (var r in root.GetComponentsInChildren<MeshRenderer>())
                 {
+                    // Four painted prints as long as a forearm, under the trail that Act II walks across the same floor.
+                    if (r.name.StartsWith("Corridor Footprint")) r.enabled = false;
                     if (!r.name.StartsWith("Corridor Wet Puddle") || !r.TryGetComponent<MeshFilter>(out _)) continue;
                     int id = n++;
                     var at = r.bounds.center;

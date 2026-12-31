@@ -248,6 +248,9 @@ Shader "TheLightHouse/Harrow Flesh"
                     float ridge = abs(Cloud(p * 30 + 21) - .5), branch = abs(Cloud(p * 71 + 2) - .5);
                     half vein = saturate(1 - ridge * 34) * .85h + saturate(1 - branch * 20) * .35h;
                     dead = lerp(dead, half3(.085h,.10h,.115h), saturate(vein) * .62h);
+                    // Blood leaves the hands last and settles there. Unpainted white fingers read as gloves.
+                    half reach = max(smoothstep(.66, .82, abs(rest.x)), smoothstep(.36, .44, abs(rest.x)) * (1 - smoothstep(1.08, 1.18, rest.y)));
+                    half3 cold = lerp(half3(1,1,1), lerp(half3(.50h,.52h,.55h), half3(.66h,.65h,.58h), broad), reach);
                     // Holes eaten through the skin, wet inside.
                     float eaten = Cloud(p * 31 + 40) + .10 * (fine - .5);
                     half hole = smoothstep(.645, .70, eaten) * (1 - gore) * _Decay;
@@ -267,6 +270,7 @@ Shader "TheLightHouse/Harrow Flesh"
                     // A quarter of green marks grafted skin, which has no paint of its own.
                     half graft = step(.1h, i.mask.g) * (1 - eye);
                     flesh = lerp(flesh, kept, _Painted * (1 - open) * (1 - graft));
+                    flesh *= cold;
                     flesh = lerp(flesh, half3(.20h,.085h,.075h), rim * .75h);
                     half inside = max(hole, max(open * (1 - ribs) * smoothstep(.40, .58, mid + .12), 0));
                     flesh = lerp(flesh, meat, inside);

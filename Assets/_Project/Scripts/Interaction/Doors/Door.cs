@@ -186,8 +186,29 @@ namespace TheLightHouse
                 Emit(unlockNoise, true);
                 if (!string.IsNullOrEmpty(UnlockSignal)) GameEvents.RaiseStorySignal(UnlockSignal);
             }
-            if (open) TryClose(false, true);
-            else TryOpen(opener, true);
+            bool answered = open ? TryClose(false, true) : TryOpen(opener, true);
+            if (!answered && stepping == null && isActiveAndEnabled && PlayerInArc) stepping = StartCoroutine(StepClear(open));
+        }
+
+        [SerializeField, Range(.5f, 4f)] float yieldSpeed = 2.1f;
+        Coroutine stepping;
+        bool PlayerInArc => FindAnyObjectByType<FirstPersonController>() is { } body &&
+            (swing?.Blocker == body.name || pairedDoor && pairedDoor.swing?.Blocker == body.name);
+
+        /// <summary>A door that swings toward Daniel used to ignore him. He now gives it room, and it moves.</summary>
+        System.Collections.IEnumerator StepClear(bool closing)
+        {
+            var body = FindAnyObjectByType<FirstPersonController>().GetComponent<CharacterController>();
+            Vector3 away = body.transform.position - swing.ClosedCenter;
+            away = swing.ClosedNormal * Mathf.Sign(Vector3.Dot(away, swing.ClosedNormal));
+            for (float t = 0; t < .8f && open == closing && !IsLocked && body && body.enabled; t += Time.deltaTime)
+            {
+                body.Move((away * yieldSpeed + Vector3.down) * Time.deltaTime);
+                yield return null;
+                if (closing ? TryClose(false, true) : TryOpen(body.transform.position, true)) break;
+                if (!PlayerInArc) break;
+            }
+            stepping = null;
         }
 
         public bool TryOpen(Vector3 opener) => TryOpen(opener, false);
