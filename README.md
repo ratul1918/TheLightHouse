@@ -90,13 +90,13 @@ The generator fails in a storm. You can keep the beacon alive by turning the eme
 
 | Game | What you do | Campaign result |
 | --- | --- | --- |
-| Circuit Runner | Dodge moving shorts and energize three nodes. | Repair the auxiliary circuit with the spare fuse. |
+| Circuit Runner | Light three contacts in a woven circuit while sparks follow your path. | Repair the auxiliary circuit with the spare fuse. |
 | Fuel Flow | Place and rotate a limited set of pipes, then pressure-test the route. | Transfer fuel from the can into the lamp. |
-| Gear Factory | Mesh gears to drive the output shaft. | Run the restart procedure on the flooded generator. |
+| Gear Factory | Choose gears and bearings that carry the drive. Every board has more than one answer. | Run the restart procedure on the flooded generator. |
 | Power Rush | Match four directional notes or hold assisted crank. | Generate beacon charge while stamina, noise, and threats stay active. |
-| Signal Escape | Tune the receiver and hold a steady signal. | Trace the transmission to the cellar. |
+| Signal Escape | Find a voice under the static and hold still on it. Something else is on the band. | Trace the transmission to the cellar. |
 | Mechanical Labyrinth | Set the cabinet combination and pull the shackle. | Unlock the reserve cabinet so its supplies can be collected. |
-| Lost Memories | Splice the original recording, play it, and confirm with Stop. | Recover Marta’s recording and add it to the evidence journal. |
+| Lost Memories | Join six strips by their tears and by ear, play the line, and confirm with Stop. | Recover Marta’s recording and add it to the evidence journal. |
 
 Practice and online challenges leave story inventory and progress untouched. In the campaign, check the cabinet for supplies after unlocking it. Power Rush delivers charge while you crank.
 
@@ -225,6 +225,7 @@ Use `/auth` for accounts, `/profile` for customization and `/save` for three acc
 - Run `mvn -f server/pom.xml test` on Java 21. The suite covers authentication, ownership, save conflicts, WebSockets, and bounded concurrent telemetry. The demo runbook explains how to repeat it against PostgreSQL.
 - Run `TheLightHouse.Editor.DesktopReleaseValidation.Run` as a Unity batch execute method in a disposable copy with a product name ending in `Release QA`. The suite checks scenes, campaign beats, navigation, movement, AI, saves, audio, and controls.
 - Run `TheLightHouse.Editor.StandaloneMiniGameBindings.Validate` to check the seven campaign device bindings and Unity’s parsing of the server queue receipt.
+- Run `TheLightHouse.Editor.MiniGameBoardValidation.Validate` (menu **TheLightHouse → Validation → Mini-game Boards**) to deal 400 seeded boards of each device and play them to the end.
 
 ### Where the Java work happens
 
@@ -1056,6 +1057,10 @@ Circuit Runner, Fuel Flow, Gear Factory, Power Rush, Signal Escape, Mechanical L
 
 The local challenge result authorizes a transaction on the owning device. Before that authorization, the puzzle may open a fuse cover, collect the physical spare, or set reserve wheels, but it cannot install a fuse, transfer fuel, unlock the reserve, issue a radio signal or register evidence. Power Rush is continuous. Each judged hit is eligible for one normal crank stroke and Interact retains the accessible hold. Lost Memories authorizes playback first. The original Stop transaction registers A4-B03 after the recovered line has played.
 
+Every board is dealt from one seed by `Dice`. A practice or story visit draws a new seed. A race or a daily challenge takes its seed from the server, so all players work on the same board. `CircuitRunner.Deal` plays each candidate circuit before showing it and redraws one that its own expert cannot finish. Boards from edition 4.0 rank apart from the older 3.0 and earlier records, which stay readable on the leaderboard page.
+
+`Workbench` owns the sounds of an open device and the small house events behind it, such as a dip in the light or steps on the floor. It never emits gameplay noise. The worn glass over the panel is baked by `tools/art/instrument_glass.py`.
+
 Showcase uses the same boards with disposable device authorities. Its state is discarded on restart and navigation. Optional bounded telemetry publishes MINI_GAME lifecycle events outside campaign save and story state. A WebSocket receipt reports queue admission only.
 
 The evidence journal exposes Marta’s recovered recording once A4-B03 commits. Its entry reads the original voice line and derives availability from the existing story flag on Continue. Inspecting it publishes no story or inventory events.
@@ -1203,7 +1208,7 @@ Only active campaign scenes write watch progress. SaveSystem carries additive wa
 
 Keepsakes are optional. `watch/keepsake/0` to `watch/keepsake/5` fill the memorial page and nothing else. A missed one stays in its place in later acts. `watch/{act}/seen=` counts chases and `watch/{act}/time=` stores the act time for the log entry on the chapter card. Distinctions queue as a wax seal that waits for two quiet seconds, and never over an act title, a device, a reader or danger. Dead Reckoning unlocks per account after the ending. It removes the chart, multiplies night fuel use by 1.25 and shortens the calm between house changes. It is stored in PlayerPrefs, outside the save schema, and changes no reward.
 
-Read-only goals use actual chart visits, illuminated tracks, completed campaign devices, hiding, alarm events and story milestones. Links require both discovered endpoints. No optional event sends a story signal, changes inventory, alters a timer or grants a device reward. The last chapter is reviewed after departure. Player notes and personal distinctions are self-reported. Online records require persisted competitive results. Companion telemetry adds counts only. Challenge 3.0 stays isolated.
+Read-only goals use actual chart visits, illuminated tracks, completed campaign devices, hiding, alarm events and story milestones. Links require both discovered endpoints. No optional event sends a story signal, changes inventory, alters a timer or grants a device reward. The last chapter is reviewed after departure. Player notes and personal distinctions are self-reported. Online records require persisted competitive results. Companion telemetry adds counts only. Challenge 4.0 stays isolated.
 
 Guidance reads the active stagger interval and low stamina directly. Displaying a retreat hint never extends the interval or changes the target. Chapter reports store local bests by keeper, difficulty, assistance and edition. Local times are excluded from competitive ranking.
 
@@ -1384,7 +1389,7 @@ The storm needs 52 cumulative healthy seconds and the darkness advance. Act V ne
 
 First Light recommends collecting the can on the way from Marta to the tower. The lamp still allows an earlier visit. First-watch service gives the circuit priority if Daniel already has fuel, then the hose, then ignition. All three require separate inputs. The keeper’s door is on the upper landing above the study. World lettering uses the existing lintels and never adds collision. Recognition holds the print again before lowering it. The final boarding step moves only the owned camera before the covered seat transfer.
 
-Campaign timing edition 2.3 separates the shorter watch from previous ranked records. Only this edition uses split lower bounds of 50 and 56 seconds for Acts III and V, allowing two seconds of transport variation. Older runs retain their original checks. Online challenges retain their own 3.0 edition.
+Campaign timing edition 2.3 separates the shorter watch from previous ranked records. Only this edition uses split lower bounds of 50 and 56 seconds for Acts III and V, allowing two seconds of transport variation. Older runs retain their original checks. Online challenges use their own 4.0 edition.
 
 The borrowed human rig in the family memory eases its leading arm back toward the torso during recognition. This affects only the memory pose. The original animation supplies the fingers, and the camera, trigger and evidence stay with their existing owners.
 

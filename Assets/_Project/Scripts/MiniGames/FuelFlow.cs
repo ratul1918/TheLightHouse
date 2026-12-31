@@ -6,16 +6,17 @@ namespace TheLightHouse
 {
     internal sealed class FuelFlow : ArcadeChallenge
     {
-        const int Width = 5, Height = 4, Supply = 5, Tank = 14;
-        const float FlowStep = .19f;
+        const int Width = 5, Height = 4;
+        const float FlowStep = .24f;
         static readonly int[] Parts = { 5, 3, 7 };
-        static readonly int[] Stock = { 4, 3, 1 };
-        static readonly int[] Blocked = { 1, 7, 8, 17 };
         static readonly Color Amber = new Color32(252, 195, 85, 255);
         readonly int[] type = new int[Width * Height], rotation = new int[Width * Height];
-        readonly int[] available = (int[])Stock.Clone();
+        readonly int[] available = { 0, 0, 1 };
+        readonly bool[] blocked = new bool[Width * Height];
+        readonly int[] route;
+        readonly int Supply, Tank;
         readonly int[] visit = new int[Width * Height], depth = new int[Width * Height];
-        int selected, cursor = Supply, visitCount, leakCell = -1, leakDirection;
+        int selected, cursor, visitCount, leakCell = -1, leakDirection;
         float flowClock;
         bool testing, connected, rackFocused;
         bool changed = true;
@@ -33,11 +34,77 @@ namespace TheLightHouse
         internal override int Contact => contacts;
         internal override string PrimaryAction => "Test flow";
 
-        internal FuelFlow() => Array.Fill(type, -1);
+        // The hose is laid first and the obstructions around it, so a dry run always exists. The rack holds what
+        // that run needs, one spare elbow and a junction that leaks unless its third end is closed.
+        internal FuelFlow(int seed)
+        {
+            Array.Fill(type, -1);
+            var dice = new Dice(seed);
+            var path = new System.Collections.Generic.List<int>();
+            int bends;
+            do bends = Lay(dice, path); while (bends < 4 || bends > 6 || path.Count < 7 || path.Count > 11);
+            route = path.ToArray();
+            Supply = cursor = route[0];
+            Tank = route[^1];
+            available[1] = bends + 1;
+            available[0] = route.Length - bends + dice.Next(2);
+            var cells = new int[blocked.Length];
+            for (int i = 0; i < cells.Length; i++) cells[i] = i;
+            int stones = dice.Between(4, 6);
+            foreach (int cell in dice.Mix(cells))
+                if (stones > 0 && !path.Contains(cell)) { blocked[cell] = true; stones--; }
+        }
+
+        static int Lay(Dice dice, System.Collections.Generic.List<int> path)
+        {
+            path.Clear();
+            int cell = dice.Next(Height) * Width, end = dice.Next(Height) * Width + Width - 1, heading = 0, bends = 0;
+            path.Add(cell);
+            while (cell != end)
+            {
+                int chosen = -1;
+                foreach (int side in dice.Mix(new[] { 0, 1, 2, 3 }))
+                {
+                    int x = cell % Width + Directions[side].x, y = cell / Width + Directions[side].y;
+                    if (x < 0 || y < 0 || x >= Width || y >= Height || path.Contains(y * Width + x)) continue;
+                    chosen = side;
+                    cell = y * Width + x;
+                    break;
+                }
+                if (chosen < 0) return 0;
+                if (chosen != heading) bends++;
+                heading = chosen;
+                path.Add(cell);
+            }
+            return heading == 0 ? bends : bends + 1;
+        }
+
+#if UNITY_EDITOR
+        internal void Solve()
+        {
+            int entry = 2;
+            for (int i = 0; i < route.Length; i++)
+            {
+                int exit = 0;
+                if (i + 1 < route.Length)
+                {
+                    int step = route[i + 1] - route[i];
+                    exit = step == 1 ? 0 : step == Width ? 1 : step == -1 ? 2 : 3;
+                }
+                int ports = 1 << entry | 1 << exit;
+                selected = ports is 5 or 10 ? 0 : 1;
+                cursor = route[i];
+                Place(cursor);
+                for (int n = 0; n < 4 && Ports(cursor) != ports; n++) Act(ChallengeAction.Rotate);
+                entry = (exit + 2) % 4;
+            }
+            Act(ChallengeAction.Test);
+        }
+#endif
 
         static Vector2 Cell(int i) => new(130 + i % Width * 122, 66 + i / Width * 87);
         static Vector2 Rack(int i) => new(825, 287 - i * 87);
-        bool Usable(int i) => i >= 0 && i < type.Length && Array.IndexOf(Blocked, i) < 0;
+        bool Usable(int i) => i >= 0 && i < type.Length && !blocked[i];
         int Ports(int i) => type[i] < 0 ? 0 : ((Parts[type[i]] << rotation[i]) | (Parts[type[i]] >> (4 - rotation[i]))) & 15;
 
         internal override void Update(float dt, Vector2 direction, Vector2Int step)
@@ -46,13 +113,19 @@ namespace TheLightHouse
             {
                 changed = true;
                 flowClock += dt;
-                if (flowClock >= (visitCount + 1) * FlowStep)
+                bool leaking = leakCell >= 0 && flowClock > (visitCount - 1) * FlowStep;
+                Loop("device.pour.stream", leaking ? .12f : .26f, .82f + flowClock * .05f);
+                if (leaking) Loop("device.steam", .34f, 1.25f);
+                if (flowClock >= (visitCount + 1) * FlowStep + (leakCell >= 0 ? 1.1f : 0))
                 {
                     testing = false;
+                    Loop("device.pour.stream", 0);
+                    Loop("device.steam", 0);
                     if (connected) Win();
                     else
                     {
                         failedTests++;
+                        Cue("device.pour.stop", .3f);
                         Status = "Pressure lost. Seal the flashing outlet and test again.";
                     }
                 }
@@ -209,6 +282,16 @@ namespace TheLightHouse
                 var d = (Vector2)Directions[leakDirection];
                 Vector2 p = Cell(leakCell) + Vector2.Scale(d, new(53, 36));
                 board.Ring(p, 14 + 5 * Mathf.Sin(flowClock * 13), 4, Red, 16);
+                float spill = flowClock - Mathf.Max(0, visitCount - 1) * FlowStep;
+                for (int i = 0; i < 16; i++)
+                {
+                    // Thrown out by the pressure, then falling.
+                    float age = Mathf.Repeat(spill * 1.7f + i * .0625f, 1);
+                    if (age > spill * 1.7f) continue;
+                    float spread = Mathf.Sin(i * 12.9f) * 46;
+                    var drop = p + (d * 58 + new Vector2(-d.y, d.x) * spread) * age + Vector2.down * (120 * age * age);
+                    if (drop.y > 24) board.Disc(drop, 4.5f * (1 - age * .6f), new(1,.68f,.24f,1 - age), 8);
+                }
             }
         }
 
@@ -222,13 +305,20 @@ namespace TheLightHouse
                 board.Line(p + Vector2.down * 3, end + Vector2.down * 3, 22, Color.black);
                 board.Line(p, end, 20, Copper);
                 board.Line(p, end, 13, Brass);
-                board.Line(p, end, 7, Ink);
+                board.Line(p, end, 9, new(.03f,.03f,.03f));
                 float travel = (time - depth * FlowStep) / FlowStep;
                 if (depth >= 0 && travel > 0)
                 {
                     board.Glow(p, 31, new(1,.56f,.12f,.61f));
-                    board.Line(p, Vector2.Lerp(p, end, travel), 5, Amber);
-                    board.Disc(Vector2.Lerp(p, end, Mathf.Repeat(travel, 1)), 4, Bone, 10);
+                    Vector2 reach = Vector2.Lerp(p, end, travel);
+                    board.Line(p, reach, 9, new(.80f,.44f,.08f));
+                    board.Line(p + Vector2.up * 1.6f, reach + Vector2.up * 1.6f, 4, Amber);
+                    // Bubbles run with the fuel and keep running once the pipe is full.
+                    for (int k = 0; k < 2; k++)
+                    {
+                        float along = Mathf.Repeat(time * 1.9f + k * .5f + j * .21f, 1);
+                        if (along < travel) board.Disc(Vector2.Lerp(p, end, along), 2.4f, Bone, 8);
+                    }
                 }
             }
             board.Disc(p, 6, depth >= 0 && time > depth * FlowStep ? Amber : Brass, 12);

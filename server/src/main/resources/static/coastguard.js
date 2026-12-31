@@ -219,7 +219,7 @@ const rank=guard(async()=>{
  const device=!/^(story|survival|act[1-5])$/.test(category);
  if(ws?.readyState===1)ws.send(JSON.stringify({type:"SUBSCRIBE_V2",seq:++seq,payload:{category,difficulty}}));
  const data=await api("/v2/boards?"+new URLSearchParams({category,difficulty,assisted:$("assisted").checked,
-   edition:$("edition").value||(device?"3.0":"2.3"),weekly:$("weekly").checked,page}));
+   edition:$("edition").value||(device?"4.0":"2.3"),weekly:$("weekly").checked,page}));
  if(ticket!==rankRequest)return;
  $("rows").replaceChildren();
  for(const r of data.rows){

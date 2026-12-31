@@ -60,7 +60,7 @@ assert command(host, watch, "resolve")["distress"] == "clear"
 print("PASS isolation, approval, current device hint, receipt, distress lifecycle")
 
 scores = {"circuit-runner": 3, "fuel-flow": 5, "gear-factory": 1, "power-rush": 2,
-          "signal-escape": 6, "mechanical-labyrinth": 3, "lost-memories": 4}
+          "signal-escape": 6, "mechanical-labyrinth": 3, "lost-memories": 6}
 scores["beacon-survival"] = 80
 races = []
 for game in [*scores, "daily"]:
@@ -105,7 +105,7 @@ for path, score, started in races:
     print(room["kind"], room["game"], room["start"], [e["elapsed"] for e in room["entries"]])
 for game in [*scores, "daily"]:
     for user, flag in [(name, "false"), (operator, "true")]:
-        rows = call(host, "/v2/boards?edition=3.0&category=" + game + "&assisted=" + flag)["rows"]
+        rows = call(host, "/v2/boards?edition=4.0&category=" + game + "&assisted=" + flag)["rows"]
         assert sum(r["username"] == user for r in rows) == 1
 
 run = call(host, "/runs/start?difficulty=2&edition=2.3", {})["id"]

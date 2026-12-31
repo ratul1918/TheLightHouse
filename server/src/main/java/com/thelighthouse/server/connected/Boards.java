@@ -33,6 +33,7 @@ public class Boards {
     public Boards(JdbcTemplate db, RunRepository runs, ApplicationEventPublisher events) {
         this.db=db; this.runs=runs; this.events=events;
     }
+    private static boolean scored(String edition) { return edition.equals("3.0") || edition.equals(Competitions.VERSION); }
     static void require(boolean valid,String reason) {
         if(!valid) throw new ResponseStatusException(HttpStatus.BAD_REQUEST,reason);
     }
@@ -154,17 +155,17 @@ public class Boards {
             @RequestParam(defaultValue=EDITION) String edition,@RequestParam(defaultValue="false") boolean weekly,
             @RequestParam(defaultValue="0") int page,@RequestParam(defaultValue="20") int size) {
         require(difficulty>=0 && difficulty<=2 && page>=0 && page<=100000 && size>=1 && size<=50
-            && Set.of(EDITION,"2.2","2.1","legacy",Competitions.VERSION).contains(edition),"Invalid filter");
+            && Set.of(EDITION,"2.2","2.1","legacy","3.0",Competitions.VERSION).contains(edition),"Invalid filter");
         if(category.equals("daily")) category+=":"+LocalDate.now(ZoneOffset.UTC);
         require(category.matches("story|survival|act[1-5]|daily:[0-9]{4}-[0-9]{2}-[0-9]{2}") || games.contains(category),"Unknown board");
         long since=weekly?LocalDate.now(ZoneOffset.UTC).with(java.time.DayOfWeek.MONDAY).atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli():0;
         String order=switch(category){
             case "survival" -> "deaths,elapsed";
             case "story" -> "elapsed,deaths";
-            case "power-rush","beacon-survival" -> Competitions.VERSION.equals(edition)?"score desc,elapsed,mistakes":"elapsed,mistakes";
+            case "power-rush","beacon-survival" -> scored(edition)?"score desc,elapsed,mistakes":"elapsed,mistakes";
             default -> category.startsWith("act")?"elapsed,retries":"elapsed,mistakes";
         };
-        if(category.startsWith("daily:") && Competitions.VERSION.equals(edition)){
+        if(category.startsWith("daily:") && scored(edition)){
             var daily=db.queryForList("select game from daily_competitions where day_id=?",String.class,category.substring(6));
             if(!daily.isEmpty() && Set.of("power-rush","beacon-survival").contains(daily.getFirst()))order="score desc,elapsed,mistakes";
         }

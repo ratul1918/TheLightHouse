@@ -41,7 +41,8 @@ public class Rooms {
         public String incident="", response="", edition="legacy";
         public String distress="clear",phase="lobby";
         public int horns=com.thelighthouse.server.night.Night.HORNS;
-        public String rule,config="fixed-v3";
+        public String rule,config="seed-v4";
+        public int seed;
         public long resets,end;
         public int revision,difficulty,capacity=8,seconds,minimum,maximum,earliest,target;
         boolean timed(){return "charge".equals(rule)||"survival".equals(rule);}

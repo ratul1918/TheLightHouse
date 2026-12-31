@@ -174,7 +174,6 @@ namespace TheLightHouse
         string sessionId;
         bool resumeAfterTechnical;
         AudioSource fragmentSource;
-        float fragmentEnd;
         string fragmentText;
 
         // Allocate the inert cabinet during chapter loading. No controls, event
@@ -297,13 +296,10 @@ namespace TheLightHouse
                 housing.anchoredPosition=new(0,59);
                 housing.localScale=Vector3.one*.895f;
             }
-            var preview = Rect(frame,"Equipment plate",new(.039f,.914f),new(.106f,.989f)).gameObject.AddComponent<RawImage>();
-            preview.texture = showcase && showcase.CurrentPreview ? showcase.CurrentPreview : Preview(Session.Kind);
-            preview.raycastTarget = false;
             int number = Array.IndexOf(MiniGameDefinition.All,definition)+1;
-            Label(Rect(frame,"Station number",new(.122f,.914f),new(.175f,.99f)),number.ToString("00"),26,Brass,title:true);
-            Plate(Rect(frame,"Separator",new(.167f,.927f),new(.167f,.974f),default,new(2,0)),Brass);
-            Label(Rect(frame, "Challenge title",new(.184f,.908f),new(.61f,.99f)),showcase && showcase.Ranked && CoastClient.Current.State.game=="beacon-survival"?"Beacon Survival":definition.Title,30,Bone,title:true);
+            Label(Rect(frame,"Station number",new(.037f,.914f),new(.09f,.985f)),number.ToString("00"),26,Brass,title:true);
+            Plate(Rect(frame,"Separator",new(.082f,.927f),new(.082f,.974f),default,new(2,0)),Brass);
+            Label(Rect(frame, "Challenge title",new(.099f,.908f),new(.61f,.985f)),showcase && showcase.Ranked && CoastClient.Current.State.game=="beacon-survival"?"Beacon Survival":definition.Title,30,Bone,title:true);
             if (!showcase && Session.Kind == DeviceKind.Dynamo)
             {
                 // The finale scene inherits the storm controller from the tower.
@@ -334,6 +330,10 @@ namespace TheLightHouse
             var holder = Rect(frame,"Board aperture",new(.035f,.219f),new(.965f,.85f));
             visual.SetParent(holder,false);
             visual.SetAsLastSibling();
+            var glass = Rect(visual,"Worn glass",Vector2.zero,Vector2.one).gameObject.AddComponent<RawImage>();
+            glass.texture = Resources.Load<Texture2D>("Interface/InstrumentGlass");
+            glass.raycastTarget = false;
+            glass.enabled = glass.texture;
             Plate(Rect(frame,"Readout",new(.035f,.157f),new(.965f,.208f)),new Color32(7,16,20,210));
             Plate(Rect(frame,"Readout index",new(.035f,.157f),new(.035f,.208f),default,new(4,0)),Brass);
             status = Label(Rect(frame,"Live feedback",new(.05f,.156f),new(.96f,.211f)), "", 17,Brass);
@@ -389,7 +389,14 @@ namespace TheLightHouse
                 SetButton(powerSwitch,null);
             }
             if (Session.Kind is DeviceKind.Fuel or DeviceKind.Tape) Voice.VoiceDatabase.Preload();
-            challenge = definition.Create(showcase && showcase.Ranked ? .85f : Session.Owner is CrankStation crank ? crank.Cadence : .85f);
+            // A race is run on the board the server drew for the room. Everything else is new each time.
+            bool race = showcase && showcase.Ranked;
+            challenge = definition.Create(!race && Session.Owner is CrankStation crank ? crank.Cadence : .85f,
+                race ? CoastClient.Current.State.seed : UnityEngine.Random.Range(1, int.MaxValue));
+            if (!bench) bench = gameObject.AddComponent<Workbench>();
+            bench.Hush();
+            bench.Attach(Session.Owner, player, board, !race && !stormWatch && !finalWatch);
+            challenge.Bench = bench;
             if (!showcase)
             {
                 if (challenge is SignalEscape receiver) receiver.ReceiverDial = (RadioSignalTracker)Session.Owner;
@@ -397,9 +404,9 @@ namespace TheLightHouse
                 objective.text = Session.Kind switch
                 {
                     DeviceKind.Padlock => "Set the wheels, test the code and lift the shackle.",
-                    DeviceKind.Radio => "Tune to the carrier and keep the needle steady.",
+                    DeviceKind.Radio => "Find her voice under the static. Something else is on the band.",
                     DeviceKind.Fuse when Session.Owner is FusePanel fuse => FuseTask(fuse),
-                    DeviceKind.Generator => "Link the shafts to test the stalled engine.",
+                    DeviceKind.Generator => "Link the shafts to test the stalled engine. Any train that turns the output will do.",
                     DeviceKind.Fuel => "Seal the hose, pressure test it and open the valve.",
                     DeviceKind.Tape => "Archive reel   ·   Repair the tape before playback.",
                     _ => definition.Objective
@@ -413,20 +420,20 @@ namespace TheLightHouse
             board.SetVerticesDirty();
             controls.text = Session.Kind switch
             {
-                DeviceKind.Fuse => "Move along copper wires. Red diamonds trip the circuit. A red ring warns where the short moves next.",
+                DeviceKind.Fuse => "Move along the copper. Sparks burn along your trail and hunt you. A red ring shows where one steps next.",
                 DeviceKind.Fuel => "Drag a pipe or use Move + Enter   ·   [R] Rotate   ·   [X] Remove   ·   [Space] Test flow",
                 DeviceKind.Generator => "Drag a gear to a bearing or use Move + Enter   ·   [X] Remove   ·   [Space] Engage drive",
                 DeviceKind.Dynamo when stormStory => $"Match arrows at the gold line   ·   Or hold [{input.InteractLabel}] / Assist in short bursts",
                 DeviceKind.Dynamo => $"Match the arrow at the gold line   ·   Hold [{input.InteractLabel}] or Assist to crank continuously",
-                DeviceKind.Radio when !showcase => "Click or drag to the tallest peak. Tap left or right to fine tune. Stop moving when the lock fills.",
-                DeviceKind.Padlock when !showcase => "Turn each wheel. Test the combination. Drag up or select Pull shackle.",
-                DeviceKind.Radio => "Move up or down one channel at a time. Avoid red interference. Missing a signal requires a new sweep.",
-                DeviceKind.Padlock => "Drag the dial or hold left or right. Let the ball settle at each junction. Avoid red wells.",
-                DeviceKind.Tape => "Drag strips to the upper row or use Move + Enter   ·   [I] Listen   ·   [Space] Join strips",
+                DeviceKind.Radio when !showcase => "Hold left or right to turn the dial, tap for a fine move, or drag the needle   ·   Short bursts are speech",
+                DeviceKind.Padlock when !showcase => "Turn each wheel and test the combination   ·   Then hold up, drag up, or keep selecting Pull shackle",
+                DeviceKind.Radio => "Hold left or right to turn the dial, tap for a fine move, or drag the needle   ·   Short bursts are speech, slow swells are not",
+                DeviceKind.Padlock => "Drag the dial or hold left or right   ·   The ball coasts, so turn early   ·   Red wells swallow it",
+                DeviceKind.Tape => "Drag strips up or use Move + Enter   ·   [R] Turn round   ·   [I] Listen   ·   [Space] Join strips",
                 _ => definition.Controls
             };
             controls.text = controls.text.Replace("[","<color=#F3C981>[").Replace("]","]</color>");
-            SetButton(primary,!showcase && Session.Owner is FusePanel panel ? CartridgeAction(panel) : "Start");
+            SetButton(primary,Session.Owner is FusePanel panel ? CartridgeAction(panel) : "Start");
             ContextLabel();
             status.text = Session.Owner is FuelStorageLock storage ? (storage.TagRead ? "Set the wheels, then test the shackle." : storage.TagText) :
                 Session.Owner is FusePanel { Cartridge: 2 } ? "Cartridge seated. Select Test circuit to start." :
@@ -444,15 +451,27 @@ namespace TheLightHouse
             _ => "Connect all three contacts, then reach the square on the right."
         };
 
-        static string CartridgeAction(FusePanel panel) => panel.Cartridge switch
+        string CartridgeAction(FusePanel panel) => panel.Cartridge < 2 && !panel.HasSpare ? "Take spare fuse" :
+            showcase ? "Start" : panel.Cartridge switch { 0 => "Remove burnt C", 1 => "Fit spare C", _ => "Test circuit" };
+
+        // The test only starts with a spare in hand, so until then the button reaches for it.
+        bool TakeSpare()
         {
-            0 => "Remove burnt C", 1 => "Fit spare C", _ => "Test circuit"
-        };
+            if (started || Session.Owner is not FusePanel { HasSpare: false, Cartridge: < 2 } fuse || !fuse.CanOperate(8)) return false;
+            ShowPose(Session.PoseFor(8));
+            Session.Operate(8);
+            if (!showcase) objective.text = FuseTask(fuse);
+            status.text = fuse.HasSpare ? "Replacement fuse in hand." : "The replacement fuse is unavailable.";
+            SetButton(primary, CartridgeAction(fuse));
+            ContextLabel();
+            return true;
+        }
 
         bool valveReady;
         void Primary()
         {
             if (closing || paused || technical || reward.Status == MiniGameRewards.State.Repairing) return;
+            if (TakeSpare()) return;
             if (!started && !showcase && Session.Owner is FusePanel { Cartridge: < 2 } panel)
             {
                 if (panel.Cartridge == 1 && !panel.HasSpare) { status.text = "Collect the spare from the open lid."; return; }
@@ -528,15 +547,6 @@ namespace TheLightHouse
                 reward.PlayTape();
                 return;
             }
-            if (!started && Session.Owner is FusePanel { HasSpare: false, Cartridge: < 2 } fuse && fuse.CanOperate(8))
-            {
-                ShowPose(Session.PoseFor(8));
-                Session.Operate(8);
-                objective.text = FuseTask(fuse);
-                status.text = fuse.HasSpare ? "Replacement cartridge in inventory." : "The replacement cartridge is unavailable.";
-                ContextLabel();
-                return;
-            }
             if (active && challenge is LostMemories) challenge.Act(ChallengeAction.Inspect);
             Focus(null);
         }
@@ -544,7 +554,6 @@ namespace TheLightHouse
         void ContextLabel()
         {
             string label = null;
-            if (!started && Session.Owner is FusePanel { HasSpare: false, Cartridge: < 2 }) label = "Collect spare";
             if (active && challenge is PowerRush) label = instrument!=null ? $"Hold [{input.InteractLabel}] · Assist" : "Hold Assist";
             if (active && challenge is LostMemories) label = challenge.InspectAction;
             SetButton(contextual,label);
@@ -559,7 +568,7 @@ namespace TheLightHouse
             notice = Panel(Rect(frame,"Combination wheels",new(.20f,.276f),new(.80f,.78f)));
             if (storage.TagRead || showcase)
                 Label(Rect(notice,"Combination prompt",new(.05f,.76f),new(.95f,.95f)),
-                    showcase ? "Set the four wheels" : "Service tag read   ·   Enter left to right",23,Bone,TextAnchor.MiddleCenter);
+                    showcase ? $"Service tag {storage.Tag}   ·   Set the wheels left to right" : "Service tag read   ·   Enter left to right",23,Bone,TextAnchor.MiddleCenter);
             else
                 Action(Rect(notice,"Read service tag",new(.18f,.76f),new(.82f,.95f)), "Inspect attached service tag", () =>
                 {
@@ -619,6 +628,7 @@ namespace TheLightHouse
             if (EventSystem.current) EventSystem.current.SetSelectedGameObject(button && button.gameObject.activeInHierarchy ? button.gameObject : null);
         }
 
+        Workbench bench;
         bool cutaway;
         internal static void SetWatchView(bool suspend)
         {
@@ -672,7 +682,8 @@ namespace TheLightHouse
             input.Read();
             if (!paused && active) RunChallenge();
             if (Keyboard.current?.tabKey.wasPressedThisFrame == true) CycleControl(Keyboard.current.shiftKey.isPressed);
-            if (fragmentSource && fragmentSource.isPlaying && fragmentSource.time >= fragmentEnd) fragmentSource.Stop();
+            if (fragmentSource && fragmentSource.isPlaying && challenge is LostMemories reel) reel.Playing = Heard(fragmentSource.time);
+            else if (challenge is LostMemories idle) idle.Playing = -1;
             if (!paused) UpdateReward();
             if (Time.unscaledTime >= nextRefresh)
             {
@@ -862,6 +873,7 @@ namespace TheLightHouse
             instrument?.Restore();
             instrument=null;
             active = board.AcceptInput = false;
+            bench.Hush();
             resultPublished = true;
             reward.StopCrank();
             Session.Phase = success ? DevicePhase.Success : DevicePhase.Failure;
@@ -1009,26 +1021,65 @@ namespace TheLightHouse
             clearPoseAt = 0;
         }
 
-        static readonly float[] SegmentStarts = { 0, 1.4f, 2.94f, 4.15f, 6.50f };
+        // Cut in the silences between words, as fractions of the take.
+        static readonly float[] SegmentStarts = { 0, .0854f, .2165f, .4056f, .6374f, .8463f, 1 };
+        AudioClip splice;
+        float[] take;
+        int[] heard;
 
-        void InspectFragment(int index)
+        // Splices the chosen strips into one take. A strip sent as its complement lies backward and plays backward.
+        void InspectFragment(int[] strips)
         {
             if (Session.Owner is not RecordedTransmitter tape || !tape.ReconstructionClip) return;
+            var source = Resources.Load<AudioClip>("Audio/A1_MARTA_001");
+            if (!source) return;
             if (!fragmentSource)
             {
                 fragmentSource = gameObject.AddComponent<AudioSource>();
                 fragmentSource.playOnAwake = false;
                 SpatialAudio.Route(fragmentSource,"Radio","World");
+                fragmentSource.spatialBlend = 0;
             }
-            var clip = tape.ReconstructionClip;
-            float start = SegmentStarts[index] / SegmentStarts[4] * clip.length;
-            fragmentEnd = SegmentStarts[index+1] / SegmentStarts[4] * clip.length;
-            if (fragmentEnd <= start) return;
+            int channels = source.channels, total = 0;
+            if (take == null)
+            {
+                take = new float[source.samples * channels];
+                if (!source.GetData(take, 0)) { take = null; return; }
+            }
+            foreach (int strip in strips) { int i = strip < 0 ? ~strip : strip; total += Cut(i + 1) - Cut(i); }
+            var joined = new float[total * channels];
+            int at = 0;
+            foreach (int strip in strips)
+            {
+                int i = strip < 0 ? ~strip : strip, from = Cut(i), length = Cut(i + 1) - from;
+                for (int n = 0; n < length; n++, at++)
+                    for (int c = 0; c < channels; c++)
+                        joined[at * channels + c] = take[(from + (strip < 0 ? length - 1 - n : n)) * channels + c];
+            }
             fragmentSource.Stop();
-            fragmentSource.clip = clip;
-            fragmentSource.time = start;
+            if (splice) Destroy(splice);
+            splice = AudioClip.Create("Spliced strips", total, channels, source.frequency, false);
+            splice.SetData(joined, 0);
+            fragmentSource.clip = splice;
+            fragmentSource.time = 0;
             fragmentSource.Play();
-            fragmentText = $"Listening to fragment {index+1}. Match its waveform seam to the adjoining strip.";
+            heard = strips;
+            fragmentText = strips.Length > 1 ? "Playing across the joins. Does she say it in one breath?" : "Playing one strip.";
+
+            int Cut(int i) => Mathf.RoundToInt(SegmentStarts[i] * source.samples);
+        }
+
+        int Heard(float seconds)
+        {
+            if (heard == null || !splice) return -1;
+            var source = Resources.Load<AudioClip>("Audio/A1_MARTA_001");
+            foreach (int strip in heard)
+            {
+                int i = strip < 0 ? ~strip : strip;
+                seconds -= (SegmentStarts[i + 1] - SegmentStarts[i]) * source.length;
+                if (seconds < 0) return i;
+            }
+            return -1;
         }
 
         internal void TogglePause()
@@ -1040,6 +1091,7 @@ namespace TheLightHouse
             if (paused)
             {
                 reward.StopCrank();
+                bench.Hush();
                 if (fragmentSource) fragmentSource.Pause();
                 if (reward.Status == MiniGameRewards.State.Playback) reward.StopTape(false);
                 Time.timeScale = 0;
@@ -1154,6 +1206,8 @@ namespace TheLightHouse
             if (!showcase && Session.Owner is RadioSignalTracker radio && radio && radio.PopupTuning) radio.StopPanelTuning();
             if (Session.Owner is RecordedTransmitter tape && tape) tape.ExitReconstruction();
             if (fragmentSource) fragmentSource.Stop();
+            if (splice) Destroy(splice);
+            if (bench) bench.Hush();
             ClearPose();
             input.Dispose();
             if (equipment) equipment.EndHandling();

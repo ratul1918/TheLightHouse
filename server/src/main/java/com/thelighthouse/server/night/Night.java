@@ -83,7 +83,8 @@ public final class Night {
     public record Rules(double min,double max,double hideAfter,double darkAfter,double step,double relief) {}
 
     public synchronized Mood tick(double dt,Rules rules){
-        ledger.seconds+=dt;
+        // Time in the menu or in a race is not time on watch.
+        if(run!=null)ledger.seconds+=dt;
         if(hiding){hideNow+=dt;ledger.hidden+=dt;ledger.longestHide=Math.max(ledger.longestHide,hideNow);}
         boolean dark="Failing".equals(lamp)||"Extinguished".equals(lamp);
         if(dark){darkNow+=dt;ledger.dark+=dt;}else darkNow=0;

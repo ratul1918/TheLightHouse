@@ -22,6 +22,7 @@ namespace TheLightHouse
         public bool Unlocked => unlocked;
         internal bool TagRead { get; private set; }
         internal string TagText => TagRead ? $"Reserve storage   ·   {solution}" : "Inspect the service tag beside the shackle";
+        internal string Tag => solution;
         internal void ReadTag()
         {
             if (TagRead || unlocked) return;

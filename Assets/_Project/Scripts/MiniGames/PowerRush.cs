@@ -6,7 +6,8 @@ namespace TheLightHouse
     internal sealed class PowerRush : ArcadeChallenge
     {
         const float LeadIn = 1.5f, PerfectWindow = .14f, GoodWindow = .26f, ScrollSpeed = 127;
-        static readonly int[] Pattern = { 2, 1, 3, 0, 1, 2, 0, 3, 2, 0, 3, 1 };
+        // A crank goes round, so most of a phrase does too: right, down, left, up. Then it turns back on itself.
+        readonly int[] pattern = new int[32];
         static readonly int[] LaneOrder = { 2, 3, 1, 0 };
         static readonly Color[] LaneColors = { new(.58f,.79f,.78f), new(.71f,.79f,.57f), new(.91f,.83f,.68f), new(.94f,.66f,.39f) };
         readonly float cadence;
@@ -34,13 +35,31 @@ namespace TheLightHouse
         internal override int Mistakes => errors;
         internal override int Score => points;
 
-        internal PowerRush(float cadence) => this.cadence = cadence;
+        int beat;
+        internal PowerRush(float cadence, int seed)
+        {
+            this.cadence = cadence;
+            var dice = new Dice(seed);
+            int lane = dice.Next(4), turn = dice.Next(2) == 0 ? 1 : 3, run = dice.Between(4, 6);
+            for (int i = 0; i < pattern.Length; i++)
+            {
+                pattern[i] = lane;
+                if (--run > 0) { lane = (lane + turn) % 4; continue; }
+                run = dice.Between(3, 7);
+                if (dice.Next(3) == 0) lane = (lane + 2) % 4;
+                else { turn = 4 - turn; lane = (lane + turn) % 4; }
+            }
+        }
 
         internal override void Update(float dt, Vector2 direction, Vector2Int step)
         {
             time += dt;
             Stroke = false;
             float offset = time - NoteTime(noteIndex);
+            // The pawl drops on every beat, one pitch for each quarter of the turn.
+            for (; time >= NoteTime(beat); beat++)
+                if (!Assisted && time - NoteTime(beat) < .1f)
+                    Cue("device.ratchet", Campaign ? .09f : .17f, .82f + .09f * System.Array.IndexOf(LaneOrder, Lane(beat)));
             if (Assisted)
             {
                 assistSeconds += dt;
@@ -62,6 +81,7 @@ namespace TheLightHouse
                     {
                         Perfect = Mathf.Abs(offset) <= PerfectWindow;
                         Stroke = true;
+                        if (!Campaign) Cue(Perfect ? "device.fuse.seat" : "device.ratchet", .26f, .95f + Mathf.Min(combo, 12) * .025f);
                         Judge(Perfect ? "Perfect" : "Good", Perfect ? 2 : 1);
                     }
                     else Judge("Wrong direction", 0);
@@ -84,7 +104,8 @@ namespace TheLightHouse
         }
 
         float NoteTime(int note) => LeadIn + note * cadence;
-        static int Lane(int note) => Pattern[note % Pattern.Length];
+        internal Vector2Int Due => Directions[Lane(noteIndex)];
+        int Lane(int note) => pattern[note % pattern.Length];
         static float LaneX(int i) => 120 + System.Array.IndexOf(LaneOrder, i) * 105;
 
         internal override void Draw(ArcadeBoard b)

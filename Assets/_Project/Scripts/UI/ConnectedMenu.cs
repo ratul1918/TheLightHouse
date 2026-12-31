@@ -16,7 +16,10 @@ namespace TheLightHouse
         InputField input;
         string tab="Story Mode";
         int game,category,difficulty=1;
-        bool assisted,weekly,legacy;
+        bool assisted,weekly;
+        // 0 is the current edition, 1 the one before it, 2 the legacy boards.
+        int era;
+        string Edition(bool device)=>era switch{0=>device?"4.0":"2.3",1=>device?"3.0":"2.2",_=>"legacy"};
         int connectionNumber=-1,fetchId;
         [Serializable] class Record { public string category;public int total;public long best; }
         [Serializable] class Profile { public int wins,deaths,retries; public bool crew; public int[] badges; public Record[] records; }
@@ -159,6 +162,7 @@ namespace TheLightHouse
             ButtonAt("Refresh",0,2,Draw);
             ButtonAt("Back to profile",1,2,()=>Open("Profile"));
             detail.rectTransform.anchorMin=new(0,.16f);
+            detail.resizeTextMaxSize=25;detail.lineSpacing=1.3f;
             if(!client || !client.Signed){detail.text="The coast station keeps a report for keepers who are signed in.";return;}
             var target=detail;
             target.text="Asking the coast station…";
@@ -256,7 +260,7 @@ namespace TheLightHouse
                 ButtonAt(Difficulty[difficulty],0,1,()=>{difficulty=(difficulty+1)%3;Draw();});
 
                 ButtonAt(weekly?"UTC week":"All time",1,1,()=>{weekly=!weekly;Draw();});
-                ButtonAt(legacy?"Legacy":device?"Version 3.0":"Version 2.2",0,2,()=>{legacy=!legacy;Draw();});
+                ButtonAt(era==2?"Legacy":"Version "+Edition(device),0,2,()=>{era=(era+1)%3;Draw();});
                 ButtonAt("Refresh",1,2,Fetch);Fetch();return;
             }
             var r=client.State;
@@ -289,7 +293,7 @@ namespace TheLightHouse
                     ButtonAt("View leaderboard",1,0,()=>{
                         difficulty=r.difficulty;category=r.kind=="daily"?6:Math.Max(0,Array.IndexOf(categories,r.game));
                         assisted=Array.Exists(r.entries,e=>e.name==client.User && e.assisted);
-                        legacy=weekly=false;Open("Leaderboards");
+                        era=0;weekly=false;Open("Leaderboards");
                     });
                     ButtonAt("Return to room list",0,1,client.Leave);
                     ButtonAt("Main menu",1,1,()=>{client.Leave();Close();});return;
@@ -325,7 +329,7 @@ namespace TheLightHouse
             Choice("Daily challenge",0,2,()=>client.Create("daily"));
             Choice("Active competitions",1,2,()=>ListRooms(false));
             Choice("Challenge history",0,3,()=>ListRooms(true));
-            Choice("Leaderboards",1,3,()=>{category=game+7;legacy=false;Open("Leaderboards");});
+            Choice("Leaderboards",1,3,()=>{category=game+7;era=0;Open("Leaderboards");});
             var field=Rect(body,"Access code",new(0,.012f),new(.315f,.137f));
             Plate(field,Slate,true);
             input=field.gameObject.AddComponent<InputField>();
@@ -407,7 +411,7 @@ namespace TheLightHouse
             int index=category;
             int request=++fetchId;
             int level=difficulty;
-            string version=legacy?"legacy":index>=6 && index<categories.Length-1?"3.0":"2.3";
+            string version=Edition(index>=6 && index<categories.Length-1);
             string board=categories[index];
             connectionNumber=NetworkRuntimeState.ConnectionNumber;
             client.Subscribe(board,level);

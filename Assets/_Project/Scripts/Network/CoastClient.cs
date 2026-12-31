@@ -50,7 +50,7 @@ namespace TheLightHouse
             public int difficulty,target,seconds,capacity;
             public string rule,config,edition;
             internal bool Timed=>rule=="charge" || rule=="survival";
-            public int revision,count,horns,maximum;
+            public int revision,count,horns,maximum,seed;
             public Entry[] entries;
             public Radio[] messages;
         }

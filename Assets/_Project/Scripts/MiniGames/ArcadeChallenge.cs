@@ -8,6 +8,8 @@ namespace TheLightHouse
     internal abstract class ArcadeChallenge
     {
         internal ChallengeOutcome Outcome { get; private protected set; }
+        /// <summary>Sound and light around the device. Null in a preview or a check.</summary>
+        internal Workbench Bench { get; set; }
         string feedback;
         internal string Status { get => feedback ?? LiveStatus; private protected set => feedback = value; }
         protected virtual string LiveStatus => null;
@@ -24,6 +26,17 @@ namespace TheLightHouse
         internal abstract void Draw(ArcadeBoard board);
         protected void Win() => Outcome = ChallengeOutcome.Won;
         protected void Fail(string reason) { Status = reason; Outcome = ChallengeOutcome.Failed; }
+        protected void Cue(string id, float gain, float pitch = 1)
+        {
+            if (Bench) Bench.Cue(id, gain, pitch);
+        }
+        protected void Loop(string id, float gain, float pitch = 1)
+        {
+            if (Bench) Bench.Loop(id, gain, pitch);
+        }
+
+        /// <summary>One move of a careful player, so a board can be proved solvable.</summary>
+        internal virtual (Vector2 direction, Vector2Int step) Expert(float dt) => default;
 
         protected static readonly Vector2Int[] Directions =
         {

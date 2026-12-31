@@ -24,58 +24,58 @@ namespace TheLightHouse
 
         internal string Recovery => Device switch
         {
-            DeviceKind.Fuse => "Avoid the shorts. Light all three rings before entering the square.",
+            DeviceKind.Fuse => "Keep moving. Every wire leads on, so lead the sparks round and take another way.",
             DeviceKind.Fuel => "Check each joint for an open end. Delivered fuel stays in the tank.",
-            DeviceKind.Generator => "Remove overlapping gears. Each pair of rims must touch.",
+            DeviceKind.Generator => "Rims must touch. Try the bearings over the shaft or the ones under it.",
             DeviceKind.Dynamo => "Match the arrow at the brass line. Rest between bursts.",
-            DeviceKind.Radio => "Steer through the green relays and collect three gold signals.",
-            DeviceKind.Padlock => "Check the combination. Tilt gently and settle at each catch.",
-            DeviceKind.Tape => "Listen to adjacent strips and match the torn edges before splicing.",
+            DeviceKind.Radio => "Listen before you settle. Her words come in short bursts. The other thing breathes.",
+            DeviceKind.Padlock => "Check the combination. Tilt gently and turn before the ball leaves a corner.",
+            DeviceKind.Tape => "Match the tears, turn any strip punched along the bottom, then listen across the joins.",
             _ => Controls
         };
 
         internal static readonly MiniGameDefinition[] All =
         {
             new(DeviceKind.Fuse, "circuit-runner", "Circuit Runner", "Maze adventure", "Moderate", "Restore the lamp circuit.",
-                "Light all three brass rings. Reach the square terminal on the right.", "Move with WASD, arrows or your Move binding.",
-                "CircuitRunner uses breadth-first search on Layout. position moves one cell at a time, nodes stores activation bits, and contact with a short costs a life.",
+                "Light all three brass rings, then reach the square. The sparks hunt your path.", "Move with WASD, arrows or your Move binding.",
+                "A depth-first walk weaves new wiring from a seed, then joins every loose end. One spark follows your trail. The others use breadth-first search to reach you.",
                 "Lamp circuit restored"),
             new(DeviceKind.Fuel, "fuel-flow", "Fuel Flow", "Pipeline strategy", "Moderate", "Connect the can to the tank.",
                 "Join the two arrows. Seal every open pipe before testing.", "Select a pipe, then place it. Drag to place, R to rotate, X to remove. Move + Enter also works.",
-                "FuelFlow compares reciprocal Ports masks and uses depth to animate flow. An open port fails the pressure test. LanternInteract meters the actual pour.",
+                "A route is laid first and blocked cells are placed around it. The test compares the ports of neighbouring pipes and follows the fuel through them in order.",
                 "Fuel transferred"),
             new(DeviceKind.Generator, "gear-factory", "Gear Factory", "Mechanical assembly", "Moderate", "Test the stalled starter.",
-                "Bridge the shafts. Gear teeth must touch without overlapping.", "Select or drag a gear to a bearing. Move + Enter also works. X removes a gear.",
-                "GearFactory checks mounted radii for overlap. Propagate assigns alternating rotation signs through the contact graph.",
+                "Carry the drive to the output. Rims must touch. There is more than one answer.", "Select or drag a gear to a bearing. Move + Enter also works. X removes a gear.",
+                "Two gear trains are built by geometry so that both reach the output. The test passes rotation from gear to gear and reverses it at every contact.",
                 "Generator flooded. Use the emergency crank."),
             new(DeviceKind.Dynamo, "power-rush", "Power Rush", "Rhythm and reflex", "Live", "Keep the beam turning.",
                 "Match the direction at the brass line to charge the beacon.", "Use WASD, arrows or Move. Hold Interact or the Assist button for continuous cranking.",
-                "PowerRush judges noteIndex against the timing window. points and combo measure accuracy and streaks. CrankStation owns stamina, noise and charge.",
+                "Each stroke is judged against a timing window around the beat. The crank itself owns stamina, noise and charge.",
                 "Beacon charge generated"),
-            new(DeviceKind.Radio, "signal-escape", "Signal Escape", "Scrolling adventure", "Moderate", "Trace the cellar signal.",
-                "Catch three gold signals and cross all three green relays.", "Use up and down to steer between channels.",
-                "SignalEscape crosses Route encounters using distance. Each collision or pickup resolves once and updates integrity, fragments or relays.",
+            new(DeviceKind.Radio, "signal-escape", "Signal Escape", "Listening", "Moderate", "Trace the cellar signal.",
+                "Find three voices under the static and hold still on each. Something else is speaking.", "Turn the dial left and right, or drag the needle. Tap for a fine move.",
+                "Five carriers sit on the band. Loudness follows the distance to the nearest one. Three carry a voice, two carry something else, and holding still picks one.",
                 "Signal located"),
             new(DeviceKind.Padlock, "mechanical-labyrinth", "Mechanical Labyrinth", "Gravity maze", "Moderate", "Open the reserve store.",
-                "Set the code. Roll through three brass catches to the white exit.", "Hold left or right to tilt, or drag around the dial. Let the ball settle at each junction.",
-                "MechanicalLabyrinth projects gravity using angle. The ball moves along linked grooves and updates chamber and catches as it settles.",
+                "Roll through three brass catches to the white exit. Red wells swallow the ball.", "Hold left or right to tilt, or drag around the dial. Let the ball settle at each junction.",
+                "The route is a random walk that never crosses itself. Gravity is projected onto the groove, so the ball gains speed, coasts and slows by friction.",
                 "Reserve unlocked. Supplies are available to collect"),
-            new(DeviceKind.Tape, "lost-memories", "Lost Memories", "Evidence reconstruction", "Introductory", "Repair the archive reel.",
-                "Rebuild Marta’s message from left to right. Match the torn edges.", "Drag strips into the splicer, or use Move + Enter. Inspect plays the chosen fragment.",
-                "LostMemories compares slots against the recorded order. RecordedTransmitter owns playback and registers the evidence through Stop.",
+            new(DeviceKind.Tape, "lost-memories", "Lost Memories", "Evidence reconstruction", "Moderate", "Repair the archive reel.",
+                "Rebuild the message from left to right. Match the tears, then trust your ears.", "Drag strips into the splicer, or use Move + Enter. R turns a strip. Listen plays it into the next.",
+                "Two strips share the same tear, so shape allows more than one order. Listening splices the chosen pieces of the recording and plays a reversed strip backward.",
                 "Recording recovered")
         };
 
         internal static MiniGameDefinition For(DeviceKind kind) => Array.Find(All, game => game.Device == kind);
-        internal ArcadeChallenge Create(float cadence = .85f) => Device switch
+        internal ArcadeChallenge Create(float cadence, int seed) => Device switch
         {
-            DeviceKind.Fuse => new CircuitRunner(),
-            DeviceKind.Fuel => new FuelFlow(),
-            DeviceKind.Generator => new GearFactory(),
-            DeviceKind.Dynamo => new PowerRush(cadence),
-            DeviceKind.Radio => new SignalEscape(),
-            DeviceKind.Padlock => new MechanicalLabyrinth(),
-            DeviceKind.Tape => new LostMemories(),
+            DeviceKind.Fuse => CircuitRunner.Deal(seed),
+            DeviceKind.Fuel => new FuelFlow(seed),
+            DeviceKind.Generator => new GearFactory(seed),
+            DeviceKind.Dynamo => new PowerRush(cadence, seed),
+            DeviceKind.Radio => new SignalEscape(seed),
+            DeviceKind.Padlock => new MechanicalLabyrinth(seed),
+            DeviceKind.Tape => new LostMemories(seed),
             _ => throw new ArgumentOutOfRangeException(nameof(Device))
         };
     }

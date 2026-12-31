@@ -10,7 +10,7 @@ import static com.thelighthouse.server.connected.Rooms.*;
 
 @Service
 public class Competitions {
-    static final String VERSION="3.0";
+    static final String VERSION="4.0";
     private final JdbcTemplate db;
     private final int capacity;
     public Competitions(JdbcTemplate db,@Value("${app.competition.capacity:8}") int capacity){
@@ -26,7 +26,7 @@ public class Competitions {
         long reset=date.plusDays(1).atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli();
         var rows=db.queryForList("select * from daily_competitions where day_id=?",date.toString());
         if(rows.isEmpty()){
-            var d=new Daily(date.toString(),Boards.games.get(n),1,"fixed-v3",reset);
+            var d=new Daily(date.toString(),Boards.games.get(n),1,"seed-v4",reset);
             if(db.update("insert into daily_competitions values(?,?,?,?,?) on conflict do nothing",
                     d.day,d.game,d.difficulty,d.config,d.resets)==1)return d;
             rows=db.queryForList("select * from daily_competitions where day_id=?",date.toString());
@@ -34,8 +34,11 @@ public class Competitions {
         var row=rows.getFirst();
         return today=new Daily(date.toString(),(String)row.get("game"),(int)row.get("difficulty"),(String)row.get("config"),(long)row.get("resets"));
     }
+    private final java.security.SecureRandom dice=new java.security.SecureRandom();
     void configure(Room r,String game,Integer level){
         r.edition=VERSION;r.capacity=capacity;
+        // Every keeper in a room is dealt the same board. The daily board is the same in every room that day.
+        r.seed=r.kind.equals("daily")?1+Math.floorMod(LocalDate.now(ZoneOffset.UTC).toEpochDay()*48271L,1_000_000_000):1+dice.nextInt(1_000_000_000);
         r.difficulty=level==null?1:level;
         if(r.kind.equals("daily")){
             var d=daily();

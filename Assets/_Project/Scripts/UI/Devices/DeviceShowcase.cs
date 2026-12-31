@@ -146,7 +146,7 @@ namespace TheLightHouse
                 Plate(card, Slate);
                 Plate(Rect(card,"Inlay",new(0,.42f),new(1,.42f),default,new(0,2)),Brass);
                 var preview = Rect(card, "Gameplay preview", new(.022f,.43f), new(.978f,.98f)).gameObject.AddComponent<ArcadeBoard>();
-                preview.Game = game.Create();
+                preview.Game = game.Create(.85f, 11 + i);
                 preview.raycastTarget = false;
                 Label(Rect(card, "Challenge", new(.047f,.292f), new(.957f,.433f)), game.Title, game.Device == DeviceKind.Padlock ? 15 : 19, Bone, title:true);
                 Label(Rect(card, "Challenge description", new(.047f,.184f), new(.957f,.292f)), game.Summary, 13, Bone);
@@ -220,18 +220,9 @@ namespace TheLightHouse
                 Action(Rect(area,"Race exit",new(0,0),new(.22f,1)),"Leave challenge",ReturnToMenu,16);
                 return;
             }
-            Action(Rect(area,"Previous mini-game",new(0,0),new(.10f,1)),"Previous",() => Navigate(-1),15);
-            Action(Rect(area,"Next mini-game",new(.108f,0),new(.183f,1)),"Next",() => Navigate(1),15);
-            Action(Rect(area,"Pause mini-game",new(.191f,0),new(.29f,1)),"Pause / Play",screen.TogglePause,14);
-            Action(Rect(area,"Restart mini-game",new(.298f,0),new(.393f,1)),"Restart",() => StartDevice(selection),15);
-            Action(Rect(area,"How it works",new(.401f,0),new(.532f,1)),"How it works",screen.ToggleExplanation,15);
-            Action(Rect(area,"Main Menu",new(.54f,0),new(.65f,1)),"Main Menu",ReturnToMenu,15);
-        }
-
-        void Navigate(int delta)
-        {
-            int count = MiniGameDefinition.All.Length;
-            StartDevice((selection + delta + count) % count);
+            Action(Rect(area,"Restart mini-game",new(0,0),new(.13f,1)),"New board",() => StartDevice(selection),16);
+            Action(Rect(area,"Pause mini-game",new(.14f,0),new(.25f,1)),"Pause",screen.TogglePause,16);
+            Action(Rect(area,"How it works",new(.26f,0),new(.40f,1)),"How it works",screen.ToggleExplanation,16);
         }
 
         internal void BackToLibrary()

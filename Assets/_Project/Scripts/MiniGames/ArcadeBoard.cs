@@ -16,6 +16,8 @@ namespace TheLightHouse
         internal static readonly Vector2 Size = new(960, 400);
 
         internal ArcadeChallenge Game { get; set; }
+        /// <summary>How far the light behind the glass has failed, from 0 to 1.</summary>
+        internal float Dim { get; set; }
         internal bool AcceptInput
         {
             get => accepting;
@@ -43,8 +45,29 @@ namespace TheLightHouse
             // Glass reflection and the recessed lip above the moving parts.
             Panel(20, 334, 920, 46, Color.clear, new(0,0,0,.34f));
             Panel(20, 20, 920, 21, new(0,0,0,.32f), Color.clear);
-            Quad(new(59,21),new(227,379),new(418,379),new(250,21),new(1,.95f,.75f,.032f));
+            Quad(new(59,21),new(227,379),new(418,379),new(250,21),new(1,.95f,.75f,.02f));
+            Quad(new(278,21),new(446,379),new(471,379),new(303,21),new(1,.95f,.75f,.016f));
+            Condensation();
+            if (Dim > 0) Fill(12, 12, 936, 376, new(0,0,0,Dim));
             vertices = null;
+        }
+
+        // Water finding its way down the glass. Slow, with a pause where each drop gathers weight.
+        void Condensation()
+        {
+            float clock = Application.isPlaying ? Time.unscaledTime : 4;
+            for (int i = 0; i < 9; i++)
+            {
+                float pace = .035f + .017f * (i % 4), life = Mathf.Repeat(clock * pace + i * .377f, 1);
+                float x = 44 + Mathf.Repeat(i * 227.3f + Mathf.Floor(clock * pace + i * .377f) * 131, 872);
+                float fall = life < .35f ? 0 : (life - .35f) / .65f;
+                float y = 372 - 338 * fall * fall;
+                x += Mathf.Sin(y * .045f + i) * 5;
+                float size = 2 + 1.6f * Mathf.Min(1, life / .35f);
+                if (fall > 0) Line(new(x, y), new(x + Mathf.Sin(y * .045f + i + 1) * 3, Mathf.Min(372, y + 52)), 1.5f, new(.8f,.93f,.95f,.10f));
+                Disc(new(x, y), size, new(.75f,.88f,.9f,.22f), 10);
+                Disc(new(x - .8f, y + 1), size * .4f, new(1,1,1,.5f), 6);
+            }
         }
 
         internal void Frame(Color wood, Color lining, int spacing = 36)
