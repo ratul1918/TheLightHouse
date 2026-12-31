@@ -60,6 +60,21 @@ namespace TheLightHouse
             left.SetPositionAndRotation(view.TransformPoint(tip) - turn * (precise ? pinchTip : reachTip), turn);
         }
 
+        /// <summary>A second left hand for something held up beside the torch.</summary>
+        internal Transform Lend(Transform view)
+        {
+            var copy = Instantiate(pinch, view);
+            copy.gameObject.SetActive(false);
+            return copy;
+        }
+
+        internal void Offer(Transform copy, Transform view, Vector3 contact)
+        {
+            Vector3 tip = view.InverseTransformPoint(contact);
+            Quaternion turn = view.rotation * Quaternion.LookRotation((tip - leftElbow).normalized, Vector3.up);
+            copy.SetPositionAndRotation(view.TransformPoint(tip) - turn * pinchTip, turn);
+        }
+
         internal void Climb(GalleryEscape ladder)
         {
             Select(brace,true);

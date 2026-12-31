@@ -152,6 +152,7 @@ namespace TheLightHouse
             bool arrived=coverCorner>=coverPath.Length;
             var direction=arrived ? presentation.transform.forward : coverPath[coverCorner]-root;
             // Brake on the final metre, without slowing intermediate path corners.
+            if(Stunned) pace=0;
             float limit=pace*presentation.Alignment(direction);
             if(!arrived && coverCorner==coverPath.Length-1)
                 limit=Mathf.Min(limit,Mathf.Sqrt(5.4f*direction.magnitude));
@@ -168,10 +169,26 @@ namespace TheLightHouse
             coverPath=null;
             if(presentation)presentation.HoldPassage();
         }
+        float stunnedUntil=float.NegativeInfinity;
+        internal bool Stunned => Time.time<stunnedUntil;
+        /// <summary>Light thrown in its face. It neither walks nor reaches until it can see again.</summary>
+        internal void Stun(float seconds)
+        {
+            if(returning || !presentation) return;
+            stunnedUntil=Time.time+seconds;
+            presentation.Repelled(true);
+        }
+        /// <summary>Stand and wait. It has no lane and answers to nobody.</summary>
+        internal void StandAside()
+        {
+            if(!presentation) return;
+            presentation.BeginPassage();
+            presentation.MovePassage(presentation.transform.forward,Vector3.zero,0,false,false);
+        }
         bool grasping;
         internal ShallowsPresentation Presentation => presentation;
         internal bool CanSpeak => presentation && isActiveAndEnabled && !returning && transform.position.y>-.7f;
-        internal bool CanGrasp => CanSpeak && coverPath==null && !Adversary && transform.position.y>-.35f;
+        internal bool CanGrasp => CanSpeak && !Stunned && coverPath==null && !Adversary && transform.position.y>-.35f;
         internal void BeginGrasp()
         {
             grasping=true;
@@ -185,6 +202,11 @@ namespace TheLightHouse
         void Update()
         {
             if(coverPath!=null || grasping && !returning)return;
+            if(Stunned && !returning)
+            {
+                if((InPassage || route!=null) && Time.deltaTime>0) presentation.MovePassage(presentation.transform.forward,Vector3.zero,0,false,false);
+                return;
+            }
             if(Adversary && CanContest)
             {
                 if(Time.deltaTime>0)
@@ -307,7 +329,7 @@ namespace TheLightHouse
 
         public bool Advance()
         {
-            if(Seen || returning || grasping || !isActiveAndEnabled || path is not {Length: > 1}) return false;
+            if(Seen || Stunned || returning || grasping || !isActiveAndEnabled || path is not {Length: > 1}) return false;
             bool rejoining=AtPathEnd && diverted;
             if(AtPathEnd && !rejoining) return false;
             Vector3 from=transform.position;

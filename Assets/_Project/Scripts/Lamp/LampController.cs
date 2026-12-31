@@ -79,6 +79,14 @@ namespace TheLightHouse
             if(e.Id=="A3-B02"&&stormSettings){storm=true;charge=stormSettings.initialCharge;RefreshState(true);}
         }
         public void AddCharge(float amount){if(!storm)return;charge=Mathf.Clamp01(charge+amount);}
+        /// <summary>Takes charge for something other than the beam, and never the last of it.</summary>
+        internal void Spend(float amount, float floor)
+        {
+            if (!storm || charge <= floor) return;
+            charge = Mathf.Max(floor, charge - amount);
+            RefreshState(false);
+            GameEvents.RaiseLampChargeChanged(charge);
+        }
         public void SetCharge(float value){if(!storm)return;charge=Mathf.Clamp01(value);RefreshState(true);GameEvents.RaiseLampChargeChanged(charge);}
         private void HandleGameState(GameStateChangedEvent e) => nightActive = e.Current == GameState.Night;
         [SerializeField] FusePanel ignitionCircuit;

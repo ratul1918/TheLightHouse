@@ -1,0 +1,50 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 288cc652e156e4e6a830b12cd403f37e, type: 3}
+  m_Name: LensShard
+  m_EditorClassIdentifier: Assembly-CSharp::TheLightHouse.LensSettings
+  watchers:
+  - act: 3
+    at: {x: -3.4, y: 26.5, z: -1.9}
+  - act: 3
+    at: {x: 2.6, y: 26.5, z: 4.2}
+  - act: 3
+    at: {x: 3.6, y: 16.9, z: -0.4}
+  - act: 3
+    at: {x: -3, y: 0.2, z: -13}
+  - act: 4
+    at: {x: -13.6, y: 0.2, z: -3.9}
+  - act: 4
+    at: {x: 1.4, y: 6.6, z: 1.3}
+  - act: 4
+    at: {x: -4, y: 0.2, z: -15}
+  - act: 4
+    at: {x: 3.7, y: 3.4, z: 0}
+  - act: 5
+    at: {x: -6, y: 0.2, z: -14.5}
+  - act: 5
+    at: {x: 3.6, y: 0.2, z: -11}
+  - act: 5
+    at: {x: -3.4, y: 26.5, z: 2}
+  - act: 5
+    at: {x: -2.9, y: 0.2, z: -27}
+  glass: {fileID: 2100000, guid: c631faf21af5f49cab1ad1ea8331ef7f, type: 2}
+  lies: {x: 0.8, y: 27.4, z: -1.8}
+  stunSeconds: 3
+  chargeCost: 0.1
+  chargeFloor: 0.05
+  cooldown: 8
+  flashReach: 14
+  flashAngle: 30
+  raiseSeconds: 0.28
+  pictureScale: 0.8
+  walkSpeed: 0.7

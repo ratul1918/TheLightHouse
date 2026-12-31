@@ -356,7 +356,8 @@ namespace TheLightHouse
             }
             if (staminaFill && staminaName && controller && controller.Stamina)
             {
-                staminaFill.fillAmount = Mathf.MoveTowards(staminaFill.fillAmount,staminaTarget,Time.unscaledDeltaTime * staminaEase);
+                staminaShown = Mathf.MoveTowards(staminaShown,staminaTarget,Time.unscaledDeltaTime * staminaEase);
+                Gauge(staminaFill, staminaSpan, staminaShown);
                 bool tired = !controller.Stamina.CanSprint;
                 staminaName.text = tired ? "EXHAUSTED" : "STAMINA";
                 staminaFill.color = tired ? KeeperBanner.Gold : KeeperBanner.Ivory;
@@ -404,6 +405,7 @@ namespace TheLightHouse
             SetActive(noiseRoot,settings.ShowNoise);SetActive(staminaRoot,settings.ShowStamina);SetActive(lampRoot,settings.ShowLamp);SetActive(objectiveRoot,settings.ShowObjective);SetActive(inventoryRoot,settings.ShowInventory);SetActive(interactionRoot,settings.ShowInteraction);SetActive(composureRoot,settings.ShowComposure);
         }
 
+        float staminaShown = 1;
         void Stamina(StaminaChangedEvent value)
         {
             staminaTarget = value.Capacity > 0f ? value.Current / value.Capacity : 0f;
@@ -412,28 +414,47 @@ namespace TheLightHouse
         }
         void Fuel(FuelChangedEvent value)
         {
-            if(lampFill && value.Capacity>0) lampFill.fillAmount=Mathf.Clamp01(value.Current/value.Capacity);
+            if(value.Capacity>0) Gauge(lampFill,lampSpan,value.Current/value.Capacity);
         }
         void Lamp(LampStateChangedEvent value){currentLamp=value.Current;SetLamp(value.IntensityNormalized,value.Current);}
         void Charge(float value)=>SetLamp(value,currentLamp);
         [SerializeField, Min(0)] float lampRoomHeight = 24f;
         [SerializeField, Min(1)] float lampNewsSeconds = 5f;
+        [SerializeField] Color lampFull = new(1f, .86f, .56f, 1f);
+        [SerializeField, Tooltip("Left and right end of the lamp bar on its plate.")] Vector2 lampSpan = new(.06f, .84f);
+        [SerializeField] Vector2 staminaSpan = new(.06f, .96f);
+        int displayedPercent = -1;
+        // The bars carry no picture, and a filled image without one always draws whole. Their width does the work.
+        static void Gauge(Image bar, Vector2 span, float value)
+        {
+            if (!bar) return;
+            var r = bar.rectTransform;
+            // The track was made after the bar and would lie over it.
+            if (r.GetSiblingIndex() != r.parent.childCount - 1) r.SetAsLastSibling();
+            r.anchorMin = new(span.x, r.anchorMin.y);
+            r.anchorMax = new(Mathf.Lerp(span.x, span.y, Mathf.Clamp01(value)), r.anchorMax.y);
+            r.offsetMin = r.offsetMax = Vector2.zero;
+        }
         void SetLamp(float value, LampState state)
         {
             bool changed = displayedLamp != state;
             if (lampFill)
             {
-                lampFill.fillAmount = Mathf.Clamp01(value);
-                lampFill.color = state == LampState.Failing ? theme.Warning : state == LampState.Extinguished ? theme.Danger : lampColor;
+                Gauge(lampFill, lampSpan, value);
+                // Red while it is failing, and paler the fuller it is, so a nearly full lamp reads as one.
+                lampFill.color = state == LampState.Extinguished ? theme.Danger : state == LampState.Failing ? theme.Warning :
+                    Color.Lerp(lampColor, lampFull, Mathf.InverseLerp(.35f, .95f, value));
             }
-            if (lampState && displayedLamp != state)
+            int percent = Mathf.RoundToInt(Mathf.Clamp01(value) * 100);
+            if (lampState && (changed || percent != displayedPercent))
             {
                 displayedLamp = state;
+                displayedPercent = percent;
                 lampState.text = state switch
                 {
-                    LampState.FuelLit => "LAMP  /  FUEL",
-                    LampState.CrankPowered => "LAMP  /  CHARGE",
-                    LampState.Failing => "LAMP  /  LOW",
+                    LampState.FuelLit => $"LAMP  /  FUEL  {percent}%",
+                    LampState.CrankPowered => $"LAMP  /  CHARGE  {percent}%",
+                    LampState.Failing => $"LAMP  /  LOW  {percent}%",
                     LampState.Extinguished => "LAMP  /  OUT",
                     _ => "LAMP  /  UNLIT"
                 };

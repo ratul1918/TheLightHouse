@@ -37,6 +37,7 @@ namespace TheLightHouse
             dressing.Landscape(scene);
             dressing.Rise(act);
             NishiNight.Begin(root, act);
+            LensShard.Begin(root, act);
         }
 
         Mesh lockerTrim, cabinetShell;
