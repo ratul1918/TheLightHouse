@@ -95,8 +95,8 @@ namespace TheLightHouse
             if(!boss || postRevealMode || !audioSource || !lullabyHum || !player || gameObject.scene.name!="Act3")return;
             if(strainedPhrase)
             {
-                if(audioSource.clip!=lullabyHum || !audioSource.isPlaying){strainedPhrase=false;return;}
-                bool interrupt=currentState!=StalkerState.Search || audioSource.time>1.72f ||
+                if(audioSource.clip!=tornHum || !audioSource.isPlaying){strainedPhrase=false;return;}
+                bool interrupt=currentState!=StalkerState.Search || audioSource.time>audioSource.clip.length-.35f ||
                     SubtitleUI.Instance && SubtitleUI.Instance.Busy;
                 audioSource.volume=Mathf.MoveTowards(audioSource.volume,interrupt?0:.24f,Time.deltaTime*.93f);
                 if(interrupt && audioSource.volume<=0)
@@ -109,10 +109,21 @@ namespace TheLightHouse
                audioSource.isPlaying || SubtitleUI.Instance && SubtitleUI.Instance.Busy)return;
             float dist=(player.transform.position-transform.position).sqrMagnitude;
             if(dist<12 || dist>169)return;
-            audioSource.clip=lullabyHum;audioSource.loop=false;audioSource.volume=0;audioSource.pitch=.966f;
+            if(!tornHum)tornHum=Resources.Load<AudioClip>("Audio/Takes/crane.search.hum") ?? lullabyHum;
+            audioSource.clip=tornHum;audioSource.loop=false;audioSource.volume=0;audioSource.pitch=.966f;
             audioSource.Play();
             strainedPhrase=true;humOpportunity=Time.time+24+Mathf.Repeat(Time.time,9);
-            nextBreath=Time.time+2.6f;
+            nextBreath=Time.time+tornHum.length+.6f;
+        }
+        AudioClip tornHum;
+        // At night, while he looks, he sometimes says what he knows.
+        float nextKnown;
+        string Known(bool boss)
+        {
+            if(!boss || postRevealMode || currentState!=StalkerState.Search && currentState!=StalkerState.CheckHidingSpot || Time.time<nextKnown)return null;
+            bool first=nextKnown<=0;
+            nextKnown=Time.time+UnityEngine.Random.Range(first?6f:40f,first?14f:75f);
+            return first?null:"Takes/crane.know.b";
         }
         private string breathCue;
         private float retreatUntil;
@@ -300,8 +311,8 @@ namespace TheLightHouse
             if (gain > 0 && !strainedPhrase && Time.time >= nextBreath && (!SubtitleUI.Instance || !SubtitleUI.Instance.Performance))
             {
                 bool alternate = ++breathIndex % 2 == 0;
-                string variant = boss && !postRevealMode ? (alternate ? "BreathDeep" : null) :
-                    (alternate ? "BreathCrane" : "CRANE_BREATH_IDLE");
+                string variant = Known(boss) ?? (boss && !postRevealMode ? (alternate ? "BreathDeep" : null) :
+                    (alternate ? "BreathCrane" : "CRANE_BREATH_IDLE"));
                 float duration = audio.Vocal(breathCue, variant, transform.position + Vector3.up * 1.4f, gain, transform);
                 breathEnds = Time.time + duration + .12f;
                 float phase = .5f - .5f * Mathf.Sin(breathIndex * 2.39f);

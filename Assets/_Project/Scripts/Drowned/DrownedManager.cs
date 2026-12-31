@@ -73,6 +73,7 @@ namespace TheLightHouse
         }
 
         internal bool Restless => night && threat && !frozen && !dawnActive;
+        internal bool DawnCame => dawnActive;
         internal bool Advancing => CanAdvance && !frozen && !dawnActive;
 
         [SerializeField,Min(0)] float audibleSplash = 9;

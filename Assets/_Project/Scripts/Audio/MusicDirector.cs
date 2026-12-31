@@ -9,12 +9,12 @@ namespace TheLightHouse
     /// </summary>
     public sealed class MusicDirector : MonoBehaviour
     {
-        [SerializeField, Range(0f, 1f)] float stingerGain = .34f;
-        [SerializeField, Range(0f, 1f)] float uneaseGain = .26f;
-        [SerializeField, Range(0f, 1f)] float watchedGain = .24f;
-        [SerializeField, Range(0f, 1f)] float huntedGain = .40f;
-        [SerializeField, Range(0f, 1f)] float chasedGain = .52f;
-        [SerializeField, Range(0f, 1f)] float farewellGain = .16f;
+        [SerializeField, Range(0f, 1f)] float stingerGain = .82f;
+        [SerializeField, Range(0f, 1f)] float uneaseGain = .44f;
+        [SerializeField, Range(0f, 1f)] float watchedGain = .38f;
+        [SerializeField, Range(0f, 1f)] float huntedGain = .54f;
+        [SerializeField, Range(0f, 1f)] float chasedGain = .76f;
+        [SerializeField, Range(0f, 1f)] float farewellGain = .3f;
         [SerializeField, Range(0f, 1f)] float underSpeech = .3f;
         [SerializeField, Range(0f, 1f)] float pressureThreshold = .25f;
         [SerializeField, Min(0f)] float stingerCooldown = 9f;
@@ -24,6 +24,8 @@ namespace TheLightHouse
 
         float pressure, finaleProgress, revelationUntil, stingerAt, silentUntil, sampleAt, uneaseTurn, chaseHeld;
         bool uneasy;
+        string bed = "music.unease";
+        float startledAt;
         StalkerAI crane;
         DrownedManager shore;
 
@@ -55,6 +57,7 @@ namespace TheLightHouse
             crane = null;
             shore = null;
             uneasy = false;
+            bed = scene.name switch { "Act3" => "music.unease.storm", "Act4" or "Act5" => "music.unease.memory", _ => "music.unease" };
             // A chapter opens on its own weather. The score waits until he has looked around.
             uneaseTurn = Time.time + 16f;
         }
@@ -127,11 +130,18 @@ namespace TheLightHouse
                     silentUntil = Time.time + escapeSilence;
                     audio.Cut("music.exposed", this);
                     audio.Cut("music.tension", this);
-                    audio.Cut("music.unease", this);
+                    audio.Cut(bed, this);
                     uneasy = false;
                     uneaseTurn = silentUntil + 9f;
                 }
                 else if (Level == Danger.Chased) sensed = Danger.Chased;
+                // He catches his breath when he is seen. Nothing in the game hears it.
+                if (sensed == Danger.Chased && Level < Danger.Chased && Time.time >= startledAt && DrownedGrasp.Current is not { Holding: true })
+                {
+                    startledAt = Time.time + 25f;
+                    if (!SubtitleUI.Instance || !SubtitleUI.Instance.Performance)
+                        GameEvents.RaiseAudioCue(new("daniel.gasp", Vector3.zero, .7f));
+                }
                 Level = sensed;
             }
             bool silent = quiet || Time.time < silentUntil && Level != Danger.Chased;
@@ -161,7 +171,7 @@ namespace TheLightHouse
             if (safeRoom || hiding) unease *= .4f;
 
             float farewell = Time.time < revelationUntil ? farewellGain : 0;
-            audio.Loop("music.unease", this, Vector3.zero, silent ? 0f : unease * speech);
+            audio.Loop(bed, this, Vector3.zero, silent ? 0f : unease * speech);
             audio.Loop("music.tension", this, Vector3.zero, silent ? 0f : tension * speech);
             audio.Loop("music.exposed", this, Vector3.zero, silent ? 0f : exposed * speech);
             audio.Loop("music.farewell", this, Vector3.zero, quiet ? 0f : farewell * speech);

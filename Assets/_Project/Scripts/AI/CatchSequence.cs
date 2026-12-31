@@ -146,6 +146,7 @@ namespace TheLightHouse
             BeginImpact();
             if (!reduced && eye && attacker) yield return Face(attacker);
             bool landed = false;
+            GameEvents.RaiseAudioCue(new("daniel.last", player.transform.position, .85f));
             while (elapsed < duration)
             {
                 elapsed += Time.deltaTime;

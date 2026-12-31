@@ -1567,6 +1567,15 @@ The repaired cottage facade, thresholds, timber connectors, and lantern ceiling 
 - Inter by the Inter Project Authors, SIL Open Font License 1.1. [Upstream license](https://github.com/google/fonts/blob/main/ofl/inter/OFL.txt)
 - Cormorant Garamond by Christian Thalmann and the Cormorant Project Authors, SIL Open Font License 1.1. [Bundled license](https://github.com/ratul1918/TheLightHouse/blob/3259cf57d6dde17111afcadea3023b213e36ec66/Assets/_Project/Fonts/CormorantGaramond-OFL.txt)
 
+#### Horror sound set, 1 January 2027
+
+Performed and arranged for The LightHouse. The sources are in `tools/audio/horror/`.
+
+- **Score.** Original music, and an arrangement of the traditional shanty *Leave Her, Johnny* (public domain), played from recorded instruments. [VSCO 2 Community Edition](https://github.com/sgossner/VSCO-2-CE) by Versilian Studios, CC0 1.0, for strings, organ, gongs and drums. [Versilian Community Sample Library](https://github.com/sgossner/VCSL), CC0 1.0, for wine glasses, bowed psaltery and tubular bells.
+- **The Drowned, Crane and Daniel.** Acted with the open voice model [Qwen3-TTS](https://github.com/QwenLM/Qwen3-TTS) by the Qwen team, Apache License 2.0, run locally, then shaped by hand. No recording of an outside performer was copied. Daniel's cries follow his own existing voice in the game.
+- **Groans.** [Zombie Moans](https://opengameart.org/content/zombie-moans) by Darsycho, CC0 1.0, layered under the Drowned and Crane.
+- **The house.** Creaks, hinges, knocks, water and struck metal from [100 CC0 SFX #2](https://opengameart.org/content/100-cc0-sfx-2) and [100 CC0 metal and wood SFX](https://opengameart.org/content/100-cc0-metal-and-wood-sfx) by rubberduck and [50 RPG sound effects](https://opengameart.org/content/50-rpg-sound-effects) by Kenney, CC0 1.0.
+
 #### Harrow Rock sound effects and field recordings
 
 The game and comparison recordings use edits of the following works. Edits include excerpting, filtering, pitch and level changes, loop joins, layering and conversion to game formats. The [source register](https://github.com/ratul1918/TheLightHouse/blob/3259cf57d6dde17111afcadea3023b213e36ec66/tools/audio/island/SOURCES.csv) and [cue sheet](https://github.com/ratul1918/TheLightHouse/blob/3259cf57d6dde17111afcadea3023b213e36ec66/tools/audio/island/DELIVERY.csv) identify the retained material and adaptations.

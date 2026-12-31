@@ -57,8 +57,8 @@ namespace TheLightHouse
             return walker && eye;
         }
 
-        // Anything that takes the story or the controls away also takes the hands off him.
-        bool Allowed => shore && shore.isActiveAndEnabled && (shore.Advancing || shore.Summoned) && !shore.HornSounding && !health.Suspended && !health.IsHidden &&
+        // Anything that takes the story or the controls away also takes the hands off him. So does first light.
+        bool Allowed => shore && shore.isActiveAndEnabled && !shore.DawnCame && (shore.Advancing || shore.Summoned) && !shore.HornSounding && !health.Suspended && !health.IsHidden &&
             !health.IsRecoveringFromCheckpoint && !MiniGameScreen.IsOpen && !(walker.Escape && walker.Escape.Active) &&
             !(crane && crane.isActiveAndEnabled && !crane.PostRevealMode && crane.CurrentState == StalkerAI.StalkerState.Hunt);
 

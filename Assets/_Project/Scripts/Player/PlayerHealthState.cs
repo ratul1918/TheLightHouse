@@ -166,7 +166,11 @@ namespace TheLightHouse
                 GameEvents.RaiseAudioCue(new("footstep.mud.land.01", chest, Mathf.Min(1, .72f * force), .74f));
                 GameEvents.RaiseAudioCue(new("movement.cloth", chest, .8f, .85f));
             }
-            if (damage < currentHealth) GameEvents.RequestDialogue(new("Daniel", "(sharp choked gasp)") { duration = 1.2f });
+            if (damage < currentHealth)
+            {
+                GameEvents.RaiseAudioCue(new("daniel.hurt", Vector3.zero, .9f));
+                GameEvents.RequestDialogue(new("Daniel", "(sharp choked gasp)") { duration = 1.2f });
+            }
             breached = breach.HasValue;
             Lose(damage, attacker);
             breached = false;

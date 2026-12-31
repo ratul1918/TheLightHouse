@@ -73,6 +73,7 @@ namespace TheLightHouse
             if (bindings)
                 foreach (var binding in bindings.entries)
                     if (binding.clip) clips[binding.id] = binding.clip;
+            ReadTakes();
             soundscape = gameObject.AddComponent<CampaignSoundscape>();
             gameObject.AddComponent<MusicDirector>();
         }
@@ -159,7 +160,54 @@ namespace TheLightHouse
                     clip.LoadAudioData();
                 yield return null;
             }
+            foreach (var bank in others.Values)
+                foreach (string take in bank)
+                {
+                    if (clips.TryGetValue(take, out var held) && held) continue;
+                    var request = Resources.LoadAsync<AudioClip>("Audio/Takes/" + take);
+                    yield return request;
+                    if (request.asset is AudioClip clip) clips[take] = clip;
+                    yield return null;
+                }
             warming = null;
+        }
+
+        // Further performances of the same cue, listed in Resources/Audio/TakeIndex. The name is the cue id and a
+        // letter. A "w" before the letter marks words. They stay rare, because a sentence heard twice is a recording.
+        [SerializeField, Min(0)] float wordSpacing = 50f;
+        readonly Dictionary<string, List<string>> others = new(StringComparer.Ordinal);
+        readonly Dictionary<string, int> lastTake = new(StringComparer.Ordinal);
+        float nextWords;
+        void ReadTakes()
+        {
+            var index = Resources.Load<TextAsset>("Audio/TakeIndex");
+            if (!index) return;
+            foreach (string line in index.text.Split('\n'))
+            {
+                string take = line.Trim();
+                int cut = take.LastIndexOf('.');
+                if (cut < 1) continue;
+                string cue = take[..cut];
+                if (!cues.ContainsKey(cue)) continue;
+                if (!others.TryGetValue(cue, out var bank)) others[cue] = bank = new();
+                bank.Add(take);
+            }
+        }
+
+        AudioClip Take(AudioCue cue)
+        {
+            if (!others.TryGetValue(cue.id, out var bank)) return Clip(cue);
+            lastTake.TryGetValue(cue.id, out int last);
+            int pick = takes.Next(bank.Count);
+            if (pick >= last) pick++;
+            bool words = pick > 0 && bank[pick - 1][^2] == 'w';
+            if (words && Time.unscaledTime < nextWords) pick = 0;
+            else if (words) nextWords = Time.unscaledTime + wordSpacing;
+            lastTake[cue.id] = pick;
+            if (pick == 0) return Clip(cue);
+            string name = bank[pick - 1];
+            if (!clips.TryGetValue(name, out var clip)) clips[name] = clip = Resources.Load<AudioClip>("Audio/Takes/" + name);
+            return clip ? clip : Clip(cue);
         }
 
         void WarmCue(string id)
@@ -266,7 +314,7 @@ namespace TheLightHouse
             AudioClip clip = null;
             if (variant != null && !clips.TryGetValue(variant, out clip))
                 clips[variant] = clip = Resources.Load<AudioClip>("Audio/" + variant);
-            if (!clip) clip = Clip(cue);
+            if (!clip) clip = Take(cue);
             if (!clip) return 0;
             var voice = Acquire(cue, clip, request.Position);
             if (voice == null) return 0;

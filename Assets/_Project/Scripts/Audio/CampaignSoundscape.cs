@@ -20,6 +20,7 @@ namespace TheLightHouse
         int thunderIndex;
         float nextSurvey, nextBird, quietUntil, density = 1;
         string previousIncidental;
+        float nextOddity;
         static readonly string[] ThunderInside = { "ambience.thunder.in", "ambience.thunder.in2", "ambience.thunder.in3" };
         static readonly string[] ThunderOutside = { "ambience.thunder.out", "ambience.thunder.out2", "ambience.thunder.out3" };
         internal float Grove { get; private set; }
@@ -108,6 +109,7 @@ namespace TheLightHouse
             nearPine = null;
             Grove = nextSurvey = quietUntil = 0;
             nextBird = Time.time + 6;
+            nextOddity = Time.time + 45;
             previousIncidental = null;
         }
         void Hidden(PlayerHiddenEvent value)
@@ -351,6 +353,24 @@ namespace TheLightHouse
                 _ when danger => "ambience.distant",
                 _ => null
             };
+            // Now and then the house does something that a house should not do.
+            string act = ear.gameObject.scene.name;
+            if (rooms.Indoors && light<.5f && act!="Act1" && Time.time>=nextOddity)
+            {
+                nextOddity = Time.time + Between(75,150);
+                bool deep = rooms.Room is "cellar" or "hidden-room" or "flooded-corridor" or "cellar-stair";
+                int odd = variation.Next(4);
+                string strange = odd==3 && act!="Act2" ? "ambience.whisper" : tower || deep || odd==0 ? "ambience.metal.bend" :
+                    odd==1 ? "ambience.knock.below" : "ambience.steps.above";
+                Vector3 from = strange switch
+                {
+                    "ambience.whisper" => ear.position - ear.forward*1.6f + ear.right*Between(-.8f,.8f),
+                    "ambience.knock.below" => ear.position + new Vector3(Between(-2.5f,2.5f),-2.2f,Between(-2.5f,2.5f)),
+                    _ => ear.position + new Vector3(Between(-3,3),3,Between(-3,3))
+                };
+                // Not while something real is close. A false step must never hide a true one.
+                if (!danger) { Cue(strange,from,strange=="ambience.whisper" ? .5f : .6f); previousIncidental=strange; return; }
+            }
             if (cue==null || cue==previousIncidental || danger && choice==0) { quietUntil=Time.time+Between(3,6); return; }
             previousIncidental=cue;
             Vector3 center = Grove>.15f && nearPine && !dock ? nearPine.position : rooms.Anchor;

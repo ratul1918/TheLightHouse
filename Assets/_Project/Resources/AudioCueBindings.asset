@@ -583,3 +583,21 @@ MonoBehaviour:
     clip: {fileID: 8300000, guid: 7a83f43f1fd8a4b10ca051270da68ff3, type: 3}
   - id: drowned.scratch
     clip: {fileID: 8300000, guid: 127f71c07ea10ddbc0ed82ab12375401, type: 3}
+  - id: music.unease.storm
+    clip: {fileID: 8300000, guid: a5e091046c0b40cb9634f8dfa1413c0c, type: 3}
+  - id: music.unease.memory
+    clip: {fileID: 8300000, guid: 92e9020e613442e0912838a115526e6b, type: 3}
+  - id: ambience.steps.above
+    clip: {fileID: 8300000, guid: 065dc072fe604442963058bfcbfc960d, type: 3}
+  - id: ambience.knock.below
+    clip: {fileID: 8300000, guid: 4272fbe62f394d6388166165f387fee0, type: 3}
+  - id: ambience.metal.bend
+    clip: {fileID: 8300000, guid: c6eb7868f3244333bbd9ce05c07040f4, type: 3}
+  - id: ambience.whisper
+    clip: {fileID: 8300000, guid: c7f520fca40d40fc806edb0cbc5e24ec, type: 3}
+  - id: daniel.hurt
+    clip: {fileID: 8300000, guid: 63d5dc3f19ba4ad4a79d78d371c7228b, type: 3}
+  - id: daniel.last
+    clip: {fileID: 8300000, guid: 520298801b9c4e1ba6261300533206b5, type: 3}
+  - id: daniel.gasp
+    clip: {fileID: 8300000, guid: 70132b49c0ba4d58886aac115f7ed86e, type: 3}
