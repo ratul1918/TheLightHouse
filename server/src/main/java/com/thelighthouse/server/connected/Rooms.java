@@ -19,7 +19,9 @@ import static com.thelighthouse.server.connected.Boards.*;
 public class Rooms {
     public record Changed(String code,int revision,Set<String> members) {}
     public record Signal(String user,Room room) {}
-    public record Vitals(int health,int stamina,float noise,int fuel,int charge,String generator,String mission,String device,String act,String location,int storm,int progress,int optional,int evidence) {}
+    public record Horn(String keeper,int number,int left,int seconds) {}
+    static final int HORN_SECONDS=8;
+    public record Vitals(int health,int stamina,float noise,int fuel,int charge,String generator,String mission,String device,String act,String location,int storm,int progress,int optional,int evidence,int floor,int x,int y,int heading,int danger,int drowned) {}
     public record Command(String action,UUID requestId,String text,String target,Vitals vitals,Integer score,boolean assisted,int mistakes,double amount) {}
     public record Create(String kind,String game,Integer difficulty) {}
     public record Radio(int id,String sender,String text,boolean acknowledged) {}
@@ -38,6 +40,7 @@ public class Rooms {
         public String code,kind,owner,game,day,operator,pending;
         public String incident="", response="", edition="legacy";
         public String distress="clear",phase="lobby";
+        public int horns=com.thelighthouse.server.night.Night.HORNS;
         public String rule,config="fixed-v3";
         public long resets,end;
         public int revision,difficulty,capacity=8,seconds,minimum,maximum,earliest,target;
@@ -73,6 +76,7 @@ public class Rooms {
     }
     public record Match(String type,Room room,Set<String> members){}
     @org.springframework.beans.factory.annotation.Autowired private Competitions competitions;
+    @org.springframework.beans.factory.annotation.Autowired private com.thelighthouse.server.night.Nights nights;
     @org.springframework.beans.factory.annotation.Autowired private org.springframework.context.ApplicationContext context;
     private final JdbcTemplate db;
     private final PlayerRepository players;
@@ -207,6 +211,13 @@ public class Rooms {
     @GetMapping("/{code}")
     public Object get(Authentication a,@PathVariable String code){return view(load(code,false),a.getName());}
 
+    @GetMapping("/{code}/night")
+    public Object night(Authentication a,@PathVariable String code){
+        Room r=load(code,false);
+        allowed(r.companion() && r.member(a.getName()));
+        return nights.report(r.owner).orElseThrow(()->new ResponseStatusException(HttpStatus.NOT_FOUND,"No night on record"));
+    }
+
     @Transactional
     public void sample(String username,String code,Vitals vitals){
         Room r=load(code,true);
@@ -314,7 +325,11 @@ public class Rooms {
                     v.mission!=null && v.mission.length()<=200 && v.device!=null && (v.device.isEmpty()||games.contains(v.device)) &&
                     v.generator!=null && v.generator.length()<=24,"Invalid telemetry");
                 for(int percent:new int[]{v.health,v.stamina,v.fuel,v.charge}) require(percent>=0 && percent<=100,"Invalid percentage");
+                require(v.floor>=0 && v.floor<=7 && v.x>=0 && v.x<=1000 && v.y>=0 && v.y<=1000 && v.heading>=0 && v.heading<=360 &&
+                    v.danger>=0 && v.danger<=2 && v.drowned>=0 && v.drowned<=64,"Invalid position");
                 require(r.now-r.updated>=150,"Telemetry rate exceeded");
+                var night=nights.find(r.owner);
+                if(night!=null)r.horns=night.horns();
                 r.vitals=v;r.updated=r.now;
             }
             case "radio","assist" -> {
@@ -331,6 +346,17 @@ public class Rooms {
                 require(i<r.messages.size(),"Unknown message");
                 var m=r.messages.get(i);allowed(!m.sender.equals(user));
                 r.messages.set(i,new Radio(m.id,m.sender,m.text,true));
+            }
+            case "horn" -> {
+                // A helper can only buy a few seconds. The puzzles and the story stay with the keeper.
+                allowed(!keeper && r.operator!=null);
+                var night=nights.find(r.owner);
+                require(night!=null && r.vitals!=null && r.now-r.updated<10000,"The keeper is not on watch");
+                require(r.vitals.drowned>0,"Nothing is coming ashore");
+                int number=night.horn(r.now);
+                r.horns=night.horns();
+                require(number>0,r.horns==0?"The horn is spent for tonight":"The horn is still building pressure");
+                events.publishEvent(new Horn(r.owner,number,r.horns,HORN_SECONDS));
             }
             case "sos" -> {
                 allowed(keeper && r.operator!=null && r.distress.equals("clear"));

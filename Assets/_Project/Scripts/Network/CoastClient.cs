@@ -17,6 +17,7 @@ namespace TheLightHouse
             public float noise;
             public string generator, mission, device, act, location;
             public int storm,progress,optional,evidence;
+            public int floor,x,y,heading,danger,drowned;
         }
         [Serializable] internal class Operation
         {
@@ -49,7 +50,7 @@ namespace TheLightHouse
             public int difficulty,target,seconds,capacity;
             public string rule,config,edition;
             internal bool Timed=>rule=="charge" || rule=="survival";
-            public int revision,count;
+            public int revision,count,horns,maximum;
             public Entry[] entries;
             public Radio[] messages;
         }
@@ -260,6 +261,30 @@ namespace TheLightHouse
             }
             Changed?.Invoke();
         }
+        IslandChartData chart;
+        DrownedManager shore;
+        StalkerAI crane;
+        int level=-1;
+        /// <summary>Where the operator's map puts him, in thousandths of the sheet for that floor.</summary>
+        void Place(Vitals data)
+        {
+            chart??=JsonUtility.FromJson<IslandChartData>(Resources.Load<TextAsset>("Charts/atlas").text);
+            if(!shore)shore=FindAnyObjectByType<DrownedManager>();
+            if(!crane)crane=FindAnyObjectByType<StalkerAI>(FindObjectsInactive.Include);
+            var at=player.transform.position;
+            level=chart.Locate(at,level,out _);
+            var sheet=chart.layers[level].Project(at);
+            data.floor=level;
+            data.x=Mathf.RoundToInt(Mathf.Clamp01(sheet.x)*1000);
+            data.y=Mathf.RoundToInt(Mathf.Clamp01(sheet.y)*1000);
+            data.heading=Mathf.RoundToInt(Mathf.Repeat(player.transform.eulerAngles.y,360));
+            data.drowned=shore?shore.Ashore:0;
+            var grasp=DrownedGrasp.Current;
+            bool hunting=crane && crane.isActiveAndEnabled && !crane.PostRevealMode;
+            data.danger=hunting && crane.CurrentState==StalkerAI.StalkerState.Hunt || grasp && (grasp.Reaching || grasp.Holding) ? 2 :
+                hunting && crane.CurrentState is StalkerAI.StalkerState.Investigate or StalkerAI.StalkerState.Search or StalkerAI.StalkerState.CheckHidingSpot ||
+                shore && shore.Advancing && data.drowned>0 ? 1 : 0;
+        }
         void Update()
         {
             if(!Signed||State==null)return;
@@ -295,6 +320,7 @@ namespace TheLightHouse
                         noise=Time.time-noiseAt<1?noise:0,mission=task.Length>200?task.Substring(0,200):task,
                         device=device,act=SceneManager.GetActiveScene().name,
                         generator=generator?generator.IsDead?"Offline":"Running":"Unavailable"};
+                    Place(data);
                     if(data.act.StartsWith("Act")){
                         var sample=new Operation{code=room.code,action="telemetry",vitals=data};
                         if(!socket.Send("WATCH_V2",JsonUtility.ToJson(sample)) && queue.Count==0)

@@ -2,6 +2,8 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 export PATH="/opt/homebrew/opt/postgresql@16/bin:$PATH"
+# PostgreSQL refuses to start on macOS when the shell has no locale.
+export LC_ALL="${LC_ALL:-en_US.UTF-8}"
 if [[ -z "${JAVA_HOME:-}" ]]; then
   JAVA_HOME="$HOME/Library/Application Support/TheLightHouse-Demo/jdk21"
   if [[ ! -x "$JAVA_HOME/bin/java" ]]; then JAVA_HOME=$(/usr/libexec/java_home -v 21 2>/dev/null || true); fi

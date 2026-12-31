@@ -12,7 +12,8 @@ namespace TheLightHouse
     {
         [Serializable] sealed class DirectorPayload
         {
-            public float intensity, thunderIn, multiplier;
+            public float intensity, thunderIn, multiplier, hearing, search, seconds;
+            public int left;
             public string id, text, eventId, status;
             public long sentAt;
         }

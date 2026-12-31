@@ -130,6 +130,13 @@ namespace TheLightHouse
             }
         }
 
+        /// <summary>The coastguard's horn. Lower and closer than the ones that drift in by themselves.</summary>
+        internal void SoundHorn()
+        {
+            if (!_foghornSource || !_foghornSource.clip) return;
+            _foghornSource.PlayOneShot(_foghornSource.clip, 1f);
+        }
+
         private IEnumerator FoghornLoop()
         {
             yield return new WaitForSeconds(foghornInitialDelay);

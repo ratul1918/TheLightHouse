@@ -19,4 +19,11 @@ progress{accent-color:#86ceb9;width:100%;height:10px}
 .line{padding:9px 0;border-top:1px solid #39525b;justify-content:space-between;overflow-wrap:anywhere}
 #log{max-height:265px;overflow:auto;margin-bottom:14px}
 #notice{color:#bbd6d5}#emergency.alert{color:#ff937b}
+#chart{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(230px,1fr);gap:24px}
+#island{position:relative}#map{width:100%;display:block;border:1px solid #6d7a63;background:#071015}
+#floor{position:absolute;left:14px;bottom:0;color:var(--gold);letter-spacing:.09em;font-size:13px}
+#threat.uneasy{color:var(--gold)}#threat.hunted{color:#ff937b}
+#hornNote,#report small{color:#9fbab9;font-size:14px;letter-spacing:0}
+#report div{display:flex;justify-content:space-between;gap:12px;padding:5px 0;border-top:1px solid #2c444c}
+@media(max-width:720px){#chart{grid-template-columns:1fr}}
 [hidden]{display:none!important}

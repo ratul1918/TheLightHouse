@@ -106,6 +106,42 @@ namespace TheLightHouse
             mainMenuButton = CreateButton("MainMenuButton", "Leave the island", new Vector2(0.37f, 0.245f), new Vector2(0.63f, 0.31f));
         }
 
+        // The same six lines the server knows. Only the number is ever sent.
+        static readonly string[] LastWords = { "Do not trust the quiet.", "Keep the lamp lit.", "He hears the stairs.",
+            "They move when you look away.", "I should have hidden.", "Tell them I held the light." };
+        RectTransform farewell;
+        Text farewellCaption;
+
+        void OfferWords()
+        {
+            if (farewell) Destroy(farewell.gameObject);
+            farewell = null;
+            var reporter = FindAnyObjectByType<TelemetryReporter>();
+            if (!words || !reporter || !reporter.CanLeaveWords || gameObject.scene.name is "Act1" or "Act2") return;
+            farewell = DeviceSkin.Rect(words.transform, "Last words", new(.2f, .05f), new(.8f, .22f));
+            farewellCaption = Label(farewell, "Caption", ChartTypefaces.Serif, 22, new(0, .76f), Vector2.one);
+            farewellCaption.text = "Leave a last word for the other keepers on watch";
+            farewellCaption.color = new Color32(190, 201, 202, 255);
+            for (int i = 0; i < LastWords.Length; i++)
+            {
+                int phrase = i;
+                float x = i % 3 / 3f, y = .38f - i / 3 * .37f;
+                var button = CreateButton("Words " + i, LastWords[i], Vector2.zero, Vector2.one);
+                var area = (RectTransform)button.transform;
+                area.SetParent(farewell, false);
+                area.anchorMin = new(x + .006f, y);
+                area.anchorMax = new(x + .327f, y + .32f);
+                button.GetComponentInChildren<Text>().fontSize = 19;
+                button.onClick.AddListener(() =>
+                {
+                    bool sent = reporter && reporter.LeaveWords(phrase);
+                    foreach (var other in farewell.GetComponentsInChildren<Button>()) other.gameObject.SetActive(false);
+                    farewellCaption.text = sent ? "“" + LastWords[phrase] + "”   Someone out there will hear it." : "The line is dead.";
+                    if (retryButton) UnityEngine.EventSystems.EventSystem.current?.SetSelectedGameObject(retryButton.gameObject);
+                });
+            }
+        }
+
         private Button CreateButton(string name, string label, Vector2 min, Vector2 max)
         {
             var btnObj = new GameObject(name, typeof(RectTransform), typeof(Image), typeof(Button));
@@ -152,6 +188,7 @@ namespace TheLightHouse
                     : Epitaph(health ? health.Ending : default, gameObject.scene.name);
             }
 
+            OfferWords();
             Cursor.lockState = CursorLockMode.None;
             Cursor.visible = true;
 

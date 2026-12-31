@@ -8,7 +8,7 @@ import org.springframework.stereotype.Component;
 public class ServerMetrics {
     private final AtomicLong activeSessions = new AtomicLong();
     private final AtomicLong outboundDepth = new AtomicLong();
-    private final Counter messagesIn, messagesOut, droppedMessages, reconnects;
+    private final Counter messagesIn, messagesOut, droppedMessages, reconnects, skippedLanes;
     private final Timer tickDuration;
 
     public ServerMetrics(MeterRegistry registry) {
@@ -18,6 +18,7 @@ public class ServerMetrics {
         messagesOut = Counter.builder("lighthouse.websocket.messages.out").register(registry);
         droppedMessages = Counter.builder("lighthouse.websocket.dropped.messages").register(registry);
         reconnects = Counter.builder("lighthouse.websocket.reconnects").register(registry);
+        skippedLanes = Counter.builder("lighthouse.world.lanes.skipped").register(registry);
         tickDuration = Timer.builder("lighthouse.world.tick.duration").publishPercentiles(.5, .95, .99).register(registry);
     }
     void sessionOpened() { activeSessions.incrementAndGet(); }
@@ -25,6 +26,7 @@ public class ServerMetrics {
     void messageIn() { messagesIn.increment(); }
     void messageOut() { messagesOut.increment(); }
     void droppedMessage() { droppedMessages.increment(); }
+    void laneSkipped() { skippedLanes.increment(); }
     void reconnect() { reconnects.increment(); }
     void tick(Runnable action) { tickDuration.record(action); }
     void outboundDepth(long depth) { outboundDepth.set(depth); }

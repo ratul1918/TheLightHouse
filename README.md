@@ -441,7 +441,7 @@ WebSocket uses the existing JSON envelope over TCP. Unity, bot clients and proto
 
 
 
-Incoming WebSocket types include SESSION_CONTEXT, CHECKPOINT, BEAT_REACHED, LAMP_STATE, NOISE_EMITTED, NOISE_BATCH, PLAYER_HID, DEATH and PING. Server types include STORM_STATE, PRESSURE_DELTA, RADIO_MESSAGE, STORY_BEAT, CHECKPOINT_SAVED and PONG. The per-socket positive sequence rejects replay in that connection. Legacy clients may use sequence zero. CHECKPOINT_SAVED acknowledges a game event. Only a successful cloud PUT or an identical current server copy acknowledges database save persistence.
+Incoming WebSocket types include SESSION_CONTEXT, CHECKPOINT, BEAT_REACHED, LAMP_STATE, NOISE_EMITTED, NOISE_BATCH, PLAYER_HID, DEATH and PING. LAST_WORDS carries only the number of a fixed phrase. Server types include STORM_STATE, PRESSURE_DELTA, RADIO_MESSAGE, FOGHORN, LAST_WORDS, STORY_BEAT, CHECKPOINT_SAVED and PONG. The per-socket positive sequence rejects replay in that connection. Legacy clients may use sequence zero. CHECKPOINT_SAVED acknowledges a game event. Only a successful cloud PUT or an identical current server copy acknowledges database save persistence.
 
 ##### Mini-game telemetry
 
@@ -852,7 +852,11 @@ Disabling visual bob does not change audible gameplay events.
 
 ##### ServerStormState
 
-`NetworkClient` publishes `Action<ServerStormStateEvent>` via `GameEvents.ServerStormState` on Unity's main thread after receiving `STORM_STATE`. The immutable payload contains normalized `float Intensity` and per-session `long Sequence`. `ServerDirectorApplier` also applies the server intensity to `StormController` only during the authorized Act 3 storm. The existing rain and wind multiplier stays within ±12% of the authored values. `StormController` returns to authored intensity after disconnection or silence. Remote pressure and story acknowledgments are diagnostic and do not drive AI or story progress.
+`NetworkClient` publishes `Action<ServerStormStateEvent>` via `GameEvents.ServerStormState` on Unity's main thread after receiving `STORM_STATE`. The immutable payload contains normalized `float Intensity` and per-session `long Sequence`. `ServerDirectorApplier` also applies the server intensity to `StormController` only during the authorized Act 3 storm. The existing rain and wind multiplier stays within ±12% of the authored values. `StormController` returns to authored intensity after disconnection or silence. `PRESSURE_DELTA` carries three dials for Acts III to V: `multiplier` (how often the Drowned advance, 0.75 to 1.5), `hearing` (how far Crane hears) and `search` (how long he looks). Acts I and II always receive 1. All three return to 1 within five seconds of silence, so the offline game is unchanged. Story acknowledgments stay diagnostic. The server never commits a beat, a reward or an item.
+
+##### The server's night
+
+`night/Night` holds one keeper's watch on the server, keyed by account and run, and outlives the socket. `ws/TickLanes` shares every connected player between four worker threads. A player always lands on the same lane, so one night is never worked on by two threads, and a lane that is still busy skips a beat. `Nights` writes changed records to `night_reports` from its own thread every five seconds. `GET /v2/night` returns the owner's report and `GET /v2/rooms/{code}/night` returns it to the approved coastguard. Radio lines in `Dispatches` answer what the keeper just did and are used once a night. A coastguard may send `horn` twice a night while figures are ashore. It turns them back one step and holds them for eight seconds. `node tools/connected/night.cjs PORT 60 20` checks all of this with simulated keepers on a disposable service.
 
 ##### ServerConnectionChanged
 

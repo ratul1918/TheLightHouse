@@ -80,6 +80,7 @@ function render(data){
  $("watch").hidden=room.phase!=="watch"||room.operator!==user;
  if($("watch").hidden){notice("Awaiting keeper approval");return}
  const v=room.vitals;
+ chart(v);
  notice("Keeper · "+room.owner+"   /   Channel "+active);
  $("age").textContent=v? v.act+" · "+Math.floor((room.now-room.updated)/1000)+"s since signal":"Waiting for campaign signal";
  $("position").textContent=v?(v.location||v.act)+"   /   Storm intensity "+(v.storm??0)+"%":"";
@@ -108,6 +109,86 @@ function render(data){
   else if(m.sender!==user)node(row,"button","Acknowledge").onclick=guard(()=>command("ack",String(m.id)));
  }
 }
+const floors=["Harrow Rock","Cellar","Ground floor","Keeper study","Upper landing","Lantern room","Lower spiral","Upper spiral"];
+const sheets=floors.map((_,i)=>{const s=new Image();s.src="/map/floor"+i+".png";return s});
+const still=matchMedia("(prefers-reduced-motion: reduce)");
+const mark={x:0,y:0,turn:0,floor:-1,trail:[]};
+let hornAt=-1e9,hornsLeft=2;
+function chart(v){
+ $("chart").hidden=!v;
+ if(!v)return;
+ const fresh=room.now-room.updated<10000;
+ $("floor").textContent=floors[v.floor]+" · "+(v.location||v.act)+(fresh?"":" · last known");
+ const level=fresh?v.danger:0;
+ $("threat").textContent=!fresh?"Signal lost":["Quiet","Something is moving","Hunted"][level];
+ $("threat").className=["","uneasy","hunted"][level];
+ $("shore").textContent=v.drowned?v.drowned+(v.drowned===1?" figure has":" figures have")+" left the water.":"The shallows are empty.";
+ if(room.horns<hornsLeft)hornAt=performance.now();
+ hornsLeft=room.horns;
+ $("horn").disabled=!fresh||!v.drowned||!room.horns||performance.now()-hornAt<20000;
+ $("horn").textContent="Sound the foghorn · "+room.horns+" left";
+}
+$("horn").onclick=guard(()=>command("horn"));
+function paint(time){
+ requestAnimationFrame(paint);
+ const v=room?.vitals;
+ if(!v||$("watch").hidden||document.hidden)return;
+ const c=$("map"),g=c.getContext("2d"),n=c.width,sheet=sheets[v.floor];
+ const calm=still.matches,x=v.x/1000*n,y=(1-v.y/1000)*n;
+ if(mark.floor!==v.floor)Object.assign(mark,{x,y,turn:v.heading,floor:v.floor,trail:[]});
+ mark.x+=(x-mark.x)*.08;mark.y+=(y-mark.y)*.08;
+ mark.turn+=(((v.heading-mark.turn)%360+540)%360-180)*.12;
+ const last=mark.trail.at(-1);
+ if(!last||Math.hypot(last[0]-mark.x,last[1]-mark.y)>9){mark.trail.push([mark.x,mark.y]);if(mark.trail.length>70)mark.trail.shift()}
+ g.globalCompositeOperation="source-over";
+ g.fillStyle="#0a161b";g.fillRect(0,0,n,n);
+ if(sheet.complete)g.drawImage(sheet,0,0,n,n);
+ // The sheet darkens as the lamp dies, and the storm runs across it.
+ g.fillStyle="rgba(4,12,18,"+(.46-.3*v.charge/100)+")";g.fillRect(0,0,n,n);
+ const lamp=v.floor===0?[.494*n,.54*n]:null;
+ if(lamp&&v.charge>3){
+  const turn=calm?.7:time/2600,power=v.charge/100;
+  g.globalCompositeOperation="lighter";
+  const beam=g.createRadialGradient(...lamp,6,...lamp,n*.6);
+  beam.addColorStop(0,"rgba(255,226,160,"+.5*power+")");beam.addColorStop(1,"rgba(255,210,130,0)");
+  g.fillStyle=beam;g.beginPath();g.moveTo(...lamp);g.arc(...lamp,n*.6,turn-.2,turn+.2);g.fill();
+  g.globalCompositeOperation="source-over";
+ }
+ if(v.floor===0&&v.storm>5&&!calm){
+  g.strokeStyle="rgba(170,205,215,"+.3*v.storm/100+")";g.lineWidth=1.5;g.beginPath();
+  for(let i=0;i<90;i++){const rx=(i*397+time*.22)%n,ry=(i*211+time*.5)%n;g.moveTo(rx,ry);g.lineTo(rx+7,ry+20)}
+  g.stroke();
+ }
+ mark.trail.forEach(([tx,ty],i)=>{g.fillStyle="rgba(235,198,128,"+.35*i/mark.trail.length+")";g.beginPath();g.arc(tx,ty,4,0,7);g.fill()});
+ const danger=v.danger,beat=calm?.5:(Math.sin(time/(danger===2?120:danger?300:800))+1)/2;
+ g.strokeStyle=["rgba(134,206,185,","rgba(235,198,128,","rgba(255,110,80,"][danger]+(.85-.5*beat)+")";
+ g.lineWidth=4;g.beginPath();g.arc(mark.x,mark.y,26+beat*(danger===2?26:12),0,7);g.stroke();
+ g.save();g.translate(mark.x,mark.y);g.rotate(mark.turn*Math.PI/180);
+ g.fillStyle="#fff3d6";g.strokeStyle="#08151c";g.lineWidth=3;
+ g.beginPath();g.moveTo(0,-20);g.lineTo(13,15);g.lineTo(0,8);g.lineTo(-13,15);g.closePath();g.fill();g.stroke();g.restore();
+ const since=time-hornAt;
+ if(since<8000&&lamp){
+  for(let i=0;i<4;i++){const r=((since/2600+i/4)%1)*n*.7;
+   g.strokeStyle="rgba(200,225,230,"+.5*(1-r/(n*.7))*(1-since/8000)+")";g.lineWidth=5;g.beginPath();g.arc(...lamp,r,0,7);g.stroke()}
+ }
+}
+requestAnimationFrame(paint);
+const clock=s=>Math.floor(s/60)+"m "+String(s%60).padStart(2,"0")+"s";
+let reporting=false;
+async function report(){
+ if(!active||reporting||$("watch").hidden)return;
+ reporting=true;
+ try{
+  const n=await api("/v2/rooms/"+active+"/night"),box=$("report");
+  box.replaceChildren();
+  for(const [name,value] of [["On watch",clock(n.seconds)],["Times lost",n.deaths],["Sounds made",n.noises],
+    ["Time hidden",clock(n.hidden)],["Lamp failing or dark",clock(n.dark)],
+    ["Island pressure",n.pressure+"%"],...n.games.map(g=>[g.game.replaceAll("-"," "),(g.solved?"repaired":"unfinished")+(g.failed?" · "+g.failed+" failed":"")])]){
+   const row=node(box,"div","");node(row,"span",name);node(row,"span",value);
+  }
+ }catch{$("report").textContent="Waiting for the night to begin."}finally{reporting=false}
+}
+setInterval(report,5000);
 $("resolve").onclick=guard(()=>command("resolve"));
 $("depart").onclick=guard(()=>command("depart"));
 const tips={

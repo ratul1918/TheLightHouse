@@ -6,6 +6,9 @@
 <section id="station" hidden>
 <form id="join"><input required id="code" placeholder="Keeper code" pattern="[0-9A-Fa-f]{6}" maxlength="6"><button>Request watch</button><button type="button" id="logout">Sign out</button></form>
 <div id="watch" hidden>
+<section id="chart"><div id="island"><canvas id="map" width="1024" height="1024" role="img" aria-label="Live island map"></canvas><p id="floor"></p></div>
+<div id="side"><h2 id="threat">Quiet</h2><p id="shore"></p><button id="horn">Sound the foghorn</button><p id="hornNote">Turns them back toward the sea for a few seconds. Twice a night.</p>
+<h2>Night report</h2><div id="report">Waiting for the night to begin.</div></div></section>
 <section><small id="age"></small><p id="position"></p><h2 id="mission"></h2><div id="gauges"></div><p id="power"></p></section>
 <section><h2 id="emergency"></h2><button id="respond">Acknowledge request</button><button id="resolve">Resolve</button><button id="depart">Leave watch</button></section>
 <section><h2>Radio log</h2><div id="log"></div>

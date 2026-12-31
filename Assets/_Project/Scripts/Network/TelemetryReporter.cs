@@ -112,6 +112,10 @@ namespace TheLightHouse
 
         void MiniGame(MiniGameResult result) => Report("MINI_GAME", JsonUtility.ToJson(result));
 
+        /// <summary>One fixed phrase. Free text never leaves the machine.</summary>
+        internal bool CanLeaveWords => Enabled && !string.IsNullOrEmpty(owner) && client && client.IsConnected;
+        internal bool LeaveWords(int phrase) => CanLeaveWords && client.Send("LAST_WORDS", "{\"phrase\":" + phrase + "}");
+
         void Death() => Report("DEATH", "{}");
 
         void Hidden(PlayerHiddenEvent value)

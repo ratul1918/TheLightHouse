@@ -29,13 +29,14 @@ app:
     storm-rate: ${WORLD_STORM_RATE:0.45}
     act-rate-step: ${WORLD_ACT_RATE_STEP:0.12}
     pressure-min: ${WORLD_PRESSURE_MIN:0.75}
-    pressure-max: ${WORLD_PRESSURE_MAX:2.0}
+    pressure-max: ${WORLD_PRESSURE_MAX:1.5}
     hide-threshold: ${WORLD_HIDE_THRESHOLD:8.0}
     weak-lamp-threshold: ${WORLD_WEAK_LAMP_THRESHOLD:6.0}
     pressure-step: ${WORLD_PRESSURE_STEP:0.03}
     death-relaxation: ${WORLD_DEATH_RELAXATION:0.08}
     send-interval: ${WORLD_SEND_INTERVAL:1.0}
-    radio-interval: ${WORLD_RADIO_INTERVAL:12.0}
+    radio-interval: ${WORLD_RADIO_INTERVAL:28.0}
+    lanes: ${WORLD_LANES:4}
   telemetry:
     queue-capacity: ${TELEMETRY_QUEUE_CAPACITY:4096}
     batch-size: ${TELEMETRY_BATCH_SIZE:128}

@@ -38,6 +38,10 @@ public final class GameSession {
     private volatile String subscription="";
     boolean subscribed(String category,int difficulty){return subscription.equals(category+"/"+difficulty);}
     java.util.function.Consumer<JsonNode> samples,progress;
+    // Set by the registry. A session without them still works, which keeps the unit tests small.
+    java.util.function.Function<java.util.UUID,com.thelighthouse.server.night.Night> nights=run->null;
+    java.util.function.BiConsumer<com.thelighthouse.server.night.Night,Integer> lastWords=(night,phrase)->{};
+    private com.thelighthouse.server.night.Night night;
 
     private java.util.UUID runId;
     public synchronized void accept(SocketEnvelope message){
@@ -72,6 +76,11 @@ public final class GameSession {
                 if ("SESSION_CONTEXT".equals(message.type())) {
                     try { runId = java.util.UUID.fromString(message.payload().path("runId").asText()); }
                     catch (IllegalArgumentException ignored) { runId = null; }
+                    night = nights.apply(runId);
+                    director.follow(night);
+                } else if ("LAST_WORDS".equals(message.type())) {
+                    if (night != null) lastWords.accept(night, message.payload().path("phrase").intValue());
+                    continue;
                 } else {
                     boolean accepted = telemetry.enqueue(username, message.type(), message.payload(), runId);
                     if (MiniGamePayload.TYPE.equals(message.type()))

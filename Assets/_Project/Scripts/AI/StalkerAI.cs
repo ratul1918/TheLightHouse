@@ -55,6 +55,8 @@ namespace TheLightHouse
         float serverHearingMultiplier=1f;
         public void SetServerHearingMultiplier(float value)=>serverHearingMultiplier=Mathf.Clamp(value,.5f,2f);
         public void ClearServerHearingMultiplier()=>serverHearingMultiplier=1f;
+        float serverSearchMultiplier=1f;
+        internal void SetServerSearchMultiplier(float value)=>serverSearchMultiplier=Mathf.Clamp(value,.5f,1.5f);
         [SerializeField] private bool bindNavigationOnAwake;
         private NavMeshAgent agent;
         [SerializeField] private StormSettings stormSettings;
@@ -694,7 +696,7 @@ namespace TheLightHouse
         }
         void BeginSearch()
         {
-            searchTimeRemaining=stormSettings&&transform.position.y>=stormSettings.lanternY?stormSettings.lanternSearchTime:searchDuration;searchedPoints=0;
+            searchTimeRemaining=stormSettings&&transform.position.y>=stormSettings.lanternY?stormSettings.lanternSearchTime:searchDuration*serverSearchMultiplier;searchedPoints=0;
             StopNavigation();
             deviceAt=-1;
             ChangeState(StalkerState.Search);

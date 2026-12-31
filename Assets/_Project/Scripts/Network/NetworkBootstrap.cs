@@ -30,6 +30,7 @@ namespace TheLightHouse
             client.Configure(config, dispatcher);
             root.AddComponent<CoastClient>();
             root.AddComponent<WatchRadio>();
+            root.AddComponent<RaceBoard>();
             auth.TokenAccepted += client.Connect;
             NetworkRuntimeState.SetStatus("Logging in", false);
             auth.Authenticate(config, token =>

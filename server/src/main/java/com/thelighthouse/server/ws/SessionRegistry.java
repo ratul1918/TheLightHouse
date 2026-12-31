@@ -3,6 +3,7 @@ package com.thelighthouse.server.ws;
 import com.thelighthouse.server.security.JwtService;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.annotation.PreDestroy;
+import java.util.Map;
 import java.util.concurrent.*;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
@@ -23,7 +24,9 @@ public class SessionRegistry {
             new ArrayBlockingQueue<Runnable>(32),Thread.ofPlatform().name("race-progress-"+i).factory(),
             (task,pool)->metricsDropped())).toList();
     private void metricsDropped(){metrics.droppedMessage();}
-    @PreDestroy void stopWatches(){watches.shutdownNow();races.forEach(ThreadPoolExecutor::shutdownNow);}
+    @org.springframework.beans.factory.annotation.Autowired private com.thelighthouse.server.night.Nights nights;
+    private final TickLanes<Map.Entry<String,Active>> lanes;
+    @PreDestroy void stopWatches(){lanes.close();watches.shutdownNow();races.forEach(ThreadPoolExecutor::shutdownNow);}
     public boolean online(String user){
         return sessions.values().stream().anyMatch(a->a.identity.username().equals(user)&&jwt.active(a.identity));
     }
@@ -41,8 +44,9 @@ public class SessionRegistry {
     private record Active(JwtService.Session identity, GameSession game) {}
     private final ConcurrentHashMap<String,Active> sessions=new ConcurrentHashMap<>();private final ExecutorService senders=Executors.newThreadPerTaskExecutor(Thread.ofVirtual().name("lh-send-", 1).factory());private final ObjectMapper json;private final JwtService jwt;private final Semaphore capacity;private final TelemetryService telemetry;private final ServerMetrics metrics;private final int inboundCapacity,outboundCapacity;private final double stormRate,actRateStep,pressureMin,pressureMax,hideThreshold,weakLampThreshold,pressureStep,deathRelaxation,sendInterval,radioInterval;
     public SessionRegistry(ObjectMapper json, JwtService jwt, @Value("${app.websocket.max-connections:512}") int maximum,@Value("${app.websocket.inbound-capacity}") int inboundCapacity,@Value("${app.websocket.outbound-capacity}") int outboundCapacity,
-        @Value("${app.world.storm-rate:0.45}") double stormRate,@Value("${app.world.act-rate-step:0.12}") double actRateStep,@Value("${app.world.pressure-min:0.75}") double pressureMin,@Value("${app.world.pressure-max:2.0}") double pressureMax,@Value("${app.world.hide-threshold:8.0}") double hideThreshold,@Value("${app.world.weak-lamp-threshold:6.0}") double weakLampThreshold,@Value("${app.world.pressure-step:0.03}") double pressureStep,@Value("${app.world.death-relaxation:0.08}") double deathRelaxation,@Value("${app.world.send-interval:1.0}") double sendInterval,@Value("${app.world.radio-interval:12.0}") double radioInterval, TelemetryService telemetry, ServerMetrics metrics){
-        this.json=json;this.jwt=jwt;this.capacity=new Semaphore(maximum);this.telemetry=telemetry;this.metrics=metrics;this.inboundCapacity=inboundCapacity;this.outboundCapacity=outboundCapacity;this.stormRate=stormRate;this.actRateStep=actRateStep;this.pressureMin=pressureMin;this.pressureMax=pressureMax;this.hideThreshold=hideThreshold;this.weakLampThreshold=weakLampThreshold;this.pressureStep=pressureStep;this.deathRelaxation=deathRelaxation;this.sendInterval=sendInterval;this.radioInterval=radioInterval;}
+        @Value("${app.world.storm-rate:0.45}") double stormRate,@Value("${app.world.act-rate-step:0.12}") double actRateStep,@Value("${app.world.pressure-min:0.75}") double pressureMin,@Value("${app.world.pressure-max:2.0}") double pressureMax,@Value("${app.world.hide-threshold:8.0}") double hideThreshold,@Value("${app.world.weak-lamp-threshold:6.0}") double weakLampThreshold,@Value("${app.world.pressure-step:0.03}") double pressureStep,@Value("${app.world.death-relaxation:0.08}") double deathRelaxation,@Value("${app.world.send-interval:1.0}") double sendInterval,@Value("${app.world.radio-interval:28.0}") double radioInterval,@Value("${app.world.lanes:4}") int laneCount, TelemetryService telemetry, ServerMetrics metrics){
+        this.json=json;this.jwt=jwt;this.capacity=new Semaphore(maximum);this.telemetry=telemetry;this.metrics=metrics;this.inboundCapacity=inboundCapacity;this.outboundCapacity=outboundCapacity;this.stormRate=stormRate;this.actRateStep=actRateStep;this.pressureMin=pressureMin;this.pressureMax=pressureMax;this.hideThreshold=hideThreshold;this.weakLampThreshold=weakLampThreshold;this.pressureStep=pressureStep;this.deathRelaxation=deathRelaxation;this.sendInterval=sendInterval;this.radioInterval=radioInterval;
+        lanes=new TickLanes<>(laneCount,e->e.getValue().identity.username(),this::tick,metrics::laneSkipped);}
     public void register(WebSocketSession socket, JwtService.Session identity) {
         if (!capacity.tryAcquire()) throw new IllegalStateException("Server at capacity");
         var game = new GameSession(socket, identity.username(), json, inboundCapacity, outboundCapacity,
@@ -66,6 +70,8 @@ public class SessionRegistry {
                 metrics.droppedMessage();
             }
         });
+        game.nights=run->nights.open(identity.username(),run);
+        game.lastWords=this::spread;
         var active = new Active(identity, game);
         if (sessions.putIfAbsent(game.id(), active) != null) {
             capacity.release();
@@ -126,9 +132,29 @@ public class SessionRegistry {
     }
 
     public void tickAll() {
-        sessions.forEach((id, active) -> {
-            if (jwt.active(active.identity())) active.game().tick();
-            else remove(id);
+        var round=lanes.tick(java.util.List.copyOf(sessions.entrySet()));
+        if(trace && !sessions.isEmpty())round.thenRun(()->log.info("Night lanes have served {} player turns",lanes.handled()));
+    }
+    private void tick(Map.Entry<String,Active> entry) {
+        if (jwt.active(entry.getValue().identity())) entry.getValue().game().tick();
+        else remove(entry.getKey());
+    }
+
+    /** A dead keeper's words go to everyone else on watch, with no name on them. */
+    private void spread(com.thelighthouse.server.night.Night from,int phrase) {
+        if(!from.lastWords(System.currentTimeMillis()))return;
+        var words=json.createObjectNode().put("id","words-"+phrase)
+            .put("text",com.thelighthouse.server.night.Dispatches.LAST_WORDS.get(phrase)).put("act",from.act());
+        sessions.forEach((id,a)->{
+            if(!a.identity.username().equals(from.user()) && jwt.active(a.identity))a.game.emit("LAST_WORDS",words);
+        });
+    }
+    @org.springframework.transaction.event.TransactionalEventListener
+    public void horn(com.thelighthouse.server.connected.Rooms.Horn call) {
+        if(trace)log.info("Foghorn {} for a keeper on {}",call.number(),Thread.currentThread().getName());
+        var signal=json.createObjectNode().put("id","horn-"+call.number()).put("left",call.left()).put("seconds",call.seconds());
+        sessions.forEach((id,a)->{
+            if(a.identity.username().equals(call.keeper()) && jwt.active(a.identity))a.game.emit("FOGHORN",signal);
         });
     }
 

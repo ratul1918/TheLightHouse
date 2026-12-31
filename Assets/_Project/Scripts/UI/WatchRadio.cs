@@ -116,7 +116,7 @@ namespace TheLightHouse
                 room.distress == "clear" && (incoming == null || incoming.acknowledged) &&
                 Time.unscaledTime >= expandedUntil)
             {
-                panel.sizeDelta = new Vector2(Mathf.Min(width, 410), 34);
+                panel.sizeDelta = new Vector2(Mathf.Min(width, 470), 34);
                 panel.anchoredPosition = new Vector2(0, -32);
                 label.text = "Coastguard online   ·   F2 Category   ·   F9 Radio";
                 return;

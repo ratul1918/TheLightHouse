@@ -245,8 +245,31 @@ namespace TheLightHouse
             frozen = value;
             RefreshPresentationGate();
         }
-        public void SetServerPressure(float value)=>readingSpeed=Mathf.Clamp(value,.5f,2f);
-        public void ClearServerPressure()=>readingSpeed=1f;
+        float serverPressure=1f, hornUntil;
+        // Kept apart from the reading slowdown, which owns its own dial.
+        public void SetServerPressure(float value)=>serverPressure=Mathf.Clamp(value,.5f,2f);
+        public void ClearServerPressure()=>serverPressure=1f;
+        internal bool HornSounding => Time.time < hornUntil;
+        internal int Ashore
+        {
+            get
+            {
+                if (!night || !threat || frozen || dawnActive || figures==null) return 0;
+                int count=0;
+                foreach (var figure in figures)
+                    if (CanAdvanceFigure(figure) && figure.ApproachFraction>0) count++;
+                return count;
+            }
+        }
+        /// <summary>The foghorn turns them back a step and holds them there while it sounds.</summary>
+        internal void Horn(float seconds)
+        {
+            if (frozen || dawnActive || !night) return;
+            hornUntil=Time.time+seconds;
+            nextAdvance=Mathf.Max(nextAdvance,hornUntil);
+            approachingFigure=figures.Length;
+            Pulse();
+        }
         void Pulse()
         {
             if (frozen || dawnActive || !SampleView()) return;
@@ -336,7 +359,7 @@ namespace TheLightHouse
             float interval = storm && stormSettings
                 ? (lamp == LampState.Failing ? stormSettings.failingAdvanceInterval : stormSettings.extinguishedAdvanceInterval)
                 : advanceInterval / Mathf.Max(.01f, rate);
-            interval /= Mathf.Max(.05f, readingSpeed) * finalePressure;
+            interval /= Mathf.Max(.05f, readingSpeed) * finalePressure * serverPressure;
             if(nightWatch && !storm && !teaching) interval/=nightStrideRate;
             waveStart = Time.time;
             waveSpread = interval * approachSpread;

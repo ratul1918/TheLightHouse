@@ -25,7 +25,7 @@ Start in `Assets/_Project/Scripts/`. Search these class names within the listed 
 | MiniGames, Lamp | Named game classes, MiniGameScreen, MiniGameRewards, CrankStation, LampController |
 | Environment, Story, UI | HarrowDressing, HarrowKeeping, HarrowJoinery, HouseUnease, Keepsake, WaxStamp, MenuProgress, ChartTypefaces |
 | Audio, Player | CampaignSoundscape, SpatialAudio, VoiceoverDirector, RadioReceiver, FootstepSystem |
-| Network, UI | AuthClient, CloudSaveClient, CoastClient, RunTracker, MainThreadDispatcher, ConnectedMenu |
+| Network, UI | AuthClient, CloudSaveClient, CoastClient, RunTracker, MainThreadDispatcher, ConnectedMenu, RaceBoard |
 
 Encounters — `DrownedGrasp` (Acts III to V, right mouse shoves it off, a lit lamp stops it), `DrownedVoice`, `StalkerAI.Encounter`, `CatchSequence`. `StrideGait` plants every foot. `ZombieCaptain` rigs Crane's night form from the owner's model (menu **Characters → Rebuild Crane's Night Form**) and `CoatTails` swings its coat. `MusicDirector` runs three danger steps, then silence. `HarrowGrounds` places graves, wreck, nets and wall marks at run time. Regenerate sounds with `tools/audio/encounter_voices.py` and marks with `tools/art/house_traces.py`.
 
@@ -40,6 +40,6 @@ Characters use `TheLightHouse/Harrow Flesh` (`Shaders/HarrowFlesh.shader`; keywo
 ## Focused verification
 
 - Use a disposable Unity copy with README and isolated saves. Under `TheLightHouse.Editor`, use `SpatialAudioValidation.RunBatch`, `StandaloneMiniGameBindings.Validate` or `InteriorValidation.RunRoutes`. For `.Run` fixtures, check product-name suffixes first. CraneEncounterValidation requires ` Crane QA`, CraneGuardPlayModeValidation ` Guard QA`, DesktopReleaseValidation ` Release QA`. Never run destructive tests on player data.
-- [Connected setup](README.md#connected-survival) — Java 21, Maven, Spring Boot 3.4.5, PostgreSQL 16. Run `mvn -f server/pom.xml test`. macOS demo uses `./scripts/keeper-demo.sh start`, `records`, `stop`. Default HTTP port 8080, WebSocket `/ws`. Keep secrets local. `python3 tools/connected/check.py PORT` writes real records. Use a disposable loopback service.
-- Java root `server/src/main/java/com/thelighthouse/server/` — ws/SessionRegistry, ws/WorldClock, connected/RoomClock, telemetry/TelemetryService. Flyway SQL under `server/src/main/resources/db/migration/`.
+- [Connected setup](README.md#connected-survival) — Java 21, Maven, Spring Boot 3.4.5, PostgreSQL 16. Run `mvn -f server/pom.xml test`. macOS demo uses `./scripts/keeper-demo.sh start`, `records`, `stop`. Default HTTP port 8080, WebSocket `/ws`. Keep secrets local. `python3 tools/connected/check.py PORT` writes real records. Use a disposable loopback service. `node tools/connected/night.cjs PORT 60 20` runs simulated keepers against it.
+- Java root `server/src/main/java/com/thelighthouse/server/` — ws/SessionRegistry, ws/TickLanes, ws/WorldDirector, ws/WorldClock, night/Nights, connected/RoomClock, telemetry/TelemetryService. Flyway SQL under `server/src/main/resources/db/migration/`.
 - Test affected paths. Distinguish Editor measurements, standalone results and human approval. EnvironmentCampaignValidation stops at its first-light check, because it skips the lit-lamp phase that DawnController now requires. Refresh stale facts here when the baseline changes.

@@ -145,6 +145,38 @@ namespace TheLightHouse
                     .Append((stats.crew?"Earned   ":"—   ")+"Coastguard Crew").ToString();
             });
         }
+        [Serializable] class NightGame { public string game; public bool solved; public int failed; }
+        [Serializable] class Night
+        {
+            public string act;
+            public int seconds,deaths,noises,hides,hidden,longestHide,dark,horns,pressure;
+            public float loudest;
+            public NightGame[] games;
+        }
+        static string Clock(int seconds)=>seconds>=3600?$"{seconds/3600}h {seconds/60%60}m":$"{seconds/60}m {seconds%60:00}s";
+        void NightReport()
+        {
+            ButtonAt("Refresh",0,2,Draw);
+            ButtonAt("Back to profile",1,2,()=>Open("Profile"));
+            detail.rectTransform.anchorMin=new(0,.16f);
+            if(!client || !client.Signed){detail.text="The coast station keeps a report for keepers who are signed in.";return;}
+            var target=detail;
+            target.text="Asking the coast station…";
+            client.Request("/v2/night",null,json=>{
+                if(!target)return;
+                if(json==null){target.text="No night on record yet. Start a watch while signed in.";return;}
+                var n=JsonUtility.FromJson<Night>(json);
+                var s=new StringBuilder("LAST NIGHT   /   "+n.act.Replace("Act","Act ")+"\n\n");
+                s.AppendLine($"On watch   {Clock(n.seconds)}      Times lost   {n.deaths}");
+                s.AppendLine($"Sounds you made   {n.noises}      Loudest carried   {n.loudest:0} m");
+                s.AppendLine($"Hid {n.hides} times for {Clock(n.hidden)}      Longest   {Clock(n.longestHide)}");
+                s.AppendLine($"Lamp failing or dark   {Clock(n.dark)}      Foghorn calls   {n.horns}");
+                s.AppendLine();
+                if(n.games!=null)foreach(var g in n.games)
+                    s.AppendLine((Array.Find(MiniGameDefinition.All,d=>d.Id==g.game)?.Title??g.game)+"   "+(g.solved?"Repaired":"Unfinished")+(g.failed>0?$"   {g.failed} failed":""));
+                target.text=s.ToString();
+            });
+        }
         void Draw()
         {
             heading.text=tab;
@@ -165,12 +197,14 @@ namespace TheLightHouse
             }
             if(tab=="Settings"){Close();menu.ShowSettings();return;}
             if(tab=="Watch records"){WatchRecords();return;}
+            if(tab=="Night report"){NightReport();return;}
             if(tab=="Profile"){
                 if(WatchLog.Current)ButtonAt("Watch records",0,1,()=>Open("Watch records"));
                 var p=KeeperProfile.Current;
                 detail.text=(client && client.Signed?client.User:"Local keeper")+"\n\nJacket · "+KeeperProfile.Colors[p.jacket]+"     Boots · "+KeeperProfile.Colors[p.boots]+"\nDifficulty · "+p.difficulty+"\nCloud · "+NetworkRuntimeState.CloudStatus;
                 var save=FindAnyObjectByType<SaveSystem>();
                 if(save && save.TryPreviewSlot(save.CurrentSlot,out var data))detail.text+="\nCheckpoint · "+data.act;
+                ButtonAt("Night report",1,1,()=>Open("Night report"));
                 ButtonAt("Personal rankings",1,0,()=>Open("Leaderboards"));
                 if(client && client.Signed){
                     var profile=detail;

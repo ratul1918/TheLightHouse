@@ -270,6 +270,54 @@ class BackendFinalizationIntegrationTest {
             .isEqualTo(HttpStatus.FORBIDDEN);
     }
 
+    @Test void nightSurvivesADroppedSocketAndTheHornReachesOnlyItsKeeper() throws Exception {
+        String keeper=account(), helper=account(), stranger=account();
+        var post=HttpMethod.POST;
+        String run=call("/runs/start?difficulty=1",post,keeper,null).getBody().path("id").asText();
+        String path="/v2/rooms/"+call("/v2/rooms",post,keeper,Map.of("kind","companion")).getBody().path("code").asText();
+        java.util.function.Supplier<String> id=()->UUID.randomUUID().toString();
+        String name=call(path,post,helper,Map.of("action","join","requestId",id.get())).getBody().path("pending").asText();
+        if(name.isEmpty())name=call(path,HttpMethod.GET,keeper,null).getBody().path("pending").asText();
+        call(path,post,keeper,Map.of("action","approve","target",name,"requestId",id.get()));
+        var client=HttpClient.newHttpClient();
+        String context="{\"type\":\"SESSION_CONTEXT\",\"seq\":1,\"payload\":{\"act\":\"Act3\",\"checkpoint\":\"A3-B02\",\"runId\":\""+run+"\"}}";
+        var other=new SocketProbe();
+        var otherSocket=connect(client,stranger,other).get(8,TimeUnit.SECONDS);
+        var first=new SocketProbe();
+        var socket=connect(client,keeper,first).get(8,TimeUnit.SECONDS);
+        WebSocket back=null;
+        try{
+            socket.sendText(context,true).get(5,TimeUnit.SECONDS);
+            socket.sendText("{\"type\":\"DEATH\",\"seq\":2,\"payload\":{}}",true).get(5,TimeUnit.SECONDS);
+            assertThat(first.await("PRESSURE_DELTA").path("payload").path("hearing").asDouble()).isBetween(.5,1.4);
+            socket.sendText("{\"type\":\"LAST_WORDS\",\"seq\":3,\"payload\":{\"phrase\":1}}",true).get(5,TimeUnit.SECONDS);
+            assertThat(other.await("LAST_WORDS").path("payload").path("text").asText()).isEqualTo("Keep the lamp lit.");
+            socket.abort();
+            var second=new SocketProbe();
+            back=connect(client,keeper,second).get(8,TimeUnit.SECONDS);
+            back.sendText(context,true).get(5,TimeUnit.SECONDS);
+            second.await("PRESSURE_DELTA");
+            assertThat(call("/v2/night",HttpMethod.GET,keeper,null).getBody().path("deaths").asInt()).isOne();
+            assertThat(call(path+"/night",HttpMethod.GET,helper,null).getBody().path("run").asText()).isEqualTo(run);
+            assertThat(call(path+"/night",HttpMethod.GET,stranger,null).getStatusCode()).isEqualTo(HttpStatus.FORBIDDEN);
+            var vitals=new java.util.HashMap<String,Object>(Map.of("health",80,"stamina",80,"fuel",50,"charge",50,"noise",3,
+                "act","Act3","generator","Flooded","device","","mission","Hold","location","Courtyard"));
+            vitals.putAll(Map.of("floor",0,"x",512,"y",300,"heading",90,"danger",2,"drowned",3));
+            var sent=call(path,post,keeper,Map.of("action","telemetry","requestId",id.get(),"vitals",vitals)).getBody();
+            assertThat(sent.path("vitals").path("x").asInt()).isEqualTo(512);
+            assertThat(call(path,post,keeper,Map.of("action","horn","requestId",id.get())).getStatusCode()).isEqualTo(HttpStatus.FORBIDDEN);
+            var horn=Map.of("action","horn","requestId",id.get());
+            assertThat(call(path,post,helper,horn).getBody().path("horns").asInt()).isOne();
+            assertThat(call(path,post,helper,horn).getBody().path("horns").asInt()).isOne();
+            assertThat(second.await("FOGHORN").path("payload").path("left").asInt()).isOne();
+            assertThat(call(path,post,helper,Map.of("action","horn","requestId",id.get())).getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
+            assertThat(other.frames).noneMatch(f->f.contains("FOGHORN"));
+            long end=System.nanoTime()+TimeUnit.SECONDS.toNanos(12);
+            while(db.queryForObject("select count(*) from night_reports where run_id=?",Integer.class,UUID.fromString(run))==0 && System.nanoTime()<end)Thread.sleep(100);
+            assertThat(db.queryForObject("select report from night_reports where run_id=?",String.class,UUID.fromString(run))).contains("\"deaths\":1");
+        }finally{socket.abort();otherSocket.abort();if(back!=null)back.abort();}
+    }
+
     void waitForRows(String a, String b) throws InterruptedException {
         long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(7);
         int first, second;

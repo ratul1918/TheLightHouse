@@ -16,8 +16,8 @@ namespace TheLightHouse
         string checkpoint = "start";
         public event Action<float,float> NoiseBatchReady;
         void Awake(){DontDestroyOnLoad(gameObject);client=FindAnyObjectByType<NetworkClient>();}
-        void OnEnable(){GameEvents.NoiseEmitted+=Noise;GameEvents.PlayerHidden+=Hidden;GameEvents.LampStateChanged+=Lamp;GameEvents.StoryBeatTriggered+=Beat;GameEvents.CheckpointReached+=Checkpoint;GameEvents.ServerConnectionChanged+=Connection;StartCoroutine(FlushNoise());}
-        void OnDisable(){GameEvents.NoiseEmitted-=Noise;GameEvents.PlayerHidden-=Hidden;GameEvents.LampStateChanged-=Lamp;GameEvents.StoryBeatTriggered-=Beat;GameEvents.CheckpointReached-=Checkpoint;GameEvents.ServerConnectionChanged-=Connection;StopAllCoroutines();}
+        void OnEnable(){GameEvents.NoiseHeard+=Noise;GameEvents.PlayerHidden+=Hidden;GameEvents.LampStateChanged+=Lamp;GameEvents.StoryBeatTriggered+=Beat;GameEvents.CheckpointReached+=Checkpoint;GameEvents.ServerConnectionChanged+=Connection;StartCoroutine(FlushNoise());}
+        void OnDisable(){GameEvents.NoiseHeard-=Noise;GameEvents.PlayerHidden-=Hidden;GameEvents.LampStateChanged-=Lamp;GameEvents.StoryBeatTriggered-=Beat;GameEvents.CheckpointReached-=Checkpoint;GameEvents.ServerConnectionChanged-=Connection;StopAllCoroutines();}
         void Connection(ServerConnectionChangedEvent value)
         {
             if (value.Connected) PublishContext();
@@ -33,7 +33,8 @@ namespace TheLightHouse
                 runId = GetComponent<RunTracker>()?.ActiveRunId
             }));
         }
-        void Noise(NoiseEmittedEvent e)=>noiseTotal+=Mathf.Max(0,e.Loudness);
+        // Only what Daniel does himself. Thunder and knocking are not his fault.
+        void Noise(NoiseEmittedEvent e){if(e.PlayerAction)noiseTotal=Mathf.Min(100,noiseTotal+Mathf.Max(0,e.Loudness));}
         void Hidden(PlayerHiddenEvent e){hidden=e.IsHidden;}
         void Lamp(LampStateChangedEvent e){lampState=e.Current;lampCharge=e.IntensityNormalized;Send("LAMP_STATE",JsonUtility.ToJson(new LampPayload{state=lampState.ToString(),charge=lampCharge}));}
         void Beat(StoryBeatTriggeredEvent e){if(e.Id.Length>1&&e.Id[0]=='A')act="Act"+e.Id[1];}

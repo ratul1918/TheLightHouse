@@ -102,7 +102,10 @@ namespace TheLightHouse
 
         public void ReceiveServerMessage(string id, string text)
         {
-            if (!string.IsNullOrEmpty(text)) GameEvents.RequestDialogue(new("Marta", text) { voiceEmitter = audioSource });
+            if (string.IsNullOrEmpty(text)) return;
+            GameEvents.RaiseAudioCue(new("device.radio", transform.position, .5f, .9f));
+            // From Act IV the set answers by itself. Nobody signs those lines.
+            GameEvents.RequestDialogue(new(id != null && id.StartsWith("marta") ? "Marta" : "Radio", text) { voiceEmitter = audioSource });
         }
 
     }
