@@ -27,8 +27,34 @@ namespace TheLightHouse
             return graphic;
         }
 
+        Text words;
+        void Say(bool show)
+        {
+            if (!words)
+            {
+                if (!show) return;
+                words = new GameObject("Skip words", typeof(RectTransform)).AddComponent<Text>();
+                words.transform.SetParent(transform, false);
+                words.font = Resources.Load<Font>("Interface/Inter") ?? Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+                words.text = "Keep holding to skip";
+                words.alignment = TextAnchor.LowerCenter;
+                words.horizontalOverflow = HorizontalWrapMode.Overflow;
+                words.verticalOverflow = VerticalWrapMode.Overflow;
+                words.color = new Color32(232, 215, 174, 255);
+                words.raycastTarget = false;
+                words.rectTransform.anchorMin = words.rectTransform.anchorMax = new(.5f, .104f);
+                words.rectTransform.pivot = new(.5f, 0);
+                words.rectTransform.anchoredPosition = Vector2.zero;
+            }
+            if (show) words.fontSize = Mathf.Max(12, Mathf.RoundToInt(rectTransform.rect.height * .019f));
+            words.enabled = show;
+        }
+
         internal void Set(float closure, float held)
         {
+            // A tap of the key drew a loose dash at the foot of the picture. Wait until it is meant.
+            if (held < .22f) held = 0;
+            Say(held > 0);
             float top = closure * closure * (3 - 2 * closure);
             float bottom = Mathf.SmoothStep(0,1,Mathf.InverseLerp(.13f,.98f,closure));
             enabled = top > 0 || held > 0;
@@ -46,8 +72,27 @@ namespace TheLightHouse
             if (upper > 0) Lid(mesh,r,true,upper);
             if (lower > 0) Lid(mesh,r,false,lower);
             if (progress <= 0) return;
+            Plate(mesh,r);
             Bar(mesh,r,1,new Color32(30,34,38,210));
             Bar(mesh,r,progress,new Color32(232,215,174,255));
+        }
+
+        // A dark ground behind the words, feathered at both ends.
+        static void Plate(VertexHelper mesh, Rect r)
+        {
+            float[] across = { .39f, .43f, .57f, .61f };
+            int n = mesh.currentVertCount;
+            for (int i = 0; i < 4; i++)
+            {
+                var ink = new Color32(6, 12, 16, (byte)(i is 0 or 3 ? 0 : 242));
+                float x = r.xMin + r.width * across[i];
+                mesh.AddVert(new(x, r.yMin + r.height * .080f), ink, Vector2.zero);
+                mesh.AddVert(new(x, r.yMin + r.height * .135f), ink, Vector2.zero);
+                if (i == 0) continue;
+                int k = n + i * 2;
+                mesh.AddTriangle(k - 2, k - 1, k + 1);
+                mesh.AddTriangle(k - 2, k + 1, k);
+            }
         }
 
         static void Bar(VertexHelper mesh, Rect r, float amount, Color32 color)

@@ -173,7 +173,7 @@ namespace TheLightHouse
         /// Keeper's iron locker around the old plank hiding box, front along +X, origin at its centre.
         /// Part 0 is painted plate, 1 bare iron, 2 oilskin. The screen form is a riveted lamp guard with an open top rail.
         /// </summary>
-        internal static Mesh Locker(bool screen)
+        internal static Mesh Locker(bool screen, bool coats = true)
         {
             const float x = .70f, y = 1.1f, z = .70f;
             var b = new Builder(3);
@@ -185,7 +185,7 @@ namespace TheLightHouse
             for (int side = -1; side <= 1; side += 2)
             {
                 Plate(new(0, mid, side * z), new(x * 2, tall, .03f), .3f);
-                Plate(new(x, mid, side * .42f), new(.03f, tall - .08f, .54f), .55f);
+                Plate(new(x, mid, side * (coats ? .42f : .347f)), new(.03f, tall - .08f, coats ? .54f : .686f), .55f);
                 for (int end = -1; end <= 1; end += 2)
                     Iron(new(end * x, 0, side * z), new(.055f, y * 2, .055f));
                 Iron(new(0, -y + .07f, side * z), new(x * 2, .07f, .05f));
@@ -222,6 +222,7 @@ namespace TheLightHouse
             else
             {
                 Plate(new(0, y - .01f, 0), new(x * 2 + .06f, .035f, z * 2 + .06f), .8f);
+                if (!coats) return b.Finish("Iron locker", Vector3.one);
                 Iron(new(-.1f, .84f, z + .05f), new(.03f, .03f, .1f));
                 Coat(b, 2, new(-.1f, .84f, z + .15f), .92f);
                 Iron(new(.42f, .84f, z + .05f), new(.03f, .03f, .1f));

@@ -34,6 +34,7 @@ namespace TheLightHouse
             dressing.Haunt(act);
             dressing.Climb(act);
             dressing.Refit(act);
+            dressing.Mend(act);
             dressing.Landscape(scene);
             dressing.Rise(act);
             NishiNight.Begin(root, act);
@@ -41,7 +42,7 @@ namespace TheLightHouse
             KeeperChoice.Begin(root, act);
         }
 
-        Mesh lockerTrim, cabinetShell;
+        Mesh cabinetShell;
         readonly Dictionary<string, Mesh> built = new();
 
         Mesh Build(string id, System.Func<Mesh> make)
@@ -193,7 +194,6 @@ namespace TheLightHouse
 
         void OnDestroy()
         {
-            if (lockerTrim) Destroy(lockerTrim);
             if (cabinetShell) Destroy(cabinetShell);
             foreach (var m in variants.Values) Destroy(m);
             foreach (var m in built.Values) Destroy(m);
@@ -385,10 +385,6 @@ namespace TheLightHouse
                     "keeper-wardrobe" or "pantry-cupboard" or "library-wardrobe" &&
                 r.TryGetComponent<HidingSpot>(out var spot))
             {
-                if (!lockerTrim) lockerTrim = HarrowLockerTrim.Build();
-                if (!lockerTrim) return;
-                var trim = new GameObject("Locker fittings").AddComponent<HarrowLockerTrim>();
-                trim.transform.SetParent(transform, false);
                 float facing = r.name switch
                 {
                     "generator-locker" => 180,
@@ -396,8 +392,7 @@ namespace TheLightHouse
                     "lantern-cabinet" => 0,
                     _ => 90
                 };
-                trim.transform.SetPositionAndRotation(r.bounds.center, Quaternion.Euler(0,facing,0));
-                trim.Fit(spot, lockerTrim, Finish("Metal063")[0]);
+                Cupboard(r, spot, facing);
                 return;
             }
             switch(r.name)

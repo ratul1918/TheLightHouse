@@ -11,6 +11,7 @@ namespace TheLightHouse
     sealed partial class HarrowDressing
     {
         const float DrumRadius = 4.99f;
+        [SerializeField, ColorUsage(false, true)] Color cottageBlind = new(.72f, .40f, .155f);
         [SerializeField, Range(1, 4)] float stormStairs = 2.3f;
         static Vector3 Drum(float degrees, float height, float radius = DrumRadius) =>
             Quaternion.Euler(0, degrees, 0) * Vector3.forward * radius + Vector3.up * height;
@@ -30,7 +31,7 @@ namespace TheLightHouse
                 else if (shader && room == "Architecture" && r.name == "Warm Cottage Glass")
                 {
                     var glass = new Material(shader) { name = "Cottage pane" };
-                    glass.SetColor("_Warm", r.sharedMaterial.GetColor("_EmissionColor") * .8f);
+                    glass.SetColor("_Warm", cottageBlind);
                     glass.SetFloat("_Night", Mathf.InverseLerp(1, 3, act));
                     variants["Cottage pane"] = r.sharedMaterial = glass;
                 }

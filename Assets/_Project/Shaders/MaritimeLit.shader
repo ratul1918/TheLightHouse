@@ -154,6 +154,20 @@ Shader "TheLightHouse/Maritime Lit"
                     detail.xy *= 1 - .45h * lime;
                 }
 
+                // Within arm's reach the stone runs out of picture. Lay the same picture over it again, finer.
+                float closeness = 1 - smoothstep(.9, 4.2, distance(i.pos, _WorldSpaceCameraPos));
+                UNITY_BRANCH if ((_Mapping == 1 || _Mapping == 4) && closeness > .01 && mask.r < .5h)
+                {
+                    float2 closeUV = i.uv.yx * float2(5.3,-5.3) + .31;
+                    float2 cx = gx.yx * float2(5.3,-5.3), cy = gy.yx * float2(5.3,-5.3);
+                    half3 speck = SAMPLE_TEXTURE2D_GRAD(_BaseMap, sampler_BaseMap, closeUV, cx, cy).rgb;
+                    half3 usual = SAMPLE_TEXTURE2D_LOD(_BaseMap, sampler_BaseMap, i.uv, 9).rgb;
+                    half3 pits = UnpackNormal(SAMPLE_TEXTURE2D_GRAD(_BumpMap, sampler_BaseMap, closeUV, cx, cy));
+                    half tone = dot(speck, half3(.3,.59,.11)) / max(.04h, dot(usual, half3(.3,.59,.11)));
+                    albedo *= lerp(1, clamp(tone, .62h, 1.42h), .42h * closeness);
+                    detail.xy += half2(-pits.y, pits.x) * .5h * closeness;
+                }
+
                 // Projected coordinates and the bevel atlas have different tangent frames.
                 float3 n = normalize(i.normal);
                 float3 r = cross(ddy(i.pos), n);

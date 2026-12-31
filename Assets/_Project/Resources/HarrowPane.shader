@@ -57,6 +57,11 @@ Shader "TheLightHouse/Harrow Pane"
                     half cloth = .78h + .22h * NightNoise(pane * float2(38,4));
                     half low = smoothstep(.75, 2.1, i.pos.y);
                     c = _Warm.rgb * cloth * lerp(.42h, 1, low);
+                    // The lamp stands to one side behind the cloth, and the folds hang in uneven stripes.
+                    half folds = .5h + .5h * sin(pane.x * 31 + 2.1 * sin(pane.x * 7.3) + pane.y * .6);
+                    c *= .62h + .38h * folds;
+                    half pool = exp(-1.6 * pow(frac(pane.x * .37 + .2) - .5, 2) * 7 - .55 * pow(i.pos.y - 1.55, 2) * step(i.pos.y, 4));
+                    c *= .45h + .9h * pool;
                 }
                 return half4(MixFog(c, InitializeInputDataFog(float4(i.pos,1), i.fog)), 1);
             }

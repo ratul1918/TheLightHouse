@@ -79,7 +79,7 @@ namespace TheLightHouse
                 {
                     int v=mesh.currentVertCount;
                     var shade=Ink;
-                    shade.a=row is 0 or 3 || column is 0 or 3 ? 0 : style==Style.Prompt ? .86f : .66f;
+                    shade.a=row is 0 or 3 || column is 0 or 3 ? 0 : style==Style.Prompt ? .955f : .82f;
                     mesh.AddVert(r.min+new Vector2(w*xs[column],h*ys[row]),shade,Vector2.zero);
                     if(row==0||column==0)continue;
                     mesh.AddTriangle(v-5,v-1,v);

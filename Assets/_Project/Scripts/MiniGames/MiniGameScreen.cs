@@ -693,7 +693,9 @@ namespace TheLightHouse
                     var tape = (RecordedTransmitter)Session.Owner;
                     status.text = !tape.IsPowered ? "Transport off. Press Power to resume." :
                         !reward.TapePlaying ? "Transport stopped. Press Play to hear the complete line." :
-                        reward.CanFinishTape ? "Recording played. Press Stop to confirm the evidence." : tape.ReconstructionText;
+                        reward.CanFinishTape ? "Recording played. Press Stop to confirm the evidence." :
+                        // The subtitle already carries the words. Twice on one screen read as a mistake.
+                        GameSettingsManager.ActiveAudioOptions.subtitlesEnabled ? "The whole line is playing." : tape.ReconstructionText;
                 }
             }
         }
@@ -766,7 +768,7 @@ namespace TheLightHouse
             {
                 string message;
                 if (instrument!=null && Session.Owner is CrankStation live)
-                    message = NeedDip ? (stormWatch.Counting ? "Release to coast" : "Step away and face the stairs") :
+                    message = NeedDip ? (stormWatch.Counting ? "Let go, the wheel runs on" : "Step away and face the stairs") :
                         stormWatch && !stormWatch.DarknessPassed ? "Turn once, then let go" : DynamoStatus(live);
                 else if (NeedDip)
                     message = listenCue;
@@ -936,11 +938,11 @@ namespace TheLightHouse
             if (finalWatch && finalWatch.Breaching) return "Crank now · "+finalWatch.BreachWarning;
             if (finalWatch && finalWatch.CurrentPhase==FinalePhase.Escape) return "Leave for the pier";
             if (stormWatch && stormWatch.Blocked) return BlockedCue;
-            if (reserveCoasting) return "Coasting on reserve";
+            if (reserveCoasting) return "Resting, the wheel runs on";
             if (station.Winded || station.StaminaFraction < .2f) return "Let go to rest";
             if (stormWatch || !station.HealthyLight) return "Hold to turn";
             if (finalWatch && finalWatch.CurrentPhase==FinalePhase.CraneIntervenes) return "Crane is drawing them away";
-            if (station.Charge >= .88f) return "Release to coast";
+            if (station.Charge >= .88f) return "Let go, the wheel runs on";
             if (finalWatch) return station.PulseCue;
             return "Keep the rhythm";
         }

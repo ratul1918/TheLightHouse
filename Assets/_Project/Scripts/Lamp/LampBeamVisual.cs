@@ -18,7 +18,8 @@ namespace TheLightHouse
         [SerializeField, Min(0)] float lensRadius = 4.65f;
         [SerializeField, Min(0)] float lensHeight = 2.2f;
         [SerializeField, Range(1, 10)] float halfAngle = 4f;
-        [SerializeField, Min(.1f)] float haloRadius = 2.8f;
+        [SerializeField, Min(.1f)] float haloRadius = 3.4f;
+        [SerializeField, Min(.1f)] float sourceHalfWidth = 1.15f;
 
         [SerializeField, Range(0, 360)] float startingBearing = 115f;
         bool lit, burning;
@@ -110,11 +111,11 @@ namespace TheLightHouse
             // The authored cone is static batched. Keep both optical surfaces on the moving light.
             var optics = new GameObject("Rotating Fresnel shaft");
             optics.transform.SetParent(spotLight.transform, false);
-            float w = throwDistance * Mathf.Tan(halfAngle * Mathf.Deg2Rad) + .65f;
+            float w = throwDistance * Mathf.Tan(halfAngle * Mathf.Deg2Rad) * 1.5f + sourceHalfWidth;
             float h = haloRadius;
             shaft = new Mesh { name = "Beam and lens halo" };
             shaft.vertices = new Vector3[] {
-                new(-.65f,0,0), new(.65f,0,0), new(-w,0,throwDistance), new(w,0,throwDistance),
+                new(-sourceHalfWidth,0,0), new(sourceHalfWidth,0,0), new(-w,0,throwDistance), new(w,0,throwDistance),
                 new(-h,-h,0), new(h,-h,0), new(-h,h,0), new(h,h,0) };
             shaft.SetUVs(0, new Vector3[] {
                 new(-1,0,0), new(1,0,0), new(-1,1,0), new(1,1,0),

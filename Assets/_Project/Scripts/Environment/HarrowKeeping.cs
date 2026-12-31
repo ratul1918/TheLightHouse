@@ -69,16 +69,10 @@ namespace TheLightHouse
                 planks.Add(r);
             }
             if (planks.Count < 4) return;
-            // The iron finish mirrors the sky inside the closed tower, so take its response from the painted wood.
-            var plate = Tinted("Locker paint", Finish("Metal063")[0], new(.44f, .50f, .45f), .34f);
-            plate.SetTexture("_Mask", Finish("old_wood_floor")[0].GetTexture("_Mask"));
-            var iron = Tinted("Locker iron", Finish("Metal063")[0], new(.42f, .36f, .31f), .36f);
-            iron.SetTexture("_Mask", Finish("old_wood_floor")[0].GetTexture("_Mask"));
-            var oilskin = Tinted("Tarred oilskin", Paper(plate), new(.20f, .145f, .045f), .56f);
             var shell = new GameObject(screen ? "Lamp guard" : "Oilskin locker").AddComponent<HarrowLockerTrim>();
             shell.transform.SetParent(transform, false);
             shell.transform.position = box.center;
-            shell.Shell(spot, Build(screen ? "guard" : "locker", () => HarrowJoinery.Locker(screen)), new[] { plate, iron, oilskin }, planks.ToArray());
+            shell.Shell(spot, Build(screen ? "guard" : "locker", () => HarrowJoinery.Locker(screen)), LockerSkins(), planks.ToArray());
         }
 
         // Finds the wall from a clear point in the room, so the same call works in every act's scene.

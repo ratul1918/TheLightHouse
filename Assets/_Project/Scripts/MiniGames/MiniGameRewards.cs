@@ -12,7 +12,7 @@ namespace TheLightHouse
         readonly float beginningChargeTotal;
         internal float EntryCharge { get; }
         internal float Delivered => transferred;
-        internal static string OutputReading(float energy) => $"{Mathf.Max(0,energy):0.00} battery equivalents";
+        internal static string OutputReading(float energy) => $"{Mathf.Max(0,energy):0.0} full lamp charges";
         float transferred, audibleAt;
         internal int RequiredLitres {get;set;}
         bool playing, crankHeld;
