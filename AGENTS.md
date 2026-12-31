@@ -4,7 +4,7 @@ Run `git status -sb` and `git log -3 --oneline`. Preserve local work. Start with
 
 ## Last verified baseline
 
-V10 · `938ada315` · 28 Dec 2026. Check newer commits before relying on these results.
+Version 1.0.0 · `ce047b6cd` · 1 Jan 2027, results in the dated bullets below. Last full V10 run · `938ada315` · 28 Dec 2026. Check newer commits before relying on these results. README stills live in `docs/showcase/`.
 
 - Guest New Game → five acts → credits → menu, 34 saved beats and seven devices passed. Spring Boot 24/24. Unity reconnected and synced after server restart. Independent protocol clients tested 16 boards. Two simultaneous Unity clients and WAN conditions remain unverified in V10.
 - 31 Dec 2026, after `a60d32151`, in the Editor — New Game → credits → menu offline and signed in with story signals raised by a test driver, no errors. Seven reworked mini-games solved inside the story. 300 seeded boards of each solved. Spring Boot 35/35. 40 simulated keepers. One race against a scripted rival. Start such runs from MainMenu, because a directly opened act disables chapter chaining.

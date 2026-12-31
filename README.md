@@ -27,16 +27,24 @@ By nightfall, wet footprints lead down to the cellar. None lead back up.
 
 ## Project status
 
-**V10 · Playable in the Unity Editor · Desktop release on hold**
+**Version 1.0.0 · Playable in the Unity Editor · Desktop release on hold**
 
 The guest campaign runs from the ferry to the credits without a server. For a connected demonstration, start Spring Boot and PostgreSQL, then sign in for cloud checkpoints, operator assistance and timed competition.
 
-| What works | Latest verification |
+| What works | Latest verification · 31 December 2026 to 1 January 2027 |
 | --- | --- |
-| Five acts, seven production mini-games and the original ending | All 34 story beats persisted through the credits and return to the main menu. |
-| Sound, survival and character interaction | Tested positional radio, breath holding, ladder contact, pursuit, protection and the return to sea. Six local clips await owner review. |
-| Connected Survival | All 24 Java tests passed. Unity resumed synchronization after a live server restart. Independent clients exercised 16 leaderboard categories. |
-| Remaining release work | The 1080p Editor run averaged 58.50 FPS with a 26.30 FPS 1% low. Resolve frame stalls and obtain owner approval before packaging. |
+| Five acts, seven mini-games and an ending the player chooses | A simulated player finished New Game → credits → menu twice without errors. One run took 17.6 minutes at normal speed. |
+| Hits and death | Crane killed Daniel in two blows in Act II, and a Drowned hand did it in two bites in Act V. Scripted hits covered the other acts. Every Retry started at full health. |
+| Mini-games | All seven open. 100 dealt boards of each were played to a solution. |
+| Playing without the server | The server was stopped during Act III. The campaign carried on to the credits. |
+| Connected Survival | All 35 Java tests passed. 40 simulated keepers shared one server. |
+
+| Before a release | Where it stands |
+| --- | --- |
+| Windows and Mac builds | None made for this version. The game has only been tested in the Editor. |
+| Frame rate | Not proven outside the Editor. See [frame pacing](#frame-pacing). |
+| Online play for released copies | Needs a public HTTPS server address in `Resources/NetworkConfig.asset`. Released copies refuse plain HTTP. |
+| Owner review | Sound, visuals and Crane’s heavy night swing still need a person to play them. |
 
 **Start here** · [Play in Unity](#play) · [Run a faculty demo](#demonstration) · [Review the evidence](#integration-results) · [Story, API and event contracts](#contracts)
 
@@ -44,27 +52,21 @@ The guest campaign runs from the ferry to the credits without a server. For a co
 
 | Daniel Hale | The Boatman | Thomas Crane | The Drowned |
 | :---: | :---: | :---: | :---: |
-| ![Daniel in his keeper jacket](docs/showcase/daniel.jpg) | ![The Boatman holding a lantern on the crossing](docs/showcase/boatman.jpg) | ![Thomas Crane in his undead captain form, from the revised Unity walk preview](docs/showcase/crane-undead.jpg) | ![Two Drowned sailors approaching the dock at night](docs/showcase/drowned-pursuit.jpg) |
-| A former sailor who still hears the men he left behind. | He knows the crossing and when to turn back. | The missing keeper left a warm lamp and an unfinished watch. | They wait in the shallows. Look away and they move. |
+| ![Daniel in his keeper jacket](docs/showcase/daniel.jpg) | ![The Boatman holding a lantern on the crossing](docs/showcase/boatman.jpg) | ![Old Thomas Crane in his keeper’s coat and cap](docs/showcase/crane.jpg) | ![A Drowned sailor with white eyes and torn skin reaching for Daniel](docs/showcase/drowned.jpg) |
+| A former sailor who still hears the men he left behind. | He knows the crossing and when to turn back. | The missing keeper left a warm lamp and an unfinished watch. | They wait in the shallows. Look away and they move. From the storm on, they take hold. |
 
 **Marta** is the voice on the other end of the radio. She knows the island, the equipment and more about Daniel than he expects.
 
 <details>
-<summary><strong>Thomas Crane · The keeper after dark</strong> — Act III spoilers and animation preview</summary>
+<summary><strong>Thomas Crane · The keeper after dark</strong> — Act III spoilers</summary>
 
-The generator falls silent. Across the courtyard, the keeper steps out of the dark.
+The generator falls silent. Across the courtyard, the keeper steps out of the dark as a drowned captain.
 
-[![Undead Thomas Crane approaching Daniel in the courtyard during Act III](docs/showcase/crane-courtyard.jpg)](docs/showcase/crane-courtyard.jpg)
-
-*Act III in Unity Play Mode. These captures document the evolution of Crane’s walk.*
-
-| Original walk | Revised walk |
+| His face at night | The drowned captain |
 | :---: | :---: |
-| ![Front and side views of Crane with his wrists crossing in front of his face](docs/showcase/crane-before.jpg) | ![Front and side views of Crane with staggered hands and a longer stride](docs/showcase/crane-after.jpg) |
+| ![Close view of the drowned captain’s face under his cap](docs/showcase/crane-undead.jpg) | ![Front, side and back views of the drowned captain in a torn coat](docs/showcase/crane-night-form.jpg) |
 
-In these Unity animation previews, Crane lowers one wrist so both hands and his face stay visible. His pursuit speed stays the same. At **1.6 m/s**, the planted boot moved backward relative to his body at **1.56 m/s**, up from **0.63 m/s**. That closer match reduces sliding against the ground.
-
-The V10 encounter fixture passed 83 automated checks. A separate protection fixture passed 25. The owner still needs to judge the motion and contact in the gameplay clips.
+*Model previews.* By day he stands, walks and kneels like an old man. At night his coat swings with his stride and his boots stay planted on the ground.
 
 </details>
 
@@ -72,15 +74,29 @@ The V10 encounter fixture passed 83 automated checks. A separate protection fixt
 
 The generator fails in a storm. You can keep the beacon alive by turning the emergency crank, but every turn makes a sound that Crane can follow. Stop to listen and the light starts to fade.
 
+- **You are not armored.** One or two blows kill Daniel. A hit throws blood across the screen and drops him to a knee. When he dies he falls to the floor.
+- **The dead take hold.** From Act III a Drowned hand can grab you. Shove it off before it bites, or keep the lamp lit.
+- **They know your name.** The Drowned call “Daniel” twice and stop. A living person calls a third time. Do not answer too early.
+- **The water rises.** The yard floods deeper through Acts III, IV and V. Deep water slows you and makes your steps louder.
+- **A shard of the lens** shows the Drowned your eyes cannot see. Its flash stops them for three seconds and costs lamp charge.
+- **The house changes** while nobody is looking.
+
 | The crossing | First light |
 | :--- | :--- |
-| [![Approaching the lighthouse by ferry at dawn](docs/showcase/arrival.jpg)](docs/showcase/arrival.jpg) | [![The lit beacon in the lantern gallery](docs/showcase/beacon.jpg)](docs/showcase/beacon.jpg) |
+| [![The tower, cottage and boat shed seen from the pier in Act I](docs/showcase/arrival.jpg)](docs/showcase/arrival.jpg) | [![The lamp ready to be lit in the lantern room](docs/showcase/beacon.jpg)](docs/showcase/beacon.jpg) |
 | Learn the route from the dock to the tower while you can still see it. | Carry fuel upstairs, check the feed and ignite the lamp by hand. |
-| **The escape ladder** | **The shallows** |
-| [![Daniel gripping the exterior ladder](docs/showcase/ladder.jpg)](docs/showcase/ladder.jpg) | [![Drowned sailors in the shallows at first light](docs/showcase/dawn-shoreline.jpg)](docs/showcase/dawn-shoreline.jpg) |
-| Take the outside route between the gallery and courtyard when the stairs are unsafe. | Keep the shoreline in sight as you move between buildings. |
+| **The crank** | **The escape ladder** |
+| [![The emergency crank beside the lamp during the storm](docs/showcase/crank.jpg)](docs/showcase/crank.jpg) | [![Daniel gripping the exterior ladder at night](docs/showcase/ladder.jpg)](docs/showcase/ladder.jpg) |
+| Three turns bring the light through the storm. Something interrupts each one but the last. | Take the outside route between the gallery and courtyard when the stairs are unsafe. |
+| **The lens shard** | **The grasp** |
+| [![A Drowned man on the gallery, visible only through the glass shard](docs/showcase/lens-shard.jpg)](docs/showcase/lens-shard.jpg) | [![A Drowned sailor holding Daniel with both arms](docs/showcase/drowned-grasp.jpg)](docs/showcase/drowned-grasp.jpg) |
+| Look through the glass when the gallery seems empty. | Shove it off with the right mouse button. |
 
-*The portraits and gameplay stills come from in-engine captures. Select a gameplay image to inspect it at full resolution.*
+[![Crane striking Daniel in the lantern room, with blood across the screen](docs/showcase/crane-strike.jpg)](docs/showcase/crane-strike.jpg)
+
+*Crane lands a blow in Act II. **Settings → Accessibility** can turn the blood off.*
+
+*Gameplay stills are Unity Editor captures from 31 December 2026 and 1 January 2027. Select a gameplay image to inspect it at full resolution.*
 
 ### Seven tasks that keep the watch running
 
@@ -132,7 +148,8 @@ For an existing checkout, save your local work, close Unity, switch to `main`, r
 | Esc | Pause, back or close the active interaction |
 | R while hidden | Hold Daniel’s breath while the inspection passes |
 | P / hold Space during cinematics | Pause or resume / skip |
-| Right mouse | Shove Crane at close range when stamina allows |
+| Right mouse | Shove Crane at close range when stamina allows, or push off a Drowned hand |
+| Hold V, then left mouse | Look through the lens shard, then flash it. Available after you find it in Act III. |
 | H | Show the current objective hint |
 | M and left/right arrows | Open the chart and browse discovered floors |
 | E, then W/S | Mount the emergency ladder and climb |
@@ -141,9 +158,9 @@ For an existing checkout, save your local work, close Unity, switch to `main`, r
 
 ## Campaign
 
-Watch the noise meter near Crane. Slow down or crouch to reduce sound. After 15 safe seconds, recovery restores up to 70 HP at 2 HP per second on the default settings. Use supplies for additional healing. Watch the figures in the shallows and keep the beacon running.
+Watch the noise meter near Crane. Slow down or crouch to reduce sound. After 15 safe seconds, recovery restores up to 70 HP at 2 HP per second on the default settings. That is not enough to survive two quick blows, so avoid the first one. Use supplies for additional healing. Watch the figures in the shallows and keep the beacon running.
 
-Continue resumes committed progress. Manual saves copy the last committed checkpoint. During a pursuit or siege, finish the immediate danger first. Retry restores a checkpoint after death. Keep a local copy before resolving a cloud conflict.
+Continue resumes committed progress. Manual saves copy the last committed checkpoint. During a pursuit or siege, finish the immediate danger first. Retry restores a checkpoint after death with full health. Keep a local copy before resolving a cloud conflict. Saves made before version 1.0.0 are copied to the game’s new save folder once, and the originals stay where they were.
 
 <details>
 <summary>Five-act route and objectives · contains story spoilers</summary>
@@ -152,9 +169,9 @@ Continue resumes committed progress. Manual saves copy the last committed checkp
 | --- | --- |
 | I · Arrival | Enter the tower, inspect the meal and radio, repair the circuit and fetch the fuel can from the boat shed. After Fuel Flow, close the result and interact with the lamp to ignite it. |
 | II · Night watch | Trace the wet prints to the last impression. Use the radio and cellar clues, open the reserve cabinet and hide from Crane. |
-| III · Storm | Follow the generator marker into the utility bay. Return to the lamp and crank it when the generator fails. Use the gallery ladder when accessible. |
+| III · Storm | Follow the generator marker into the utility bay. Return to the lamp when the generator fails and give the crank three turns of 15 seconds. After the first, bar the balcony door. After the second, take the bar off and relight the landing lamp. Pick up the lens shard beside the crank. |
 | IV · Truth | Investigate the recording, ledger and family photograph. Follow Crane’s protection through the gate. |
-| V · Dawn | Keep the light alive through the siege. Follow the dock marker for the farewell, departure and ledger ending. |
+| V · Dawn | Keep the light alive through the siege. Then choose where the lamp points: on Crane, on the door, or on neither. Your choice decides who stands at the shore. Follow the dock marker for the farewell, departure and ledger ending. |
 
 </details>
 
@@ -163,8 +180,8 @@ Continue resumes committed progress. Manual saves copy the last committed checkp
 | Mode | Who plays | How it works |
 | --- | --- | --- |
 | **Story** | One keeper | Play locally as a guest or sign in for cloud saves and timed rankings. |
-| **Coastguard Companion** | Keeper and browser operator | Approve a trusted operator to monitor the watch, answer radio calls and send puzzle hints. Daniel still has to operate the equipment. |
-| **Online Challenges** | Competing players | Join public, private or daily challenges. Race on the same settings across seven mini-games and Beacon Survival. |
+| **Coastguard Companion** | Keeper and browser operator | Approve a trusted operator to monitor the watch on a live map, answer radio calls, sound the horn and send puzzle hints. Daniel still has to operate the equipment. |
+| **Online Challenges** | Competing players | Join public, private or daily challenges. Every racer gets the same board, across seven mini-games and Beacon Survival. |
 
 The server manages room access, countdowns and leaderboards. Unity reports gameplay events. Server timing alone cannot verify every player action.
 
@@ -235,13 +252,29 @@ The [Spring Boot service](server/src/main/java/com/thelighthouse/server) authent
 | --- | --- | --- |
 | [SessionRegistry](server/src/main/java/com/thelighthouse/server/ws/SessionRegistry.java) | Tracks authenticated sockets in a concurrent map. Bounded workers handle watch samples and race progress. | Player and operator receive messages while HTTP requests continue. |
 | [WorldClock](server/src/main/java/com/thelighthouse/server/ws/WorldClock.java) | Schedules environmental updates on `lighthouse-storm-clock`. | Connected sessions receive server weather updates. |
+| [Nights](server/src/main/java/com/thelighthouse/server/night/Nights.java) and [TickLanes](server/src/main/java/com/thelighthouse/server/ws/TickLanes.java) | Keep each keeper’s watch on the server and share all connected players between four worker threads. | The night report survives a dropped connection. |
 | [RoomClock](server/src/main/java/com/thelighthouse/server/connected/RoomClock.java) | Processes room deadlines on a bounded worker. | Participants share countdowns and race deadlines. |
 | [TelemetryService](server/src/main/java/com/thelighthouse/server/telemetry/TelemetryService.java) | Uses a bounded queue and a fixed executor for event processing. | Request handling can continue while workers persist accepted events. |
 | [PostgreSQL migrations](server/src/main/resources/db/migration) | Define accounts, profiles, saves, room state, runs and results. | Records survive service restarts and remain scoped to the account. |
 
 ## Integration results
 
-**28 December 2026 · V10** · Automated Editor and local service tests. The full run used keyboard and mouse input automation. Focused checks also used existing checkpoints and isolated fixtures. Owner audio and visual review remains open.
+**31 December 2026 to 1 January 2027 · Version 1.0.0** · Simulated player and scripted checks in the Unity Editor on an Apple M3. No standalone build was made.
+
+| Area | Result | Evidence |
+| --- | --- | --- |
+| Campaign | Passed | New Game → credits → menu twice without errors. The guest run took 17.6 minutes at normal speed. The signed-in run used 2.5× speed, with two deaths and Retry. |
+| Server loss | Passed | The server was stopped in Act III of the guest run. |
+| Devices | Passed | All seven mini-games open. 100 seeded boards of each solved on 1 January, 300 of each on 31 December. |
+| Hits and death | Passed, one gap | Scripted hits in all five acts, including Act I falls. Crane killed in two blows and a Drowned hand in two bites. Crane’s single-blow night swing was not seen landing. |
+| Shoreline | Passed | About 94 sprint-and-jump walks outward per act. None ended in the sea and every one could walk back. |
+| Spring Boot | Passed | 35 Maven tests, 40 simulated keepers and one race against a scripted rival. |
+| Not checked | Open | A Windows or Mac build, two Unity players at once, and play over the internet. |
+
+<details>
+<summary>Earlier results · 28 December 2026 · V10</summary>
+
+**V10** · Automated Editor and local service tests. The full run used keyboard and mouse input automation. Focused checks also used existing checkpoints and isolated fixtures. Owner audio and visual review remains open.
 
 | Area | Result | Evidence |
 | --- | --- | --- |
@@ -255,6 +288,8 @@ The [Spring Boot service](server/src/main/java/com/thelighthouse/server) authent
 | Live recovery | Passed in one Unity client | The authenticated socket disconnected after the dock sync. The player continued offline. Local and cloud versions both reached 3 after restart. Two simultaneous Unity instances and WAN conditions remain unverified in V10. |
 | Performance | **Hold** | The 1% low and frame-time targets were missed. The Editor also logged a SearchDatabase indexing exception before play. It did not interrupt the campaign. |
 
+</details>
+
 <details>
 <summary>V10 sound and character changes</summary>
 
@@ -266,6 +301,11 @@ The [Spring Boot service](server/src/main/java/com/thelighthouse/server) authent
 </details>
 
 ### Frame pacing
+
+**31 December 2026.** At 1080p on Medium in the Editor, the game’s own work took 7 to 9 ms on a typical frame and 13 to 19 ms at P95, depending on the act. A 60 FPS frame allows 16.7 ms. Most remaining stutter in that run came from the Editor’s own windows. A standalone build is needed to prove the frame rate.
+
+The V10 figures below are the last full wall-clock measurement. They predate the new environment, characters and `SteadyFrame`.
+
 
 Unity 6000.6.6f1 Editor on Apple M3 with 8 GiB, Metal, unchanged graphics settings, 1920 × 1080 and a 60 FPS cap. Wall-clock timing includes input automation and offline audio rendering. Video capture was disabled. The 1% low is the reciprocal of the mean duration of the slowest 1% of frames.
 
