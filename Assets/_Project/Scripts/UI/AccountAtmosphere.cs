@@ -4,10 +4,15 @@ using static TheLightHouse.DeviceSkin;
 
 namespace TheLightHouse
 {
+    /// <summary>The coast behind the account gate. The sea, the sky and the lamp keep moving while the keeper signs in.</summary>
     internal sealed class AccountAtmosphere : MonoBehaviour
     {
         RawImage coast;
         Texture2D vignette;
+        Material sea;
+        float clock, sweep = 3.5f;
+        [SerializeField, Min(2)] float turnSeconds = 14;
+        static readonly int Clock = Shader.PropertyToID("_Clock"), Sweep = Shader.PropertyToID("_Sweep"), Swell = Shader.PropertyToID("_Swell");
 
         void OnRectTransformDimensionsChange()
         {
@@ -24,7 +29,16 @@ namespace TheLightHouse
             var backdrop=Rect(frame,"Station backdrop",Vector2.zero,Vector2.one);
             backdrop.SetAsFirstSibling();
             coast=backdrop.gameObject.AddComponent<RawImage>();
-            coast.texture=Resources.Load<Texture2D>("Interface/WatchCoast");
+            var living=Resources.Load<Material>("Interface/LivingCoast");
+            var night=living && living.shader.isSupported?Resources.Load<Texture2D>("Interface/WatchCoastNight"):null;
+            // The still painting stands in where the moving one cannot run.
+            coast.texture=night?night:Resources.Load<Texture2D>("Interface/WatchCoast");
+            if(night)
+            {
+                sea=new Material(living);
+                coast.material=sea;
+                clock=Random.Range(20f,600f);
+            }
             coast.raycastTarget=false;
             OnRectTransformDimensionsChange();
             var wash=Rect(backdrop,"Sea fret",Vector2.zero,Vector2.one).gameObject.AddComponent<RawImage>();
@@ -48,6 +62,23 @@ namespace TheLightHouse
             wash.texture=vignette;
         }
 
-        void OnDestroy(){ if(vignette) Destroy(vignette); }
+        void Update()
+        {
+            if(!sea) return;
+            bool calm=GameSettingsManager.Instance?.CurrentOptions.motionSicknessReduction==true;
+            float dt=Mathf.Min(Time.unscaledDeltaTime,.1f);
+            clock+=dt*(calm?.35f:1);
+            // Reduced motion rests the lamp where the painting had it.
+            sweep=calm?Mathf.PI:Mathf.Repeat(sweep+dt*2*Mathf.PI/turnSeconds,2*Mathf.PI);
+            sea.SetFloat(Clock,clock);
+            sea.SetFloat(Sweep,sweep);
+            sea.SetFloat(Swell,calm?.4f:1);
+        }
+
+        void OnDestroy()
+        {
+            if(vignette) Destroy(vignette);
+            if(sea) Destroy(sea);
+        }
     }
 }
