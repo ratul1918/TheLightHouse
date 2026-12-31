@@ -1375,8 +1375,8 @@ namespace TheLightHouse.Editor
                         "the restored player relinquishes the popup control lease");
                 }
                 else await Press(keyboard, retryCrank, 4.0f);
-                Check((float)typeof(StormEndCondition).GetField("total", Private).GetValue(storm) > 0f,
-                    "healthy-light time resumes from real crank input after Retry");
+                Check(storm.Progress > 0f,
+                    "the turn of the crank resumes from real crank input after Retry");
             }
             finally
             {
@@ -1443,13 +1443,12 @@ namespace TheLightHouse.Editor
             var crank = Object.FindAnyObjectByType<CrankStation>();
             var lamp = Object.FindAnyObjectByType<LampController>();
             var timer = Object.FindAnyObjectByType<StormEndCondition>();
-            var healthy = typeof(StormEndCondition).GetField("total", Private);
             var beats = new System.Collections.Generic.HashSet<string>();
-            float healthyAtCompletion = 0f;
+            float turnsAtCompletion = 0f;
             void Beat(StoryBeatTriggeredEvent e)
             {
                 beats.Add(e.Id);
-                if (e.Id == "A3-B09") healthyAtCompletion = (float)healthy.GetValue(timer);
+                if (e.Id == "A3-B09") turnsAtCompletion = timer.TurnsDone;
             }
             GameEvents.StoryBeatTriggered += Beat;
             try
@@ -1473,6 +1472,7 @@ namespace TheLightHouse.Editor
                 while (!beats.Contains("A3-B09") && Time.time < deadline)
                 {
                     player.Stamina.Tick(false, Time.deltaTime);
+                    if (timer.Blocked) typeof(StormSiege).GetMethod("Resolve", Private).Invoke(timer.Trouble, null);
                     if (cranking && player.Stamina.Normalized < .20f && lamp.Charge > .79f)
                     {
                         cranking = false;
@@ -1485,9 +1485,9 @@ namespace TheLightHouse.Editor
                     }
                     await Awaitable.NextFrameAsync();
                 }
-                Check(beats.Contains("A3-B09") && healthyAtCompletion >= 90f,
-                    $"storm completion required the canonical healthy duration ({healthyAtCompletion:F2} seconds)");
-                Debug.Log($"CAMPAIGN STORM TIMER PASS {healthyAtCompletion:F2} healthy seconds, {Time.time - start:F2} gameplay seconds since resumed cranking");
+                Check(beats.Contains("A3-B09") && turnsAtCompletion >= 3f,
+                    $"storm completion required every turn of the crank ({turnsAtCompletion:F0})");
+                Debug.Log($"CAMPAIGN STORM TIMER PASS {turnsAtCompletion:F0} turns, {Time.time - start:F2} gameplay seconds since resumed cranking");
                 InputState.Change(keyboard, new KeyboardState(), InputUpdateType.Dynamic);
                 await ReachScene("Act4", 60f);
             }

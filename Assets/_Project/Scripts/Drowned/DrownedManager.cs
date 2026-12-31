@@ -304,7 +304,17 @@ namespace TheLightHouse
             if (e.Id == "A2-B05") teaching = false;
             if (e.Id == "A3-B09") threat = false;
         }
-        bool CanAdvance=>night&&threat&&(!finale||finaleStarted)&&(lamp==LampState.Failing||lamp==LampState.Extinguished||lamp==LampState.Unlit);
+        bool Dim=>lamp==LampState.Failing||lamp==LampState.Extinguished||lamp==LampState.Unlit;
+        // The crank can be heard across the yard. While it turns they come on through the light, slowly.
+        bool called;
+        [SerializeField,Min(1)] float calledAdvanceInterval=7;
+        internal void CallThem(bool value)
+        {
+            if(called==value) return;
+            called=value;
+            if(called && !Dim) nextAdvance=Time.time+calledAdvanceInterval*.4f;
+        }
+        bool CanAdvance=>night&&threat&&(!finale||finaleStarted)&&(Dim||called&&storm&&!finale);
         void LateUpdate()
         {
             float audioPressure = !frozen && !dawnActive && night && threat
@@ -343,7 +353,7 @@ namespace TheLightHouse
                 Time.time >= waveStart + waveSpread * approachingFigure / Mathf.Max(1, figures.Length - 1))
             {
                 var figure = figures[approachingFigure++];
-                if (!CanAdvanceFigure(figure) || !figure.Advance() || !storm) continue;
+                if (!CanAdvanceFigure(figure) || !figure.Advance() || !storm || !Dim) continue;
                 GameEvents.RaiseStorySignal("storm-darkness");
                 if (figure.AtDoor && stormSettings && FiguresAtDoor >= stormSettings.courtyardCount)
                     GameEvents.RaiseStorySignal("courtyard-filling");
@@ -356,7 +366,7 @@ namespace TheLightHouse
             float rate=lamp==LampState.Failing?failingMultiplier:extinguishedMultiplier;
             if(missedDusk)rate*=missedDuskMultiplier;
             float finalePressure=finale&&finaleSettings?Mathf.Lerp(1f,finaleSettings.maximumPressureMultiplier,pressure):1f;
-            float interval = storm && stormSettings
+            float interval = !Dim ? calledAdvanceInterval : storm && stormSettings
                 ? (lamp == LampState.Failing ? stormSettings.failingAdvanceInterval : stormSettings.extinguishedAdvanceInterval)
                 : advanceInterval / Mathf.Max(.01f, rate);
             interval /= Mathf.Max(.05f, readingSpeed) * finalePressure * serverPressure;

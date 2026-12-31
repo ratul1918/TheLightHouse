@@ -235,6 +235,21 @@ namespace TheLightHouse
             }
         }
 
+        /// <summary>The timber the keeper kept beside the balcony door, dropped across it.</summary>
+        internal static GameObject DoorBar(Vector3 door, Vector3 inward, float width)
+        {
+            var dress = FindAnyObjectByType<HarrowDressing>();
+            var bar = new GameObject("Balcony door bar", typeof(MeshFilter), typeof(MeshRenderer));
+            bar.transform.SetPositionAndRotation(door + inward * .11f, Quaternion.LookRotation(inward));
+            bar.GetComponent<MeshFilter>().sharedMesh = HarrowJoinery.DoorBar(width + .34f);
+            if (dress) bar.GetComponent<MeshRenderer>().sharedMaterials = new[]
+            {
+                dress.Tinted("Door bar oak", dress.Finish("old_wood_floor")[0], new(.46f, .38f, .29f), .16f),
+                dress.Tinted("Door bar iron", dress.Finish("Metal063")[0], new(.24f, .235f, .225f), .3f)
+            };
+            return bar;
+        }
+
         static bool Wall(Vector3 from, out RaycastHit best)
         {
             best = default;

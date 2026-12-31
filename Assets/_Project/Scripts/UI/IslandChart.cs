@@ -498,6 +498,7 @@ namespace TheLightHouse
                     "marguerite-wreck" or "lighthouse-leash"=>System.Array.Find(FindObjectsByType<LogbookPickup>(), page=>page.PageId==name)?.transform,
                     "cover"=>System.Array.Find(FindObjectsByType<HidingSpot>(),spot=>spot.Id=="generator-locker")?.transform,
                     "shelf"=>FindAnyObjectByType<HiddenCellarRoom>()?.transform,
+                    WatchCourse.BarTarget or WatchCourse.LampTarget=>FindAnyObjectByType<StormSiege>()?.Target,
                     "boat"=>FindAnyObjectByType<BoatEnding>()?.transform,
                     "receiver"=>FindAnyObjectByType<RadioSignalTracker>()?.transform,
                     "recorder"=>FindAnyObjectByType<RecordedTransmitter>()?.transform,

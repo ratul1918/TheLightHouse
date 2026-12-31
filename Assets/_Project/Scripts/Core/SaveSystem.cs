@@ -121,6 +121,8 @@ namespace TheLightHouse
         public bool hasMovement;
         public HeldTool heldTool;
         public float stormSeconds, playSeconds;
+        public bool hasSiege, stormBlocked;
+        public int stormTurns;
         public float holdSeconds, dawnSeconds, approachSeconds;
         public bool hasFinaleClock;
         public string capturedAt;
@@ -137,7 +139,7 @@ namespace TheLightHouse
             schema == GameSaveData.MissionVersion && SaveSystem.IsAct(act) && act == expectedAct &&
             items != null && pages != null && flags != null &&
             (id == "start" || (SaveSystem.IsStableBeat(act, id) && flags.Contains(id))) &&
-            captureVersion is >= 0 and <= 2 && float.IsFinite(stormSeconds) && stormSeconds >= 0 &&
+            captureVersion is >= 0 and <= 2 && float.IsFinite(stormSeconds) && stormSeconds >= 0 && stormTurns is >= 0 and <= 99 &&
             (!hasFinaleClock || float.IsFinite(holdSeconds) && holdSeconds >= 0 &&
                 float.IsFinite(dawnSeconds) && dawnSeconds >= 0 && float.IsFinite(approachSeconds) && approachSeconds >= 0) &&
             float.IsFinite(playSeconds) && playSeconds >= 0 && playSeconds < 1e10f &&
@@ -605,6 +607,16 @@ namespace TheLightHouse
             PersistCheckpoint();
         }
 
+        /// <summary>Each finished turn of the crank, and each answer to what it brought, is kept.</summary>
+        internal void CommitSiege()
+        {
+            var mission = data.mission;
+            if (pendingActEntry != null || !scenePlayer || mission?.act != "Act3" || !IsStableBeat("Act3", mission.id) ||
+                scenePlayer.TryGetComponent<PlayerHealthState>(out var health) && health.IsCaught) return;
+            CaptureLive("Act3", mission.id);
+            PersistCheckpoint();
+        }
+
         bool SafeFoot(out Vector3 foot)
         {
             foot = scenePlayer.TryGetComponent<GalleryEscape>(out var ladder) && ladder.Active ? ladder.SafePosition : scenePlayer.position;
@@ -638,7 +650,13 @@ namespace TheLightHouse
                 mission.stamina = controller.Stamina.Normalized;
                 mission.exhaustion = controller.Stamina.RemainingLock;
             }
-            if (act == "Act3") mission.stormSeconds = FindAnyObjectByType<StormEndCondition>()?.HealthySeconds ?? 0;
+            if (act == "Act3" && FindAnyObjectByType<StormEndCondition>() is { } storm)
+            {
+                mission.stormSeconds = storm.LegacySeconds;
+                mission.hasSiege = true;
+                mission.stormTurns = storm.TurnsDone;
+                mission.stormBlocked = storm.Blocked;
+            }
             mission.objective = objective;
             mission.hasSpawn = true;
             if (SafeFoot(out var foot))
@@ -1321,7 +1339,7 @@ namespace TheLightHouse
             if (act == "Act3" || act == "Act4")
                 FindAnyObjectByType<GameStateMachine>()?.RestoreOnStart(GameState.Storm);
             if (act == "Act3" && flags.Contains("A3-B02"))
-                FindAnyObjectByType<StormEndCondition>()?.Restore(flags.Contains("A3-B04"), mission.stormSeconds, mission.charge);
+                FindAnyObjectByType<StormEndCondition>()?.Restore(flags.Contains("A3-B04"), mission);
             if (act == "Act4") RestoreInvestigation();
             if (act == "Act5") RestoreFinale();
         }

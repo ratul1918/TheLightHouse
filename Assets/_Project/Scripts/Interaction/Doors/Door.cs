@@ -43,13 +43,18 @@ namespace TheLightHouse
         private DoorKnocker knocker;
         private bool IsPassable => Mathf.Abs(angle) > 20f;
         private string Key => string.IsNullOrEmpty(keyId) && config ? config.keyId : keyId;
-        public string Prompt => ActTwoKnocking ? "Keep the door shut · hide" : IsLocked ? (string.IsNullOrEmpty(Key) ? "Locked" :
+        public string Prompt => ActTwoKnocking ? "Keep the door shut · hide" : IsLocked ? (string.IsNullOrEmpty(Key) ? LockedCaption :
             $"Needs key ({(string.IsNullOrEmpty(keyName) ? config && !string.IsNullOrEmpty(config.keyName) ? config.keyName : Key : keyName)})") :
             open ? "Close door" : "Open door";
         public virtual bool RequiresHold => false;
         public bool IsLocked => locked || ActTwoKnocking;
         public bool IsOpen => open;
         public string DoorId => doorId;
+        /// <summary>Something to be done to the door before it can be used as one.</summary>
+        internal IInteractable Ward { get; set; }
+        internal string LockedCaption { get; set; } = "Locked";
+        internal Vector3 ClosedCentre { get { Initialize(); return swing?.ClosedCenter ?? transform.position; } }
+        internal Vector3 ClosedFacing { get { Initialize(); return Vector3.ProjectOnPlane(swing?.ClosedNormal ?? transform.forward, Vector3.up).normalized; } }
         public float SwingAngle => angle;
         public string Obstruction => swing?.Blocker;
 

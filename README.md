@@ -339,14 +339,14 @@ interval starts after that event, including for a player already hidden. Time sp
 | A3-B06 | Crane on the stairs | Crane pauses during a climb after A3-B03. | Footstep warning; lantern-room hiding pressure. |
 | A3-B07 | First pulse | High charge is held long enough to pulse after A3-B03. | Demonstrates the lighthouse leash. |
 | A3-B08 | Courtyard filling | Configured number of figures reach courtyard path ends after A3-B04. | Courtyard warning. |
-| A3-B09 | Storm eases | Total healthy-lamp time is reached, with A3-B04 complete. | Act 4 investigation; storm pressure stops. |
+| A3-B09 | Storm eases | Three turns of the crank are finished, with A3-B04 complete. | Act 4 investigation; storm pressure stops. |
 
 Act 3 primary order is A3-B01 → B02 → B03 → B04. B05–B09 are optional/conditional assets,
 checked once by StoryDirector after their explicit prerequisiteId; they do not block the primary sequence.
 The test scene begins directly in Storm; StormBeats requests B01, and the generator fails after a delay.
 For an integrated Night sequence, StormBeats makes B01 eligible after A2-B05 and return to lantern height.
-The chosen end condition is accumulated healthy-lamp time (52 seconds by default), after the first darkness advance.
-Retry or Continue from the generator-failure checkpoint restores normal Crane and re-arms storm completion. The A3-B04 darkness checkpoint uses the authored Act 3 entry stance and restores supernatural Crane silently. Both checkpoints measure the existing 52 seconds of healthy-light time again. Committed A3-B04 carries into later acts, including the protective turn and farewell. Older saves without the darkness beat restore normal Crane.
+The end condition is three turns of the crank, 15 seconds of turning each (`CrankSiege`), after the first darkness advance. After turn 1 the Drowned strike the balcony door until it is barred. After turn 2 the bar has to come off again and the landing lamp below relit. Turning is heard across the yard and brings the Drowned on. Letting go stops it. `StormSiege` runs both interruptions.
+Retry or Continue from the generator-failure checkpoint restores normal Crane and re-arms storm completion. The A3-B04 darkness checkpoint uses the authored Act 3 entry stance and restores supernatural Crane silently. The turn and its interruption are saved with the checkpoint. Older saves map their healthy-light seconds to the matching turn. Committed A3-B04 carries into later acts, including the protective turn and farewell. Older saves without the darkness beat restore normal Crane.
 The transition opens Act 4. The gameplay state starts in Storm and moves to Finale at A4-B06. The peak storm gives way to residual rain and fog. Pursuit and figure pressure ease, and the lamp is stabilized.
 Figures still freeze while observed, even when extinguished. Pulse pushes back only unobserved figures,
 preserving the existing observation contract.
@@ -1387,7 +1387,7 @@ During the final hold, the front door prompt applies only to a player outside at
 
 The seven device sessions keep their existing operation, cancel and reward owners. In Acts III and V a playing Power Rush docks below the live scene. Stored charge is bounded to 100 percent. Work over several discharges uses battery equivalents. Holding assist flags the timed story run separately from a manual run. Ranked practice continues to use its existing challenge rules.
 
-The storm needs 52 cumulative healthy seconds and the darkness advance. Act V needs 32 healthy seconds after the courtyard, a real lure arrival and 26 seconds of lit dawn. A brief live view follows Crane during his intervention while the controls stay available. The camera cannot complete a beat. In Night Watch a reserve inspection increases consumption only above the weak-beam threshold. The figures still require observation, broken sight and weak light. Knocking ends after one escalating phrase and a quiet interval in cover still completes the encounter. Cover narrows the view and nearby breathing follows the existing noise path.
+The storm needs three turns of the crank and the darkness advance. Act V needs 32 healthy seconds after the courtyard, a real lure arrival and 26 seconds of lit dawn. A brief live view follows Crane during his intervention while the controls stay available. The camera cannot complete a beat. In Night Watch a reserve inspection increases consumption only above the weak-beam threshold. The figures still require observation, broken sight and weak light. Knocking ends after one escalating phrase and a quiet interval in cover still completes the encounter. Cover narrows the view and nearby breathing follows the existing noise path.
 
 First Light recommends collecting the can on the way from Marta to the tower. The lamp still allows an earlier visit. First-watch service gives the circuit priority if Daniel already has fuel, then the hose, then ignition. All three require separate inputs. The keeper’s door is on the upper landing above the study. World lettering uses the existing lintels and never adds collision. Recognition holds the print again before lowering it. The final boarding step moves only the owned camera before the covered seat transfer.
 

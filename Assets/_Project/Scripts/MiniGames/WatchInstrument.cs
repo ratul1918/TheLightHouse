@@ -77,7 +77,7 @@ namespace TheLightHouse
             {
                 string trend=direction>0 ? "↑" : direction<0 ? "↓" : "–";
                 string state=safe ? "Safe" : percent<minimum/2 ? "Critical" : "Low";
-                readout.text=$"Charge {percent}% {trend}  ·  Min {minimum}%  ·  {state}";
+                readout.text=$"Lamp: {percent}% {trend}  ·  {state}";
                 readout.color=charge.color=safe ? Success : percent<minimum/2 ? Error : Brass;
                 shownLevel=percent;
                 shownDirection=direction;

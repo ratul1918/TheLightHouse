@@ -117,7 +117,7 @@ namespace TheLightHouse
         internal int Progress => Beat switch
         {
             "A2-B06" when shore && !Danger => shore.ApproachPercent,
-            "A3-B09" when storm => storm.SecondsHeld,
+            "A3-B09" when storm => Mathf.FloorToInt(storm.Progress * 100),
             "A5-B04" when dawn => Mathf.FloorToInt(dawn.Progress * 100),
             "A5-B02" when finale => Mathf.FloorToInt(finale.HealthySeconds),
             _ => -1
@@ -165,7 +165,7 @@ namespace TheLightHouse
             "A3-B03" when generator && generator.RestartAttempted => "The flooded starter cannot turn the engine. The dynamo bypasses it.",
             "A3-B03" => "The dynamo powers the lamp directly. Testing the starter downstairs is optional.",
             "A3-B04" => "The failing beam changes how the figures move.",
-            "A3-B09" => "A steady beam holds them back. Lost charge pauses the clock.",
+            "A3-B09" => storm && storm.Blocked ? "They heard the crank. Deal with it, then go on turning." : "The turning holds the light and calls them. Let go and it is quiet.",
             "A4-B02" => "The wreck account leaves the purpose of the light unexplained.",
             "A4-B03" => "Trace the voice to its source before trusting it.",
             "A4-B04" => "The recording leaves one question. Who chose you?",
@@ -185,7 +185,8 @@ namespace TheLightHouse
             _ => ""
         };
 
-        internal string StormTime => storm ? storm.LightTime : "";
+        internal string StormTime => storm ? storm.TurnLabel : "";
+        internal const string BarTarget = "siege-door", LampTarget = "siege-lamp";
 
         Course StormCourse(string beat)
         {
@@ -209,6 +210,15 @@ namespace TheLightHouse
                     return new("Test the starter (optional)","Generator room · noisy gears","Fit the gears. The starter makes noise. Esc releases it if Crane approaches.","Flooded Generator");
                 return new("Reach the lantern room","Optional starter test · utility room","Power is out. Climb to the emergency dynamo or test the starter in the utility room.",crank);
             }
+            if (storm && storm.Blocked && storm.Trouble)
+                return storm.Trouble.Trouble == 2 && storm.Trouble.Barred
+                    ? new("Lift the bar", "Balcony door · the stairs are behind it",
+                        "The lamp under the lantern room has gone out. Lift the bar, climb down and light it.", BarTarget)
+                    : storm.Trouble.Trouble == 2
+                    ? new("Light the landing lamp again", "Down the stairs · one turn below",
+                        "The lamp under the lantern room has gone out. Climb down and light it, then finish the crank.", LampTarget)
+                    : new("Bar the balcony door", "Lantern room · behind the lamp",
+                        "One of them has climbed the gallery ladder. Drop the bar across the door before you go on.", BarTarget);
             if (beat is "A3-B03" or "A3-B04" or "A3-B09" && AtLadderBase)
                 return ToCrank;
             // Reuse the place line in the spiral. Keep threat prompts, cover
@@ -242,20 +252,17 @@ namespace TheLightHouse
                         "Exit the crank. Watch the stairs and listen for a wet step. The timer pauses while the lamp is dim.")
                     : new("Turn away from the windows", "Face the stairs · listen",
                         "Leave the crank alone until a Drowned moves. Then restore the light.");
-            if (storm.CanCoast)
-                return new("Leave the crank and hide","Stored charge will hold the light",
-                    "Stay in cover. The beacon keeps counting while the flywheel turns.");
             if (owner.Stamina && owner.Stamina.Normalized<.2f)
-                return new("Rest your arms", "Release the crank",
-                    "Recover stamina. If the light dips, your accumulated time is safe.",crank);
+                return new("Let go to rest", "Release the crank",
+                    "Recover stamina. The turn you have started is kept.",crank);
             if (!upstairs)
                 return new("Return to the dynamo", "Top floor · follow the spiral",
                     "The generator cannot restart. Use the crank beside the lamp.",crank);
             return storm.Counting
-                ? new($"Keep charge at {storm.MinimumCharge}% or higher", "Light holding · rest between turns",
-                    $"Keep the beam steady for {storm.RequiredSeconds} seconds in total. Use short bursts and hide if Crane climbs.",crank)
-                : new("Restore the beam", $"Crank to {storm.MinimumCharge}% · timer paused",
-                    $"Use the dynamo to reach {storm.MinimumCharge}%. The timer resumes where it stopped.",crank);
+                ? new("Turn the crank", $"{storm.TurnLabel} · hold to turn",
+                    "Three turns carry the light through the storm. The noise brings them. Let go to be quiet, and hide if Crane climbs.",crank)
+                : new("Restore the beam", $"{storm.TurnLabel} · hold to turn",
+                    "Use the dynamo beside the lamp. The turn goes on from where you stopped.",crank);
         }
 
         internal string OpenWork()
@@ -529,13 +536,10 @@ namespace TheLightHouse
                         return new("He saw you enter","Leave cover and run","Turn a corner before hiding again.");
                     if(storm && storm.DarknessPassed && !storm.Counting && (spot.BeingChecked || spot.CloseBreathing || Danger || spot.Approaching))
                         return new("Stay hidden","Low power  ·  Progress retained","Resume at the dynamo when the footsteps fade.");
-                    if(storm && storm.CanCoast && !spot.BeingChecked)
-                        return new("Stay hidden", $"Beacon steady · {storm.RequiredSeconds-storm.SecondsHeld} s left",
-                            "The flywheel is turning. Stay quiet while the light holds.");
                     if(spot.BeingChecked || spot.CloseBreathing || Danger || spot.Approaching)
                         return new("Stay hidden",spot.BeingChecked ? "Hold still" : "Wait for the steps to fade",
                             "Listen through the slats. Keep still until he moves away.");
-                    if(storm && owner.gameObject.scene.name=="Act3" && storm.DarknessPassed && !storm.CanCoast && !spot.EntrySeen &&
+                    if(storm && owner.gameObject.scene.name=="Act3" && storm.DarknessPassed && !spot.EntrySeen &&
                        dynamo && Mathf.Abs(dynamo.transform.position.y-owner.transform.position.y)<2.5f &&
                        (stalker.transform.position-owner.transform.position).sqrMagnitude>49)
                         return new("Return to the dynamo",storm.Counting ? "Clear  ·  Leave cover and crank" : $"Restore charge to {storm.MinimumCharge}%  ·  Progress retained",

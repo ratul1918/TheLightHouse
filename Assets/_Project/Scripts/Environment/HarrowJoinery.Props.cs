@@ -377,6 +377,22 @@ namespace TheLightHouse
             return b.Finish("Room key", Vector3.one);
         }
 
+        /// <summary>A door bar in its two iron hooks, centred, facing +Z. Part 0 oak, 1 iron.</summary>
+        internal static Mesh DoorBar(float width)
+        {
+            var b = new Builder(2);
+            b.Loft(0, new Vector3[] { new(-width * .5f, 0, 0), new(-width * .2f, .004f, .002f), new(width * .22f, -.003f, 0), new(width * .5f, .002f, .001f) },
+                new Vector2[] { new(.056f, .034f), new(.060f, .037f), new(.058f, .036f), new(.053f, .033f) }, Vector3.forward, false, 8);
+            for (int s = -1; s <= 1; s += 2)
+            {
+                float x = s * (width * .5f - .10f);
+                b.Box(1, new(x, -.068f, -.004f), new(.045f, .010f, .096f), 0, 0);
+                b.Box(1, new(x, -.030f, .043f), new(.045f, .086f, .009f), 0, .1f);
+                b.Box(1, new(x, -.010f, -.050f), new(.070f, .230f, .010f), 0, .2f);
+            }
+            return b.Finish("Door bar", Vector3.one);
+        }
+
         /// <summary>Lean-to over the transmitter, foot at the origin, open to -Z. Part 0 wood, 1 iron.</summary>
         internal static Mesh LeanTo()
         {

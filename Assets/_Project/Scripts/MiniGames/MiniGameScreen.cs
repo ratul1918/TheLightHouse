@@ -69,15 +69,14 @@ namespace TheLightHouse
                 bool approaching=danger || Time.time < stepsUntil;
                 bool listen=NeedDip;
                 bool rest=station.Winded || station.StaminaFraction < .2f;
-                bool coast=stormWatch.CanCoast || station.Charge>=.88f;
                 objective.text=watchCaption ?? "Watch the beam";
                 status.text=danger ? hideNow : listen ? listenCue :
                     approaching ? "Crane approaching  ·  Hide if he climbs" :
-                    rest ? "Rest to recover stamina" : coast ? "Release to coast" : "Turn the crank";
+                    stormWatch.Blocked ? BlockedCue : rest ? "Let go to rest" : "Hold to turn";
                 status.color=danger ? Color.Lerp(Brass,new Color(1f,.52f,.32f),
                     Mathf.SmoothStep(0,1,(Time.time-dangerStart)/.18f)) : approaching ? Brass : Bone;
                 if(danger)controls.text=warning;
-                else if(approaching)controls.text=stormWatch.Counting ? "Keep turning or release" : "Hold to build charge";
+                else if(approaching)controls.text="Hold to turn  ·  Let go to be quiet";
                 else if(normalControls!=null)controls.text=normalControls;
                 if(!danger)normalControls=null;
                 return;
@@ -362,7 +361,7 @@ namespace TheLightHouse
             DeviceKind.Fuse => "Restore the starter circuit. Fuel and manual ignition come next.",
             DeviceKind.Fuel => "Connect the can to the lamp tank. After transfer, ignite the burner at the lamp.",
             DeviceKind.Generator => "Test the starter gears. If the engine fails, the hand crank is beside the lamp upstairs.",
-            DeviceKind.Dynamo when stormStory => "Start the dynamo. Each stroke adds charge immediately. You can leave to hide.",
+            DeviceKind.Dynamo when stormStory => "Three turns will carry the light through the storm. They can hear you turning.",
             DeviceKind.Dynamo => "Keep the beam lit until first light. Rest between strokes to recover stamina.",
             DeviceKind.Radio => "Trace the signal to its source. Follow the receiver reading after the sweep.",
             DeviceKind.Tape => "Rebuild the original message. Play it through and press Stop to log the evidence.",
@@ -423,7 +422,7 @@ namespace TheLightHouse
                 DeviceKind.Fuse => "Move along the copper. Sparks burn along your trail and hunt you. A red ring shows where one steps next.",
                 DeviceKind.Fuel => "Drag a pipe or use Move + Enter   ·   [R] Rotate   ·   [X] Remove   ·   [Space] Test flow",
                 DeviceKind.Generator => "Drag a gear to a bearing or use Move + Enter   ·   [X] Remove   ·   [Space] Engage drive",
-                DeviceKind.Dynamo when stormStory => $"Match arrows at the gold line   ·   Or hold [{input.InteractLabel}] / Assist in short bursts",
+                DeviceKind.Dynamo when stormStory => $"Hold [{input.InteractLabel}] to turn   ·   Let go to rest   ·   Or match the arrows at the gold line",
                 DeviceKind.Dynamo => $"Match the arrow at the gold line   ·   Hold [{input.InteractLabel}] or Assist to crank continuously",
                 DeviceKind.Radio when !showcase => "Hold left or right to turn the dial, tap for a fine move, or drag the needle   ·   Short bursts are speech",
                 DeviceKind.Padlock when !showcase => "Turn each wheel and test the combination   ·   Then hold up, drag up, or keep selecting Pull shackle",
@@ -554,7 +553,7 @@ namespace TheLightHouse
         void ContextLabel()
         {
             string label = null;
-            if (active && challenge is PowerRush) label = instrument!=null ? $"Hold [{input.InteractLabel}] · Assist" : "Hold Assist";
+            if (active && challenge is PowerRush) label = instrument!=null ? $"Hold [{input.InteractLabel}] · Turn" : "Hold Assist";
             if (active && challenge is LostMemories) label = challenge.InspectAction;
             SetButton(contextual,label);
             if (active && challenge is PowerRush && !assist) assist = contextual.gameObject.AddComponent<MiniGameHold>();
@@ -721,6 +720,7 @@ namespace TheLightHouse
         FinaleDirector finalWatch;
         int previousContact;
         [SerializeField,Range(0,1)] float handlingGain = .26f;
+        string BlockedCue => stormWatch.Trouble && stormWatch.Trouble.Trouble == 2 ? "Light the landing lamp first" : "Bar the balcony door first";
         string RaceObjective(CoastClient.Room r)=>r.rule switch{
             "charge"=>"Sustain the highest average charge for "+r.seconds+" seconds",
             "survival"=>"Hold "+r.target+"% charge for 75% of "+r.seconds+" seconds",
@@ -750,7 +750,7 @@ namespace TheLightHouse
                 power.Update(dt, input.Direction, input.Step);
                 // Keep an assisted hold latched, but stop driving a full flywheel.
                 // Hysteresis allows real decay and prevents per-frame stop/start noise.
-                if (!showcase && (stormWatch || finalWatch) && Session.Owner is CrankStation station)
+                if (!showcase && finalWatch && Session.Owner is CrankStation station)
                     reserveCoasting = power.Assisted && (reserveCoasting ? station.Charge >= .91f : station.ReachedCapacity);
                 reward.RunCrank(power, power.Assisted && !reserveCoasting);
                 if (showcase && (showcase.Ranked ? CoastClient.Current.ServerNow>=CoastClient.Current.State.end : power.Charge >= ShowcaseChargeTarget))
@@ -935,10 +935,10 @@ namespace TheLightHouse
         {
             if (finalWatch && finalWatch.Breaching) return "Crank now · "+finalWatch.BreachWarning;
             if (finalWatch && finalWatch.CurrentPhase==FinalePhase.Escape) return "Leave for the pier";
-            if (stormWatch && stormWatch.CanCoast) return "Enough charge to coast";
+            if (stormWatch && stormWatch.Blocked) return BlockedCue;
             if (reserveCoasting) return "Coasting on reserve";
-            if (station.Winded || station.StaminaFraction < .2f) return "Rest to recover stamina";
-            if (!station.HealthyLight) return "Turn the crank";
+            if (station.Winded || station.StaminaFraction < .2f) return "Let go to rest";
+            if (stormWatch || !station.HealthyLight) return "Hold to turn";
             if (finalWatch && finalWatch.CurrentPhase==FinalePhase.CraneIntervenes) return "Crane is drawing them away";
             if (station.Charge >= .88f) return "Release to coast";
             if (finalWatch) return station.PulseCue;
@@ -949,14 +949,13 @@ namespace TheLightHouse
         {
             if (stormStory && stormWatch)
             {
-                int seconds = stormWatch.RequiredSeconds - stormWatch.SecondsHeld;
-                bool stopped = !stormWatch.Counting;
+                int seconds = stormWatch.TurnsDone * 100 + stormWatch.Percent;
+                bool stopped = stormWatch.Blocked;
                 if (watchSeconds != seconds || watchPaused != stopped)
                 {
                     watchSeconds = seconds;
                     watchPaused = stopped;
-                    watchCaption = stopped ? $"{stormWatch.SecondsHeld}/{stormWatch.RequiredSeconds} s held  ·  {seconds} s left" :
-                        $"{stormWatch.SecondsHeld}/{stormWatch.RequiredSeconds} s  ·  {seconds} s left";
+                    watchCaption = stopped ? $"{stormWatch.TurnLabel}  ·  Interrupted" : $"{stormWatch.TurnLabel}  ·  {stormWatch.Percent}%";
                 }
                 if(instrument==null) objective.text=watchCaption;
             }
@@ -973,9 +972,8 @@ namespace TheLightHouse
             {
                 resource.alignment=TextAnchor.MiddleLeft;
                 instrument.Refresh(live,stormWatch ? stormWatch.MinimumCharge : live.MinimumCharge,resource);
-                bool rest=NeedDip || live.Winded || live.StaminaFraction<.2f || live.Charge>=.88f ||
-                    stormWatch && stormWatch.CanCoast;
-                string timing = Time.time < stepsUntil ? "Keep turning or release" :
+                bool rest=NeedDip || live.Winded || live.StaminaFraction<.2f || !stormWatch && live.Charge>=.88f;
+                string timing = Time.time < stepsUntil ? "Hold to turn  ·  Let go to be quiet" :
                     rest ? "Timing line" : meter.TimingCue;
                 if (normalControls == null) controls.text = timing;
                 else normalControls = timing;

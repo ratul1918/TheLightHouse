@@ -362,7 +362,7 @@ namespace TheLightHouse
             localContact = contactSurface.InverseTransformPoint(point);
 
             if (closest.TryGetComponent<DoorInteractionTarget>(out var target) &&
-                target.Door && target.Door.isActiveAndEnabled) return target.Door;
+                target.Door && target.Door.isActiveAndEnabled) return target.Door.Ward ?? target.Door;
             closest.GetComponentsInParent(false, behaviours);
             foreach (MonoBehaviour behaviour in behaviours)
             {

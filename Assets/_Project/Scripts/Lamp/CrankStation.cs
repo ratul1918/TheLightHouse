@@ -44,6 +44,8 @@ namespace TheLightHouse
         float feedbackUntil;
         string rhythmFeedback;
         public float Speed=>speed;
+        /// <summary>A steady rhythm counts as turning just as holding does.</summary>
+        internal bool Turning => isCranking && speed > .02f || rhythmEnabled && Time.time - lastStroke < beatSeconds * 1.7f;
         internal int MinimumCharge => stormSettings ? Mathf.CeilToInt(100*stormSettings.healthyThreshold) : 0;
         internal float Cadence => beatSeconds;
         internal float GeneratedChargeTotal { get; private set; }
@@ -127,10 +129,10 @@ namespace TheLightHouse
 
         string RhythmPrompt()
         {
-            if (isCranking) return "Assisted cranking";
+            if (isCranking) return StaminaFraction < strainThreshold ? "Let go to rest" : "Hold to turn";
             if (!pressing && Mathf.Abs(Time.time - lastStroke - beatSeconds) <= TapTolerance())
-                return "Tap now · hold for assisted crank";
-            return Time.time < feedbackUntil ? rhythmFeedback : "Tap steadily · hold for assisted crank";
+                return "Tap now · or hold to turn";
+            return Time.time < feedbackUntil ? rhythmFeedback : Winded || StaminaFraction < strainThreshold ? "Let go to rest" : "Hold to turn";
         }
         DanielCue IDanielInteractionPose.ViewmodelCue => DanielCue.HandCrank;
         Transform IDanielInteractionPose.ViewmodelAnchor => LeftGrip ? LeftGrip : handle;

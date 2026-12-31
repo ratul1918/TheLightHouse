@@ -86,7 +86,7 @@ namespace TheLightHouse
             }
             // Dead ones between until the storm. Then the keeper lights every landing.
             Fitting(250, 14.6f, act >= 3 ? Lit("Landing light", stairs.transform) : null);
-            Fitting(95, 20.4f, act >= 3 ? Lit("Landing light", stairs.transform) : null);
+            Fitting(95, 20.4f, act >= 3 ? Lit("Landing light", stairs.transform) : null, act == 3);
 
             static Light Lit(string name, Transform under)
             {
@@ -99,7 +99,7 @@ namespace TheLightHouse
                 return light;
             }
 
-            void Fitting(float side, float height, Light light)
+            void Fitting(float side, float height, Light light, bool upper = false)
             {
                 var glass = Tinted(light ? "Stair lamp lit" : "Stair lamp dead", Paper(iron), light ? new(1, .78f, .45f) : new(.10f, .095f, .08f), .7f);
                 if (light)
@@ -115,6 +115,7 @@ namespace TheLightHouse
                 light.range = act >= 3 ? 13.5f : 9.5f;
                 if (act >= 3) light.intensity *= stormStairs;
                 well.Tend(light, lamp.GetComponent<MeshRenderer>(), act);
+                if (upper) well.Mark();
             }
 
             // Two pipes and a speaking tube run the height of the drum behind the handrail.
@@ -176,6 +177,22 @@ namespace TheLightHouse
         float shown, dark;
         bool gone;
 
+        internal static HarrowStairwell Landing { get; private set; }
+        int upper = -1, doused = -1;
+        SiegeLamp landing;
+        internal void Mark() { upper = lamps.Count - 1; Landing = this; }
+        internal SiegeLamp Reach(StormSiege owner)
+        {
+            if (upper < 0) return null;
+            if (landing) return landing;
+            var post = lamps[upper].lamp.gameObject;
+            var box = post.AddComponent<BoxCollider>();
+            box.size += Vector3.one * .45f;
+            landing = post.AddComponent<SiegeLamp>();
+            landing.owner = owner;
+            landing.flame = on => doused = on ? -1 : upper;
+            return landing;
+        }
         internal void Hang(Transform t) => line = t;
         internal void Watch(Transform t, Material m) => (window, pane) = (t, m);
         internal void Tend(Light light, Renderer lamp, int chapter)
@@ -190,6 +207,8 @@ namespace TheLightHouse
             var from = eye.position;
             if (from.x * from.x + from.z * from.z > 34 || from.y < 6) return;
             float t = Time.time;
+            if (doused >= 0 && lamps[doused].light.enabled || doused < 0 && upper >= 0 && !lamps[upper].light.enabled)
+                lamps[upper].light.enabled = doused < 0;
             if (line) line.localRotation = Quaternion.Euler(Mathf.Sin(t * .83f) * .55f, t * 2.2f % 360, Mathf.Sin(t * .71f + 1) * .7f);
 
             bool calm = GameSettingsManager.Instance?.CurrentOptions.reducedFlashing == true;
@@ -202,6 +221,7 @@ namespace TheLightHouse
                 if (act >= 3 && phase > 11 && phase < 12 && dark == 0 && (light.transform.position - from).sqrMagnitude < 16) dark = t;
                 if (phase > 11 && phase < 12 && dark > 0 && t - dark < 3.4f) loss = Mathf.Max(loss, Mathf.Clamp01((t - dark) * 6) * Mathf.Clamp01((3.4f - (t - dark)) * 1.4f) * .97f);
                 float now = (1 - loss) * (1 - .07f * act);
+                if (!light.enabled) now = 0;
                 light.intensity = full * now;
                 glow.SetColor("_EmissionColor", new Color(1, .58f, .24f) * (2.1f * now));
                 lamp.SetPropertyBlock(glow, 1);
