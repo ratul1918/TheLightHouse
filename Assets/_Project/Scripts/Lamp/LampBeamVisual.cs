@@ -111,18 +111,7 @@ namespace TheLightHouse
             // The authored cone is static batched. Keep both optical surfaces on the moving light.
             var optics = new GameObject("Rotating Fresnel shaft");
             optics.transform.SetParent(spotLight.transform, false);
-            float w = throwDistance * Mathf.Tan(halfAngle * Mathf.Deg2Rad) * 1.5f + sourceHalfWidth;
-            float h = haloRadius;
-            shaft = new Mesh { name = "Beam and lens halo" };
-            shaft.vertices = new Vector3[] {
-                new(-sourceHalfWidth,0,0), new(sourceHalfWidth,0,0), new(-w,0,throwDistance), new(w,0,throwDistance),
-                new(-h,-h,0), new(h,-h,0), new(-h,h,0), new(h,h,0) };
-            shaft.SetUVs(0, new Vector3[] {
-                new(-1,0,0), new(1,0,0), new(-1,1,0), new(1,1,0),
-                new(-1,-1,1), new(1,-1,1), new(-1,1,1), new(1,1,1) });
-            shaft.triangles = new[] { 0,2,1, 1,2,3, 4,6,5, 5,6,7 };
-            shaft.bounds = new Bounds(Vector3.forward * throwDistance * .5f,
-                new Vector3(2*w, 2*w, throwDistance + 2*h));
+            shaft = Shaft(throwDistance, halfAngle, sourceHalfWidth, haloRadius);
             optics.AddComponent<MeshFilter>().sharedMesh = shaft;
             sweep = optics.AddComponent<MeshRenderer>();
             sweep.shadowCastingMode = ShadowCastingMode.Off;
@@ -135,6 +124,24 @@ namespace TheLightHouse
             reverse.name = "Opposed Fresnel shaft";
             reverse.transform.localPosition = Vector3.back * lensRadius;
             reverse.transform.localRotation = Quaternion.Euler(depression, 180, 0);
+        }
+
+        /// <summary>The beam and the glow at the lens. The mesh belongs to the caller.</summary>
+        internal static Mesh Shaft(float throwDistance, float halfAngle, float sourceHalfWidth, float haloRadius)
+        {
+            float w = throwDistance * Mathf.Tan(halfAngle * Mathf.Deg2Rad) * 1.5f + sourceHalfWidth;
+            float h = haloRadius;
+            var shaft = new Mesh { name = "Beam and lens halo" };
+            shaft.vertices = new Vector3[] {
+                new(-sourceHalfWidth,0,0), new(sourceHalfWidth,0,0), new(-w,0,throwDistance), new(w,0,throwDistance),
+                new(-h,-h,0), new(h,-h,0), new(-h,h,0), new(h,h,0) };
+            shaft.SetUVs(0, new Vector3[] {
+                new(-1,0,0), new(1,0,0), new(-1,1,0), new(1,1,0),
+                new(-1,-1,1), new(1,-1,1), new(-1,1,1), new(1,1,1) });
+            shaft.triangles = new[] { 0,2,1, 1,2,3, 4,6,5, 5,6,7 };
+            shaft.bounds = new Bounds(Vector3.forward * throwDistance * .5f,
+                new Vector3(2*w, 2*w, throwDistance + 2*h));
+            return shaft;
         }
 
         void OnDestroy()

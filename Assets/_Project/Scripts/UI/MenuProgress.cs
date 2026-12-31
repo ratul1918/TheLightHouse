@@ -26,8 +26,35 @@ namespace TheLightHouse
                 flame.intensity = 26;
                 flame.color = new(1, .78f, .48f);
                 flame.shadows = LightShadows.None;
+                Soften(pivot.transform);
             }
             Read();
+        }
+
+        // The authored cone ends in a hard line. The game's own beam has none.
+        [SerializeField] float throwDistance = 60, halfAngle = 7, sourceHalfWidth = .5f, haloRadius = 1.5f, output = .8f;
+        Mesh shaft;
+        Material haze;
+        void Soften(Transform pivot)
+        {
+            var cone = pivot.GetComponentsInChildren<Transform>(true).FirstOrDefault(t => t.name == "Beacon Volumetric Light Cone");
+            var shader = Resources.Load<Shader>("BeaconSweep");
+            if (!cone || !shader || !cone.TryGetComponent<MeshRenderer>(out var hard)) return;
+            hard.enabled = false;
+            var soft = new GameObject("Soft beam", typeof(MeshFilter), typeof(MeshRenderer));
+            soft.transform.SetParent(cone, false);
+            soft.GetComponent<MeshFilter>().sharedMesh = shaft = LampBeamVisual.Shaft(throwDistance, halfAngle, sourceHalfWidth, haloRadius);
+            haze = new Material(shader);
+            haze.SetFloat("_BeamIntensity", output);
+            var look = soft.GetComponent<MeshRenderer>();
+            look.sharedMaterial = haze;
+            look.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        }
+
+        void OnDestroy()
+        {
+            if (shaft) Destroy(shaft);
+            if (haze) Destroy(haze);
         }
 
         void OnEnable() => GameEvents.KeeperProfileSelected += Read;

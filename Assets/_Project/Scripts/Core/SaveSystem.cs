@@ -692,7 +692,8 @@ namespace TheLightHouse
         {
             bool ok = Save(captureDoors: false);
             PersistenceReceipt?.Invoke(!ok ? "Unable to save" : string.IsNullOrEmpty(KeeperProfile.Account)
-                ? "Checkpoint saved" : "Saved locally — cloud sync pending");
+                ? "Checkpoint saved" : online ? "Checkpoint saved · sending to the server"
+                : "No connection · saved on this computer");
             return ok;
         }
 
@@ -829,9 +830,17 @@ namespace TheLightHouse
             return writeSuccess;
         }
 
+        bool online;
         void CloudConnection(ServerConnectionChangedEvent connection)
         {
-            if (!connection.Connected) return;
+            if (!connection.Connected)
+            {
+                if (online && !string.IsNullOrEmpty(KeeperProfile.Account))
+                    PersistenceReceipt?.Invoke("Connection lost. Your game is still saved on this computer");
+                online = false;
+                return;
+            }
+            online = true;
             foreach (var upload in uploads)
             {
                 upload.attempts = 0;
@@ -1193,7 +1202,11 @@ namespace TheLightHouse
             try { if (File.Exists(fallbackPath)) File.Delete(fallbackPath); } catch {}
         }
         [Serializable] sealed class StringList { public List<string> values; public MissionCheckpoint mission; }
-        public void NewGame(){playSeconds=0;var currentOptions=GameSettingsManager.Instance?GameSettingsManager.Instance.CurrentOptions:data.options;pendingActEntry=null;data=new GameSaveData{options=currentOptions??new GameOptionsData()};items.Clear();pages.Clear();flags.Clear();if(Application.isPlaying)data.mission=Snapshot("Act1","start", fresh:true);Save(captureDoors: false);}
+        public void NewGame(){playSeconds=0;
+            // The player agreed to replace this slot. Keep its place on the server, so the
+            // new watch follows the old one there. A save from another device still conflicts.
+            var (owner,revision)=(data.cloudAccount,data.cloudRevision);
+            var currentOptions=GameSettingsManager.Instance?GameSettingsManager.Instance.CurrentOptions:data.options;pendingActEntry=null;data=new GameSaveData{options=currentOptions??new GameOptionsData()};if(!string.IsNullOrEmpty(owner)&&owner==KeeperProfile.Account){data.cloudAccount=owner;data.cloudRevision=revision;}items.Clear();pages.Clear();flags.Clear();if(Application.isPlaying)data.mission=Snapshot("Act1","start", fresh:true);Save(captureDoors: false);}
         public void SetOptions(GameOptionsData value){data.options=value??new GameOptionsData();Save();}
         public void SetAudioOptions(GameOptionsData source)
         {

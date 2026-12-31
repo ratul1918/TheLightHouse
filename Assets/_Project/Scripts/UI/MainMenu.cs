@@ -419,6 +419,8 @@ namespace TheLightHouse
             Authenticate(true);
         }
 
+        const string NoServer = "No connection to the server. You can still play offline. Your game is saved on this computer.";
+
         private void Authenticate(bool register)
         {
             if (authenticating || !gate || gate.Creating!=register) return;
@@ -426,7 +428,7 @@ namespace TheLightHouse
             var auth = FindAnyObjectByType<AuthClient>();
             if (!auth || !networkConfig || !networkConfig.Enabled)
             {
-                if (connectionStatus) connectionStatus.text = "Account service is unavailable. Local play is available.";
+                if (connectionStatus) connectionStatus.text = NoServer;
                 return;
             }
             string username = usernameInput ? usernameInput.text.Trim() : string.Empty;
@@ -467,7 +469,7 @@ namespace TheLightHouse
                 {
                     AuthClient.SignInResult.Success => $"Signed in as {auth.Username} · cloud sync available",
                     AuthClient.SignInResult.Duplicate => "That username is already registered.",
-                    AuthClient.SignInResult.Unavailable => "Could not reach the account service. Retry or play locally.",
+                    AuthClient.SignInResult.Unavailable => NoServer,
                     _ when register => "Registration was rejected. Check your details and retry.",
                     _ => "Sign-in was rejected. Check your username and password."
                 };

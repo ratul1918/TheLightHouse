@@ -31,6 +31,7 @@ namespace TheLightHouse
         private IInteractable focusedInteractable;
         private bool isInteracting;
         private bool requestedPress;
+        private bool reachingForCrank;
         private string shownPrompt, shownCategory, shownPath;
         private Transform contactSurface;
         private Vector3 localContact;
@@ -126,6 +127,7 @@ namespace TheLightHouse
             // The reader and world share Interact. Its close must not also
             // start a pickup after the reader releases its look lock.
             bool pressed = requestedPress && LogbookReaderUI.CloseFrame != Time.frameCount;
+            if (interactAction == null || !interactAction.IsPressed() || (player && player.InteractionBlocked)) reachingForCrank = false;
             requestedPress = false;
             ladderPrompt = player && player.Escape && pendingReach==null && !restoreTorch && !isInteracting ? player.Escape.Prompt() : null;
             IInteractable nextInteractable = ladderPrompt!=null || (player && player.InteractionBlocked) || (health && health.IsCaught) ? null : FindFocusedInteractable();
@@ -169,6 +171,12 @@ namespace TheLightHouse
             {
                 return;
             }
+            // Hands may still be busy, or the aim may slip, when E goes down at the crank.
+            // A key that stays down takes hold as soon as it can.
+            if (pressed) reachingForCrank = focusedInteractable is CrankStation;
+            else if (reachingForCrank && !isInteracting && focusedInteractable is CrankStation { CanUse: true }) pressed = true;
+            // A press that comes too soon waits. Taken now, it would hold the handle and never open the panel.
+            if (pressed && focusedInteractable is CrankStation { CanUse: false }) return;
             if (pressed && focusedInteractable is Door { IsLocked: true } or PhysicalControl { HasAction: false }
                 or Radio { Available: false } or LanternInteract { NeedsCan: true }) IslandChart.Blocked();
             if (pressed && player && DevicePopup.TryOpen(this, player, focusedInteractable, interactAction))
