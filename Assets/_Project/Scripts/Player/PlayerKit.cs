@@ -16,6 +16,8 @@ namespace TheLightHouse
         [Tooltip("Glass for tower windows that were left without a surface.")]
         public Material coldWindow;
         public Material footprint;
+        [Tooltip("Finished fuel can shown where the later acts still had a block.")]
+        public GameObject fuelCan;
         [Tooltip("Sleeve, cuff, hand and torch surfaces, found by name.")]
         public Material[] surfaces = Array.Empty<Material>();
 

@@ -20,8 +20,14 @@ namespace TheLightHouse
         [SerializeField] Vector3 offset = new(1.25f, 2.05f, .75f);
         [SerializeField, Range(.05f, 1)] float nightAmbient = .26f;
 
+        [Header("Lamplight behind Crane")]
+        [SerializeField] Color ember = new(1f, .66f, .34f);
+        [SerializeField, Min(0)] float outline = 9;
+        [SerializeField, Min(1)] float outlineReach = 20, outlineFull = 13;
+        [SerializeField] Vector3 outlineOffset = new(-.75f, 2.35f, -1.15f);
+
         readonly List<Transform> threats = new();
-        Light key;
+        Light key, back;
         Transform subject;
         readonly HashSet<Transform> cranes = new();
         float nextLook, level;
@@ -31,15 +37,43 @@ namespace TheLightHouse
             foreach (var crane in FindObjectsByType<StalkerAI>(FindObjectsInactive.Include)) Add(crane);
             foreach (var figure in FindObjectsByType<DrownedFigure>(FindObjectsInactive.Include)) Add(figure);
             if (threats.Count == 0) { enabled = false; return; }
-            var lamp = new GameObject("Threat Key Light");
-            lamp.transform.SetParent(transform, false);
-            key = lamp.AddComponent<Light>();
-            key.type = LightType.Point;
-            key.shadows = LightShadows.None;
-            key.range = 4.5f;
-            key.color = moon;
-            key.enabled = false;
-            key.GetUniversalAdditionalLightData().renderingLayers = Layer;
+            key = Lamp("Threat Key Light", moon);
+            if (cranes.Count > 0) back = Lamp("Crane Outline Light", ember);
+        }
+
+        Light Lamp(string label, Color color)
+        {
+            var node = new GameObject(label);
+            node.transform.SetParent(transform, false);
+            var made = node.AddComponent<Light>();
+            made.type = LightType.Point;
+            made.shadows = LightShadows.None;
+            made.range = 4.5f;
+            made.color = color;
+            made.enabled = false;
+            made.GetUniversalAdditionalLightData().renderingLayers = Layer;
+            return made;
+        }
+
+        // Warm edge on the side away from the lens, so his shape separates from the dark before he is close.
+        void Outline(Transform lens)
+        {
+            if (!back) return;
+            Transform crane = null;
+            float gap = outlineReach;
+            foreach (var body in cranes)
+            {
+                if (!body || !body.gameObject.activeInHierarchy) continue;
+                float away = Vector3.Distance(lens.position, body.position);
+                if (away < gap) { gap = away; crane = body; }
+            }
+            float night = 1 - Mathf.InverseLerp(nightAmbient, nightAmbient * 1.6f, RenderSettings.ambientEquatorColor.maxColorComponent);
+            back.enabled = crane && night > .01f;
+            if (!back.enabled) return;
+            back.intensity = outline * night * Mathf.InverseLerp(outlineReach, outlineFull, gap);
+            var toLens = Vector3.ProjectOnPlane(lens.position - crane.position, Vector3.up).normalized;
+            back.transform.position = crane.position + Vector3.Cross(Vector3.up, toLens) * outlineOffset.x +
+                Vector3.up * outlineOffset.y + toLens * outlineOffset.z;
         }
 
         void Add(Component threat)
@@ -54,7 +88,8 @@ namespace TheLightHouse
         void LateUpdate()
         {
             var lens = Camera.main ? Camera.main.transform : null;
-            if (!lens) { key.enabled = false; return; }
+            if (!lens) { key.enabled = false; if (back) back.enabled = false; return; }
+            Outline(lens);
             if (Time.time >= nextLook)
             {
                 nextLook = Time.time + .2f;

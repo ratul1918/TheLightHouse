@@ -11,6 +11,7 @@ namespace TheLightHouse
     sealed partial class HarrowDressing
     {
         const float DrumRadius = 4.99f;
+        [SerializeField, Range(1, 4)] float stormStairs = 2.3f;
         static Vector3 Drum(float degrees, float height, float radius = DrumRadius) =>
             Quaternion.Euler(0, degrees, 0) * Vector3.forward * radius + Vector3.up * height;
 
@@ -83,9 +84,20 @@ namespace TheLightHouse
                 float side = 40 + lit++ * 145;
                 Fitting(side, light.transform.position.y + .6f, light);
             }
-            // Dead ones between. One still tries.
-            Fitting(250, 14.6f, null);
-            Fitting(95, 20.4f, null);
+            // Dead ones between until the storm. Then the keeper lights every landing.
+            Fitting(250, 14.6f, act >= 3 ? Lit("Landing light", stairs.transform) : null);
+            Fitting(95, 20.4f, act >= 3 ? Lit("Landing light", stairs.transform) : null);
+
+            static Light Lit(string name, Transform under)
+            {
+                var light = new GameObject(name).AddComponent<Light>();
+                light.transform.SetParent(under, false);
+                light.type = LightType.Point;
+                light.color = new(1, .74f, .44f);
+                light.intensity = 1.9f;
+                light.shadows = LightShadows.None;
+                return light;
+            }
 
             void Fitting(float side, float height, Light light)
             {
@@ -100,7 +112,8 @@ namespace TheLightHouse
                 lamp.GetComponent<MeshRenderer>().sharedMaterials = new[] { iron, glass };
                 if (!light) return;
                 light.transform.position = Drum(side, height - .05f, 4.1f);
-                light.range = 9.5f;
+                light.range = act >= 3 ? 13.5f : 9.5f;
+                if (act >= 3) light.intensity *= stormStairs;
                 well.Tend(light, lamp.GetComponent<MeshRenderer>(), act);
             }
 

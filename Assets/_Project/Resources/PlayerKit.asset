@@ -16,6 +16,7 @@ MonoBehaviour:
   torchHands: {fileID: 9100000, guid: 546696dfc67f34f65935e7c1626d4406, type: 2}
   coldWindow: {fileID: 2100000, guid: 3c3fa16b9d30a4f649e515c895c3db46, type: 2}
   footprint: {fileID: 2100000, guid: aed494c799c644593a531d9f2bdf5b6d, type: 2}
+  fuelCan: {fileID: 5955477150118848765, guid: 525b99e6ea18147c6921a6ec5c3ef36d, type: 3}
   surfaces:
   - {fileID: 2100000, guid: a34ee69e0463c415780a534b92aba335, type: 2}
   - {fileID: 2100000, guid: 0e54458415a75479d935d873e7aea2c5, type: 2}

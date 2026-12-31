@@ -5,6 +5,7 @@ namespace TheLightHouse
     public sealed class FuelCan : Pickup, IDanielInteractionPose
     {
         [SerializeField] Transform carryGrip;
+        internal void Grip(Transform grip) => carryGrip = grip ? grip : carryGrip;
         Inventory inventory;
         Inventory Owner => inventory ? inventory : inventory = FindAnyObjectByType<Inventory>();
         internal string SaveKey => "fuel-pickup-" + gameObject.name;

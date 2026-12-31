@@ -118,6 +118,16 @@ namespace TheLightHouse
             }
             internal int Mark => points.Count;
 
+            /// <summary>Turn what was added since <paramref name="first"/> about the origin, then move it.</summary>
+            internal void Turn(int first, Quaternion turn, Vector3 to)
+            {
+                for (int i = first; i < points.Count; i++)
+                {
+                    points[i] = turn * points[i] + to;
+                    normals[i] = turn * normals[i];
+                }
+            }
+
             /// <summary>Hanging cloth. Rings run downwards as (sideways, height, half width, half depth).</summary>
             internal void Cloth(int part, Vector4[] rings, int folds, float pleat, Vector3 at, float scale)
             {

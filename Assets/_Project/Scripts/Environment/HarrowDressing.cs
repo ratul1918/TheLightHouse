@@ -33,6 +33,7 @@ namespace TheLightHouse
             dressing.Inhabit(act);
             dressing.Haunt(act);
             dressing.Climb(act);
+            dressing.Refit(act);
             dressing.Landscape(scene);
         }
 
