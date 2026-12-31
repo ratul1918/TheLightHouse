@@ -135,7 +135,9 @@ Shader "TheLightHouse/Maritime Lit"
                     detail = lerp(detail,alternate,band);
                     normalWS = normalize(n + (t * detail.x + b * detail.y) * orientation * _BumpScale);
                     albedo *= lerp(half3(.74,.83,.84),half3(1.09,1.04,.94),band);
-                    albedo = lerp(albedo, min(albedo, .39h), .74h);
+                    // A few pale blocks in the picture marked every repeat around the shaft.
+                    half shade = dot(albedo, half3(.3,.59,.11));
+                    albedo *= lerp(1, .17h / max(.17h, shade), .86h);
                     albedo *= lerp(half3(.86,.9,.92), half3(1.09,1.08,1.02), crust);
                 }
                 half damp = 1 - smoothstep(_Tide - .4, _Tide + .42, i.wear.y + .24 * crust);

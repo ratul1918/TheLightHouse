@@ -35,10 +35,14 @@ namespace TheLightHouse
             float day=Mathf.InverseLerp(.18f,.36f,air.maxColorComponent);
             // Moonlit water vapour has far less blue in it than the haze it stands in.
             float grey=air.r*.3f+air.g*.55f+air.b*.15f;
-            air=Color.Lerp(air,new Color(grey*.93f,grey*1.02f,grey*1.06f),.75f*(1-day))*Mathf.Lerp(3.3f,1,day);
+            air=Color.Lerp(air,new Color(grey*.93f,grey*1.02f,grey*1.06f),.93f*(1-day))*Mathf.Lerp(3.3f,1,day);
             air.a=Mathf.Lerp(.9f,.12f,day)*(1-.94f*parted);
             foreach(var bank in banks)if(bank)bank.SetColor("_BaseColor",air);
         }
+
+        Material vapour;
+        // Fades out against whatever stands in it. The authored card was sliced by the ground.
+        Material Vapour => vapour ? vapour : vapour = Resources.Load<Material>("HarrowDress/Mist") ?? fogMaterial;
 
         void OnDestroy(){foreach(var bank in banks)Destroy(bank);}
 
@@ -73,7 +77,7 @@ namespace TheLightHouse
             main.prewarm=true;
             main.startSizeX=new ParticleSystem.MinMaxCurve(8,13);
             main.startSizeY=new ParticleSystem.MinMaxCurve(2.4f,4.2f);
-            main.startColor=new Color(.50f,.62f,.72f,.95f*strength);
+            main.startColor=new Color(.60f,.65f,.68f,.8f*strength);
             var emission=particles.emission;emission.rateOverTime=24/lifetime;
             var shape=particles.shape;shape.scale=new Vector3(15,1.2f,5);
             anchor.position+=Vector3.up*1.3f;
@@ -89,7 +93,7 @@ namespace TheLightHouse
             var emission=particles.emission;emission.rateOverTime=particlesPerLayer/lifetime;
             var shape=particles.shape;shape.shapeType=ParticleSystemShapeType.Box;shape.scale=new Vector3(layerWidth,layerHeight,.5f);
             var velocity=particles.velocityOverLifetime;velocity.enabled=true;velocity.x=scrollSpeed;
-            var renderer=layer.GetComponent<ParticleSystemRenderer>();renderer.renderMode=ParticleSystemRenderMode.Billboard;renderer.material=fogMaterial;renderer.material.SetTexture("_BaseMap",Resources.Load<Texture2D>("HarrowDress/MistPuff"));renderer.sortingFudge=-1f;
+            var renderer=layer.GetComponent<ParticleSystemRenderer>();renderer.renderMode=ParticleSystemRenderMode.Billboard;renderer.material=Vapour;renderer.material.SetTexture("_BaseMap",Resources.Load<Texture2D>("HarrowDress/MistPuff"));renderer.sortingFudge=-1f;
             if(sea)
             {
                 particles.Stop(true,ParticleSystemStopBehavior.StopEmittingAndClear);

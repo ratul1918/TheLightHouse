@@ -11,6 +11,7 @@ namespace TheLightHouse
         [SerializeField, Min(0)] float minimumImpact = 5f;
         [SerializeField, Min(12)] float fatalDrop = 13f;
         PlayerHealthState health;
+        TidalFooting tide;
         float drop, previousY;
         int sampleFrame;
 
@@ -47,9 +48,10 @@ namespace TheLightHouse
         public bool Tick(CharacterController controller, bool grounded, PlayerMovementSettings settings, float deltaTime)
         {
             groundedTime = grounded ? groundedTime + deltaTime : 0f;
-            if (groundedTime >= settings.safeGroundSeconds && HasClearance(transform.position, settings))
+            if (!tide) tide = GetComponent<TidalFooting>();
+            if (groundedTime >= settings.safeGroundSeconds && (!tide || tide.Dry(transform.position)) && HasClearance(transform.position, settings))
                 lastSafe = transform.position;
-            if (transform.position.y >= settings.killPlaneY) return false;
+            if (transform.position.y >= settings.killPlaneY && !(tide && tide.Sunk(transform.position))) return false;
             Relocate(controller, lastSafe);
             return true;
         }

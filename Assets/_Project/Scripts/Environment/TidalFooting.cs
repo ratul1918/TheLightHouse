@@ -59,13 +59,59 @@ namespace TheLightHouse
             if (!Bed || delta.sqrMagnitude < .000001f ||
                 (Mathf.Abs(p.x)<16 && p.z > -23 && p.z < 16)) return delta;
             var ahead = p + delta + delta.normalized*.24f;
-            if (!Floor(p,out var here) || here.y > Level + 1 || p.y < here.y - .25f) return delta;
+            if (!Floor(p,out var here))
+                return Physics.Raycast(p + Vector3.up*.3f,Vector3.down,1,Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore) ? Brink(p,delta,p.y) : delta;
+            if (p.y < here.y - .25f) return delta;
+            if (here.y > Level + .5f) return p.y < here.y + 2.2f ? Brink(p,delta,here.y) : delta;
             if (Floor(ahead,out var goal) && (goal.y >= Level-limit || goal.y >= here.y)) return delta;
             // Keep lateral motion along the lip of the submerged shelf.
             if (!Bed.Raycast(new Ray(here + Vector3.up,Vector3.down),out var hit,2)) return delta;
             var downhill = Vector3.ProjectOnPlane(hit.normal,Vector3.up).normalized;
-            return downhill.sqrMagnitude < .5f ? Vector3.zero : delta - downhill*Mathf.Max(0,Vector3.Dot(delta,downhill));
+            if (downhill.sqrMagnitude < .5f) return Vector3.zero;
+            var slide = delta - downhill*Mathf.Max(0,Vector3.Dot(delta,downhill));
+            // A curving shelf turns a sideways slide into a slow walk out to sea, so the slide has to hold its depth too.
+            for (int pull = 0; pull < 3; pull++)
+            {
+                if (Floor(p + slide,out var rest) && (rest.y >= Level-limit || rest.y >= here.y)) return slide;
+                slide -= downhill*(delta.magnitude*.25f);
+            }
+            return Vector3.zero;
         }
+
+        // The land ends in a drop on most sides. Stop at the lip and let the step slide along it.
+        Vector3 Brink(Vector3 p, Vector3 delta, float ground)
+        {
+            float length = delta.magnitude;
+            var way = delta/length;
+            bool Open(Vector3 to, float fall)
+            {
+                if (Floor(to,out var goal) && (goal.y >= Level-limit || goal.y >= ground))
+                {
+                    var run = to - p; run.y = 0;
+                    // Look a stride ahead: feet that pass the rounded lip only slide.
+                    if (Floor(p + run.normalized*1.15f,out var next) && ground - next.y < fall) return true;
+                    // Too steep to climb back, and sideways a shallower slope already leads round and down.
+                    // It may be taken inland, but never where it ends in the sea.
+                    if (Floor(p + run.normalized*3.8f,out var foot) && foot.y >= Level-limit) return true;
+                }
+                // Planks and steps carry a foot beyond the bed.
+                return Physics.Raycast(to + Vector3.up*.6f,Vector3.down,out var plank,1.9f,Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore)
+                    && plank.collider != Bed && plank.normal.y > .6f && plank.transform.root != transform.root;
+            }
+            float probe = length + .42f;
+            if (Open(p + way*probe,1.2f)) return delta;
+            for (int turn = 25; turn <= 75; turn += 25)
+                for (int side = -1; side <= 1; side += 2)
+                {
+                    var along = Quaternion.Euler(0,turn*side,0)*way;
+                    if (Open(p + along*probe,.18f)) return along*(length*Mathf.Cos(turn*Mathf.Deg2Rad));
+                }
+            return Vector3.zero;
+        }
+
+        /// <summary>Below the sea and outside the walls of the cellar.</summary>
+        internal bool Sunk(Vector3 p) => Bed && p.y < Level - 1.75f && (p.x < -18 || p.x > 18 || p.z < -23 || p.z > 18);
+        internal bool Dry(Vector3 p) => !Bed || p.y > Level - .1f || Mathf.Abs(p.x) < 18 && p.z > -23 && p.z < 18;
 
         internal void Splash(float speed, bool landing)
         {

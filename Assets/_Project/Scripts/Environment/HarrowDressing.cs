@@ -32,6 +32,7 @@ namespace TheLightHouse
             dressing.Apply(scene);
             dressing.Inhabit(act);
             dressing.Haunt(act);
+            dressing.Landscape(scene);
         }
 
         Mesh lockerTrim, cabinetShell;
@@ -430,7 +431,7 @@ namespace TheLightHouse
             {
                 // Pale slabs read as snow under the moon. Trodden gravel over the same mapping does not.
                 Cover(r,"rocky_trail");
-                r.sharedMaterial.SetColor("_BaseColor",new(.46f,.44f,.41f));
+                r.sharedMaterial.SetColor("_BaseColor",new(.46f,.425f,.31f));
                 r.sharedMaterial.SetTextureScale("_BaseMap",Vector2.one*.55f);
                 return;
             }

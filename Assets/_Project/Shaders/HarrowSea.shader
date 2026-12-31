@@ -79,6 +79,12 @@ Shader "TheLightHouse/Harrow Sea"
             float4 _CoastalWind;
             float4 _ShoreLantern;
             float4 _FarewellSubmersion;
+            // The survey stops 50 m out. Its last row holds a shoal that would otherwise run on to the horizon.
+            float InSurvey(float2 uv)
+            {
+                float2 rim = smoothstep(0, .03, min(uv, 1 - uv));
+                return rim.x * rim.y;
+            }
             float4 _FerryKeel; // World centre XZ and unit bow direction XZ
 
             void GerstnerWave(float2 dir, float steepness, float wavelength, float speed, float3 pos, inout float3 offset, inout float3 normal)
@@ -125,7 +131,7 @@ Shader "TheLightHouse/Harrow Sea"
                 #if defined(_COASTAL_SURF)
                 // Break up the swell offshore. Keep the sheltered dock below the deck in a storm.
                 float2 fieldUV = worldPos.xz / _BedSpan + .5;
-                float bed = SAMPLE_TEXTURE2D_LOD(_Bed, sampler_Bed, fieldUV, 0).r;
+                float bed = SAMPLE_TEXTURE2D_LOD(_Bed, sampler_Bed, fieldUV, 0).r * InSurvey(fieldUV);
                 float cove = smoothstep(7, 18, length(worldPos.xz - float2(-4,-30)));
                 float energy = lerp(_Shelter, 1, cove * (1 - smoothstep(.04,.73,bed)));
                 energy *= rim ? 0 : 1;
@@ -182,7 +188,7 @@ Shader "TheLightHouse/Harrow Sea"
 
                 half2 slope = (chopA.rg-.5) + (chopB.gr-.5)*(1-.78*horizon);
                 n = normalize(n + float3(slope.x,0,slope.y) * (.42 * chop * (1-.88*horizon)));
-                float bed = SAMPLE_TEXTURE2D(_Bed, sampler_Bed, p / _BedSpan + .5).r;
+                float bed = SAMPLE_TEXTURE2D(_Bed, sampler_Bed, p / _BedSpan + .5).r * InSurvey(p / _BedSpan + .5);
                 float localDepth = input.worldPos.y - _MeanTide + 1.6 - 2 * bed;
                 float verticalDepth = lerp(2.2, max(0,localDepth),smoothstep(0,.25,bed));
                 half4 flecks = SAMPLE_TEXTURE2D(_Ripples, sampler_Ripples, p * .88 + slope * .035 + t * float2(.029,-.041));
@@ -267,7 +273,13 @@ Shader "TheLightHouse/Harrow Sea"
                 half roughSea = smoothstep(.05,.78,_CampaignSeaState);
                 half breaker = smoothstep(.065-.036*roughSea,.195-.06*roughSea,input.swell.z+.095*(chopA.a-.5));
                 half crest = breaker * smoothstep(-.14,.69,_CampaignSeaState);
-                shoreFoam = saturate(shoreFoam + crest*(.19+.81*grain)*(1-.7*horizon));
+                // Torn into streaks along the wind. One soft patch per crest read as mould on the water.
+                float2 lee = float2(-.88,.47);
+                float2 torn = float2(dot(p,lee)*.16, dot(p,float2(-lee.y,lee.x))*.92);
+                half shred = SAMPLE_TEXTURE2D(_Ripples, sampler_Ripples, torn - t*float2(.05,0)).b;
+                half spray = SAMPLE_TEXTURE2D(_Ripples, sampler_Ripples, p*2.3 + slope*.2).b;
+                crest *= smoothstep(.44,.72,shred*.62 + spray*.38 + .10*crest);
+                shoreFoam = saturate(shoreFoam + crest*(.25+.75*grain)*(1-.55*horizon));
                 // Resolve the bow fan and the two diverging shoulders of the stern trail.
                 if (_FerrySpeed > .005 && dot(keel,keel)<361)
                 {
