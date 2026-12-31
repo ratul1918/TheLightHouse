@@ -12,7 +12,11 @@ namespace TheLightHouse
         internal float Level { get; private set; }=-.55f;
         ParticleSystem rings,drops;
         Material rim, ocean;
-        internal float Height(Vector3 point) => Level+(ocean ? FerrySwell.Field(point,ocean).y : 0);
+        internal float Height(Vector3 point)
+        {
+            if (RisingWater.Current is { } yard && yard.Surface(point.x,point.z) is var top && top > Level) return top + RisingWater.Swell(point.x,point.z);
+            return Level+(ocean ? FerrySwell.Field(point,ocean).y : 0);
+        }
         float nextWater,nextBreath,nextStep;
         readonly string[] voices={"Brine1","Brine2","Brine3"};
         float previousNear;

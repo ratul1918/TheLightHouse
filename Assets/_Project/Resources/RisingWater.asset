@@ -1,0 +1,38 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9295684b449ea4eab8df074665b28b30, type: 3}
+  m_Name: RisingWater
+  m_EditorClassIdentifier: Assembly-CSharp::TheLightHouse.FloodSettings
+  nights:
+  - act: 3
+    height: 0.1
+    flotsam: 6
+    shape: 0
+  - act: 4
+    height: 0.4
+    flotsam: 14
+    shape: 1
+  - act: 5
+    height: 0.8
+    flotsam: 24
+    shape: 1
+  water: {fileID: 2100000, guid: d768c40e0256b47c0b496b3bb10cd356, type: 2}
+  yard: 0.15
+  deepPace: 0.6
+  deep: 0.38
+  stepLoudness: 1.85
+  runOut: 6
+  doorstep: 0.06
+  shapeLength: 8.4
+  shapeWidth: 1.5
+  shapeSpeed: 1.05
+  shapeDistance: 4.5

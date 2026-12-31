@@ -14,8 +14,10 @@ namespace TheLightHouse
         internal ShoreWake Wake { get; private set; }
         internal float Level => Wake ? Wake.Level : float.NegativeInfinity;
         internal float Load { get; private set; }
-        internal bool Deep => Load >= 1;
-        internal float Pace => Mathf.Lerp(1,kneeSpeed,Load);
+        // He may still run through the yard, badly. The open sea does not allow it.
+        internal bool Deep => Load >= 1 && !flooded;
+        internal float Pace => Mathf.Lerp(1,flooded ? RisingWater.Current.Settings.deepPace : kneeSpeed,Load);
+        bool flooded;
         internal bool Splashing { get; private set; }
         bool left;
 
@@ -39,6 +41,7 @@ namespace TheLightHouse
 
         internal float Depth(Vector3 point)
         {
+            if (RisingWater.Current is { } yard && yard.Depth(point) is > 0 and var over) return Mathf.Max(over,Level - point.y);
             if (!Wake || point.y >= Level || point.y < Level - 1.6f) return 0;
             return point.x > 16 || point.x < -16 || point.z < -18 || point.z > 16 ? Level - point.y : 0;
         }
@@ -49,8 +52,11 @@ namespace TheLightHouse
             // A shoreline prop or a capsule can briefly be closer than the seabed.
             if (depth<=0 && Depth(transform.position)>0 && Floor(transform.position,out var bed) &&
                 Mathf.Abs(transform.position.y-bed.y)<.22f) depth=Depth(bed);
-            Load = Mathf.InverseLerp(.012f,knee,depth);
-            if (Load > 0) surface.Wet(Mathf.Lerp(1.17f,splashRadius,Load));
+            float yard = RisingWater.Current ? RisingWater.Current.Depth(transform.position) : 0;
+            flooded = yard > depth || yard > 0 && yard >= depth - .05f;
+            if (flooded) depth = Mathf.Max(depth,yard);
+            Load = Mathf.InverseLerp(.012f,flooded ? RisingWater.Current.Settings.deep : knee,depth);
+            if (Load > 0) surface.Wet(Mathf.Lerp(1.17f,flooded ? RisingWater.Current.Settings.stepLoudness : splashRadius,Load));
         }
 
         internal Vector3 Limit(Vector3 delta)
