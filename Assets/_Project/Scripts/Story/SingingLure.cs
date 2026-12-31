@@ -25,10 +25,6 @@ namespace TheLightHouse
             {
                 singing = Resources.Load<AudioClip>("Audio/DROWNED_LURE_SUNG")
                        ?? Resources.Load<AudioClip>("DROWNED_LURE_SUNG");
-#if UNITY_EDITOR
-                if (!singing)
-                    singing = UnityEditor.AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/_Project/Audio/Voice/TheDrowned/DROWNED_LURE_SUNG.wav");
-#endif
             }
         }
         void OnEnable()=>GameEvents.StoryBeatTriggered+=Beat;

@@ -15,10 +15,7 @@ namespace TheLightHouse
             var windowsRoot = GameObject.Find("Windows");
             if (!windowsRoot) return;
 
-            Material windowMat = null;
-#if UNITY_EDITOR
-            windowMat = UnityEditor.AssetDatabase.LoadAssetAtPath<Material>("Assets/_Project/Materials/Reference/Cold Window.mat");
-#endif
+            var windowMat = PlayerKit.Current ? PlayerKit.Current.coldWindow : null;
 
             for (int i = 0; i < windowsRoot.transform.childCount; i++)
             {

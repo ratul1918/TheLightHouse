@@ -229,20 +229,12 @@ namespace TheLightHouse
                 dragFootstepClip = Resources.Load<AudioClip>("Audio/CRANE_DRAG_STEP")
                                 ?? Resources.Load<AudioClip>("CRANE_DRAG_STEP")
                                 ?? Resources.Load<AudioClip>("Audio/Coat_Rustle_WetWool");
-#if UNITY_EDITOR
-                if (!dragFootstepClip)
-                    dragFootstepClip = UnityEditor.AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/_Project/Audio/Voice/ThomasCrane/CRANE_DRAG_STEP.wav");
-#endif
             }
 
             if (!lullabyHum)
             {
                 lullabyHum = Resources.Load<AudioClip>("Audio/CRANE_HUM_01")
                           ?? Resources.Load<AudioClip>("Audio/Voice_Crane_CellarShanty");
-#if UNITY_EDITOR
-                if (!lullabyHum)
-                    lullabyHum = UnityEditor.AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/_Project/Audio/Voice/ThomasCrane/CRANE_HUM_01.wav");
-#endif
             }
 
             if (!stairFootsteps)

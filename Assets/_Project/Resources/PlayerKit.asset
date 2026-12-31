@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 452bec7e3a52c42eeb628c7f3d276f21, type: 3}
+  m_Name: PlayerKit
+  m_EditorClassIdentifier: Assembly-CSharp::TheLightHouse.PlayerKit
+  torchCookie: {fileID: 2800000, guid: 985a336080e9e4b748db828e9ab67c4d, type: 3}
+  torchHands: {fileID: 9100000, guid: 546696dfc67f34f65935e7c1626d4406, type: 2}
+  coldWindow: {fileID: 2100000, guid: 3c3fa16b9d30a4f649e515c895c3db46, type: 2}
+  footprint: {fileID: 2100000, guid: aed494c799c644593a531d9f2bdf5b6d, type: 2}
+  surfaces:
+  - {fileID: 2100000, guid: a34ee69e0463c415780a534b92aba335, type: 2}
+  - {fileID: 2100000, guid: 0e54458415a75479d935d873e7aea2c5, type: 2}
+  - {fileID: 2100000, guid: 34d201095bc3c4b32a58b06d3cfa5c98, type: 2}
+  - {fileID: 2100000, guid: 6fd3d1aa470da47f1aac0ba5841dca13, type: 2}
+  - {fileID: 2100000, guid: 894bc0763725840d886cbf0ecf97fdf6, type: 2}
+  - {fileID: 2100000, guid: f59b3b095a08a467684047f1aa7dc5b4, type: 2}
+  - {fileID: 2100000, guid: 745ac4209e8a9445caef9f1d473997cd, type: 2}
+  - {fileID: 2100000, guid: 76af296485bcc453098b6fc1176841a8, type: 2}

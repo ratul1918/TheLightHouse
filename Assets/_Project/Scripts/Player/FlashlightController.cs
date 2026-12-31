@@ -313,16 +313,11 @@ namespace TheLightHouse
                 audioSource.priority = 48;
             }
 
-            if (!switchOnClip) switchOnClip = Resources.Load<AudioClip>("Flashlight_Switch_On") ?? LoadAudio("Flashlight_Switch_On.wav");
-            if (!switchOffClip) switchOffClip = Resources.Load<AudioClip>("Flashlight_Switch_Off") ?? LoadAudio("Flashlight_Switch_Off.wav");
-            if (!flickerSparksClip) flickerSparksClip = Resources.Load<AudioClip>("Flashlight_Flicker_Sparks") ?? LoadAudio("Flashlight_Flicker_Sparks.wav");
+            if (!switchOnClip) switchOnClip = LoadAudio("Flashlight_Switch_On");
+            if (!switchOffClip) switchOffClip = LoadAudio("Flashlight_Switch_Off");
+            if (!flickerSparksClip) flickerSparksClip = LoadAudio("Flashlight_Flicker_Sparks");
 
-            if (!lensCookie)
-            {
-#if UNITY_EDITOR
-                lensCookie = UnityEditor.AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/_Project/Art/Textures/Lighting/flashlight_cookie_grungy.png");
-#endif
-            }
+            if (!lensCookie && PlayerKit.Current) lensCookie = PlayerKit.Current.torchCookie;
 
             // Configure Front Lens Socket
             var socket = transform.Find("Flashlight_Lens_Socket");
@@ -398,14 +393,7 @@ namespace TheLightHouse
             }
         }
 
-        private static AudioClip LoadAudio(string filename)
-        {
-#if UNITY_EDITOR
-            return UnityEditor.AssetDatabase.LoadAssetAtPath<AudioClip>($"Assets/_Project/Audio/{filename}");
-#else
-            return null;
-#endif
-        }
+        private static AudioClip LoadAudio(string name) => Resources.Load<AudioClip>($"TorchAudio/{name}");
 
         public void AssignModelReferences(Transform modelRoot, Renderer bulbRend, Material bulbMat)
         {

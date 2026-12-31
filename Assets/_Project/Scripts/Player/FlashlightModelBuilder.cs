@@ -156,6 +156,8 @@ namespace TheLightHouse
             }
             return mat;
 #else
+            var kept = PlayerKit.Surface(name);
+            if (kept) return kept;
             var s = Shader.Find(shaderName) ?? Shader.Find("Universal Render Pipeline/Lit");
             return new Material(s) { name = name };
 #endif

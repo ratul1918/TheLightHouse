@@ -28,10 +28,6 @@ namespace TheLightHouse
             {
                 lullabyHum = Resources.Load<AudioClip>("Audio/CRANE_HUM_04")
                           ?? Resources.Load<AudioClip>("Audio/Voice_Crane_CellarShanty");
-#if UNITY_EDITOR
-                if (!lullabyHum)
-                    lullabyHum = UnityEditor.AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/_Project/Audio/Voice/ThomasCrane/CRANE_HUM_04.wav");
-#endif
             }
         }
         CourtyardIntervention preparedView;

@@ -177,10 +177,8 @@ namespace TheLightHouse
             spot.cullingMask &= ~(1 << vmLayer);
             spot.renderingLayerMask = 1;
 
-#if UNITY_EDITOR
-            var cookie = UnityEditor.AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/_Project/Art/Textures/Lighting/flashlight_cookie_grungy.png");
-            if (cookie) spot.cookie = cookie;
-#endif
+            var kit = PlayerKit.Current;
+            if (kit && kit.torchCookie) spot.cookie = kit.torchCookie;
 
             // Ambient Fill Point Light
             var fillGo = new GameObject("Flashlight_Ambient_Fill");
@@ -212,10 +210,7 @@ namespace TheLightHouse
 
             // Animator
             var animator = rootGo.AddComponent<Animator>();
-#if UNITY_EDITOR
-            var controller = UnityEditor.AssetDatabase.LoadAssetAtPath<RuntimeAnimatorController>("Assets/_Project/Animations/FPV/FPV_Flashlight_Hands.controller");
-            if (controller) animator.runtimeAnimatorController = controller;
-#endif
+            if (kit && kit.torchHands) animator.runtimeAnimatorController = kit.torchHands;
 
             // Attach FPV Controller
             handsController = rootGo.AddComponent<FPVFlashlightHandsController>();
@@ -239,10 +234,8 @@ namespace TheLightHouse
 
         private static Material LoadMaterial(string path, Color fallbackColor)
         {
-#if UNITY_EDITOR
-            var mat = UnityEditor.AssetDatabase.LoadAssetAtPath<Material>(path);
+            var mat = PlayerKit.Surface(System.IO.Path.GetFileNameWithoutExtension(path));
             if (mat) return mat;
-#endif
             var fallback = new Material(Shader.Find("Universal Render Pipeline/Lit") ?? Shader.Find("Standard"));
             fallback.color = fallbackColor;
             return fallback;

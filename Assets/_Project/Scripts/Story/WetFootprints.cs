@@ -141,13 +141,7 @@ public void Reveal()
     revealed = true;
     if (!footprintMaterial)
     {
-        footprintMaterial = Resources.Load<Material>("WetFootprintDecal");
-#if UNITY_EDITOR
-        if (!footprintMaterial)
-        {
-            footprintMaterial = UnityEditor.AssetDatabase.LoadAssetAtPath<Material>("Assets/_Project/Materials/Reference/WetFootprintDecal.mat");
-        }
-#endif
+        footprintMaterial = PlayerKit.Current ? PlayerKit.Current.footprint : null;
     }
 
     highlighted = new bool[count];
