@@ -61,7 +61,7 @@ var beats=new StoryBeat[6];
 beats[0]=Beat("A1-B01",StoryTrigger.Signal,"arrival","",new DialogueLine[0]);
 beats[1]=Beat("A1-B02",StoryTrigger.Signal,"dock","Reach the tower",new DialogueLine[0]);
 beats[2]=Beat("A1-B03",StoryTrigger.DoorOpened,"tower-front-door","Inspect the meal",new[]{new DialogueLine("Daniel","Crane?")});
-beats[3]=Beat("A1-B04",StoryTrigger.Signal,"meal","Operate the radio",new[]{new DialogueLine("Daniel","This was just made.")});
+beats[3]=Beat("A1-B04",StoryTrigger.Signal,"meal","Operate the radio",new[]{new DialogueLine("Daniel","Still warm. Someone was just here.")});
 beats[4]=Beat("A1-B05",StoryTrigger.Signal,"radio","Light the lamp",new[]{new DialogueLine("Daniel","Who is this? Where's Thomas Crane?"),new DialogueLine("Marta","Marta. Harbor relay. Questions after the lamp, Daniel. You have minutes."),new DialogueLine("Daniel","I never gave you my name.")});
 beats[5]=Beat("A1-B06",StoryTrigger.LampLit,"","Act 1 complete — keep the lamp fed",new[]{new DialogueLine("Marta","There. Now keep it fed.")});
 var director=new GameObject("Story Director").AddComponent<StoryDirector>();var so=new SerializedObject(director);var array=so.FindProperty("beats");array.arraySize=beats.Length;for(int i=0;i<beats.Length;i++)array.GetArrayElementAtIndex(i).objectReferenceValue=beats[i];so.ApplyModifiedPropertiesWithoutUndo();

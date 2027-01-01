@@ -228,6 +228,8 @@ namespace TheLightHouse
              item is CrankStation && active.watch.Pursued);
         [SerializeField, Min(3)] float courseSeconds = 10f;
         [SerializeField, Min(2)] float plainSeconds = 6;
+        [Tooltip("What the storm asks for is said again after this long, until it is done.")]
+        [SerializeField, Min(5)] float remindSeconds = 28;
         string courseTask, shownText;
         bool Plain => !HudRoot.Full && Options.guidanceLevel != 1;
         float lessonUntil;
@@ -384,7 +386,8 @@ namespace TheLightHouse
             if (Plain)
             {
                 // One line when the scene asks something new, then nothing but the island.
-                if (free && !string.IsNullOrEmpty(shownText) && (courseTask != shownText || detailed))
+                if (free && !string.IsNullOrEmpty(shownText) && (courseTask != shownText || detailed ||
+                    !watch.Danger && Time.unscaledTime > courseUntil + remindSeconds && current.Target?.StartsWith("siege-") == true))
                 {
                     courseTask = shownText;
                     courseUntil = Time.unscaledTime + plainSeconds;

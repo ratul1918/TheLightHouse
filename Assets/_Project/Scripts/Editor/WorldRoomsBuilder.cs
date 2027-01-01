@@ -34,7 +34,7 @@ namespace TheLightHouse.Editor
             new("tower-landing", "Tower Study Landing", 1, new(3.75f, 4.55f, 0), new(1.40f, 2.4f, 1.75f)),
             new("upper-landing", "Upper Landing", 2, new(-1.90f, 7.75f, 3.25f), new(1.2f, 2.4f, 1.2f)),
             new("bedroom-library", "Keeper Study & Library", 1, new(0, 4.65f, 0), new(4.6f, 2.6f, 4.6f)),
-            new("crane-room", "Crane's Quarters", 2, new(0, 7.90f, 0), new(4.6f, 2.7f, 4.6f)),
+            new("crane-room", "Keeper’s Quarters", 2, new(0, 7.90f, 0), new(4.6f, 2.7f, 4.6f)),
             new("cellar-stair", "Cellar Stair", -1, new(-8, -1.25f, -1.80f), new(1.35f, 5.8f, 6.2f)),
             new("cellar", "Cellar Corridor", -1, new(-8, -3.05f, 4.05f), new(3.1f, 2.6f, 5.1f)),
             new("hidden-room", "Hidden Room", -1, new(-8, -3.05f, 9.35f), new(3.9f, 2.6f, 5.1f)),

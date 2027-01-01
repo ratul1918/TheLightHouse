@@ -16,6 +16,7 @@ namespace TheLightHouse
             internal float LeftAt, RightAt;   // clip time at which each boot lands
             internal float LeftDuty, RightDuty, LeftLift, RightLift, Width;
             internal float Stand;             // how far the hips may rise to straighten a clip that crouches
+            internal float Flat;              // how far the clip carries a flat boot above the floor
             internal bool Heel;               // roll the boot from heel to toe here rather than in the clip
         }
 
@@ -32,7 +33,7 @@ namespace TheLightHouse
         readonly Transform actor, hips;
         readonly Foot left, right;
         bool heel;
-        float weight, sink, stand, last = float.NegativeInfinity;
+        float weight, sink, stand, flat, last = float.NegativeInfinity;
         Vector3 root;
 
         internal bool Active => weight > 0;
@@ -74,6 +75,7 @@ namespace TheLightHouse
             root = actor.position;
             weight = fresh ? 1 : Mathf.MoveTowards(weight, 1, delta * 7);
             stand = style.Stand;
+            flat = style.Flat;
             heel = style.Heel && Human;
             left.Step = right.Step = 0;
             left.Heading = right.Heading = actor.eulerAngles.y;
@@ -138,9 +140,10 @@ namespace TheLightHouse
         /// A man standing. Both boots stay where they are, the knees are nearly straight, and he takes a small step
         /// when he has turned or drifted too far from them.
         /// </summary>
-        internal void Stand(float width, float rise, float contact, float delta)
+        internal void Stand(float width, float rise, float contact, float delta, float over = 0, float slack = .15f)
         {
             if (!hips || !left.Ankle || !right.Ankle || delta <= 0) return;
+            flat = over;
             bool fresh = Time.time - last > .2f || (actor.position - root).sqrMagnitude > .36f;
             last = Time.time;
             root = actor.position;
@@ -156,7 +159,7 @@ namespace TheLightHouse
             {
                 var home = actor.position + actor.right * (side * width) + actor.forward * ((heel ? foot.Human.Ahead : 0) + side * .045f);
                 if (fresh) { foot.At = home; foot.Heading = yaw; foot.Step = 0; }
-                if (foot.Step <= 0 && other.Step <= 0 && (Vector3.ProjectOnPlane(foot.At - home, Vector3.up).sqrMagnitude > .0225f ||
+                if (foot.Step <= 0 && other.Step <= 0 && (!foot.Planted || Vector3.ProjectOnPlane(foot.At - home, Vector3.up).sqrMagnitude > slack * slack ||
                     Mathf.Abs(Mathf.DeltaAngle(foot.Heading, yaw)) > 24))
                 {
                     foot.From = foot.At;
@@ -194,7 +197,7 @@ namespace TheLightHouse
                 float across = new Vector2(reach.x, reach.z).magnitude;
                 if (across < leg) need = Mathf.Max(need, -reach.y - Mathf.Sqrt(leg * leg - across * across));
             }
-            sink = Mathf.Lerp(sink, Mathf.Clamp(need, -stand, .08f), 1 - Mathf.Exp(-14 * delta));
+            sink = Mathf.Lerp(sink, Mathf.Clamp(need, -stand, .08f), 1 - Mathf.Exp((flat > 0 ? -26 : -14) * delta));
             hips.position -= Vector3.up * (sink * ease);
             Bend(left, leftGoal);
             Bend(right, rightGoal);
@@ -203,8 +206,8 @@ namespace TheLightHouse
             {
                 if (heel) return foot.At + Vector3.up * foot.Human.Sole + foot.Human.Roll(foot.Pitch, Quaternion.Euler(0, foot.Heading, 0));
                 // The clip rolls the boot from heel to toe. Keep the height that roll needs.
-                float roll = Mathf.Clamp(foot.Ankle.position.y - actor.position.y - contact, 0, .13f);
-                return foot.At + Vector3.up * (contact + roll * (foot.Planted ? .55f : .8f));
+                float roll = Mathf.Clamp(foot.Ankle.position.y - actor.position.y - contact - flat, 0, .13f);
+                return foot.At + Vector3.up * (contact + roll * (flat > 0 ? 1 : foot.Planted ? .55f : .8f));
             }
             void Bend(Foot foot, Vector3 goal)
             {

@@ -161,6 +161,8 @@ namespace TheLightHouse
         {
             using var sample=costRetreatStep.Auto();
             if(!Live || dt<=0) return;
+            bool last=!authorized && actor && actor.Completing(); // Let the boot he is swinging come down.
+            authorized|=last;
             age+=dt;
             if(retreating) retreatTime+=dt;
             bool emerging=!emerged && !retreating;
@@ -236,6 +238,7 @@ namespace TheLightHouse
             speed=Mathf.MoveTowards(speed,limit,dt*(speed>limit ? 4.8f : Mathf.Lerp(3.25f,1.8f,waterLoad)));
             if(turn<=.01f)speed=0;
             if(retreating && gap>.01f) speed=Mathf.Min(speed,rate*Mathf.Sqrt(turn));
+            if(last) speed=Mathf.Min(speed,rate*.75f);
             float next=Mathf.MoveTowards(at,destination,speed*dt);
             Vector3 previous=root.position;
             root.position=Sample(next);

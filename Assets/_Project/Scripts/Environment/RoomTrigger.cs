@@ -32,7 +32,7 @@ namespace TheLightHouse
         void OnTriggerEnter(Collider other)
         {
             if(!other.CompareTag("Player")&&!other.GetComponentInParent<FirstPersonController>())return;
-            GameEvents.RaiseRoomEntered(new(roomId,displayName,floorLevel));
+            GameEvents.RaiseRoomEntered(new(roomId,roomId=="crane-room" ? "Keeper’s Quarters" : displayName,floorLevel) /* as it is painted over its door */);
         }
     }
 }

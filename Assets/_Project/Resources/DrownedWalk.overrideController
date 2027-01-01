@@ -1,0 +1,15 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!221 &22100000
+AnimatorOverrideController:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: DrownedWalk
+  m_Controller: {fileID: 9100000, guid: facd4a1c43efc46cf84dc9cf41e8f084, type: 2}
+  m_Clips:
+  - m_OriginalClip: {fileID: -203655887218126122, guid: cbbc163cfec6e4f7982b58b0c481c6c5, type: 3}
+    m_OverrideClip: {fileID: -623603649343465320, guid: 6edbf28c659f04fd7b3d1104627da335, type: 3}
+  - m_OriginalClip: {fileID: -203655887218126122, guid: 1208f5e43791446c6805e15be8145271, type: 3}
+    m_OverrideClip: {fileID: -623603649343465320, guid: c00845a11a0984c26828a591f1723f50, type: 3}

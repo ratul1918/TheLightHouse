@@ -1263,6 +1263,7 @@ namespace TheLightHouse
                 if (states.TryGetValue(door.DoorId, out var state)) door.Restore(state.locked && !storyUnlocked, state.open, state.angle);
                 else door.Restore(storyUnlocked ? false : null, false, 0f);
             }
+            if (scene.name == "Act3") FindAnyObjectByType<StormSiege>()?.Reseat();
             foreach (var shelf in FindObjectsByType<HiddenCellarRoom>())
                 if (shelf.gameObject.scene == scene)
                     shelf.Restore(flags.Contains(prefix + "hidden-shelf") || (scene.name == "Act4" && flags.Contains("A4-B03")));

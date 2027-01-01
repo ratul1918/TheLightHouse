@@ -39,6 +39,7 @@ namespace TheLightHouse
         int trouble;
         float nextBlow, struck = -9, leaveAt;
         int blows;
+        float barredAt = -9;
         Quaternion doorRest;
 
         internal int Trouble => trouble;
@@ -57,8 +58,8 @@ namespace TheLightHouse
         internal string Aim => trouble switch
         {
             1 => "Bar the balcony door",
-            2 => PinHeld ? "Bring the pin back to the crank" : "Fetch the spare pin from the watch room",
-            _ => "Lash the shutters on the gallery"
+            2 => PinHeld ? "Bring the pin back to the crank" : "Fetch the spare pin. Keeper’s quarters, far down the stairs, the lit door",
+            _ => "Lash the three shutters outside. Go out by the balcony door"
         };
         internal float BarSeconds => barSeconds;
         internal float RelightSeconds => relightSeconds;
@@ -178,7 +179,7 @@ namespace TheLightHouse
                 Unwatch();
                 if (Barred) door.Ward = new DoorBar(this);
                 Shear();
-                GameEvents.RequestDialogue(new("Daniel", "The pin is gone. There is a spare in the watch room.") { duration = 3.6f });
+                GameEvents.RequestDialogue(new("Daniel", "The pin is gone. There is a spare in the keeper’s quarters.") { duration = 3.6f });
             }
             else if (which == 3)
             {
@@ -221,7 +222,8 @@ namespace TheLightHouse
         internal void Bar(bool silent = false)
         {
             if (!door) return;
-            door.Ward = trouble == 2 ? new DoorBar(this) : null;
+            door.Ward = new DoorBar(this);
+            barredAt = Time.time;
             door.SetLocked(true);
             door.LockedCaption = "Barred";
             if (!bar)
@@ -246,7 +248,21 @@ namespace TheLightHouse
             if (bar) Destroy(bar);
             bar = null;
             blows = 0;
-            if (!silent) GameEvents.RaiseAudioCue(new("door.latch", door.transform.position, .9f, .85f));
+            if (silent) return;
+            GameEvents.RaiseAudioCue(new("door.latch", door.transform.position, .9f, .85f));
+            // Whoever dies on the stairs after this finds the way down still open.
+            if (!Loading && Save) Save.CommitSiege();
+        }
+
+        /// <summary>The doors have been put back from a save, which knows the lock but not the bar that made it.</summary>
+        internal void Reseat()
+        {
+            if (!door) return;
+            bool stands = trouble == 2 || trouble == 0 && siege.TurnsDone == 1 && !siege.Sheared;
+            if (door.IsLocked && !stands) { Lift(true); if (trouble == 1) door.Ward = new DoorBar(this); }
+            else if (door.IsLocked && !bar || bar && !door.IsLocked && trouble == 0 && stands) Bar(true);
+            else if (bar && !door.IsLocked) Lift(true);
+            if (pin) StormPin.LeaveOpen();
         }
 
         void Unwatch()
@@ -336,7 +352,8 @@ namespace TheLightHouse
             InteractionProgress? IInteractionProgress.Progress => held > 0 ? new InteractionProgress(held / Need, owner.Barred ? "Lifting the bar" : "Barring the door") : null;
             public void Interact()
             {
-                if (owner.trouble == 0) return;
+                // The hand that has just dropped it is still on it.
+                if (owner.trouble == 0 && (!owner.Barred || Time.time - owner.barredAt < 2.5f)) return;
                 held += Time.deltaTime;
                 if (held < Need) return;
                 held = 0;

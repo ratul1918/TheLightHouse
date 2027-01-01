@@ -80,7 +80,7 @@ namespace TheLightHouse
         {
             get
             {
-                var step = Shambles[build].Step;
+                var step = human ? Walks[build].Step : Shambles[build].Step;
                 step.Stride *= strideScale * Mathf.Lerp(.95f, 1.05f, phase);
                 step.Width *= strideScale;
                 return step;
@@ -160,31 +160,33 @@ namespace TheLightHouse
             var b = Bearings[bearing];
             float mirror = phase > .5f ? -1 : 1, moving = Mathf.SmoothStep(0, 1, walkBlend), still = 1 - moving;
             var gaitOf = Shambles[build];
-            var w = gaitOf.Carriage;
+            var w = human ? new Bearing(Walks[build].Spine, Walks[build].Neck, default, default, default, default, default) : gaitOf.Carriage;
             // The left arm goes forward with the right boot.
             float beat = 2 * Mathf.PI * (Cycle - gaitOf.Step.LeftAt), sway = Mathf.Cos(beat);
             float twitch = gaitOf.Jerk * (Mathf.PerlinNoise(elapsed * 3.1f, phase * 40) - .5f);
             var spine = Vector3.Lerp(new(b.Spine.x, b.Spine.y * mirror, b.Spine.z * mirror), w.Spine, moving);
             var neck = Vector3.Lerp(new(b.Neck.x, b.Neck.y * mirror, b.Neck.z * mirror), w.Neck, moving);
-            spine += moving * new Vector3(gaitOf.Nod * Mathf.Cos(2 * beat) + 9 * twitch, -.7f * gaitOf.Lurch * sway, gaitOf.Lurch * Mathf.Sin(beat));
-            neck += moving * new Vector3(-.6f * gaitOf.Nod * Mathf.Cos(2 * beat - .5f), 26 * twitch, -.5f * gaitOf.Lurch * Mathf.Sin(beat - .4f) + 18 * twitch);
+            if (!human) spine += moving * new Vector3(gaitOf.Nod * Mathf.Cos(2 * beat) + 9 * twitch, -.7f * gaitOf.Lurch * sway, gaitOf.Lurch * Mathf.Sin(beat));
+            if (!human) neck += moving * new Vector3(-.6f * gaitOf.Nod * Mathf.Cos(2 * beat - .5f), 26 * twitch, -.5f * gaitOf.Lurch * Mathf.Sin(beat - .4f) + 18 * twitch);
             Bend(joints[0], spine, weight);
             Bend(joints[1], neck, weight);
             bool swap = mirror < 0;
             Vector3 Swing(float amount, float late) => new(0, 0, moving * amount * (Mathf.Cos(beat - late) + twitch));
+            // His own arms swing against his legs while he walks.
+            float arms = human ? weight * still : weight;
             Aim(joints[2], joints[3], leftBoot ? joints[3].GetChild(0) : null,
                 (swap ? b.RightArm : b.LeftArm) * still + w.LeftArm * moving + Swing(-gaitOf.LeftSwing, .25f),
-                (swap ? b.RightForearm : b.LeftForearm) * still + w.LeftForearm * moving + Swing(-1.3f * gaitOf.LeftSwing, .7f), -1, weight);
+                (swap ? b.RightForearm : b.LeftForearm) * still + w.LeftForearm * moving + Swing(-1.3f * gaitOf.LeftSwing, .7f), -1, arms);
             Aim(joints[4], joints[5], rightBoot ? joints[5].GetChild(0) : null,
                 (swap ? b.LeftArm : b.RightArm) * still + w.RightArm * moving + Swing(gaitOf.RightSwing, .25f),
-                (swap ? b.LeftForearm : b.RightForearm) * still + w.RightForearm * moving + Swing(1.3f * gaitOf.RightSwing, .7f), 1, weight);
+                (swap ? b.LeftForearm : b.RightForearm) * still + w.RightForearm * moving + Swing(1.3f * gaitOf.RightSwing, .7f), 1, arms);
             Roll(joints[3], joints[12], -1, weight);
             Roll(joints[5], joints[13], 1, weight);
             // Thick trousers and a spread coat fill the space where a thin man's hand would hang.
             float room = (build == 1 ? .235f : .17f) * strideScale;
             Clear(2, 6, -1, room, weight);
             Clear(4, 9, 1, room, weight);
-            if (footWeight > 0)
+            if (footWeight > 0 && !human)
             {
                 float stand = Mathf.SmoothStep(0, 1, footWeight) * bearingStrength;
                 Gather(6, b.Feet, mirror, stand);

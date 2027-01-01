@@ -6,7 +6,7 @@ namespace TheLightHouse
     /// <summary>Can be looked at and used although nothing bumps into it.</summary>
     interface ITriggerFocus { }
 
-    /// <summary>The spare pin of the crank on the dresser in the watch room.</summary>
+    /// <summary>The spare pin of the crank on the dresser in the keeper’s quarters.</summary>
     sealed class StormPin : MonoBehaviour, IInteractable, ITriggerFocus, IDanielInteractionPose
     {
         StormSiege owner;
@@ -37,7 +37,29 @@ namespace TheLightHouse
             light.shadows = LightShadows.None;
             var self = thing.AddComponent<StormPin>();
             self.owner = owner;
+            Show(shelf);
             return self;
+        }
+
+        internal static void LeaveOpen()
+        {
+            foreach (var d in FindObjectsByType<Door>())
+                if (d.DoorId == "tower-floor-3-door" && !d.IsOpen) d.TryOpen(d.ClosedCentre + Vector3.ProjectOnPlane(d.ClosedCentre, Vector3.up).normalized);
+        }
+
+        // Seen from high up the stairs: a lamp by the open door, and another beside the pin.
+        static void Show(Vector3 shelf)
+        {
+            LeaveOpen();
+            if (GameObject.Find("Quarters door lamp") || FindAnyObjectByType<HarrowDressing>() is not { } keeper) return;
+            Stand("Quarters door lamp", new(-.62f, shelf.y, 2.5f), Vector3.back, 2.6f, 7);
+            keeper.StormLamp("Quarters shelf lamp", shelf + new Vector3(-.36f, 0, -.02f), Vector3.back, 1.5f, 4.5f);
+
+            void Stand(string title, Vector3 over, Vector3 away, float strength, float reach)
+            {
+                if (Physics.Raycast(over, Vector3.down, out var rest, 2, CollisionLayers.PlayerClearanceMask, QueryTriggerInteraction.Ignore))
+                    keeper.StormLamp(title, rest.point, away, strength, reach);
+            }
         }
     }
 
@@ -47,7 +69,7 @@ namespace TheLightHouse
     sealed class StormGale : MonoBehaviour
     {
         [SerializeField, Min(.5f)] float lull = 3.2f, rise = 1.5f, blow = 2.1f;
-        [SerializeField, Min(0)] float push = 7.5f;
+        [SerializeField, Min(0)] float push = 5;
         [SerializeField, Min(0)] float tire = 11;
         [SerializeField, Min(.3f)] float lashSeconds = 3;
         [SerializeField, Min(1)] float ring = 3.62f;
@@ -62,6 +84,7 @@ namespace TheLightHouse
         bool lashed, told;
         internal Transform Shutter => leaf;
         internal int Round => done;
+        internal Vector3 Doorway => doorway;
         internal bool Blowing => clock > lull + rise;
         internal float LashSeconds => lashSeconds;
 
@@ -177,6 +200,7 @@ namespace TheLightHouse
     sealed class StormShutter : MonoBehaviour, IInteractable, ITriggerFocus, IInteractionProgress, IDanielInteractionPose
     {
         internal StormGale owner;
+        internal Vector3 Doorway => owner.Doorway;
         float held;
         public string Prompt => owner.Blowing ? "Wait for the wind to drop" : "Hold to lash the shutter";
         public bool RequiresHold => true;

@@ -50,7 +50,8 @@ namespace TheLightHouse
         {
             float dt=Time.deltaTime;
             if (dt<=0) return;
-            if (!allowed)
+            bool last=!allowed && actor && actor.Completing(); // Let the boot he is swinging come down.
+            if (!allowed && !last)
             {
                 speed=0;
                 actor?.HoldPassage();
@@ -65,7 +66,9 @@ namespace TheLightHouse
             var delta=Vector3.ProjectOnPlane(corners[index]-before,Vector3.up);
             float load=Mathf.Clamp01(tide.Depth(before)/.52f);
             float facing=actor ? actor.Alignment(delta) : 1;
-            speed=Mathf.MoveTowards(speed,pace*Mathf.Lerp(1,.52f,load)*facing,dt*4);
+            float want=pace*Mathf.Lerp(1,.52f,load)*facing*(last ? .75f : 1);
+            if (index==count-1) want=Mathf.Min(want,Mathf.Sqrt(2.4f*delta.magnitude)+.05f);
+            speed=Mathf.MoveTowards(speed,want,dt*(want>speed ? 1.8f : 3));
             var next=Vector3.MoveTowards(before,before+delta,speed*dt);
             if (next.x>12) next=Ground(next);
             else if (NavMesh.SamplePosition(next,out var hit,.6f,NavMesh.AllAreas)) next.y=hit.position.y;

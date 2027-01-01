@@ -18,7 +18,7 @@ MonoBehaviour:
   objective: Operate the radio
   lines:
   - speaker: Daniel
-    text: This was just made.
+    text: Still warm. Someone was just here.
     clip: {fileID: 0}
     duration: 4
   optionalAction:

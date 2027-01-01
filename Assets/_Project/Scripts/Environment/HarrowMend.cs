@@ -50,15 +50,20 @@ namespace TheLightHouse
         void GalleryLamp(float side)
         {
             var away = Quaternion.Euler(0, side, 0) * Vector3.forward;
-            var foot = away * 5.72f + Vector3.up * 26.5f;
+            StormLamp("Gallery storm lamp", away * 5.72f + Vector3.up * 26.5f, away, galleryLampStrength, galleryLampReach);
+        }
+
+        /// <summary>A lamp somebody has stood on the floor, with its back to the given side.</summary>
+        internal void StormLamp(string title, Vector3 foot, Vector3 away, float strength, float reach)
+        {
             if (!Place("Lantern_01", transform, foot + Vector3.up * .23f, new(.2f, .46f, .175f), Quaternion.LookRotation(-away))) return;
-            var glow = new GameObject("Gallery storm lamp").AddComponent<Light>();
+            var glow = new GameObject(title).AddComponent<Light>();
             glow.transform.SetParent(transform, false);
             glow.transform.position = foot - away * .22f + Vector3.up * .42f;
             glow.type = LightType.Point;
             glow.color = new(1, .64f, .33f);
-            glow.intensity = galleryLampStrength;
-            glow.range = galleryLampReach;
+            glow.intensity = strength;
+            glow.range = reach;
             glow.shadows = LightShadows.None;
         }
 

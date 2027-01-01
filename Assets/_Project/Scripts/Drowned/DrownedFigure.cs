@@ -153,10 +153,11 @@ namespace TheLightHouse
             var direction=arrived ? presentation.transform.forward : coverPath[coverCorner]-root;
             // Brake on the final metre, without slowing intermediate path corners.
             if(Stunned) pace=0;
+            else if(pace<=0 && presentation.Completing()) pace=Mathf.Max(.25f,coverSpeed*.97f);
             float limit=pace*presentation.Alignment(direction);
             if(!arrived && coverCorner==coverPath.Length-1)
                 limit=Mathf.Min(limit,Mathf.Sqrt(5.4f*direction.magnitude));
-            coverSpeed=arrived || pace<=0 ? 0 : Mathf.MoveTowards(coverSpeed,limit,Time.deltaTime*5f);
+            coverSpeed=arrived || pace<=0 ? 0 : Mathf.MoveTowards(coverSpeed,limit,Time.deltaTime*(limit>coverSpeed ? 2.2f : 5));
             float speed=Mathf.Min(limit,coverSpeed);
             var next=arrived ? root : Vector3.MoveTowards(root,coverPath[coverCorner],Time.deltaTime*speed);
             transform.position=next;

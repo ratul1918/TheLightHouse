@@ -32,17 +32,27 @@ namespace TheLightHouse
         bool Resolve(Transform target)
         {
             point = target.position;
+            var goal = point;
             Remaining = Vector3.Distance(origin, point);
             var door = target.GetComponentInParent<Door>();
             if (door && door.IsLocked && door.UnlockBeat != "A2-B01" && door is not LockedRoomDoor) return false;
             // A rail or a stair well can be seen across but not walked across.
             bool seen = Visible(point, target);
+            if (target.TryGetComponent<StormShutter>(out var shutter))
+            {
+                if (Round(target, shutter.Doorway)) return true;
+                // It can be seen through the glass and never reached through it. The way is out by the balcony door.
+                var out_ = Vector3.ProjectOnPlane(shutter.Doorway, Vector3.up).normalized;
+                point = shutter.Doorway;
+                seen = Visible(point, target);
+                goal = point + out_ * .9f;
+            }
 
             path ??= new NavMeshPath();
             if (!NavMesh.SamplePosition(origin, out var start, 1.5f, NavMesh.AllAreas) ||
-                !Floor(point, out var end) ||
+                !Floor(goal, out var end) ||
                 Mathf.Abs(start.position.y-origin.y)>1.05f ||
-                Mathf.Abs(end.position.y-point.y)>3f ||
+                Mathf.Abs(end.position.y-goal.y)>3f ||
                 !NavMesh.CalculatePath(start.position, end.position, NavMesh.AllAreas, path) ||
                 path.status != NavMeshPathStatus.PathComplete) return seen;
             int count = path.GetCornersNonAlloc(corners);
@@ -66,6 +76,19 @@ namespace TheLightHouse
                 return true;
             }
             return seen;
+        }
+
+        // The gallery is a ring, and part of it has no navigation mesh. Lead him round it by the nearer way.
+        bool Round(Transform target, Vector3 doorway)
+        {
+            if (Mathf.Abs(target.position.y - 1.2f - origin.y) > 1.5f) return false;
+            Vector3 from = new(origin.x, 0, origin.z), to = new(target.position.x, 0, target.position.z);
+            if (from.magnitude < new Vector2(doorway.x, doorway.z).magnitude + .25f) return false;
+            float turn = Vector3.SignedAngle(from, to, Vector3.up);
+            Remaining = Mathf.Abs(turn) * Mathf.Deg2Rad * 4.4f;
+            if (Mathf.Abs(turn) < 32) return true;
+            point = Quaternion.Euler(0, 28 * Mathf.Sign(turn), 0) * from.normalized * 4.4f + Vector3.up * (origin.y + .9f);
+            return true;
         }
 
         /// <summary>

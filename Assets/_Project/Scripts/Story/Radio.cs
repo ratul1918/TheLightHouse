@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 
 namespace TheLightHouse
@@ -57,8 +58,24 @@ namespace TheLightHouse
         {
             if (e.Id != "A1-B04") return;
             available = true;
-            PlayTransmission();
+            StartCoroutine(Call());
+        }
+
+        [Header("The first call")]
+        [SerializeField, Min(0)] private float quietSeconds = 1.6f;
+        [SerializeField, Min(0)] private float crackleSeconds = 1.3f;
+
+        // Daniel is left alone with the plate for a moment. Then the set crackles behind him, and only then she speaks.
+        private IEnumerator Call()
+        {
+            yield return null;
+            while (SubtitleUI.Instance && SubtitleUI.Instance.Busy) yield return null;
+            yield return new WaitForSeconds(quietSeconds);
+            if (greetingPlayed) yield break;
+            GameEvents.RaiseAudioCue(new("device.radio", transform.position, 1, .9f));
             GetComponent<NoiseEmitter>().Emit(loudness);
+            yield return new WaitForSeconds(crackleSeconds);
+            PlayTransmission();
         }
 
         public void Interact()
@@ -66,13 +83,12 @@ namespace TheLightHouse
             if (held || !available) return;
             held = true;
             GameEvents.RaiseAudioCue(new("device.radio",transform.position,.65f));
+            // Her greeting comes before whatever the next beat has her say, however quickly he answers.
+            bool greeted = greetingPlayed;
+            PlayTransmission();
             GameEvents.RaiseStorySignal("radio");
 
-            if (!greetingPlayed)
-            {
-                PlayTransmission();
-            }
-            else if ((!SubtitleUI.Instance || !SubtitleUI.Instance.IsPending(greeting)) && reassurance.Length > 0)
+            if (greeted && (!SubtitleUI.Instance || !SubtitleUI.Instance.IsPending(greeting)) && reassurance.Length > 0)
             {
                 var reply = reassurance[index % reassurance.Length];
                 if (!SubtitleUI.Instance || !SubtitleUI.Instance.IsPending(reply))

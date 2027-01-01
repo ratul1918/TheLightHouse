@@ -92,6 +92,7 @@ namespace TheLightHouse
         {
             get
             {
+                if (human) return 1;
                 // Alternate load on a bad leg. Playback still follows actual displacement.
                 float cycle = elapsed * cadence * (build==2 ? 3.9f : 5.1f) + phase * 6.28f;
                 float wave = Mathf.Sin(cycle);
@@ -162,7 +163,7 @@ namespace TheLightHouse
             // Culled rigs write their pose after LateUpdate when they return to view, erasing the stance for a frame.
             animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
             nearMesh = skin.sharedMesh;
-            gait=new StrideGait(transform,animator);
+            BindWalk();
             leftArm=animator.GetBoneTransform(HumanBodyBones.LeftUpperArm);
             rightArm=animator.GetBoneTransform(HumanBodyBones.RightUpperArm);
             leftElbow=animator.GetBoneTransform(HumanBodyBones.LeftLowerArm);
@@ -177,8 +178,8 @@ namespace TheLightHouse
             foreach (var clip in animator.runtimeAnimatorController.animationClips)
             {
                 if(clip.name=="Shallows_Submerge") submergeLength=clip.length;
-                if(clip.name=="Horror Walk") walkLength=clip.length;
-                if(clip.name=="Horror Idle") idleLength=clip.length;
+                if(clip.name=="Horror Walk" || human && clip.name==mans.name) walkLength=clip.length;
+                if(clip.name=="Horror Idle" || human && clip.name==rest.name) idleLength=clip.length;
             }
             uint hash = 2166136261;
             foreach (char c in figureId ?? string.Empty)
@@ -225,6 +226,7 @@ namespace TheLightHouse
         internal void BeginPassage()
         {
             passage=true;
+            settling=0;
             transform.localPosition=visualRest;
             remainingStride=0;
             gait.Clear();
@@ -257,7 +259,8 @@ namespace TheLightHouse
 
         internal void HoldPassage()
         {
-            if(!playing) return;
+            if(!playing || settling>0) return;
+            if(SettleWalk()) return;
             playing=false;
             animator.speed=0;
         }
@@ -269,6 +272,7 @@ namespace TheLightHouse
                 playing=true;
                 animator.speed=pose==Idle ? cadence : 1;
             }
+            settling=0;
             motion=velocity;
             slope=Mathf.Lerp(slope,velocity.normalized.y,1-Mathf.Exp(-6*Time.deltaTime));
             resistance=depth;
@@ -283,17 +287,23 @@ namespace TheLightHouse
             if(atDoor)
             {
                 pounding=true;
+                if(human && velocity.sqrMagnitude>.02f)
+                {
+                    animator.SetFloat(GaitRate,ClipRate(velocity.magnitude,1));
+                    ChangePose(Walk);
+                    return;
+                }
                 ChangePose(Idle);
                 return;
             }
             pounding=false;
             float speed=velocity.magnitude;
             // Drive the stepping clip while pivoting on the spot at a reversal.
-            float pivot=turning ? Mathf.InverseLerp(10,78,Quaternion.Angle(transform.rotation,facing)) : 0;
+            float pivot=turning && !human ? Mathf.InverseLerp(10,78,Quaternion.Angle(transform.rotation,facing)) : 0;
             float strideSpeed=Mathf.Max(speed,pivot*(.44f+.14f*phase));
             // Deep water shortens every stride, and the clip follows the ground the boots cover.
             animator.SetFloat(GaitRate,ClipRate(strideSpeed,1-(.11f+.045f*phase)*depth));
-            ChangePose(strideSpeed<.08f ? Idle : dawn ? Retreat : Walk);
+            ChangePose(strideSpeed<(human ? .03f : .08f) ? Idle : dawn ? Retreat : Walk);
         }
 
         internal void SetAuthorized(bool authorized)
@@ -362,6 +372,7 @@ namespace TheLightHouse
             ReleaseRecoil();
             litAt=float.NegativeInfinity;
             playing = turning = false;
+            settling=turnSpeed=0;
             reachPending=false;
             if (dawn) SetCoat(false);
             dawn = false;
@@ -375,8 +386,15 @@ namespace TheLightHouse
             elapsed+=Time.deltaTime*cadence;
             if (turning)
             {
-                transform.rotation=Quaternion.RotateTowards(transform.rotation,facing,turnRate*(.81f+.38f*phase)*(1-.16f*resistance)*Time.deltaTime);
+                transform.rotation=Quaternion.RotateTowards(transform.rotation,facing,TurnRate(turnRate*(.81f+.38f*phase)*(1-.16f*resistance))*Time.deltaTime);
                 turning=Quaternion.Angle(transform.rotation,facing)>.05f;
+            }
+            else turnSpeed=0;
+            if (settling>0 && (settling-=Time.deltaTime)<=0)
+            {
+                playing=false;
+                animator.speed=0;
+                return;
             }
             if (dawn) { recoil+=Time.deltaTime; return; }
             if (pose==Reach && !animator.IsInTransition(0) && animator.GetCurrentAnimatorStateInfo(0).fullPathHash==Reach &&
@@ -504,15 +522,23 @@ namespace TheLightHouse
                 lastLitPose=chest.localRotation;
                 recoiling=true;
             }
+            if (human && !playing && !dawn && Time.deltaTime>0) Plant();
             if (!ready || (!playing && !dawn) || !chest || !skin.isVisible ||
-                pose==Submerge || Time.deltaTime<=0 || (CinematicView.Current && CinematicView.Current.Reduced)) return;
+                pose==Submerge || Time.deltaTime<=0 || (CinematicView.Current && CinematicView.Current.Reduced))
+            {
+                if (human && ready && (playing || dawn) && pose!=Submerge && Time.deltaTime>0) Plant();
+                return;
+            }
             bool walking=pose==Walk || pose==Retreat;
+            // The recorded walk already leans, rolls and swings its arms. Only a standing body needs the rest.
+            float added=human ? 1-Mathf.SmoothStep(0,1,walkBlend) : 1;
             // An interrupted step freezes this pose. At dawn they release the listening tilt.
             if(head)
             {
                 float cycle=Mathf.Repeat(elapsed+phase*9,4.8f+phase*3);
                 float listen=Mathf.SmoothStep(0,1,cycle/.17f)*(1-Mathf.SmoothStep(0,1,(cycle-.52f)/.88f));
                 float release=dawn ? 1-Mathf.SmoothStep(0,1,recoil) : 1;
+                release*=.2f+.8f*added;
                 float tilt=leadingShoulder*release*(neckList*(.43f+phase*.57f)-listen*listeningAngle);
                 head.rotation=Quaternion.AngleAxis(tilt,transform.forward)*
                     Quaternion.AngleAxis(-listen*release*listeningAngle,transform.right)*head.rotation;
@@ -550,6 +576,7 @@ namespace TheLightHouse
                 build==1 ? 2.4f*Mathf.Max(0,effortSide) : .7f*separation;
             lean+=burden*balanceLean*(1-.56f*resistance);
             float counterTurn=separation*balanceLean*((build==2?5.1f:3.1f)+phase*2f)*(1-.38f*resistance);
+            counterTurn*=added; gaitRoll*=added; lean*=added;
             chest.rotation=Quaternion.AngleAxis(counterTurn,transform.up)*Quaternion.AngleAxis(gaitRoll,transform.forward)*Quaternion.AngleAxis(lean,transform.right)*chest.rotation;
             // Preserve the asymmetrical coat silhouette across the four-slot IK boundary.
             if(!fullDetail)
@@ -571,6 +598,7 @@ namespace TheLightHouse
             waterDrag = Mathf.Lerp(waterDrag,resistance,1-Mathf.Exp(-Time.deltaTime*(4+phase*3)));
             float flinch=dawn ? Mathf.Sin(Mathf.PI*Mathf.Clamp01(recoil/(.72f+phase*.48f))) : 0;
             float drag=(build==1 ? haulAngle : build==2 ? haulAngle*.45f : 0)*(1-.4f*waterDrag)+slope*speed*12 - flinch*dawnRecoil + dragAngle*(waterDrag+.27f*speed)*(1+.17f*(phase-.5f));
+            drag*=added;
             chest.rotation=Quaternion.AngleAxis(drag*.56f,transform.right)*chest.rotation;
             if(pose!=Reach)
             {
@@ -590,6 +618,7 @@ namespace TheLightHouse
                 float roll=Mathf.Atan2(shoulders.y,Mathf.Max(.05f,Mathf.Abs(shoulders.x)))*Mathf.Rad2Deg;
                 list-=Mathf.Clamp(roll-Mathf.Clamp(roll,-5,5),-16,16)*.8f;
             }
+            list*=added;
             chest.rotation=Quaternion.AngleAxis(list,transform.forward)*chest.rotation;
             if(walking && waterDrag>.01f && leftBoot && rightBoot)
             {
@@ -598,12 +627,13 @@ namespace TheLightHouse
                 if(knee && knee.parent && knee.parent!=transform && knee.parent.IsChildOf(transform))
                     knee.parent.rotation=Quaternion.AngleAxis(-wadeLift*waterDrag*Mathf.Abs(support)*speed,transform.right)*knee.parent.rotation;
             }
-            if(walking && pelvis && fullDetail)
+            if(walking && pelvis && fullDetail && !human)
             {
                 float shift=supportShift*load*(1+rollVariation*leadingShoulder)*(1-.25f*waterDrag);
                 pelvis.position-=transform.right*shift+Vector3.up*(Mathf.Abs(shift)*.42f);
             }
-            if(walking && resistance<.9f) gait.Walk(motion,Cycle,Gait,.082f*strideScale,Time.deltaTime);
+            if(human) Plant();
+            else if(walking && resistance<.9f) gait.Walk(motion,Cycle,Gait,.082f*strideScale,Time.deltaTime);
             else gait.Rest(.082f*strideScale,Time.deltaTime);
             if(shoulder) shoulder.position+=transform.up*(.01f*effort-.014f*phase+.007f*heave+.006f*load);
             if(head)
@@ -625,6 +655,8 @@ namespace TheLightHouse
         void Relax(Transform arm,Transform elbow,float bias,float transfer)
         {
             if(!arm || !elbow) return;
+            float clip=human ? 1-Mathf.SmoothStep(0,1,walkBlend) : 1;
+            if(clip<=0) return;
             float stroke=Mathf.Sin(elapsed*((build==1?1.42f:build==2?1.58f:1.83f)+bias*.36f)+bias*5.1f);
             bool left=arm==leftArm;
             float guard=build switch {1 when left=>.45f,2 when !left=>.31f,_=>0};
@@ -633,7 +665,7 @@ namespace TheLightHouse
                 +transform.right*((left?-1:1)*spread+.04f*stroke);
             var fall=Quaternion.FromToRotation(elbow.position-arm.position,down);
             float hang=Mathf.Clamp01(armWeight+.2f*bias+.08f*transfer)*(1-.19f*resistance);
-            arm.rotation=Quaternion.Slerp(Quaternion.identity,fall,hang)*arm.rotation;
+            arm.rotation=Quaternion.Slerp(Quaternion.identity,fall,hang*clip)*arm.rotation;
         }
 
         private void FinishStep()
@@ -671,8 +703,8 @@ namespace TheLightHouse
         {
             if (pose == next) return;
             float offset=next==Idle ? phase*idleLength :
-                next==Walk || next==Retreat ? phase*walkLength : 0;
-            animator.CrossFadeInFixedTime(next,blendSeconds,0,offset);
+                next==Walk || next==Retreat ? (human ? FirstStep : phase)*walkLength : 0;
+            animator.CrossFadeInFixedTime(next,human ? .34f : blendSeconds,0,offset);
             animator.speed=playing || dawn ? (next==Idle && !dawn ? cadence : 1) : 0;
             pose = next;
         }

@@ -14,6 +14,7 @@ namespace TheLightHouse
         Vector3 origin;
         float until, nextPath, nextVoice, unseen, reelsUntil;
         int holds;
+        float side;
         const int Tries = 2;
         bool walking, leaving;
         internal DrownedFigure Figure => figure;
@@ -25,7 +26,7 @@ namespace TheLightHouse
 
         internal static DrownedCaller Raise(DrownedFigure source, Transform target, Camera eye, Vector2 range, float pace, float seconds)
         {
-            if (!Doorstep(target.position, eye, range, out var from)) return null;
+            if (!Doorstep(target.position, eye, range, out var from, out float side)) return null;
             var holder = new GameObject("Drowned who was answered");
             holder.SetActive(false);
             var copy = Instantiate(source, holder.transform);
@@ -44,33 +45,75 @@ namespace TheLightHouse
             self.eye = eye;
             self.pace = pace;
             self.origin = from;
+            self.side = side;
             self.until = Time.time + seconds;
             GameEvents.RaiseAudioCue(new("drowned.moan" + copy.Presentation.Voice, from + Vector3.up * 1.4f, 1));
             return self;
         }
 
-        // Somewhere he can be reached from on foot, near enough to matter and out of his sight.
-        static bool Doorstep(Vector3 feet, Camera eye, Vector2 range, out Vector3 best)
+        // The sides the last few came from, in degrees round him. The next one takes another.
+        static readonly System.Collections.Generic.List<float> sides = new();
+        const int Remembered = 4;
+        const float closeIn = 4.2f, spread = 2.4f;
+
+        /// <summary>Somewhere he can be reached from on foot, out of his sight, and not where the last ones came from.</summary>
+        static bool Doorstep(Vector3 feet, Camera eye, Vector2 range, out Vector3 best, out float side)
         {
             best = default;
+            side = 0;
             if (!NavMesh.SamplePosition(feet, out var here, 1.6f, NavMesh.AllAreas)) return false;
             var path = new NavMeshPath();
-            float score = float.PositiveInfinity;
+            float behind = Side(-eye.transform.forward), score = float.NegativeInfinity;
             foreach (float drop in new[] { 0f, -2.2f, -4.4f, 2.2f })
                 for (int turn = 0; turn < 12; turn++)
-                    foreach (float ring in new[] { 4f, 7.5f, 11f })
+                    foreach (float ring in new[] { 4f, 7.5f, 11f, 15f })
                     {
+                        if (ring > range.y) continue;
                         var at = feet + Quaternion.Euler(0, turn * 30, 0) * Vector3.forward * ring + Vector3.up * drop;
                         if (!NavMesh.SamplePosition(at, out var spot, 1.4f, NavMesh.AllAreas) || spot.position.y < -.3f || Visible(spot.position, eye) ||
                             !NavMesh.CalculatePath(spot.position, here.position, NavMesh.AllAreas, path) || path.status != NavMeshPathStatus.PathComplete) continue;
                         float length = 0;
                         var corners = path.corners;
                         for (int i = 1; i < corners.Length; i++) length += Vector3.Distance(corners[i - 1], corners[i]);
-                        if (length < range.x || length > range.y || length >= score) continue;
-                        score = length;
+                        if (length < range.x || length > range.y) continue;
+                        float from = Side(Near(corners) - here.position), apart = 180;
+                        // The newest counts in full, older ones less, so a place with two ways in uses both in turn.
+                        for (int i = 0; i < sides.Count; i++)
+                            apart = Mathf.Min(apart, Mathf.Abs(Mathf.DeltaAngle(sides[i], from)) + 30 * (sides.Count - 1 - i));
+                        float worth = Mathf.Min(apart, 120) - length * 1.5f + Random.value * 30
+                            + (Mathf.Abs(Mathf.DeltaAngle(behind, from)) < 50 ? 20 : 0);
+                        if (worth <= score) continue;
+                        score = worth;
                         best = spot.position;
+                        side = from;
                     }
-            return score < float.PositiveInfinity;
+            if (float.IsNegativeInfinity(score)) return false;
+            sides.Add(side);
+            if (sides.Count > Remembered) sides.RemoveAt(0);
+            return true;
+        }
+
+        static float Side(Vector3 way) => Mathf.Atan2(way.x, way.z) * Mathf.Rad2Deg;
+
+        // Where the walk comes within four metres of him, which is the side he will see it on.
+        static Vector3 Near(Vector3[] corners)
+        {
+            float left = 4;
+            for (int i = corners.Length - 1; i > 0; i--)
+            {
+                float leg = Vector3.Distance(corners[i], corners[i - 1]);
+                if (leg >= left) return Vector3.Lerp(corners[i], corners[i - 1], left / leg);
+                left -= leg;
+            }
+            return corners[0];
+        }
+
+        // Each keeps to its own side until it is close, so two never come in file.
+        Vector3 Flank(float away)
+        {
+            var aim = target.position + Quaternion.Euler(0, side, 0) * Vector3.forward * Mathf.Min(spread, away - closeIn + .6f);
+            return NavMesh.SamplePosition(aim, out var spot, .8f, NavMesh.AllAreas) &&
+                !NavMesh.Raycast(spot.position, target.position, out _, NavMesh.AllAreas) ? spot.position : target.position;
         }
 
         static bool Visible(Vector3 feet, Camera eye)
@@ -132,7 +175,7 @@ namespace TheLightHouse
             if (Time.time >= nextPath)
             {
                 nextPath = Time.time + (leaving ? 2 : .5f);
-                walking = figure.StartCover(leaving ? origin : target.position) || walking;
+                walking = !leaving && away > closeIn && figure.StartCover(Flank(away)) || figure.StartCover(leaving ? origin : target.position) || walking;
             }
             if (Barred(leaving ? origin : target.position)) { figure.TraceCover(0, true); return; }
             bool arrived = walking && figure.TraceCover(pace, !leaving && away < 3.2f);
