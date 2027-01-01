@@ -38,6 +38,28 @@ namespace TheLightHouse
             // One lamp for each length of wall the player walks past.
             YardLamp(new(-9, 1.55f, -13), Vector3.left, act, iron);
             YardLamp(new(-9, 1.55f, -16.4f), Vector3.left, act, iron);
+            if (act == 3) foreach (float side in galleryLamps) GalleryLamp(side);
+        }
+
+        [Header("Storm lamps on the gallery")]
+        [Tooltip("Degrees round the tower from the north, where somebody left a lamp standing at the foot of the rail.")]
+        [SerializeField] float[] galleryLamps = { 75, 195, 290 };
+        [SerializeField, Min(0)] float galleryLampStrength = 1.7f, galleryLampReach = 5.5f;
+
+        // Low and warm, so that the boards, the rail and the man who walks past them have an edge in the storm.
+        void GalleryLamp(float side)
+        {
+            var away = Quaternion.Euler(0, side, 0) * Vector3.forward;
+            var foot = away * 5.72f + Vector3.up * 26.5f;
+            if (!Place("Lantern_01", transform, foot + Vector3.up * .23f, new(.2f, .46f, .175f), Quaternion.LookRotation(-away))) return;
+            var glow = new GameObject("Gallery storm lamp").AddComponent<Light>();
+            glow.transform.SetParent(transform, false);
+            glow.transform.position = foot - away * .22f + Vector3.up * .42f;
+            glow.type = LightType.Point;
+            glow.color = new(1, .64f, .33f);
+            glow.intensity = galleryLampStrength;
+            glow.range = galleryLampReach;
+            glow.shadows = LightShadows.None;
         }
 
         void Slits(int act, Material iron)

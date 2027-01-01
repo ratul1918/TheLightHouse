@@ -82,6 +82,7 @@ namespace TheLightHouse.Editor
             System.IO.Directory.CreateDirectory(Folder);
             string path = Folder + "/Crane Hung Coat.asset";
             DrownedWardrobeBake.Save(mesh, path);
+            CaptainMouth.Frown();
             var saved = AssetDatabase.LoadAssetAtPath<Mesh>(path);
             var prefab = PrefabUtility.LoadPrefabContents(ThomasCraneBinding.VisualPath);
             foreach (var body in prefab.GetComponentsInChildren<SkinnedMeshRenderer>(true))

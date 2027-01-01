@@ -15,10 +15,10 @@ MonoBehaviour:
   rampDuration: 30
   rainRate: 140
   windStrength: 1
-  lightningInterval: {x: 12, y: 22}
-  flashDuration: 0.15
-  flashIntensity: 3
-  safeFlashIntensity: 0.25
+  lightningInterval: {x: 9, y: 17}
+  flashDuration: 0.4
+  flashIntensity: 5.5
+  safeFlashIntensity: 1.2
   thunderDelay: 1.5
   maskDuration: 3
   maskReduction: 0.25

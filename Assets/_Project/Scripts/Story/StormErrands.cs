@@ -120,7 +120,7 @@ namespace TheLightHouse
                 Hang();
                 swing = 70;
                 GameEvents.RaiseAudioCue(new("door.rattle", leaf.position, 1, .62f));
-                GameEvents.RequestDialogue(new("", done == 1 ? "(further round, another one tears loose)" : "(behind him, by the door, the last one goes)") { duration = 2.8f, always = true });
+                GameEvents.RequestDialogue(new("", done == 1 ? "(further round, another one tears loose)" : "(behind you, by the door, the last one goes)") { duration = 2.8f, always = true });
                 return;
             }
             lashed = true;

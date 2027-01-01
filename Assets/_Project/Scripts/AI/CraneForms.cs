@@ -20,6 +20,7 @@ namespace TheLightHouse
         private float switchAt;
         private float flareAt;
         private bool flaring;
+        private float burned;
 
         public bool IsBoss { get; private set; }
 
@@ -126,7 +127,13 @@ namespace TheLightHouse
                 }
             }
 
-            if (!flaring) return;
+            if (!flaring)
+            {
+                // The light in his sockets burns up while he is hurting someone, slowly enough not to flash.
+                float burn = IsBoss ? animationBinding.Fury : 0;
+                if (!Mathf.Approximately(burn, burned)) SetEmission(1 + 1.5f * (burned = burn));
+                return;
+            }
             if (ReducedFlashing)
             {
                 flaring = false;

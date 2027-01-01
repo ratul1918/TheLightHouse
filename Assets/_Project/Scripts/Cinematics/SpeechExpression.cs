@@ -10,6 +10,7 @@ namespace TheLightHouse
         FacialGaze gaze;
         readonly SkinnedMeshRenderer[] skins;
         readonly int[,] slots;
+        readonly int[] snarl, scowl;
         readonly SpeakerId speaker;
         readonly System.Random blinkSequence;
         VoiceLine previous;
@@ -25,9 +26,13 @@ namespace TheLightHouse
             nextBlink=speaker==SpeakerId.Boatman ? 2.8f : 1.55f;
             skins=rig.GetComponentsInChildren<SkinnedMeshRenderer>(true);
             slots=new int[skins.Length,Channels.Length];
+            snarl=new int[skins.Length];
+            scowl=new int[skins.Length];
             for(int i=0;i<skins.Length;i++)
             {
                 var mesh=skins[i].sharedMesh;
+                snarl[i]=mesh ? mesh.GetBlendShapeIndex("Snarl") : -1;
+                scowl[i]=mesh ? mesh.GetBlendShapeIndex("Scowl") : -1;
                 for(int j=0;j<Channels.Length;j++) slots[i,j]=mesh ? mesh.GetBlendShapeIndex(Channels[j]) : -1;
             }
         }
@@ -35,7 +40,7 @@ namespace TheLightHouse
         static float Lid(float t) => Mathf.SmoothStep(0,1,Mathf.InverseLerp(0,.066f,t)) *
             (1-Mathf.SmoothStep(0,1,Mathf.InverseLerp(.102f,.228f,t)));
 
-        internal void Apply(float articulation,float interval,float concern)
+        internal void Apply(float articulation,float interval,float concern,float fury=0)
         {
             if(Time.timeScale<=0) return;
             SubtitleUI queue=SubtitleUI.Instance;
@@ -53,7 +58,8 @@ namespace TheLightHouse
             nextBlink-=dt;
             if(nextBlink<=0)
             {
-                blinkTime=0;
+                // He does not blink while he is hurting someone.
+                if(fury<.5f) blinkTime=0;
                 nextBlink=interval*Mathf.Lerp(.68f,1.36f,(float)blinkSequence.NextDouble());
             }
             // Use the existing performance clock. A sealed hum changes cheek
@@ -71,16 +77,25 @@ namespace TheLightHouse
             Aperture = seal>.9f ? 0 : Mathf.Lerp(Aperture,target,1-Mathf.Exp(-dt*response));
             if (Aperture < .002f) Aperture = 0;
             brow=Mathf.Lerp(brow,concern+pose.open*.15f,1-Mathf.Exp(-dt*4));
-            Set(0,Aperture);
+            // He pants through his open mouth.
+            float heave=fury*(.84f+.16f*Mathf.Sin(Time.time*4.6f));
+            bool torn=false;
+            for(int i=0;i<skins.Length;i++)
+                if(snarl[i]>=0 && skins[i]) { skins[i].SetBlendShapeWeight(snarl[i],heave*100); torn=true; }
+            if(torn) fury=0;
+            float open=Mathf.Max(Aperture,heave*(torn ? 0 : .42f)), bared=Mathf.Clamp01(fury*1.3f);
+            Set(0,open);
             Set(1,pose.round*(1-seal));
-            Set(2,pose.wide*(1-seal));
-            Set(3,hum ? .32f+.24f*warmth : pose.press);
+            Set(2,Mathf.Max(pose.wide*(1-seal),bared*.6f));
+            Set(3,hum ? .32f+.24f*warmth : pose.press*(1-bared));
             Set(4,pose.bite);
-            Set(5,brow+.076f*warmth);
+            Set(5,(brow+.076f*warmth)*(1-bared));
+            for(int i=0;i<skins.Length;i++)
+                if(scowl[i]>=0 && skins[i]) skins[i].SetBlendShapeWeight(scowl[i],bared*100);
             Set(6,Lid(blinkTime));
             Set(7,Lid(blinkTime-.012f));
-            Set(8,Mathf.SmoothStep(0,1,Mathf.InverseLerp(.03f,.14f,Aperture)));
-            Set(9,pose.teeth*articulation*(1-seal));
+            Set(8,Mathf.SmoothStep(0,1,Mathf.InverseLerp(.03f,.14f,open)));
+            Set(9,Mathf.Max(pose.teeth*articulation*(1-seal),bared*.5f));
             Set(10,pose.lift*Aperture);
             Set(11,pose.forward*Mathf.Clamp01(Aperture*3));
         }
@@ -114,6 +129,11 @@ namespace TheLightHouse
             track=null;
             brow=Aperture=0;
             for(int j=0;j<Channels.Length;j++) Set(j,0);
+            for(int i=0;i<skins.Length;i++)
+            {
+                if(snarl[i]>=0 && skins[i]) skins[i].SetBlendShapeWeight(snarl[i],0);
+                if(scowl[i]>=0 && skins[i]) skins[i].SetBlendShapeWeight(scowl[i],0);
+            }
         }
     }
 }

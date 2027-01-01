@@ -71,6 +71,7 @@ namespace TheLightHouse.Editor
             importer.isReadable = false;
             importer.SaveAndReimport();
             AssetDatabase.SaveAssets();
+            CaptainMouth.Run();
         }
 
         static Vector3 Metres(Vector3 p) => new Vector3(p.x - Middle, p.y, p.z - .03f) * Height;

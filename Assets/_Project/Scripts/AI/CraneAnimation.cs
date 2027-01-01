@@ -180,6 +180,34 @@ namespace TheLightHouse
             StrideGait.Hang(transform, upper, elbow, hand, 1, new(.27f, -1, .08f + swing), new(.13f, -1, .30f + late), weight);
         }
 
+        // Between two blows his hands stay up and open, he leans over Daniel and his whole back moves with each breath.
+        float loom, fury;
+        internal float Fury => fury;
+        void Loom(float speed)
+        {
+            bool wants = stalker.Looming;
+            loom = Mathf.MoveTowards(loom, wants ? 1 : 0, Time.deltaTime * (wants ? 3.4f : 1.6f));
+            if (loom <= 0 || !gameplayCamera) return;
+            float weight = Mathf.SmoothStep(0, 1, loom) * (stalker.Attacking ? 1 : 1 - Mathf.InverseLerp(1.4f, 2.4f, speed));
+            if (weight <= 0) return;
+            float swing = Mathf.Max(stalker.ReachWeight, Mathf.SmoothStep(0, 1, stalker.SwingPhase / .3f));
+            float breath = Mathf.Sin(Time.time * 4.6f);
+            if (attackChest) attackChest.rotation = Quaternion.AngleAxis(weight * (1 - swing) * (15 + 2.6f * breath), transform.right) * attackChest.rotation;
+            Raise(leftArm, leftElbow, leftWrist, -1, stalker.Heavy ? 1 - swing : 1);
+            Raise(upper, elbow, hand, 1, 1 - swing);
+
+            void Raise(Transform shoulder, Transform joint, Transform wrist, float side, float share)
+            {
+                if (!shoulder || !joint || !wrist || share <= 0) return;
+                float length = Vector3.Distance(shoulder.position, joint.position) + Vector3.Distance(joint.position, wrist.position);
+                var goal = shoulder.position + (transform.forward * .68f + transform.right * (side * .20f) +
+                    transform.up * (-.30f + .03f * breath - side * .05f)) * length;
+                var before = wrist.position - joint.position; var turn = wrist.rotation;
+                CraneFootPlant.SolveLimb(shoulder, joint, wrist, Vector3.Lerp(wrist.position, goal, weight * share), transform.right * side - Vector3.up * .55f);
+                wrist.rotation = Quaternion.FromToRotation(before, wrist.position - joint.position) * turn;
+            }
+        }
+
         void StrikePose(float amount)
         {
             float wind=stalker.SwingPhase;
@@ -383,7 +411,7 @@ namespace TheLightHouse
                     clad = true;
                 }
             }
-            armsRaised = 0;
+            armsRaised = loom = fury = 0;
             coat = animator ? animator.GetComponent<CoatTails>() : null;
             if (animator && carry.fullPathHash != 0 && animator.HasState(0, carry.fullPathHash))
             {
@@ -503,7 +531,8 @@ namespace TheLightHouse
                 return;
             }
             ProtectCamera();
-            expression?.Apply(articulation,blinkInterval,Remembering ? .35f : cue==CraneAnimationCue.Farewell ? .45f : .04f);
+            expression?.Apply(articulation,blinkInterval,Remembering ? .35f : cue==CraneAnimationCue.Farewell ? .45f : .04f,
+                fury = Mathf.MoveTowards(fury, !Remembering && !cue.HasValue && stalker && !stalker.PostRevealMode && (stalker.Looming || Gripping) ? 1 : 0, Time.deltaTime * 4));
             if (Remembering) return;
             var state = stalker && stalker.isActiveAndEnabled ? stalker.CurrentState : StalkerAI.StalkerState.Idle;
             if (cue != CraneAnimationCue.Farewell && state != StalkerAI.StalkerState.Retreat)
@@ -601,6 +630,7 @@ namespace TheLightHouse
             {
                 // Squaring up for a blow swings the hips and chest round. His eyes stay on Daniel while it does.
                 var look = head ? head.rotation : Quaternion.identity;
+                Loom(speed);
                 StrikePose(stalker.ReachWeight);
                 if (head) head.rotation = Quaternion.RotateTowards(head.rotation, look, 110);
             }

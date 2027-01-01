@@ -16,11 +16,13 @@ namespace TheLightHouse
         [SerializeField, Range(0f, .5f)] float maximumRemoteVariation = .12f;
         [SerializeField, Min(.01f)] float remoteBlendSpeed = 1.5f;
         [SerializeField, Range(.01f, 1f)] float minimumFrequency = .08f;
-        [SerializeField, Range(0f, 1f)] float reducedFlashFraction = .04f;
+        [Tooltip("With reduced storm on, which is the default, the sky swells and fades over this long instead of flashing.")]
+        [SerializeField, Min(.5f)] float calmGlowSeconds = 1.3f;
 
         AudioSource source;
         bool managed, localStorm, remoteAllowed, pendingMask;
-        float flashRemaining, thunderRemaining, nextFlash;
+        float flashRemaining, flashLength, thunderRemaining, nextFlash;
+        bool calm;
         float localStarted, remoteTarget = 1f;
         float baseLight;
         public float RemoteGain { get; private set; } = 1f;
@@ -32,12 +34,14 @@ namespace TheLightHouse
             get
             {
                 if (!settings || !IsFlashing) return 0f;
-                bool reduced = accessibility ? accessibility.Reduced :
-                    GameSettingsManager.Instance && GameSettingsManager.Instance.CurrentOptions.reducedStorm;
-                float intensity = reduced ? Mathf.Min(settings.safeFlashIntensity, settings.flashIntensity * reducedFlashFraction) : settings.flashIntensity;
-                float tail = Mathf.Clamp01(flashRemaining / Mathf.Max(.01f, settings.flashDuration));
+                float tail = Mathf.Clamp01(flashRemaining / Mathf.Max(.01f, flashLength));
+                if (calm)
+                {
+                    float swell = Mathf.Sin(tail * Mathf.PI);
+                    return Mathf.Min(settings.safeFlashIntensity, settings.flashIntensity) * swell * swell * Intensity;
+                }
                 // One discharge, with a longer, dim sky afterglow. Keep the masking window intact.
-                return intensity * tail * (.42f + .58f*tail*tail) * Intensity;
+                return settings.flashIntensity * tail * (.42f + .58f*tail*tail) * Intensity;
             }
         }
 
@@ -140,7 +144,9 @@ namespace TheLightHouse
                 nextFlash = Random.Range(settings.lightningInterval.x, settings.lightningInterval.y);
             nextFlash -= dt * intensity;
             if (nextFlash > 0f) return;
-            flashRemaining = settings.flashDuration;
+            calm = accessibility ? accessibility.Reduced :
+                GameSettingsManager.Instance && GameSettingsManager.Instance.CurrentOptions.reducedStorm;
+            flashRemaining = flashLength = calm ? calmGlowSeconds : settings.flashDuration;
             thunderRemaining = Random.Range(flashDistance.x, flashDistance.y) / speedOfSound;
             pendingMask = allowMasking;
             GameEvents.RaiseLightningAudio(thunderRemaining);

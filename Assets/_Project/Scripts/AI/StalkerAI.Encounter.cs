@@ -137,13 +137,25 @@ namespace TheLightHouse
             if(Protected || playerHidden || player.IsHidden)return false;
             return CanSeePoint(player.transform.position,impact);
         }
+        [Header("What he sees in the dark when he faces it")]
+        [Tooltip("Metres at which he sees a crouching man, and a standing one, straight in front of him with the torch off.")]
+        [SerializeField] Vector2 frontSight=new(4.5f,8);
+        [Tooltip("Degrees to each side that count as straight in front.")]
+        [SerializeField,Range(10,70)] float frontCone=42;
+        // In the corner of his eye, and behind him, a man is as hard to see as he ever was.
+        float DarkSight(Vector3 flat)
+        {
+            bool low=walker && walker.IsCrouching;
+            float side=Mathf.Max(darkSightRange,threatDistance*(low?.46f:1f));
+            float front=Mathf.Max(side,low?frontSight.x:frontSight.y);
+            return Mathf.Lerp(front,side,Mathf.InverseLerp(frontCone*.7f,frontCone,Vector3.Angle(transform.forward,flat)));
+        }
         bool CanSeePoint(Vector3 point,bool impact)
         {
             var delta=point-transform.position;
             float distance=impact ? Away(point) : delta.magnitude;
             if(impact ? !InHeight(point) : Mathf.Abs(delta.y)>Mathf.Max(maxFloorGap,highReach))return false;
-            float range=isPlayerTorchOn?torchLightDetectionRange:Mathf.Max(darkSightRange,
-                threatDistance*(walker && walker.IsCrouching?.46f:1f));
+            float range=isPlayerTorchOn?torchLightDetectionRange:DarkSight(new Vector3(delta.x,0,delta.z));
             if(distance>(impact?armReach+(stepped>.3f ? .16f : 0):range))return false;
             delta.y=0;
             if(Vector3.Angle(transform.forward,delta)>(impact?strikeCone:visionFovAngle*.5f))return false;
@@ -202,6 +214,19 @@ namespace TheLightHouse
             whiffed=true;
             missedUntil=Time.time+missMemory;
         }
+        [Header("Between blows")]
+        [Tooltip("How fast he comes on while he gets ready to swing again. Slower than a walk.")]
+        [SerializeField,Min(0)] float closeSpeed=.85f;
+        void Close()
+        {
+            if(!CanNavigate || ReachWeight>0)return;
+            var toward=Vector3.ProjectOnPlane(player.transform.position-transform.position,Vector3.up);
+            float room=Mathf.Min(toward.magnitude-standOff,closeSpeed*Time.deltaTime);
+            if(room>0)agent.Move(toward.normalized*room);
+        }
+        /// <summary>He has Daniel in front of him and is not finished.</summary>
+        internal bool Looming => currentState==StalkerState.Hunt && !Noticing && !Protected && !playerHidden &&
+            (strike!=Strike.Ready || Away(player.transform.position)<2.6f);
         bool TickContact()
         {
             if(strike==Strike.Ready)return false;
@@ -218,7 +243,7 @@ namespace TheLightHouse
                     else BeginSearch();
                 }
                 // The weight comes back off the front foot and he looks round for the man he was hitting.
-                else if(attackTime>recovery[weight]*.3f && Beside)Turn(player.transform.position,.75f);
+                else if(attackTime>recovery[weight]*.3f && Beside){Turn(player.transform.position,.75f);Close();}
                 return true;
             }
             // Commit the swing before the hit. A sidestep must move Daniel out of the arm's path.
@@ -231,6 +256,7 @@ namespace TheLightHouse
             if(attackTime<anticipation[weight]){StepIn();return true;}
             // Commit before raising any events. Damage listeners may cancel a device or the entire encounter.
             strike=Strike.Release;attackTime=0;
+            nextBreath=Mathf.Min(nextBreath,Mathf.Max(breathEnds,Time.time+.35f));
             GameEvents.RaiseAudioCue(new("crane.swing",transform.position+Vector3.up*1.4f,weight==2 ? 1 : .8f,weight==2 ? .86f : 1));
             if(!Visible(true)){Missed();return true;}
             var pivot=transform.position+Vector3.up*1.35f;

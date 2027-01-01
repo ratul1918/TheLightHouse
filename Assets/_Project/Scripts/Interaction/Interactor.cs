@@ -17,6 +17,9 @@ namespace TheLightHouse
         [SerializeField] private LayerMask interactionLayers = ~0;
         [SerializeField, Min(0f)] private float pickupAimRadius = .10f;
         [SerializeField, Min(0f)] private float fuseAimRadius = .035f;
+        [Tooltip("Room round a dial, switch or tape button when nothing else usable is under the crosshair.")]
+        [SerializeField, Min(0f)] private float controlAimRadius = .11f;
+        [SerializeField, Min(0f)] private float coverAimMargin = .22f;
         [SerializeField, Min(0f)] private float reachSeconds = .24f;
         [SerializeField, Min(.1f)] private float axePickupDistance = 1.45f;
         [SerializeField, Min(0f)] private float axeReturnSeconds = .24f;
@@ -27,6 +30,7 @@ namespace TheLightHouse
         readonly List<MonoBehaviour> behaviours = new(16);
         private readonly RaycastHit[] raycastHits = new RaycastHit[32];
         private readonly RaycastHit[] pickupHits = new RaycastHit[24];
+        private HidingSpot[] covers;
         private InputAction interactAction;
         private IInteractable focusedInteractable;
         private bool isInteracting;
@@ -282,7 +286,7 @@ namespace TheLightHouse
             if (direct is LanternInteract { ServicingCircuit: true } && ReferenceEquals(direct, focusedInteractable))
                 return direct;
             if (fuseAimRadius > 0f && (direct == null || direct is LanternInteract) &&
-                FindNearbyPhysicalControl(ray, fuseOnly: direct is LanternInteract) is { } control) return control;
+                FindNearbyPhysicalControl(ray, direct is LanternInteract, direct == null ? controlAimRadius : fuseAimRadius) is { } control) return control;
             if (direct != null || pickupAimRadius <= 0f) return direct;
 
             int count = Physics.SphereCastNonAlloc(ray, pickupAimRadius, pickupHits, interactionDistance,
@@ -314,12 +318,32 @@ namespace TheLightHouse
             }
             contactSurface = bestSurface;
             localContact = bestPoint;
-            return best;
+            return best ?? (IInteractable)LowCover(ray);
         }
 
-        private PhysicalControl FindNearbyPhysicalControl(Ray ray, bool fuseOnly)
+        // A standing man looks at the table and not at the dark under it, so the table answers for the place below.
+        private HidingSpot LowCover(Ray ray)
         {
-            int count = Physics.SphereCastNonAlloc(ray, fuseAimRadius, pickupHits, interactionDistance,
+            if (!Physics.Raycast(ray, out var hit, interactionDistance, interactionLayers, QueryTriggerInteraction.Ignore) ||
+                hit.collider.transform.IsChildOf(transform)) return null;
+            covers ??= FindObjectsByType<HidingSpot>(FindObjectsInactive.Include);
+            foreach (var spot in covers)
+            {
+                if (!spot || !spot.isActiveAndEnabled || !spot.TryGetComponent<Collider>(out var space) || !space.enabled) continue;
+                var bounds = space.bounds;
+                if (bounds.max.y > ray.origin.y - coverAimMargin) continue;
+                bounds.Expand(new Vector3(coverAimMargin * 2, coverAimMargin * 4, coverAimMargin * 2));
+                if (!bounds.Contains(hit.point)) continue;
+                contactSurface = hit.collider.transform;
+                localContact = contactSurface.InverseTransformPoint(hit.point);
+                return spot;
+            }
+            return null;
+        }
+
+        private PhysicalControl FindNearbyPhysicalControl(Ray ray, bool fuseOnly, float radius)
+        {
+            int count = Physics.SphereCastNonAlloc(ray, radius, pickupHits, interactionDistance,
                 interactionLayers, QueryTriggerInteraction.Collide);
             if (count == 0) return null;
             Transform previousSurface = contactSurface;
@@ -327,7 +351,7 @@ namespace TheLightHouse
             var hits = pickupHits;
             if (count == hits.Length)
             {
-                hits = Physics.SphereCastAll(ray, fuseAimRadius, interactionDistance,
+                hits = Physics.SphereCastAll(ray, radius, interactionDistance,
                     interactionLayers, QueryTriggerInteraction.Collide);
                 count = hits.Length;
             }
