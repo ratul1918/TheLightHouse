@@ -599,5 +599,7 @@ MonoBehaviour:
     clip: {fileID: 8300000, guid: 63d5dc3f19ba4ad4a79d78d371c7228b, type: 3}
   - id: daniel.last
     clip: {fileID: 8300000, guid: 520298801b9c4e1ba6261300533206b5, type: 3}
+  - id: daniel.scream
+    clip: {fileID: 8300000, guid: a2c79239b7414351889f357bc8e5ac94, type: 3}
   - id: daniel.gasp
     clip: {fileID: 8300000, guid: 70132b49c0ba4d58886aac115f7ed86e, type: 3}

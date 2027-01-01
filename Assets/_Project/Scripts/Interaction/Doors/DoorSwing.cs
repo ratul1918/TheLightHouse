@@ -38,21 +38,23 @@ namespace TheLightHouse
             return Vector3.Dot(motion, opener - ClosedCenter) > 0f ? -1 : 1;
         }
 
-        public bool IsClear(float from, float to)
+        /// <summary>A leaf on its way open shoves the dead aside. It never shuts through them.</summary>
+        public bool IsClear(float from, float to, bool opening = false)
         {
             Blocker = null;
             int samples = Mathf.Max(1, Mathf.CeilToInt(Mathf.Abs(to - from) / SampleAngle));
             for (int index = 1; index <= samples; index++)
-                if (!PoseClear(Mathf.Lerp(from, to, index / (float)samples))) return false;
+                if (!PoseClear(Mathf.Lerp(from, to, index / (float)samples), opening)) return false;
             return true;
         }
 
-        private bool PoseClear(float angle)
+        private bool PoseClear(float angle, bool opening)
         {
             Quaternion swing = Quaternion.AngleAxis(angle, WorldClosed * Vector3.up);
             Vector3 center = door.transform.position + swing * (ClosedCenter - door.transform.position);
             Quaternion orientation = swing * ClosedOrientation;
             int mask = Physics.DefaultRaycastLayers & ~LayerMask.GetMask("Props", "Viewmodel", "Triggers");
+            if (opening) mask &= ~LayerMask.GetMask("Drowned");
             int count = Physics.OverlapBoxNonAlloc(center, HalfSize, nearby, orientation, mask, QueryTriggerInteraction.Ignore);
             var hits = nearby;
             if (count == nearby.Length)

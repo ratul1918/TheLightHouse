@@ -21,9 +21,10 @@ daniel.gasp.b
 daniel.gasp.c
 daniel.hurt.b
 daniel.hurt.c
-daniel.hurt.d
 daniel.last.b
 daniel.last.c
+daniel.scream.b
+daniel.scream.c
 drowned.click.0.b
 drowned.click.1.b
 drowned.click.2.b

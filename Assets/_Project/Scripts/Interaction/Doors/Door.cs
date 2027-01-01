@@ -138,7 +138,7 @@ namespace TheLightHouse
             float next = Mathf.MoveTowards(angle, open ? openTarget : 0f,
                 (config ? config.swingAngle / config.openTime : turnSpeed) * Time.deltaTime);
             if (Mathf.Approximately(angle, next)) return;
-            if (swing != null && !swing.IsClear(angle, next)) return;
+            if (swing != null && !swing.IsClear(angle, next, open)) return;
             ApplyAngle(next);
             if (!open && next == 0) GameEvents.RaiseAudioCue(new("door.latch", transform.position, .31f));
         }
@@ -243,8 +243,8 @@ namespace TheLightHouse
                 : swing?.DirectionAwayFrom(opener) ?? (openAngle < 0f ? -1 : 1);
             if (angle != 0f) direction = angle > 0f ? 1 : -1;
             target = maximum * direction;
-            if (swing == null || swing.IsClear(angle, target)) return true;
-            if (angle != 0f || (config && !config.swingAwayFromOpener) || !swing.IsClear(0f, -target))
+            if (swing == null || swing.IsClear(angle, target, true)) return true;
+            if (angle != 0f || (config && !config.swingAwayFromOpener) || !swing.IsClear(0f, -target, true))
                 return false;
             target = -target;
             return true;

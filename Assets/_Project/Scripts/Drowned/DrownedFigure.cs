@@ -186,9 +186,28 @@ namespace TheLightHouse
             presentation.MovePassage(presentation.transform.forward,Vector3.zero,0,false,false);
         }
         bool grasping;
+        /// <summary>How often it has closed its hands on him.</summary>
+        internal int Holds { get; set; }
+        internal float SpentUntil { get; set; } = float.NegativeInfinity;
+        /// <summary>It keeps coming while its arms are up. Only the ones that walk the island on foot can.</summary>
+        internal void Press(Vector3 target,float speed,float keep)
+        {
+            if(!Summoned || !presentation || Stunned || Time.deltaTime<=0) return;
+            var toward=Vector3.ProjectOnPlane(target-transform.position,Vector3.up);
+            float by=Mathf.Min(toward.magnitude-keep,speed*Time.deltaTime);
+            if(by<=0) { presentation.MovePassage(toward,Vector3.zero,0,false,true); return; }
+            var goal=transform.position+toward.normalized*by;
+            const int areas=UnityEngine.AI.NavMesh.AllAreas;
+            if(!UnityEngine.AI.NavMesh.SamplePosition(transform.position,out var from,.6f,areas)) return;
+            if(UnityEngine.AI.NavMesh.Raycast(from.position,goal,out var edge,areas)) goal=edge.position;
+            else if(UnityEngine.AI.NavMesh.SamplePosition(goal,out var floor,.6f,areas)) goal=floor.position;
+            var step=goal-transform.position;
+            transform.position=goal;
+            presentation.MovePassage(toward,step/Time.deltaTime,0,false,true);
+        }
         internal ShallowsPresentation Presentation => presentation;
-        internal bool CanSpeak => presentation && isActiveAndEnabled && !returning && transform.position.y>-.7f;
-        internal bool CanGrasp => CanSpeak && !Stunned && coverPath==null && !Adversary && transform.position.y>-.35f;
+        internal bool CanSpeak => presentation && isActiveAndEnabled && !returning && transform.position.y>(Summoned ? -1.3f : -.7f);
+        internal bool CanGrasp => CanSpeak && !Stunned && coverPath==null && !Adversary && transform.position.y>(Summoned ? -1.3f : -.35f);
         internal void BeginGrasp()
         {
             grasping=true;

@@ -407,7 +407,7 @@ namespace TheLightHouse
                 if (currentState==StalkerState.Hunt && agent.hasPath && !agent.pathPending)
                 {
                     float room=Mathf.Max(0,agent.remainingDistance-armReach);
-                    desired=Mathf.Min(desired,Mathf.Sqrt(1.44f+2*agent.acceleration*room));
+                    desired=Mathf.Min(desired,Mathf.Sqrt(1.44f+2*agent.acceleration*room)+Receding);
                 }
                 if (!Mathf.Approximately(agent.speed,desired)) agent.speed=desired;
             }

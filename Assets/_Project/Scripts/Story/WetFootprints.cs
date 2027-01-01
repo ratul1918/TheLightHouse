@@ -4,16 +4,20 @@ using UnityEngine.Rendering;
 
 namespace TheLightHouse {
 public sealed class WetFootprints : MonoBehaviour, IInteractable {
-[SerializeField] string finalPrompt="Inspect final wet footprint";
+[SerializeField] string prompt="Look at the wet footprints";
 [SerializeField, Min(.5f)] float endRadius=1.8f;
-[SerializeField] Vector3 focusSize = new(.45f, .10f, .50f);
+[Tooltip("Looking at any of the prints is enough. Width, height and the room past the first and last.")]
+[SerializeField] Vector3 reach = new(1.1f, .30f, .45f);
 BoxCollider focus;
 internal Transform LastPrint => focus ? focus.transform : transform;
 bool revealed;
-public string Prompt=>focus && focus.enabled ? finalPrompt : null;
-internal bool NearEnd => eye && Vector3.ProjectOnPlane(eye.position - LastPrint.position, Vector3.up).sqrMagnitude < endRadius * endRadius;
+public string Prompt=>focus && focus.enabled ? prompt : null;
+internal bool NearEnd => eye && focus && Vector3.ProjectOnPlane(eye.position - focus.ClosestPoint(eye.position), Vector3.up).sqrMagnitude < endRadius * endRadius;
 internal bool TorchOn => torch && torch.IsOn;
 [SerializeField, Range(0,1)] float glint = .24f;
+[Tooltip("Wet stone still shines a little when the torch is off or looks elsewhere.")]
+[SerializeField, Range(0,1)] float damp = .16f;
+[SerializeField, Min(.5f)] float printSize = 1.25f;
 MaterialPropertyBlock sheen;
 bool[] highlighted;
 void Illuminate(int i, bool lit)
@@ -21,14 +25,13 @@ void Illuminate(int i, bool lit)
     if (highlighted[i] == lit) return;
     highlighted[i] = lit;
     var surface = prints[i];
-    if (!lit) { surface.SetPropertyBlock(null); return; }
     if (!footprintMaterial) return;
     sheen ??= new MaterialPropertyBlock();
     var property = footprintMaterial.HasProperty("_BaseColor") ? "_BaseColor" : "_Color";
     if (!footprintMaterial.HasProperty(property)) return;
     var tint = footprintMaterial.GetColor(property);
-    var reflection = new Color(1.2f,1.7f,2f,tint.a);
-    sheen.SetColor(property, Color.Lerp(tint, reflection, i == count-1 ? glint * 2.5f : glint*1.35f));
+    var reflection = new Color(.62f,.69f,.69f,Mathf.Min(1,tint.a*1.1f));
+    sheen.SetColor(property, Color.Lerp(tint, reflection, lit ? glint * 2.5f : damp));
     surface.SetPropertyBlock(sheen);
 }
 public bool RequiresHold=>false;
@@ -61,11 +64,13 @@ internal void RestoreFocus()
     target.transform.localPosition = FootPosition(Mathf.Max(0, count - 1));
     focus = target.AddComponent<BoxCollider>();
     focus.isTrigger = true;
-    focus.size = focusSize;
-    focus.center = Vector3.up * (focusSize.y * .5f);
+    float trail = Mathf.Max(0, count - 1) * spacing;
+    focus.size = new(reach.x, reach.y, trail + reach.z * 2);
+    focus.center = new(-target.transform.localPosition.x, reach.y * .5f, -trail * .5f);
 }
 [SerializeField, Min(1)] float inspectionDistance=4;
 [SerializeField, Range(.5f,1)] float inspectionAlignment=.94f;
+const float Widest=.87f;
 FlashlightController torch;
 Transform eye;
 float inspectAt;
@@ -85,7 +90,7 @@ bool Lit(Vector3 point)
 {
     Vector3 ray=point-eye.position;
     return ray.sqrMagnitude<=inspectionDistance*inspectionDistance &&
-        Vector3.Dot(eye.forward,ray.normalized)>=inspectionAlignment &&
+        Vector3.Dot(eye.forward,ray.normalized)>=Mathf.Min(inspectionAlignment,Widest) &&
         !Physics.Linecast(eye.position,point,Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore);
 }
 internal bool OwnsFocus(Collider collider) => isActiveAndEnabled && focus == collider && focus.enabled;
@@ -135,6 +140,27 @@ void FinishTrail()
 
 Vector3 FootPosition(int index) => new(index % 2 == 0 ? alternatingOffset : -alternatingOffset, .02f, index * spacing);
 
+[Tooltip("Silt and salt dry pale on the black stone, so the prints read before the torch finds them.")]
+[SerializeField] Color silt = new(.44f, .52f, .53f, .74f);
+[SerializeField, Range(0,.2f)] float ownLight = .035f;
+Material wet;
+void OnDestroy() { if (wet) Destroy(wet); }
+// The painted boot fills a square. These prints have their own bare shape, so they take only its wetness.
+Material Wet(Material source)
+{
+    wet = new Material(source) { name = "Wet sole", hideFlags = HideFlags.HideAndDontSave };
+    foreach (var map in new[] { "_BaseMap", "_MainTex", "_BumpMap" }) if (wet.HasProperty(map)) wet.SetTexture(map, null);
+    wet.DisableKeyword("_NORMALMAP");
+    wet.SetColor("_BaseColor", silt);
+    if (wet.HasProperty("_EmissionColor"))
+    {
+        wet.EnableKeyword("_EMISSION");
+        wet.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
+        wet.SetColor("_EmissionColor", silt * ownLight);
+    }
+    return wet;
+}
+
 public void Reveal()
 {
     if (revealed) return;
@@ -144,6 +170,7 @@ public void Reveal()
         footprintMaterial = PlayerKit.Current ? PlayerKit.Current.footprint : null;
     }
 
+    if (footprintMaterial && footprintMaterial.HasProperty("_BaseColor")) footprintMaterial = Wet(footprintMaterial);
     highlighted = new bool[count];
     prints = new Renderer[count];
     for (int i = 0; i < count; i++)
@@ -153,7 +180,7 @@ public void Reveal()
         foot.transform.SetParent(transform, false);
         foot.transform.localPosition = FootPosition(i);
         foot.transform.localRotation = Quaternion.Euler(90f, (i % 2 == 0 ? 5f : -8f), 0f);
-        float heel = i == count-1 ? 1.14f : 1;
+        float heel = printSize;
         foot.transform.localScale = new Vector3(width*heel, length*heel, 1f);
         foot.GetComponent<MeshFilter>().sharedMesh = HarrowJoinery.Sole(i % 2 == 0);
         var r = prints[i] = foot.GetComponent<Renderer>();
@@ -163,6 +190,8 @@ public void Reveal()
             r.shadowCastingMode = ShadowCastingMode.Off;
             r.receiveShadows = true;
         }
+        highlighted[i] = true;
+        Illuminate(i, false);
         var c = foot.GetComponent<Collider>();
         if (c)
         {

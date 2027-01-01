@@ -398,7 +398,9 @@ namespace TheLightHouse
             if (background && busy >= Mathf.Max(1, voiceCap - reservedVoices)) return null;
             if (voice == null)
             {
-                if (voices.Count >= voiceCap) return null;
+                // A full mix may drop a drip or a gust. It never drops the man himself.
+                bool his = cue.id.StartsWith("daniel.", StringComparison.Ordinal) || cue.id.StartsWith("death.", StringComparison.Ordinal);
+                if (voices.Count >= voiceCap + (his ? 3 : 0)) return null;
                 var child = new GameObject("Audio Voice");
                 child.transform.SetParent(transform);
                 voice = new Voice { source = child.AddComponent<AudioSource>() };

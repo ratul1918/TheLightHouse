@@ -184,6 +184,7 @@ namespace TheLightHouse
         void Pools(UnityEngine.SceneManagement.Scene scene)
         {
             int n = 0;
+            var trail = FindAnyObjectByType<WetFootprints>();
             foreach (var root in scene.GetRootGameObjects())
                 foreach (var r in root.GetComponentsInChildren<MeshRenderer>())
                 {
@@ -192,6 +193,9 @@ namespace TheLightHouse
                     if (!r.name.StartsWith("Corridor Wet Puddle") || !r.TryGetComponent<MeshFilter>(out _)) continue;
                     int id = n++;
                     var at = r.bounds.center;
+                    // Act II has to read a trail on this floor. The water lies beside it, never over it.
+                    if (trail && Mathf.Abs(at.y - trail.transform.position.y) < .6f && Mathf.Abs(at.x - trail.transform.position.x) < 1.15f)
+                        at.x = trail.transform.position.x + (n % 2 == 0 ? 1.15f : -1.15f);
                     r.enabled = false;
                     var water = Tinted("Cellar water", Finish("rocky_trail")[0], new(.13f, .125f, .11f), .92f);
                     if (water.HasProperty("_BumpScale")) water.SetFloat("_BumpScale", .05f);

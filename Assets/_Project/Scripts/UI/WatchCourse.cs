@@ -432,10 +432,10 @@ namespace TheLightHouse
                     return new("Follow the sound downstairs", "Cellar stairs", "Walk down to the humming at the foot of the stairs.", "hum");
                 case "A2-B03":
                     if (trail && trail.NearEnd)
-                        return new("Inspect the last wet print", "Cellar · aim at the floor",
-                            "Step close and aim down at the final wet mark.", "Wet footprints (Act 2)");
+                        return new("Look at the wet prints", "Cellar · aim at the floor",
+                            "Aim down at any of the prints.", "Wet footprints (Act 2)");
                     return new("Follow the wet trail", trail && trail.TorchOn ? "Cellar · follow the glints" : "Cellar · use the torch",
-                        "Sweep the floor with the torch. Inspect the last print.", "Wet footprints (Act 2)");
+                        "Sweep the floor with the torch. Look closely at any print.", "Wet footprints (Act 2)");
                 case "A2-B04":
                     if (spot) return new("Leave cover when clear", "Move quietly", "Walk back toward the stairs. Listen for steps.");
                     if (below)

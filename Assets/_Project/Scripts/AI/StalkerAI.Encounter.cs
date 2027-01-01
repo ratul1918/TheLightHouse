@@ -33,7 +33,69 @@ namespace TheLightHouse
         [SerializeField, Min(.1f)] float repeatLeadRadius=1.8f, exitRecovery=1.8f, standOff=1.16f;
         float noStrikeUntil, approachStop;
         bool witnessed, counterWindow;
+        [Header("He steps in with the swing")]
+        [Tooltip("Metres he can gain on Daniel before the blow lands. A walk is not enough to leave it, a sprint is.")]
+        [SerializeField,Min(0)] float stepIn=2.9f;
+        [SerializeField,Min(0)] float stepSpeed=6.4f;
+        [Tooltip("How much sooner he starts when Daniel is walking away from him.")]
+        [SerializeField,Min(0)] float leanIn=.75f;
+        const float Crowd=.92f, Stroll=3.2f;
+        CharacterController quarry;
+        float stepped;
+        bool whiffed;
         internal bool Attacking=>strike==Strike.Windup;
+        // Only as fast as a walk. He can guess where a walking man will be, never a sprinting one.
+        Vector3 QuarryDrift
+        {
+            get
+            {
+                if(!quarry && player)quarry=player.GetComponent<CharacterController>();
+                return quarry ? Vector3.ClampMagnitude(Vector3.ProjectOnPlane(quarry.velocity,Vector3.up),Stroll) : Vector3.zero;
+            }
+        }
+        // How fast Daniel is walking away from him.
+        float Receding => player ? Mathf.Max(0,Vector3.Dot(QuarryDrift,Vector3.ProjectOnPlane(player.transform.position-transform.position,Vector3.up).normalized)) : 0;
+        float StrikeRange => armReach+leanIn/Peril.Reach*Receding/Stroll;
+        // The arm need not reach yet. The step brings it there. Nothing solid may stand between them.
+        bool Strikable => InHeight(player.transform.position) && Clear(ChestTarget,true);
+        [Tooltip("How far above his own feet he can take hold of a man who has climbed onto something.")]
+        [SerializeField,Range(.83f,2)] float highReach=1.55f;
+        const float Level=.83f;
+        // A man on a crate is no safer than a man on the floor. He reaches up for the legs.
+        bool Perched(Vector3 feet) => feet.y-transform.position.y>Level;
+        bool InHeight(Vector3 feet)
+        {
+            float up=feet.y-transform.position.y;
+            return up>=-Level && up<=highReach;
+        }
+        float Away(Vector3 feet)
+        {
+            var delta=feet-transform.position;
+            if(Perched(feet))delta.y=0;
+            return delta.magnitude;
+        }
+        Vector3 Body(Vector3 feet) => feet+Vector3.up*(Perched(feet) ? .4f : walker && walker.IsCrouching ? .78f : 1.18f);
+        // Within arm's length he needs no eyes. Only a man who crouches slips round him.
+        bool Beside => !playerHidden && !player.IsHidden && !(walker && walker.IsCrouching) &&
+            (player.transform.position-transform.position).sqrMagnitude<besideRadius*besideRadius && Clear(ChestTarget);
+        [SerializeField,Min(0)] float besideRadius=2.1f;
+        void Turn(Vector3 at,float share)
+        {
+            var delta=Vector3.ProjectOnPlane(at-transform.position,Vector3.up);
+            if(delta.sqrMagnitude>.001f)
+                transform.rotation=Quaternion.RotateTowards(transform.rotation,Quaternion.LookRotation(delta),turnRate*share*Time.deltaTime);
+        }
+        void StepIn()
+        {
+            float phase=attackTime/anticipation[weight];
+            if(phase<.1f || !CanNavigate)return;
+            var toward=Vector3.ProjectOnPlane(player.transform.position-transform.position,Vector3.up);
+            float room=Mathf.Min(toward.magnitude-Crowd,stepIn/Peril.Reach-stepped,stepSpeed*Mathf.SmoothStep(0,1,(phase-.1f)/.2f)*Time.deltaTime);
+            if(room<=0)return;
+            // The agent slides along the walkable edge, so he cannot step through a wall or off the gallery.
+            agent.Move(toward.normalized*room);
+            stepped+=room;
+        }
         internal float ReachWeight=>strike switch
         {
             Strike.Windup=>Mathf.SmoothStep(0,1,Mathf.InverseLerp(.53f,.97f,attackTime/anticipation[weight])),
@@ -78,17 +140,17 @@ namespace TheLightHouse
         bool CanSeePoint(Vector3 point,bool impact)
         {
             var delta=point-transform.position;
-            float distance=delta.magnitude;
-            if(Mathf.Abs(delta.y)>(impact?.83f:maxFloorGap))return false;
+            float distance=impact ? Away(point) : delta.magnitude;
+            if(impact ? !InHeight(point) : Mathf.Abs(delta.y)>Mathf.Max(maxFloorGap,highReach))return false;
             float range=isPlayerTorchOn?torchLightDetectionRange:Mathf.Max(darkSightRange,
                 threatDistance*(walker && walker.IsCrouching?.46f:1f));
-            if(distance>(impact?armReach:range))return false;
+            if(distance>(impact?armReach+(stepped>.3f ? .16f : 0):range))return false;
             delta.y=0;
             if(Vector3.Angle(transform.forward,delta)>(impact?strikeCone:visionFovAngle*.5f))return false;
-            var chest=point+Vector3.up*(walker && walker.IsCrouching?.78f:1.18f);
+            var chest=Body(point);
             return Clear(chest) && (!impact || Clear(chest,true));
         }
-        Vector3 ChestTarget => player.transform.position + Vector3.up * (walker && walker.IsCrouching ? .78f : 1.18f);
+        Vector3 ChestTarget => Body(player.transform.position);
         void FaceTarget()
         {
             var delta=player.transform.position-transform.position;
@@ -129,14 +191,15 @@ namespace TheLightHouse
         }
         [Header("He learns the sidestep")]
         [SerializeField,Min(1)] float missMemory=30;
-        [SerializeField,Range(0,.2f)] float missLesson=.13f;
+        [SerializeField,Range(0,.2f)] float missLesson=.07f;
         int missed;
         float missedUntil;
         // The first two sidesteps work as they always did. After that he waits a little longer before he commits the arm.
-        float Commit => Mathf.Min(.92f,.55f+missLesson*Mathf.Max(0,(Time.time<missedUntil ? missed : 0)-1));
+        float Commit => Mathf.Min(.94f,.74f+missLesson*Mathf.Max(0,(Time.time<missedUntil ? missed : 0)-1));
         void Missed()
         {
             missed=Time.time<missedUntil ? missed+1 : 1;
+            whiffed=true;
             missedUntil=Time.time+missMemory;
         }
         bool TickContact()
@@ -147,21 +210,25 @@ namespace TheLightHouse
             attackTime+=Time.deltaTime;
             if(strike==Strike.Release)
             {
-                if(attackTime>=recovery[weight])
+                // A blow that meets nothing throws him forward, and he is on Daniel again sooner.
+                if(attackTime>=recovery[weight]*(whiffed ? .62f : 1))
                 {
                     CancelContact();
-                    if(Visible(false))TrackPlayer();
+                    if(Visible(false) || Beside){lastSeen=Time.time;TrackPlayer();}
                     else BeginSearch();
                 }
+                // The weight comes back off the front foot and he looks round for the man he was hitting.
+                else if(attackTime>recovery[weight]*.3f && Beside)Turn(player.transform.position,.75f);
                 return true;
             }
             // Commit the swing before the hit. A sidestep must move Daniel out of the arm's path.
             if(attackTime<anticipation[weight]*Commit && Visible(false))
             {
                 FaceTarget();
-                committedAim=ChestTarget;
+                committedAim=ChestTarget+QuarryDrift*(Mathf.Max(0,anticipation[weight]-attackTime)*.85f);
             }
-            if(attackTime<anticipation[weight])return true;
+            else Turn(committedAim,1);
+            if(attackTime<anticipation[weight]){StepIn();return true;}
             // Commit before raising any events. Damage listeners may cancel a device or the entire encounter.
             strike=Strike.Release;attackTime=0;
             GameEvents.RaiseAudioCue(new("crane.swing",transform.position+Vector3.up*1.4f,weight==2 ? 1 : .8f,weight==2 ? .86f : 1));
@@ -305,7 +372,7 @@ namespace TheLightHouse
             // clearance, reach, dodge cone and single committed damage frame.
             var approach = Vector3.ProjectOnPlane(player.transform.position-transform.position,Vector3.up);
             if(Time.time<noStrikeUntil || Vector3.Angle(transform.forward,approach)>Mathf.Min(19f,strikeCone))return;
-            if(!Visible(true))return;
+            if(!Strikable)return;
             if(MiniGameScreen.IsOpen)
             {
                 if(!MiniGameScreen.WarnOfCrane(transform.position)){deviceAt=-1;return;}
@@ -317,6 +384,7 @@ namespace TheLightHouse
             weight=!audioForm || !audioForm.IsBoss ? 0 : ++chain%3==0 ? 2 : 1;
             committedAim=ChestTarget;
             attackTime=0;strike=Strike.Windup;
+            stepped=0;whiffed=false;
             Voice("inhale",weight==2 ? 1 : .85f);
         }
         void RestoreHuntDistance()
@@ -349,15 +417,28 @@ namespace TheLightHouse
                 noticeUntil=float.NegativeInfinity;
                 if(agent.isStopped) MoveTo(player.transform.position);
             }
-            if(Vector3.Distance(transform.position,player.transform.position)<=armReach && Visible(false))
+            if(Away(player.transform.position)<=StrikeRange && Visible(false))
             {
                 ReachPlayer();return;
             }
             deviceAt=-1;
             RestoreHuntDistance();
-            if(!agent.pathPending && (agent.pathStatus!=NavMeshPathStatus.PathComplete || Arrived() || !agent.hasPath))
-                BeginSearch();
+            if(agent.pathPending)return;
+            bool whole=agent.hasPath && agent.pathStatus==NavMeshPathStatus.PathComplete;
+            if(whole && !Arrived()){blockedSince=-1;return;}
+            // The end of the path is not the end of the hunt while he is looking straight at him.
+            if(!Visible(false) && !Beside){blockedSince=-1;BeginSearch();return;}
+            FaceTarget();
+            if(whole)blockedSince=-1;
+            else if(blockedSince<0)blockedSince=Time.time;
+            else if(Time.time-blockedSince>blockedPatience){blockedSince=-1;BeginSearch();return;}
+            if(Time.time<nextChase)return;
+            nextChase=Time.time+.12f;
+            if(MoveTo(player.transform.position))searchOrigin=player.transform.position;
         }
+        [Tooltip("Seconds he stands at the edge of where he can walk, watching Daniel, before he goes round another way.")]
+        [SerializeField,Min(.5f)] float blockedPatience=4;
+        float blockedSince=-1, nextChase;
         void CheckVisualLightDetection()
         {
             if(!actTwo || Protected || Time.time<nextSense || Time.time<resumeClimbAt)return;

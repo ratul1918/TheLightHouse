@@ -10,6 +10,7 @@ namespace TheLightHouse
         [SerializeField, Min(0)] float faceSeconds=1.05f;
         [SerializeField] float turnSpeed=180;
         [SerializeField, Min(.1f)] float fallSeconds = .88f;
+        [SerializeField, Min(0)] float screamSeconds = 1.75f;
         [SerializeField, Min(.18f)] float eyeHeight = .27f;
         [SerializeField, Range(.2f,1)] float turnFraction=.85f;
         [SerializeField, Range(-20,10)] float finalPitch=-4f;
@@ -144,9 +145,13 @@ namespace TheLightHouse
             }
             int surfaces=CollisionLayers.PlayerClearanceMask | LayerMask.GetMask("Props");
             BeginImpact();
+            // He screams as the blow lands. What is left of his breath goes out of him on the floor.
+            GameEvents.RaiseAudioCue(new("daniel.scream", Vector3.zero, 1));
+            GameEvents.RequestDialogue(new("Daniel", "(screams)") { duration = 1.8f, always = true });
+            float screamed = Time.time;
+            bool spent = false;
             if (!reduced && eye && attacker) yield return Face(attacker);
             bool landed = false;
-            GameEvents.RaiseAudioCue(new("daniel.last", player.transform.position, .85f));
             while (elapsed < duration)
             {
                 elapsed += Time.deltaTime;
@@ -156,7 +161,13 @@ namespace TheLightHouse
                     var floor = player.transform.position + Vector3.up * .1f;
                     GameEvents.RaiseAudioCue(new("footstep.mud.land.01", floor, 1, .62f));
                     GameEvents.RaiseAudioCue(new("movement.cloth", floor, 1, .7f));
+                    GameEvents.RaiseAudioCue(new("crane.blow", floor, .8f, .62f));
                     PadResponse.Pulse(.9f, .4f, .22f);
+                }
+                if (landed && !spent && elapsed > fallSeconds + .25f && Time.time - screamed > screamSeconds)
+                {
+                    spent = true;
+                    GameEvents.RaiseAudioCue(new("daniel.last", Vector3.zero, 1));
                 }
                 float fall = Mathf.Clamp01(elapsed / fallSeconds);
                 float impact = Mathf.SmoothStep(0, 1, fall * fall);

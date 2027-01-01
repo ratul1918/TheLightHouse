@@ -172,7 +172,7 @@ Continue resumes committed progress. Manual saves copy the last committed checkp
 | Act | Route and purpose |
 | --- | --- |
 | I · Arrival | Enter the tower, inspect the meal and radio, repair the circuit and fetch the fuel can from the boat shed. After Fuel Flow, close the result and interact with the lamp to ignite it. |
-| II · Night watch | Trace the wet prints to the last impression. Use the radio and cellar clues, open the reserve cabinet and hide from Crane. |
+| II · Night watch | Follow the wet prints and inspect any one of them. Use the radio and cellar clues, open the reserve cabinet and hide from Crane. |
 | III · Storm | Follow the generator marker into the utility bay. Return to the lamp when the generator fails and give the crank three turns of 15 seconds. After the first, bar the balcony door. After the second, take the bar off and relight the landing lamp. Pick up the lens shard beside the crank. |
 | IV · Truth | Investigate the recording, ledger and family photograph. Follow Crane’s protection through the gate. |
 | V · Dawn | Keep the light alive through the siege. Then choose where the lamp points: on Crane, on the door, or on neither. Your choice decides who stands at the shore. Follow the dock marker for the farewell, departure and ledger ending. |
@@ -975,7 +975,7 @@ The `A4-B03` recorder checkpoint resumes on a clear standing spot inside the sec
 
 #### Act 2 encounter and Crane perception
 
-- A committed `A2-B02` opens the final-print focus target. Only inspection emits `footprints`.
+- A committed `A2-B02` opens the footprint trail as one target, any print of it usable. Only inspection emits `footprints`.
 - `stalker-noise` comes from reachable player-originated noise accepted by Crane after his spawn.
 - `ActTwoKnockingFinished` marks the end of the committed knock or its interruption by restored light. Hiding spots start a fresh continuous survival interval after it.
 - Crane remains primarily acoustic. Close presence still applies nearby. Torch light only extends visual range inside his frontal field of view and with an unobstructed line of sight.

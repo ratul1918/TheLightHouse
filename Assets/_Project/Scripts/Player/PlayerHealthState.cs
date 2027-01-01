@@ -169,8 +169,8 @@ namespace TheLightHouse
             }
             if (damage < currentHealth)
             {
-                GameEvents.RaiseAudioCue(new("daniel.hurt", Vector3.zero, .9f));
-                GameEvents.RequestDialogue(new("Daniel", "(sharp choked gasp)") { duration = 1.2f });
+                GameEvents.RaiseAudioCue(new("daniel.hurt", Vector3.zero, 1));
+                GameEvents.RequestDialogue(new("Daniel", "(cries out)") { duration = 1.2f });
             }
             breached = breach.HasValue;
             Lose(damage, attacker);

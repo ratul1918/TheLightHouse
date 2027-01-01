@@ -3,7 +3,7 @@ using UnityEngine.AI;
 
 namespace TheLightHouse
 {
-    /// <summary>The one that comes when a false voice is answered. It walks the house like a man, tries once to take hold, and goes back.</summary>
+    /// <summary>The one that comes when a false voice is answered. It walks the house like a man, takes hold of him twice if it can, and goes back.</summary>
     public sealed class DrownedCaller : MonoBehaviour
     {
         const float Reach = 1.7f;
@@ -12,8 +12,10 @@ namespace TheLightHouse
         Camera eye;
         float pace;
         Vector3 origin;
-        float until, nextPath, nextVoice, unseen, waited;
-        bool walking, leaving, touched;
+        float until, nextPath, nextVoice, unseen, reelsUntil;
+        int holds;
+        const int Tries = 2;
+        bool walking, leaving;
         internal DrownedFigure Figure => figure;
         internal bool Leaving => leaving;
         /// <summary>Somebody has stepped in front of it. It pushes toward the mark and no farther.</summary>
@@ -112,8 +114,11 @@ namespace TheLightHouse
             if (!figure || !target) { Destroy(gameObject); return; }
             unseen = Visible(figure.transform.position, eye) ? 0 : unseen + Time.deltaTime;
             if (Held) { HoldOff(); return; }
-            if (figure.Grasping) { touched = true; walking = false; return; }
-            if (touched && !leaving) { waited += Time.deltaTime; if (waited > 1.6f) Leave(); return; }
+            if (figure.Grasping) { walking = false; return; }
+            // Missing him is no reason to stop. Being thrown off only holds it up.
+            if (figure.Holds > holds) { holds = figure.Holds; reelsUntil = Time.time + 2; }
+            if (Time.time < reelsUntil) return;
+            if (holds >= Tries && !leaving) Leave();
             if (Time.time > until && !leaving) Leave();
             float away = Vector3.ProjectOnPlane(target.position - figure.transform.position, Vector3.up).magnitude;
             bool level = Mathf.Abs(target.position.y - figure.transform.position.y) < .55f;

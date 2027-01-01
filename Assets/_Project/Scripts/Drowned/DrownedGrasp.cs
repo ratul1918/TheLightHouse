@@ -10,7 +10,9 @@ namespace TheLightHouse
     public sealed class DrownedGrasp : MonoBehaviour
     {
         const float Notice = 2.55f, Escaped = 3f, Within = 1.95f, WarnSeconds = 1.15f, LungeSeconds = .24f;
-        const float BiteEvery = 1.05f, Effort = 20, Rest = 11, AfterMiss = 5;
+        const float BiteEvery = 1.05f, Effort = 20, Rest = 4.5f, AfterMiss = .9f, Press = 2.3f;
+        // One that stands in the shallows cannot follow him, so it needs as long as ever before it reaches again.
+        const float RootedMiss = 5, RootedHold = 11;
         const int Bites = 2;
         // Nothing covers his throat. The second bite is the end of him.
         [SerializeField, Min(1)] float biteDamage = 55;
@@ -45,6 +47,8 @@ namespace TheLightHouse
             if (Current == this) Current = null;
         }
 
+        // The next pair of hands comes sooner on Nightmare.
+        static float Pause => Rest * Peril.Between;
         void Drop() => Free(Rest);
 
         bool Bind()
@@ -88,6 +92,8 @@ namespace TheLightHouse
             if (phase == Phase.Warn)
             {
                 float raise = Mathf.Clamp01(t / (WarnSeconds * Peril.Reach));
+                // The ones that walk the island come on while they reach. A man who strolls backward is still caught.
+                figure.Press(walker.transform.position, Press / Peril.Reach, .95f);
                 figure.Presentation.Grasp(face, .72f * raise, 0);
                 if (away > Escaped || !Clear(figure)) { Free(AfterMiss); return; }
                 if (raise < 1) return;
@@ -98,10 +104,12 @@ namespace TheLightHouse
             if (phase == Phase.Lunge)
             {
                 float rush = Mathf.Clamp01(t / LungeSeconds);
+                figure.Press(walker.transform.position, Press * 1.6f / Peril.Reach, .95f);
                 figure.Presentation.Grasp(face, Mathf.Lerp(.72f, 1, rush), rush);
                 if (rush < 1) return;
                 if (away > Within + .45f || !Clear(figure)) { Free(AfterMiss); return; }
                 Enter(Phase.Hold);
+                figure.Holds++;
                 bites = shoves = 0;
                 biteAt = Time.time + BiteEvery;
                 walker.LockControls(this, lockLook: true);
@@ -145,7 +153,7 @@ namespace TheLightHouse
         {
             var loose = figure;
             var from = loose.Presentation.transform.position;
-            Free(Rest);
+            Free(Pause);
             if (shoved)
             {
                 walker.Stamina?.Spend(Mathf.Min(Effort, walker.Stamina.Current), 1.1f);
@@ -170,7 +178,7 @@ namespace TheLightHouse
             for (int i = -callers.Count; i < count; i++)
             {
                 var candidate = i < 0 ? callers[-i - 1].Figure : shore.FinaleRoster[i];
-                if (!candidate || !candidate.CanGrasp || i < 0 && callers[-i - 1].Held) continue;
+                if (!candidate || !candidate.CanGrasp || Time.time < candidate.SpentUntil || i < 0 && callers[-i - 1].Held) continue;
                 float away = Distance(candidate);
                 if (away >= best || Mathf.Abs(candidate.Presentation.transform.position.y - walker.transform.position.y) > .55f || !Clear(candidate)) continue;
                 best = away;
@@ -202,7 +210,11 @@ namespace TheLightHouse
             if (phase == Phase.Idle) return;
             phase = Phase.Idle;
             next = Time.time + rest;
-            if (figure) figure.EndGrasp();
+            if (figure)
+            {
+                if (!figure.Summoned) figure.SpentUntil = Time.time + (rest <= AfterMiss ? RootedMiss : RootedHold);
+                figure.EndGrasp();
+            }
             figure = null;
             if (walker) walker.UnlockControls(this);
         }
