@@ -4,7 +4,8 @@ namespace TheLightHouse
 {
     /// <summary>
     /// What the storm does between turns of the crank. The dead come up the gallery ladder and strike the balcony door until it is
-    /// barred, then the lamp on the landing below goes out and has to be lit again.
+    /// barred. The second turn shears the pin of the crank, and the spare hangs far down the dark tower with Crane in it. The
+    /// third tears a shutter loose, and it has to be lashed outside on the gallery in the wind.
     /// </summary>
     [RequireComponent(typeof(CrankSiege)), DisallowMultipleComponent]
     public sealed class StormSiege : MonoBehaviour
@@ -12,6 +13,11 @@ namespace TheLightHouse
         [SerializeField, Min(.2f)] float barSeconds = 1.5f;
         [SerializeField, Min(.2f)] float liftSeconds = .9f;
         [SerializeField, Min(.2f)] float relightSeconds = 1.8f;
+        [SerializeField, Min(.2f)] float fitSeconds = 1.6f;
+        [Header("The spare pin")]
+        [SerializeField] Vector3 dresser = new(.06f, 7.537f, -2.26f);
+        [SerializeField] Vector3 foot = new(2.78f, .16f, 1.15f);
+        [SerializeField, Min(0)] float headStart = 45;
         [SerializeField] Vector2 blowGap = new(.7f, 1.9f);
         [SerializeField, Range(0, 4)] float doorShake = 1.3f;
         [SerializeField, Range(0, 1)] float blowGain = 1f;
@@ -23,6 +29,13 @@ namespace TheLightHouse
         Transform caller;
         ShallowsPresentation body;
         SiegeLamp lamp;
+        StormPin pin;
+        StormGale gale;
+        internal int ShutterRound => gale ? gale.Round : 0;
+        float fitted, lastFit;
+        const string Key = "storm/pin/";
+        SaveSystem Save => save ? save : save = FindAnyObjectByType<SaveSystem>();
+        SaveSystem save;
         int trouble;
         float nextBlow, struck = -9, leaveAt;
         int blows;
@@ -30,7 +43,23 @@ namespace TheLightHouse
 
         internal int Trouble => trouble;
         internal bool Barred => bar && door && door.IsLocked;
-        internal Transform Target => door && (trouble == 1 || trouble == 2 && Barred) ? door.transform : trouble == 2 && lamp ? lamp.transform : null;
+        internal Transform Target => trouble switch
+        {
+            1 => door ? door.transform : null,
+            2 when Barred && !PinHeld => door.transform,
+            2 when !PinHeld => pin ? pin.transform : null,
+            3 => gale ? gale.Shutter : null,
+            _ => null
+        };
+        internal bool PinHeld { get; private set; }
+        InteractionProgress? FitReading => fitted > 0 ? new InteractionProgress(fitted / fitSeconds, "Fitting the pin") : null;
+        internal InteractionProgress? FitProgress => FitReading;
+        internal string Aim => trouble switch
+        {
+            1 => "Bar the balcony door",
+            2 => PinHeld ? "Bring the pin back to the crank" : "Fetch the spare pin from the watch room",
+            _ => "Lash the shutters on the gallery"
+        };
         internal float BarSeconds => barSeconds;
         internal float RelightSeconds => relightSeconds;
 
@@ -52,8 +81,81 @@ namespace TheLightHouse
         {
             if (!blocked) trouble = 0;
             // The stairs lie behind this door, so the bar only stays on until he has to go down for the lamp.
-            if (turns == 1 && !blocked || turns > 1 && blocked) Bar(true);
+            if (turns == 1 && !blocked && !siege.Sheared) Bar(true);
             else if (Barred) Lift(true);
+        }
+
+        /// <summary>Before the turns are put back: was the pin already out, and had he found the other?</summary>
+        internal void Recall(int turns)
+        {
+            string was = Save ? Save.WatchRead(Key) : "";
+            siege.Sheared = turns > 1 || turns == 1 && was != "";
+            PinHeld = was == "held";
+            CrankStation.Broken = null;
+            fitted = 0;
+            if (pin) Destroy(pin.gameObject);
+            if (gale) Destroy(gale.gameObject);
+        }
+
+        /// <summary>A new storm.</summary>
+        internal void Forget()
+        {
+            if (Save) Save.WatchValue(Key, "");
+            PinHeld = siege.Sheared = false;
+            CrankStation.Broken = null;
+        }
+
+        void Shear()
+        {
+            CrankStation.Broken = this;
+            if (Save) Save.WatchValue(Key, PinHeld ? "held" : "out");
+            GameEvents.RaiseAudioCue(new("device.fuse.fault", transform.position, 1));
+            if (!PinHeld) pin = StormPin.Lay(this, dresser);
+            // The handle has been heard all the way down. He starts from the bottom, and the pin is above him.
+            var crane = FindAnyObjectByType<StalkerAI>();
+            var eye = Camera.main;
+            if (crane && eye && !(Vector3.Dot(eye.transform.forward, (crane.transform.position - eye.transform.position).normalized) > .3f &&
+                Vector3.Distance(crane.transform.position, eye.transform.position) < 9)) crane.SendBelow(foot, headStart);
+            if (!pin && !PinHeld) { Settle(); return; }
+        }
+
+        internal void Took()
+        {
+            PinHeld = true;
+            if (Save) { Save.WatchValue(Key, "held"); Save.CommitSiege(); }
+            var at = pin.transform.position;
+            GameEvents.RaiseAudioCue(new("device.lock.denied", at, .9f));
+            GameEvents.RequestDialogue(new("", "(the plates ring on the dresser, something below stops to listen)") { duration = 3.2f });
+            FindAnyObjectByType<StalkerAI>()?.Draw(at + Vector3.down * 1.1f);
+            Destroy(pin.gameObject);
+        }
+
+        internal void Fit()
+        {
+            if (!PinHeld) return;
+            if (Time.time - lastFit > .2f) fitted = 0;
+            lastFit = Time.time;
+            fitted += Time.deltaTime;
+            if (fitted < fitSeconds) return;
+            GameEvents.RaiseAudioCue(new("device.fuse.seat", transform.position, 1));
+            Settle();
+        }
+
+        void Settle()
+        {
+            fitted = 0;
+            PinHeld = false;
+            if (Save) Save.WatchValue(Key, "in");
+            CrankStation.Broken = null;
+            Resolve();
+        }
+
+        internal void Lashed()
+        {
+            // Whatever climbed after him has had time to reach the door.
+            var walker = FindAnyObjectByType<FirstPersonController>();
+            if (shore && walker) shore.Send(walker.transform, new(5, 14), 1.25f, 24);
+            Resolve();
         }
 
         void Begin(int which)
@@ -63,6 +165,7 @@ namespace TheLightHouse
             blows = 0;
             nextBlow = Time.time + .15f;
             MiniGameScreen.CancelCampaign(true);
+            CrankStation.LetGo();
             if (which == 1)
             {
                 door.SlamForce();
@@ -74,7 +177,15 @@ namespace TheLightHouse
             {
                 Unwatch();
                 if (Barred) door.Ward = new DoorBar(this);
-                GameEvents.RequestDialogue(new("", "(glass ticks on the stairs, a lamp goes out)") { duration = 2.6f });
+                Shear();
+                GameEvents.RequestDialogue(new("Daniel", "The pin is gone. There is a spare in the watch room.") { duration = 3.6f });
+            }
+            else if (which == 3)
+            {
+                Unwatch();
+                if (Barred) Lift(true);
+                gale = StormGale.Rise(this, DoorCentre);
+                GameEvents.RequestDialogue(new("Daniel", "A shutter has torn loose. It is over the glass.") { duration = 3.4f });
             }
             if (!Loading) FindAnyObjectByType<SaveSystem>()?.CommitSiege();
         }
@@ -149,7 +260,7 @@ namespace TheLightHouse
         {
             if (lamp) lamp.Light(true);
             GameEvents.RaiseAudioCue(new("device.ignite", lamp ? lamp.transform.position : transform.position, .7f));
-            Resolve();
+            relit = true;
         }
 
         void Resolve()
@@ -161,7 +272,8 @@ namespace TheLightHouse
 
         void Update()
         {
-            if (trouble == 2 && (!lamp || !lamp.Dark))
+            // The dark on the stairs is his to keep or to end. Nothing waits for it.
+            if (trouble == 2 && !relit && (!lamp || !lamp.Dark))
             {
                 if (!lamp) lamp = HarrowStairwell.Landing?.Reach(this);
                 if (lamp)
@@ -169,7 +281,7 @@ namespace TheLightHouse
                     lamp.Light(false);
                     GameEvents.RaiseAudioCue(new("device.fuse.fault", lamp.transform.position, .8f));
                 }
-                else { trouble = 0; siege.ResolveInterruption(); }
+                else relit = true;
             }
             bool striking = door && (trouble == 1 || blows < 0);
             if (striking && Time.time >= nextBlow)
@@ -194,7 +306,7 @@ namespace TheLightHouse
                 eye.transform.position.y > caller.position.y - 1;
         }
 
-        bool shaking;
+        bool shaking, relit;
         void LateUpdate()
         {
             if (!door) return;

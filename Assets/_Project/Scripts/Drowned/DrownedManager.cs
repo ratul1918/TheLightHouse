@@ -177,7 +177,7 @@ namespace TheLightHouse
             if(dawnActive) return;
             firstLight=Time.time;
             dawnActive=frozen=true;
-            if(caller) caller.Leave();
+            foreach (var caller in Callers) caller.Leave();
             shoreMask=CollisionLayers.PlayerClearanceMask & ~LayerMask.GetMask("Drowned","Player");
             foreach(var figure in figures)
             {
@@ -398,15 +398,24 @@ namespace TheLightHouse
         }
         int CompareDetail(DrownedFigure a, DrownedFigure b) => Distance(a).CompareTo(Distance(b));
         float Distance(DrownedFigure figure) => figure ? (figure.transform.position - detailOrigin).sqrMagnitude : float.MaxValue;
-        DrownedCaller caller;
-        internal DrownedFigure Summoned => caller ? caller.Figure : null;
+        readonly System.Collections.Generic.List<DrownedCaller> callers = new();
+        /// <summary>Those walking the island on their own feet, outside the lanes.</summary>
+        internal System.Collections.Generic.List<DrownedCaller> Callers { get { callers.RemoveAll(c => !c); return callers; } }
+        internal DrownedFigure Summoned => Callers.Count > 0 ? callers[0].Figure : null;
         /// <summary>Someone answered a voice that was not a person. One of them walks to where he stood.</summary>
         internal bool Summon(Transform target, NishiSettings settings)
         {
-            if (caller || figures == null || dawnActive || !view) return false;
+            return Callers.Count == 0 && Send(target, settings.arriveFrom, settings.pace, settings.staysFor);
+        }
+        /// <summary>One of them comes for him on foot, from somewhere he is not looking.</summary>
+        internal DrownedCaller Send(Transform target, Vector2 from, float pace, float seconds)
+        {
+            if (figures == null || dawnActive || !view) return null;
             DrownedFigure source = null;
-            foreach (var figure in figures) if (figure && figure.Presentation) { source = figure; break; }
-            if (source) caller = DrownedCaller.Raise(source, target, view, settings);
+            int skip = Callers.Count;
+            foreach (var figure in figures) if (figure && figure.Presentation) { source = figure; if (skip-- <= 0) break; }
+            var caller = source ? DrownedCaller.Raise(source, target, view, from, pace, seconds) : null;
+            if (caller) callers.Add(caller);
             return caller;
         }
         public void LureNearest(Vector3 position)

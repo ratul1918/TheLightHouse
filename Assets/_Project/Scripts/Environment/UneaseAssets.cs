@@ -7,5 +7,8 @@ namespace TheLightHouse
     public sealed class UneaseAssets : ScriptableObject
     {
         public Material footprint;
+        [Tooltip("The figure on the rocks in Act I.")]
+        public Mesh onlooker;
+        public Material onlookerSkin;
     }
 }

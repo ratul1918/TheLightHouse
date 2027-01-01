@@ -30,7 +30,6 @@ namespace TheLightHouse
                           ?? Resources.Load<AudioClip>("Audio/Voice_Crane_CellarShanty");
             }
         }
-        CourtyardIntervention preparedView;
         void Start()
         {
             if (gameObject.scene.name!="Act5" || active) return;
@@ -39,8 +38,6 @@ namespace TheLightHouse
             var manager=FindAnyObjectByType<DrownedManager>();
             if (manager && manager.gameObject.scene==gameObject.scene)
                 crowd=manager.FinaleRoster;
-            preparedView=gameObject.AddComponent<CourtyardIntervention>();
-            preparedView.enabled=false;
             if (lullabyHum && lullabyHum.loadType != AudioClipLoadType.Streaming &&
                 lullabyHum.loadState==AudioDataLoadState.Unloaded) lullabyHum.LoadAudioData();
         }
@@ -53,11 +50,8 @@ namespace TheLightHouse
             {
                 using var begin=BeginLure.Auto();
                 Activate();
-                // Keep the existing eye-level intervention during the occupied dynamo view.
-                var view=preparedView ? preparedView : gameObject.AddComponent<CourtyardIntervention>();
-                preparedView=null;
-                view.Follow(this,crowd);
-                view.enabled=true;
+                // At the crank he is seen with Daniel's own eyes: he holds them at the balcony door.
+                FinaleSiege.Current?.Stand(this);
             }
             if(e.Id=="A5-B04")EndIntervention();}
         void Activate()
@@ -93,7 +87,26 @@ namespace TheLightHouse
             if (agent) agent.enabled = false;
         }
 
-        enum Errand { None, Stand, Under }
+        internal NavMeshAgent Agent => agent;
+        internal FinaleSettings Settings => settings;
+        /// <summary>Somebody else is moving him for now.</summary>
+        internal void Lend() { ResumeLure(); errand = Errand.Lent; destination = null; rounding = false; }
+        internal void Warp(Vector3 to, Quaternion facing)
+        {
+            if (!agent) return;
+            agent.enabled = true;
+            agent.Warp(to);
+            transform.rotation = facing;
+        }
+        internal void Remember()
+        {
+            if (reportedIntervention) return;
+            reportedIntervention = true;
+            GameEvents.RaiseDrownedLureRequested(new(transform.position, settings ? settings.lureRadius : 12));
+            GameEvents.RaiseStorySignal("crane-remembers");
+        }
+
+        enum Errand { None, Stand, Under, Lent }
         Errand errand;
         float nextCall;
 
@@ -105,6 +118,8 @@ namespace TheLightHouse
             destination = null;
             rounding = false;
             if (!agent || !agent.isOnNavMesh) return;
+            // He was up at the lamp a moment ago. The door is shut between them, and the way down is his own.
+            if (transform.position.y > at.y + 3 && NavMesh.SamplePosition(at + new Vector3(3.2f, 0, 2.4f), out var near, 4, agent.areaMask)) agent.Warp(near.position);
             agent.isStopped = false;
             agent.speed = settings ? settings.craneSpeed : 2.5f;
             if (NavMesh.SamplePosition(at, out var spot, 3, agent.areaMask)) agent.SetDestination(spot.position);
@@ -137,6 +152,7 @@ namespace TheLightHouse
 
         void RunErrand()
         {
+            if (errand == Errand.Lent) return;
             bool there = !agent.pathPending && agent.remainingDistance <= agent.stoppingDistance + .1f;
             if (errand == Errand.Stand)
             {

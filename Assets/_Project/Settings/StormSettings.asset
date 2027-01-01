@@ -71,7 +71,7 @@ MonoBehaviour:
   stairPause: 3
   stairY: 1.2
   lanternY: 25.1
-  lanternSearchTime: 8
+  lanternSearchTime: 5
   lanternHidingCheckChance: 0.4
   failingAdvanceInterval: 5
   extinguishedAdvanceInterval: 1.5

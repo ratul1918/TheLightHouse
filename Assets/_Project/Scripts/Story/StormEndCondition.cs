@@ -37,7 +37,7 @@ namespace TheLightHouse
         void Charge(float value) => charge = value;
         void Beat(StoryBeatTriggeredEvent e)
         {
-            if (e.Id == "A3-B02") active = true;
+            if (e.Id == "A3-B02") { active = true; trouble.Forget(); }
             if (e.Id == "A3-B04") ready = true;
         }
 
@@ -51,6 +51,7 @@ namespace TheLightHouse
                 : Mathf.FloorToInt(mission.stormSeconds / settings.stormHealthyTime * Siege.Turns);
             // The last turn is always left to the player, whatever an older save says.
             trouble.Loading = true;
+            trouble.Recall(turns);
             Siege.Restore(Mathf.Min(turns, Siege.Turns - 1), mission.hasSiege && mission.stormBlocked);
             trouble.Resume(Siege.TurnsDone, Siege.Blocked);
             trouble.Loading = false;

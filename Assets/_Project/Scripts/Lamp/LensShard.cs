@@ -114,7 +114,7 @@ namespace TheLightHouse
         }
 
         static string Name(InputAction action, string fallback) =>
-            action?.GetBindingDisplayString(0, InputBinding.DisplayStringOptions.DontIncludeInteractions) is { Length: > 0 } text ? text : fallback;
+            Controls.Label(action, fallback);
 
         bool Free => player.MovementEnabled && !player.InteractionBlocked && !health.IsCaught && !health.IsHidden && !health.Suspended &&
             !MiniGameScreen.IsOpen && !DevicePopup.IsOpen && !LogbookReaderUI.Reading && !(player.Escape && player.Escape.Active) &&
@@ -161,7 +161,7 @@ namespace TheLightHouse
             if (shore)
             {
                 foreach (var figure in shore.FinaleRoster) if (figure && figure.isActiveAndEnabled && Lit(figure)) figure.Stun(settings.stunSeconds);
-                if (shore.Summoned && Lit(shore.Summoned)) shore.Summoned.Stun(settings.stunSeconds);
+                foreach (var walker in shore.Callers) if (walker.Figure && Lit(walker.Figure)) walker.Figure.Stun(settings.stunSeconds);
             }
             foreach (var other in watchers)
                 if (other.figure && other.gone < 0 && Lit(other.figure))

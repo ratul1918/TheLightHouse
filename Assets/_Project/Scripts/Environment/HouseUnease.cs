@@ -21,6 +21,10 @@ namespace TheLightHouse
         [SerializeField, Min(1)] float heardWithin = 15;
         [SerializeField, Min(.2f)] float glimpseSeconds = 1.7f;
         [SerializeField] float crumbSpacing = .42f;
+        [SerializeField] Vector2 onlookerFrom = new(26, 52);
+        [Tooltip("Seconds he can stand about before something listens, and how much later it comes.")]
+        [SerializeField, Min(5)] float linger = 55, visitAfter = 14;
+        [SerializeField, Min(.5f)] float lingerRadius = 3;
 
         // Each change happens once in a run, whatever is loaded or retried.
         static readonly HashSet<string> spent = new();
@@ -73,7 +77,7 @@ namespace TheLightHouse
         {
             if (mode == LoadSceneMode.Additive) return;
             if (scene.name == "Act1") spent.Clear();
-            if (scene.name is not ("Act2" or "Act3" or "Act4" or "Act5")) return;
+            if (scene.name is not ("Act1" or "Act2" or "Act3" or "Act4" or "Act5")) return;
             var root = new GameObject("House unease");
             SceneManager.MoveGameObjectToScene(root, scene);
             root.AddComponent<HouseUnease>();
@@ -101,6 +105,7 @@ namespace TheLightHouse
             CopyFigure();
             Prepare();
             next = Time.time + Random.Range(firstCalm.x, firstCalm.y);
+            stillAt = player.transform.position;
         }
 
         void OnDestroy()
@@ -222,13 +227,14 @@ namespace TheLightHouse
             foreach (var change in changes)
                 if (!change.noticed && (change.place - eye.transform.position).sqrMagnitude < noticeRadius * noticeRadius &&
                     Visible(change.place, change.radius)) change.noticed = true;
-            if (Window()) return;
+            if (act == 1 ? Onlooker() : Window()) return;
+            if (act > 1) Linger(feet);
             if (Time.time < next || Time.time < troubledUntil) return;
             next = Time.time + 2;
             int first = Random.Range(0, 3);
             for (int i = 0; i < 3; i++)
             {
-                bool done = ((first + i) % 3) switch { 0 => Disturb(), 1 => Follow(), _ => Glimpse() };
+                bool done = ((first + i) % 3) switch { 0 => Disturb(), 1 => Follow(), _ => act > 1 && Glimpse() };
                 if (!done) continue;
                 next = Time.time + Random.Range(calm.x, calm.y) * (Harder ? .6f : 1);
                 return;
@@ -334,7 +340,18 @@ namespace TheLightHouse
         void CopyFigure()
         {
             var source = FindObjectsByType<DrownedFigure>().SelectMany(f => f.GetComponentsInChildren<SkinnedMeshRenderer>(true)).FirstOrDefault(r => r.sharedMesh);
-            if (!source) return;
+            if (!source)
+            {
+                // Act I has none of them walking about, so it borrows one that stands still.
+                if (act > 1 || !assets.onlooker || !assets.onlookerSkin) return;
+                figure = new GameObject("Onlooker", typeof(MeshFilter), typeof(MeshRenderer)).transform;
+                figure.SetParent(transform);
+                figure.GetComponent<MeshFilter>().sharedMesh = assets.onlooker;
+                figure.GetComponent<MeshRenderer>().sharedMaterial = assets.onlookerSkin;
+                figureHeight = assets.onlooker.bounds.size.y;
+                figure.gameObject.SetActive(false);
+                return;
+            }
             figureMesh = new Mesh { name = "Glimpse" };
             source.BakeMesh(figureMesh, true);
             figureMesh.RecalculateBounds();
@@ -427,6 +444,20 @@ namespace TheLightHouse
         void Watch()
         {
             if (!figure || !figure.gameObject.activeSelf) return;
+            if (onRocks)
+            {
+                // It stays for as long as he looks. It is gone when he looks again.
+                var middle = figure.position + Vector3.up * figureHeight * .6f;
+                var at = eye.WorldToViewportPoint(middle);
+                bool inView = at.z > 0 && at.x is > .02f and < .98f && at.y is > .02f and < .98f;
+                if (inView && at.x is > .2f and < .8f) regarded += Time.deltaTime;
+                bool near = (figure.position - player.transform.position).sqrMagnitude < 18 * 18;
+                if (inView && !near || !inView && regarded < .8f && Time.time < glimpseUntil) return;
+                onRocks = false;
+                figure.gameObject.SetActive(false);
+                if (regarded >= .8f) spent.Add(act + "/onlooker");
+                return;
+            }
             if (atWindow)
             {
                 if (Time.time > glimpseUntil) Dismiss(false);
@@ -438,6 +469,107 @@ namespace TheLightHouse
             bool close = (figure.position - player.transform.position).sqrMagnitude < 16;
             if (!Visible(chest, .5f)) Dismiss(false);
             else if (Time.time > glimpseUntil || regarded > .22f || close) Dismiss(true);
+        }
+
+        bool onRocks;
+        float nextLook;
+
+        /// <summary>Someone down on the rocks, a long way off, looking up at him.</summary>
+        internal bool Onlooker()
+        {
+            string key = act + "/onlooker";
+            if (!figure || figure.gameObject.activeSelf || spent.Contains(key) || Time.time < nextLook || Time.timeSinceLevelLoad < 16) return false;
+            nextLook = Time.time + .5f;
+            Vector3 from = eye.transform.position;
+            if (Physics.Raycast(from, Vector3.up, 12, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore)) return false;
+            float half = Camera.VerticalToHorizontalFieldOfView(eye.fieldOfView, eye.aspect) * .5f;
+            var ahead = Vector3.ProjectOnPlane(eye.transform.forward, Vector3.up).normalized;
+            for (int i = 0; i < 10; i++)
+            {
+                // Off to one side, so that it is found and not presented.
+                var heading = Quaternion.Euler(0, (i % 2 == 0 ? 1 : -1) * Random.Range(half * .35f, half * .8f), 0) * ahead;
+                var above = from + heading * Random.Range(onlookerFrom.x, onlookerFrom.y);
+                above.y = 30;
+                if (!Physics.Raycast(above, Vector3.down, out var ground, 40, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore)) continue;
+                if (ground.point.y is < .1f or > 4 || ground.normal.y < .72f || ground.point.y > player.transform.position.y + 1) continue;
+                // On the shore itself. Open water has to begin close by.
+                var out_ = Vector3.ProjectOnPlane(ground.point, Vector3.up).normalized;
+                if (Physics.Raycast(ground.point + out_ * 7 + Vector3.up * 20, Vector3.down, out var beyond, 40, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore) &&
+                    beyond.point.y > ground.point.y - .5f) continue;
+                var chest = ground.point + Vector3.up * figureHeight * .6f;
+                var view = eye.WorldToViewportPoint(chest);
+                if (view.z <= 0 || view.y is < .1f or > .9f || !Clear(from, chest) || !Clear(from, chest + Vector3.up * .4f)) continue;
+                Show(ground.point, 25, false);
+                onRocks = true;
+                Last = key;
+                next = Time.time + calm.x * .5f;
+                return true;
+            }
+            return false;
+        }
+
+        Vector3 stillAt;
+        float still;
+        bool warned;
+
+        /// <summary>The night does not wait. Whoever stands about is heard first, and then visited.</summary>
+        void Linger(Vector3 feet)
+        {
+            bool busy = CrankStation.InHand || SubtitleUI.Instance && SubtitleUI.Instance.Busy || KeeperChoice.Pending || NishiNight.Listening;
+            if ((feet - stillAt).sqrMagnitude > lingerRadius * lingerRadius)
+            {
+                stillAt = feet;
+                still = 0;
+                warned = false;
+                return;
+            }
+            if (!busy) still += Time.deltaTime;
+            if (still < linger * Peril.Patience || Time.time < troubledUntil) return;
+            if (!warned)
+            {
+                warned = true;
+                var behind = player.transform.position - player.transform.forward * 4.5f + Vector3.up * .4f;
+                GameEvents.RaiseAudioCue(new("ambience.wood.groan", behind, .8f, .82f));
+                GameEvents.RaiseAudioCue(new("drowned.exhale", behind, .45f, .84f));
+                if (torch && torch.IsOn) torch.TriggerFlicker(.5f, 5);
+                Last = act + "/listened";
+                return;
+            }
+            if (still < linger * Peril.Patience + visitAfter) return;
+            still = 0;
+            warned = false;
+            if (crane && crane.isActiveAndEnabled && crane.HearingEnabled && crane.Draw(feet)) Last = act + "/crane-comes";
+            else if (act >= 3 && shore && shore.Callers.Count == 0 && shore.Send(player.transform, new(7, 15), 1.25f, 34)) Last = act + "/one-comes";
+            else
+            {
+                StartCoroutine(AtHisBack());
+                // The next one does not wait as long.
+                still = linger * Peril.Patience * Mathf.Min(.6f, .3f * ++visits);
+            }
+        }
+
+        int visits;
+
+        /// <summary>Before either of them may show himself, something still comes. It walks up behind him, stops, and breathes. Moving away ends it.</summary>
+        System.Collections.IEnumerator AtHisBack()
+        {
+            Last = act + "/at-his-back";
+            var from = player.transform.position;
+            var back = -player.transform.forward;
+            const int Steps = 9;
+            for (int i = 0; i < Steps; i++)
+            {
+                if ((player.transform.position - from).sqrMagnitude > 4) yield break;
+                float near = i / (Steps - 1f);
+                var foot = from + back * Mathf.Lerp(8, 1.1f, near);
+                GameEvents.RaiseAudioCue(new(i % 2 == 0 ? "footstep.wetstone.walk.01" : "footstep.wetstone.walk.02", foot, Mathf.Lerp(.5f, 1, near), .78f));
+                yield return new WaitForSeconds(Mathf.Lerp(.95f, .62f, near));
+            }
+            yield return new WaitForSeconds(1.3f);
+            if ((player.transform.position - from).sqrMagnitude > 4) yield break;
+            if (torch && torch.IsOn) torch.TriggerFlicker(1.5f, 9);
+            GameEvents.RaiseAudioCue(new("drowned.exhale", from + back * .55f + Vector3.up * 1.55f, 1, .74f));
+            player.GetComponent<CameraEffects>()?.Hit(Vector3.forward, .25f);
         }
 
         void Dismiss(bool blink)

@@ -55,7 +55,7 @@ namespace TheLightHouse
 
         void Meal(float amount)
         {
-            notice = $"Health restored +{amount:0.#} HP";
+            notice = "The meal steadies you";
             noticeUntil = Time.time + 3;
         }
 

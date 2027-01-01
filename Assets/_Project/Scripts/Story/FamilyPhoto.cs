@@ -107,7 +107,7 @@ namespace TheLightHouse
                 CancelInspection();
                 return;
             }
-            if (Keyboard.current?.escapeKey.wasPressedThisFrame == true)
+            if (Controls.Back)
             {
                 cancelledFrame = Time.frameCount;
                 CancelInspection();

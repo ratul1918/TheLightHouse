@@ -30,7 +30,7 @@ namespace TheLightHouse
             interact?.Enable();
         }
 
-        internal string InteractLabel => interact?.GetBindingDisplayString(InputBinding.DisplayStringOptions.DontIncludeInteractions, group: "Keyboard&Mouse") ?? "Interact";
+        internal string InteractLabel => Controls.Label(interact, "Interact");
         internal bool HoldingInteract => armed && (interact?.IsPressed() ?? false);
         internal Vector2 Direction { get; private set; }
         internal Vector2Int Step { get; private set; }
@@ -46,9 +46,17 @@ namespace TheLightHouse
 
         internal void Commands(ArcadeChallenge game)
         {
+            bool selected = EventSystem.current && EventSystem.current.currentSelectedGameObject;
+            if (Gamepad.current is { } pad)
+            {
+                if (!selected && pad.buttonSouth.wasPressedThisFrame) game.Act(ChallengeAction.Select);
+                if (pad.buttonWest.wasPressedThisFrame) game.Act(ChallengeAction.Rotate);
+                if (pad.leftShoulder.wasPressedThisFrame) game.Act(ChallengeAction.Remove);
+                if (pad.rightShoulder.wasPressedThisFrame) game.Act(ChallengeAction.Test);
+                if (pad.rightStickButton.wasPressedThisFrame) game.Act(ChallengeAction.Inspect);
+            }
             var keyboard = Keyboard.current;
             if (keyboard == null) return;
-            bool selected = EventSystem.current && EventSystem.current.currentSelectedGameObject;
             if (!selected && (keyboard.enterKey.wasPressedThisFrame || keyboard.numpadEnterKey.wasPressedThisFrame))
                 game.Act(ChallengeAction.Select);
             if (!selected && keyboard.spaceKey.wasPressedThisFrame) game.Act(ChallengeAction.Test);

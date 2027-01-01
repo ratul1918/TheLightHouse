@@ -88,15 +88,15 @@ namespace TheLightHouse
                 if (paperFrame.parent is RectTransform area &&
                     (lastArea!=area.rect.size || !Mathf.Approximately(lastScale,ReadingScale)))
                     FitPaper(ledger);
-                if (Keyboard.current?.tKey.wasPressedThisFrame == true)
+                if (Keyboard.current?.tKey.wasPressedThisFrame == true || Gamepad.current?.buttonWest.wasPressedThisFrame == true)
                 {
                     plain = !plain;
                     FitPaper(ledger);
                 }
-                if (starts.Count>1 && Keyboard.current is { } keys)
+                if (starts.Count>1)
                 {
-                    if (keys.pageDownKey.wasPressedThisFrame) Turn(page+1);
-                    else if (keys.pageUpKey.wasPressedThisFrame) Turn(page-1);
+                    if (Keyboard.current?.pageDownKey.wasPressedThisFrame == true || Gamepad.current?.rightShoulder.wasPressedThisFrame == true) Turn(page+1);
+                    else if (Keyboard.current?.pageUpKey.wasPressedThisFrame == true || Gamepad.current?.leftShoulder.wasPressedThisFrame == true) Turn(page-1);
                 }
                 return;
             }
@@ -200,7 +200,7 @@ namespace TheLightHouse
             if (ledgerRule) ledgerRule.gameObject.SetActive(finalLedger);
             if (ledgerHint)
             {
-                string binding = cancel?.GetBindingDisplayString(group: "Keyboard&Mouse");
+                string binding = Controls.Label(cancel);
                 ledgerHint.text = string.IsNullOrEmpty(binding) ? "Close the ledger" : $"[{binding}] Close the ledger";
                 ledgerHint.gameObject.SetActive(finalLedger);
             }
@@ -270,11 +270,11 @@ namespace TheLightHouse
             bodyLabel.alignment=TextAnchor.UpperLeft;
             ledgerRule.gameObject.SetActive(true);
             ledgerHint.gameObject.SetActive(true);
-            var key=interact?.GetBindingDisplayString(InputBinding.DisplayStringOptions.DontIncludeInteractions,group:"Keyboard&Mouse");
-            var back=cancel?.GetBindingDisplayString(group:"Keyboard&Mouse");
+            var key=Controls.Label(interact);
+            var back=Controls.Label(cancel);
             if(string.IsNullOrEmpty(back))back="Esc";
             closeHint=string.IsNullOrEmpty(key) ? $"[{back}] Close" : $"[{back}]  /  [{key}]   Close";
-            closeHint=(plain ? "[T] Handwriting        " : "[T] Plain text        ")+closeHint;
+            closeHint=(Controls.Pad ? "[X]" : "[T]")+(plain ? " Handwriting        " : " Plain text        ")+closeHint;
             ledgerHint.color=titleLabel.color;
             var bounds=area.rect.size;
             lastArea=bounds;

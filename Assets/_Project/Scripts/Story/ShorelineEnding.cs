@@ -123,6 +123,8 @@ namespace TheLightHouse
                 craneAudioSource.minDistance = previousRadius;
                 previousRadius = 0;
             }
+            if (dawn) Destroy(dawn.gameObject);
+            dawn = null;
             if (story && story.Eye && originalFov > 0) story.Eye.fieldOfView = originalFov;
             if (story) story.End(this);
             if (!player) return;
@@ -344,6 +346,8 @@ namespace TheLightHouse
         void FrameFarewell()
         {
             if (!crane || !TryGetComponent<Collider>(out var shore)) return;
+            // The night has let go of him. Daniel sees the man of the photograph, not the keeper of the dark.
+            if (crane.TryGetComponent<CraneForms>(out var forms)) forms.RequestBoss(false, false);
             var rig = crane.GetComponentInChildren<Animator>();
             var center = shore.bounds.center;
             var start = center + conversationOffset;
@@ -366,6 +370,16 @@ namespace TheLightHouse
                 waterPose ? waterPose.position.y : end.y - 3, pace, stepLength, turnStepSeconds,
                 stance, strideClearance);
             chest = rig.GetBoneTransform(HumanBodyBones.Chest);
+            face = rig.GetBoneTransform(HumanBodyBones.Head);
+            if (!dawn)
+            {
+                dawn = new GameObject("Dawn on his face").AddComponent<Light>();
+                dawn.type = LightType.Point;
+                dawn.shadows = LightShadows.None;
+                dawn.color = dawnTint;
+                dawn.range = 2.6f;
+                dawn.intensity = 0;
+            }
             rightUpperArm = rig.GetBoneTransform(HumanBodyBones.RightUpperArm);
             rightForearm = rig.GetBoneTransform(HumanBodyBones.RightLowerArm);
             rightHand = rig.GetBoneTransform(HumanBodyBones.RightHand);
@@ -378,6 +392,21 @@ namespace TheLightHouse
             focus = crane.position + Vector3.up * aimHeight;
             focusVelocity = Vector3.zero;
             player.FramePeek(focus);
+        }
+
+        [Header("Dawn on his face")]
+        [SerializeField] Color dawnTint = new(1, .80f, .62f);
+        [SerializeField, Range(0, 6)] float dawnLight = 1.5f;
+        Transform face;
+        Light dawn;
+
+        // The low sun comes in from Daniel's side, so the face he is speaking to is never the dark one.
+        void LightFace()
+        {
+            if (!dawn || !face) return;
+            var toEye = Vector3.ProjectOnPlane(Eye - face.position, Vector3.up).normalized;
+            dawn.transform.position = face.position + Quaternion.Euler(0, 38, 0) * toEye * 1.05f + Vector3.up * .28f;
+            dawn.intensity = dawnLight * CinematicView.Ease(framed) * Mathf.Lerp(.35f, 1, portrait);
         }
 
         static Collider FindBed(Vector3 origin)
@@ -426,7 +455,8 @@ namespace TheLightHouse
                 restingMiddle.rotation=Quaternion.AngleAxis(-8*releaseGrip,axis)*restingMiddle.rotation;
             }
             FitFarewellHand();
-            Vector3 target = crane.position + Vector3.up * (aimHeight + CinematicView.Ease(portrait)*.35f);
+            LightFace();
+            Vector3 target = crane.position + Vector3.up * (aimHeight + CinematicView.Ease(portrait)*.45f);
             target.y = Mathf.Max(stride.Water + .06f, target.y);
             focus = Vector3.SmoothDamp(focus, target, ref focusVelocity, trackingSeconds);
             player.FollowPeek(focus);

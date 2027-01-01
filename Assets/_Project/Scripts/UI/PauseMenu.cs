@@ -52,6 +52,7 @@ namespace TheLightHouse
         InputAction cancel;
         int pendingCancel;
 
+        bool padCancel;
         void OnEnable()
         {
             cancel=Resources.Load<InputActionAsset>("InputSystem_Actions")?.FindAction("UI/Cancel");
@@ -65,7 +66,10 @@ namespace TheLightHouse
         void RequestCancel(InputAction.CallbackContext context)
         {
             if(context.control.device is Keyboard || context.control.device is Gamepad)
+            {
                 pendingCancel=Mathf.Min(2,pendingCancel+1);
+                padCancel=context.control.device is Gamepad;
+            }
         }
 
         void Start()
@@ -82,7 +86,10 @@ namespace TheLightHouse
 
         void Update()
         {
-            bool back=pendingCancel>0 || Keyboard.current?.escapeKey.wasPressedThisFrame==true;
+            // The button that closes things on a controller is also the one that crouches, so it never opens the menu.
+            bool fromPad=pendingCancel>0 && padCancel, start=Gamepad.current?.startButton.wasPressedThisFrame==true;
+            if(start)fromPad=false;
+            bool back=start || pendingCancel>0 || Keyboard.current?.escapeKey.wasPressedThisFrame==true;
             if(pendingCancel>0)pendingCancel--;
             if (back || Keyboard.current?.pKey.wasPressedThisFrame==true &&
                 (paused || CinematicView.Current && CinematicView.Current.Busy))
@@ -95,7 +102,7 @@ namespace TheLightHouse
                 else if (settingsMenu && settingsMenu.gameObject.activeSelf) settingsMenu.Close();
                 else if (optionsPanel && optionsPanel.activeSelf) CloseOptions();
                 else if (paused) Resume();
-                else Pause();
+                else if (!fromPad) Pause();
             }
         }
 

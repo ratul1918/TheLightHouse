@@ -10,16 +10,20 @@ namespace TheLightHouse
         DrownedFigure figure;
         Transform target;
         Camera eye;
-        NishiSettings settings;
+        float pace;
         Vector3 origin;
         float until, nextPath, nextVoice, unseen, waited;
         bool walking, leaving, touched;
         internal DrownedFigure Figure => figure;
         internal bool Leaving => leaving;
+        /// <summary>Somebody has stepped in front of it. It pushes toward the mark and no farther.</summary>
+        internal bool Held { get; set; }
+        internal Vector3 Mark { get; set; }
+        internal bool Walk(float speed, bool reach) => figure.TraceCover(speed, reach);
 
-        internal static DrownedCaller Raise(DrownedFigure source, Transform target, Camera eye, NishiSettings settings)
+        internal static DrownedCaller Raise(DrownedFigure source, Transform target, Camera eye, Vector2 range, float pace, float seconds)
         {
-            if (!Doorstep(target.position, eye, settings.arriveFrom, out var from)) return null;
+            if (!Doorstep(target.position, eye, range, out var from)) return null;
             var holder = new GameObject("Drowned who was answered");
             holder.SetActive(false);
             var copy = Instantiate(source, holder.transform);
@@ -36,9 +40,9 @@ namespace TheLightHouse
             self.figure = copy;
             self.target = target;
             self.eye = eye;
-            self.settings = settings;
+            self.pace = pace;
             self.origin = from;
-            self.until = Time.time + settings.staysFor;
+            self.until = Time.time + seconds;
             GameEvents.RaiseAudioCue(new("drowned.moan" + copy.Presentation.Voice, from + Vector3.up * 1.4f, 1));
             return self;
         }
@@ -92,11 +96,22 @@ namespace TheLightHouse
 
         internal void Leave() { leaving = true; nextPath = 0; }
 
+        void HoldOff()
+        {
+            if (Time.time >= nextPath)
+            {
+                nextPath = Time.time + .35f;
+                walking = figure.StartCover(Mark) || walking;
+            }
+            if (walking) figure.TraceCover(pace, true);
+        }
+
         void Update()
         {
             if (Time.deltaTime <= 0) return;
             if (!figure || !target) { Destroy(gameObject); return; }
             unseen = Visible(figure.transform.position, eye) ? 0 : unseen + Time.deltaTime;
+            if (Held) { HoldOff(); return; }
             if (figure.Grasping) { touched = true; walking = false; return; }
             if (touched && !leaving) { waited += Time.deltaTime; if (waited > 1.6f) Leave(); return; }
             if (Time.time > until && !leaving) Leave();
@@ -115,7 +130,7 @@ namespace TheLightHouse
                 walking = figure.StartCover(leaving ? origin : target.position) || walking;
             }
             if (Barred(leaving ? origin : target.position)) { figure.TraceCover(0, true); return; }
-            bool arrived = walking && figure.TraceCover(settings.pace, !leaving && away < 3.2f);
+            bool arrived = walking && figure.TraceCover(pace, !leaving && away < 3.2f);
             if (Time.time > nextVoice && !leaving)
             {
                 nextVoice = Time.time + Random.Range(3.5f, 6);

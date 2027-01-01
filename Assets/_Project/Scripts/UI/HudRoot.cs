@@ -443,7 +443,13 @@ namespace TheLightHouse
             {
                 displayedLamp = state;
                 displayedPercent = percent;
-                lampState.text = state switch
+                lampState.text = !Full ? state switch
+                {
+                    LampState.Failing => "THE LAMP IS FAILING",
+                    LampState.Extinguished => "THE LAMP IS OUT",
+                    LampState.Unlit => "THE LAMP IS UNLIT",
+                    _ => "THE LAMP IS BURNING"
+                } : state switch
                 {
                     LampState.FuelLit => $"LAMP  /  FUEL  {percent}%",
                     LampState.CrankPowered => $"LAMP  /  CHARGE  {percent}%",
@@ -455,7 +461,8 @@ namespace TheLightHouse
             // The charge drifts every frame. Away from the lamp it is only news
             // when its state changes or the beam is about to fail.
             bool beside = player && player.position.y > lampRoomHeight;
-            if (!Full && !beside && !changed && state != LampState.Failing) return;
+            // Without the full display its own light says how it is doing.
+            if (!Full && (!changed || !beside && state is not (LampState.Failing or LampState.Extinguished))) return;
             ShowGroup(lampGroup);
             lampFadeAt = Time.unscaledTime + (changed ? lampNewsSeconds : value >= .999f ? 0f : gaugeIdleSeconds);
         }

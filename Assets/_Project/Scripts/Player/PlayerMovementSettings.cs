@@ -36,6 +36,7 @@ namespace TheLightHouse
         [Min(.001f)] public float ceilingClearance = .03f;
         [Header("Look")]
         public float lookSensitivity = .08f;
+        [Min(10)] public float stickDegrees = 190;
         public float minimumPitch = -85f;
         public float maximumPitch = 85f;
         [Min(.01f)] public float cameraNearClip = .05f;

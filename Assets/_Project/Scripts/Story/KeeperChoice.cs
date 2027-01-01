@@ -67,7 +67,7 @@ namespace TheLightHouse
 
         internal static void Begin(GameObject host, int act)
         {
-            if (act == 5 && !DeviceShowcase.Active) host.AddComponent<KeeperChoice>();
+            if (act == 5 && !DeviceShowcase.Active) { host.AddComponent<KeeperChoice>(); host.AddComponent<FinaleSiege>(); }
         }
 
         void Awake() => Current = this;
@@ -216,8 +216,9 @@ namespace TheLightHouse
             left = patience;
             onCrane = onDoor = 0;
             MiniGameScreen.CancelCampaign(true);
-            if (crane) crane.StandAt(yard);
+            CrankStation.LetGo();
             if (door) door.SlamForce();
+            if (crane) crane.StandAt(yard);
             GameEvents.RequestDialogue(new("Thomas Crane", "One lamp, boy. They are on me and they are on your stairs. Turn it where you will.") { duration = 5.2f, always = true });
             Build();
             Watch();

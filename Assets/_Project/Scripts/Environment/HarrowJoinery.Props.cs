@@ -393,6 +393,43 @@ namespace TheLightHouse
             return b.Finish("Door bar", Vector3.one);
         }
 
+        /// <summary>A crank pin lying along X on a shelf, a ring through its head and a canvas label tied to it. Part 0 iron, 1 label.</summary>
+        internal static Mesh ShearPin()
+        {
+            var b = new Builder(2);
+            b.Loft(0, new Vector3[] { new(-.13f, 0, 0), new(-.118f, 0, 0), new(.095f, 0, 0), new(.12f, 0, 0) },
+                new Vector2[] { new(.006f, .006f), new(.013f, .013f), new(.013f, .013f), new(.013f, .013f) }, Vector3.up, false, 12);
+            b.Loft(0, new Vector3[] { new(.11f, 0, 0), new(.116f, 0, 0), new(.142f, 0, 0), new(.148f, 0, 0) },
+                new Vector2[] { new(.018f, .018f), new(.022f, .022f), new(.022f, .022f), new(.018f, .018f) }, Vector3.up, false, 12);
+            var ring = new Vector3[13];
+            var thick = new Vector2[13];
+            for (int i = 0; i < 13; i++)
+            {
+                float a = i / 12f * Mathf.PI * 2;
+                ring[i] = new(.172f + Mathf.Cos(a) * .030f, -.014f, Mathf.Sin(a) * .030f);
+                thick[i] = new(.0035f, .0035f);
+            }
+            b.Loft(0, ring, thick, Vector3.up, false, 6);
+            b.Box(1, new(.225f, -.019f, .035f), new(.085f, .003f, .045f), 0, 0);
+            return b.Finish("Crank pin", Vector3.one);
+        }
+
+        /// <summary>An iron storm shutter hung from its left edge at the origin, facing +Z. Part 0 iron, 1 boards.</summary>
+        internal static Mesh StormShutter(float width, float tall)
+        {
+            var b = new Builder(2);
+            float h = tall * .5f;
+            for (int s = -1; s <= 1; s += 2) b.Box(0, new(width * .5f, s * (h - .03f), 0), new(width, .06f, .045f), 0, 0);
+            b.Box(0, new(.03f, 0, 0), new(.06f, tall, .045f), 0, 0);
+            b.Box(0, new(width - .03f, 0, 0), new(.06f, tall, .045f), 0, .1f);
+            b.Box(0, new(width * .5f, 0, .012f), new(width, .05f, .03f), 0, .2f);
+            int slats = Mathf.Max(3, Mathf.RoundToInt((width - .12f) / .15f));
+            float each = (width - .12f) / slats;
+            for (int i = 0; i < slats; i++) b.Box(1, new(.06f + each * (i + .5f), 0, (i % 2) * .004f), new(each - .006f, tall - .1f, .022f), i * .11f, i * .07f);
+            b.Box(0, new(width - .10f, -.05f, .05f), new(.03f, .16f, .03f), 0, .3f);
+            return b.Finish("Storm shutter", Vector3.one);
+        }
+
         /// <summary>Lean-to over the transmitter, foot at the origin, open to -Z. Part 0 wood, 1 iron.</summary>
         internal static Mesh LeanTo()
         {

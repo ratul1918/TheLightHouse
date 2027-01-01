@@ -52,7 +52,7 @@ namespace TheLightHouse
         private void RefreshBinding()
         {
             if (!hint) return;
-            string key = flashlight?.GetBindingDisplayString(group: "Keyboard&Mouse");
+            string key = Controls.Label(flashlight);
             hint.text = string.IsNullOrEmpty(key) ? "Pocket torch" : $"<color=#E7BE75>[ {key} ]</color>   Pocket torch";
         }
         private void Reading(ReadingStateChangedEvent e) => _reading = e.IsReading;

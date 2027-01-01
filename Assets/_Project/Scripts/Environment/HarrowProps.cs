@@ -250,6 +250,21 @@ namespace TheLightHouse
             return bar;
         }
 
+        /// <summary>A thing of iron and oak that the storm needs, dressed like the rest of the house.</summary>
+        internal static GameObject Ironwork(string name, Mesh mesh, Vector3 at, Quaternion turned)
+        {
+            var dress = FindAnyObjectByType<HarrowDressing>();
+            var thing = new GameObject(name, typeof(MeshFilter), typeof(MeshRenderer));
+            thing.transform.SetPositionAndRotation(at, turned);
+            thing.GetComponent<MeshFilter>().sharedMesh = mesh;
+            if (dress) thing.GetComponent<MeshRenderer>().sharedMaterials = new[]
+            {
+                dress.Tinted("Storm iron", dress.Finish("Metal063")[0], new(.30f, .285f, .26f), .34f),
+                dress.Tinted("Storm boards", dress.Finish("old_wood_floor")[0], new(.34f, .30f, .25f), .14f)
+            };
+            return thing;
+        }
+
         static bool Wall(Vector3 from, out RaycastHit best)
         {
             best = default;

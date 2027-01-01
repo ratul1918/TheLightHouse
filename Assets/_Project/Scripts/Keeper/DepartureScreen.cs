@@ -381,8 +381,8 @@ namespace TheLightHouse
         void Update()
         {
             var key=Keyboard.current;
+            if(Controls.Back) { Back();return; }
             if(key==null) return;
-            if(key.escapeKey.wasPressedThisFrame) { Back();return; }
             if(!busy && !difficulty)
             {
                 if(key.enterKey.wasPressedThisFrame || key.numpadEnterKey.wasPressedThisFrame) { Next(); return; }

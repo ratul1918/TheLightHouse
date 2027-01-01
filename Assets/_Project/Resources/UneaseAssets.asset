@@ -13,3 +13,5 @@ MonoBehaviour:
   m_Name: UneaseAssets
   m_EditorClassIdentifier: Assembly-CSharp::TheLightHouse.UneaseAssets
   footprint: {fileID: 2100000, guid: aed494c799c644593a531d9f2bdf5b6d, type: 2}
+  onlooker: {fileID: 4300000, guid: ea0ef7179821c461e88d0fc03e179b5c, type: 2}
+  onlookerSkin: {fileID: 2100000, guid: 366ad2499f6684ec4b11802ab67b758f, type: 2}

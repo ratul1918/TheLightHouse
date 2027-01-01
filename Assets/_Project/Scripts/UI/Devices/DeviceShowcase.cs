@@ -117,7 +117,7 @@ namespace TheLightHouse
                     raceStatus.text=client.Error??line.ToString();
                 }
             }
-            if (Keyboard.current?.escapeKey.wasPressedThisFrame != true) return;
+            if (!Controls.Back) return;
             if (stage.IsValid() && popup && !popup.ReadyForNavigation) BackToLibrary();
             else if (stage.IsValid()) popup?.TogglePause();
             else ReturnToMenu();

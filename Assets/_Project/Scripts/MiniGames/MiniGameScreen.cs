@@ -25,8 +25,8 @@ namespace TheLightHouse
         void ReadCancelKey()
         {
             var back=Resources.Load<InputActionAsset>("InputSystem_Actions")?.FindAction("UI/Cancel");
-            string key="Esc";
-            if(back!=null)
+            string key=Controls.Pad ? "B" : "Esc";
+            if(back!=null && !Controls.Pad)
                 for(int i=0;i<back.bindings.Count;i++)
                 {
                     var path=back.bindings[i].effectivePath;
@@ -431,6 +431,8 @@ namespace TheLightHouse
                 DeviceKind.Tape => "Drag strips up or use Move + Enter   ·   [R] Turn round   ·   [I] Listen   ·   [Space] Join strips",
                 _ => definition.Controls
             };
+            if (Controls.Pad)
+                controls.text = controls.text.Replace("Enter","[A]").Replace("[X]","[LB]").Replace("[R]","[X]").Replace("[Space]","[RB]").Replace("[I]","[R3]");
             controls.text = controls.text.Replace("[","<color=#F3C981>[").Replace("]","]</color>");
             SetButton(primary,Session.Owner is FusePanel panel ? CartridgeAction(panel) : "Start");
             ContextLabel();
@@ -681,6 +683,10 @@ namespace TheLightHouse
             input.Read();
             if (!paused && active) RunChallenge();
             if (Keyboard.current?.tabKey.wasPressedThisFrame == true) CycleControl(Keyboard.current.shiftKey.isPressed);
+            // With nothing chosen the stick belongs to the board. The cross walks the buttons round it.
+            if (Gamepad.current is { } pad && EventSystem.current && !EventSystem.current.currentSelectedGameObject)
+                if (pad.dpad.right.wasPressedThisFrame || pad.dpad.down.wasPressedThisFrame) CycleControl(false);
+                else if (pad.dpad.left.wasPressedThisFrame || pad.dpad.up.wasPressedThisFrame) CycleControl(true);
             if (fragmentSource && fragmentSource.isPlaying && challenge is LostMemories reel) reel.Playing = Heard(fragmentSource.time);
             else if (challenge is LostMemories idle) idle.Playing = -1;
             if (!paused) UpdateReward();
@@ -983,7 +989,7 @@ namespace TheLightHouse
             }
             resource.alignment=TextAnchor.MiddleRight;
             if (!showcase && active && challenge is PowerRush turn && !NeedDip)
-                controls.text = $"{turn.Source}   ·   Arrows on the line   ·   Hold [{input.InteractLabel}] to assist   ·   [Esc] Leave";
+                controls.text = $"{turn.Source}   ·   Arrows on the line   ·   Hold [{input.InteractLabel}] to assist   ·   {leaveButton}";
             string state = Session.Owner switch
             {
                 CrankStation crank when stormStory => $"Charge {Mathf.FloorToInt(crank.Charge*100)}%   ·   Stamina {crank.StaminaFraction:P0}",

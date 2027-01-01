@@ -259,6 +259,7 @@ namespace TheLightHouse
             GameEvents.NoiseHeard += HandleNoiseEmitted;
             GameEvents.PlayerHidden += Hidden;
             GameEvents.PlayerRespawned += ResetPatrol;
+            GameEvents.PlayerRespawned += Forget;
             GameEvents.CrankActiveChanged += CrankActive;
             GameEvents.StoryBeatTriggered += StormBeat;
             GameEvents.ReadingStateChanged += Reading;
@@ -286,6 +287,7 @@ namespace TheLightHouse
             GameEvents.NoiseHeard -= HandleNoiseEmitted;
             GameEvents.PlayerHidden -= Hidden;
             GameEvents.PlayerRespawned -= ResetPatrol;
+            GameEvents.PlayerRespawned -= Forget;
             GameEvents.CrankActiveChanged -= CrankActive;
             GameEvents.StoryBeatTriggered -= StormBeat;
             GameEvents.ReadingStateChanged -= Reading;
@@ -400,7 +402,7 @@ namespace TheLightHouse
             float load=tide ? Mathf.Clamp01(tide.Depth(transform.position)/.46f) : 0;
             if (CanNavigate)
             {
-                float desired=baseSpeed*readingSpeed*(currentState==StalkerState.Patrol?.56f:1f)*Mathf.Lerp(1,submergedPace,load);
+                float desired=baseSpeed*readingSpeed*(currentState==StalkerState.Patrol || Time.time<unhurriedUntil?.56f:1f)*Mathf.Lerp(1,submergedPace,load);
                 // Brake on the last clear approach, never while rounding an obstacle.
                 if (currentState==StalkerState.Hunt && agent.hasPath && !agent.pathPending)
                 {
@@ -490,7 +492,7 @@ namespace TheLightHouse
 
         private void HandleNoiseEmitted(NoiseEmittedEvent eventData)
         {
-            if (postRevealMode || strike!=Strike.Ready || !HearingEnabled || stormComplete || currentState == StalkerState.Retreat) return;
+            if (postRevealMode || strike!=Strike.Ready || !HearingEnabled || Time.time < deafUntil || stormComplete || currentState == StalkerState.Retreat) return;
             if (eventData.Source == gameObject || (actTwo && Time.time < nextHearingTime)) return;
             bool tracking=currentState==StalkerState.Hunt && Time.time-lastSeen<forgetAfter;
             if(currentState==StalkerState.CheckHidingSpot && playerHidden)return;
@@ -498,7 +500,7 @@ namespace TheLightHouse
             if(!machinery && Mathf.Abs(eventData.Position.y-transform.position.y)>maxFloorGap)return;
             if (walker && walker.Escape && walker.Escape.OnRungs && eventData.Source==walker.gameObject &&
                 Mathf.Abs(eventData.Position.y-transform.position.y)>.83f) return;
-            float audibleRadius = Mathf.Min(hearingRange, eventData.Loudness*serverHearingMultiplier);
+            float audibleRadius = Mathf.Min(hearingRange*Mathf.Max(1,Peril.Hearing), eventData.Loudness*serverHearingMultiplier*Peril.Hearing);
             // The stationary dynamo transmits vibration down the tower. Keep the actual lead on its own floor.
             Vector3 offset = eventData.Position - transform.position;
             if (machinery) offset.y *= crankVerticalCost;
@@ -693,13 +695,15 @@ namespace TheLightHouse
             witnessed=!Protected && (CanSeePoint(player.CoverEntrance,false) ||
                 Time.time-lastSeen<.32f && currentState==StalkerState.Hunt &&
                 (player.CoverEntrance-searchOrigin).sqrMagnitude<armReach*armReach);
+            // While he still only looks, a player who gets the door shut before he is close has hidden in time.
+            if(Time.time<unhurriedUntil && (player.CoverEntrance-transform.position).sqrMagnitude>firstHidden*firstHidden) witnessed=false;
             CancelContact();
             if(witnessed)Inspect(player.CurrentSpot);
             else if(currentState==StalkerState.Hunt)BeginSearch();
         }
         void BeginSearch()
         {
-            searchTimeRemaining=stormSettings&&transform.position.y>=stormSettings.lanternY?stormSettings.lanternSearchTime:searchDuration*serverSearchMultiplier;searchedPoints=0;
+            searchTimeRemaining=stormSettings&&transform.position.y>=stormSettings.lanternY?stormSettings.lanternSearchTime:searchDuration*serverSearchMultiplier*Peril.Search;searchedPoints=0;
             StopNavigation();
             deviceAt=-1;
             ChangeState(StalkerState.Search);

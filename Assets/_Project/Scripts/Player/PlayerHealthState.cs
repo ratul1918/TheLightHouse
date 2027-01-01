@@ -143,6 +143,7 @@ namespace TheLightHouse
                 nextHit = Time.time + repeatHitGuard;
             }
             if (MiniGameScreen.IsOpen) MiniGameScreen.CancelCampaign(interrupted: true);
+            CrankStation.LetGo();
             if (causeBleeding && bleedSeconds > 0)
             {
                 bleedRemaining = bleedSeconds;
@@ -187,7 +188,7 @@ namespace TheLightHouse
         void Lose(float damage, Transform attacker = null)
         {
             Ending = attacker ? attacker.GetComponentInParent<StalkerAI>() ? Fate.Crane : Fate.Drowned :
-                breached ? Fate.Sea : isBleeding ? Fate.Blood : Fate.Unknown;
+                breached ? transform.position.y > 15 ? Fate.Drowned : Fate.Sea : isBleeding ? Fate.Blood : Fate.Unknown;
             currentHealth = Mathf.Max(0, currentHealth - damage);
             HealthChanged?.Invoke(currentHealth, maxHealth);
             if (currentHealth > 0) return;

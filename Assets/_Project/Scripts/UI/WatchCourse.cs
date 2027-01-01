@@ -112,6 +112,7 @@ namespace TheLightHouse
         internal bool SeenEntry => InCover && health.CurrentSpot.EntrySeen && health.CurrentSpot.CloseBreathing;
         internal bool Pursued => Danger && stalker.CurrentState == StalkerAI.StalkerState.Hunt;
         internal bool Emergency => !InCover && (Pursued && (stalker.Attacking || stalker.CanBrace) || Clutched);
+        internal bool Clutch => Clutched;
         static bool Clutched => DrownedGrasp.Current is { } dead && (dead.Holding || dead.Reaching);
         internal bool Done(string id) => story && story.HasCompleted(id);
         internal int Progress => Beat switch
@@ -172,6 +173,36 @@ namespace TheLightHouse
             _ => Beat == null ? "" : Context(Beat[1])
         };
 
+        /// <summary>What he would say he is doing, in one line. Everything finer waits for the hint key.</summary>
+        internal string Aim => Beat switch
+        {
+            "A1-B01" or "A1-B02" => "Go ashore",
+            "A1-B03" => "Go to the lighthouse",
+            "A1-B04" or "A1-B05" => "Look for the keeper",
+            "A1-B06" => "Light the lamp",
+            "A2-B01" or "A2-B02" => "Find who is humming in the cellar",
+            "A2-B03" => "Follow the wet prints",
+            "A2-B04" => "Find out who walks outside",
+            "A2-B05" => "Look to the east shore",
+            "A2-B06" or "A2-B07" => "Hide, and do not answer the door",
+            "A3-B01" or "A3-B02" => "Climb to the lamp",
+            "A3-B03" => "Power is out. Turn the lamp by hand",
+            "A3-B04" => "Let go of the crank and listen",
+            "A3-B09" when storm && storm.Completed => "The storm is passing",
+            "A3-B09" when storm && storm.Blocked && storm.Trouble => storm.Trouble.Aim,
+            "A3-B09" when storm => storm.TurnsDone switch { 0 => "Turn the crank through the storm", 1 => "Two turns left", _ => "One turn left" },
+            "A4-B01" or "A4-B02" => "Read what the keepers left",
+            "A4-B03" => "Find the voice on the radio",
+            "A4-B04" => "Find out who sent you",
+            "A4-B05" => "Get into Crane’s room",
+            "A4-B06" => "Read Crane’s last page",
+            "A5-B01" => "Cross the yard",
+            "A5-B04" when KeeperChoice.Choosing => "One lamp. Crane, or the door",
+            "A5-B02" or "A5-B03" or "A5-B04" => "Keep the light burning until dawn",
+            "A5-B05" or "A5-B06" => "Go down to the boat",
+            _ => null
+        };
+
         internal string Counter => ReserveReading >= 0 ? ReserveLabel : Beat switch
         {
             "A3-B09" => StormTime,
@@ -183,7 +214,7 @@ namespace TheLightHouse
         };
 
         internal string StormTime => storm ? storm.TurnLabel : "";
-        internal const string BarTarget = "siege-door", LampTarget = "siege-lamp";
+        internal const string BarTarget = "siege-door", PinTarget = "siege-pin", ShutterTarget = "siege-shutter";
 
         Course StormCourse(string beat)
         {
@@ -208,14 +239,22 @@ namespace TheLightHouse
                 return new("Reach the lantern room","Optional starter test · utility room","Power is out. Climb to the emergency dynamo or test the starter in the utility room.",crank);
             }
             if (storm && storm.Blocked && storm.Trouble)
-                return storm.Trouble.Trouble == 2 && storm.Trouble.Barred
-                    ? new("Lift the bar", "Balcony door · the stairs are behind it",
-                        "The lamp under the lantern room has gone out. Lift the bar, climb down and light it.", BarTarget)
-                    : storm.Trouble.Trouble == 2
-                    ? new("Light the landing lamp again", "Down the stairs · one turn below",
-                        "The lamp under the lantern room has gone out. Climb down and light it, then finish the crank.", LampTarget)
-                    : new("Bar the balcony door", "Lantern room · behind the lamp",
-                        "One of them has climbed the gallery ladder. Drop the bar across the door before you go on.", BarTarget);
+                return storm.Trouble.Trouble switch
+                {
+                    1 => new("Bar the balcony door", "Lantern room · behind the lamp",
+                        "One of them has climbed the gallery ladder. Drop the bar across the door before you go on.", BarTarget),
+                    2 when storm.Trouble.PinHeld => new("Fit the new pin", "Lantern room · hand crank",
+                        "Push the spare pin through the crank shaft. Keep away from whoever is on the stairs.", crank),
+                    2 when storm.Trouble.Barred => new("Lift the bar", "Balcony door · the stairs are behind it",
+                        "The pin of the crank has sheared. A spare lies in the watch room. Lift the bar and go down.", BarTarget),
+                    2 => new("Fetch the spare pin", "Watch room · down the dark stairs",
+                        "The spare lies on the dresser in the watch room. Crane is in the tower. There is a locker beside it.", PinTarget),
+                    _ when storm.Trouble.ShutterRound > 0 => new(storm.Trouble.ShutterRound == 1 ? "Lash the second shutter" : "Lash the last shutter",
+                        storm.Trouble.ShutterRound == 1 ? "Gallery · further round" : "Gallery · back by the door",
+                        "Another one has torn loose. Crouch and hold the rail when the wind rises.", ShutterTarget + storm.Trouble.ShutterRound),
+                    _ => new("Go out and lash the shutter", "Gallery · round the far side of the lamp",
+                        "The storm shutters have torn loose and cover the glass. Crouch and hold the rail when the wind rises.", ShutterTarget)
+                };
             if (beat is "A3-B03" or "A3-B04" or "A3-B09" && AtLadderBase)
                 return ToCrank;
             // Reuse the place line in the spiral. Keep threat prompts, cover
@@ -239,7 +278,7 @@ namespace TheLightHouse
             if (beat=="A3-B03")
                 return upstairs
                     ? new("Start the emergency dynamo", "Hand crank beside the lamp",
-                        "Match a stroke or hold Assist briefly. Release and listen. The noise carries down the stairs.",crank)
+                        "Hold the handle and turn it a little. Let go and listen. The noise carries down the stairs.",crank)
                     : new("Reach the lantern room", "Power out · climb the spiral",
                         "Leave the generator. Use the dynamo beside the lantern at the top of the tower.",crank);
             if (!storm) return new("Return to the hand crank",room,"Use the dynamo beside the lamp.",crank);
@@ -487,8 +526,17 @@ namespace TheLightHouse
             return part switch { "up"=>"Forward", "down"=>"Back", "left"=>"Left", _=>"Right" };
         }
 
+        const float FearHolds=5;
+        float fearUntil;
+        bool wary;
+
         internal Course Read(bool preview = false)
         {
+            // Transient danger never becomes a checkpoint objective or a story signal.
+            if (!preview && Clutched)
+                return DrownedGrasp.Current.Holding
+                    ? new("Shove it off", Controls.Label("Shove","Right mouse"), "It has hold of you. Push it away before it does more harm.")
+                    : new("Step back", "It is reaching for you", "Get out of arm's reach.");
             var escape=owner.Escape;
             if(escape && escape.Active)
                 return new("Emergency ladder",
@@ -518,11 +566,6 @@ namespace TheLightHouse
             if(GateInterception.AwaitingExit)
                 return GateInterception.Defending ? new("Stay behind Crane","Tower entrance","He is holding the way out.")
                     : new("Follow Crane to the courtyard","Tower front door","Take the spiral down and step through the front door. Crane is guarding the entrance.","tower-front-door");
-            // Transient danger never becomes a checkpoint objective or a story signal.
-            if (!preview && Clutched)
-                return DrownedGrasp.Current.Holding
-                    ? new("Shove it off", "Right mouse", "It has hold of you. Push it away before it does more harm.")
-                    : new("Step back", "It is reaching for you", "Get out of arm's reach.");
             if (!preview && Beat!=null && stalker && stalker.isActiveAndEnabled && !stalker.PostRevealMode)
             {
                 var state=stalker.CurrentState;
@@ -554,22 +597,25 @@ namespace TheLightHouse
                     Mathf.Abs(dynamo.transform.position.y-owner.transform.position.y)<2.5f &&
                     owner.transform.position.y-stalker.transform.position.y>climbWarning)
                     // Sending the player to cover at the first footfall left no time to charge the lamp at all.
-                    return new("Charge the lamp, then hide",$"Crane is climbing  ·  {owner.transform.position.y-stalker.transform.position.y:0} m below",
+                    return new("Charge the lamp, then hide","Crane is on the stairs",
                         "He needs time on the stairs. Crank until the steps are close, then take cover.","Crank Station");
                 else if(state==StalkerAI.StalkerState.Climb)
                     return new("Hide before Crane arrives","Break sight  ·  Find cover","Use cover before he reaches the landing. Resume cranking when the stairs are clear.","near-cover");
-                else if(Danger)
-                    return stalker.Attacking
-                        ? new("Dodge the swing",
-                            $"{ClimbKey("left",ref leftPath,ref leftKey)} / {ClimbKey("right",ref rightPath,ref rightKey)}   Step sideways",
-                            "Move sideways before the blow lands.")
-                        : stalker.CanBrace && Mouse.current!=null
-                        ? new("Shove Crane", "Right mouse   ·   Face him", "Push him away, then break sight.")
-                        : new("Break his line of sight","Turn a corner, then hide","Get out of sight before entering cover.","near-cover");
+                // One steady line for the whole chase. It used to change with his every step.
+                else if(Danger || Time.time<fearUntil)
+                {
+                    if(Danger)fearUntil=Time.time+FearHolds;
+                    return new("Get away from Crane",$"Break his sight, then hide   ·   {Controls.Label("Shove","Right mouse")} shoves him",
+                        "Put a corner between you before you use a hiding place. Step sideways when he raises his arm.","near-cover");
+                }
                 else if(state is StalkerAI.StalkerState.Investigate or StalkerAI.StalkerState.Search &&
-                    (stalker.transform.position-owner.transform.position).sqrMagnitude<49 &&
+                    (stalker.transform.position-owner.transform.position).sqrMagnitude<(wary ? 121 : 49) &&
                     Mathf.Abs(stalker.transform.position.y-owner.transform.position.y)<2.5f)
+                {
+                    wary=true;
                     return new("Stay quiet","Footsteps nearby","Move slowly and keep out of sight.");
+                }
+                wary=false;
             }
             if (Beat is string id && id.StartsWith("A2-", System.StringComparison.Ordinal)) return NightWatch(id);
             return Beat switch

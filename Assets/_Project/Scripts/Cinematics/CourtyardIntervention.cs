@@ -156,7 +156,7 @@ namespace TheLightHouse
 
         void LateUpdate()
         {
-            if(!subject || time>=end || !Unattended && !MiniGameScreen.IsOpen)
+            if(!subject || time>=end || !Unattended && !MiniGameScreen.IsOpen && !CrankStation.InHand)
             {
                 Hide();
                 Destroy(this);

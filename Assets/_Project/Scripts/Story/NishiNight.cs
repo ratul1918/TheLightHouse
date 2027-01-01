@@ -8,11 +8,8 @@ namespace TheLightHouse
         static NishiNight active;
         internal static bool Listening => active && active.call && active.call.Open;
         internal static void Answer() { if (active && active.call) active.call.Answer(); }
-        // While a name is being called, E answers it. The ways out of danger keep the key.
-        internal static bool Claims(IInteractable focus) => Listening && Time.time - active.heardAt > (focus == null ? 0 : .6f) &&
-            focus is not IInteractionProgress { Progress: not null } && focus is not HidingSpot && !(active.health && active.health.IsHidden) && !(focus is Door && active.Hunted);
-        bool Hunted => crane && crane.isActiveAndEnabled && !crane.PostRevealMode &&
-            crane.CurrentState is StalkerAI.StalkerState.Hunt or StalkerAI.StalkerState.Climb or StalkerAI.StalkerState.CheckHidingSpot;
+        // Answering has a key of its own. A hand on a door must never speak for him.
+        internal static bool Waiting => Listening && !(active.health && active.health.IsHidden);
         internal NishiCall Call => call;
         internal string LastOutcome { get; private set; }
 

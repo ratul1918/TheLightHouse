@@ -59,7 +59,7 @@ namespace TheLightHouse
 
         // Anything that takes the story or the controls away also takes the hands off him. So does first light.
         bool Allowed => shore && shore.isActiveAndEnabled && !shore.DawnCame && (shore.Advancing || shore.Summoned) && !shore.HornSounding && !health.Suspended && !health.IsHidden &&
-            !health.IsRecoveringFromCheckpoint && !MiniGameScreen.IsOpen && !(walker.Escape && walker.Escape.Active) &&
+            !health.IsRecoveringFromCheckpoint && !MiniGameScreen.IsOpen && !CourtyardIntervention.Showing && !KeeperChoice.Choosing && !(walker.Escape && walker.Escape.Active) &&
             !(crane && crane.isActiveAndEnabled && !crane.PostRevealMode && crane.CurrentState == StalkerAI.StalkerState.Hunt);
 
         void Update()
@@ -87,7 +87,7 @@ namespace TheLightHouse
             if (Holding && away > Escaped) { Free(Rest); return; }
             if (phase == Phase.Warn)
             {
-                float raise = Mathf.Clamp01(t / WarnSeconds);
+                float raise = Mathf.Clamp01(t / (WarnSeconds * Peril.Reach));
                 figure.Presentation.Grasp(face, .72f * raise, 0);
                 if (away > Escaped || !Clear(figure)) { Free(AfterMiss); return; }
                 if (raise < 1) return;
@@ -123,7 +123,7 @@ namespace TheLightHouse
                 walker.transform.rotation = Quaternion.RotateTowards(walker.transform.rotation, Quaternion.LookRotation(flat), 460 * Time.deltaTime);
                 walker.RestorePitch(Mathf.MoveTowards(walker.ViewPitch, Mathf.Clamp(-Mathf.Atan2(sight.y, flat.magnitude) * Mathf.Rad2Deg, -30, 35), 170 * Time.deltaTime));
             }
-            if (t > .18f && Mouse.current?.rightButton.wasPressedThisFrame == true)
+            if (t > .18f && Controls.Get("Shove")?.WasPressedThisFrame() == true)
             {
                 walker.GetComponent<CameraEffects>()?.Hit(Vector3.back, .3f);
                 // A spent man still gets free. It only takes him longer.
@@ -154,6 +154,7 @@ namespace TheLightHouse
                 GameEvents.RaiseAudioCue(new("footstep.mud.land.02", from + Vector3.up * 1.25f, .9f, .8f));
                 walker.GetComponent<CameraEffects>()?.Hit(Vector3.forward, .4f);
             }
+            if (shoved) CrankStation.LetGo();
             walker.Stagger(walker.transform.position - from, 2.6f);
             loose.Repelled(true);
             loose.StepBack();
@@ -165,10 +166,11 @@ namespace TheLightHouse
             float best = Notice;
             // The one he called by answering comes through the light. The rest still need the dark.
             int count = shore.Advancing ? shore.FinaleRoster.Length : 0;
-            for (int i = -1; i < count; i++)
+            var callers = shore.Callers;
+            for (int i = -callers.Count; i < count; i++)
             {
-                var candidate = i < 0 ? shore.Summoned : shore.FinaleRoster[i];
-                if (!candidate || !candidate.CanGrasp) continue;
+                var candidate = i < 0 ? callers[-i - 1].Figure : shore.FinaleRoster[i];
+                if (!candidate || !candidate.CanGrasp || i < 0 && callers[-i - 1].Held) continue;
                 float away = Distance(candidate);
                 if (away >= best || Mathf.Abs(candidate.Presentation.transform.position.y - walker.transform.position.y) > .55f || !Clear(candidate)) continue;
                 best = away;

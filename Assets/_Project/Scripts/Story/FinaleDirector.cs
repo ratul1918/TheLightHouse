@@ -19,7 +19,7 @@ namespace TheLightHouse
         internal float ApproachRemaining => crankApproachTime;
         internal bool HoldingLight => lamp && lamp.CurrentState is LampState.CrankPowered or LampState.FuelLit;
         internal bool Breaching => active && extinguishedTime>0 && phase!=FinalePhase.Escape;
-        internal string BreachWarning => $"Gate breach in {Mathf.CeilToInt(settings.extinguishedGrace-extinguishedTime)}s · −{darknessDamage:0} HP";
+        internal string BreachWarning => "They are at the gate";
         DawnController sunrise;
         void Awake()=>sunrise=FindAnyObjectByType<DawnController>();
         internal string HoldTime => settings ? $"{Mathf.Max(0,Mathf.CeilToInt(settings.holdDuration-phaseTime))}s of steady light left" : "";

@@ -75,11 +75,14 @@ The generator falls silent. Across the courtyard, the keeper steps out of the da
 The generator fails in a storm. You can keep the beacon alive by turning the emergency crank, but every turn makes a sound that Crane can follow. Stop to listen and the light starts to fade.
 
 - **You are not armored.** One or two blows kill Daniel. A hit throws blood across the screen and drops him to a knee. When he dies he falls to the floor.
-- **The dead take hold.** From Act III a Drowned hand can grab you. Shove it off before it bites, or keep the lamp lit.
+- **The dead take hold.** From Act III a Drowned hand can grab you. Shove it off before it bites, or keep the lamp lit. In Act V they hunt you across the yard and climb the stairs while you turn the crank.
+- **The night does not wait.** Stand still too long and something comes to look.
 - **They know your name.** The Drowned call “Daniel” twice and stop. A living person calls a third time. Do not answer too early.
 - **The water rises.** The yard floods deeper through Acts III, IV and V. Deep water slows you and makes your steps louder.
 - **A shard of the lens** shows the Drowned your eyes cannot see. Its flash stops them for three seconds and costs lamp charge.
 - **The house changes** while nobody is looking.
+- **The screen stays quiet.** One short goal appears and fades. Press H to see it again. **Settings** can bring back the full display or step-by-step guidance.
+- **Difficulty changes the hunters, never the blows.** Nightmare lets Crane hear further, search longer and speak less. Story does the opposite.
 
 | The crossing | First light |
 | :--- | :--- |
@@ -87,7 +90,7 @@ The generator fails in a storm. You can keep the beacon alive by turning the eme
 | Learn the route from the dock to the tower while you can still see it. | Carry fuel upstairs, check the feed and ignite the lamp by hand. |
 | **The crank** | **The escape ladder** |
 | [![The emergency crank beside the lamp during the storm](docs/showcase/crank.jpg)](docs/showcase/crank.jpg) | [![Daniel gripping the exterior ladder at night](docs/showcase/ladder.jpg)](docs/showcase/ladder.jpg) |
-| Three turns bring the light through the storm. Something interrupts each one but the last. | Take the outside route between the gallery and courtyard when the stairs are unsafe. |
+| Three turns bring the light through the storm. The second sends you down the dark tower for a spare pin, the third out onto the gallery in the wind. | Take the outside route between the gallery and courtyard when the stairs are unsafe. |
 | **The lens shard** | **The grasp** |
 | [![A Drowned man on the gallery, visible only through the glass shard](docs/showcase/lens-shard.jpg)](docs/showcase/lens-shard.jpg) | [![A Drowned sailor holding Daniel with both arms](docs/showcase/drowned-grasp.jpg)](docs/showcase/drowned-grasp.jpg) |
 | Look through the glass when the gallery seems empty. | Shove it off with the right mouse button. |
@@ -109,12 +112,12 @@ The generator fails in a storm. You can keep the beacon alive by turning the eme
 | Circuit Runner | Light three contacts in a woven circuit while sparks follow your path. | Repair the auxiliary circuit with the spare fuse. |
 | Fuel Flow | Place and rotate a limited set of pipes, then pressure-test the route. | Transfer fuel from the can into the lamp. |
 | Gear Factory | Choose gears and bearings that carry the drive. Every board has more than one answer. | Run the restart procedure on the flooded generator. |
-| Power Rush | Match four directional notes or hold assisted crank. | Generate beacon charge while stamina, noise, and threats stay active. |
+| Power Rush | Match four directional notes or hold assisted crank. | None. In the story Daniel turns the crank by hand, in the room, with Crane behind him. |
 | Signal Escape | Find a voice under the static and hold still on it. Something else is on the band. | Trace the transmission to the cellar. |
 | Mechanical Labyrinth | Set the cabinet combination and pull the shackle. | Unlock the reserve cabinet so its supplies can be collected. |
 | Lost Memories | Join six strips by their tears and by ear, play the line, and confirm with Stop. | Recover Marta’s recording and add it to the evidence journal. |
 
-Practice and online challenges leave story inventory and progress untouched. In the campaign, check the cabinet for supplies after unlocking it. Power Rush delivers charge while you crank.
+Practice and online challenges leave story inventory and progress untouched. In the campaign, check the cabinet for supplies after unlocking it.
 
 ## Play
 
@@ -135,24 +138,25 @@ git lfs pull
 For an existing checkout, save your local work, close Unity, switch to `main`, run `git pull --ff-only origin main` and then `git lfs pull`. The guest campaign works without a server. Use **Settings → Display** for resolution and quality. Confirm a display change within 15 seconds to keep it.
 
 <details>
-<summary>Keyboard and mouse controls</summary>
+<summary>Keyboard, mouse and controller</summary>
 
-| Default input | Action |
-| --- | --- |
-| W, A, S, D and mouse | Move and look |
-| Left Shift, C, Space | Sprint, crouch, jump |
-| Z and X | Lean left and right |
-| E | Interact. Hold when the prompt calls for it. |
-| F | Draw and light the pocket torch, or switch it off and pocket it |
-| J | Open the inventory and journal |
-| Esc | Pause, back or close the active interaction |
-| R while hidden | Hold Daniel’s breath while the inspection passes |
-| P / hold Space during cinematics | Pause or resume / skip |
-| Right mouse | Shove Crane at close range when stamina allows, or push off a Drowned hand |
-| Hold V, then left mouse | Look through the lens shard, then flash it. Available after you find it in Act III. |
-| H | Show the current objective hint |
-| M and left/right arrows | Open the chart and browse discovered floors |
-| E, then W/S | Mount the emergency ladder and climb |
+| Keyboard and mouse | Controller | Action |
+| --- | --- | --- |
+| W, A, S, D and mouse | Left and right stick | Move and look |
+| Left Shift, C, Space | Left stick press, B, A | Sprint, crouch, jump. On a controller sprint and crouch stay on until pressed again. |
+| Z and X | Not bound | Lean left and right |
+| E | Y | Interact. Hold when the prompt calls for it, such as at the crank. |
+| G | D-pad down | Answer a voice that calls your name |
+| Right mouse | Right bumper | Shove Crane at close range, or push off a Drowned hand. Each shove in one chase costs more stamina than the last. |
+| F | D-pad up | Draw and light the pocket torch, or switch it off and pocket it |
+| R while hidden | Left bumper | Hold Daniel’s breath while the inspection passes |
+| H | Right stick press | Show the current goal and how to reach it |
+| M and left/right arrows | Select | Open the chart and browse discovered floors |
+| J | D-pad left | Open the inventory and journal |
+| Hold V, then left mouse | Hold left trigger, then right trigger | Look through the lens shard, then flash it. Available after you find it in Act III. |
+| P / hold Space during cinematics | Keyboard only | Pause or resume / skip |
+| Esc | Start | Pause, back or close the active interaction |
+| E, then W/S | Y, then left stick | Mount the emergency ladder and climb |
 
 </details>
 
@@ -381,7 +385,7 @@ interval starts after that event, including for a player already hidden. Time sp
 | A3-B08 | Courtyard filling | Configured number of figures reach courtyard path ends after A3-B04. | Courtyard warning. |
 | A3-B09 | Storm eases | Three turns of the crank are finished, with A3-B04 complete. | Act 4 investigation; storm pressure stops. |
 
-Act 3 primary order is A3-B01 → B02 → B03 → B04. B05–B09 are optional/conditional assets,
+Act 3 opens at the foot of the tower and the generator fails while the player climbs. Its primary order is A3-B01 → B02 → B03 → B04. B05–B09 are optional/conditional assets,
 checked once by StoryDirector after their explicit prerequisiteId; they do not block the primary sequence.
 The test scene begins directly in Storm; StormBeats requests B01, and the generator fails after a delay.
 For an integrated Night sequence, StormBeats makes B01 eligible after A2-B05 and return to lantern height.
@@ -1433,9 +1437,9 @@ During the final hold, the front door prompt applies only to a player outside at
 
 #### Final watch • campaign presentation
 
-The seven device sessions keep their existing operation, cancel and reward owners. In Acts III and V a playing Power Rush docks below the live scene. Stored charge is bounded to 100 percent. Work over several discharges uses battery equivalents. Holding assist flags the timed story run separately from a manual run. Ranked practice continues to use its existing challenge rules.
+The seven device sessions keep their existing operation, cancel and reward owners. In Acts III and V the crank is turned by hand and opens no panel. Stored charge is bounded to 100 percent. Work over several discharges uses battery equivalents. Holding assist flags the timed story run separately from a manual run. Ranked practice continues to use its existing challenge rules.
 
-The storm needs three turns of the crank and the darkness advance. Act V needs 32 healthy seconds after the courtyard, a real lure arrival and 26 seconds of lit dawn. A brief live view follows Crane during his intervention while the controls stay available. The camera cannot complete a beat. In Night Watch a reserve inspection increases consumption only above the weak-beam threshold. The figures still require observation, broken sight and weak light. Knocking ends after one escalating phrase and a quiet interval in cover still completes the encounter. Cover narrows the view and nearby breathing follows the existing noise path.
+The storm needs three turns of the crank and the darkness advance. Between them Daniel bars the door, fetches a spare pin from the watch room and lashes two shutters on the gallery. Act V needs 32 healthy seconds after the courtyard, a real lure arrival and 26 seconds of lit dawn. A brief live view follows Crane during his intervention while the controls stay available. The camera cannot complete a beat. In Night Watch a reserve inspection increases consumption only above the weak-beam threshold. The figures still require observation, broken sight and weak light. Knocking ends after one escalating phrase and a quiet interval in cover still completes the encounter. Cover narrows the view and nearby breathing follows the existing noise path.
 
 First Light recommends collecting the can on the way from Marta to the tower. The lamp still allows an earlier visit. First-watch service gives the circuit priority if Daniel already has fuel, then the hose, then ignition. All three require separate inputs. The keeper’s door is on the upper landing above the study. World lettering uses the existing lintels and never adds collision. Recognition holds the print again before lowering it. The final boarding step moves only the owned camera before the covered seat transfer.
 

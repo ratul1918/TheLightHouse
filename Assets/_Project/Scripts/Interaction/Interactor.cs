@@ -121,7 +121,9 @@ namespace TheLightHouse
             shownPrompt = null;
         }
 
+        [SerializeField, Min(1)] float crankReach = 2.2f;
         string ladderPrompt;
+        CrankStation crank;
         private void Update()
         {
             // The reader and world share Interact. Its close must not also
@@ -131,6 +133,11 @@ namespace TheLightHouse
             requestedPress = false;
             ladderPrompt = player && player.Escape && pendingReach==null && !restoreTorch && !isInteracting ? player.Escape.Prompt() : null;
             IInteractable nextInteractable = ladderPrompt!=null || (player && player.InteractionBlocked) || (health && health.IsCaught) ? null : FindFocusedInteractable();
+            // With both hands on the crank he can look over his shoulder without losing it.
+            if (isInteracting && focusedInteractable is CrankStation { CanUse: true } wheel && wheel && interactAction != null && interactAction.IsPressed() &&
+                ladderPrompt == null && player && !player.InteractionBlocked && !(health && health.IsCaught) &&
+                Vector3.ProjectOnPlane(wheel.transform.position - transform.position, Vector3.up).sqrMagnitude < crankReach * crankReach)
+                nextInteractable = wheel;
             if (!ReferenceEquals(nextInteractable, focusedInteractable))
             {
                 StopInteraction();
@@ -162,11 +169,8 @@ namespace TheLightHouse
                 torch.RestoreAfterPickup(restoreTorchLight);
                 return;
             }
-            if (pressed && !isInteracting && player && !player.InteractionBlocked && NishiNight.Claims(focusedInteractable))
-            {
+            if (NishiNight.Waiting && player && !player.InteractionBlocked && Controls.Get("Answer")?.WasPressedThisFrame() == true)
                 NishiNight.Answer();
-                return;
-            }
             if (focusedInteractable == null || interactAction == null)
             {
                 return;
@@ -176,7 +180,7 @@ namespace TheLightHouse
             if (pressed) reachingForCrank = focusedInteractable is CrankStation;
             else if (reachingForCrank && !isInteracting && focusedInteractable is CrankStation { CanUse: true }) pressed = true;
             // A press that comes too soon waits. Taken now, it would hold the handle and never open the panel.
-            if (pressed && focusedInteractable is CrankStation { CanUse: false }) return;
+            if (pressed && focusedInteractable is CrankStation { CanUse: false } && !CrankStation.Broken) return;
             if (pressed && focusedInteractable is Door { IsLocked: true } or PhysicalControl { HasAction: false }
                 or Radio { Available: false } or LanternInteract { NeedsCan: true }) IslandChart.Blocked();
             if (pressed && player && DevicePopup.TryOpen(this, player, focusedInteractable, interactAction))
@@ -266,6 +270,15 @@ namespace TheLightHouse
         {
             IInteractable direct = RayFocus(ray);
             if (direct is LanternInteract { ReceivingLamp: { AwaitingIgnition: true } }) return direct;
+            // The lamp stands over the crank and would swallow every look that is a little too high.
+            if (direct is LanternInteract { OnlyTheCrank: true })
+            {
+                if (!crank) crank = FindAnyObjectByType<CrankStation>();
+                if (crank && crank.isActiveAndEnabled && (crank.CanUse || CrankStation.Broken) &&
+                    Vector3.ProjectOnPlane(crank.transform.position - transform.position, Vector3.up).sqrMagnitude < crankReach * crankReach &&
+                    Vector3.Angle(Vector3.ProjectOnPlane(ray.direction, Vector3.up), Vector3.ProjectOnPlane(crank.transform.position - ray.origin, Vector3.up)) < 50)
+                    return crank;
+            }
             if (direct is LanternInteract { ServicingCircuit: true } && ReferenceEquals(direct, focusedInteractable))
                 return direct;
             if (fuseAimRadius > 0f && (direct == null || direct is LanternInteract) &&
@@ -361,6 +374,7 @@ namespace TheLightHouse
                     !hit.collider.TryGetComponent<DoorInteractionTarget>(out _) &&
                     !(hit.collider.GetComponentInParent<WetFootprints>() is { } trail && trail.OwnsFocus(hit.collider)) &&
                     !(hit.collider.GetComponent<PhysicalControl>() is { isActiveAndEnabled: true }) &&
+                    !hit.collider.TryGetComponent<ITriggerFocus>(out _) &&
                     hit.collider.GetComponentInParent<IWorldPickup>() is not Behaviour { isActiveAndEnabled: true } &&
                     !(hit.collider.GetComponent<HidingSpot>() is { isActiveAndEnabled: true }) &&
                     !(hit.collider.GetComponentInParent<Door>() is { IsOpen: true })) continue;
@@ -410,7 +424,7 @@ namespace TheLightHouse
                     LanternInteract { CanTransferFuel: true } => "Connect fuel line",
                     LanternInteract => "Repair lamp circuit",
                     Generator => "Check starter gears",
-                    CrankStation => "Operate crank",
+                    CrankStation => label,
                     _ => "Trace signal"
                 };
             string category = focusedInteractable switch
@@ -418,7 +432,7 @@ namespace TheLightHouse
                 PhysicalControl control => control.InterfaceName,
                 LanternInteract => "Lamp service",
                 Generator => "Generator",
-                CrankStation => "Emergency dynamo",
+                CrankStation => null,
                 Radio or RadioSignalTracker => "Radio",
                 ReelToReelRecording => "Reel-to-reel",
                 _ => null
@@ -430,7 +444,7 @@ namespace TheLightHouse
                 label = focusedInteractable is Door { UnlockBeat: "A2-B01" }
                     ? "Check the reserve cellar" : "Cellar locked · check the watch log";
             if (label != null && IslandChart.Focused(focusedInteractable)) category = "Current task";
-            bool named = !isInteracting && player && !player.InteractionBlocked && NishiNight.Claims(focusedInteractable);
+            bool named = !isInteracting && player && !player.InteractionBlocked && NishiNight.Waiting && label == null && ladderPrompt == null;
             if (named)
             { label = "Answer"; category = "A voice calls your name"; }
             if(ladderPrompt!=null){ label=ladderPrompt; category="Emergency ladder"; }
@@ -442,6 +456,7 @@ namespace TheLightHouse
             if (held) { label = "Shove it off"; category = null; }
             string path = interactAction != null && interactAction.bindings.Count > 0
                 ? interactAction.bindings[0].effectivePath : null;
+            if (Controls.Pad) path += "pad";
             if (label != shownPrompt || category != shownCategory || path != shownPath)
             {
                 shownPrompt = label;
@@ -450,11 +465,10 @@ namespace TheLightHouse
                 if (string.IsNullOrEmpty(label)) interactionPrompt?.Hide();
                 else
                 {
-                    string binding = interactAction?.GetBindingDisplayString(
-                        InputBinding.DisplayStringOptions.DontIncludeInteractions, group: "Keyboard&Mouse");
-                    if (held) binding = "Right mouse";
+                    string binding = Controls.Label(interactAction);
+                    if (held) binding = Controls.Label("Shove", "Right mouse");
                     else if (ladderPrompt!=null && player.Escape.Active) binding=null;
-                    else if (named) { }
+                    else if (named) binding = Controls.Label("Answer", "G");
                     else if (focusedInteractable is PhysicalControl { HasAction: false } or Generator { RestartAttempted: true } or LanternInteract { ServicingCircuit: true, RequiresHold: false })
                         binding = null;
                     else if (!string.IsNullOrEmpty(binding) && !service && focusedInteractable?.RequiresHold==true &&

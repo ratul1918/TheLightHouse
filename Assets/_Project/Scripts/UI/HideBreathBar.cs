@@ -1,5 +1,4 @@
 using UnityEngine;
-using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 namespace TheLightHouse
@@ -51,6 +50,18 @@ namespace TheLightHouse
         }
 
         string breathKey, exitKey, status;
+        // The keys are named as he climbs in and when he runs out of air. In between there is only the dark and the slats.
+        [SerializeField, Min(1)] float keySeconds = 5;
+        float keysUntil;
+        CanvasGroup quiet;
+        static bool Plain => !HudRoot.Full && GameSettingsManager.Instance?.CurrentOptions?.guidanceLevel != 1;
+        void LateUpdate()
+        {
+            if (!panel.activeSelf) return;
+            if (!quiet && !panel.TryGetComponent(out quiet)) quiet = panel.AddComponent<CanvasGroup>();
+            if (health && health.CurrentSpot && health.CurrentSpot.RecoveringBreath) keysUntil = Time.unscaledTime + 1;
+            quiet.alpha = Mathf.MoveTowards(quiet.alpha, !Plain || Time.unscaledTime < keysUntil ? 1 : 0, Time.unscaledDeltaTime * 3);
+        }
         PlayerHealthState health;
         DoorKnocker knocks;
         float sampleAt;
@@ -82,6 +93,7 @@ namespace TheLightHouse
         {
             if (state.IsHidden)
             {
+                keysUntil = Time.unscaledTime + keySeconds;
                 var owner = FindAnyObjectByType<FirstPersonController>();
                 var map = owner?.ChartInput?.actionMap;
                 health = owner ? owner.GetComponent<PlayerHealthState>() : null;
@@ -92,12 +104,11 @@ namespace TheLightHouse
                 rect.anchoredPosition = health ? Vector2.zero : new Vector2(area.x,-area.y);
                 rect.anchorMin = rect.anchorMax = health ? new Vector2(.5f,nightAnchor) : Vector2.up;
                 rect.pivot = health ? new Vector2(.5f,1) : Vector2.up;
-                var display = health ? InputBinding.DisplayStringOptions.DontIncludeInteractions : default;
                 label.resizeTextForBestFit = health;
                 label.resizeTextMinSize = 12;
                 label.resizeTextMaxSize = fontSize+2;
-                breathKey = map?.FindAction("HoldBreath")?.GetBindingDisplayString(0, display) ?? "Hold breath";
-                exitKey = map?.FindAction("Interact")?.GetBindingDisplayString(0, display) ?? "Interact";
+                breathKey = Controls.Label(map?.FindAction("HoldBreath"), "Hold breath");
+                exitKey = Controls.Label(map?.FindAction("Interact"), "Interact");
                 RefreshLabel();
             }
             panel.SetActive(state.IsHidden);
@@ -116,6 +127,11 @@ namespace TheLightHouse
         void RefreshLabel()
         {
             var spot=health ? health.CurrentSpot : null;
+            if (Plain)
+            {
+                label.text = spot && spot.RecoveringBreath ? "Out of breath" : $"[{breathKey}] Hold breath   ·   [{exitKey}] Leave";
+                return;
+            }
             if (spot && spot.EntrySeen && spot.CloseBreathing)
             {
                 label.text = $"He saw you enter\n[{exitKey}] Leave now   ·   {percent}%";

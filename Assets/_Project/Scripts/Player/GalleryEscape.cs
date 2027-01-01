@@ -66,6 +66,8 @@ namespace TheLightHouse
             self.AttachWallShoes();
             self.UpperMark=self.Mark(true);
             self.LowerMark=self.Mark(false);
+            self.Lamp(new(.66f,Deck-Court+1.28f,.06f),Quaternion.identity);
+            self.Lamp(new(.5f,2.35f,-.08f),Quaternion.Euler(0,180,0));
             foreach(var part in new[]{"Handrail","Iron Curb","Guard Collider"})
             {
                 var ring=GameObject.Find("Gameplay Gallery "+part);
@@ -75,8 +77,80 @@ namespace TheLightHouse
                 if(ring.TryGetComponent<MeshCollider>(out var solid))solid.sharedMesh=replacement;
             }
 
+            self.OpenStairRail();
             return self;
         }
+
+        // The stairs end beside the ladder, with their own rail in between. The last steps open straight onto the gallery.
+        void OpenStairRail()
+        {
+            var stairs=GameObject.Find("Upper Tower Spiral");
+            if(!stairs)return;
+            var done=new System.Collections.Generic.Dictionary<Mesh,Mesh>();
+            foreach(Transform part in stairs.transform)
+            {
+                if(part.name.Contains("Tread"))continue;
+                if(part.TryGetComponent<MeshFilter>(out var filter) && filter.sharedMesh)filter.sharedMesh=Opened(filter.sharedMesh,part,done);
+                if(part.TryGetComponent<MeshCollider>(out var solid) && solid.sharedMesh)solid.sharedMesh=Opened(solid.sharedMesh,part,done);
+            }
+        }
+
+        [SerializeField] Vector2 stairGap=new(151,173);
+        Mesh Opened(Mesh source,Transform part,System.Collections.Generic.Dictionary<Mesh,Mesh> done)
+        {
+            if(done.TryGetValue(source,out var ready))return ready;
+            done[source]=source;
+            if(!source.isReadable)return source;
+            var points=source.vertices;
+            for(int i=0;i<points.Length;i++)points[i]=part.TransformPoint(points[i]);
+            Mesh copy=null;
+            var kept=new System.Collections.Generic.List<int>();
+            for(int s=0;s<source.subMeshCount;s++)
+            {
+                var corners=source.GetTriangles(s);
+                kept.Clear();
+                for(int i=0;i<corners.Length;i+=3)
+                {
+                    var at=(points[corners[i]]+points[corners[i+1]]+points[corners[i+2]])/3;
+                    float round=Mathf.Repeat(Mathf.Atan2(at.x,at.z)*Mathf.Rad2Deg,360),out_=new Vector2(at.x,at.z).magnitude;
+                    if(at.y>Deck-.55f && out_ is >4.45f and <4.9f && round>stairGap.x && round<stairGap.y)continue;
+                    kept.Add(corners[i]);kept.Add(corners[i+1]);kept.Add(corners[i+2]);
+                }
+                if(kept.Count==corners.Length)continue;
+                if(!copy){copy=Instantiate(source);copy.name=source.name+" Open";}
+                copy.SetTriangles(kept,s);
+            }
+            return done[source]=copy ? copy : source;
+        }
+
+        // A lamp beside the gap, so the way down is the brightest thing on the rail, and one where it lands.
+        void Lamp(Vector3 at,Quaternion facing)
+        {
+            var body=new GameObject("Ladder lamp");
+            body.transform.SetParent(rail,false);
+            body.transform.SetLocalPositionAndRotation(at,facing);
+            body.AddComponent<MeshFilter>().sharedMesh=lampMesh ? lampMesh : lampMesh=HarrowJoinery.StairLamp();
+            var iron=rail.GetComponent<MeshRenderer>().sharedMaterial;
+            if(!lampGlass)
+            {
+                lampGlass=new Material(Shader.Find("Universal Render Pipeline/Lit")) { name="Ladder lamp glass" };
+                lampGlass.SetColor("_BaseColor",new(1,.78f,.45f));
+                lampGlass.EnableKeyword("_EMISSION");
+                lampGlass.SetColor("_EmissionColor",new Color(1,.58f,.24f)*2.1f);
+            }
+            body.AddComponent<MeshRenderer>().sharedMaterials=new[]{iron,lampGlass};
+            var glow=new GameObject("Glow").AddComponent<Light>();
+            glow.transform.SetParent(body.transform,false);
+            glow.transform.localPosition=new(0,0,.34f);
+            glow.type=LightType.Point;
+            glow.color=new(1,.66f,.36f);
+            glow.intensity=lampStrength;
+            glow.range=4.6f;
+            glow.shadows=LightShadows.None;
+        }
+        static Mesh lampMesh;
+        static Material lampGlass;
+        [SerializeField,Min(0)] float lampStrength=1.7f;
 
         [SerializeField,Min(.2f)] float wallSpan=1.68f;
         void AttachWallShoes()
@@ -99,16 +173,16 @@ namespace TheLightHouse
 
         internal string Prompt()
         {
-            if(Active)return "W  Up    S  Down";
+            if(Active)return Controls.Pad ? "Stick  Up and down" : "W  Up    S  Down";
             if(!Ready || !player.MovementEnabled || player.InteractionBlocked || !player.Grounded ||
                 player.IsCrouching || health && health.IsCaught || CinematicView.Current && CinematicView.Current.Busy)return null;
             var local=rail.InverseTransformPoint(transform.position);
             upper=local.y>Deck-Court-.18f;
             if(upper && !CanDescend)return null;
-            if(Mathf.Abs(local.y-(upper?Deck-Court:0))>.19f || Mathf.Abs(local.x)>.86f)return null;
+            if(Mathf.Abs(local.y-(upper?Deck-Court:0))>.19f || Mathf.Abs(local.x)>1.02f)return null;
             float range=upper?local.z:-local.z;
-            if(range<.24f || range>(upper?2.37f:1.96f))return null;
-            if(Vector3.Dot(transform.forward,rail.forward)*(upper?-1:1)<.16f)return null;
+            if(range<.24f || range>(upper?2.7f:2.1f))return null;
+            if(Vector3.Dot(transform.forward,rail.forward)*(upper?-1:1)<-.05f)return null;
             return upper?"Climb Down · Courtyard":"Climb Up · Lantern";
         }
 

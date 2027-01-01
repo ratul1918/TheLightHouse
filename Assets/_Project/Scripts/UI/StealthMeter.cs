@@ -101,7 +101,7 @@ namespace TheLightHouse
             float level = Mathf.Lerp(displayed, target, 1 - Mathf.Exp(-Time.deltaTime * (target > displayed ? 25 : 12)));
             if (Mathf.Abs(level-target) < .01f) level = target;
             bool warning = now < messageUntil;
-            if (warning || level >= normalRadius - .01f) restAt = now + 1.4f;
+            if (warning || level >= (HudRoot.Full ? normalRadius : loudRadius) - .01f) restAt = now + 1.4f;
             HudRoot.Fade(group, now < restAt);
             int nextBand = level >= dangerRadius - .01f ? 3 : level >= loudRadius - .01f ? 2 : level >= normalRadius - .01f ? 1 : 0;
             float accent = warning && detected && gameObject.scene.name == "Act2" ? 1f : warning ? Mathf.Clamp01(1 - (now + messageSeconds - messageUntil) * 2) : 0;
@@ -113,7 +113,7 @@ namespace TheLightHouse
                 SetVerticesDirty();
             }
             // Warnings share the reading's slot. Nothing extends into the stamina row.
-            string caption = warning ? detected ? "Noise detected" : "Too loud — slow down" : Levels[band];
+            string caption = warning ? detected ? "Heard" : "Too loud" : Levels[band];
             if (status.text != caption || status.color != (Color)Colors[band])
             {
                 status.text = caption;

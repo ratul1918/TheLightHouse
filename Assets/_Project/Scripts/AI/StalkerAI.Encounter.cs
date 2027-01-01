@@ -100,9 +100,44 @@ namespace TheLightHouse
         {
             strike=Strike.Ready; attackTime=0; deviceAt=-1;
         }
+        float deafUntil;
+        /// <summary>He goes back down the tower by himself, out of sight, and hears nothing for a while.</summary>
+        internal void SendBelow(Vector3 to, float quiet)
+        {
+            if (postRevealMode || !isActiveAndEnabled || !agent) return;
+            ClearEvidence();
+            deafUntil = Time.time + quiet;
+            agent.Warp(to);
+            ResetPatrol();
+        }
+        /// <summary>Something below him, or above, brings him to this place to look.</summary>
+        internal bool Draw(Vector3 to)
+        {
+            if (postRevealMode || !isActiveAndEnabled || !CanNavigate || currentState == StalkerState.Hunt || currentState == StalkerState.Retreat) return false;
+            deafUntil = 0;
+            investigationPath ??= new NavMeshPath();
+            if (!NavMesh.SamplePosition(to, out var goal, sampleRadius, agent.areaMask) || !agent.CalculatePath(goal.position, investigationPath) ||
+                investigationPath.status != NavMeshPathStatus.PathComplete || !agent.SetPath(investigationPath)) return false;
+            agent.isStopped = false;
+            searchOrigin = goal.position;
+            ChangeState(StalkerState.Investigate);
+            return true;
+        }
         void ClearEvidence()
         {
             CancelContact();counterWindow=false;lastSeen=-100;checkingSpot=null;witnessed=false;inspectAt=0;
+        }
+        [Header("He learns the sidestep")]
+        [SerializeField,Min(1)] float missMemory=30;
+        [SerializeField,Range(0,.2f)] float missLesson=.13f;
+        int missed;
+        float missedUntil;
+        // The first two sidesteps work as they always did. After that he waits a little longer before he commits the arm.
+        float Commit => Mathf.Min(.92f,.55f+missLesson*Mathf.Max(0,(Time.time<missedUntil ? missed : 0)-1));
+        void Missed()
+        {
+            missed=Time.time<missedUntil ? missed+1 : 1;
+            missedUntil=Time.time+missMemory;
         }
         bool TickContact()
         {
@@ -121,7 +156,7 @@ namespace TheLightHouse
                 return true;
             }
             // Commit the swing before the hit. A sidestep must move Daniel out of the arm's path.
-            if(attackTime<anticipation[weight]*.55f && Visible(false))
+            if(attackTime<anticipation[weight]*Commit && Visible(false))
             {
                 FaceTarget();
                 committedAim=ChestTarget;
@@ -130,11 +165,11 @@ namespace TheLightHouse
             // Commit before raising any events. Damage listeners may cancel a device or the entire encounter.
             strike=Strike.Release;attackTime=0;
             GameEvents.RaiseAudioCue(new("crane.swing",transform.position+Vector3.up*1.4f,weight==2 ? 1 : .8f,weight==2 ? .86f : 1));
-            if(!Visible(true))return true;
+            if(!Visible(true)){Missed();return true;}
             var pivot=transform.position+Vector3.up*1.35f;
             var swing=committedAim-pivot;
-            if(Vector3.Dot(swing,ChestTarget-pivot)<=0)return true;
-            if(Vector3.Cross(swing.normalized,ChestTarget-pivot).sqrMagnitude > strikeWidth*strikeWidth)return true;
+            if(Vector3.Dot(swing,ChestTarget-pivot)<=0){Missed();return true;}
+            if(Vector3.Cross(swing.normalized,ChestTarget-pivot).sqrMagnitude > strikeWidth*strikeWidth){Missed();return true;}
             GameEvents.RaiseAudioCue(new("crane.blow",player.transform.position+Vector3.up*1.2f,weight==2 ? 1 : .85f,weight==2 ? .9f : 1.04f));
             player.TakeDamage(damageByWeight[weight],false,transform);
             if(player.IsCaught)
@@ -146,9 +181,13 @@ namespace TheLightHouse
         }
         [SerializeField,Min(1)] float shoveEffort=38;
         [SerializeField,Min(.5f)] float shoveRecovery=3.5f;
-        float nextShove;
+        [SerializeField,Min(1)] float shoveMemory=34;
+        float nextShove, tiredUntil;
+        int tired;
+        // He learns. Each shove soon after another takes his full strength again on top, so two of them buy time and never a way to live.
+        float ShoveCost => shoveEffort*(Time.time<tiredUntil ? 1+tired : 1);
         bool shoveHeld;
-        internal bool CanBrace => walker && walker.Stamina && walker.Stamina.Current>=shoveEffort &&
+        internal bool CanBrace => walker && walker.Stamina && walker.Stamina.Current>=ShoveCost &&
             Time.time>=nextShove && currentState==StalkerState.Hunt && strike!=Strike.Release &&
             !walker.InteractionBlocked && walker.MovementEnabled &&
             (transform.position-walker.transform.position).sqrMagnitude<=armReach*armReach &&
@@ -166,12 +205,25 @@ namespace TheLightHouse
         const float NoticeSeconds=.85f, NoticeAgain=9;
         float noticeUntil=float.NegativeInfinity, noticedAt=float.NegativeInfinity;
         internal bool Noticing => currentState==StalkerState.Hunt && Time.time<noticeUntil;
+        [Header("First meeting")]
+        [SerializeField,Min(0)] float firstNotice=2.3f, firstGrace=8.5f, firstHidden=2.4f;
+        bool met;
+        float unhurriedUntil;
+        // Retry puts him back to walking his rounds, so he owes the player that look again.
+        void Forget() { met=false; unhurriedUntil=0; tired=missed=0; tiredUntil=missedUntil=0; }
         void Notice()
         {
             float away=(player.transform.position-transform.position).sqrMagnitude;
-            if(Time.time-noticedAt<NoticeAgain || away<5.3f)return;
+            if(met && (Time.time-noticedAt<NoticeAgain*Peril.Silence || away<5.3f))return;
             noticedAt=Time.time;
-            noticeUntil=Time.time+NoticeSeconds;
+            noticeUntil=Time.time+(met ? NoticeSeconds : firstNotice);
+            if(!met)
+            {
+                met=true;
+                // The first time he only looks, then comes at a walk. Long enough to reach the locker from the yard.
+                unhurriedUntil=Time.time+firstGrace*Peril.Grace;
+                noStrikeUntil=Mathf.Max(noStrikeUntil,unhurriedUntil);
+            }
             Voice("spotted",1);
         }
         void Voice(string cue,float gain)
@@ -184,20 +236,22 @@ namespace TheLightHouse
 
         void TryShove()
         {
-            var button=UnityEngine.InputSystem.Mouse.current?.rightButton;
-            bool down=button?.isPressed==true;
-            bool tapped=!shoveHeld && (down || button?.wasPressedThisFrame==true);
+            var button=Controls.Get("Shove");
+            bool down=button?.IsPressed()==true;
+            bool tapped=!shoveHeld && (down || button?.WasPressedThisFrame()==true);
             shoveHeld=down;
             if (!tapped || !walker || walker.InteractionBlocked || !walker.MovementEnabled || Protected ||
                 playerHidden || Time.time<nextShove || currentState!=StalkerState.Hunt ||
-                !walker.Stamina || walker.Stamina.Current<shoveEffort) return;
+                !walker.Stamina || walker.Stamina.Current<ShoveCost) return;
             var delta=transform.position-walker.transform.position;
             if(delta.magnitude>armReach || Mathf.Abs(delta.y)>.65f ||
                 Vector3.Dot(walker.transform.forward,delta.normalized)<.65f ||
                 !Clear(walker.transform.position+Vector3.up*1.25f))return;
             Voice("hurt",.85f);
             nextShove=Time.time+shoveRecovery;
-            walker.Stamina.Spend(shoveEffort,1.25f);
+            walker.Stamina.Spend(ShoveCost,1.25f);
+            tired=Time.time<tiredUntil ? tired+1 : 1;
+            tiredUntil=Time.time+shoveMemory;
             walker.GetComponentInChildren<DanielViewmodel>()?.BracePush();
             walker.GetComponent<NoiseEmitter>()?.Emit(8);
             GameEvents.RaiseAudioCue(new("footstep.mud.land.02",transform.position+Vector3.up*1.25f,.85f,.8f));

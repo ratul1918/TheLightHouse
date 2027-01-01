@@ -54,7 +54,7 @@ namespace TheLightHouse
         internal float Charge => lamp ? lamp.Charge : 0f;
         internal string PulseCue => lamp ? lamp.PulseCue() : "";
         internal float StaminaFraction => stamina ? stamina.Normalized : 1f;
-        internal bool CanUse => lamp && !KeeperChoice.Pending && (!emergencyOnly || lamp.ChargeMode);
+        internal bool CanUse => lamp && !Broken && !KeeperChoice.Pending && (!emergencyOnly || lamp.ChargeMode);
         public float PresentationAngle { get; private set; }
         [SerializeField] Transform rightGrip, leftGrip;
         [SerializeField] Vector3 braceOffset = new(-.14f, .07f, .008f);
@@ -115,9 +115,9 @@ namespace TheLightHouse
                 velocity * chainGain * Mathf.Lerp(.65f, 1f, charge), pitch * Mathf.Lerp(.94f,.858f,charge));
         }
 
-        public string Prompt => emergencyOnly && lamp && !lamp.ChargeMode
+        public string Prompt => Broken ? Broken.PinHeld ? "Hold to fit the pin" : "The pin has sheared" : emergencyOnly && lamp && !lamp.ChargeMode
             ? "Emergency crank · generator still live" : rhythmEnabled && lamp && lamp.ChargeMode
-            ? RhythmPrompt()
+            ? isCranking && StaminaFraction >= strainThreshold ? null : RhythmPrompt()
             : prompt;
 
         float TapTolerance()
@@ -130,15 +130,13 @@ namespace TheLightHouse
         string RhythmPrompt()
         {
             if (isCranking) return StaminaFraction < strainThreshold ? "Let go to rest" : "Hold to turn";
-            if (!pressing && Mathf.Abs(Time.time - lastStroke - beatSeconds) <= TapTolerance())
-                return "Tap now · or hold to turn";
-            return Time.time < feedbackUntil ? rhythmFeedback : Winded || StaminaFraction < strainThreshold ? "Let go to rest" : "Hold to turn";
+            return Winded || StaminaFraction < strainThreshold ? "Let go to rest" : "Hold to turn";
         }
         DanielCue IDanielInteractionPose.ViewmodelCue => DanielCue.HandCrank;
         Transform IDanielInteractionPose.ViewmodelAnchor => LeftGrip ? LeftGrip : handle;
         public bool RequiresHold => true;
-        InteractionProgress? IInteractionProgress.Progress => lamp && lamp.ChargeMode
-            ? new InteractionProgress(lamp.Charge, $"Beacon charge · {lamp.Charge:P0}") : null;
+        InteractionProgress? IInteractionProgress.Progress => Broken ? Broken.FitProgress : lamp && lamp.ChargeMode
+            ? new InteractionProgress(lamp.Charge, HudRoot.Full ? $"Beacon charge · {lamp.Charge:P0}" : "") : null;
 
         private void FitIdleDynamo()
         {
@@ -174,7 +172,6 @@ namespace TheLightHouse
         {
             if (gameObject.scene.name is not ("Act3" or "Act5")) return;
             storm = gameObject.scene.name == "Act3";
-            preparedPanel = MiniGameScreen.PrepareDynamo(this);
         }
 
         void OnDestroy()
@@ -220,12 +217,34 @@ namespace TheLightHouse
             StopInteract();
         }
 
+        /// <summary>The storm has sheared the pin. Until a new one is in, the handle turns nothing.</summary>
+        internal static StormSiege Broken { get; set; }
+        static CrankStation inHand;
+        internal static bool InHand => inHand && inHand.isCranking;
+        bool refused;
+        float lastAsked;
+        /// <summary>Something tears his hands from it. He has to take hold again.</summary>
+        internal static void LetGo()
+        {
+            if (!inHand) return;
+            var station = inHand;
+            station.StopInteract();
+            station.refused = true;
+        }
+
         public void Interact()
         {
+            if (Broken) { StopInteract(); Broken.Fit(); return; }
             if (!CanUse)
             {
+                StopInteract();
                 return;
             }
+            // A fresh grip is a fresh press: the key was up for a moment in between.
+            if (Time.time - lastAsked > .15f) refused = false;
+            lastAsked = Time.time;
+            if (refused) return;
+            inHand = this;
             if(lamp.ChargeMode&&stormSettings)
             {
                 if (rhythmEnabled)
@@ -265,6 +284,7 @@ namespace TheLightHouse
 
         public void ReleaseInteract()
         {
+            refused = false;
             if (!rhythmEnabled || !pressing || isCranking || !lamp || !lamp.ChargeMode || !stormSettings) return;
             ApplyStroke(null);
         }
@@ -315,7 +335,7 @@ namespace TheLightHouse
         public void StopInteract()
         {
             ReachedCapacity=false;
-            pressing = false;
+            pressing = refused = false;
             if (!isCranking)
             {
                 return;

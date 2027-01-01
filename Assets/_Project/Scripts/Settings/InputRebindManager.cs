@@ -49,6 +49,9 @@ namespace TheLightHouse
             AddActionBinding(list, playerMap, "Journal", "Nautical Journal", 0);
             AddActionBinding(list, playerMap, "HoldBreath", "Hold Breath", 0);
 
+            AddActionBinding(list, playerMap, "Shove", "Shove", 0);
+            AddActionBinding(list, playerMap, "Answer", "Answer a call", 0);
+
             return list;
         }
 

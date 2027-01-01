@@ -357,9 +357,23 @@ namespace TheLightHouse
             debugAction?.Disable();
         }
 
+        bool sprintLatched, crouchLatched;
+        // Nobody can keep a stick pressed in and steer with it. On a controller one press starts, the next one ends.
+        static bool Held(InputAction action, ref bool latched)
+        {
+            if (action == null) return false;
+            if (action.activeControl?.device is not Gamepad) { if (!Controls.Pad) latched = false; return latched || action.IsPressed(); }
+            if (action.WasPressedThisFrame()) latched = !latched;
+            return latched;
+        }
+
         private void UpdateLook()
         {
-            Vector2 lookInput = lookAction.ReadValue<Vector2>() * settings.lookSensitivity * lookSensitivityMultiplier;
+            Vector2 lookInput = lookAction.ReadValue<Vector2>();
+            // A mouse reports how far it moved, a stick how far it leans. The stick needs time and a soft centre.
+            if (lookAction.activeControl?.device is Gamepad)
+                lookInput *= lookInput.magnitude * settings.stickDegrees * Time.deltaTime * lookSensitivityMultiplier;
+            else lookInput *= settings.lookSensitivity * lookSensitivityMultiplier;
             float yDelta = invertY ? lookInput.y : -lookInput.y;
             pitch = Mathf.Clamp(pitch + yDelta, settings.minimumPitch, settings.maximumPitch);
             if (peekPitchLimit > 0f) pitch = Mathf.Clamp(pitch, peekPitchCenter - peekPitchLimit, peekPitchCenter + peekPitchLimit);
@@ -390,9 +404,10 @@ namespace TheLightHouse
             float incomingFallSpeed = Mathf.Max(0f, -verticalVelocity);
             bool canMove = MovementEnabled && !hidden;
             Vector2 input = canMove ? Vector2.ClampMagnitude(moveAction.ReadValue<Vector2>(), 1f) : Vector2.zero;
+            if (input.sqrMagnitude < .2f) sprintLatched = false;
             if (canMove && jumpAction != null && jumpAction.WasPressedThisFrame()) lastJumpTime = Time.time;
             if (!canMove) lastJumpTime = float.NegativeInfinity;
-            bool requestedCrouch = canMove && crouchAction != null && crouchAction.IsPressed();
+            bool requestedCrouch = canMove && Held(crouchAction, ref crouchLatched);
             UpdateCrouch(requestedCrouch);
 
             bool walkableProbe = ProbeGround(out RaycastHit groundHit);
@@ -403,7 +418,7 @@ namespace TheLightHouse
             tide.Sample(groundHit,surface);
             if (groundBefore) lastGroundedTime = Time.time;
             sprinting = canMove && !crouching && groundBefore && input.sqrMagnitude > MovementInputThreshold
-                && sprintAction != null && sprintAction.IsPressed() && stamina.CanSprint && !tide.Deep;
+                && Held(sprintAction, ref sprintLatched) && stamina.CanSprint && !tide.Deep;
             float speed = (crouching ? settings.crouchSpeed : sprinting ? settings.sprintSpeed : settings.walkSpeed) * MoveSpeedMultiplier * tide.Pace * LensShard.Pace;
             Vector3 target = (transform.right * input.x + transform.forward * input.y) * speed;
             float rate = input.sqrMagnitude > MovementInputThreshold ? settings.acceleration : settings.deceleration;

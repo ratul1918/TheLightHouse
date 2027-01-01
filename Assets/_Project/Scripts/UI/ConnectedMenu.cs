@@ -59,7 +59,7 @@ namespace TheLightHouse
             bool show=KeeperProfile.Ready && column && column.gameObject.activeInHierarchy && !panel;
             if(launcher.gameObject.activeSelf!=show)launcher.gameObject.SetActive(show);
             if(!panel)return;
-            if(UnityEngine.InputSystem.Keyboard.current?.escapeKey.wasPressedThisFrame==true && !DeviceShowcase.Active){Close();return;}
+            if(Controls.Back && !DeviceShowcase.Active){Close();return;}
             var r=client?.State;
             long tick=client?client.ServerNow/(r?.phase=="countdown"?100:1000):0;
             if(!dirty && second==tick)return;

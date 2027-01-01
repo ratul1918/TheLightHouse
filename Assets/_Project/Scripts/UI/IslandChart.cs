@@ -227,7 +227,27 @@ namespace TheLightHouse
             (active.watch.Emergency || active.watch.InCover || active.defensive ||
              item is CrankStation && active.watch.Pursued);
         [SerializeField, Min(3)] float courseSeconds = 10f;
-        string courseTask;
+        [SerializeField, Min(2)] float plainSeconds = 6;
+        string courseTask, shownText;
+        bool Plain => !HudRoot.Full && Options.guidanceLevel != 1;
+        float lessonUntil;
+        string lesson;
+        /// <summary>What stands on the screen in quiet play. Each danger explains itself once in a whole story, and never again.</summary>
+        string PlainText(string help)
+        {
+            string now = watch.Clutch ? "grasp" : watch.Pursued ? "crane" : null;
+            if (now != null && save && !save.KnowsChartEntry("lesson/" + now))
+            {
+                save.DiscoverChartEntry("lesson/" + now);
+                lesson = now;
+                lessonUntil = Time.unscaledTime + plainSeconds;
+            }
+            if (Time.unscaledTime < lessonUntil)
+                return lesson == "grasp" ? $"It has hold of you. {Controls.Label("Shove", "Right mouse")} to shove it off" : "Break his sight, then hide";
+            if (watch.Danger || watch.Clutch) return "";
+            string aim = watch.Aim ?? current.Task;
+            return beat == "A1-B03" && !string.IsNullOrEmpty(help) ? $"{aim}     [{help}] Help" : aim;
+        }
         float courseUntil;
         bool courseShown = true;
         bool defensive, covered, exposed;
@@ -323,12 +343,12 @@ namespace TheLightHouse
                     if (refresh && expanded) SetLegend();
                 }
                 string path = hint != null && hint.bindings.Count > 0 ? hint.bindings[0].effectivePath : null;
-                if (manual || automatic || refresh || changed || detailed != (remaining > 0) || hintPath != path || progress != watch.Progress || reserveReading != watch.ReserveReading || mode != options.guidanceLevel)
+                if (manual || automatic || refresh || changed || detailed != (remaining > 0) || hintPath != path + Controls.Pad || progress != watch.Progress || reserveReading != watch.ReserveReading || mode != options.guidanceLevel)
                 {
                     mode = options.guidanceLevel;
                     detailed = remaining > 0;
                     progress = watch.Progress;
-                    if(hintPath != path) { hintPath = path; hintKey = hint?.GetBindingDisplayString(); }
+                    if(hintPath != path + Controls.Pad) { hintPath = path + Controls.Pad; hintKey = Controls.Label(hint); }
                     if (beat != null && current.Task != null)
                     {
                         char act = beat[1];
@@ -344,8 +364,14 @@ namespace TheLightHouse
                             bool direct = repeatHint || watch.Danger || options.guidanceLevel == 1;
                             guidance = direct ? current.Hint : watch.Clue(current);
                         }
-                        hud.CourseText("ACT " + WatchCourse.Mission(act) + (counter == "" ? "" : "     /     " + counter),
+                        if (Plain && !detailed)
+                        {
+                            shownText = PlainText(hintKey);
+                            hud.CourseText("", shownText, "");
+                        }
+                        else hud.CourseText("ACT " + WatchCourse.Mission(act) + (counter == "" ? "" : "     /     " + counter),
                             current.Task, guidance);
+                        if (!Plain || detailed) shownText = current.Task;
                     }
                 }
             }
@@ -355,6 +381,18 @@ namespace TheLightHouse
                 (covered && player.gameObject.scene.name=="Act3");
             // A new task stays long enough to read, then leaves the dark alone.
             // Danger, cover and the hint key bring it back. Guided play keeps it.
+            if (Plain)
+            {
+                // One line when the scene asks something new, then nothing but the island.
+                if (free && !string.IsNullOrEmpty(shownText) && (courseTask != shownText || detailed))
+                {
+                    courseTask = shownText;
+                    courseUntil = Time.unscaledTime + plainSeconds;
+                }
+                courseShown = Time.unscaledTime < courseUntil;
+                hud.CourseVisible(free && !covered && beat != null && courseShown && !string.IsNullOrEmpty(shownText) && mode != 2 || free && detailed);
+                return;
+            }
             if (free && (courseTask != current.Task || defensive || covered || detailed))
             {
                 courseTask = current.Task;
@@ -450,9 +488,10 @@ namespace TheLightHouse
                 }
             }
             if(visibility.alpha<.001f)return;
-            if(expanded && Keyboard.current is {} keyboard)
+            if(expanded)
             {
-                int step=keyboard.rightArrowKey.wasPressedThisFrame?1:keyboard.leftArrowKey.wasPressedThisFrame?-1:0;
+                int step=Keyboard.current?.rightArrowKey.wasPressedThisFrame==true || Gamepad.current?.rightShoulder.wasPressedThisFrame==true ? 1 :
+                    Keyboard.current?.leftArrowKey.wasPressedThisFrame==true || Gamepad.current?.leftShoulder.wasPressedThisFrame==true ? -1 : 0;
                 if(step!=0)
                     for(int i=1;i<=sheets.Length;i++)
                     {
@@ -498,7 +537,9 @@ namespace TheLightHouse
                     "marguerite-wreck" or "lighthouse-leash"=>System.Array.Find(FindObjectsByType<LogbookPickup>(), page=>page.PageId==name)?.transform,
                     "cover"=>System.Array.Find(FindObjectsByType<HidingSpot>(),spot=>spot.Id=="generator-locker")?.transform,
                     "shelf"=>FindAnyObjectByType<HiddenCellarRoom>()?.transform,
-                    WatchCourse.BarTarget or WatchCourse.LampTarget=>FindAnyObjectByType<StormSiege>()?.Target,
+                    WatchCourse.BarTarget or WatchCourse.PinTarget =>FindAnyObjectByType<StormSiege>()?.Target,
+                    // Each shutter has its own name here, because a mark that has been found is remembered by its name.
+                    _ when name.StartsWith(WatchCourse.ShutterTarget)=>FindAnyObjectByType<StormSiege>()?.Target,
                     "boat"=>FindAnyObjectByType<BoatEnding>()?.transform,
                     "receiver"=>FindAnyObjectByType<RadioSignalTracker>()?.transform,
                     "recorder"=>FindAnyObjectByType<RecordedTransmitter>()?.transform,

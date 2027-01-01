@@ -48,6 +48,8 @@ namespace TheLightHouse
         internal bool ServicingCircuit => servicingCircuit;
         internal int RepairControl => (servicingCircuit || CanServiceCircuit) ? lamp.IgnitionCircuit.NextRepairControl : -1;
         internal bool NeedsCan => lamp && lamp.FirstWatch && !lamp.Ignited && lamp.CircuitReady && lamp.NeedsIgnitionFuel && !HasFuel;
+        /// <summary>The lamp itself has nothing to offer now. Only the crank feeds it.</summary>
+        internal bool OnlyTheCrank => lamp && lamp.ChargeMode;
         public string Prompt => !lamp || lamp.ChargeMode ? "Use the emergency crank" :
             NeedsCan ? "Collect fuel from the boat shed" :
             pouring ? "Pouring fuel · release to stop" :

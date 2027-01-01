@@ -178,6 +178,8 @@ namespace TheLightHouse
 
         Transform scenePlayer;
         Vector3 entryPosition;
+        static readonly Vector3 TowerFoot = new(.5f, .17f, -2.6f);
+        const float TowerFootYaw = 31;
         Quaternion entryRotation;
         internal string CommittedAct => data.mission?.act;
         public GameSaveData Data => data;
@@ -1371,6 +1373,9 @@ namespace TheLightHouse
                 FindAnyObjectByType<StalkerAI>()?.ResetContactOnLoad();
                 Vector3 position = mission.hasSpawn ? mission.position : entryPosition;
                 Quaternion rotation = mission.hasSpawn ? mission.rotation : entryRotation;
+                // Act III opens where the last one left him, at the foot of the tower. The power dies while he climbs.
+                if (!mission.hasSpawn && data.act == "Act3" && !flags.Contains("A3-B02"))
+                    (position, rotation) = (TowerFoot, Quaternion.Euler(0, TowerFootYaw, 0));
                 if ((mission.id is "A4-B03" or "A4-B05" or "A5-B05") && position == entryPosition)
                     (position, rotation) = CheckpointPose(mission.id);
                 var capsule = scenePlayer.GetComponent<CharacterController>();

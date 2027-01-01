@@ -33,6 +33,8 @@ namespace TheLightHouse
             if (PhysicalFixture) return false;
 #endif
             if (IsOpen || controller.InteractionBlocked || DeviceShowcase.Active) return false;
+            // In the story the crank is turned by hand, with the room, the stairs and whoever is on them in plain sight.
+            if (target is CrankStation) return false;
             var session = DeviceSession.From(target);
             if (session == null) return false;
             if (session.Kind != DeviceKind.Key)
