@@ -198,6 +198,7 @@ namespace TheLightHouse
             "A4-B06" => "Read Crane’s last page",
             "A5-B01" => "Cross the yard",
             "A5-B04" when KeeperChoice.Choosing => "One lamp. Crane, or the door",
+            "A5-B02" when finale && !finale.HoldingLight && finale.HealthySeconds < 1 => "Climb to the lamp and light it",
             "A5-B02" or "A5-B03" or "A5-B04" => "Keep the light burning until dawn",
             "A5-B05" or "A5-B06" => "Go down to the boat",
             _ => null
@@ -545,18 +546,13 @@ namespace TheLightHouse
             if (Beat=="A5-B05" && shore && shore.ShoreCue)
             {
                 if(escape && escape.CanDescend && Mathf.Abs(owner.transform.position.y-escape.Landing(true).y)<owner.Settings.standingHeight)
-                    return new("Look toward the shoreline","Ladder to the pier  ·  The Drowned are retreating",
-                        "Take the gallery ladder for a closer look, or follow the spiral to the pier.","ladder-down");
+                    return new("Look toward the shoreline","From the gallery  ·  The Drowned are retreating",
+                        "Look down through the rail toward the boat, then walk down through the tower.");
                 if(owner.transform.position.y<owner.Settings.standingHeight)
                     return new("Look toward the shoreline","Pier  ·  The Drowned are retreating",
                         "Follow the pier lights toward the water.","Dock Trigger");
             }
-            if (Beat is "A5-B01" or "A5-B05" && escape && escape.CanDescend &&
-                Mathf.Abs(owner.transform.position.y-escape.Landing(true).y)<owner.Settings.standingHeight)
-                return new("Take the gallery ladder",Beat=="A5-B01"?"Down to the courtyard":"Down to the pier",
-                    Beat=="A5-B05" ? "Look down through the rail toward the boat to watch them return to sea. The ladder is in the gap on the left." :
-                    "Open the balcony door. Face out at the gap on the left and climb down.","ladder-down");
-            if(Beat=="A5-B02" && AtLadderBase && (!finale || !finale.Breaching)) return ToCrank;
+            if(Beat is "A5-B01" or "A5-B02" && AtLadderBase && (!finale || !finale.Breaching)) return ToCrank;
             // The watch can finish inside cover before the scene handoff.
             // Do not send the player back to a completed station.
             if(storm && owner.gameObject.scene.name=="Act3" && (storm.Completed || Done("A3-B09")))
@@ -565,7 +561,7 @@ namespace TheLightHouse
                 return new("Crank now",finale.BreachWarning,"The dark lets them through. Restore the beam upstairs to stop the breach.","Crank Station");
             if(GateInterception.AwaitingExit)
                 return GateInterception.Defending ? new("Stay behind Crane","Tower entrance","He is holding the way out.")
-                    : new("Follow Crane to the courtyard","Tower front door","Take the spiral down and step through the front door. Crane is guarding the entrance.","tower-front-door");
+                    : new("Follow Crane to the courtyard","Tower front door","Take the spiral down and step through the front door. Crane is guarding the entrance.","tower-step");
             if (!preview && Beat!=null && stalker && stalker.isActiveAndEnabled && !stalker.PostRevealMode)
             {
                 var state=stalker.CurrentState;

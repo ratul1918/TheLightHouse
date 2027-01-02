@@ -28,6 +28,7 @@ namespace TheLightHouse
                 flame.shadows = LightShadows.None;
                 Soften(pivot.transform);
             }
+            if (GameObject.Find("Viewport Driving Rain Particles") is { } rain && rain.TryGetComponent<ParticleSystemRenderer>(out var drops)) ReferenceRain.Soften(drops);
             Read();
         }
 

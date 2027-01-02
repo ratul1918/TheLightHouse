@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 40ea81093ca3d4c24af12dcc1609ad8c, type: 3}
+  m_Name: DAN_CALLS_PAGE
+  m_EditorClassIdentifier: Assembly-CSharp::TheLightHouse.Voice.VoiceLine
+  lineId: DAN_CALLS_PAGE
+  speaker: 0
+  text: "Crane left a page about this. They call your name twice. Only the living call a third time."
+  actingDirection: "To himself, listening"
+  context: "Before the first false call"
+  clip: {fileID: 8300000, guid: 314fbfbc40394c0fa8513a3e50eb2af5, type: 3}
+  audioType: 0
+  spatialMode: 0
+  priority: 100
+  interruptible: 0
+  subtitleOverrideDuration: 0
+  isPlaceholder: 0

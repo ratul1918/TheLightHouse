@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 40ea81093ca3d4c24af12dcc1609ad8c, type: 3}
+  m_Name: BOAT_THIRD_CALL
+  m_EditorClassIdentifier: Assembly-CSharp::TheLightHouse.Voice.VoiceLine
+  lineId: BOAT_THIRD_CALL
+  speaker: 1
+  text: "Three times, and only then. Good lad. Keep her burning, I am standing off until morning."
+  actingDirection: "Dry and warm, from the water"
+  context: "The real voice is answered"
+  clip: {fileID: 8300000, guid: 295fb5d412f94627a9c3e9276bf09fb2, type: 3}
+  audioType: 0
+  spatialMode: 1
+  priority: 100
+  interruptible: 0
+  subtitleOverrideDuration: 0
+  isPlaceholder: 0

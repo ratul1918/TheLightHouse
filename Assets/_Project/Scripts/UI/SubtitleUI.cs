@@ -32,6 +32,13 @@ namespace TheLightHouse
         private bool deviceSpace;
         private Vector2 normalAnchorMin, normalAnchorMax;
 
+        internal bool Saying(string who)
+        {
+            if (activeLine != null && !skipActiveLine && activeLine.speaker == who) return true;
+            foreach (var line in queue) if (line.speaker == who) return true;
+            return false;
+        }
+
         public bool Busy => queue.Count > 0 || playing || autoHideCoroutine != null;
 
         internal void Bind(Text caption, Image plate)

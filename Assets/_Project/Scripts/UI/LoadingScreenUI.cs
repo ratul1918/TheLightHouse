@@ -102,7 +102,7 @@ namespace TheLightHouse
                 2 => ("The lamp is burning. The island falls quiet.", "Follow the spiral down to the locker beside the generator."),
                 3 => ("The knocking stops. A storm closes over Harrow Rock.", "Stay upstairs. Find the hand crank beside the lamp."),
                 4 => ("The beam holds. Crane’s logbook may explain why.", "Find the Marguerite page in the keeper’s room."),
-                _ => ("Water is rising below the tower.", "Take the spiral down and leave through the front door into the courtyard.")
+                _ => ("The sea comes over the wall and throws you toward the pier.", "Cross the yard. Climb the ladder beside the tower door and light the lamp.")
             };
             if (!canvasGroup) yield break;
             for (float elapsed = 0; elapsed < chapterFade; elapsed += Mathf.Min(Time.unscaledDeltaTime, maximumFadeStep))

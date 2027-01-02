@@ -53,6 +53,16 @@ namespace TheLightHouse
             StormLamp("Gallery storm lamp", away * 5.72f + Vector3.up * 26.5f, away, galleryLampStrength, galleryLampReach);
         }
 
+        void Lantern(int act)
+        {
+            var crane = act >= 4 ? FindAnyObjectByType<CraneAnimation>(FindObjectsInactive.Include) : null;
+            if (!crane) return;
+            var lamp = new GameObject("Crane's lamp").AddComponent<CraneLantern>();
+            lamp.transform.SetParent(transform, false);
+            lamp.Wear(crane);
+            Place("Lantern_01", lamp.Pin, new(0, -.15f, 0), new(.125f, .29f, .11f), Quaternion.identity);
+        }
+
         /// <summary>A lamp somebody has stood on the floor, with its back to the given side.</summary>
         internal void StormLamp(string title, Vector3 foot, Vector3 away, float strength, float reach)
         {

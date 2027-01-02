@@ -15,7 +15,7 @@ namespace TheLightHouse
                 // Marks on the ground would show through the water that covers them.
                 else if (r.name.StartsWith("Trace of ") && r.bounds.center is var mark && mark.y < water.Level && water.Surface(mark.x, mark.z) > mark.y + .1f) r.enabled = false;
 
-            var sack = Weathered("Sandbag", "forest_ground_04", new(.40f, .345f, .25f));
+            var sack = Weathered("Sandbag", "sack_jute", new(.80f, .74f, .66f));
             int rows = Mathf.Clamp(Mathf.CeilToInt((water.Height + .12f) / HarrowJoinery.BagRise), 1, 8);
             for (int i = 0; i < RisingWater.Porches.Length; i++)
             {

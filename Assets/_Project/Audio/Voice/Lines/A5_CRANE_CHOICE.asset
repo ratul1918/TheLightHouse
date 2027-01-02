@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 40ea81093ca3d4c24af12dcc1609ad8c, type: 3}
+  m_Name: A5_CRANE_CHOICE
+  m_EditorClassIdentifier: Assembly-CSharp::TheLightHouse.Voice.VoiceLine
+  lineId: A5_CRANE_CHOICE
+  speaker: 3
+  text: "One lamp, boy. They are on me and they are on your stairs. Turn it where you will."
+  actingDirection: "Calm, he already knows"
+  context: "The choice opens"
+  clip: {fileID: 8300000, guid: 353f51400a86435e9d630f0dd50db6fc, type: 3}
+  audioType: 0
+  spatialMode: 1
+  priority: 100
+  interruptible: 0
+  subtitleOverrideDuration: 0
+  isPlaceholder: 0

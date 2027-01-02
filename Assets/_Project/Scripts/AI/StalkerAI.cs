@@ -276,6 +276,7 @@ namespace TheLightHouse
             if(agent){agent.acceleration=Mathf.Clamp(agent.acceleration,9,12);agent.angularSpeed=turnRate;
                 agent.autoRepath=true;
                 agent.obstacleAvoidanceType=ObstacleAvoidanceType.HighQualityObstacleAvoidance;}
+            if (gameObject.scene.name=="Act4") TakeRounds();
             if (actTwo) ResetPatrol();
 
         }
@@ -402,7 +403,7 @@ namespace TheLightHouse
             float load=tide ? Mathf.Clamp01(tide.Depth(transform.position)/.46f) : 0;
             if (CanNavigate)
             {
-                float desired=baseSpeed*readingSpeed*(currentState==StalkerState.Patrol || Time.time<unhurriedUntil?.56f:1f)*Mathf.Lerp(1,submergedPace,load);
+                float desired=baseSpeed*readingSpeed*(currentState==StalkerState.Patrol || Time.time<unhurriedUntil?.56f:1f)*Mathf.Lerp(1,submergedPace,load)*(houseRounds && currentState==StalkerState.Hunt && Time.time>=unhurriedUntil?nightPace:1f);
                 // Brake on the last clear approach, never while rounding an obstacle.
                 if (currentState==StalkerState.Hunt && agent.hasPath && !agent.pathPending)
                 {
@@ -647,7 +648,9 @@ namespace TheLightHouse
                 float angle = (float)route.NextDouble()*Mathf.PI*2;
                 Vector2 offset = new Vector2(Mathf.Cos(angle),Mathf.Sin(angle)) * (searchRadius*Mathf.Sqrt((float)route.NextDouble()));
                 Vector3 destination = searchOrigin + new Vector3(offset.x, 0f, offset.y);
-                MoveTo(herding ? herding.Bias(destination) : destination);
+                // The place Daniel hides in is one of the corners he looks at. He stops in front of it and listens.
+                if (houseRounds && searchedPoints==1 && BeforeCover(out var front)) MoveTo(front);
+                else MoveTo(herding ? herding.Bias(destination) : destination);
             }
             if(!agent.hasPath && !agent.pathPending)
                 transform.Rotate(Vector3.up,searchTurnSpeed*.55f*glance*Time.deltaTime,Space.World);
@@ -735,6 +738,32 @@ namespace TheLightHouse
             return true;
         }
 
+        [Header("Act IV rounds")]
+        [Tooltip("The yard, the hall, the kitchen and the cellar door. He is in the house with Daniel from the start.")]
+        [SerializeField] Vector3[] rounds={new(-.1f,.2f,-2.5f),new(-7.5f,.2f,-7f),new(-8f,.2f,-5.7f),new(-12.6f,.2f,-3.4f),new(-5.6f,.2f,-11.7f),new(-.3f,.2f,-11.7f),new(-2.2f,3.3f,-2f)};
+        [SerializeField,Range(1,1.5f)] float nightPace=1.2f;
+        [SerializeField,Min(0)] float doorPause=2.6f;
+        bool houseRounds;
+        void TakeRounds()
+        {
+            houseRounds=true;
+            waypoints=new Transform[rounds.Length];
+            for(int i=0;i<rounds.Length;i++)
+            {
+                waypoints[i]=new GameObject("House round "+i).transform;
+                waypoints[i].SetParent(transform.parent,false);
+                waypoints[i].position=rounds[i];
+            }
+        }
+        bool BeforeCover(out Vector3 front)
+        {
+            front=default;
+            if(!player || !player.IsHidden || !player.CurrentSpot || !Near(player.transform.position))return false;
+            var pose=player.CurrentSpot.EntryRotation*Vector3.forward;
+            front=new Vector3(player.CoverEntrance.x,transform.position.y,player.CoverEntrance.z)+Vector3.ProjectOnPlane(pose,Vector3.up).normalized*.9f;
+            return true;
+        }
+
         [Header("Losing interest")]
         [SerializeField,Range(1,8)] int loiterStops=3;
         [SerializeField,Min(4)] float moveOffDistance=11;
@@ -771,6 +800,7 @@ namespace TheLightHouse
             // Every ground-floor stop lies within six metres of the generator locker, so he circled a hidden player for good.
             loiter=player && player.IsHidden && Near(player.transform.position) ? loiter+1 : 0;
             if(loiter>=loiterStops && MoveOff(player.transform.position)) { loiter=0; return; }
+            if(houseRounds && loiter==1 && BeforeCover(out var front) && MoveTo(front)) { stuckSince=Time.time;lastProgress=transform.position;ChangeState(StalkerState.Patrol);return; }
             int first=(waypointIndex+(waypoints.Length>2 && route.Next(4)==0?1:0))%waypoints.Length;
             var filter=new NavMeshQueryFilter {agentTypeID=agent.agentTypeID,areaMask=agent.areaMask};
             for(int n=0;n<waypoints.Length;n++)

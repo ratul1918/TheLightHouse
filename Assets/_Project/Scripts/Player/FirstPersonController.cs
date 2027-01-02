@@ -419,7 +419,8 @@ namespace TheLightHouse
             if (groundBefore) lastGroundedTime = Time.time;
             sprinting = canMove && !crouching && groundBefore && input.sqrMagnitude > MovementInputThreshold
                 && Held(sprintAction, ref sprintLatched) && stamina.CanSprint && !tide.Deep;
-            float speed = (crouching ? settings.crouchSpeed : sprinting ? settings.sprintSpeed : settings.walkSpeed) * MoveSpeedMultiplier * tide.Pace * LensShard.Pace;
+            float speed = (crouching ? settings.crouchSpeed : sprinting ? settings.sprintSpeed : settings.walkSpeed) * MoveSpeedMultiplier * tide.Pace * LensShard.Pace
+                * Mathf.Lerp(1, settings.backwardPace, -input.y);
             Vector3 target = (transform.right * input.x + transform.forward * input.y) * speed;
             float rate = input.sqrMagnitude > MovementInputThreshold ? settings.acceleration : settings.deceleration;
             horizontalVelocity = canMove ? Vector3.MoveTowards(horizontalVelocity, target,

@@ -37,7 +37,7 @@ namespace TheLightHouse
         [SerializeField, Min(.1f)] private float maximumSleeveSpan = .49f;
         [SerializeField, Min(.1f)] private float dynamoSleeveSpan = .64f;
         [SerializeField, Range(0f, 1f)] private float torchCurl = .56f;
-        [SerializeField] Vector3 photoSeat = new(.111f,-.107f,.51f);
+        [SerializeField] Vector3 photoSeat = new(.104f,-.107f,.51f);
         [SerializeField] Vector3 torchSeat = new(.028f,.056f,-.181f);
         [SerializeField, Range(-90f, 90f)] float torchRoll = -36f;
         [SerializeField] Vector3 torchBarrelOffset = new(0f, -.002f, .026f);

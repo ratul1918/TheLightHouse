@@ -75,7 +75,7 @@ namespace TheLightHouse
             crankApproachTime = Mathf.Max(0f, crankApproachTime - Time.deltaTime);
             if(!player.IsRecoveringFromCheckpoint&&crankApproachTime<=0f&&lamp&&lamp.CurrentState==TheLightHouse.LampState.Extinguished&&drowned&&drowned.FiguresAtDoor>=settings.figuresAtDoorForFailure)
             {
-                extinguishedTime+=Time.deltaTime;if(extinguishedTime>=settings.extinguishedGrace){extinguishedTime=0;if(player && !player.IsRecoveringFromCheckpoint && !player.Suspended)
+                extinguishedTime+=Time.deltaTime;if(extinguishedTime>=settings.extinguishedGrace){extinguishedTime=0;if(player && !player.IsRecoveringFromCheckpoint && !player.Suspended && !FinaleSiege.Answering)
                     {
                         GameEvents.RaisePlayerSpotted(new("drowned-at-door",player.transform.position));
                         player.SiegeDamage(darknessDamage,drowned.BreachOrigin(player.transform.position));

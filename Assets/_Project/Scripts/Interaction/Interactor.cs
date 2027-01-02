@@ -19,6 +19,7 @@ namespace TheLightHouse
         [SerializeField, Min(0f)] private float fuseAimRadius = .035f;
         [Tooltip("Room round a dial, switch or tape button when nothing else usable is under the crosshair.")]
         [SerializeField, Min(0f)] private float controlAimRadius = .11f;
+        [SerializeField, Min(0f)] private float tapeAimRadius = .2f;
         [SerializeField, Min(0f)] private float coverAimMargin = .22f;
         [SerializeField, Min(0f)] private float reachSeconds = .24f;
         [SerializeField, Min(.1f)] private float axePickupDistance = 1.45f;
@@ -287,6 +288,8 @@ namespace TheLightHouse
                 return direct;
             if (fuseAimRadius > 0f && (direct == null || direct is LanternInteract) &&
                 FindNearbyPhysicalControl(ray, direct is LanternInteract, direct == null ? controlAimRadius : fuseAimRadius) is { } control) return control;
+            // The three tape buttons sit close together on one case, with room round them for a look that is a little off.
+            if ((direct == null || direct is RecordedTransmitter) && FindNearbyPhysicalControl(ray, false, tapeAimRadius) is { DeviceOwner: RecordedTransmitter } button) return button;
             if (direct != null || pickupAimRadius <= 0f) return direct;
 
             int count = Physics.SphereCastNonAlloc(ray, pickupAimRadius, pickupHits, interactionDistance,

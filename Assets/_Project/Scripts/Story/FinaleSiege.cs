@@ -13,8 +13,10 @@ namespace TheLightHouse
         internal static FinaleSiege Current { get; private set; }
 
         [Header("The yard")]
-        [SerializeField, Min(0)] float firstHunter = 3.5f;
-        [SerializeField, Min(1)] float hunterEvery = 6;
+        [SerializeField, Min(0)] float firstHunter = 1.6f;
+        [Tooltip("Seconds to take in the yard from where he stands. Walking on ends them at once.")]
+        [SerializeField, Min(0)] float firstLook = 6;
+        [SerializeField, Min(1)] float hunterEvery = 4.5f;
         [SerializeField, Range(0, 4)] int hunters = 3;
         [SerializeField] Vector2 hunterFrom = new(6, 15);
         [SerializeField, Min(.3f)] float hunterPace = 1.7f;
@@ -24,7 +26,16 @@ namespace TheLightHouse
         [SerializeField] float[] climbers = { 5, 18 };
         [SerializeField] Vector2 climberFrom = new(8, 20);
         [SerializeField, Min(.3f)] float climberPace = 1.35f;
+        [Header("With the lamp out")]
+        [Tooltip("Seconds of darkness before the first one is heard on the stairs, then between one and the next.")]
+        [SerializeField, Min(1)] float darkFirst = 7;
+        [SerializeField, Min(1)] float darkEvery = 13;
+        [SerializeField, Range(1, 3)] int darkTogether = 2;
+        [Header("Crane in the yard")]
+        [SerializeField] Vector3 wardPost = new(-4.6f, .2f, -16.5f);
         [Header("Crane at the door")]
+        [SerializeField, Min(.2f)] float turnSeconds = .8f;
+        [SerializeField, Min(.5f)] float watchSeconds = 3.4f;
         [SerializeField, Min(.5f)] float threshold = .95f;
         [SerializeField, Range(1, 4)] int shoves = 2;
         [SerializeField, Min(4)] float patience = 24;
@@ -38,7 +49,15 @@ namespace TheLightHouse
         FinalePhase phase;
         float yardTime, nextHunter;
         int sent, climbed;
-        Coroutine stand;
+        float looked;
+        Vector3 stood;
+        Coroutine stand, ward, regard;
+        float dark;
+        int darkSent;
+        bool above;
+        DrownedCaller warded;
+        /// <summary>Up at the lamp the dead come on foot and can be met. Nothing unseen may hurt him there.</summary>
+        internal static bool Answering => Current && Current.isActiveAndEnabled && Current.Aloft;
 
         internal static void Clear(DrownedManager shore)
         {
@@ -61,6 +80,7 @@ namespace TheLightHouse
             watch = FindAnyObjectByType<FinaleDirector>();
             if (!player || !shore || !watch) { enabled = false; return; }
             health = player.GetComponent<PlayerHealthState>();
+            nextHunter = firstHunter * Peril.Grace;
             eye = player.GetComponentInChildren<Camera>();
             foreach (var d in FindObjectsByType<Door>()) if (d.name == "Lantern Balcony Door") door = d;
         }
@@ -69,7 +89,15 @@ namespace TheLightHouse
         {
             if (stand != null) StopCoroutine(stand);
             stand = null;
+            EndWard();
+            if (regard != null) StopCoroutine(regard);
+            regard = null;
+            if (player) player.UnlockControls(this);
             Clear(shore);
+            looked = 0;
+            dark = 0;
+            darkSent = 0;
+            above = false;
             yardTime = 0;
             sent = climbed = 0;
             nextHunter = firstHunter * Peril.Grace;
@@ -83,10 +111,21 @@ namespace TheLightHouse
             if (phase != watch.CurrentPhase)
             {
                 phase = watch.CurrentPhase;
-                if (phase == FinalePhase.Hold) { yardTime = 0; sent = climbed = 0; nextHunter = firstHunter * Peril.Grace; }
+                if (phase == FinalePhase.Flood) { yardTime = 0; sent = climbed = 0; nextHunter = firstHunter * Peril.Grace; }
+                if (phase is not (FinalePhase.Flood or FinalePhase.Hold)) EndWard();
+                if (phase == FinalePhase.Escape) Clear(shore);
             }
-            if (phase != FinalePhase.Hold || health.IsCaught || health.IsRecoveringFromCheckpoint || health.Suspended) return;
-            if (player.transform.position.y < yardHeight) { Yard(); return; }
+            if (phase == FinalePhase.Escape || health.IsCaught || health.IsRecoveringFromCheckpoint || health.Suspended) return;
+            if (Aloft != above)
+            {
+                above = Aloft;
+                // Nothing in the yard can follow him up a ladder. What comes up there takes the stairs, and is heard.
+                if (above) foreach (var walker in shore.Callers) if (walker != warded) walker.Leave();
+            }
+            if (Aloft) Dark();
+            if (phase is not (FinalePhase.Flood or FinalePhase.Hold) || !player.MovementEnabled && !(player.Escape && player.Escape.Active)) return;
+            if (player.transform.position.y < yardHeight) { Ward(); Yard(); return; }
+            EndWard();
             // Those below lose him once he is on the stairs.
             if (!Aloft) { foreach (var walker in shore.Callers) if (walker.Figure && walker.Figure.transform.position.y < yardHeight) walker.Leave(); return; }
             Climb();
@@ -94,10 +133,121 @@ namespace TheLightHouse
 
         void Yard()
         {
+            if (looked < firstLook)
+            {
+                if (looked <= 0) stood = player.transform.position;
+                looked += Time.deltaTime;
+                if ((player.transform.position - stood).sqrMagnitude > 9) looked = firstLook;
+                return;
+            }
             yardTime += Time.deltaTime;
             if (sent >= hunters || yardTime < nextHunter) return;
-            nextHunter = yardTime + (shore.Send(player.transform, new(hunterFrom.x * Peril.Grace, hunterFrom.y), hunterPace / Peril.Reach, 40) ? hunterEvery * Peril.Between : 1.2f);
-            sent = Mathf.Max(sent, shore.Callers.Count);
+            bool came = shore.Send(player.transform, new(hunterFrom.x * Peril.Grace, hunterFrom.y), hunterPace / Peril.Reach, 40);
+            if (came) sent++;
+            nextHunter = yardTime + (came ? hunterEvery * Peril.Between : 1.2f);
+        }
+
+        // No light, no wall. They are heard on the stairs, then at the door, and the lamp sends them back down.
+        void Dark()
+        {
+            if (watch.HoldingLight || stand != null || KeeperChoice.Pending || phase is FinalePhase.CraneIntervenes or FinalePhase.Flood)
+            {
+                if (watch.HoldingLight && darkSent > 0)
+                {
+                    bool any = false;
+                    foreach (var walker in shore.Callers) if (!walker.Leaving) { walker.Leave(); any = true; }
+                    if (any) GameEvents.RequestDialogue(new("", "(the light finds them, and they go back down)") { duration = 2.6f });
+                }
+                dark = 0;
+                darkSent = 0;
+                return;
+            }
+            dark += Time.deltaTime;
+            if (dark < darkFirst * Peril.Grace + darkSent * darkEvery * Peril.Between || shore.Callers.Count >= darkTogether) return;
+            if (!shore.Send(player.transform, climberFrom, climberPace + .15f * Mathf.Min(darkSent, 3), 60)) { dark -= 1.5f; return; }
+            darkSent++;
+            GameEvents.RequestDialogue(new("", darkSent == 1 ? "(the lamp is out, and wet feet start up the stairs)" : "(another one, climbing in the dark)") { duration = 3 });
+        }
+
+        // He holds one of them off in the water, so there is a way past.
+        void Ward()
+        {
+            if (ward != null || yardTime > 0 || FindAnyObjectByType<CraneFinale>() is not { } crane || !crane.Agent) return;
+            ward = StartCoroutine(Warding(crane));
+        }
+
+        void EndWard()
+        {
+            if (ward == null) return;
+            StopCoroutine(ward);
+            ward = null;
+            var crane = FindAnyObjectByType<CraneFinale>();
+            if (crane)
+            {
+                crane.GetComponent<GateInterception>()?.SetGuard(null);
+                if (crane.Agent) { crane.Agent.updateRotation = true; if (crane.Agent.isOnNavMesh) crane.Agent.isStopped = false; }
+                crane.StandDown();
+            }
+            if (!warded) return;
+            if (warded.Figure) { warded.Figure.Adversary = null; warded.Figure.Reaching = false; }
+            warded.Held = false;
+            warded.Leave();
+            warded = null;
+        }
+
+        IEnumerator Warding(CraneFinale crane)
+        {
+            if (!NavMesh.SamplePosition(wardPost, out var post, 3, NavMesh.AllAreas)) yield break;
+            crane.Lend();
+            crane.Warp(post.position, Quaternion.LookRotation(Flat(player.transform.position - post.position, Vector3.back)));
+            crane.Agent.isStopped = true;
+            crane.Agent.updateRotation = false;
+            GameEvents.RequestDialogue(new("Thomas Crane", "Up to the light, Daniel. Go. I will hold them here.") { duration = 3.6f, always = true });
+            var block = crane.GetComponent<GateInterception>();
+            if (!block) block = crane.gameObject.AddComponent<GateInterception>();
+            while (!health.IsCaught)
+            {
+                warded = shore.Send(Spot(post.position), new(5, 16), 1.9f, 60);
+                if (!warded) { yield return new WaitForSeconds(1); continue; }
+                Keep(warded, crane);
+                while (warded && !health.IsCaught)
+                {
+                    yield return Shove(crane, block, warded, Time.time + 14);
+                    if (!warded) break;
+                    warded.Mark = Away(warded, crane, 2.4f);
+                    float rest = Time.time + 2.2f;
+                    while (Time.time < rest && warded) { Face(crane, warded.Figure.transform.position); yield return null; }
+                }
+            }
+        }
+
+        Transform Spot(Vector3 at)
+        {
+            var mark = new GameObject("Yard post").transform;
+            mark.SetParent(transform, false);
+            mark.position = at;
+            return mark;
+        }
+
+        // His hands leave the crank for a moment. This is the one thing he should not miss.
+        IEnumerator Regard(Transform who)
+        {
+            while (!player.MovementEnabled && !health.IsCaught) yield return null;
+            if (health.IsCaught || !Aloft) { regard = null; yield break; }
+            player.LockControls(this, true);
+            var back = player.transform.rotation;
+            float pitch = player.ViewPitch;
+            for (float t = 0; t < watchSeconds + turnSeconds * 2 && !health.IsCaught && who; t += Time.deltaTime)
+            {
+                float s = Mathf.SmoothStep(0, 1, t / turnSeconds) * Mathf.SmoothStep(0, 1, (watchSeconds + turnSeconds * 2 - t) / turnSeconds);
+                var to = who.position + Vector3.up * 1.35f - eye.transform.position;
+                var level = Vector3.ProjectOnPlane(to, Vector3.up);
+                player.transform.rotation = Quaternion.Slerp(back, Quaternion.LookRotation(Flat(to, player.transform.forward)), s);
+                player.RestorePitch(Mathf.Lerp(pitch, Mathf.Atan2(-to.y, level.magnitude) * Mathf.Rad2Deg, s));
+                yield return null;
+            }
+            player.UnlockControls(this);
+            regard = null;
         }
 
         void Climb()
@@ -141,6 +291,7 @@ namespace TheLightHouse
             while (Time.time < until && (agent.pathPending || agent.remainingDistance > .2f)) yield return null;
             if (!door.IsOpen) { door.SetLocked(false); door.TryOpen(crane.transform.position); }
             GameEvents.RequestDialogue(new("Thomas Crane", "Do not stop turning, boy. They will not pass me.") { duration = 4, always = true });
+            if (regard == null) regard = StartCoroutine(Regard(crane.transform));
             agent.isStopped = true;
             bool turned = agent.updateRotation;
             agent.updateRotation = false;

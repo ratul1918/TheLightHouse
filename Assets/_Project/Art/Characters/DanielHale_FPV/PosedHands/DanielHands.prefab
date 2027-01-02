@@ -40,7 +40,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 181020085839177278}
-  m_Mesh: {fileID: 4300000, guid: e9434245993324a2b9b606531f4e064c, type: 2}
+  m_Mesh: {fileID: 4300000, guid: b2ffd54fc00654d50b2d87d29e047e98, type: 2}
 --- !u!23 &5210861026426911274
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -334,6 +334,7 @@ MonoBehaviour:
   shoulderOffset: {x: 0.19, y: 1.4, z: 0.04}
   releaseRoll: 8
   plantedPitch: 27
+  hangs: 15
   gripCentre: {x: 0, y: 0.0005, z: 0.0025}
 --- !u!1 &2696946048287632496
 GameObject:
@@ -557,7 +558,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 3946263503353698847}
-  m_Mesh: {fileID: 4300000, guid: e9434245993324a2b9b606531f4e064c, type: 2}
+  m_Mesh: {fileID: 4300000, guid: b2ffd54fc00654d50b2d87d29e047e98, type: 2}
 --- !u!23 &3903421130891073337
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -829,7 +830,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 5579699027160943069}
-  m_Mesh: {fileID: 4300000, guid: e9434245993324a2b9b606531f4e064c, type: 2}
+  m_Mesh: {fileID: 4300000, guid: b2ffd54fc00654d50b2d87d29e047e98, type: 2}
 --- !u!23 &178069127319811095
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -919,7 +920,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 5938363524629237202}
-  m_Mesh: {fileID: 4300000, guid: e9434245993324a2b9b606531f4e064c, type: 2}
+  m_Mesh: {fileID: 4300000, guid: b2ffd54fc00654d50b2d87d29e047e98, type: 2}
 --- !u!23 &8843110297059708876
 MeshRenderer:
   m_ObjectHideFlags: 0

@@ -491,7 +491,12 @@ namespace TheLightHouse
                 if(Time.time-stuckSince<3.5f)return;
                 StopNavigation();
             }
-            if(waitUntil<=0)waitUntil=Time.time+Mathf.Lerp(observationSeconds.x,observationSeconds.y,(float)route.NextDouble());
+            if(waitUntil<=0)
+            {
+                waitUntil=Time.time+Mathf.Lerp(observationSeconds.x,observationSeconds.y,(float)route.NextDouble());
+                // Indoors he tries the handles, and the rattle tells Daniel which room he is in.
+                if(houseRounds && transform.position.z>-9 && transform.position.y<1.5f) { waitUntil+=doorPause; TryHandle(); }
+            }
             if(Time.time>=waitUntil){waitUntil=0;NextPatrolPoint();}
         }
         internal bool Inspects(HidingSpot spot)=>checkingSpot==spot && currentState==StalkerState.CheckHidingSpot;

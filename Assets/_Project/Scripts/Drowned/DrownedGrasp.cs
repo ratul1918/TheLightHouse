@@ -106,6 +106,8 @@ namespace TheLightHouse
                 float rush = Mathf.Clamp01(t / LungeSeconds);
                 figure.Press(walker.transform.position, Press * 1.6f / Peril.Reach, .95f);
                 figure.Presentation.Grasp(face, Mathf.Lerp(.72f, 1, rush), rush);
+                // The hand on his shoulder turns him before it closes, so he always sees what has him.
+                if (away < Within + .45f) Face(face, 320);
                 if (rush < 1) return;
                 if (away > Within + .45f || !Clear(figure)) { Free(AfterMiss); return; }
                 Enter(Phase.Hold);
@@ -120,17 +122,20 @@ namespace TheLightHouse
             Hold(face, t);
         }
 
+        void Face(Vector3 face, float rate)
+        {
+            var sight = figure.Presentation.FacePoint - face;
+            var flat = Vector3.ProjectOnPlane(sight, Vector3.up);
+            if (flat.sqrMagnitude <= .01f) return;
+            walker.transform.rotation = Quaternion.RotateTowards(walker.transform.rotation, Quaternion.LookRotation(flat), rate * Time.deltaTime);
+            walker.RestorePitch(Mathf.MoveTowards(walker.ViewPitch, Mathf.Clamp(-Mathf.Atan2(sight.y, flat.magnitude) * Mathf.Rad2Deg, -30, 35), rate * .4f * Time.deltaTime));
+        }
+
         void Hold(Vector3 face, float t)
         {
             figure.Presentation.Grasp(face, 1, 1);
             // His head is dragged round to the thing that has him.
-            var sight = figure.Presentation.FacePoint - face;
-            var flat = Vector3.ProjectOnPlane(sight, Vector3.up);
-            if (flat.sqrMagnitude > .01f)
-            {
-                walker.transform.rotation = Quaternion.RotateTowards(walker.transform.rotation, Quaternion.LookRotation(flat), 460 * Time.deltaTime);
-                walker.RestorePitch(Mathf.MoveTowards(walker.ViewPitch, Mathf.Clamp(-Mathf.Atan2(sight.y, flat.magnitude) * Mathf.Rad2Deg, -30, 35), 170 * Time.deltaTime));
-            }
+            Face(face, 560);
             if (t > .18f && Controls.Get("Shove")?.WasPressedThisFrame() == true)
             {
                 walker.GetComponent<CameraEffects>()?.Hit(Vector3.back, .3f);

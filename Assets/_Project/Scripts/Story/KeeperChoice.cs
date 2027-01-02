@@ -22,17 +22,20 @@ namespace TheLightHouse
         internal static Fate Result => Current ? Current.fate : Fate.Open;
         internal static bool CraneGone => Result is Fate.DoorHeld or Fate.CraneChose;
 
-        [SerializeField, Min(.5f)] float holdSeconds = 5;
+        [SerializeField, Min(.5f)] float holdSeconds = 3.2f;
         [SerializeField, Min(1)] float patience = 20;
+        [Tooltip("Nothing counts while he turns round and reads what is asked.")]
+        [SerializeField, Min(0)] float readSeconds = 1.8f;
         [SerializeField, Range(2, 30)] float aimAngle = 9;
         [SerializeField, Min(1)] float beamTurn = 70;
         [SerializeField, Min(0)] float breachDelay = 2.4f;
         [SerializeField, Min(1)] float lastSeconds = 7;
-        [SerializeField] Vector3 yard = new(-3, 0, -27);
+        [SerializeField] Vector3 yard = new(-7, 0, -13);
         [Tooltip("The gallery floor hides the yard from the crank. The choice shows him from this place on the tower.")]
         [SerializeField] Vector3 rail = new(-1.1f, 14.5f, -6.2f);
-        [SerializeField, Range(4, 40)] float railView = 12;
-        [SerializeField, Min(0)] float moonlight = 60;
+        [SerializeField, Range(4, 40)] float railView = 7.5f;
+        [SerializeField, Min(0)] float moonlight = 190;
+        [SerializeField, Min(0)] float turnSeconds = .9f;
 
         FirstPersonController player;
         PlayerHealthState health;
@@ -57,6 +60,15 @@ namespace TheLightHouse
         internal float Held => Mathf.Max(onCrane, onDoor) / holdSeconds;
         internal Vector3 CranePoint => crane ? crane.transform.position + Vector3.up * 1.2f : yard;
         internal Vector3 DoorPoint => door ? door.ClosedCentre : Vector3.up * 27.6f;
+        /// <summary>He is far below the floor. His picture hangs on the same bearing, level with Daniel's eyes.</summary>
+        internal Vector3 CraneSight
+        {
+            get
+            {
+                var way = Vector3.ProjectOnPlane(CranePoint - eye.transform.position, Vector3.up).normalized;
+                return eye.transform.position + way * 9 + Vector3.down * 1.1f;
+            }
+        }
 
         sealed class Mark
         {
@@ -172,6 +184,7 @@ namespace TheLightHouse
         void Again()
         {
             StopAllCoroutines();
+            if (player) player.UnlockControls(this);
             choosing = busy = false;
             LampBeamVisual.Aim = null;
             if (crane) crane.StandDown();
@@ -187,8 +200,16 @@ namespace TheLightHouse
             if (!choosing) return;
             if (health.IsCaught) { Drop(); return; }
             var sight = eye.transform;
-            float toCrane = Off(sight, CranePoint), toDoor = Off(sight, DoorPoint);
+            // What the screen names is what counts: the picture or the man, and any part of the door.
+            float toCrane = Mathf.Min(Off(sight, CranePoint), Off(sight, CraneSight) - 4), toDoor = OffDoor(sight);
             bool crn = toCrane < aimAngle && toCrane <= toDoor, dor = !crn && toDoor < aimAngle * 1.6f;
+            // His picture and both labels are kept on the screen, so looking at one of those is looking at him, or at it.
+            if (!crn && !dor)
+            {
+                crn = Under(craneMark.place) || Under(spyglass);
+                dor = !crn && Under(doorMark.place);
+            }
+            if (left > patience - readSeconds) crn = dor = false;
             LampBeamVisual.Aim = crn ? CranePoint : dor ? DoorPoint + Vector3.ProjectOnPlane(DoorPoint, Vector3.up).normalized * 12 + Vector3.down * 2 :
                 sight.position + sight.forward * 60;
             LampBeamVisual.AimSpeed = beamTurn;
@@ -208,6 +229,41 @@ namespace TheLightHouse
             else if (left <= 0) Settle(Fate.CraneChose);
         }
 
+        float OffDoor(Transform sight)
+        {
+            float best = 180;
+            for (int i = -2; i <= 2; i++) best = Mathf.Min(best, Off(sight, DoorPoint + Vector3.up * (i * .5f)));
+            return best;
+        }
+
+        IEnumerator Turn()
+        {
+            player.LockControls(this, true);
+            var body = player.transform;
+            var to = Vector3.ProjectOnPlane(DoorPoint - eye.transform.position, Vector3.up).normalized +
+                Vector3.ProjectOnPlane(CranePoint - eye.transform.position, Vector3.up).normalized;
+            var from = body.rotation;
+            var goal = to.sqrMagnitude > .01f ? Quaternion.LookRotation(to) : from;
+            float pitch = player.ViewPitch;
+            for (float t = 0; t < turnSeconds && !health.IsCaught; t += Time.deltaTime)
+            {
+                float s = Mathf.SmoothStep(0, 1, t / turnSeconds);
+                body.rotation = Quaternion.Slerp(from, goal, s);
+                player.RestorePitch(Mathf.Lerp(pitch, 4, s));
+                yield return null;
+            }
+            player.UnlockControls(this);
+        }
+
+        // Whether the middle of the screen lies on a part of the picture drawn over it.
+        static bool Under(RectTransform part)
+        {
+            if (!part) return false;
+            var canvas = part.GetComponentInParent<Canvas>();
+            return RectTransformUtility.RectangleContainsScreenPoint(part, new(Screen.width * .5f, Screen.height * .5f),
+                canvas && canvas.rootCanvas.renderMode != RenderMode.ScreenSpaceOverlay ? canvas.rootCanvas.worldCamera : null);
+        }
+
         static float Off(Transform sight, Vector3 at) => Vector3.Angle(sight.forward, at - sight.position);
 
         void Ask()
@@ -222,6 +278,7 @@ namespace TheLightHouse
             GameEvents.RequestDialogue(new("Thomas Crane", "One lamp, boy. They are on me and they are on your stairs. Turn it where you will.") { duration = 5.2f, always = true });
             Build();
             Watch();
+            StartCoroutine(Turn());
         }
 
         void Drop()
@@ -322,23 +379,24 @@ namespace TheLightHouse
             DeviceSkin.Plate(plate, new Color(.03f, .06f, .07f, .82f), false, true);
             heading = DeviceSkin.Label(DeviceSkin.Rect(plate, "Heading", new(.04f, .46f), new(.96f, .94f)), "Light Crane, or light the door", 24, DeviceSkin.Bone, TextAnchor.MiddleCenter, true);
             clock = DeviceSkin.Label(DeviceSkin.Rect(plate, "Clock", new(.04f, .08f), new(.96f, .46f)), "", 17, DeviceSkin.Brass, TextAnchor.MiddleCenter);
-            craneMark = Marker(canvas, "CRANE");
-            spyglass = DeviceSkin.Rect(canvas, "From the rail", new(.985f, .755f), new(.985f, .755f));
-            spyglass.pivot = Vector2.one;
-            spyglass.sizeDelta = new(330, 208);
-            spyglass.anchoredPosition = Vector2.zero;
+            craneMark = Marker(canvas, "CRANE", "He lives. They take your stairs.");
+            spyglass = DeviceSkin.Rect(craneMark.place, "From the rail", new(.5f, 1), new(.5f, 1));
+            spyglass.pivot = new(.5f, 0);
+            spyglass.sizeDelta = new(430, 268);
+            spyglass.anchoredPosition = new(0, 6);
             DeviceSkin.Plate(spyglass, DeviceSkin.Brass * new Color(.55f, .55f, .55f, 1), false, true);
             DeviceSkin.Rect(spyglass, "Picture", new(.012f, .02f), new(.988f, .98f)).gameObject.AddComponent<RawImage>().raycastTarget = false;
-            doorMark = Marker(canvas, "THE DOOR");
+            doorMark = Marker(canvas, "THE DOOR", "It holds. He is left in the dark.");
         }
 
-        static Mark Marker(RectTransform canvas, string label)
+        static Mark Marker(RectTransform canvas, string label, string cost)
         {
             var place = DeviceSkin.Rect(canvas, label, new(.5f, .5f), new(.5f, .5f));
-            place.sizeDelta = new(150, 46);
+            place.sizeDelta = new(300, 74);
             DeviceSkin.Plate(place, new Color(.03f, .06f, .07f, .78f), false, true);
-            var name = DeviceSkin.Label(DeviceSkin.Rect(place, "Name", new(.04f, .3f), new(.96f, .96f)), label, 17, DeviceSkin.Bone, TextAnchor.MiddleCenter);
-            var track = DeviceSkin.Rect(place, "Track", new(.08f, .13f), new(.92f, .25f));
+            var name = DeviceSkin.Label(DeviceSkin.Rect(place, "Name", new(.04f, .56f), new(.96f, .97f)), label, 18, DeviceSkin.Bone, TextAnchor.MiddleCenter);
+            DeviceSkin.Label(DeviceSkin.Rect(place, "Cost", new(.03f, .2f), new(.97f, .58f)), cost, 15, DeviceSkin.Bone, TextAnchor.MiddleCenter);
+            var track = DeviceSkin.Rect(place, "Track", new(.06f, .07f), new(.94f, .15f));
             DeviceSkin.Plate(track, new Color(1, 1, 1, .14f));
             var bar = DeviceSkin.Rect(track, "Held", Vector2.zero, new(0, 1));
             return new Mark { place = place, name = name, fill = DeviceSkin.Plate(bar, DeviceSkin.Brass) };
@@ -349,17 +407,21 @@ namespace TheLightHouse
             view.alpha = Mathf.MoveTowards(view.alpha, 1, Time.deltaTime * 3);
             clock.text = crn || dor ? "Hold it there" : $"Look at one of them and keep looking  ·  {Mathf.CeilToInt(left)}";
             Follow();
-            Put(craneMark, CranePoint + Vector3.up * 1.3f, onCrane / holdSeconds, crn);
-            Put(doorMark, DoorPoint + Vector3.up * .9f, onDoor / holdSeconds, dor);
+            Put(craneMark, CraneSight, onCrane / holdSeconds, crn, .175f, .22f, .31f);
+            Put(doorMark, DoorPoint + Vector3.up * .5f, onDoor / holdSeconds, dor, .13f, .26f);
+            // With both of them behind him the labels would lie on each other, so the door steps down.
+            var c = craneMark.place.anchorMin;
+            var d = doorMark.place.anchorMin;
+            if (Mathf.Abs(c.x - d.x) < .29f && d.y > c.y - .12f) doorMark.place.anchorMin = doorMark.place.anchorMax = new(d.x, Mathf.Max(.10f, c.y - .13f));
         }
 
         // Kept on the screen, so the one behind him can still be found.
-        void Put(Mark mark, Vector3 at, float amount, bool on, float side = .08f, float low = .14f)
+        void Put(Mark mark, Vector3 at, float amount, bool on, float side, float low, float high = .74f)
         {
             var local = eye.transform.InverseTransformPoint(at);
             var p = eye.WorldToViewportPoint(at);
             if (local.z < .1f) p = new(local.x < 0 ? side : 1 - side, .5f, 1);
-            var point = new Vector2(Mathf.Clamp(p.x, side, 1 - side), Mathf.Clamp(p.y, low, .74f));
+            var point = new Vector2(Mathf.Clamp(p.x, side, 1 - side), Mathf.Clamp(p.y, low, high));
             mark.place.anchorMin = mark.place.anchorMax = point;
             mark.place.anchoredPosition = Vector2.zero;
             ((RectTransform)mark.fill.transform).anchorMax = new(Mathf.Clamp01(amount), 1);

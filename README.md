@@ -75,7 +75,7 @@ The generator falls silent. Across the courtyard, the keeper steps out of the da
 The generator fails in a storm. You can keep the beacon alive by turning the emergency crank, but every turn makes a sound that Crane can follow. Stop to listen and the light starts to fade.
 
 - **You are not armored.** One or two blows kill Daniel. A hit throws blood across the screen and drops him to a knee. When he dies he falls to the floor.
-- **The dead take hold.** From Act III a Drowned hand can grab you. Shove it off before it bites, or keep the lamp lit. In Act V they hunt you across the yard and climb the stairs while you turn the crank.
+- **The dead take hold.** From Act III a Drowned hand can grab you. Shove it off before it bites, or keep the lamp lit. In Act V they hunt you across the yard and climb the stairs when the lamp goes out.
 - **The night does not wait.** Stand still too long and something comes to look.
 - **They know your name.** The Drowned call “Daniel” twice and stop. A living person calls a third time. Do not answer too early.
 - **The water rises.** The yard floods deeper through Acts III, IV and V. Deep water slows you and makes your steps louder.
@@ -455,7 +455,8 @@ A5-B03, DawnController's completed lit interval to A5-B04, the shoreline sequenc
 epilogue to A5-B06. `StoryDirector` publishes `DawnReached` only after committing A5-B04.
 
 The direct Act 5 scene starts in `Finale` with charge mode active at 0.18. Fourteen Drowned figures press the
-courtyard while Hold progress raises their advance cadence; observed figures still freeze. After A5-B01 the
+courtyard while Hold progress raises their advance cadence; observed figures still freeze. The act opens at the head of the pier, where Act IV
+ends, so Daniel crosses the flooded yard while Crane holds the nearest figures back. After A5-B01 the
 player has a 55-second approach window to climb to the crank. The first effective crank stroke or expiry of
 that window arms the ordinary extinguished-beacon failure rule. A courtyard checkpoint restore grants the
 same approach window. The Drowned advance throughout the approach and the 32-second hold remains in force.

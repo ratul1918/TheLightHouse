@@ -9,7 +9,8 @@ namespace TheLightHouse
     public sealed class EndingUI : MonoBehaviour
     {
         const string DefaultCredits = "Developed by Rafiur Rahman and teams";
-        const string AudioCredits = "\n\nOceanwavescrushing · Luftrum · CC BY 3.0\nWWS Foghorn · Torsten Nilsson / Work With Sounds · CC BY 4.0";
+        const string AudioCredits = "Oceanwavescrushing · Luftrum · CC BY 3.0\nWWS Foghorn · Torsten Nilsson / Work With Sounds · CC BY 4.0";
+        const string TypeCredits = "Cinzel, Cormorant Garamond and Inter · SIL Open Font License 1.1";
         [SerializeField] CanvasGroup group;
         [SerializeField] Text title;
         [SerializeField] Text credits;
@@ -94,6 +95,63 @@ namespace TheLightHouse
             if (group) group.blocksRaycasts = true;
             StartCoroutine(Fade());
         }
+        [Header("The cards before the last one")]
+        [SerializeField, Min(1)] float nameSeconds = 5.5f;
+        [SerializeField, Min(1)] float thanksSeconds = 7.5f;
+        [SerializeField, Range(28, 90)] int nameSize = 62;
+        [SerializeField, Range(20, 48)] int thanksSize = 34;
+
+        Text Line(string id, Vector2 low, Vector2 high, int size, Font font, Color color)
+        {
+            var line = new GameObject(id, typeof(RectTransform), typeof(Text), typeof(Shadow)).GetComponent<Text>();
+            line.transform.SetParent(group.transform, false);
+            line.rectTransform.anchorMin = low;
+            line.rectTransform.anchorMax = high;
+            line.rectTransform.offsetMin = line.rectTransform.offsetMax = Vector2.zero;
+            line.text = Words(id);
+            line.font = font;
+            line.fontSize = size;
+            line.color = color;
+            line.alignment = TextAnchor.MiddleCenter;
+            line.horizontalOverflow = HorizontalWrapMode.Wrap;
+            line.verticalOverflow = VerticalWrapMode.Overflow;
+            line.lineSpacing = 1.15f;
+            line.raycastTarget = false;
+            line.canvasRenderer.SetAlpha(0);
+            var shadow = line.GetComponent<Shadow>();
+            shadow.effectColor = Color.black;
+            shadow.effectDistance = new(1, -2);
+            return line;
+        }
+
+        // Each card comes up, can be read twice, and goes. Holding Space goes straight to the last one.
+        IEnumerator Card(CinematicView eyes, float seconds, params Text[] lines)
+        {
+            foreach (var line in lines) line.CrossFadeAlpha(1, 1.1f, true);
+            for (float t = 0; t < seconds && !(eyes && eyes.Skipped); t += Time.unscaledDeltaTime) yield return null;
+            bool hurried = eyes && eyes.Skipped;
+            foreach (var line in lines) line.CrossFadeAlpha(0, hurried ? .15f : .9f, true);
+            for (float t = 0; t < (hurried ? .15f : 1.1f); t += Time.unscaledDeltaTime) yield return null;
+            foreach (var line in lines) Destroy(line.gameObject);
+        }
+
+        static string Words(string id) => id switch
+        {
+            "Developed by" => "Developed by",
+            "The developers" => "Rafiur Rahman and teams",
+            "Sound thanks" => "Sounds",
+            "Sounds" => AudioCredits,
+            "Type thanks" => "Typefaces",
+            _ => TypeCredits
+        };
+
+        static void Show(Graphic part, bool on, float seconds)
+        {
+            if (!part) return;
+            if (!on) part.canvasRenderer.SetAlpha(0);
+            else part.CrossFadeAlpha(1, seconds, true);
+        }
+
         IEnumerator Fade()
         {
             if (title)
@@ -109,14 +167,16 @@ namespace TheLightHouse
                 credits.font=ChartTypefaces.Serif;
                 credits.alignment=TextAnchor.MiddleCenter;
                 credits.lineSpacing=1.08f;
-                credits.resizeTextForBestFit=true;
-                credits.resizeTextMinSize=14;
-                credits.resizeTextMaxSize=creditSize;
-                credits.rectTransform.anchorMin=new Vector2(.06f,.27f);
-                credits.rectTransform.anchorMax=new Vector2(.94f,.56f);
-                credits.text = (string.IsNullOrWhiteSpace(creditsText) ? DefaultCredits : creditsText) +
-                    AudioCredits + "\n\nCinzel, Cormorant Garamond and Inter · SIL Open Font License 1.1";
+                credits.resizeTextForBestFit=false;
+                credits.fontSize=Mathf.Max(creditSize, 32);
+                credits.verticalOverflow=VerticalWrapMode.Overflow;
+                credits.rectTransform.anchorMin=new Vector2(.06f,.31f);
+                credits.rectTransform.anchorMax=new Vector2(.94f,.54f);
+                credits.text = "<size=44>" + (string.IsNullOrWhiteSpace(creditsText) ? DefaultCredits : creditsText) + "</size>\n\n<size=21>" +
+                    AudioCredits + "\n" + TypeCredits + "</size>";
             }
+            Show(title, false, 0);
+            Show(credits, false, 0);
             var eyes = player ? player.GetComponent<CinematicView>() : null;
             if (eyes) eyes.Begin(this,false,false);
             float elapsed=0;
@@ -126,6 +186,21 @@ namespace TheLightHouse
                 if(group) group.alpha=CinematicView.Ease(elapsed/fadeDuration);
                 yield return null;
             }
+            if (group && !(eyes && eyes.Skipped))
+            {
+                var gold = new Color32(255, 227, 170, 255);
+                var pale = new Color32(224, 219, 206, 255);
+                yield return Card(eyes, nameSeconds,
+                    Line("Developed by", new(.1f, .56f), new(.9f, .64f), 34, ChartTypefaces.Serif, pale),
+                    Line("The developers", new(.05f, .42f), new(.95f, .56f), nameSize, ChartTypefaces.Display, gold));
+                yield return Card(eyes, thanksSeconds,
+                    Line("Sound thanks", new(.1f, .68f), new(.9f, .76f), 38, ChartTypefaces.Display, gold),
+                    Line("Sounds", new(.08f, .50f), new(.92f, .66f), thanksSize, ChartTypefaces.Serif, pale),
+                    Line("Type thanks", new(.1f, .38f), new(.9f, .46f), 38, ChartTypefaces.Display, gold),
+                    Line("Types", new(.08f, .24f), new(.92f, .37f), thanksSize, ChartTypefaces.Serif, pale));
+            }
+            Show(title, true, 1.2f);
+            Show(credits, true, 1.2f);
             if(eyes) eyes.End(this);
             if (group)
             {

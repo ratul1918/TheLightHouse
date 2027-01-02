@@ -60,6 +60,8 @@ namespace TheLightHouse
         float side;
         internal bool LookingBack => index >= pivots && !AtRest && Depth > .18f && Depth < .37f;
         internal bool AtRest => index >= pivots + strides + 1;
+        internal Vector3 Course => direction;
+        internal Vector3 End => start + direction * distance;
         internal float Water => tide + FerrySwell.Field(actor.position, sea).y;
         internal float Depth => Mathf.Max(0, Water - actor.position.y);
 

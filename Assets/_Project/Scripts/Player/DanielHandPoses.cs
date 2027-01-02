@@ -86,6 +86,8 @@ namespace TheLightHouse
         [SerializeField] Vector3 shoulderOffset=new(.19f,1.4f,.04f);
         [SerializeField,Range(0,24)] float releaseRoll=8;
         [SerializeField,Range(10,40)] float plantedPitch=27;
+        [Tooltip("The arms hang from the rung instead of reaching straight at the eye, so they never fill the picture.")]
+        [SerializeField,Range(0,30)] float hangs=15;
         [SerializeField] Vector3 gripCentre=new(0,.0005f,.0025f);
         void Plant(Transform hand, GalleryEscape ladder, bool right)
         {
@@ -102,7 +104,7 @@ namespace TheLightHouse
             float free=ladder.FreeHand(right);
             var forearm=Vector3.ProjectOnPlane(grip-elbow,across);
             float bend=Vector3.SignedAngle(ladder.transform.forward,forearm,across);
-            float roll=-plantedPitch+Mathf.Clamp(bend+plantedPitch,-12,12)*.45f-releaseRoll*free;
+            float roll=-plantedPitch-hangs+Mathf.Clamp(bend+plantedPitch,-12,12)*.45f-releaseRoll*free;
             Seat(hand,grip,across,Quaternion.AngleAxis(roll,across)*ladder.transform.forward);
             hand.position-=hand.rotation*gripCentre;
         }

@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 40ea81093ca3d4c24af12dcc1609ad8c, type: 3}
+  m_Name: A5_CRANE_YARD
+  m_EditorClassIdentifier: Assembly-CSharp::TheLightHouse.Voice.VoiceLine
+  lineId: A5_CRANE_YARD
+  speaker: 3
+  text: "Up to the light, Daniel. Go. I will hold them here."
+  actingDirection: "Low, short of breath, sure of himself"
+  context: "Crane holds them in the flooded yard"
+  clip: {fileID: 8300000, guid: a33d7e5af9cd4638a2d4c511aedcbedd, type: 3}
+  audioType: 0
+  spatialMode: 1
+  priority: 100
+  interruptible: 0
+  subtitleOverrideDuration: 0
+  isPlaceholder: 0

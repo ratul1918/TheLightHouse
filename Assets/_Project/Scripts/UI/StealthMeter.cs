@@ -71,7 +71,7 @@ namespace TheLightHouse
 
         void Pulse(NoiseEmittedEvent sound)
         {
-            if (!sound.PlayerAction || sound.Loudness <= 0) return;
+            if (Peace || !sound.PlayerAction || sound.Loudness <= 0) return;
             float now = Time.time;
             // Paired door leaves and quieter simultaneous footsteps must not erase a peak.
             if (now >= holdUntil || sound.Loudness >= peak)
@@ -87,14 +87,27 @@ namespace TheLightHouse
 
         void Registered(NoiseEmittedEvent sound)
         {
-            if (!sound.PlayerAction || Time.time < nextDetection) return;
+            if (Peace || !sound.PlayerAction || Time.time < nextDetection) return;
             detected = true;
             messageUntil = Time.time + messageSeconds;
             nextDetection = nextDanger = Time.time + warningInterval;
         }
 
+        // By daylight nothing is listening.
+        FinaleDirector finale;
+        bool looked;
+        bool Peace
+        {
+            get
+            {
+                if (!looked) { looked = true; finale = FindAnyObjectByType<FinaleDirector>(); }
+                return finale && finale.CurrentPhase == FinalePhase.Escape;
+            }
+        }
+
         void Update()
         {
+            if (Peace) { holdUntil = messageUntil = restAt = 0; peak = 0; }
             float now = Time.time;
             if (!status || Time.deltaTime <= 0) return;
             float target = peak * Mathf.Clamp01(1 - (now - holdUntil) / decaySeconds);

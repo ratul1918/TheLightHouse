@@ -152,9 +152,9 @@ namespace TheLightHouse
                     "A4-B02" => "Cellar unlocked · trace the signal",
                     "A4-B03" => "Recording saved · inspect the ledger",
                     "A4-B04" => "Ledger read · follow Crane’s trail",
-                    "A5-B01" => "Courtyard flooded · return to the lamp",
+                    "A5-B01" => "Yard flooded · up the ladder to the lamp",
                     "A5-B02" => "Beam steady · keep it burning",
-                    "A5-B04" => "First light · gallery ladder to courtyard",
+                    "A5-B04" => "First light · down through the tower",
                     _ => null
                 };
             Dirty();
@@ -543,6 +543,7 @@ namespace TheLightHouse
                     WatchCourse.BarTarget or WatchCourse.PinTarget =>FindAnyObjectByType<StormSiege>()?.Target,
                     // Each shutter has its own name here, because a mark that has been found is remembered by its name.
                     _ when name.StartsWith(WatchCourse.ShutterTarget)=>FindAnyObjectByType<StormSiege>()?.Target,
+                    "tower-step"=>GateInterception.Step,
                     "boat"=>FindAnyObjectByType<BoatEnding>()?.transform,
                     "receiver"=>FindAnyObjectByType<RadioSignalTracker>()?.transform,
                     "recorder"=>FindAnyObjectByType<RecordedTransmitter>()?.transform,

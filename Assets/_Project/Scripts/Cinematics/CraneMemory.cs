@@ -9,6 +9,16 @@ namespace TheLightHouse
         [SerializeField] Vector3 rememberedPlace = new(-2.84f,.17f,-27.24f);
         [SerializeField] Vector3 childEye = new(-2.36f,1.23f,-28.47f);
         [SerializeField, Range(-65f,65f)] float faceTurn = -35f;
+        [Header("The camera and the man come to each other")]
+        [Tooltip("He bends down to the child. Metres, and when it begins and ends.")]
+        [SerializeField, Range(0,.5f)] float stoop = .24f;
+        [SerializeField] Vector2 stoopBetween = new(2.1f, 4.3f);
+        [SerializeField, Range(0,.6f)] float lowStart = .30f;
+        [SerializeField, Min(.1f)] float riseSeconds = 2.5f;
+        [SerializeField, Range(0,.5f)] float comeCloser = .24f;
+        [SerializeField, Range(0,.4f)] float drift = .13f;
+        [Tooltip("He looks away to the sea before the memory closes.")]
+        [SerializeField] Vector2 turnAway = new(5.4f, 7.3f);
         CraneAnimation actor;
         [SerializeField, Range(0,8)] float leanTowardChild=4.5f;
         [SerializeField, Range(0,.3f)] float initialGazeDrop = .16f;
@@ -97,7 +107,11 @@ namespace TheLightHouse
             if (!human || !eye || !actor) return;
             float time = Time.time - started;
             Vector3 toChild = childEye-rememberedPlace;
-            human.SetPositionAndRotation(rememberedPlace,Quaternion.LookRotation(Vector3.ProjectOnPlane(toChild,Vector3.up))*Quaternion.Euler(0,faceTurn,0)*rotation);
+            bool still = CinematicView.Current && CinematicView.Current.Reduced;
+            float down = still ? 1 : CinematicView.Ease(Mathf.InverseLerp(stoopBetween.x, stoopBetween.y, time));
+            float leaving = still ? 0 : CinematicView.Ease(Mathf.InverseLerp(turnAway.x, turnAway.y, time));
+            float bow = stoop * down * (1 - .35f * leaving);
+            human.SetPositionAndRotation(rememberedPlace + Vector3.down * bow,Quaternion.LookRotation(Vector3.ProjectOnPlane(toChild,Vector3.up))*Quaternion.Euler(0,faceTurn,0)*rotation);
             float nod = Mathf.SmoothStep(0,1,Mathf.InverseLerp(.45f,2.6f,time));
             bool reduced=CinematicView.Current && CinematicView.Current.Reduced;
             if (!reduced && chest && Time.deltaTime>0)
@@ -105,7 +119,7 @@ namespace TheLightHouse
                 balance.Recognition(human,nod);
                 float settle=nod*(1-Mathf.SmoothStep(0,1,Mathf.InverseLerp(4.4f,6.1f,time)));
                 var right=Vector3.Cross(Vector3.up,toChild).normalized;
-                chest.rotation=Quaternion.AngleAxis(leanTowardChild*settle+.7f*Mathf.Sin(time*1.5f),right)*chest.rotation;
+                chest.rotation=Quaternion.AngleAxis(leanTowardChild*settle+11*down*(1-.6f*leaving)+.7f*Mathf.Sin(time*1.5f),right)*chest.rotation;
             }
             float recognition = reduced ? 1 : Mathf.SmoothStep(0,1,time/recognitionSeconds);
             // Lower the reaching arm as recognition settles, preserving the clip's wrist and finger curl.
@@ -116,7 +130,12 @@ namespace TheLightHouse
                 var release=Quaternion.FromToRotation(reach,Vector3.down);
                 leadingArm.rotation=Quaternion.RotateTowards(Quaternion.identity,release,armSettleDegrees*amount)*leadingArm.rotation;
             }
-            var focus = childEye - Vector3.up * (initialGazeDrop * (1-recognition));
+            var side = Vector3.Cross(Vector3.up, Vector3.ProjectOnPlane(toChild, Vector3.up)).normalized;
+            // The child looks at the coat first, then up. Then the father bends, and the two faces are level.
+            float raised = still ? 1 : CinematicView.Ease(time / riseSeconds);
+            var lens = childEye + Vector3.down * (lowStart * (1 - raised)) - toChild.normalized * (comeCloser * down * (1 - .5f * leaving)) +
+                side * (still ? 0 : drift * (CinematicView.Ease(time / 9f) - .5f));
+            var focus = lens - Vector3.up * (initialGazeDrop * (1-recognition));
             if (calibrated && head && Time.deltaTime>0)
             {
                 var contact = Quaternion.LookRotation(focus-head.position) * headRest;
@@ -126,10 +145,13 @@ namespace TheLightHouse
                     head.rotation=Quaternion.AngleAxis(answeringNod*Mathf.Pow(Mathf.Sin(Mathf.PI*pause),2),
                         Vector3.Cross(Vector3.up,toChild).normalized)*head.rotation;
             }
+            if (leaving > 0 && head && Time.deltaTime > 0) head.rotation = Quaternion.AngleAxis(-34 * leaving, Vector3.up) * Quaternion.AngleAxis(-7 * leaving, side) * head.rotation;
+            if (fill) fill.intensity = reflectedLight * (1 - .55f * leaving);
+            if (leaving > .5f) focus = lens + side * 6;
             actor.FocusEyes(focus,Mathf.Lerp(.55f,1,recognition));
             float breath = CinematicView.Current && CinematicView.Current.Reduced ? 0 : Mathf.Sin(time*1.45f);
-            Vector3 gaze = rememberedPlace + portraitOffset + Vector3.up*(1.55f+.035f*nod+.005f*breath);
-            eye.transform.SetPositionAndRotation(childEye,Quaternion.LookRotation(gaze-childEye));
+            Vector3 gaze = rememberedPlace + portraitOffset + Vector3.up*(1.55f+.035f*nod+.005f*breath - .85f*bow - .34f*(1-raised));
+            eye.transform.SetPositionAndRotation(lens,Quaternion.LookRotation(gaze-lens));
         }
 
         internal void Restore()

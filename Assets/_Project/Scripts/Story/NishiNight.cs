@@ -59,7 +59,20 @@ namespace TheLightHouse
             call.onIgnored.AddListener(Silence);
         }
 
+        void OnEnable() => GameEvents.StoryBeatTriggered += Beat;
+        void OnDisable() => GameEvents.StoryBeatTriggered -= Beat;
         void OnDestroy() { if (active == this) active = null; }
+
+        // First light silences them, even in the middle of a name.
+        void Beat(StoryBeatTriggeredEvent e)
+        {
+            if (e.Id != "A5-B04") return;
+            if (call) call.Cease();
+            if (source) source.Stop();
+            if (spoken != null && SubtitleUI.Instance) SubtitleUI.Instance.Skip(spoken);
+            spoken = null;
+            current = -1;
+        }
 
         string Key(int index) => $"nishi/{act}/{index}";
         NishiSettings.Entry Entry => settings.calls[current];
@@ -67,6 +80,9 @@ namespace TheLightHouse
         // The gallery door and the lamp below are trouble enough while they last.
         bool Ready(NishiSettings.Entry e) => story && !story.HasCompleted("A5-B04") && (string.IsNullOrEmpty(e.afterBeat) || story.HasCompleted(e.afterBeat)) &&
             (e.afterTurns == 0 || storm && storm.TurnsDone >= e.afterTurns && !storm.Blocked);
+
+        bool Troubled => health && (health.IsHidden || health.IsCaught) || DrownedGrasp.Current is { } hand && (hand.Holding || hand.Reaching) ||
+            crane && crane.isActiveAndEnabled && !crane.PostRevealMode && crane.CurrentState is StalkerAI.StalkerState.Hunt or StalkerAI.StalkerState.CheckHidingSpot;
 
         bool Calm => player && !KeeperChoice.Pending && player.MovementEnabled && !player.InteractionBlocked && player.Grounded && !health.IsCaught && !health.IsHidden &&
             !health.IsRecoveringFromCheckpoint && !MiniGameScreen.IsOpen && !DevicePopup.IsOpen && !LogbookReaderUI.Reading &&
@@ -77,7 +93,19 @@ namespace TheLightHouse
 
         void Update()
         {
-            if (Time.deltaTime <= 0 || !call || call.Running) return;
+            if (Time.deltaTime <= 0 || !call) return;
+            if (call.Running)
+            {
+                // Nobody calls over a chase or into a cupboard. It waits, and starts again from the first call.
+                if (!Troubled) return;
+                call.Cease();
+                if (source) source.Stop();
+                if (spoken != null && SubtitleUI.Instance) SubtitleUI.Instance.Skip(spoken);
+                spoken = null;
+                due = Time.time + 12;
+                quiet = 0;
+                return;
+            }
             if (current < 0)
             {
                 due = -1;

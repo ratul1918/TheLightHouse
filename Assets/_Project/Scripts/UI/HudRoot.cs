@@ -428,6 +428,17 @@ namespace TheLightHouse
             r.anchorMax = new(Mathf.Lerp(span.x, span.y, Mathf.Clamp01(value)), r.anchorMax.y);
             r.offsetMin = r.offsetMax = Vector2.zero;
         }
+        FinaleDirector finale;
+        bool finaleSought;
+        bool Dawn
+        {
+            get
+            {
+                if (!finaleSought) { finaleSought = true; finale = FindAnyObjectByType<FinaleDirector>(); }
+                return finale && finale.CurrentPhase == FinalePhase.Escape;
+            }
+        }
+
         void SetLamp(float value, LampState state)
         {
             bool changed = displayedLamp != state;
@@ -458,6 +469,7 @@ namespace TheLightHouse
                     _ => "LAMP  /  UNLIT"
                 };
             }
+            if (Dawn) { if (lampGroup) lampGroup.alpha = 0; return; }
             // The charge drifts every frame. Away from the lamp it is only news
             // when its state changes or the beam is about to fail.
             bool beside = player && player.position.y > lampRoomHeight;

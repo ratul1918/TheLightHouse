@@ -125,6 +125,8 @@ namespace TheLightHouse
             }
             if (dawn) Destroy(dawn.gameObject);
             dawn = null;
+            Cut(Shot.Daniel);
+            Clear(false);
             if (story && story.Eye && originalFov > 0) story.Eye.fieldOfView = originalFov;
             if (story) story.End(this);
             if (!player) return;
@@ -165,6 +167,8 @@ namespace TheLightHouse
                 if(doorway) doorway.ReleaseForShore();
                 if (KeeperChoice.CraneGone) FrameSea(); else FrameFarewell();
                 staged=true;
+                home = story && story.Eye ? story.Eye.transform.localPosition : Vector3.zero;
+                Clear(true);
                 if(story)
                 {
                     yield return null;
@@ -198,6 +202,7 @@ namespace TheLightHouse
                 foreach (var line in new[] { daniel, hum, farewellLine })
                 {
                     if (SkipRequested()) break;
+                    Cut(line == hum ? Shot.Beside : Shot.Daniel);
                     GameEvents.RequestDialogue(line);
                     nod=0;
                     float began=Time.time;
@@ -241,15 +246,20 @@ namespace TheLightHouse
                 {
                     attention = 0;
                     stride.BeginWalk();
+                    float walked = 0;
                     float lookTime = 0;
                     while (!stride.AtRest && !SkipRequested())
                     {
                         stride.Advance(Time.deltaTime);
                         if (stride.LookingBack || lookTime > 0) lookTime += Time.deltaTime;
+                        walked += Time.deltaTime;
+                        // From the sea he is a man walking away from his own lighthouse. The last look is Daniel's.
+                        Cut(walked > 1.1f && lookTime <= 0 && !stride.AtRest ? Shot.Sea : Shot.Daniel);
                         attention = lookTime>0 ? Mathf.SmoothStep(0,1,lookTime/.33f)*
                             (1-Mathf.SmoothStep(0,1,(lookTime-lastGlance+.35f)/.35f)) : 0;
                         yield return null;
                     }
+                    Cut(Shot.Daniel);
                     if (!SkipRequested())
                     {
                         attention = 0;
@@ -282,6 +292,7 @@ namespace TheLightHouse
                 if (story) yield return story.MoveLids(this, true, .09f);
             }
             staged = false;
+            Cut(Shot.Daniel);
             stride?.Release();
             stride = null;
             if (crane) crane.gameObject.SetActive(false);
@@ -460,6 +471,78 @@ namespace TheLightHouse
             target.y = Mathf.Max(stride.Water + .06f, target.y);
             focus = Vector3.SmoothDamp(focus, target, ref focusVelocity, trackingSeconds);
             player.FollowPeek(focus);
+            Hold();
+        }
+
+        enum Shot { Daniel, Beside, Sea }
+        Shot shot;
+        float shotAt;
+        Vector3 home, seat, seatDrift;
+        readonly System.Collections.Generic.List<Renderer> cleared = new();
+
+        // A cut is a cut. Nothing flies through the air, and a place with something in front of it is not used.
+        void Cut(Shot next)
+        {
+            if (shot == next || !story || !story.Eye) { if (!story) shot = Shot.Daniel; return; }
+            if (next != Shot.Daniel && !Find(next)) return;
+            bool was = shot != Shot.Daniel;
+            shot = next;
+            shotAt = Time.time;
+            if (next == Shot.Daniel && was) story.Eye.transform.localPosition = home;
+        }
+
+        bool Find(Shot next)
+        {
+            if (!crane || stride == null || !face || !player) return false;
+            var eye = player.transform.position + Vector3.up * 1.6f;
+            var line = Vector3.ProjectOnPlane(crane.position - eye, Vector3.up).normalized;
+            var head = face.position;
+            float water = stride.Water;
+            for (int side = 0; side < (next == Shot.Sea ? 3 : 2); side++)
+            {
+                if (next == Shot.Beside)
+                {
+                    var across = Quaternion.Euler(0, side == 0 ? 62 : -62, 0) * -line;
+                    seat = head + across * 1.9f;
+                    seat.y = Mathf.Max(water + .5f, head.y - .34f);
+                    seatDrift = Vector3.Cross(Vector3.up, across) * (side == 0 ? .09f : -.09f);
+                }
+                else
+                {
+                    var way = Quaternion.Euler(0, side == 0 ? 14 : side == 1 ? -14 : 30, 0) * stride.Course;
+                    seat = stride.End + way * 2.7f;
+                    seat.y = water + .46f;
+                    seatDrift = -way * .07f;
+                }
+                if (!Physics.CheckSphere(seat, .22f, CollisionLayers.PlayerClearanceMask, QueryTriggerInteraction.Ignore) &&
+                    !Physics.Linecast(seat, head, CollisionLayers.PlayerClearanceMask, QueryTriggerInteraction.Ignore)) return true;
+            }
+            return false;
+        }
+
+        void Hold()
+        {
+            if (shot == Shot.Daniel || !story || !story.Eye || !face) return;
+            float t = story.Reduced ? 0 : Time.time - shotAt;
+            var lens = seat + seatDrift * t;
+            var look = shot == Shot.Beside ? face.position + Vector3.down * .07f : crane.position + Vector3.up * 1.32f;
+            story.Eye.transform.SetPositionAndRotation(lens, Quaternion.LookRotation(look - lens));
+            story.Eye.fieldOfView = shot == Shot.Beside ? 34 : 44;
+        }
+
+        // Nobody else is in this picture. The dead are far out by now, and one cut off at the edge only looked like a mistake.
+        void Clear(bool away)
+        {
+            if (!away)
+            {
+                foreach (var r in cleared) if (r) r.enabled = true;
+                cleared.Clear();
+                return;
+            }
+            if (cleared.Count > 0) return;
+            foreach (var dead in FindObjectsByType<DrownedFigure>())
+                if (Vector3.Distance(dead.transform.position, transform.position) < 32)
+                    foreach (var r in dead.GetComponentsInChildren<Renderer>()) if (r.enabled) { r.enabled = false; cleared.Add(r); }
         }
 
         [SerializeField,Range(0,25)] float wristSettle=12;

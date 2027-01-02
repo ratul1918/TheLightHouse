@@ -11,6 +11,25 @@ namespace TheLightHouse
         [SerializeField] Transform stalker;
         [SerializeField] PlayerHealthState player;
         [SerializeField,Range(-30,0)] float approachYaw=-22;
+        float openYaw;
+        // Some cabinets face a wall. He looks out through the side where there is a room to see.
+        void FindView()
+        {
+            openYaw=0;
+            if(gameObject.scene.name!="Act4")return;
+            var eye=Pose.position+Vector3.up*1.35f;
+            float best=-1;
+            for(int i=-5;i<=5;i++)
+            {
+                float seen=6;
+                foreach(var hit in Physics.RaycastAll(eye,Pose.rotation*Quaternion.Euler(4,i*15,0)*Vector3.forward,6,Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore))
+                    if(!hit.transform.IsChildOf(transform) && !(player && hit.transform.IsChildOf(player.transform)))seen=Mathf.Min(seen,hit.distance);
+                seen-=Mathf.Abs(i)*.16f;
+                if(seen<=best)continue;
+                best=seen;
+                openYaw=i*15;
+            }
+        }
         internal Quaternion EntryRotation
         {
             get
@@ -21,7 +40,7 @@ namespace TheLightHouse
                 {
                     "lantern-cabinet" when gameObject.scene.name=="Act3" => -83f,
                     "generator-locker" when gameObject.scene.name=="Act2" => approachYaw,
-                    _ => 0
+                    _ => openYaw
                 };
                 return Pose.rotation*Quaternion.Euler(0,yaw,0);
             }
@@ -59,7 +78,7 @@ namespace TheLightHouse
         internal bool HoldingBreath => hold != null && hold.IsPressed() && breath > 0 && !RecoveringBreath;
         InputAction interact,hold;
         public Transform Pose=>hidingPose?hidingPose:transform;
-        public float PeekYaw => Id=="generator-locker" && gameObject.scene.name=="Act2" ? Mathf.Max(26f,peekYaw) : peekYaw;
+        public float PeekYaw => Id=="generator-locker" && gameObject.scene.name=="Act2" ? Mathf.Max(26f,peekYaw) : gameObject.scene.name=="Act4" ? Mathf.Max(34f,peekYaw) : peekYaw;
         public float PeekPitch=>peekPitch;
         public string Id=>spotId;
         public string Prompt=>prompt;
@@ -87,6 +106,7 @@ namespace TheLightHouse
                 investigator=FindAnyObjectByType<StalkerAI>(FindObjectsInactive.Include);
                 if(investigator && investigator.gameObject.scene==gameObject.scene) stalker=investigator.transform;
             }
+            FindView();
             occupied=true;
             released=false;
             nextNoise=Time.time+breathInterval;

@@ -83,6 +83,7 @@ namespace TheLightHouse
             if(guardedOpponent)guardedOpponent.cullingMode=opponentMode;
             guardedBody=guardedOpponent=null;
         }
+        internal static Transform Step {get;private set;}
         internal static bool AwaitingExit {get;private set;}
         internal static bool Defending {get;private set;}
 
@@ -114,6 +115,9 @@ namespace TheLightHouse
                 if(!threat){Debug.LogWarning("Gate cover path unavailable");yield break;}
             }
             AwaitingExit=true;
+            // The scene begins a step beyond the door, so the mark stands there and not on the door.
+            if(!Step)Step=new GameObject("Tower step").transform;
+            Step.position=guard;
             GameEvents.RaiseObjectiveChanged("Follow Crane to the tower entrance");
             while(player && keeper && threat)
             {

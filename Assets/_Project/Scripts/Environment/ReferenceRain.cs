@@ -52,6 +52,7 @@ namespace TheLightHouse
             mediumQuality = System.Array.IndexOf(qualityNames, "Mac");
             highQuality = System.Array.IndexOf(qualityNames, "PC");
             ultraQuality = System.Array.IndexOf(qualityNames, "Ultra");
+            Soften(rainRenderer);
             particles.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
             var main = particles.main;
             main.playOnAwake = false;
@@ -74,6 +75,27 @@ namespace TheLightHouse
             shape.scale = new Vector3(emitterArea.x, .4f, emitterArea.y);
             var emission = particles.emission;
             emission.rateOverTime = 0f;
+        }
+
+        /// <summary>Drops close to the eye used to stand there as flat grey bars. This water fades before it gets that near.</summary>
+        internal static void Soften(ParticleSystemRenderer rain)
+        {
+            var shader = Resources.Load<Shader>("HarrowRain");
+            if (!rain || !shader || !rain.sharedMaterial) return;
+            var water = new Material(shader) { name = "Harrow rain", renderQueue = rain.sharedMaterial.renderQueue };
+            if (rain.sharedMaterial.HasProperty("_BaseColor"))
+            {
+                // The soft edges take about half of the light away again.
+                var color = rain.sharedMaterial.GetColor("_BaseColor");
+                color.a = Mathf.Min(1, color.a * 1.9f);
+                water.SetColor("_BaseColor", color);
+            }
+            rain.sharedMaterial = water;
+        }
+
+        void OnDestroy()
+        {
+            if (rainRenderer && rainRenderer.sharedMaterial && rainRenderer.sharedMaterial.name == "Harrow rain") Destroy(rainRenderer.sharedMaterial);
         }
 
         internal void SetWeather(float rain, float windStrength)

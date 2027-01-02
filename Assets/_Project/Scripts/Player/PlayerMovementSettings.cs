@@ -10,6 +10,8 @@ namespace TheLightHouse
         [Min(0)] public float walkSpeed = 3.2f;
         [Min(0)] public float sprintSpeed = 6f;
         [Min(0)] public float crouchSpeed = 1.7f;
+        [Tooltip("Nobody walks backward as fast as forward. This is why he cannot be backed away from.")]
+        [Range(.4f, 1)] public float backwardPace = .8f;
         [Min(0)] public float acceleration = 14f;
         [Min(0)] public float deceleration = 18f;
         [Range(0, 1)] public float airControl = .15f;

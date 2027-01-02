@@ -35,11 +35,13 @@ namespace TheLightHouse
             dressing.Climb(act);
             dressing.Refit(act);
             dressing.Mend(act);
+            dressing.Lantern(act);
             dressing.Landscape(scene);
             dressing.Rise(act);
             NishiNight.Begin(root, act);
             LensShard.Begin(root, act);
             KeeperChoice.Begin(root, act);
+            YardHunt.Begin(root, act);
         }
 
         Mesh cabinetShell;

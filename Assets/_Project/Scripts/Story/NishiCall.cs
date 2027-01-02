@@ -78,6 +78,9 @@ namespace TheLightHouse
             onIgnored?.Invoke();
         }
 
+        /// <summary>The night is over. Whoever was calling is gone.</summary>
+        internal void Cease() => OnDisable();
+
         void OnDisable()
         {
             if (running != null) StopCoroutine(running);

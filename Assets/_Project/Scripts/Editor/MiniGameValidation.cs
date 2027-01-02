@@ -1149,7 +1149,7 @@ namespace TheLightHouse.Editor
             var returnButton = Object.FindObjectsByType<Button>(FindObjectsInactive.Include)
                 .FirstOrDefault(button => button.name == "Return to Main Menu");
             Check(returnButton, "credits return control is authored");
-            float creditsDeadline = Time.realtimeSinceStartup + 8f;
+            float creditsDeadline = Time.realtimeSinceStartup + 26f;
             while (!returnButton.gameObject.activeInHierarchy && Time.realtimeSinceStartup < creditsDeadline)
                 await Awaitable.NextFrameAsync();
             Check(returnButton.gameObject.activeInHierarchy && returnButton.interactable, "credits expose Main Menu");
